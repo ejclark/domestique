@@ -1,0 +1,26 @@
+/** The light drawn over the picture while the camera waits at a spot: thin lines on the thing that is named, and its name beside it. Plain canvas, so it stays sharp at any size. */
+export const LIGHT = '#5fd4ff'; // the plan's color: what to do, never how well it went
+
+/**
+ * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.js. show: 0..1, the lines grow and the words come up.
+ * body: points on his outline, so the words never lie on him. The words sit beside the thing they name with a short thread to it, and move in when they would run off the picture.
+ */
+export function drawMark(x, W, H, project, mark, line, show, body = []) {
+  if (show < 0.01) return; const k = H / 720, on = (p) => { const [a, b] = project(p); return [a * W, b * H]; };
+  x.save(); x.globalAlpha = Math.min(show * 1.6, 1); x.strokeStyle = x.fillStyle = LIGHT; x.lineCap = x.lineJoin = 'round'; x.shadowColor = '#000a'; x.shadowBlur = 8 * k;
+  const stroke = (a, b, w) => { x.lineWidth = w * k; x.beginPath(); x.moveTo(...a); x.lineTo(a[0] + (b[0] - a[0]) * show, a[1] + (b[1] - a[1]) * show); x.stroke(); };
+  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.globalAlpha *= 0.4; x.fill(); x.globalAlpha = Math.min(show * 1.6, 1); x.lineWidth = 5 * k; x.stroke(); }
+  for (const [a, b] of mark?.lines ?? []) stroke(on(a), on(b), 5);
+  x.setLineDash([14 * k, 14 * k]); for (const [a, b] of mark?.dashes ?? []) stroke(on(a), on(b), 5); x.setLineDash([]);
+  for (const [a, b] of mark?.arrows ?? []) { const p = on(a), q = on(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], h = 20 * k; stroke(p, q, 8); if (show > 0.7) { x.beginPath(); x.moveTo(q[0] + u[0] * h * 0.6, q[1] + u[1] * h * 0.6); x.lineTo(q[0] - u[0] * h * 0.5 - u[1] * h * 0.75, q[1] - u[1] * h * 0.5 + u[0] * h * 0.75); x.lineTo(q[0] - u[0] * h * 0.5 + u[1] * h * 0.75, q[1] - u[1] * h * 0.5 - u[0] * h * 0.75); x.closePath(); x.fill(); } }
+  for (const p of mark?.dots ?? []) { x.beginPath(); x.arc(...on(p), 9 * k * show, 0, 7); x.fill(); }
+  if (line) {
+    x.font = `750 ${42 * k}px system-ui, "Liberation Sans", sans-serif`; const w = x.measureText(line).width + 56 * k, h = 72 * k, edge = 24 * k, side = mark?.side === 'left' ? -1 : 1, at = mark?.label ? on(mark.label) : [W / 2, H - 80 * k];
+    const out = body.map((p) => on(p)[0]), clear = side > 0 ? Math.max(at[0] + 46 * k, ...out.map((v) => v + 40 * k)) : Math.min(at[0] - 46 * k, ...out.map((v) => v - 40 * k)) - w;
+    const put = mark?.words ? [at[0] + mark.words[0] * H, at[1] + mark.words[1] * H] : [mark?.label ? clear : at[0] - w / 2, at[1] - h / 2];
+    const l = Math.min(Math.max(put[0], edge), W - edge - w), t = Math.min(Math.max(put[1], edge), H - edge - h);
+    if (mark?.words) stroke(at, [Math.min(Math.max(at[0], l + h / 2), l + w - h / 2), at[1] < t ? t : t + h], 4); else if (mark?.label) stroke(at, [side > 0 ? l : l + w, t + h / 2], 4);
+    x.shadowBlur = 0; x.fillStyle = '#04070eeb'; x.beginPath(); x.roundRect(l, t, w, h, h / 2); x.fill(); x.lineWidth = 3 * k; x.stroke(); x.fillStyle = '#f2f7ff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(line, l + w / 2, t + h / 2 + 2 * k);
+  }
+  x.restore();
+}

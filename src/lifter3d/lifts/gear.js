@@ -13,7 +13,7 @@
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
 import * as T from '../vendor/three.js';
-import { COLOR, makeBell } from '../stage.js';
+import { COLOR } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { BENCH } from '../bench.js';
 import { greenAt } from './green.js';
@@ -30,7 +30,7 @@ function rod(mat, sides = 14) {
 const along = (g, at, axis, side) => { const z = unit(axis), y = unit(cross(z, side ?? (Math.abs(z[1]) < 0.9 ? [1, 0.02, 0.01] : [1, 0, 0]))), x = cross(y, z); g.quaternion.set(...fromAxes(x, y, z)); g.position.set(...at); };
 
 const MAKE = {
-  bell: ({ r, size = 1 }) => { const g = makeBell(r ?? 0.082); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
+  bell: ({ lb = 25, size = 1 }, stage) => { const g = stage.bell(lb); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
   bar: () => {
     // an EZ bar: two gentle bends on each side of the middle, plates at the ends; its line runs along the row of knuckles
     const g = new T.Group(), steel = paint(COLOR.grip, 0.3, 0.85), plate = paint(COLOR.plate, 0.42, 0.35);
@@ -71,12 +71,12 @@ const MAKE = {
 void BENCH; void turn;
 
 /**
- * The working muscles in green, the body's own whole muscles (../muscles.js) in the colors of green.js; answers a function of
+ * The working muscles in green: the body's own whole muscles (../muscles.js) in the colors of green.js; answers a function of
  * the load, 0..1. lift.lights 'L' or 'R': only that side works and lights. The body's shader mixes its own green; until it reads
- * green.js itself, its two lines are swapped here, and swapping() says whether both were found, so a test fails if they move.
+ * green.js itself, its lines are swapped here, and swapped() says whether all were found, so a test fails if they move.
  */
-const SWAP = [['green * mix(0.26, 1.0, load) * mix(vec3(1.0), cave, 0.6), smoothstep(0.0, 0.55, w) * mix(0.86, 0.95, load) * mix(1.0, 0.9, shorts)', 'shineTone * mix(vec3(1.0), cave, 0.35), smoothstep(0.0, 0.55, w) * shineLook.x'], ['green * w * w * pow(load, 1.7) * 0.42', 'shineTone * smoothstep(0.0, 0.8, w) * shineLook.y']];
-export const swapping = (code) => SWAP.every(([was]) => code.includes(was));
+const SWAP = [[/w \* 0\.92\)/, 'smoothstep(0.0, 0.5, w) * shineLook.x)'], [/green \* mix\([\d.]+, [\d.]+, load\)/, 'shineTone'], [/green \* w \* w \* pow\(load, [\d.]+\) \* [\d.]+/, 'shineTone * smoothstep(0.0, 0.8, w) * shineLook.y']];
+export const swapped = (code) => SWAP.every(([was]) => was.test(code));
 function shine(stage, lift) {
   stage.lifter.work(lift.muscles ?? [], lift.lights ?? null);
   const tone = { value: new T.Vector3() }, look = { value: new T.Vector2() }, m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile;
