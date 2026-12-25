@@ -91,6 +91,33 @@ export function loadHow(step, kit = DEFAULT_KIT) {
   return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
 }
 
+/** Is a weight one of the fixed pair, with no dial to turn? */
+const fixed = (step, kit) => Boolean(kit.lightdb) && LIGHT_DB.includes(step.weight);
+const inHands = (step) => ['each', 'one'].includes(step?.load);
+
+/**
+ * What to do with the gear before the next set, as a step for the hands: "Put the 8s down. Dial both dumbbells to 20 lb."
+ * A number that changes on a screen is easy to miss (first dry run, Dec 24). '' when nothing changes hands.
+ * @param {object|null} from the set just done, or null before the first @param {object} next
+ */
+export function gearStep(from, next, kit = DEFAULT_KIT) {
+  if (from && from.load === next.load && from.weight === next.weight) return '';
+  const down = !from || from.load === 'body' ? '' : inHands(from) ? (fixed(from, kit) ? `Put the ${from.load === 'each' ? `${from.weight}s` : from.weight} down.` : from.load === 'each' ? 'Put both back in their cradles.' : 'Put it back in its cradle.') : from.load === next.load ? '' : from.load === 'band' ? 'Put the band down.' : 'Put the bar down.';
+  if (next.load === 'body') return down;
+  if (inHands(next)) {
+    if (inHands(from) && from.weight === next.weight) return next.load === 'one' ? 'Put one down. You need just one now.' : `Pick up the second one: ${next.weight} lb in each hand.`;
+    const up = fixed(next, kit) ? (next.load === 'each' ? `Get the fixed pair of ${next.weight}s.` : `Get one fixed ${next.weight}.`) : next.load === 'each' ? `Dial both dumbbells to ${next.weight} lb.` : `Dial one dumbbell to ${next.weight} lb.`;
+    return `${down} ${up}`.trim();
+  }
+  if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();
+  if (next.load === 'ez') return `${down} Load the bar: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
+  const how = loadHow(next, kit);
+  return `${down} ${how ? `Load ${how}.` : ''}`.trim();
+}
+
+/** Is the next set the same lift, one half of a pair they go back and forth between, or something new to set up? */
+export const liftChange = (from, next) => (from?.ex === next.ex ? 'Same lift' : next.set > 1 ? 'Switch lift' : 'New lift');
+
 /** The next set as the screen shows it: "Goblet squat, set 2 of 3: 10 reps × 35 lb dumbbell". */
 export function nextSetText(step) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
@@ -99,7 +126,7 @@ export function nextSetText(step) {
 
 /** The reps-in-reserve aim in the picture cards' words: "Stop while you could still do 2 to 3 more good reps". */
 export function rirText(step) {
-  if (step.kind === 'warmup') return 'Easy: stop well short';
+  if (step.kind === 'warmup') return `All ${step.reps ?? 'reps'}, and they should feel easy`;
   const [a, b] = step.rir;
   if (a === 0) return `Go close: 0 to ${b} reps left in the tank`;
   return `Stop while you could still do ${a} to ${b} more good reps`;
@@ -149,7 +176,7 @@ export function speechFor(ev) {
     case 'ask-last':
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
     case 'set-long':
-      return { say: 'Still with me? Finish the set, then tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
+      return { say: 'Still going? Tap Done when you finish.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'lift-back':

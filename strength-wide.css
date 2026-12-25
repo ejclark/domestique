@@ -40,13 +40,15 @@
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell { padding: 0 0 0 14px; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: clamp(70px, 27 * var(--dvh), 100px); line-height: 0.9; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-word { font-size: 23px; }
+  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { font-size: 40px; }
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-grip { grid-row: 6; font-size: 20px; line-height: 1.22; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-per { grid-column: 2; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the unit goes under its number: "20", then "lb each hand" */
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-tempo { position: absolute; top: calc(var(--head) + 1px); right: 0; padding: 0; line-height: 1.3; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-plates { padding: 0; margin: 2px 0 0; font-size: 15px; }
   #live[data-screen="set"]:not([data-long="true"]) > .st-note { display: none; }
   /* How hard, in one sentence: from the bench, lit marks look like an answer already given */
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-tank { display: none; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-rir { grid-row: 6; font-size: 18px; line-height: 1.25; margin-top: 6px; }
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-rir { grid-row: 7; font-size: 18px; line-height: 1.25; margin-top: 6px; }
   #live[data-screen="set"][data-long="true"] > .st-rir { display: none; } /* "Finished? Tap Done" takes its place */
 
   /* A rest: the clock and its buttons where Done was, the next lift on the left */
@@ -65,11 +67,16 @@
   #live[data-screen="rest"] .st-next-set { grid-area: 1 / 2; }
   .st-comma { display: none; }
   #live[data-screen="rest"] .st-next-target { margin-top: 2px; }
-  #live[data-screen="rest"] .st-next .st-key { font-size: 17px; }
+  #live[data-screen="rest"] .st-next .st-key { font-size: 22px; line-height: 1.2; }
   #live[data-screen="rest"] .st-next-name { font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #live[data-screen="rest"] .st-next-set { font-size: 17px; }
   #live[data-screen="rest"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 18px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 27px; }
+  #live[data-screen="rest"] .st-next > .st-gear { grid-column: 1 / -1; font-size: 22px; line-height: 1.2; }
+  #live[data-screen="rest"] .st-next > .st-grip { grid-column: 1 / -1; font-size: 18px; line-height: 1.22; }
+  #live[data-screen="rest"]:not(:has(> :is(.st-ask, .st-said, .st-load-pick):not([hidden]))) .st-next-target .st-n { font-size: 40px; }
+  #live[data-screen="rest"] .st-next-target .st-none { font-size: 27px; white-space: nowrap; }
+  #live[data-screen="rest"]:not(:has(> :is(.st-ask, .st-said, .st-load-pick):not([hidden]))) .st-next > .st-gear { font-size: 24px; margin-top: 8px; }
   #live[data-screen="rest"] > .st-demo-fig { position: absolute; top: var(--head); bottom: 0; left: 0; width: var(--fig); min-height: 0; }
   #live[data-screen="rest"]:not(:has(> .st-ask:not([hidden]))) .st-next, #live[data-screen="rest"] > :is(.st-lift-ctl, .st-load-pick) { left: calc(var(--fig) + 18px); }
   #live[data-screen="rest"]:not(:has(> .st-ask:not([hidden]))) .st-next-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 26px; line-height: 1.1; }
@@ -91,14 +98,16 @@
   .st-said[data-size="m"] span { font-size: 29px; }
   .st-said[data-size="s"] span { font-size: 22px; }
   .st-said small { color: var(--muted); font: 600 14px/1.2 var(--font-text); }
-  .st-lift #live:is([data-screen="rest"], [data-screen="checkin"]) > .st-said { position: absolute; left: 0; right: calc(var(--act) + 24px); top: calc(var(--head) + 96px); bottom: 60px; }
+  .st-lift #live:is([data-screen="rest"], [data-screen="checkin"]) > .st-said { position: absolute; left: 0; right: calc(var(--act) + 24px); top: calc(var(--head) + 120px); bottom: 60px; }
   .st-lift #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) > .st-said { bottom: 156px; }
   .st-lift #live:has(> .st-ask:not([hidden])) > .st-said { bottom: 190px; }
   .st-lift #live[data-screen="checkin"] > .st-said { top: calc(var(--head) + 60px); }
   .st-lift #live:is([data-screen="rest"], [data-screen="checkin"]):has(> .st-said:not([hidden])) > .st-demo-fig { display: none; }
   .st-lift #live[data-screen="rest"]:has(> .st-said:not([hidden])) :is(.st-next, .st-lift-ctl, .st-load-pick) { left: 0; }
+  .st-lift #live[data-screen="rest"]:has(> .st-said:not([hidden])) .st-next > .st-grip { display: none; }
   .st-lift #live[data-screen="rest"]:has(> .st-said:not([hidden])) .st-next-name { -webkit-line-clamp: 1; }
-  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-said { grid-area: 6 / 2 / -1 / 3; margin-top: 6px; }
+  .st-lift #live:has(> .st-ask:not([hidden])) > .st-said[data-size="m"] span { font-size: 24px; }
+  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-said { grid-area: 7 / 2 / -1 / 3; margin-top: 6px; }
   .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-said span { font-size: 24px; }
   .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-said:is([data-size="m"], [data-size="s"]) span { font-size: 19px; }
   #live:is([data-screen="set"], [data-screen="ready"]):has(> .st-said:not([hidden])) > :is(.st-rir, #voice-note) { display: none; }
@@ -166,7 +175,7 @@
   .st-lift #live[data-screen="rest"] .st-loads button { min-height: 48px; padding: 0 2px; line-height: 1.1; }
   #live[data-screen="set"] .st-target .st-n { font-size: 66px; }
   #live[data-screen="set"] > .st-rir { font-size: 16px; margin-top: 2px; }
-  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-next-target { display: none; }
+  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) :is(.st-next-target, .st-gear, .st-grip) { display: none; }
 }
 /* A phone on its side has no room for the question, the next lift and an answer: the answer goes first */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
@@ -175,6 +184,10 @@
   .st-lift #live[data-screen="rest"] > .st-said[data-size] span { font-size: 24px; }
   .st-lift #live > .st-said:is([data-size="m"], [data-size="s"]) span, .st-lift #live:has(> .st-ask:not([hidden])) > .st-said[data-size] span { font-size: 18px; }
   .st-lift #live > .st-said small { display: none; }
+  .st-lift #live > .st-grip, .st-lift #live[data-screen="rest"] .st-next > .st-grip { font-size: 14px; line-height: 1.2; margin-top: 3px; }
+  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > :is(.st-rir, .st-plates) { font-size: 14px; line-height: 1.2; margin-top: 2px; }
+  .st-lift #live[data-screen="rest"] .st-next > .st-gear { font-size: 17px; margin-top: 3px; }
+  .st-lift #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) .st-next > .st-grip { display: none; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming

@@ -55,6 +55,7 @@ export default {
   short: 'Incline press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
+  grip: 'One dumbbell in each hand. Palms face forward, turned in a little.',
   setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Shake-test each dial: plates must not move. Then put them by the bench.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',

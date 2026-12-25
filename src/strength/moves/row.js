@@ -11,8 +11,8 @@
  * knee and hand on the bench. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
-import { bench, leg, arm, blend, add, arrow, ghost } from '../figure.js';
-import { paint, dbEnd } from '../figure-pulls.js';
+import { bench, dumbbell, leg, arm, blend, add, arrow, ghost } from '../figure.js';
+import { paint } from '../figure-pulls.js';
 
 const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // near foot on the floor under the hip, knee soft (a slight bend, not locked); far knee on the bench
@@ -40,7 +40,8 @@ const ON_FLOOR = [146, 170];
 // flat, so the shoulder drops low enough for a long arm to reach the floor (never a rounded reach down)
 const reach = { hip: [98, 113], lean: 93, head: 0, legs: { near: leg([111, 177], 0, -1), far: leg([24, 134], 180, -1) },
   arms: { near: arm(ON_FLOOR, 1), far: arm([170, 134], 1) } };
-const bell = (at) => dbEnd(at);
+/** Palm in: the handle runs along the body, so from the side the whole dumbbell shows (end-on would be palm back). */
+const bell = (at) => dumbbell(at);
 
 export default {
   id: 'row',
@@ -49,6 +50,7 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
+  grip: 'One dumbbell, palm facing in. Your other hand and knee are on the bench.',
   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
   depth: 'elbow past your ribs, close to your side; dumbbell by your hip pocket',
   up: 'drive your elbow back past your ribs, close to your side; the dumbbell arcs to your hip pocket.',

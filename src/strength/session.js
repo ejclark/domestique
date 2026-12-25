@@ -24,7 +24,7 @@ export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
  * A set still open after this long has most likely ended without a Done, or never begun: call the lifter back, then again
  * every AGAIN_SEC, three times in all. Our own numbers: a set of 12 takes about 40 s, one side at a time about twice that.
  */
-export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 3 };
+export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
 
 /** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;

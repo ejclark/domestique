@@ -55,6 +55,7 @@ export default {
   short: 'Bench press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
+  grip: 'One dumbbell in each hand. Palms face your feet, turned in a little.',
   setup: 'Back pad and seat flat. Shake-test each dial: plates must not move. Dumbbells out of the cradles to the bench end.',
   depth: 'dumbbells beside your mid-chest, a light stretch',
   up: 'press to straight arms over your shoulders. Stop while you could still do 2-3 more good reps.',

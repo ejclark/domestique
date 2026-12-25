@@ -23,5 +23,9 @@ export function alarm(text, o) {
   return o.lifting && t.split(' ').length <= 6 && !/\b(fail|failed|missed)\b/.test(t) ? risk : null;
 }
 
-/** The coach's own lines, with the words that work here. Never its name: the room's microphone hears them too. @param {string} line */
-export const sayName = (line) => line.replace(/\b(say) (ready|done|carry on|talk to me|lighter)\b/gi, '$1 my name, then $2,').replace(/,\./g, '.').replace(/\bcoach\b[, ]*/gi, '');
+/**
+ * The coach's own lines, with the exact words that work here: Say “coach, ready” when you're set. (It used to say "my name", and
+ * nobody knew which name.) Anywhere else it leaves its name out, because the room's microphone hears it too; buddy.js drops
+ * these lines when they come back. @param {string} line
+ */
+export const sayName = (line) => line.replace(/\bcoach\b[, ]*/gi, '').replace(/\b(say) (ready|done|carry on|talk to me|lighter)\b/gi, '$1 “coach, $2”');

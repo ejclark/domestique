@@ -6,7 +6,7 @@
  */
 import { moveFor } from './technique.js';
 import { cardSvg, farCard } from './card.js';
-import { targetParts, loadHow } from './words.js';
+import { targetParts, loadHow, gearStep, liftChange } from './words.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest), 'todo'.
@@ -54,12 +54,17 @@ function show(host, key, make) {
 }
 
 /** One big number with its small words; a load with no number is the word itself. */
-const cell = (p) => el('span', 'st-cell', ...(p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
+const cell = (p) => el('span', 'st-cell', ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
 /** "10 reps each side × 10 lb each hand" as pieces the sheet can size. */
 function targetKids(step) {
   const { reps, load, tempo } = targetParts(step);
   return [cell(reps), el('span', 'st-by', ' × '), cell(load), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+}
+
+/** How to hold it, in words (the move file's grip): the drawing is too small to show a palm. @param {HTMLElement|null} host @param {{ex: string}|null} step */
+export function drawGrip(host, step) {
+  if (host) host.textContent = step ? moveFor(step.ex)?.grip ?? '' : '';
 }
 
 /** The set's numbers (null clears them), and which plates make the weight. */
@@ -101,9 +106,11 @@ export function drawTank(host, step) {
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
 /** What comes after the rest: its name, set and numbers, and its pictures when there is room for them. */
-export function drawNext(words, pics, step, { room }) {
+export function drawNext(words, pics, step, { room, from = null, kit }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
-  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
+  const change = liftChange(from, step);
+  const gear = gearStep(from, step, kit);
+  show(words, `${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', moveFor(step.ex)?.grip ?? '')]);
   const move = room ? moveFor(step.ex) : null;
   pics.hidden = !move;
   const key = move?.id ?? '';

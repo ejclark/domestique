@@ -15,13 +15,13 @@ import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { parseHeard, isFeedback, isFeedbackEnd } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
+import { speechMs } from '../director.js';
 import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import * as W from './buddy-words.js';
 import { followSet } from './next-load.js';
-import { push } from './drill.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -41,7 +41,7 @@ export const HOLD_MAX_MS = 180000;
 export const GATE_MAX_MS = 240000;
 export const GATE_NUDGE_MS = 60000;
 /** A set this long most likely ended without a "done". */
-export const LONG_SET_MS = 120000;
+export const LONG_SET_MS = 180000;
 /** After the workout, quiet for this long closes the microphone. */
 export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
@@ -96,6 +96,7 @@ export class Buddy {
     this.answer = null; // { text, set }: the coach's last answer, up to be read until the next answer or the next set (view)
     this.lastFeedback = null;
     this.spend = { calls: 0, usd: 0 };
+    this.taughtAt = Infinity;
     this.told = new Set(); // troubles said aloud once
   }
 
@@ -144,11 +145,6 @@ export class Buddy {
     this.log.sets(this.session.log);
   }
 
-  /** A few words of push for a moment, or nothing: told to be quiet, or it is not the day for it. @param {keyof typeof import('./drill.js').PUSH} when */
-  push(when) {
-    return this.hush || this.calm ? '' : push(when, this.session.log.length);
-  }
-
   /** The set ended while its own call was still being said: that line is history now. */
   over() {
     if (this.saying?.kind !== 'cue' || !this.voice.active()) return;
@@ -168,7 +164,7 @@ export class Buddy {
       this.seen.add(step.ex);
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
       if (ev.type === 'set-start') this.cue(() => `${W.setLine(step)} ${W.stopLine(step)} Say done when you finish.`);
-      else this.cue(() => (told ? this.push(step.kind === 'work' && step.set === step.of && step.of > 1 ? 'last' : 'go').replace(/^(?!Go)/, 'Go! ').trim() : `Go. ${W.setLine(step)} ${W.stopLine(step)}`));
+      else this.cue(() => (told ? W.goLine(step) : `Go. ${W.setLine(step)} ${W.stopLine(step)}`));
     } else if (ev.type === 'rest-start') {
       this.over();
       const { next, step, sec } = ev;
@@ -177,16 +173,16 @@ export class Buddy {
       this.loads[next.ex] = next.weight;
       this.rest = { at: t, sec, gate, ex: next.ex, headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && sec >= LONG_REST ? t + BREATH_MS : null };
       this.queue = [];
-      this.cue(() => `${sec > 20 ? this.push('rest') : ''} ` + W.restLine({ sec, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate, changed }));
+      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate, changed }));
     } else if (ev.type === 'rest-call') {
-      if (!this.rest?.gate && t - this.wordsAt > 8000 && !this.saying && !this.queue.length) this.cue(() => `${ev.sec} seconds. ${this.push('soon')}`);
+      if (!this.rest?.gate && t - this.wordsAt > 8000 && !this.saying && !this.queue.length) this.cue(() => `${ev.sec} seconds.`);
     } else if (ev.type === 'heads-up') {
       const again = this.rest?.headed === this.session.i + 1;
       if (this.rest) this.rest.headed = this.session.i + 1;
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       const changed = this.loads[ev.next.ex] !== ev.next.weight; // picked on the screen since the rest began (next-load.js)
       this.loads[ev.next.ex] = ev.next.weight;
-      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ sec: ev.sec, next: ev.next, gate: this.rest?.gate, move: ev.next.ex !== this.session.step.ex, load: changed ? W.loadSay(ev.next, this.kit) : '', push: this.push('ready') })));
+      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: ev.next, gate: this.rest?.gate, kit: this.kit })));
     } else if (ev.type === 'ask-last') {
       this.over();
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
@@ -197,7 +193,7 @@ export class Buddy {
       this.rest = null;
       this.queue = [];
       this.setAt = t;
-      this.reply('Back to it.');
+      this.reply('Back to the set.');
     } else if (ev.type === 'lift-back') {
       const { ex } = ev.next;
       if (this.rest) Object.assign(this.rest, { gate: this.canHear && !this.seen.has(ex), ex, headed: null });
@@ -259,7 +255,8 @@ export class Buddy {
     let mine = this.unheard(this.echo.strip(text, { over }) || (over && this.answers(text) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
-    if (!mine && this.named && afterName(text) !== null) mine = text; // it never says its own name, so this isn't its voice
+    if (this.named && this.echo.lately(text) && (wordsIn(text) > 2 || (over && t >= this.taughtAt))) return keep('echo'); // its own “coach, ready” from the speakers; theirs comes after it, and is just the two words
+    if (!mine && this.named && afterName(text) !== null) mine = text;
     if (!mine) return keep('echo');
     const lifting = phase === 'set';
     if (!this.forMe(mine, t) && !alarm(mine, { lifting })) return this.log.add('heard', { act: 'not called' }); // someone else's talk: not even kept
@@ -453,7 +450,7 @@ export class Buddy {
 
   /** An answer: the newest wins. */
   reply(text) {
-    this.queue = [...this.queue.filter((q) => q.kind !== 'reply'), { line: () => text, kind: 'reply', ok: () => true }];
+    this.queue = [{ line: () => text, kind: 'reply', ok: () => true }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && text.endsWith('?')))]; // before a call they talked over, and nothing comes between a question and its answer
   }
 
   /** The last answer once more, by tap or by voice: they didn't catch it. @returns {boolean} false: nothing to say again */
@@ -478,6 +475,8 @@ export class Buddy {
   speak(item, urgent = false) {
     if (this.named) item = { ...item, text: sayName(item.text) };
     this.saying = item;
+    const own = item.text.indexOf('“coach');
+    this.taughtAt = own < 0 ? Infinity : this.now() + Math.max(0, speechMs(item.text.slice(0, own)) - 1000); // from here on, “coach, ready” may be its own voice
     this.last = { ...this.last, said: item.text, saidIsNewer: true };
     if (item.kind === 'reply' || item.kind === 'safety') this.answer = { text: item.text, set: this.session.phase === 'set' ? this.session.i : null };
     this.echo.said(item.text);
@@ -498,7 +497,8 @@ export class Buddy {
       this.asked += 1;
       this.queue.push({ kind: 'ask', line: () => text, ok: () => this.session.phase !== 'set' });
       this.remember('', text);
-    } else if (r.askedAt && !r.opened && !r.last && !r.talked && t - r.askedAt > OPENER_MS && this.asked % 2 === 0 && this.openers < W.OPENERS.length && this.session.view(t).restLeftSec > 25) {
+    } else if (r.askedAt && !r.opened && !r.last && !r.talked && !this.named && // called by name, it speaks only when it has to
+      t - r.askedAt > OPENER_MS && this.asked % 2 === 0 && this.openers < W.OPENERS.length && this.session.view(t).restLeftSec > 25) {
       r.opened = true;
       const text = W.OPENERS[this.openers];
       this.openers += 1;
@@ -524,7 +524,7 @@ export class Buddy {
     this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && t - this.setAt > LONG_SET_MS && t - this.wordsAt > 10000) {
       this.nudged = true;
-      this.reply(`${this.push('back')} Say done when that set's finished.`);
+      this.reply('Still going? Say done when you finish.');
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
@@ -559,7 +559,7 @@ export class Buddy {
       this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= 20 ? HOLD_SEC - 3 : 0);
       if (!r.nudged && r.held > GATE_NUDGE_MS && !busy) {
         r.nudged = true;
-        this.reply(`${this.push('wait') || 'No rush.'} Say ready when you're set.`);
+        this.reply("Say ready when you're set.");
       }
       return;
     }

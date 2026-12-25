@@ -6,7 +6,7 @@
  */
 import { MODEL, KEEP } from '../talk-claude.js';
 import { nextSetText, targetText, weightText } from './words.js';
-import { formCue, loadSay, liftName } from './buddy-words.js';
+import { formCue, gripSay, loadSay, liftName } from './buddy-words.js';
 
 export const SYSTEM = `You are the gym buddy in Domestique, talking out loud with one person lifting at home. A phone's voice reads your words into a headset between their sets. Be the coach who keeps them at it, start to finish: upbeat, direct, on the beat, with the discipline of a drill sergeant who is on their side. Energy in the words, never volume or insults. Always point at the next thing to do.
 
@@ -64,7 +64,7 @@ export function situation({ name, view, log, kit, weight = '', state = '', aside
     phase === 'set' ? `Now: they may be lifting. ${nextSetText(step)}.` : phase === 'ready' ? 'Now: not started yet, setting up.' : phase === 'rest' ? `Now: resting, ${restLeftSec} seconds left. The clock waits while you two talk.` : 'Now: all sets done.',
     state && `Important: ${state}.`,
     log.length ? `Sets so far:\n${log.map(setLine).slice(-8).join('\n')}` : '',
-    upNext ? `Next: ${liftName(upNext)}, ${targetText(upNext)}. Load: ${loadSay(upNext, kit)}. Form: ${formCue(upNext.ex, 1)} ${formCue(upNext.ex, 2)}` : '',
+    upNext ? `Next: ${liftName(upNext)}, ${targetText(upNext)}. Load: ${loadSay(upNext, kit)}. ${gripSay(upNext) && `Hold: ${gripSay(upNext)} `}Form: ${formCue(upNext.ex, 1)} ${formCue(upNext.ex, 2)}` : '',
     weight && `Weight: ${weight}`,
     aside.length ? `Said during the set, not answered: ${aside.map((x) => `"${x}"`).join(' ')}` : '',
     notes.length ? `Already done with what they said: ${notes.join('; ')}.` : '',

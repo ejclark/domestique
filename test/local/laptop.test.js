@@ -195,8 +195,7 @@ test('Q: I’m on a call with someone while I lift. Can what I say to them move 
   await g.say('coach I got nine and that was too heavy for me');
   await g.wait(4);
   assert.ok(g.session.log[0].reps === 9 || g.calls.length > 0, 'called by name, it listens');
-  assert.ok(g.spoken.some((s) => /say my name, then (ready|done)/i.test(s.text)), 'its own lines say how');
-  assert.ok(!g.spoken.some((s) => /coach/i.test(s.text)), 'and never call it themselves');
+  assert.ok(g.spoken.some((s) => /say “coach, (ready|done)”/i.test(s.text)), 'its own lines give the exact words');
 });
 
 test('Q: And if something really is wrong? Then no name is needed', async () => {
@@ -323,4 +322,19 @@ test('Q: I couldn’t hear it, and I was still talking. Can I read the answer la
 test('Q: The page loads a change while I’m reading the answer. Is it still there?', () => {
   const open = { savedAt: 1000, answer: 'Two left is the plan.', session: { phase: 'rest', restEnd: 9000 } };
   assert.equal(briefly(open, 2000).answer, 'Two left is the plan.');
+});
+
+test('Q: Its own “coach, done” comes out of the TV and back into the microphone. Does it end my set?', async () => {
+  const g = gym({ named: true });
+  await g.say('coach ready');
+  await g.wait(0.5);
+  g.buddy.cue(() => 'Still going? Say done when you finish.');
+  await g.wait(12);
+  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]]) {
+    g.buddy.heard(w, 0.9, over);
+    assert.equal(g.session.phase, 'set', w);
+  }
+  assert.equal(g.calls.length, 0);
+  g.buddy.heard('coach done', 0.9, false);
+  assert.equal(g.session.phase, 'rest', 'said by me, after it');
 });

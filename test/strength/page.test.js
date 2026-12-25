@@ -183,7 +183,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
   assert.equal($('done').hidden, false);
   advance(2750);
   assert.equal($('rest').hidden, false);
-  assert.match(text('next'), /Next: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
+  assert.match(text('next'), /New lift: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
   advance(50000);
   assert.equal($('summary').hidden, false, 'summary shown');
   assert.match(text('sum-up'), /1 of 2 lifts go up next time/);
@@ -207,7 +207,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand');
+  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.');
   assert.equal($('next-pics').hidden, false, 'so there is room for what comes next in pictures');
   $('skip').click();
   advance(750);

@@ -21,7 +21,6 @@ import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads, takeLoad, followSet } from './next-load.js';
 import { liftName } from './buddy-words.js';
-import { push, withPush } from './drill.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
@@ -37,7 +36,7 @@ import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -282,7 +281,7 @@ function play(events) {
     if (!out) continue;
     if (out.chime) chime(out.chime);
     if (out.buzz) buzz(out.buzz);
-    if (out.say && !run?.buddy) speaker.say(withPush(ev, out.say, run?.session.log.length ?? 0), PRIORITY[out.p] ?? PRIORITY.info);
+    if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
   }
   if (run?.buddy) buddy.events(events);
   keep();
@@ -374,6 +373,7 @@ function draw() {
     $('label').textContent = `First lift: set up, then say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
+    drawGrip($('grip'), v.step);
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'answered']) $(id).textContent = '';
     $('note').textContent = run.watch ? START_NOTE : '';
@@ -405,6 +405,7 @@ function draw() {
   const isSet = vm.screen === 'set';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit);
+  drawGrip($('grip'), isSet ? v.step : null);
   drawTrack($('track'), run.session);
   drawTank($('tank'), isSet ? v.step : null);
   $('rir').textContent = isSet ? vm.rir : '';
@@ -420,7 +421,7 @@ function draw() {
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
     $('why-rest').textContent = vm.ask ? '' : vm.why;
-    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead });
+    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead, from: v.step, kit: run.kit });
     const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
@@ -574,8 +575,7 @@ function end() {
     keepLift(store, liftRows, { ...lift, ...detail }); // also when the value had no room: the rows have room of their own
   }
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
-  const cheer = sum.setsDone && !(run.buddy && buddy.view()?.calm) ? push(sum.setsDone < sum.setsPlanned ? 'early' : 'finish', sum.setsDone) : '';
-  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', cheer, finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
+  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
@@ -585,7 +585,6 @@ function end() {
   const vm = summaryView(sum, { demo, kept });
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
-  $('sum-cheer').textContent = cheer;
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));

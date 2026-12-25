@@ -219,7 +219,7 @@ export function liveView(v) {
       label: s.kind === 'warmup' ? `Go · Warm-up ${s.set} of ${s.of}` : `Go · Set ${s.set} of ${s.of}${s.pair ? ` · superset ${s.pair}` : ''}`,
       exercise: s.name, target: targetText(s), rir: rirText(s),
       note: s.guess && s.kind === 'work' && s.set === 1 && !['body', 'band'].includes(s.load) ? 'Starting guess. After this set you can go lighter or heavier.' : '',
-      long: v.long ? 'Finished? Tap Done' : '',
+      long: v.long ? 'Still going?' : '',
       done: 'Done',
     };
   }

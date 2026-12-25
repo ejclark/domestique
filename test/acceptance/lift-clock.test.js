@@ -93,15 +93,12 @@ test('Q: "Why am I standing around after squats with no weight?" 45 s between th
   assert.deepEqual(rests.filter(([ex, kind]) => ex === 'db-bench' && kind === 'work').map(([, , r]) => r), [90, 90, 90]);
 });
 
-test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, three times, then lets be', () => {
+test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, once, then lets be', () => {
   const g = under();
   assert.deepEqual(g.wait(LONG_SET.sec - 0.1), []);
   assert.equal(liveView(g.s.view(g.now())).long, '');
   assert.equal(g.wait(0.1)[0].type, 'set-long');
-  assert.equal(liveView(g.s.view(g.now())).long, 'Finished? Tap Done');
-  assert.deepEqual(g.wait(59.9), []);
-  assert.equal(g.wait(0.1).length, 1);
-  assert.equal(g.wait(60).length, 1);
+  assert.equal(liveView(g.s.view(g.now())).long, 'Still going?');
   assert.deepEqual(g.wait(600), []);
   g.set();
   g.s.skipRest();
