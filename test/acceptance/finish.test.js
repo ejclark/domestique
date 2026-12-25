@@ -13,7 +13,7 @@ import { ride as rides } from '../fixtures/quiz-ride.mjs';
 import { idbRows } from '../../src/saved.js';
 import { rowHtml } from '../../src/past-ui.js';
 import { TalkLog } from '../../src/talk-log.js';
-import { finishModel, finishHtml, noteHtml } from '../../src/finish.js';
+import { finishModel, finishHtml, noteHtml, justNow, GRACE_MS } from '../../src/finish.js';
 import { loadBests, loadSteady } from '../../src/summary.js';
 
 const store = () => {
@@ -296,4 +296,10 @@ test('5. Discarding a row of tests leaves no best behind, and a tie with an olde
     for (const n of [1, 2]) await discardPast({ history: h, storage: s, id: T0 + n * DAY, now: T0 });
     assert.deepEqual(loadBests(s), left);
   }
+});
+
+test('a phone that sets its clock back does not leave every button on the page dead', () => {
+  const at = 5e6;
+  assert.deepEqual([at, at + GRACE_MS - 1, at + GRACE_MS, at - 3600000].map((now) => justNow(at, now)), [true, true, false, false]);
+  assert.doesNotMatch(readFileSync(new URL('../../src/finish.js', import.meta.url), 'utf8'), /Date\.now\(\) - (leftAt|openedAt)/);
 });
