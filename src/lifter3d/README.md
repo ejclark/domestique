@@ -88,7 +88,7 @@ Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files s
 
 ## In the running workout
 
-`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. Off for everybody (`IN_3D`); one page asks with `strength.html?lifter=3d`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
+`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
 
 - It loads on the start page, before the workout, and draws every lift once. A picture that takes longer than 34 ms there: a plainer one is tried (one dot a point), then the flat figure.
 - Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
