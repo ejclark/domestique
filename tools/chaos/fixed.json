@@ -1,0 +1,9 @@
+{
+  "cases": [
+    { "seed": "fixed-away", "plan": { "day": "easy", "superset": false, "short": true, "echo": false, "follows": true, "usual": "set" }, "faults": [{ "kind": "away", "at": "rest3", "after": 10, "sec": 900 }, { "kind": "doneTwice", "at": "rest5", "after": 0.25, "gap": 3 }, { "kind": "coachSlow", "at": "set8", "after": 0.25, "ms": 12500 }] },
+    { "seed": "fixed-line", "plan": { "day": "f3a", "superset": true, "short": true, "echo": false, "follows": true, "usual": "told" }, "faults": [{ "kind": "netGone", "at": "rest4", "after": 5, "sec": 60 }, { "kind": "reloads", "at": "set6", "after": 10, "wait": 600 }, { "kind": "noName", "at": "set9", "after": 0.25 }] },
+    { "seed": "fixed-update", "plan": { "day": "easy", "superset": true, "short": true, "echo": false, "follows": false, "usual": "light" }, "faults": [{ "kind": "update", "at": "rest4", "after": 5 }, { "kind": "micDrops", "at": "set5", "after": 5, "sec": 60 }, { "kind": "sleeps", "at": "rest8", "after": 5, "sec": 400 }, { "kind": "moreTime", "at": "rest9", "after": 20 }] },
+    { "seed": "fixed-quits", "plan": { "day": "f3b", "superset": false, "short": true, "echo": false, "follows": true, "usual": "set" }, "faults": [{ "kind": "changesMind", "at": "rest3", "after": 0.25 }, { "kind": "quits", "at": "rest6", "after": 20, "wait": 3600, "then": "open-go" }, { "kind": "skipsLift", "at": "rest9", "after": 30, "tap": true, "back": true }] },
+    { "seed": "fixed-full", "plan": { "day": "easy", "superset": false, "short": true, "echo": false, "follows": true, "usual": "one" }, "faults": [{ "kind": "hurts", "at": "set4", "after": 20, "line": "my shoulder hurts", "then": "coach, it's fine", "wait": 12 }, { "kind": "weightAsk", "at": "rest6", "after": 20, "line": "coach, too heavy" }, { "kind": "storageFull", "at": "rest10", "after": 5, "sec": 0 }] }
+  ]
+}

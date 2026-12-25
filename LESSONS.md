@@ -54,7 +54,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
-- Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
+- Gate a push on npm's exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber); fetch before long runs [50, 57, 59, 161]
 - ls before creating a file; after mutating or stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
@@ -673,3 +673,8 @@ else on the screen: if two lines disagree, one is wrong.
 Written down as one script, screen by screen and line by line, the workout had what no check had seen: a lift that promised to wait and
 began after four minutes, "Go" while he was still turning dials, "done" after four seconds saved as ten reps, a question only its own name could answer.
 Rule: before a lifting release, walk the whole workout with a lifter who does it wrong (`tools/rehearse/hear.mjs`), and read it in order: what now, what next, waiting for what.
+
+## 161. An hour of finds about a coach that had already been rebuilt (Dec 24, the first chaos night)
+The first 1,800 made-up workouts ran on a copy of the lifting coach from 9 PM while five builders changed it; a third of the finds were fixed before they were
+read, and the made-up lifter no longer fitted the screens. Rule: before a run of more than a few minutes, fetch and test the newest joined branch (`run.mjs --app`),
+write the commit beside the numbers, and play each find again on the newest one before handing it on.
