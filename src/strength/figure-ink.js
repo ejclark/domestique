@@ -20,6 +20,7 @@
 import { sub, len, dumbbell } from './figure.js';
 import { gearIn } from './rig.js';
 import { goal } from './ink-goal.js';
+import { placeStance } from './ink-stance.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';
 import { brush, press, path, edged, grain } from './ink-brush.js';
 import { headband, wake } from './ink-cloth.js';
@@ -132,8 +133,14 @@ function gear(hold, j, { grip }) {
   return { ...hold, near: side('near'), far: side('far') };
 }
 
-/** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js); closeup: the grip in a circle, for before the set. */
-export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, closeup: placeCloseup, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
+/** Before the set, in the empty parts of the picture: the grip close up, and for squats and hinges the stance from the front. */
+function before(id, told, prims) {
+  const hands = placeCloseup(told, prims);
+  return [...hands, ...placeStance(id, [...prims, ...hands])];
+}
+
+/** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js); before: what to see before the set. */
+export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, before, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
 
 /** The floor: one long stroke. */
 export const ground = (y) => [path(brush(smooth([[10, y + 0.6], [70, y + 0.2], [140, y + 0.5], [192, y]], 8), (u) => 2.6 * (1 - u) ** 0.5 + 0.3), 'far')];

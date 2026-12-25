@@ -13,6 +13,7 @@ import { inkSkin } from '../../src/strength/figure-ink.js';
 import { wake, headband } from '../../src/strength/ink-cloth.js';
 import { GRIPS, gripOf } from '../../src/strength/grips.js';
 import { closeup, wordsFor } from '../../src/strength/ink-closeups.js';
+import { stanceJoints } from '../../src/strength/ink-stance.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
 
@@ -124,4 +125,16 @@ test('a lifter at rest is still: the same picture every time, tails tucked when 
   const m = MOVES['bodyweight-squat'];
   assert.equal(cardSvg(m, 0, { mode: 'demo' }), cardSvg(m, 0, { mode: 'demo' }));
   assert.equal(headband(() => jointsOf(MOVES['db-bench'], 0), 0).over.length, 1, 'on the bench: the band and nothing behind it');
+}));
+
+test('a squat’s stance from the front: feet past the shoulders, each knee out over its toes, before the set only', () => inInk(() => {
+  const j = stanceJoints('squat');
+  assert.ok(j.near.ankle[0] - j.far.ankle[0] > j.near.shoulder[0] - j.far.shoulder[0], 'feet wider than the shoulders');
+  assert.ok(j.near.knee[0] >= j.near.ankle[0] && j.near.knee[0] <= j.near.toe[0], 'the knee is between ankle and toes, not caving in');
+  assert.ok(Math.abs(j.near.hip[1] - j.near.knee[1]) < 6, 'hips about level with the knees');
+  const h = stanceJoints('hinge');
+  assert.ok(Math.abs(h.near.ankle[0] - h.near.hip[0]) < 2, 'a hinge: feet under the hips');
+  const words = (id, opts) => scene(MOVES[id], 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
+  for (const id of ['bodyweight-squat', 'goblet-squat']) assert.ok(words(id, { grip: true }).includes('knees over toes') && !words(id).includes('knees over toes'), id);
+  assert.ok(words('rdl', { grip: true }).includes('Feet under hips') && words('rdl', { grip: true }).includes('Knuckles forward'));
 }));

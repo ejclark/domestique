@@ -17,7 +17,7 @@ import { smooth } from './anatomy.js';
 import { path, brush, press } from './ink-brush.js';
 
 /** Words under the circle, by grip (grips.js). Said of the arm hanging, the moment the circle shows. */
-export const WORDS = { up: 'Palms forward', down: 'Knuckles forward', in: 'Palms face in', cup: 'Palms under the top' };
+export const WORDS = { up: 'Palms forward', down: 'Knuckles forward', in: 'Palms face in', cup: 'Palms under' };
 /** The words for a lift's grip (grips.js gripOf), or '' when there is nothing to hold. */
 export const wordsFor = ({ grip, press: to } = {}) => (grip === 'down' && to ? (to === 'feet' ? 'Palms to your feet' : WORDS.up) : WORDS[grip] ?? '');
 
