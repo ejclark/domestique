@@ -13,8 +13,9 @@ import { countLabel } from '../../src/strength/live-ui.js';
 import { sayAfter } from '../../src/strength/out-of-sight.js';
 import { putDown, outBox } from '../../src/strength/put-down.js';
 import { moveFor } from '../../src/strength/technique.js';
-import { wayIn, waySvg } from '../../src/strength/getin.js';
+import { wayIn } from '../../src/strength/getin.js';
 import { repBox } from '../../src/strength/card.js';
+import { filmFor } from '../../src/strength/film.js';
 
 const PRESSES = ['db-bench', 'incline-press', 'close-press', 'floor-press'];
 const step = (o = {}) => ({ kind: 'work', ex: 'db-bench', name: 'Dumbbell bench press', load: 'each', set: 1, of: 3, reps: 10, weight: 20, low: 8, high: 12, rir: [1, 2], restSec: 90, ...o });
@@ -48,7 +49,7 @@ test('Q: Is it said after the last number, and not lost under it?', async () => 
   g.b.counting = () => true;
   await g.wait(16);
   await g.say('coach ready');
-  await g.wait(12);
+  await g.wait(60);
   g.b.beat('10.');
   g.b.after(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step()));
   await g.wait(4);
@@ -67,9 +68,21 @@ test('Q: Does the figure show it, in the same place and without a jump?', () => 
     const path = Array.from({ length: 100 }, (_, i) => putDown(ex, i / 10).way);
     assert.ok(path.every((w, i) => !i || (w <= path[i - 1] && path[i - 1] - w < 0.2)), 'one way, in small steps');
     assert.equal(outBox(move, 0), repBox(move), 'the picture starts as big as it was');
-    assert.match(waySvg(move, n, { box: outBox(move, 0) }), new RegExp(`viewBox="${repBox(move)}"`));
+    assert.match(putDown(ex, 0).svg, new RegExp(`viewBox="${repBox(move)}"`));
   }
   assert.equal(putDown('curl', 1), null);
+});
+
+test('Q: I said done and the figure sits there with the weights on its thighs. Does the rest go on from that, or cut to someone lying down?', () => {
+  const jump = (a, b) => Math.max(...['hip', 'shoulder'].map((k) => Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1])));
+  for (const ex of PRESSES) {
+    const { down } = putDown(ex, 60);
+    for (const [name, film] of [['the same lift again', filmFor(ex, { level: 3, room: 75, down })], ['over to the row', filmFor('row', { level: 1, room: 90, from: ex, down })]]) {
+      const still = filmFor(ex, { level: 3, room: 75 });
+      assert.ok(film.joints(0).near.wrist[1] - still.joints(0).near.wrist[1] > 15, `${ex}, ${name}: it begins with the weights down, not held up`);
+      for (let t = 0; t < 20; t += 0.05) assert.ok(jump(film.joints(t), film.joints(t + 0.05)) < 12, `${ex}, ${name}: no jump at ${t.toFixed(2)} s`);
+    }
+  }
 });
 
 /* ---------- the other arm ---------- */

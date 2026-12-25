@@ -5,7 +5,7 @@
  * the figure does it: the way in (getin.js) backwards, once, and it stays sitting.
  */
 import { moveFor } from './technique.js';
-import { wayIn, STEP_S } from './getin.js';
+import { wayIn, waySvg, STEP_S } from './getin.js';
 import { repBox, PIC } from './card.js';
 
 /** A dumbbell in each hand, over the chest. Presses with a bar put it down another way. */
@@ -21,13 +21,18 @@ export const DOWN_LABEL = 'chest, knees up, sit up';
 
 const ease = (x) => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, x))) / 2;
 
-/** Where the figure is, so many seconds after the last rep, along its way in: from the rep's start back to sitting. null: this lift has none. */
-export function putDown(ex, sec) { // @returns {{way: number, sec: number}|null}
+/**
+ * The figure so many seconds after the last rep. way: where it is along its way in, from the rep's start back to sitting (0); down: how many
+ * steps of that it has come, for the rest that goes on from there (film.js). null: this lift has none.
+ * @returns {{way: number, down: number, t: number, svg: string}|null}
+ */
+export function putDown(ex, sec) {
   const n = putsDown(ex) ? (wayIn(moveFor(ex))?.length ?? 1) - 1 : 0;
   if (!n) return null;
   const s = Math.max(0, sec) / STEP_S;
   const i = Math.min(n, Math.floor(s));
-  return { way: Math.max(0, n - i - (i < n ? ease(s - i) : 0)), sec };
+  const way = Math.max(0, n - i - (i < n ? ease(s - i) : 0));
+  return { way, down: n - way, t: sec, svg: waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }) };
 }
 
 /** The picture's edges on the way: the rep's own close view opens to the whole lifter, so nothing jumps in size. @param {object} move @param {number} sec */

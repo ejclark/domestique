@@ -33,7 +33,14 @@ long to scroll and wordy, at the moment it is needed most.
 - **A rest has two sides, one tag each: Next and Rest.** Nothing about finished lifts.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
+- **A lift they know goes at their own pace.** Known after three days of work for a small lift, four for a press or a row, five
+  for a squat or a hinge (`teach.js`; our own numbers), or on their word. Then nothing counts: the target is on the screen and
+  the mark draws only each way down, a beat to lower to, never a verdict. The plan expects 2 seconds down and 1 up; the way down
+  is never what gets shorter. "Count" brings the count back for that lift, and so does four weeks away. In one trial, people held
+  to 4 seconds a rep did 24 reps where others did 35 at their own pace, with the same gain (20 untrained men, one leg machine):
+  so each set keeps `by`, 'count' or 'own', and the rule for the next weight must not compare the two.
 - `tools/e2e/lift-screens.mjs` opens every kind of moment at seven sizes and fails on a word too many, cut off or covered.
+  One of its two lifters uses the buttons; the other touches nothing after Start and says every step.
 
 ## Consequences
 - Each thing is on the screen once: `next-pics`, the arms-out line and the repeated cue are gone.

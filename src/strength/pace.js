@@ -8,14 +8,14 @@
  * The finish time at the first set is the promise. Well behind it, there is one offer, with what each way out does to the
  * finish time; it comes back only after slipping a lot more. No rest gets shorter unless they choose it.
  */
-import { getInSec, repSec, switchSec } from './count.js';
+import { paceOf, switchSec } from './count.js';
 import { getInRest } from './session.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
 export const CHANGE = 30;
-/** Moved in minutes, when the time on screen is this wrong. */
-const MOVE_MS = 75000;
+/** The time on screen holds still until it is this wrong: one that flips by a minute and back says nothing. */
+export const MOVE_MS = 2 * 60000;
 /** Behind by this much is worth a word, and by this much more is worth another. */
 export const LATE_MIN = 4;
 export const MORE_LATE_MIN = 5;
@@ -31,9 +31,9 @@ const MOST = { set: 30, rest: 30, change: 60 };
 const PLAN_WEIGHT = 2;
 
 /** One set from the clock's zero to "done". */
-export const setSec = (s) => getInSec(s.ex) + s.reps * repSec(s.ex) * (s.side ? 2 : 1) + (s.side ? switchSec(s.ex) : 0) + RACK;
+export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? Math.max(getIn + 2, s.own ? 0 : switchSec(s.ex)) : 0) + RACK; };
 /** A rest as planned: up to where its set comes on, and the set's own time has the getting in. */
-const restOf = (from, next) => from.restSec - getInRest(from, next, (s) => getInSec(s.ex));
+const restOf = (from, next) => from.restSec - getInRest(from, next, (s) => paceOf(s).getIn);
 const isChange = (from, next) => Boolean(from && next && from.ex !== next.ex && next.set === 1 && next.pair !== 'B');
 
 /** Seconds for a list of steps from its first set, by kind. @param {object[]} steps @param {object|null} [before] the step before the first */
@@ -73,7 +73,12 @@ export class Pace {
   /** Not started yet: the promise is as if they began now. */
   hold(steps, now) {
     this.promise = now + planSec(steps) * 1000;
-    if (Math.abs(this.promise - this.shown) >= 60000) this.shown = toMinute(this.promise);
+    this.show(this.promise);
+  }
+
+  /** Put a finish time on screen, if it is far enough from the one there. */
+  show(t) {
+    if (Math.abs(t - this.shown) >= MOVE_MS) this.shown = toMinute(t);
   }
 
   /** Look at where the workout is; learns from each stretch as it ends. */
@@ -88,7 +93,7 @@ export class Pace {
       else this.at = null;
     }
     const v = this.finish(session, now);
-    if (Math.abs(v - this.shown) >= MOVE_MS) this.shown = toMinute(v);
+    this.show(v);
     if (phase !== 'rest') this.up = null;
   }
 
