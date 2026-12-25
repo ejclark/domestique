@@ -3,7 +3,7 @@
  * lever, a wall, a towel; and the muscles that light up for the other lifts. three.js, so only a page loads it.
  *
  * A lift's gear list: { kind, hand } rides in that hand; { kind, at(solved, k) } goes where it says.
- *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are
+ *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are, size: the whole of it, 1 or smaller
  *   bar     { hand: 'both' }                                     an EZ bar through both hands
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
@@ -22,7 +22,7 @@ export const MORE_MUSCLES = {
   biceps: [{ at: [0.315, 1.272, 0.052], r: [0.068, 0.072, 0.045] }, { at: [0.29, 1.3, 0.05], r: [0.05, 0.055, 0.045] }],
   triceps: [{ at: [0.292, 1.283, -0.03], r: [0.07, 0.08, 0.044] }, { at: [0.33, 1.235, -0.03], r: [0.055, 0.055, 0.04] }],
   forearms: [{ at: [0.405, 1.165, 0.06], r: [0.05, 0.06, 0.07] }],
-  shoulders: [{ at: [0.222, 1.385, 0.012], r: [0.052, 0.062, 0.075] }],
+  shoulders: [{ at: [0.235, 1.39, 0.026], r: [0.062, 0.06, 0.082] }, { at: [0.285, 1.36, 0.024], r: [0.056, 0.06, 0.066] }, { at: [0.312, 1.325, 0.022], r: [0.034, 0.04, 0.036] }], // the front and side of it, down to where it ties into the arm
   'rear-delts': [{ at: [0.215, 1.375, -0.05], r: [0.06, 0.055, 0.045] }, { at: [0.09, 1.37, -0.09], r: [0.075, 0.06, 0.05] }],
   back: [{ at: [0.11, 1.22, -0.085], r: [0.085, 0.13, 0.07] }, { at: [0.085, 1.35, -0.09], r: [0.09, 0.07, 0.055] }],
   core: [{ at: [0.045, 1.1, 0.12], r: [0.055, 0.13, 0.07] }],
@@ -45,7 +45,7 @@ function rod(mat, sides = 14) {
 const along = (g, at, axis, side) => { const z = unit(axis), y = unit(cross(z, side ?? (Math.abs(z[1]) < 0.9 ? [1, 0.02, 0.01] : [1, 0, 0]))), x = cross(y, z); g.quaternion.set(...fromAxes(x, y, z)); g.position.set(...at); };
 
 const MAKE = {
-  bell: ({ r }) => { const g = makeBell(r ?? 0.082); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
+  bell: ({ r, size = 1 }) => { const g = makeBell(r ?? 0.082); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
   bar: () => {
     // an EZ bar: two gentle bends on each side of the middle, plates at the ends; its line runs along the row of knuckles
     const g = new T.Group(), steel = paint(COLOR.grip, 0.3, 0.85), plate = paint(COLOR.plate, 0.42, 0.35);
