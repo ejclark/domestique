@@ -404,7 +404,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const hugged = hold.near.filter((p) => p[GEAR]?.cup); // held against the middle of the body: between the knees at the bottom of a goblet squat, so the near leg covers it
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...hugged, ...f.nearLeg);
   const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
-  const helping = works ? helpers(move.id).filter((m) => !move.muscles.includes(m)) : []; // fainter, under the ones the lift is for
+  const helping = works && worn() ? helpers(move.id).filter((m) => !move.muscles.includes(m)) : []; // fainter, under the ones the lift is for
   if (works && !front) for (const m of [...helping.filter(sideHas), ...move.muscles]) P.push(...muscle(j, m));
   const [onArm, near] = [(p) => ON_ARM.has(p.works), hold.near.filter((p) => !hugged.includes(p))];
   const under = P.filter(onArm); // a muscle of the near arm goes over it, whole

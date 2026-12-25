@@ -1,23 +1,24 @@
 /**
  * The color of a working muscle, everywhere at once. MUSCLE is the switch, one line:
- *   'green'   what is on now: two greens, the calm one always there, the target muscle alone
- *   the rest  one hue each, laid see-through on the body: a trace at rest, close to the figure's own tone, and deeper the
- *             harder the muscle works. Helpers show too, fainter, by the shared table of what each lift works
+ *   'blood'   what is on: blood under skin, laid see-through on the body: a trace at rest, close to the figure's own tone, and
+ *             deeper the harder the muscle works. Helpers show too, fainter, by the shared table of what each lift works
  *             (muscle-parts/). Red and green are then free to mean form, and nothing else.
- * The owner picks the hue by looking; until he has, it stays 'green'.
+ *   'violet'  the runner-up: furthest from form red, but it reads as a bruise.
+ *   'green'   the two greens from before: the calm one always there, the target muscle alone.
+ * Why blood, and the same setting for the 3D lifter: docs/adr/0079.
  */
 import { PALETTE } from './figure.js';
 import { LIFTS } from './muscle-parts/lifts.js';
 import { PARTS } from './muscle-parts/parts.js';
 import { shades } from './muscle-parts/shades.js';
 
-export const MUSCLE = 'green';
+export const MUSCLE = 'blood';
 
 /** Each hue at its deepest. None is a color that already says something: red, green, lime, amber, cyan. */
-export const HUES = { violet: '#6a2bd9', blue: '#1e57d6', plum: '#a3218e' };
+export const HUES = { blood: '#7d1433', violet: '#6a4cb0' };
 /** How much of the hue shows at rest, and at full work. */
 const REST = 0.2;
-const FULL = 0.9;
+const FULL = 0.88;
 
 const GREENS = [PALETTE.idle[1], PALETTE.work[1]];
 let hue = null;
