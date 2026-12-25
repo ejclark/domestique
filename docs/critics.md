@@ -79,6 +79,8 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
   against 31, hidden 8 against 11. So version 4 stayed, and what is known about a lift and his own gear goes along as facts (`--lift`), not as more questions.
 - **One reading is enough:** the two versions agreed on 25, and the second reading added one catch the first had missed.
 - **On words said after it had judged:** four remarks on two clips it read before a word about them was heard; it had two of them (the hands, the shorts).
+- **What no picture shows:** a drawing can be right in itself and wrong for the gear. `tools/critic/setup.mjs` holds our setup words and the drawn bench of every lift against what the
+  maker says, text only, 93,000 tokens for all of them at once. Given the maker's page alone it put first what the owner had caught: a leg curl taught flat on a bench that declines 15 degrees.
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
   had heard. The one blind read, before his words arrived: 3 of 7 for sure, a fourth in part.
 - **Limits:** whoever wrote the questions had read all 52. One reading a file; matchers differ by about 4 of 30. Never caught: a number that dominates, an unfortunate likeness.

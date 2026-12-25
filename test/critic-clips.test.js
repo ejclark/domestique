@@ -82,3 +82,15 @@ test('frames as unlike as can be are picked in time order, and an empty corner i
   assert.deepEqual(unlike([flat(0, 0, 0), flat(0, 0, 1), flat(255, 255, 255), flat(0, 0, 0)], 2), [0, 2]);
   assert.equal(empty(flat(9, 9, 9), 0, 0), true);
 });
+
+test('the setup question holds our words and drawing against the maker, for every lift', async () => {
+  const { setups, setupPrompt } = await import('../tools/critic/setup.mjs');
+  const list = await setups(new URL('../src/strength/moves', import.meta.url).pathname);
+  assert.ok(list.length > 30);
+  const curl = list.find((l) => l.id === 'leg-curl');
+  assert.match(curl.words, /Pads/);
+  assert.ok(curl.bench);
+  const text = setupPrompt(list, 'The maker says: decline 15 degrees.', '/tmp/x.json');
+  assert.match(text, /decline 15 degrees/);
+  assert.match(text, /- leg-curl: "Pads/);
+});
