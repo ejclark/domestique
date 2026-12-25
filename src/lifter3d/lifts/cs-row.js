@@ -12,7 +12,7 @@ export default {
     const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 });
     for (const s of SIDES) {
       arms[s] = rowArm(s, k, { back: 68, out: [4, 19], foreOut: [2, 9] });
-      legs[s] = legTo(s, onBall(s, 0.18, 0.265, 33, { toes: 12, height: 0 }), { apart: 0.2 });
+      legs[s] = legTo(s, onBall(s, 0.19, 0.265, 30, { toes: 12, height: 0 }), { apart: 0.2 });
     }
     return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
   },
