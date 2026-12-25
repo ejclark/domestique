@@ -10,6 +10,8 @@
  *   kind   'db', 'bar', 'towel', ... two marks of one kind are the same sort of thing
  *   at     its middle; deg: the way its handle points; scale: how much its
  *          length foreshortens (1: side on)
+ *   yaw    how far a dumbbell's handle is turned to point at you (0: side on)
+ *   cup    held by its top end on purpose, both palms under the plate
  *   make   (at, { deg, scale, faint }) -> its primitives, drawn anywhere
  *   side   'far' when it is in the far hand but drawn bright, in front
  *   onHips it lies on the hips (a towel under the weight) and goes with them
@@ -19,7 +21,7 @@ export const GEAR = Symbol('gear');
 
 /** Primitives marked as one piece of gear. */
 export function gear(prims, mark) {
-  const g = { deg: 0, scale: 1, faint: false, ...mark };
+  const g = { deg: 0, scale: 1, yaw: 0, faint: false, ...mark };
   return prims.map((p) => ({ ...p, [GEAR]: g }));
 }
 

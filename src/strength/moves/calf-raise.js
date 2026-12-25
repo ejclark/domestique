@@ -8,17 +8,17 @@
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
 import { calf, ghostPose, hangs } from '../figure-legs.js';
-import { TOES, RISE } from './calf-raise-bw.js';
+import { TOES, RISE, OVER } from './calf-raise-bw.js';
 
 const WALL = 146;
-const pose = (dy, foot, more = {}) => ({
-  hip: [102, 97.2 - dy], lean: 2, head: 0, ...more,
-  legs: { near: leg([104, 177 - dy], foot, -1), far: leg([84, 150 - dy], 70, -1) },
-  arms: { near: arm([107, 103 - dy], -1), far: arm([WALL - 6, 84 - dy], -1) },
+const pose = (dy, foot, more = {}, dx = 0) => ({
+  hip: [102 + dx, 97.2 - dy], lean: 2, head: 0, ...more,
+  legs: { near: leg([104 + dx, 177 - dy], foot, -1), far: leg([84 + dx, 150 - dy], 70, -1) },
+  arms: { near: arm([107 + dx, 103 - dy], -1), far: arm([WALL - 6, 84 - dy], -1) },
 });
 
 const flat = pose(0, 0);
-const up = pose(RISE, TOES);
+const up = pose(RISE, TOES, {}, OVER);
 const lime = (j) => calf(j);
 
 const cards = {

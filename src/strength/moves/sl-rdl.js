@@ -13,8 +13,8 @@
  * hips level from above. Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results.
  */
-import { leg, arm, add } from '../figure.js';
-import { dbEnd, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, fromCradle } from '../figure-pulls.js';
+import { leg, arm, add, lerp2, joints } from '../figure.js';
+import { dbEnd, onLegs, hingeHip, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, fromCradle } from '../figure-pulls.js';
 
 // the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
 // (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
@@ -22,12 +22,16 @@ import { dbEnd, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, from
 // the dumbbell is in the left hand.
 const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
-const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: legs(), arms: { near: arm(add(wrist, [-4, -2]), 1), far: arm(wrist, 1) } });
+// the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
+// so it can't look like it holds something
+const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: legs(),
+  arms: { near: arm(lerp2(hip, STAND_KNEE, 0.14 + 0.3 * (lean / 72)), 1), far: arm(wrist ?? onLegs({ hip, lean, legs: legs() }), 1) } });
+const STAND_KNEE = joints({ hip: hingeHip(13.5), lean: 2, legs: legs(), arms: { near: arm([98, 140], 1), far: arm([98, 140], 1) } }).near.knee;
 
 // the standing knee keeps the same small bend (as the dumbbell RDL): it sits about a hand's width
 // forward of the ankle and stays there on Start, Bottom and Up; the hips go back round it
-const start = pose([98, 99.6], 2, [108, 104]);
-const bottom = pose([80, 110.9], 72, [110, 141], { head: -2 }); // neck long, eyes on the floor ahead
+const start = pose(hingeHip(13.5), 2);
+const bottom = pose(hingeHip(46), 72, null, { head: -2 }); // neck long, eyes on the floor ahead
 /** Set up 1: both feet down, hands empty, the dumbbell just set beside the feet. */
 const twoFeet = { ...start, legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) } };
 /** Off the floor and back: both feet down, knees bent, back flat, the dumbbell beside the feet. */
@@ -86,7 +90,7 @@ export default {
       extra: (j) => [...hipsFromAbove(140, 100), ...flatEdge(j), ...planWords([6, 41], PHONE_WORDS)],
     },
     up: {
-      pose: pose([88, 104.2], 32, [109, 115], { head: -6 }),
+      pose: pose(hingeHip(30), 32, null, { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglute', part: 'glutes', at: [8, 120] }, { word: 'Stand tall', part: 'shoulder', at: [8, 52] }],
       arrows: [

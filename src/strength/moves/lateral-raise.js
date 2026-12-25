@@ -36,7 +36,7 @@ const pick = dbFloorPick(); // r7: off the floor beside your feet, squatting, as
 const F = 'front';
 // light fixed dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
 // The front plate is nearer you than the fist that holds the handle, so the full cards draw it again
-// on top of the hand (plates); hold draws it too, for the looping rep and the set-up frame.
+// on top of the hand (plates), and so does the looping rep (hold's over).
 const small = (p) => dbEnd(p, { size: 0.85 });
 const plates = (j) => [...small(j.near.wrist), ...small(j.far.wrist)];
 
@@ -61,7 +61,7 @@ export default {
   sources: [],
   kit: () => [],
   hold: (j) => (j.view === 'front'
-    ? { near: [...small(j.near.wrist), ...small(j.far.wrist)], far: [] }
+    ? { near: [], far: [], over: plates(j) }
     : { near: dumbbell(j.near.wrist, { scale: 0.7 }), far: dumbbell(j.far.wrist, { scale: 0.7, faint: true }) }),
   cards: {
     setup: {

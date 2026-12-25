@@ -141,8 +141,8 @@ export function turn(a, b) {
 }
 
 /** A thing drawn somewhere else: made again there (a dumbbell), or its own lines moved and turned as one piece. */
-export function placed(g, at, { deg = g.deg, scale = g.scale } = {}) {
-  if (g.make) return g.make(at, { deg, scale, faint: g.faint });
+export function placed(g, at, { deg = g.deg, scale = g.scale, yaw = g.yaw } = {}) {
+  if (g.make) return g.make(at, { deg, scale, yaw, faint: g.faint, cup: g.cup });
   const th = ((deg - g.deg) * Math.PI) / 180;
   const T = (p) => { const [x, y] = sub(p, g.at); return add(at, [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]); };
   return g.prims.map((p) => ({ ...p, ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}) }));
@@ -180,6 +180,9 @@ export function tracks(move) {
   return { still: [...still.values()].flat(), things };
 }
 
+/** Which way a thing points. */
+const way = ({ deg, scale, yaw = 0 }) => ({ deg, scale, yaw });
+
 /** Where a thing is carried: a hand, or the hips it lies on. */
 const handOf = (j, hand) => (hand === 'hip' ? j.hip : j[hand].wrist);
 
@@ -189,16 +192,16 @@ function track(per, js, { id, far, pair }) {
   const hand = per.some((g) => g?.onHips) ? 'hip' : pair ? (far ? 'far' : 'near') : reachOf('far') < reachOf('near') ? 'far' : 'near';
   const grip = (i) => handOf(js[i], hand);
   const held = (g, i) => hand === 'hip' || len(sub(g.at, grip(i))) <= GRIP;
-  const at = per.map((g, i) => g && (held(g, i) ? { deg: g.deg, scale: g.scale, off: sub(g.at, grip(i)) } : { deg: g.deg, scale: g.scale, spot: g.at }));
+  const at = per.map((g, i) => g && (held(g, i) ? { ...way(g), off: sub(g.at, grip(i)) } : { ...way(g), spot: g.at }));
   const first = at.findIndex(Boolean);
   at.forEach((x, i) => {
     if (x) return;
     const last = at.slice(0, i).findLast(Boolean);
     if (last) at[i] = last; // hidden behind the body: still where it was, in the hand or lying there
-    else at[i] = lowest(per[first]) > FLOOR - 6 ? { deg: per[first].deg, scale: per[first].scale, spot: per[first].at } : at[first]; // not picked up yet: on the floor where the hand will take it
+    else at[i] = lowest(per[first]) > FLOOR - 6 ? { ...way(per[first]), spot: per[first].at } : at[first]; // not picked up yet: on the floor where the hand will take it
   });
   // lying a touch away from where the hand takes it: it lies where the hand takes it
-  at.forEach((x, i) => { const n = at[i + 1]; if (x.spot && n?.off) { const take = add(grip(i + 1), n.off); if (len(sub(take, x.spot)) <= SNAP) at[i] = { deg: n.deg, scale: n.scale, spot: take }; } });
+  at.forEach((x, i) => { const n = at[i + 1]; if (x.spot && n?.off) { const take = add(grip(i + 1), n.off); if (len(sub(take, x.spot)) <= SNAP) at[i] = { ...way(n), spot: take }; } });
   // a handle turns on from where it was (152° and -28° look the same, but not on the way there)
   at.forEach((x, i) => { if (i) at[i] = { ...x, deg: at[i - 1].deg + turn(at[i - 1].deg, x.deg) }; });
   const end = per.findLast(Boolean);
@@ -212,11 +215,12 @@ function thingAt(t, i, u, j) {
   const b = t.at[i + 1] ?? a;
   const deg = lerp(a.deg, b.deg, u);
   const scale = lerp(a.scale, b.scale, u);
+  const yaw = lerp(a.yaw, b.yaw, u);
   const wrist = handOf(j, t.hand);
-  if (a.spot && b.spot) return placed(t.look, lerp2(a.spot, b.spot, u), { deg, scale });
-  if (a.spot) return placed(t.look, a.spot, { deg: a.deg, scale: a.scale }); // it waits for the hand
-  if (b.spot) return placed(t.look, lerp2(add(wrist, a.off), b.spot, u ** 4), { deg, scale }); // carried to where it is set down
-  return placed(t.look, add(wrist, lerp2(a.off, b.off, u)), { deg, scale });
+  if (a.spot && b.spot) return placed(t.look, lerp2(a.spot, b.spot, u), { deg, scale, yaw });
+  if (a.spot) return placed(t.look, a.spot, way(a)); // it waits for the hand
+  if (b.spot) return placed(t.look, lerp2(add(wrist, a.off), b.spot, u ** 4), { deg, scale, yaw }); // carried to where it is set down
+  return placed(t.look, add(wrist, lerp2(a.off, b.off, u)), { deg, scale, yaw });
 }
 
 // ---- the picture -------------------------------------------------------------------
