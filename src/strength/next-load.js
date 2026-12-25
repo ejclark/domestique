@@ -73,6 +73,9 @@ export function takeLoad(session, row, weight) {
 /** A first set that finds the weight: nobody has told us one, so it goes on until they are where they always stop, and the count says the rest. */
 export const finds = (step) => Boolean(step?.assume && step.guess && !step.told && step.kind === 'work' && step.set === 1 && step.load !== 'body' && step.load !== 'band');
 
+/** Does this set go on past its number: the last one of a lift some days (build-up.js), and one that finds the weight. The count goes on with them. */
+export const goesOn = (step) => Boolean(step?.open) || finds(step);
+
 /**
  * What that count makes the next sets, the same day: the weight the planned reps would have ended at the same place with
  * (reps-at-weight), never past FAR times the guess; a step up where the reps can't say (legs, the attachment).

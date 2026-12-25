@@ -182,7 +182,7 @@ export async function live(o) {
 
     if (screen === 'pick') { if (g.k) return out({ over: true, why: 'back on the start page' }); continue; }
     if (screen === 'summary') { if (once('end', 25)) return out({ over: true, why: 'the summary' }); continue; }
-    if (screen === 'still') { g.stood = true; const back = p.away[g.k]; if (s > 20 || !back) tell('on', 20, 'coach, carry on', 'still-go'); continue; }
+    if (screen === 'still') { g.stood = true; const back = p.away[g.k]; if (back && s > 20) p.away[g.k] = 0; if (s > 20 || !back) tell('on', 20, 'coach, carry on', 'still-go'); continue; }
 
     /** Questions, by ear. The newest one not answered yet. */
     const q = r.says.at(-1);
