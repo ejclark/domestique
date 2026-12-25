@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dcb6b64",
+    "at": "2026-12-25T17:09:00.538Z",
+    "run": "51819351628",
+    "note": "Call a workout copied only once it is seen online; Fix what a second reader found in the copy check; Let the made-up weeks allow a workout someone put back; +1 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "bee297e",
     "at": "2026-12-25T04:09:14.199Z",
     "run": "51721959260",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T06:13:30.099Z",
     "run": "51263379490",
     "note": "Put Sign in at the top of the front door. Look at screens: lift-body, apps."
-  },
-  {
-    "sha": "717c4f4",
-    "at": "2026-12-23T06:06:02.601Z",
-    "run": "51262299539",
-    "note": "Ask of every new screen item: does it belong, can it be found. Nothing to rate: docs/test/tooling only."
   }
 ]
