@@ -24,14 +24,14 @@ export const JOINTS = {
   armIn: limit('straight arm', 'turns in', 40 + 76.9, 'dva', 0, 'shoulder and forearm together, dva and cdc'),
   wristBack: limit('wrist', 'bends back', 60, 'dva', 20, LOAD),
   wristDown: limit('wrist', 'bends palm down', 70, 'dva'),
-  wristThumb: limit('wrist', 'tips to the thumb', 20, 'dva', 5, 'read from the middle finger\'s knuckle, not from the line the table uses'),
+  wristThumb: limit('wrist', 'tips to the thumb', 20, 'dva', 10, 'the handle lies 18 degrees aslant in this hand, so holding it square to the forearm already reads 18'),
   wristLittle: limit('wrist', 'tips to the little finger', 30, 'dva', 5, 'read from the middle finger\'s knuckle, not from the line the table uses'),
   hipFold: limit('hip', 'folds', 130.4, 'cdc'),
   hipBack: limit('hip', 'opens behind him', 30, 'dva'),
   hipWide: limit('hip', 'goes out', 40, 'dva', 5, LOAD),
   hipAcross: limit('hip', 'goes across', 20, 'dva'),
-  hipOut: limit('hip', 'turns out', 50, 'dva'),
-  hipIn: limit('hip', 'turns in', 40, 'dva'),
+  hipOut: limit('hip', 'turns out', 50, 'dva', 10, 'with the thigh folded and out to the side at once, what counts as not turned shifts by up to that'),
+  hipIn: limit('hip', 'turns in', 40, 'dva', 10, 'the same'),
   kneeBend: limit('knee', 'folds', 137.7, 'cdc', 8.3, LOAD),
   ankleUp: limit('ankle', 'folds', 20, 'dva', 22, 'the table bends a hanging foot; standing on it with the knee ahead, a trained ankle gives about twice that'),
   ankleDown: limit('ankle', 'points', 54.6, 'cdc', 15.4, LOAD),
@@ -49,7 +49,7 @@ export const JOINTS = {
 /** What a lift asks on top of what a body can do: a wrist that holds a weight stays nearly straight, one that leans on something may bend. */
 export const WRIST = { holding: 32, empty: 80 };
 
-const DOWN = [0, -1, 0], AHEAD = [0, 0, 1], LEFT = [1, 0, 0], STRAIGHT = 20, sides = ['L', 'R'], signOf = (s) => (s === 'L' ? 1 : -1);
+const DOWN = [0, -1, 0], AHEAD = [0, 0, 1], LEFT = [1, 0, 0], STRAIGHT = 30, sides = ['L', 'R'], signOf = (s) => (s === 'L' ? 1 : -1);
 const tip = (a, b) => deg(Math.atan2(a, b)), lean = (v) => deg(Math.asin(clamp(v, -1, 1)));
 /** The signed angle from a to b about the direction n. */
 const around = (n, a, b) => tip(dot(cross(a, b), n), dot(a, b));
