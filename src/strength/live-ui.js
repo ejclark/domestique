@@ -72,6 +72,7 @@ export function drawTarget(host, how, step, kit) {
 export function drawName(host, name) {
   const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
   show(host, name, () => [...(lift ? [lift] : []), ...(note ? [el('span', 'st-where', note)] : [])]);
+  host.dataset.long = String((lift ?? '').length > 24); // sized down on a TV, to stay on one line (strength-wide.css)
 }
 
 /** The workout so far, one mark a set. */
@@ -89,7 +90,7 @@ export function drawTank(host, step) {
   const aim = step ? tankAim(step) : null;
   host.hidden = !aim;
   if (!aim) return;
-  show(host, aim.join(), () => [el('span', 'st-key', 'Left in the tank'), ...aim.map((on, n) => {
+  show(host, aim.join(), () => [el('span', 'st-key', 'Leave in the tank'), ...aim.map((on, n) => {
     const mark = el('span', 'st-left', n === 4 ? '4+' : String(n));
     mark.dataset.aim = String(on);
     return mark;
@@ -102,13 +103,28 @@ export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 
 /** What comes after the rest: its name, set and numbers, and its pictures when there is room for them. */
 export function drawNext(words, pics, step, { room }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
-  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', `, ${set}`), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
+  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
   const move = room ? moveFor(step.ex) : null;
   pics.hidden = !move;
   const key = move?.id ?? '';
   if (!move || drawn.get(pics) === key) return;
   drawn.set(pics, key);
   pics.innerHTML = cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' });
+}
+
+/**
+ * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
+ * @param {(weight: number) => void} onPick
+ */
+export function drawLoads(host, name, loads, onPick) {
+  host.hidden = !loads.length;
+  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
+    const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(l.on));
+    b.addEventListener('click', () => onPick(l.weight));
+    return b;
+  }))] : []));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */

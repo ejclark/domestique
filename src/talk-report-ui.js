@@ -1,26 +1,29 @@
 /**
  * The report's buttons (ADR 0036): copy it, share it with Android's own share sheet, read it first, or delete it.
- * Shown in Settings under the listening check, and on the ride's summary when there was talk in it. Nothing is
+ * Shown in Settings under the listening check, and on the ride's summary when there was talk in it, there with no delete
+ * of its own: Discard takes the ride and its report together (Eric, Dec 22). Nothing is
  * sent by the app: a tap puts it on the clipboard or opens the share sheet, and the rider picks where it goes.
  */
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
-export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. It's kept only on this phone and leaves only when you tap. Your key is never in it.";
+export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. It's kept only on this phone and leaves only when you tap. A saved ride keeps its part until you discard the ride. Your key is never in it.";
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids);
   return e;
 };
+/** Names what goes: at the foot of a past ride, "Delete it" read as deleting the ride (Eric, Dec 22). */
+const WIPE = 'Delete report';
 const SURE = 'Tap again to delete';
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog, env: () => object, onChange?: () => void}} o
+ * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog|{sessions: object[], past?: boolean}, env: () => object, onChange?: () => void, wipes?: boolean}} o wipes: offer to delete the report; log.past: it is one past ride's own
  * @returns {(() => void) & {copy?: () => Promise<boolean>}} redraw after the log changes; copy: what the Copy button does (the finish screen's too)
  */
-export function mountReport(host, { log, env, onChange = () => {} }) {
+export function mountReport(host, { log, env, onChange = () => {}, wipes = true }) {
   if (!host) return () => {};
   const text = () => reportText(log.sessions, { ...env(), now: Date.now() });
   const about = make('p', { className: 'hint' });
@@ -28,11 +31,11 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   said.setAttribute('role', 'status');
   const copy = make('button', { type: 'button', className: 'talk-copy', textContent: 'Copy report' });
   const share = make('button', { type: 'button', textContent: 'Share report', hidden: !navigator.share });
-  const wipe = make('button', { type: 'button', textContent: 'Delete it' });
+  const wipe = make('button', { type: 'button', textContent: WIPE });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'talk-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
-  host.replaceChildren(make('p', { className: 'icu-h', textContent: 'Report for the chat' }), about, make('p', { className: 'hint', textContent: HOLDS }), make('div', { className: 'icu-row' }, copy, share, wipe), said, read);
+  host.replaceChildren(make('p', { className: 'icu-h', textContent: 'Report of what the coach heard' }), about, make('p', { className: 'hint', textContent: HOLDS }), make('div', { className: 'icu-row' }, copy, share, ...(wipes ? [wipe] : [])), said, read);
 
   const byHand = () => {
     box.value = text();
@@ -44,7 +47,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   const copyIt = async () => {
     try {
       await navigator.clipboard.writeText(text());
-      said.textContent = 'Copied. Paste it into the chat.';
+      said.textContent = 'Copied. Now paste it where you want to send it.';
       return true;
     } catch {
       byHand();
@@ -71,10 +74,10 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   return Object.assign(() => {
     host.hidden = !log.sessions.length;
     said.textContent = '';
-    wipe.textContent = 'Delete it';
+    wipe.textContent = WIPE;
     read.open = false;
     const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
     const notes = log.sessions.reduce((n, s) => n + tally(s).notes, 0);
-    about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
+    about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard ${log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
   }, { copy: copyIt });
 }

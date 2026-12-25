@@ -48,7 +48,7 @@ test('screens not built yet, unknown ids and unsupported options are skipped wit
 });
 
 test('a state gets the text screens\' defaults, and equal states share one ride', () => {
-  assert.deepEqual(liveState({ at: 700 }), { plan: 'vo2', mode: 'power', persona: 'steady', at: 700, profile: 'owner', view: 'focus', seed: 7 });
+  assert.deepEqual(liveState({ at: 700 }), { plan: 'vo2', mode: 'power', persona: 'steady', at: 700, profile: 'owner', view: 'overview', seed: 7 });
   assert.equal(stateKey(byId('live-03').state), stateKey(byId('live-10').state));
   const plan = shotPlan(selectTasks(bank).tasks, ['day', 'night']);
   assert.equal(plan.length, 8, '4 distinct states x 2 themes');
@@ -77,7 +77,8 @@ test('storage seeds set mode, plan, theme, profile and the two known sensors', (
   assert.deepEqual(coach.bands.hr, [133, 151]);
   assert.equal(s['ride-coach:plan'], 'steady');
   assert.equal(s['ride-coach:theme'], 'night');
-  assert.equal(s['ride-coach:view'], 'focus');
+  assert.equal(s['ride-coach:view'], 'overview', 'the view a ride opens on');
+  assert.equal(seedStorage(byId('live-12').state, 'day')['ride-coach:view'], 'all');
   assert.equal(s['ride-coach:device:hr'], 'px-hr');
   assert.equal(s['ride-coach:device:power'], 'px-power');
   const fresh = JSON.parse(seedStorage(byId('live-03').state, 'day')['ride-coach:coach']);
@@ -183,7 +184,7 @@ test('harness: fake sensors speak the BLE formats the app parses', async () => {
   const { win } = fakeWindow();
   const px = install(win, { epoch: EPOCH, pump: false });
   const devs = await win.navigator.bluetooth.getDevices();
-  assert.deepEqual(devs.map((d) => d.id), ['px-hr', 'px-power']);
+  assert.deepEqual(devs.map((d) => d.id), ['px-hr', 'px-power', 'px-wheel']);
   const server = await devs[1].gatt.connect();
   const ch = await (await server.getPrimaryService(0x1818)).getCharacteristic(0x2a63);
   const got = [];

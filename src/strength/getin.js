@@ -13,21 +13,25 @@
  * loop, Set up -> Start. No loop when a key is drawn from the front, when
  * the keys don't move, or when the Set up card says loop: false.
  *
- * Between two keys the pose is figure.js blend (the rep loop's
- * interpolation), with the nearer key's knee and elbow sides and flags.
- * What the lifter holds is each key's own hold (and, on a step, the
- * load its extra draws: dumbbells drawn in front of the thigh), carried
- * by its wrist: it keeps its place in the hand, turns the short way
- * round (its long axis), and changes shape from one key's drawing to the
- * next. So a dumbbell never floats free of the hand. A load one key
- * doesn't draw follows its wrist: the far hand's the whole way (a still
- * leaves it out because the thigh hides it), the near hand's to half way
- * and goes (set on a peg).
+ * Between two keys the figure moves as a body does (tween.js), and gear is
+ * a set of things (rig.js), each in the picture for the whole loop: tracks()
+ * says for every key whether a thing is held (then it keeps its place in
+ * that hand, turning the short way round) or rests (then it waits where it
+ * lies until the hand gets there, and stays where the hand leaves it). A
+ * key that doesn't draw a thing (the thigh hides it, or nobody has picked
+ * it up yet) doesn't make it vanish. So nothing changes shape, floats free
+ * or pops in and out: test/strength/realism.test.js holds every lift to it.
+ *
+ * Panels, words and arrows on the still cards aren't part of the scene and
+ * stay out of the loop. A Set up step that is only about the gear (load
+ * the bar, bench to the wall) says still: true and isn't a key.
  *
  * Finish: the same loop backwards (Start -> ... -> step 1), the way out.
  * Pure: primitives as card.js draws them; technique-ui.js plays it.
  */
-import { add, sub, lerp2, blend, joints, body } from './figure.js';
+import { add, sub, len, lerp, lerp2, joints, body, FLOOR, THICK } from './figure.js';
+import { gearIn } from './rig.js';
+import { tween } from './tween.js';
 import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, esc, tempoLine, PIC } from './card.js';
 
 /** Seconds a step takes (eased) and the hold at each end of the loop. */
@@ -48,6 +52,7 @@ export function wayIn(move) {
   const steps = setupCards(move);
   let keys = steps.length >= 2 ? [...steps, 'start'] : set.ghost === 'start' ? ['setup', 'start'] : null;
   if (!keys || !sameView(move, keys)) return null;
+  keys = keys.filter((k) => !cardOf(move, k).still);
   keys = keys.filter((k, i) => i === keys.length - 1 || !samePose(poseOf(move, k), poseOf(move, keys[i + 1])));
   return keys.length >= 2 ? keys : null;
 }
@@ -92,48 +97,27 @@ function span(keys, at) {
   return { a: keys[i], b: keys[i + 1], u, near: u < 0.5 ? keys[i] : keys[i + 1] };
 }
 
-/** Non-index tags on a point array (a hip's out / stand flags). */
-const tags = (pt) => Object.fromEntries(Object.entries(pt ?? {}).filter(([k]) => Number.isNaN(Number(k))));
-
-/**
- * A foot's angle (degrees) from a to b the short way round; half a turn
- * apart (sitting, toes forward, to lying, toes the other way) it turns
- * toes up, never down through the floor.
- */
-export function footTurn(a, b, u) {
-  let d = ((((b - a) % 360) + 540) % 360) - 180;
-  if (u <= 0) return a;
-  if (u >= 1) return b;
-  if (Math.abs(d) === 180 && Math.sin(((a + d / 2) * Math.PI) / 180) > 0) d = -d;
-  return a + d * u;
-}
-
-/** blend(a, b, u), keeping the nearer pose's knee and elbow sides, facing and flags (so u 0 and 1 are the keys exactly); feet turn the short way. */
-export function tweenPose(a, b, u) {
-  const near = u < 0.5 ? a : b;
-  const p = u < 0.5 ? blend(a, b, u) : blend(b, a, 1 - u);
-  for (const side of ['near', 'far']) p.legs[side].foot = footTurn(a.legs[side].foot, b.legs[side].foot, u);
-  return { ...near, ...p, hip: Object.assign(p.hip, tags(near.hip)) };
-}
-
 /** The pose at a loop point (0..n over wayIn's keys). */
 export function wayPose(move, at) {
   const { a, b, u } = span(wayIn(move), at);
-  return tweenPose(poseOf(move, a), poseOf(move, b), u);
+  return tween(poseOf(move, a), poseOf(move, b), u);
 }
 
-// ---- what the lifter holds, carried by the wrist -------------------------------
+// ---- the gear: things that last the whole loop ------------------------------------
 
-/** A mark that is the load itself, not a plan / fault / ghost mark, word or panel. */
-const OFF = new Set(['ghost', 'cyan', 'lime', 'amber', 'rule']);
-const isLoad = (p) => p.k !== 'text' && !OFF.has(p.c) && !OFF.has(p.stroke);
+/** How near a hand has to be to a thing's middle to be holding it. */
+const GRIP = 16;
+/** A thing this close to where the next key's hand takes it is lying there already. */
+const SNAP = 12;
 
-/** A key's load on its own joints: far (behind the far leg), near, and whether near is drawn over the near arm (a step's extra). */
-export function loadOf(move, key, j) {
+/** Everything a key's still card draws that isn't the body: its kit and what the lifter holds. top: drawn over the arm. */
+function drawnAt(move, key, j) {
   const card = cardOf(move, key);
-  const h = (card.hold ?? move.hold)(j, isSetup(key) ? 'setup' : key);
-  const ext = isSetup(key) && card.extra ? card.extra(j).filter(isLoad) : [];
-  return { far: h.far, near: [...h.near, ...ext], top: ext.length > 0 };
+  const kk = isSetup(key) ? 'setup' : key;
+  const h = (card.hold ?? move.hold)(j, kk);
+  const own = card.kit ? card.kit(j, kk) : [];
+  const extra = card.extra ? card.extra(j) : [];
+  return [...gearIn([...own, ...h.far, ...h.near]).map((g) => ({ ...g, top: false })), ...gearIn([...(h.over ?? []), ...extra]).map((g) => ({ ...g, top: true }))];
 }
 
 /** Every point of a primitive list. */
@@ -148,64 +132,95 @@ export function pointsOf(prims) {
   return out;
 }
 
-/** The primitives with every point moved by T (sizes kept). */
-function mapPoints(prims, T) {
-  return prims.map((p) => {
-    const q = { ...p };
-    if (p.a) { q.a = T(p.a); q.b = T(p.b); }
-    if (p.pts) q.pts = p.pts.map(T);
-    if (p.at) q.at = T(p.at);
-    if (p.k === 'rect') [q.x, q.y] = T([p.x, p.y]);
-    return q;
-  });
-}
-
-const rot = (v, th) => [v[0] * Math.cos(th) - v[1] * Math.sin(th), v[0] * Math.sin(th) + v[1] * Math.cos(th)];
-const mean = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
-
-/** The long axis of a point cloud (radians), or null when it has none (round, like an EZ bar end-on). */
-function axisOf(pts, c) {
-  let xx = 0, yy = 0, xy = 0;
-  for (const p of pts) { const dx = p[0] - c[0], dy = p[1] - c[1]; xx += dx * dx; yy += dy * dy; xy += dx * dy; }
-  const tr = xx + yy, det = xx * yy - xy * xy;
-  const disc = Math.sqrt(Math.max(tr * tr / 4 - det, 0));
-  const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
-  return l1 > 2 * Math.max(l2, 1e-6) ? 0.5 * Math.atan2(2 * xy, xx - yy) : null;
-}
-
-/** The turn from axis a to axis b the short way round (an axis has no head or tail): -90° .. 90°. */
-function turn(a, b) {
-  if (a === null || b === null) return 0;
-  let d = b - a;
-  while (d > Math.PI / 2) d -= Math.PI;
-  while (d <= -Math.PI / 2) d += Math.PI;
+/** The turn from one way a handle points to another, the short way round (a handle has no head or tail): -90 .. 90 degrees. */
+export function turn(a, b) {
+  let d = (b - a) % 180;
+  if (d > 90) d -= 180;
+  if (d <= -90) d += 180;
   return d;
 }
 
+/** A thing drawn somewhere else: made again there (a dumbbell), or its own lines moved and turned as one piece. */
+export function placed(g, at, { deg = g.deg, scale = g.scale, yaw = g.yaw } = {}) {
+  if (g.make) return g.make(at, { deg, scale, yaw, faint: g.faint, cup: g.cup });
+  const th = ((deg - g.deg) * Math.PI) / 180;
+  const T = (p) => { const [x, y] = sub(p, g.at); return add(at, [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]); };
+  return g.prims.map((p) => ({ ...p, ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}) }));
+}
+
+const lowest = (g) => Math.max(...g.prims.flatMap((p) => pointsOf([p]).map((q) => q[1] + (p.r ?? 0))));
+
 /**
- * One load, A (drawn on key a, wrist wa) to B (key b, wrist wb), at u
- * with the wrist now at w. Its middle keeps its place against the wrist
- * (blended between the keys), it turns the short way round its long axis,
- * and each point moves toward the nearest point of the other key's
- * drawing, so u 0 draws A and u 1 draws B exactly. Each side draws its
- * own primitives (A's up to half way, then B's). A load only one key
- * draws follows its wrist to half way and goes; with hidden (the far
- * hand's load, which a still leaves out because the body hides it, not
- * because it was set down) it follows its wrist the whole way.
+ * The things in a move's way-in loop: { still: scenery primitives, things:
+ * [{ id, hand, far, top, look, at: [per key] }] }. A key's entry is { deg,
+ * scale, off } while held (off: its middle from the wrist, or from the
+ * hips for a pad that lies on them) or { deg, scale,
+ * spot } while it rests. look: how it is drawn, from the last key that
+ * draws it, so its color and size never change on the way.
  */
-export function carry(A, wa, B, wb, w, u, { hidden = false } = {}) {
-  if (!A.length || !B.length) {
-    const [P, wp, show] = A.length ? [A, wa, hidden || u < 0.5] : [B, wb, hidden || u >= 0.5];
-    return P.length && show ? mapPoints(P, (p) => add(p, sub(w, wp))) : [];
+export function tracks(move) {
+  const keys = wayIn(move);
+  const js = keys.map((k) => joints(poseOf(move, k)));
+  const still = new Map();
+  const seen = keys.map((k, i) => {
+    const all = drawnAt(move, k, js[i]);
+    for (const g of all.filter((x) => x.still)) still.set(JSON.stringify(g.prims), g.prims);
+    return all.filter((x) => !x.still);
+  });
+  // a pair: the dim one is the far hand's. A thing on its own is one thing, however it is drawn.
+  const kinds = [...new Set(seen.flat().map((g) => g.kind))];
+  const things = [];
+  for (const kind of kinds) {
+    const pair = seen.some((l) => l.filter((g) => g.kind === kind).length > 1);
+    for (const far of pair ? [true, false] : [false]) {
+      const per = seen.map((l) => l.find((g) => g.kind === kind && (!pair || (g.faint || g.side === 'far') === far)) ?? null);
+      if (per.some(Boolean)) things.push(track(per, js, { id: `${kind}${pair ? (far ? ' far' : ' near') : ''}`, far, pair }));
+    }
   }
-  const pa = pointsOf(A), pb = pointsOf(B);
-  const ca = mean(pa), cb = mean(pb);
-  const th = turn(axisOf(pa, ca), axisOf(pb, cb));
-  const c = add(w, lerp2(sub(ca, wa), sub(cb, wb), u));
-  const [P, cp, qs, cq, t, v] = u < 0.5 ? [A, ca, pb, cb, th, u] : [B, cb, pa, ca, -th, 1 - u];
-  const Q = qs.map((q) => rot(sub(q, cq), -t)); // the other drawing, turned back into this one's frame
-  const nearest = (l) => Q.reduce((best, q) => ((q[0] - l[0]) ** 2 + (q[1] - l[1]) ** 2 < (best[0] - l[0]) ** 2 + (best[1] - l[1]) ** 2 ? q : best), Q[0]);
-  return mapPoints(P, (p) => { const l = sub(p, cp); return add(c, rot(lerp2(l, nearest(l), v), v * t)); });
+  return { still: [...still.values()].flat(), things };
+}
+
+/** Which way a thing points. */
+const way = ({ deg, scale, yaw = 0 }) => ({ deg, scale, yaw });
+
+/** Where a thing is carried: a hand, or the hips it lies on. */
+const handOf = (j, hand) => (hand === 'hip' ? j.hip : j[hand].wrist);
+
+/** One thing over the keys: which hand has it, and at each key where it is. */
+function track(per, js, { id, far, pair }) {
+  const reachOf = (s) => per.reduce((sum, g, i) => sum + (g ? Math.min(len(sub(g.at, js[i][s].wrist)), GRIP * 2) : 0), 0);
+  const hand = per.some((g) => g?.onHips) ? 'hip' : pair ? (far ? 'far' : 'near') : reachOf('far') < reachOf('near') ? 'far' : 'near';
+  const grip = (i) => handOf(js[i], hand);
+  const held = (g, i) => hand === 'hip' || len(sub(g.at, grip(i))) <= GRIP;
+  const at = per.map((g, i) => g && (held(g, i) ? { ...way(g), off: sub(g.at, grip(i)) } : { ...way(g), spot: g.at }));
+  const first = at.findIndex(Boolean);
+  at.forEach((x, i) => {
+    if (x) return;
+    const last = at.slice(0, i).findLast(Boolean);
+    if (last) at[i] = last; // hidden behind the body: still where it was, in the hand or lying there
+    else at[i] = lowest(per[first]) > FLOOR - 6 ? { ...way(per[first]), spot: per[first].at } : at[first]; // not picked up yet: on the floor where the hand will take it
+  });
+  // lying a touch away from where the hand takes it: it lies where the hand takes it
+  at.forEach((x, i) => { const n = at[i + 1]; if (x.spot && n?.off) { const take = add(grip(i + 1), n.off); if (len(sub(take, x.spot)) <= SNAP) at[i] = { ...way(n), spot: take }; } });
+  // a handle turns on from where it was (152° and -28° look the same, but not on the way there)
+  at.forEach((x, i) => { if (i) at[i] = { ...x, deg: at[i - 1].deg + turn(at[i - 1].deg, x.deg) }; });
+  const end = per.findLast(Boolean);
+  const dim = per.find((g) => g && !g.side) ?? end;
+  return { id, hand, far: hand === 'far' && pair, top: per.some((g, i) => g?.top && held(g, i)), look: { ...end, faint: pair ? far : end.faint, ...(end.make ? {} : { prims: end.prims }), ...(pair && far ? { faint: dim.faint } : {}) }, at };
+}
+
+/** A thing's primitives between key i and the next, u of the way, with the hands of j. */
+function thingAt(t, i, u, j) {
+  const a = t.at[i];
+  const b = t.at[i + 1] ?? a;
+  const deg = lerp(a.deg, b.deg, u);
+  const scale = lerp(a.scale, b.scale, u);
+  const yaw = lerp(a.yaw, b.yaw, u);
+  const wrist = handOf(j, t.hand);
+  if (a.spot && b.spot) return placed(t.look, lerp2(a.spot, b.spot, u), { deg, scale, yaw });
+  if (a.spot) return placed(t.look, a.spot, way(a)); // it waits for the hand
+  if (b.spot) return placed(t.look, lerp2(add(wrist, a.off), b.spot, u ** 4), { deg, scale, yaw }); // carried to where it is set down
+  return placed(t.look, add(wrist, lerp2(a.off, b.off, u)), { deg, scale, yaw });
 }
 
 // ---- the picture -------------------------------------------------------------------
@@ -216,36 +231,44 @@ export function carry(A, wa, B, wb, w, u, { hidden = false } = {}) {
  * at: 0..n over wayIn's keys. start: the weight in words, under the floor.
  */
 export function wayScene(move, at, { start = null } = {}) {
-  const { j, far, near, top, key } = wayFrame(move, at);
+  const { j, items, still, key } = wayFrame(move, at);
   const f = body(j);
-  const card = cardOf(move, key);
+  const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
   const P = [
-    ...(card.kit ?? move.kit)(j, isSetup(key) ? 'setup' : key),
-    ...f.farArm, ...far, ...f.farLeg, ...f.trunk, ...f.nearLeg,
-    ...(top ? [] : near), ...f.nearArm, ...(top ? near : []),
+    ...still, ...move.kit(j, isSetup(key) ? 'setup' : key),
+    ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
+    ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];
   const out = [...cardFrame(PIC), ...scaled(move, P)];
   if (start) out.push(startLine(start));
   return out;
 }
 
+/** A thing drawn over the arm that holds it: a navy edge so it parts from the light body, and the fist back round its handle. */
+function onTop(t, j) {
+  const fist = { k: 'circle', at: j[t.hand].wrist, r: THICK.fist, c: t.far ? 'far' : 'body' };
+  const edge = t.prims.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: (p.sw ?? 0) + 3.5 }));
+  return [...edge, ...t.prims, { ...fist, r: fist.r + 1.75, c: 'bg' }, fist];
+}
+
+const plans = new WeakMap();
+const planOf = (move) => { if (!plans.has(move)) plans.set(move, tracks(move)); return plans.get(move); };
+
 /**
- * A loop point's figure and load, in pose units: j (joints), far and near
- * (the loads, carried by their wrists), top (near drawn over the near arm)
- * and key (the nearer key card, whose kit draws).
+ * A loop point's figure and gear, in pose units: j (joints), items (each
+ * thing: id, hand, far, top, prims), still (scenery), key (the nearer key
+ * card), and near / far (the gear by the hand that has it).
  */
 export function wayFrame(move, at) {
   const keys = wayIn(move);
   if (!keys) throw new Error(`${move.id} has no way-in loop`);
-  const { a, b, u, near: key } = span(keys, at);
-  const ja = joints(poseOf(move, a)), jb = joints(poseOf(move, b));
-  const j = joints(tweenPose(poseOf(move, a), poseOf(move, b), u));
-  const la = loadOf(move, a, ja), lb = loadOf(move, b, jb);
-  return {
-    j, key, top: (u < 0.5 ? la : lb).top,
-    far: carry(la.far, ja.far.wrist, lb.far, jb.far.wrist, j.far.wrist, u, { hidden: true }),
-    near: carry(la.near, ja.near.wrist, lb.near, jb.near.wrist, j.near.wrist, u),
-  };
+  const { a, u, near: key } = span(keys, at);
+  const i = keys.indexOf(a);
+  const j = joints(wayPose(move, at));
+  const { still, things } = planOf(move);
+  const items = things.map((t) => ({ id: t.id, hand: t.hand, far: t.far, top: t.top, prims: thingAt(t, i, u, j) }));
+  const of = (side) => items.filter((t) => (t.hand === 'far' ? 'far' : 'near') === side).flatMap((t) => t.prims);
+  return { j, key, items, still, near: of('near'), far: of('far') };
 }
 
 /** A loop frame as an SVG element string (the rep loop's frame size and class). */

@@ -7,9 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { understand, answer, powerLine, talkFacts } from '../../src/talk.js';
-import { listenOnce, deafLine, costSaid } from '../../src/talk-ui.js';
 import { Talk, ANSWER_WAIT_MS, MAX_CALLS } from '../../src/talk-session.js';
-import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, costUsd, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
+import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, tryClaude, costUsd, costSaid, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
 import { Director } from '../../src/director.js';
 import { Reserve } from '../../src/zones.js';
 import { Plan } from '../../src/plan.js';
@@ -161,7 +160,7 @@ test('a warning cuts in on an answer, and an answer never holds a warning back',
   assert.equal(director.say('Heart rate near your max. Ease off.', 'warn'), true);
   c.wind(20000); talk.said('power'); c.wind(500);
   assert.equal(director.say('Ease under 180 watts.', 'nudge'), true);
-  assert.equal(spoken.length, 4);
+  assert.match(spoken[1], /near your max/); assert.match(spoken.at(-1), /under 180/); // the answer it cut comes back after it, never before
 });
 
 test('anything else goes to Claude with the live numbers, and the reply is spoken', async () => {
@@ -217,27 +216,6 @@ test('after the ride stops nothing is answered, not even a reply still on its wa
   assert.equal(r.spoken.length, 0);
 });
 
-// ---- hearing one line ----
-
-/** A stand-in for the browser's recogniser: plays a script on start. */
-const ears = (script) => class { start() { queueMicrotask(() => script(this)); } stop() { this.onend?.(); } };
-const line = (...texts) => ({ results: texts.map((t) => Object.assign([{ transcript: t }], { isFinal: true })) });
-
-test('one tap, one line heard, even when Android repeats it as it grows or never marks it final', async () => {
-  const grow = ears((r) => { r.onresult(line('what')); r.onresult(line('what', "what's my", "what's my power")); r.onend(); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: grow }).done, { text: "what's my power" });
-  const split = ears((r) => { r.onresult(line('how long', 'can I hold this')); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: split }).done, { text: 'how long can I hold this' });
-});
-
-test('when the phone hears nothing it says why and points to the tap questions', async () => {
-  assert.equal((await listenOnce({ Recognition: ears((r) => { r.onerror({ error: 'not-allowed' }); r.onend(); }) }).done).error, 'not-allowed');
-  assert.equal((await listenOnce({ Recognition: ears((r) => r.onend()) }).done).error, 'no-speech');
-  assert.equal((await listenOnce({ Recognition: null }).done).error, 'unsupported');
-  for (const e of ['not-allowed', 'no-speech', 'unsupported', 'network', 'audio-capture']) assert.match(deafLine(e), /Tap a question instead/, e);
-  assert.match(deafLine('no-speech'), /on a call/);
-});
-
 // ---- the Claude request ----
 
 test('the request is what the API docs show for this model: no thinking off, no sampling settings', () => {
@@ -291,6 +269,24 @@ test('Test the connection says plainly that it worked, or what to do', async () 
   assert.equal(costSaid(0.0002), 'under 1 cent'); assert.equal(costSaid(0.034), 'about 3 cents');
 });
 
+test('a pasted key is tested before it is kept: a refused one is not, one with no credit or no signal is', async () => {
+  const answer = (status, body = {}) => ({ fetchImpl: async () => ({ ok: status === 200, status, json: async () => body }) });
+  const good = answer(200, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ready' }], usage: { input_tokens: 15, output_tokens: 20 } });
+  const s = store();
+  let r = await tryClaude(s, ` ${FAKE_KEY} `, good);
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [true, true, FAKE_KEY]); assert.match(r.text, /^Connected.*under 1 cent/);
+  r = await tryClaude(s, 'sk-ant-wrong', answer(401));
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, false, FAKE_KEY], 'the key before it stays'); assert.match(r.text, /turned this key down.*wasn't kept/);
+  r = await tryClaude(s, 'sk-ant-empty', answer(400, { error: { message: 'Your credit balance is too low' } }));
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, 'sk-ant-empty']); assert.match(r.text, /no credit left/);
+  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } });
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, FAKE_KEY]); assert.match(r.text, /Couldn't reach Claude/);
+  let asked = 0;
+  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; } });
+  assert.deepEqual([asked, loadClaude(s)], [0, FAKE_KEY], 'nothing that is no Claude key is sent or kept');
+  assert.ok(!r.text.includes('madeup0'));
+});
+
 test('the coach is told to stay short, use only the numbers given, and send a rider in trouble for help', () => {
   assert.match(SYSTEM, /under 25 words/); assert.match(SYSTEM, /never make up a reading/); assert.match(SYSTEM, /chest pain/);
 });
@@ -321,15 +317,14 @@ test('the key is kept in one place, can be forgotten, and never reaches diagnost
 // ---- the page ----
 
 test('Settings and the ride page: hidden without a key, plain about where the key and the sound go', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-bar"[^>]*data-key="false"/); // says the mic needs a key, never hides it (Eric, Dec 21)
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /id="talk-key" type="password"/);
-  const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="diag-copy"'));
+  const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="speed-home"'));
   for (const re of [/only on this phone/, /sent only to Anthropic/, /could copy it/, /Google/, /spending limit/, /Remove key/, /Test the connection/, /https:\/\/platform\.claude\.com\/keys\/api-keys/]) assert.match(box, re);
 });
 
-test('every tap question gets an answer: one from the ride, one from Claude', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+test('the one tap question goes to Claude: his power is already the biggest thing on screen', () => {
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const asks = [...html.matchAll(/data-ask="([^"]+)"/g)].map((m) => understand(m[1]));
-  assert.deepEqual(asks, ['power', null]);
+  assert.deepEqual(asks, [null]);
 });

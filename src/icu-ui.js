@@ -12,17 +12,17 @@ import { isClaudeKey, notForIcu, KEPT_CLAUDE } from './key-kind.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
 import { historyView } from './icu-history-view.js';
 import { readinessView } from './readiness.js';
-import { comebackOffer, comebackState } from './comeback.js';
+import { comebackOffer, comebackState, easeNow, isEased, loadComeback, COMEBACK } from './comeback.js';
 
-/** Comeback zones in use or set aside on this phone: {from, to, at} or {skip: 'day:watts'}. */
-export const COMEBACK = 'ride-coach:comeback';
 import { stampAnchor } from './baseline.js';
 import { mountReady, storedPicks } from './part-adapt.js';
+import { phone } from './saved.js';
 
 export { ICU_LAST };
 const $ = (id) => document.getElementById(id);
 
-function loadLast(storage) {
+/** The last read of intervals.icu, and the last one that worked. */
+export function loadLast(storage) {
   try {
     return JSON.parse(storage.getItem(ICU_LAST)) ?? { read: null, good: null };
   } catch {
@@ -51,14 +51,14 @@ const put = (el, text) => {
 };
 
 /** "How your bests changed" (icu-history-view.js) in Your power curve. */
-function renderHistory(v) {
+function renderHistory(v, eased) {
   const box = $('curve-history');
   if (!box) return;
   box.hidden = !v;
   if (!v) return;
   $('curve-history-head').textContent = v.head;
   $('curve-history-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  put($('curve-history-action'), v.action);
+  put($('curve-history-action'), eased ? '' : v.action); // eased already: "set FTP to that" is done
 }
 
 /** "Today's readiness" (readiness.js): Garmin HRV, sleep and resting heart rate against your own normal. */
@@ -73,16 +73,18 @@ function renderReadiness(read, now) {
   $('icu-ready-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
 }
 
-/** The start-screen glance (index.html #ready-today), above Show me a ride. */
+/** The start-screen glance (ride.html #ready-today), on top of the workout it helps pick. */
 function renderReadyToday(read, now) {
   const box = $('ready-today');
   if (!box) return;
   const g = read?.wellness ? readinessView(read.wellness, now, read.ridesWithPower90 ?? 0)?.glance : null;
   box.hidden = !g;
   if (!g) return;
-  $('ready-today-sum').textContent = g.summary;
+  const [call, ...more] = g.summary.split(' \u00b7 ');
+  $('ready-today-sum').textContent = call;
+  $('ready-today-more').textContent = `${more.join(' \u00b7 ')}, from Garmin`;
   $('ready-today-lines').replaceChildren(...g.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, storedPicks(globalThis.localStorage)); // parts library, blind round 3
+  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, storedPicks(phone)); // parts library, blind round 3
 }
 
 /**
@@ -123,10 +125,10 @@ export function setupIcu({ coach, storage, onChange }) {
     put(el.next, s.curve?.next);
     const curveIcu = $('curve-icu'); // "Your power curve" shows the same bests, with their source
     if (curveIcu) put(curveIcu, icuBestsLine(last.good));
-    renderHistory(historyView(last.good, Date.now()));
+    renderComeback(); // first: it may ease the FTP that the rest speaks of
+    renderHistory(historyView(last.good, Date.now()), isEased(loadComeback(storage), coach.anchors.power));
     renderReadiness(last.good, Date.now());
     renderReadyToday(last.good, Date.now());
-    renderComeback();
     return s;
   };
 
@@ -147,6 +149,7 @@ export function setupIcu({ coach, storage, onChange }) {
     storage.setItem(ICU_LAST, JSON.stringify(last));
     undo = null;
     render();
+    window.dispatchEvent(new Event('domestique:read'));
   };
 
   /** Say so and keep nothing. */
@@ -209,56 +212,57 @@ export function setupIcu({ coach, storage, onChange }) {
     if (lthrBox) lthrBox.value = coach.anchors.lthr ? String(coach.anchors.lthr) : '';
   }
 
-  /** The comeback offer or its state, under today's readiness on the start screen. */
+  /** Set the FTP that coaches, and tell the page. */
+  function useFtp(watts, at) {
+    coach.anchors.power = watts;
+    coach.anchorsAt ??= {};
+    if (at) stampAnchor(coach.anchorsAt, 'power', at);
+    syncBoxes();
+    onChange();
+    render();
+  }
+
+  /** Coming back after a break (comeback.js): eased by itself once, or offered on the power page after the rider took it back. */
   const cbBox = $('comeback');
-  const cbLoad = () => { try { return JSON.parse(storage.getItem(COMEBACK)) ?? {}; } catch { return {}; } };
+  const ease = (o) => {
+    storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), day: o.lastDay, prevAt: coach.anchorsAt?.power ?? null }));
+    useFtp(o.estimate, Date.parse(`${o.lastDay}T12:00:00Z`));
+  };
+  const cbOffer = () => (last.good ? comebackOffer({ ftp: coach.anchors.power, eftp: last.good.eftp, now: Date.now() }) : null);
   function renderComeback() {
+    $('rests-ftp').textContent = `Your targets rest on FTP ${coach.anchors.power} W, the power you can hold for about an hour.`;
+    window.dispatchEvent(new Event('domestique:numbers'));
     if (!cbBox) return;
-    const cb = cbLoad();
-    const btn = { use: $('comeback-use'), skip: $('comeback-skip'), undo: $('comeback-undo') };
-    if (cb.to && coach.anchors.power === cb.to) {
-      const st = comebackState(cb, Date.now());
-      $('comeback-text').textContent = st.text;
-      btn.use.hidden = btn.skip.hidden = true;
-      btn.undo.hidden = false;
-      btn.undo.textContent = `Back to ${cb.from} W`;
-      cbBox.hidden = false;
-      return;
+    const cb = loadComeback(storage);
+    const [use, undo] = [$('comeback-use'), $('comeback-undo')];
+    const o = cbOffer();
+    // never under a rider mid-ride: the next look at the start screen does it
+    if (easeNow(o, cb, coach.anchorsAt?.power ?? null, Date.now() - (last.good?.at ?? 0)) && document.body.dataset.riding !== 'true') return ease(o);
+    const eased = isEased(cb, coach.anchors.power);
+    cbBox.hidden = !eased && !o;
+    use.hidden = eased;
+    undo.hidden = !eased;
+    if (eased) {
+      $('comeback-text').textContent = comebackState(cb, Date.now()).text;
+      undo.textContent = `Back to ${cb.from} W`;
+    } else if (o) {
+      $('comeback-text').textContent = o.text;
+      use.textContent = o.label;
     }
-    const o = last.good ? comebackOffer({ ftp: coach.anchors.power, eftp: last.good.eftp, now: Date.now() }) : null;
-    if (!o || cb.skip === `${o.lastDay}:${o.estimate}`) { cbBox.hidden = true; return; }
-    $('comeback-text').textContent = o.text;
-    btn.use.textContent = o.label;
-    btn.skip.textContent = o.keep;
-    btn.use.hidden = btn.skip.hidden = false;
-    btn.undo.hidden = true;
-    cbBox.hidden = false;
-    cbBox.dataset.offer = JSON.stringify(o);
   }
   if (cbBox) {
     $('comeback-use').addEventListener('click', () => {
-      const o = JSON.parse(cbBox.dataset.offer ?? 'null');
-      if (!o) return;
-      storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), prevAt: coach.anchorsAt?.power ?? null }));
-      coach.anchors.power = o.estimate;
-      stampAnchor((coach.anchorsAt ??= {}), 'power', Date.parse(`${o.lastDay}T12:00:00Z`));
-      syncBoxes();
-      onChange();
-      render();
-    });
-    $('comeback-skip').addEventListener('click', () => {
-      const o = JSON.parse(cbBox.dataset.offer ?? 'null');
-      if (o) storage.setItem(COMEBACK, JSON.stringify({ skip: `${o.lastDay}:${o.estimate}` }));
-      renderComeback();
+      const o = cbOffer();
+      if (o) ease(o);
     });
     $('comeback-undo').addEventListener('click', () => {
-      const cb = cbLoad();
+      const cb = loadComeback(storage);
       if (!cb.from) return;
-      coach.anchors.power = cb.from;
-      coach.anchorsAt ??= {};
+      const day = cb.day ?? last.good?.eftp?.at(-1)?.day;
+      storage.setItem(COMEBACK, JSON.stringify(day ? { skip: `${day}:${cb.to}` } : {})); // taken back: not eased again for this break
+      useFtp(cb.from, null);
       if (cb.prevAt) coach.anchorsAt.power = cb.prevAt;
-      storage.removeItem(COMEBACK);
-      syncBoxes();
+      else delete coach.anchorsAt.power;
       onChange();
       render();
     });

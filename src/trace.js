@@ -338,6 +338,16 @@ export class TraceView {
     if (this.el) this.el.innerHTML = '';
   }
 
+  /** The seconds ridden before this page opened, for a ride that goes on. @param {object[]} samples one a second */
+  catchUp(samples, anchors) {
+    for (const s of samples.filter((x) => !x.held)) {
+      for (const [m, v] of [['power', s.watts], ['hr', s.hr]]) {
+        const z = zoneOf(m, v, anchors[m]);
+        if (z) this.zoneMs[m][z.i] += 1000;
+      }
+    }
+  }
+
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */

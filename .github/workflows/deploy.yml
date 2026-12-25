@@ -1,7 +1,8 @@
-# Test and ship (docs/ship-safety.md). On a push to main: test and build at
-# once, publish to GitHub Pages, smoke-check the live site
-# (tools/smoke/check.mjs rides the demo in headless Chrome), and if the smoke
-# fails put the last green build back live in the same job. PRs only test.
+# Test and ship (docs/ship-safety.md). On a push to main: the tests and the
+# end-to-end run, on a machine each; then build, publish to GitHub Pages and
+# smoke-check the live site
+# (tools/smoke/check.mjs rides the demo and opens every page), and if the smoke
+# fails put the last green build back live in the same job. PRs run the same gate.
 # A manual run with a sha puts that commit live (one-step rollback,
 # tools/rollback.sh); drill=true fails the smoke on purpose to prove the
 # auto-revert. A push that changes only docs/, metrics/, .claude/ or *.md
@@ -30,19 +31,88 @@ permissions:
 env:
   SITE_URL: https://ejclark.github.io/domestique/
 
+# One run on main at a time, tests and ship together: a running ship always
+# finishes, smoke and revert included, so no build is left live unchecked, and
+# an older push whose tests ran longer never goes live over a newer one. A
+# newer push waits, and replaces any older one still waiting. Pull requests
+# and other branches wait for nobody.
+concurrency:
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'pages' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
-  test:
-    if: github.event_name == 'pull_request'
+  # What a ship waits for, and a pull request runs the very same two jobs
+  # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
+  # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
+  unit:
+    if: ${{ !inputs.sha }}
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
+      - name: Gate
+        # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
+        # never wrote a failure down and the gate waited out its full time.
+        run: |
+          (rc=0; timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
+          # A hung test once held the pages lock for 25 min and blocked every
+          # deploy behind it (incident 2026-12-19): tests get 5 min, the gate 6.
+          # Dec 20: eight failing runs each held the queue 6 min after their tests had
+          # ended (summary printed, process never exited). So the gate also stops on the
+          # test summary: tests end, the gate answers within seconds, pass or fail.
+          for i in $(seq 1 1200); do
+            [ -f "$RUNNER_TEMP/test.rc" ] && break
+            grep -q '^# duration_ms' "$RUNNER_TEMP/test.log" 2>/dev/null && { sleep 3; break; }
+            sleep 0.3
+          done
+          cat "$RUNNER_TEMP/test.log"
+          if [ -f "$RUNNER_TEMP/test.rc" ]; then rc=$(cat "$RUNNER_TEMP/test.rc")
+          elif grep -q '^# duration_ms' "$RUNNER_TEMP/test.log" 2>/dev/null; then
+            fails=$(grep -m1 '^# fail ' "$RUNNER_TEMP/test.log" | awk '{print $3}'); rc=$([ "${fails:-1}" = 0 ] && echo 0 || echo 1)
+            echo "Tests ended but the process did not exit; reading the summary (fail ${fails:-?})"
+          else echo "Tests did not finish in 6 min"; exit 124; fi
+          [ "$rc" = 0 ] || { echo "Tests failed, or ran out of their 5 min (exit $rc): nothing goes live"; exit "$rc"; }
+          # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
+          # the run must count at least the floor in test/floor.json (P-319).
+          ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
+          floor=$(node -p "require('./test/floor.json').tests")
+          if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
+
+  e2e:
+    if: ${{ !inputs.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The layout check it holds failed for a night while changes went live,
+      # because only the nightly ran it (docs/adr/0049)
+      - name: End to end on the owner's phone size
+        run: |
+          e=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          cut -c1-400 "$RUNNER_TEMP/e2e.log"
+          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+
+  # The one name a pull request has to pass
+  test:
+    if: always() && github.event_name == 'pull_request'
+    needs: [unit, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]'
 
   ship:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Both passed, or it is a rollback to a commit that passed when it shipped.
+    # `!cancelled()` lets a rollback through with the two skipped; without it a
+    # skipped job skips whatever needs it.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success')) }}
+    needs: [unit, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -53,29 +123,14 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
-    # A running ship always finishes, smoke and revert included, so no build
-    # is left live unchecked; a newer push waits, and replaces any older one
-    # still waiting.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       SRC: ${{ inputs.sha && '_rollback' || '.' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        if: ${{ !inputs.sha }}
         with:
           node-version: 22
-      # Tests run in the background while the site builds and uploads; the
-      # Gate step waits for them before anything goes live. Chrome opens once
-      # meanwhile, so the smoke ride starts warm (cold, it costs ~4 s more).
-      - name: Start tests
-        if: ${{ !inputs.sha }}
-        run: |
-          (timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
-          (google-chrome --headless=new --no-sandbox --disable-gpu --dump-dom about:blank > /dev/null 2>&1 &)
       # Docs-only since what is live: test, but leave the site alone. Any
       # doubt or error deploys (outputs empty reads as deploy).
       - name: Plan
@@ -105,30 +160,6 @@ jobs:
         if: steps.plan.outputs.deploy != 'false'
         with:
           path: _site
-      - name: Gate
-        if: ${{ !inputs.sha }}
-        run: |
-          # A hung test once held the pages lock for 25 min and blocked every
-          # deploy behind it (incident 2026-12-19): tests get 5 min, the gate 6.
-          # Dec 20: eight failing runs each held the queue 6 min after their tests had
-          # ended (summary printed, process never exited). So the gate also stops on the
-          # test summary: tests end, the gate answers within seconds, pass or fail.
-          for i in $(seq 1 1200); do
-            [ -f "$RUNNER_TEMP/test.rc" ] && break
-            grep -q '^# duration_ms' "$RUNNER_TEMP/test.log" 2>/dev/null && { sleep 3; break; }
-            sleep 0.3
-          done
-          if [ -f "$RUNNER_TEMP/test.rc" ]; then rc=$(cat "$RUNNER_TEMP/test.rc")
-          elif grep -q '^# duration_ms' "$RUNNER_TEMP/test.log" 2>/dev/null; then
-            fails=$(grep -m1 '^# fail ' "$RUNNER_TEMP/test.log" | awk '{print $3}'); rc=$([ "${fails:-1}" = 0 ] && echo 0 || echo 1)
-            echo "Tests ended but the process did not exit; reading the summary (fail ${fails:-?})"
-          else echo "Tests did not finish in 6 min"; cat "$RUNNER_TEMP/test.log"; exit 124; fi
-          # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
-          # the run must count at least the floor in test/floor.json (P-319).
-          ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
-          floor=$(node -p "require('./test/floor.json').tests")
-          if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
-          if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
       - name: Deploy
         id: deploy
         if: steps.plan.outputs.deploy != 'false'
@@ -136,7 +167,7 @@ jobs:
       - name: Smoke
         id: smoke
         if: steps.plan.outputs.deploy != 'false'
-        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" --src "$SRC" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Auto-revert: only when this build reached Pages and failed its smoke,
       # never for a rollback run (no revert loops). Newer pushes wait for this
@@ -172,5 +203,5 @@ jobs:
           artifact_name: revert
       - name: Smoke the revert
         if: failure() && steps.revert.outcome == 'success'
-        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" --src _green $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

@@ -6,10 +6,25 @@
  * never answers itself. Counts starts, so a ride log can show whether it kept dropping.
  * Everything it touches is handed in, so tests drive it by hand.
  */
+import { follows } from './two-voices.js';
 
 /** A line is passed on when nothing longer has replaced it for this long. */
 export const SETTLE_MS = 600;
-/** Wait before listening again after a normal end, and the most it backs off to. */
+/**
+ * A line the phone is sure of is whole, and it already waited for silence before it said so. Android marks the growing
+ * copies of a sentence finished too, but gives them a confidence of 0; a phone seen to grow a sure line waits the full time.
+ */
+export const SURE_MS = 200;
+/**
+ * Words that have stopped growing are taken as said after this long, though the phone keeps the line open: with music or a
+ * class on it can wait many seconds for a silence that doesn't come (ADR 0036). What it adds later is the rider going on.
+ */
+export const STILL_MS = 1200;
+/** Going back over a line, the phone changes a word here and there ("how is", "how's"); less alike than this it is another line. */
+const ALIKE = 0.5;
+/** A word without its marks, as two versions of a line are compared. @param {string} w */
+const plain = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
 const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
 /** A session shorter than this, with nothing heard, counts as failing. */
@@ -25,18 +40,28 @@ const TROUBLE = { 'audio-capture': 'no-mic', network: 'offline' };
 
 export class Listener {
   /**
-   * @param {{Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean) => void,
-   *   coachTalking?: () => boolean, onWords?: (text: string) => void,
+   * @param {{Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean, when: {grew: number, final: number|null, passed: number, openMs: number, early: boolean}) => void,
+   *   coachTalking?: () => boolean, onWords?: (text: string, overCoach: boolean) => void,
    *   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,
    *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string}} o onWords: every scrap as it
-   *   comes in, finished or not, so the coach can stop talking at the rider's first words
+   *   comes in, finished or not, so the coach can stop talking at the rider's first words; when: the last new word, the
+   *   phone's word that the line is finished (null: it never said), and now, for the report; openMs: how long the line was open; early: taken before the phone finished it; onSame: a line came in again
+   *   and was dropped, so nothing more is on its way; urgent: does this
+   *   say that the rider is unwell?; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
    */
-  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
-    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, now, setTimer, clearTimer, lang });
+  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
+    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, soon, now, setTimer, clearTimer, lang });
     this.on = false;
     this.starts = 0;
-    this.wait = AGAIN_MS;
-    this.held = null; // { text, confidence }: the line still settling
+    this.wait = 0;
+    this.gaps = { n: 0, ms: 0 }; // between one session's end and the next one listening: what is said then is lost
+    this.grows = false; // this phone made a longer copy of a line it was sure of
+    this.grew = { text: '', n: 0, at: -Infinity, first: null }; // the line so far, its last new word, and its first
+    this.taken = null; // words of the line still open that have been passed on already
+    this.takenEnds = null; // from then on what comes is another line
+    this.whole = ''; // the same, as it was heard
+    this.ears = { sound: 0, speech: 0 }; // times the phone said it heard a sound, and a voice: tells a quiet rider from a deaf microphone
+    this.held = null; // { text, confidence, final }: the line still settling
     this.partial = null; // words not finished yet: a session can end without finishing them
     this.over = false; // the coach was speaking during this line
     this.last = { text: '', at: -Infinity };
@@ -47,7 +72,8 @@ export class Listener {
     if (!this.Recognition) return this.onState('unsupported');
     if (this.on) return;
     this.on = true;
-    this.wait = AGAIN_MS;
+    this.wait = 0;
+    this.endedAt = null;
     this.begin();
   }
 
@@ -56,7 +82,8 @@ export class Listener {
     this.on = false;
     this.clearTimer(this.retry);
     this.clearTimer(this.settle);
-    this.held = this.partial = null;
+    this.clearTimer(this.still);
+    this.held = this.partial = this.taken = null;
     this.over = false;
     this.rec?.abort();
     this.onState('off');
@@ -76,28 +103,50 @@ export class Listener {
     let trouble = null;
     let ended = false;
     const mine = () => this.on && this.rec === rec && !ended;
-    rec.onstart = () => mine() && this.onState('listening');
+    rec.onstart = () => {
+      if (!mine()) return;
+      if (this.endedAt !== null) this.gaps = { n: this.gaps.n + 1, ms: this.gaps.ms + this.now() - this.endedAt };
+      this.endedAt = null;
+      this.onState('listening');
+    };
     rec.onresult = (e) => {
       if (!mine()) return;
+      if (this.again(e)) {
+        this.taken = null;
+        return void this.onSame();
+      }
       this.wordsAt = this.now();
-      if (this.coachTalking()) this.over = true;
+      if (this.takenEnds && this.now() > this.takenEnds) this.taken = this.takenEnds = null;
       const open = []; // still growing
       const all = [];
       for (let i = e.resultIndex ?? 0; i < e.results.length; i++) {
         const r = e.results[i];
-        const words = r[0]?.transcript?.trim();
-        if (!words) continue;
-        all.push(words);
+        const raw = r[0]?.transcript?.trim();
+        if (!raw) continue;
         if (!r.isFinal) {
-          open.push(words);
+          open.push(raw);
           continue;
         }
         heard = true;
-        this.hold(words, r[0].confidence);
+        if (this.taken && !(r[0].confidence > 0)) this.takenEnds = this.now() + REPEAT_MS; // it may still grow, but not for long
+        const words = this.beyond(raw, r[0].confidence > 0);
+        if (!words) continue;
+        all.push(words);
+        this.grown(words);
+        this.hold(words, r[0].confidence, this.now());
       }
-      this.partial = open.join(' ') || null;
-      if (all.length) this.onWords(all.join(' '));
+      this.partial = this.beyond(open.join(' ')) || null;
+      if (this.partial) all.push(this.partial);
+      if (this.partial && this.grown(this.partial)) {
+        this.clearTimer(this.still);
+        this.still = this.setTimer(() => this.early(), STILL_MS);
+      }
+      if (!all.length) return void this.onSame(); // only what was passed on already
+      if (this.coachTalking()) this.over = true;
+      this.onWords(all.join(' '), this.over);
     };
+    rec.onsoundstart = () => { if (mine()) this.ears.sound += 1; };
+    rec.onspeechstart = () => { if (mine()) this.ears.speech += 1; };
     rec.onerror = (e) => {
       if (!mine()) return;
       const fatal = FATAL[e?.error];
@@ -108,9 +157,12 @@ export class Listener {
     rec.onend = () => {
       if (!mine()) return;
       ended = true; // some phones send the end twice
+      this.endedAt ??= this.now();
       this.unfinished();
+      this.taken = null;
+      this.whole = '';
       const failing = trouble || (!heard && this.now() - at < SHORT_MS);
-      this.wait = failing ? Math.min(MAX_WAIT_MS, this.wait * 2) : AGAIN_MS;
+      this.wait = failing ? Math.min(MAX_WAIT_MS, Math.max(this.wait, AGAIN_MS) * 2) : 0;
       if (failing && !trouble && this.wait >= DYING_MS) this.onState('no-mic'); // cut off each time with no reason given
       this.retry = this.setTimer(() => this.begin(), this.wait);
     };
@@ -122,11 +174,59 @@ export class Listener {
     }
   }
 
+  /** Nothing in this but the line just passed on, once more: Android's duplicate, not the rider going on. */
+  again(e) {
+    const all = [...e.results].slice(e.resultIndex ?? 0);
+    return !this.held && this.now() - this.last.at < REPEAT_MS && all.length > 0 && all.every((r) => r.isFinal && [this.last.text, this.last.whole].includes(r[0]?.transcript?.trim()));
+  }
+
+  /**
+   * What is new in a line some of which was passed on before the phone had finished it. A line that says the rider is unwell is
+   * always whole: "I feel", a gasp, "faint" is no half to lose. @param {string} text @param {boolean} [done] the phone is sure of it and has finished
+   */
+  beyond(text, done = false) {
+    const { taken } = this;
+    if (!taken || !text) return text;
+    const words = text.split(/\s+/);
+    const at = follows(words.map(plain), taken);
+    const last = at.findLastIndex((j) => j >= 0);
+    const alike = at.filter((j) => j >= 0).length >= Math.min(taken.length, words.length) * ALIKE;
+    if (!alike || (this.urgent(text) && !this.urgent(taken.join(' ')))) {
+      this.taken = null;
+      return text;
+    }
+    const rest = taken.length - 1 - at[last]; // of what was passed on: said otherwise in this line, or in one still to be finished
+    if (done) this.taken = rest > 1 && words.length < taken.length - 1 ? taken.slice(at[last] + 1) : null;
+    return words.slice(last + 1 + rest).join(' ');
+  }
+
+  /** The words have stopped growing and the phone hasn't said so: pass them on now. */
+  early() {
+    const { partial } = this;
+    if (!this.on || !partial || !this.soon(partial)) return;
+    this.partial = null;
+    this.hold(partial, 0, null);
+    this.held.early = true;
+    this.taken = [...(this.taken ?? []), ...partial.split(/\s+/).map(plain)];
+    this.whole = [this.whole, partial].filter(Boolean).join(' ');
+    this.pass();
+  }
+
+  /** The line as it stands: a new word counts, the phone thinking better of an old one doesn't. @param {string} text @returns {boolean} did it change? */
+  grown(text) {
+    const t = text.toLowerCase();
+    if (t === this.grew.text) return false;
+    const n = t.split(/\s+/).length;
+    const more = n !== this.grew.n;
+    this.grew = { text: t, n, at: more ? this.now() : this.grew.at, first: this.grew.first ?? this.now() };
+    return true;
+  }
+
   /** Words the phone never marked as finished are still the rider's words. */
   unfinished() {
     const { partial } = this;
     this.partial = null;
-    if (partial) this.hold(partial, 0);
+    if (partial) this.hold(partial, 0, null);
   }
 
   /** Pass on whatever is still settling, now: before the microphone closes on a note. */
@@ -136,12 +236,15 @@ export class Listener {
   }
 
   /** Hold a line until it stops growing, then pass it on once. */
-  hold(text, confidence) {
+  hold(text, confidence, final) {
     const h = this.held;
+    const { last } = this;
+    if (last.sure && text.length > last.text.length && this.now() - last.at < REPEAT_MS && text.toLowerCase().startsWith(`${last.text.toLowerCase()} `)) this.grows = true;
     if (h && !text.toLowerCase().startsWith(h.text.toLowerCase())) this.pass(); // a new line: the old one was whole
-    this.held = { text, confidence };
+    const sure = confidence > 0 && !this.grows;
+    this.held = { text, confidence, final, sure };
     this.clearTimer(this.settle);
-    this.settle = this.setTimer(() => this.pass(), SETTLE_MS);
+    this.settle = this.setTimer(() => this.pass(), sure ? SURE_MS : SETTLE_MS);
   }
 
   pass() {
@@ -151,9 +254,13 @@ export class Listener {
     if (!h) return;
     const over = this.over;
     this.over = false;
+    this.clearTimer(this.still);
     const t = this.now();
-    if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return;
-    this.last = { text: h.text, at: t };
-    this.onHeard(h.text, h.confidence, over);
+    const { at, first } = this.grew;
+    this.grew = { text: '', n: 0, at, first: null };
+    if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return void this.onSame();
+    this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
+    if (!h.early) this.whole = '';
+    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early) });
   }
 }

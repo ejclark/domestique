@@ -4,12 +4,8 @@
  */
 
 /* Switches in the Lab group */
-.lab-x { display: grid !important; grid-template-columns: auto 1fr; gap: 10px; align-items: start; margin: 12px 0 !important; }
-.lab-x input { width: 22px; height: 22px; margin-top: 2px; }
-.lab-x b { display: block; color: var(--text); }
-.lab-x small { display: block; margin-top: 2px; line-height: 1.4; }
 
-.lab-wind, .duo { display: none; }
+.lab-wind { display: none; }
 
 /* Glance test: the Test button beside the key, and the cover over the dial */
 
@@ -37,32 +33,6 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
 .lab-wind small { font: 600 12px var(--font-text); color: var(--muted); }
 .lab-wind b::before { content: 'Lab · '; color: var(--accent); }
 
-/* Group ride panel (duo-ui.js): a small table under the dial, one row per
-   rider, the three pillars as columns. Your marker is the needle's colour,
-   a partner's is cyan like their triangle on the ring. A friend's zone
-   tag goes lime when it matches yours and amber when it doesn't. */
-body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
-/* With the panel taking height, shrink the dial a little so the readings
-   under its ends stay inside the tile. */
-body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --w: min(100cqw, calc(100cqh * 1.3)); }
-body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) {
-  display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
-}
-.duo-h, .duo-r { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
-.duo-h span { font: 600 15px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.duo-h span:first-child { color: var(--accent); }
-.duo-r { padding: 2px 0; }
-.duo-r + .duo-r { border-top: 1px solid var(--edge); }
-.duo-n { font: 700 15px var(--font-text); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.duo-n i { display: inline-block; width: 0; height: 0; margin-right: 6px; border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; vertical-align: 1px; }
-.duo-r[data-you="true"] .duo-n i { border-top-color: var(--strong); }
-.duo-r b { font: 700 23px var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
-.duo-r em { margin-left: 5px; font: 700 15px var(--font-num); font-style: normal; color: var(--muted); }
-.duo-r small { display: block; font: 600 15px var(--font-text); color: var(--muted); }
-.duo-r[data-stale="true"] { opacity: 0.55; }
-.duo-lost { grid-column: 2 / -1; font: 600 14px var(--font-text); color: var(--warn); }
-.duo-r em[data-match="same"] { color: var(--ok); }
-.duo-r em[data-match="off"] { color: var(--warn); }
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
 body:not([data-lab-partner="on"]) .lp-mark { display: none; }
@@ -71,7 +41,7 @@ body[data-linked="true"] .lp-mark { display: none; }
 /* Group ride with a friend (link-ui.js): Host and Join under the Lab's
    switches, shown only when that experiment is on. Unlink replaces them
    once the phones are linked. */
-body:not([data-lab-link="on"]) #link { display: none; }
+body:not([data-lab-link="on"]) details:has(> #link) { display: none !important; } /* nothing to open until it is switched on: Settings, Experiments (ADR 0068) */
 .link { display: grid; gap: 8px; margin-top: 8px; }
 #link .link-name { display: grid; gap: 4px; font: 600 13px var(--font-text); color: var(--muted); }
 .link-name input { font: 600 16px var(--font-text); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); }
@@ -101,7 +71,7 @@ body[data-linked="true"] #link-off { display: block; }
 /* Pedal stroke (Lab): crank circle and where the push peaks, shown in Lab
    once switched on and the pedals send angles */
 .lab-stroke { display: none; }
-body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
+body[data-riding="true"][data-view="focus"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
   display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 10px;
   border-radius: 12px; background: var(--panel); border: 1px solid var(--edge);
 }
@@ -109,7 +79,3 @@ body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not(
 .lab-stroke small { font: 600 13px var(--font-text); color: var(--text); }
 .lab-stroke small::before { content: 'Lab · '; color: var(--accent); }
 /* What would graduate each experiment, and what already left the lab (ADR 0027) */
-.lab-x .lab-exit { color: var(--muted); font-style: italic; }
-.lab-left { margin: 16px 0 4px; }
-.lab-left small { display: block; line-height: 1.4; color: var(--muted); }
-.lab-left b { color: var(--text); font-weight: 600; }

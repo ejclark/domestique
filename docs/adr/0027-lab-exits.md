@@ -1,6 +1,6 @@
 # 0027. Every lab experiment leaves by a door
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Status: accepted; 0068 adds a third door.
 
 ## Context
 Eric, Dec 20: "Wasn't the intent of experimenting in these to determine the

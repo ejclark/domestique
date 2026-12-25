@@ -65,7 +65,7 @@ test('H26: the status line names every issue in words, under "Check", never a ba
   assert.equal(line(screen, 'Check:'), 'Check: Heart rate 188, near your max 190: normal in a hard interval · also heart rate over your band');
   assert.doesNotMatch(screen, /^Watch:/m);
   assert.doesNotMatch(screen, /\+\d\b(?! ?%)/);
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<span class="watch-k">Check<\/span>/);
 });
 
@@ -100,13 +100,15 @@ test('zone strip: the coached bar says whose zones it counts and which one is li
   assert.match(lit, /aria-label="[^"]*power zone 2 of 7/);
 });
 
-// F-48 (reopened) "Only my strap is on. What will this ride coach me by?" Key: heart rate, 145–160 bpm, on a
+// F-48 (reopened) "Only my strap is on. What will this ride coach me by?" Key: heart rate (the band sits on the
+// workout's target line, ADR 0055), on a
 // line of its own by the sensors, not inside the Start button.
 test('F-48: strap only, a line by the sensors says the ride coaches by heart rate and what the strap gives', () => {
   for (const profile of ['new', 'owner']) {
     const s = startScreen({ hr: 'live', power: 'off', profile }).screen;
     const pre = s.indexOf('Preflight');
-    const note = s.indexOf('Your strap is enough: this ride coaches by heart rate, 133–151 bpm. Without the pedals, no watts show.');
+    const note = s.indexOf('Your strap is enough: this ride coaches by heart rate. Without the pedals, no watts show.');
+    assert.match(s, /Hold 133–151 bpm/, 'the band, once');
     assert.ok(pre >= 0 && note > pre && note < s.indexOf('[button: Heart rate strap'), `${profile}: under the Preflight head, above the rows`);
     // the button says what the ride uses (F-61), no longer the place the answer hides
     assert.match(s, /\[button: Start with heart rate only\]/);
@@ -117,14 +119,14 @@ test('F-48: strap only, a line by the sensors says the ride coaches by heart rat
 
 test('F-48: coachNote speaks only when the coached sensor reads and another one needed does not', () => {
   const band = { mode: 'hr', low: 145, high: 160 };
-  assert.equal(coachNote({ hr: 'live', power: 'off' }, band), 'Your strap is enough: this ride coaches by heart rate, 145–160 bpm. Without the pedals, no watts show.');
+  assert.equal(coachNote({ hr: 'live', power: 'off' }, band), 'Your strap is enough: this ride coaches by heart rate. Without the pedals, no watts show.');
   assert.equal(coachNote({ hr: 'live', power: 'quiet' }, { ...band, planned: true }), 'Your strap is enough: this ride coaches by heart rate. Without the pedals, no watts show.');
-  assert.equal(coachNote({ hr: 'off', power: 'live' }, { mode: 'power', low: 140, high: 160 }), 'Your pedals are enough: this ride coaches by power, 140–160 W. Without the strap, no heart rate shows.');
+  assert.equal(coachNote({ hr: 'off', power: 'live' }, { mode: 'power', low: 140, high: 160 }), 'Your pedals are enough: this ride coaches by power. Without the strap, no heart rate shows.');
   assert.equal(coachNote({ hr: 'live', power: 'live' }, band), '');
   assert.equal(coachNote({ hr: 'off', power: 'live' }, band), '');
   assert.equal(coachNote({ hr: 'off', power: 'off' }, band), '');
   assert.equal(coachNote({ hr: 'live', power: 'off' }, {}), '');
   assert.equal(readiness({ hr: 'live', power: 'off' }).start, 'Start with heart rate only'); // F-61
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<header class="pf-head">[\s\S]*?<\/header>\s*(<!--[\s\S]*?-->\s*)?<p id="pf-coach"/);
 });

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { judge, canAnswer, isDialogue, forCoach, understand, EchoGuard, talkFacts } from '../../src/talk.js';
 import { Listener, SETTLE_MS } from '../../src/talk-listen.js';
-import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine, micWanted, micLine, MIC_ON } from '../../src/talk-ui.js';
+import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine, micWanted } from '../../src/talk-ui.js';
 import { Talk, MAX_OPEN, OPEN_GAP_MS } from '../../src/talk-session.js';
 import { askRequest, KEEP } from '../../src/talk-claude.js';
 import { Director, speechMs } from '../../src/director.js';
@@ -132,8 +132,8 @@ test("the coach's own words coming back are not taken for the rider", () => {
 });
 
 test("quiet, or can't hear my instructor, is understood", () => {
-  for (const q of ['quiet', 'stop talking', 'stop listening', "I can't hear my instructor"]) assert.equal(understand(q), 'quiet', q);
-  assert.equal(understand('quiet your mind and ride'), null);
+  for (const q of ['quiet', 'stop talking', "I can't hear my instructor"]) assert.equal(understand(q), 'quiet', q);
+  assert.equal(understand('quiet your mind and ride'), null); assert.equal(understand('stop listening'), 'deaf', 'the voice and the mic are two things');
 });
 
 // ---- the ride ----
@@ -196,9 +196,9 @@ test('numbers read off the bike get through; an instructor calling a range does 
 
 test('a rider who pauses mid-thought gets one answer to the whole of it, not half', async () => {
   const land = []; const r = rig({ reply: () => new Promise((x) => land.push(x)) });
-  const first = r.talk.heard('my legs feel heavy', 0.9); r.talk.heard('and I slept badly so should I ease off', 0.9);
+  const first = r.talk.heard('my legs feel heavy', 0.9); const rest = r.talk.heard('and I slept badly so should I ease off', 0.9);
   land[0]({ text: 'Half.', usage: {} }); await new Promise((x) => setImmediate(x));
-  land[1]({ text: 'Whole.', usage: {} }); await first;
+  land[1]({ text: 'Whole.', usage: {} }); await first; await rest;
   assert.deepEqual(r.spoken, ['Whole.']); assert.match(r.calls[1].messages.at(-1).content, /legs feel heavy and I slept badly/);
 });
 
@@ -219,7 +219,7 @@ test('Claude is told the mic is open, and only then', () => {
 });
 
 test('Settings: open mic is hidden without a key and says it comes on by itself; the free check says it never asks Claude', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">[^<]*by itself when you start a ride/);
   assert.match(html, /Once a key is saved, the microphone comes on when you start a ride/);
   assert.match(html, /id="talk-check"/); assert.match(html, /never asks Claude, so it's free/);
@@ -260,7 +260,7 @@ test('"how long can I hold 180 watts" is not answered with the power right now',
 });
 
 test('the check says it is silent before and during, and how to hear the coach after', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /The check is silent\..*the coach doesn't talk back/);
   assert.match(CHECK_SCRIPT, /staying silent/);
   assert.equal(hearLine({ key: true, open: false }), 'To hear the coach, tick Open mic, start a ride (no sensors needed) and ask “can you hear me”.');
@@ -275,12 +275,4 @@ test('the mic comes on with a ride once a key is saved, stays off once turned of
   assert.equal(micWanted({ key: 'k', kept: 'on' }), true, 'ticked in the first version');
   assert.equal(micWanted({ key: 'k', kept: 'off' }), false);
   assert.equal(micWanted({ key: null, kept: null }), false); assert.equal(micWanted({ key: '', kept: 'on' }), false);
-});
-
-test('the ride screen says the mic is on only while Chrome is listening, and how to stop it', () => {
-  assert.equal(micLine(true, 'listening'), 'Mic on: just talk');
-  for (const s of ['opening', 'no-mic', 'offline']) assert.doesNotMatch(micLine(true, s), /Mic on/, s);
-  assert.equal(micLine(false, 'listening'), 'Mic off: tap to talk');
-  assert.equal(micLine(false, 'off', false), 'Mic off: needs a Claude key');
-  assert.match(MIC_ON, /Mic on.*feedback.*“Quiet” stops it/);
 });

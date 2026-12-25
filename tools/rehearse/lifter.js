@@ -1,0 +1,71 @@
+/**
+ * A lifter who follows the gym buddy through a whole workout by voice alone, in the page (it is handed over as text, so
+ * it can't import anything). It reads only what a lifter could: the screen and what is said out loud.
+ * @param {{plan?: Record<string, string[]>, stopAt?: number, maxMin?: number}} o plan: something other than the usual for a
+ *   moment, line by line, by "<nth working set>:rest" or "<nth working set>:set"; stopAt: come back after this many sets are done
+ */
+export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {}) {
+  const r = window.rehearsal;
+  const $ = (id) => document.getElementById(id);
+  const seen = (id) => $(id).getClientRects().length > 0;
+  const log = [];
+  const end = r.now() + maxMin * 60000;
+  let key = '';
+  let since = r.now();
+  let said = {};
+  let saysAt = r.says.length;
+  let sets = Number(window.lifterSets ?? 0);
+  const say = (text) => { log.push([r.sec(), 'I say', text]); r.ear.say(text); };
+  const did = {};
+  /** The unusual lines for this moment, in turn, each `gap` s after the one before. @returns {boolean} still at it, so nothing usual is said */
+  const other = (at, first, t) => {
+    const lines = plan[at];
+    if (!lines) return false;
+    const d = (did[at] ??= { n: 0, last: first - 9 });
+    if (d.n >= lines.length) return false;
+    if (t >= d.last + 9 && !speechSynthesis.speaking) {
+      say(lines[d.n]);
+      d.n += 1;
+      d.last = t;
+    }
+    return true;
+  };
+  while (r.now() < end) {
+    await r.run(250);
+    for (; saysAt < r.says.length; saysAt++) log.push([r.sec(), 'it says', r.says[saysAt].text]);
+    if (!seen('live')) return { log, sets, over: true };
+    const screen = $('live').dataset.screen;
+    const k = `${screen}|${$('progress').textContent.split(' · ')[0]}|${$('exercise').textContent}|${screen === 'rest' ? $('next').textContent : $('label').textContent}`;
+    if (k !== key) {
+      key = k;
+      since = r.now();
+      said = {};
+      log.push([r.sec(), 'screen', k]);
+    }
+    const t = (r.now() - since) / 1000;
+    const once = (id, at, text) => { if (t < at || said[id]) return false; said[id] = true; if (text) say(text); return true; };
+    const talking = speechSynthesis.speaking;
+    if (screen === 'ready') { if (!talking) once('ready', 45, 'ready'); continue; }
+    if (screen === 'set') {
+      if (sets >= stopAt) return { log, sets, over: false };
+      const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10);
+      if (other(`${sets + 1}:set`, reps * 2, t)) continue;
+      if (once('done', reps * 3.5 + 4, 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
+      else if (said.done && t > said.again) say('done');
+      if (said.done && !said.again) said.again = reps * 3.5 + 14;
+      continue;
+    }
+    if (screen === 'rest' || screen === 'checkin') {
+      if (/Paused/.test($('wait').textContent)) { // something hurt: say what it is, breathe, then go on
+        if (!talking && !once('sharp', 4, "it's sharp")) once('on', 60, 'carry on');
+        continue;
+      }
+      if (sets >= stopAt) return { log, sets, over: false };
+      if (other(`${sets}:rest`, 8, t)) continue;
+      const asked = r.says.slice(-3).find((s) => /left|tank|many more/.test(s.text) && r.now() - s.at < 9000 && s.end);
+      if (asked && !talking && r.now() - asked.end > 1500 && !said.left) { said.left = true; say('two left'); continue; }
+      if (/say .ready/i.test($('wait').textContent) && !talking) once('ready', 55, 'ready');
+    }
+  }
+  return { log, sets, over: false, timedOut: true };
+}

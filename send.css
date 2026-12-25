@@ -1,0 +1,56 @@
+/* Send feedback and the invite's welcome (src/send-ui.js, ADR 0053), and the steps to a key. Plain rows, big enough for a sweaty tap. */
+.send-count { color: var(--warn); font-weight: 700; }
+.send-box textarea { display: block; box-sizing: border-box; width: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 16px/1.4 var(--font-text); resize: vertical; }
+.send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.send-row button { min-height: 52px; padding: 0 20px; border-radius: 14px; font: 700 16px/1 var(--font-text); }
+.send-row .send-go { background: var(--go); color: var(--on-go); border: none; }
+.send-row .send-go { flex: 1 1 auto; font-size: 18px; min-height: 60px; }
+/* one comment a line: its number (what "drop 2" means), its words, and a side button the same size as the mic's */
+.send-list, .send-gone { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.send-list:empty, .send-gone:empty { display: none; }
+.send-list li, .send-add { display: grid; grid-template-columns: 1.4em 1fr 52px; align-items: center; gap: 0 8px; }
+.send-list li b { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.send-list small { grid-column: 2 / -1; font-size: 14px; color: var(--warn); }
+.send-add { margin-top: 8px; }
+.send-add textarea { grid-column: 2; }
+.send-box :is(.send-list, .send-add) textarea { margin: 0; min-height: 52px; padding: 13px 12px; resize: none; field-sizing: content; }
+.send-side { width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 14px; font-size: 18px; color: var(--text); }
+.send-side svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; display: block; margin: auto; }
+.send-side[hidden] { display: none; }
+#send-mic[aria-pressed="true"] { background: var(--ok); color: var(--on-accent); border-color: transparent; }
+/* always in reach, however long the list */
+.send-acts { position: sticky; bottom: 0; z-index: 1; margin-top: 8px; padding: 8px 0; background: linear-gradient(transparent, var(--bg) 10px); }
+.send-acts .hint { margin: 0; }
+.send-acts .linkish { min-height: 48px; padding: 0 8px; }
+.send-gone > li { padding: 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); }
+.send-gone p, .send-gone summary { margin: 0; font-size: 16px; color: var(--text); }
+.send-gone small { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.sum-notes { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 12px 0; border-radius: 14px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font-weight: 700; text-decoration: none; }
+.sum-notes[hidden] { display: none; }
+.settings #send-auto { width: auto; }
+#send-auto-row[hidden] { display: none; }
+
+.invite-note[hidden] { display: none; }
+.invite-note { margin-bottom: 12px; padding: 16px; border-radius: var(--radius); background: var(--panel-solid); border: 1px solid var(--accent); }
+.invite-note p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text); }
+
+/* The finish screen's way to the notes from that ride */
+body[data-finish="notes"] .start-tail > #send-box { display: block !important; }
+body[data-finish="notes"] .start-tail > #summary { display: none !important; }
+
+.key-steps { margin: 10px 0; }
+.key-steps[hidden] { display: none; }
+.key-steps ol { margin: 4px 0 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.key-steps a, #talk .hint a { color: var(--accent); }
+
+/* Over a paused ride: right above the bar with Resume in it, so nothing under it moves, and above a newer version's offer when both wait */
+.pause-notes { display: none; }
+body[data-riding='true'][data-paused='true'] .pause-notes:not([hidden]) { display: grid; gap: 8px; position: fixed; z-index: 21; left: 12px; right: 12px; box-sizing: border-box; padding: 12px;
+  bottom: 190px; bottom: calc(anchor(--ride-controls top) + 8px); color: var(--text); background: var(--panel-solid); border: 2px solid var(--rule); border-radius: 14px; }
+body[data-riding='true'][data-paused='true'] #update-note:not([hidden]) ~ .pause-notes:not([hidden]) { bottom: 280px; bottom: calc(anchor(--ride-offer top) + 8px); }
+body[data-riding='true'] #update-note { anchor-name: --ride-offer; }
+.pause-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 600 16px/1.3 var(--font-text); }
+.pause-notes li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pause-notes button { min-height: 56px; border-radius: 14px; font: 700 18px/1.2 var(--font-text); }
+.pause-notes .send-go { background: var(--go); color: var(--on-go); border: none; }
+.pause-notes small { font: 600 14px/1.3 var(--font-text); color: var(--muted); }

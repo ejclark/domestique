@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { compare, fidelity, GATE } from '../tools/fidelity/run.mjs';
 import { decodePng, encodePng } from '../tools/fidelity/png.mjs';
 import { findChrome } from '../tools/e2e/run.mjs';
+import { existsSync } from 'node:fs';
+import { MOMENTS, VIEWS } from './fixtures/sketches/moments.js';
 
 const pic = (w, h, fn) => ({ width: w, height: h, data: Uint8Array.from({ length: w * h * 4 }, (_, i) => (i % 4 === 3 ? 255 : fn(Math.floor(i / 4) % w, Math.floor(i / 4 / w), i % 4))) });
 
@@ -27,8 +29,16 @@ test('a PNG written and read back is the same picture', () => {
   assert.deepEqual(Buffer.from(back.data), Buffer.from(a.data));
 });
 
-test('every live view matches its sketch at the sketch moment', { skip: findChrome() ? false : 'no Chrome on this machine' }, async () => {
+const HELD = Object.keys(MOMENTS);
+
+test('each sketch a view is held to has its picture, its moment and its drawing; with none, the gate says it ran nothing', async () => {
+  assert.deepEqual(Object.keys(VIEWS), HELD);
+  for (const s of HELD) for (const f of [`test/fixtures/sketches/${s}.svg`, `src/${VIEWS[s].module}`]) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
+  if (!HELD.length) assert.match((await fidelity({ chrome: '/any' })).skipped, /no live view is held to a sketch/);
+});
+
+test('every live view matches its sketch at the sketch moment', { skip: !HELD.length ? 'no view is held to a sketch now' : findChrome() ? false : 'no Chrome on this machine' }, async () => {
   const r = await fidelity();
   for (const x of r.results) assert.ok(x.pass, `${x.sketch}: ssim ${x.ssim} (gate ${GATE.ssim}), ${x.diff * 100}% off (gate ${GATE.diff * 100}%), most off at sketch y ${x.worstRows.map((w) => w.y).join(', ')}${x.screen ? `; on the phone ssim ${x.screen.ssim} (gate ${GATE.screen}), top ${x.screen.place.top}, ${x.screen.place.width} x ${x.screen.place.height}, most off at y ${x.screen.worstRows.map((w) => w.y).join(', ')}` : ''}`);
-  assert.ok(r.results.length >= 2);
+  assert.equal(r.results.length, HELD.length);
 });

@@ -7,11 +7,12 @@
  * beside the picks and travel in the same copied line.
  */
 import { cleanView } from './parts.js';
+import { K } from './saved.js';
 
 /** Where picks are kept on the phone. */
-export const PICKS_KEY = 'domestique:parts-picks';
+export const PICKS_KEY = K.partPicks;
 /** Where the rider's own views are kept on the phone. */
-export const VIEWS_KEY = 'domestique:parts-views';
+export const VIEWS_KEY = K.partViews;
 /** The prefix on copied picks, so a pasted line is recognisable (v1 held picks only). */
 export const PREFIX = 'parts-picks v2 ';
 const V1 = 'parts-picks v1 ';

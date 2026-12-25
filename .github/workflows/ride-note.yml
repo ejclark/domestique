@@ -1,0 +1,36 @@
+# Ride feedback wakes the project's chat (docs/adr/0053, "A ride wakes the chat"). When the owner files feedback from a ride, this
+# leaves one fixed line, with the issue's number and link, on a standing draft pull request that the chat is subscribed to.
+# Nothing polls. A stranger's issue never gets this far, and the issue's words are never read, copied or put in a command.
+# The pull request stays locked, so only people with write access can comment there; the lock opens for the one comment.
+name: ride-note
+on:
+  issues:
+    types: [opened]
+permissions: {}
+
+jobs:
+  note:
+    # A ride with several comments is "Ride feedback: ", one with a single comment is "Feedback: ". Issues split.mjs files
+    # while sorting a ride are "Feedback: " too, but arrive already sorted ("feedback: fix" and so on): those are not news.
+    if: >-
+      github.event.issue.user.login == github.repository_owner && (
+        startsWith(github.event.issue.title, 'Ride feedback: ') ||
+        (startsWith(github.event.issue.title, 'Feedback: ') && !contains(join(github.event.issue.labels.*.name, ','), 'feedback: ')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    # One at a time, or one run's lock could close before the other's comment
+    concurrency:
+      group: ride-note
+      queue: max
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          INBOX: '52'
+        run: |
+          inbox="repos/$GITHUB_REPOSITORY/issues/$INBOX"
+          trap 'gh api -X PUT "$inbox/lock" --silent' EXIT
+          gh api -X DELETE "$inbox/lock" --silent
+          gh api -X POST "$inbox/comments" --silent -f body="New ride feedback from the owner: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$N"

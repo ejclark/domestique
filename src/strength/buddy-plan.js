@@ -1,7 +1,7 @@
 /**
  * What talk may change in a workout, and what it may not. The program's own rule for a guessed weight (render.js
  * ADJUST_RULE) is the limit: after a set, one step heavier only when it hit the top of the range with reps to spare,
- * and never twice in a workout; lighter whenever the lifter wants it or missed the low end. Nothing here adds a set.
+ * and never twice in a workout, unless they ask for it themselves (finding a first weight is what the guess is for); lighter whenever the lifter wants it or missed the low end. Nothing here adds a set.
  */
 import { EXERCISES, nextWeight, prevWeight } from './library.js';
 import { weightText } from './words.js';
@@ -14,15 +14,18 @@ const noLoad = (ex) => EXERCISES[ex].load === 'body';
 
 /**
  * May this lift go up a step now? @param {import('./session.js').Session} session @param {object|null} row its last logged set
+ * @param {boolean} [theirs] they asked for it themselves: while a weight is still a starting guess, their word goes, every set
  * @returns {{to: number|null, why: string}} to: the next weight, or null with the reason, worded to the lifter
  */
-export function mayGoUp(session, row, kit, raised) {
+export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (!row || row.kind !== 'work' || noLoad(row.ex)) return { to: null, why: "there's nothing to add on this one" };
   const left = steps(session, row.ex);
   const plan = left[0] ?? null;
+  if (plan?.light) return { to: null, why: 'this one stays light today' };
   if (!plan) return { to: null, why: 'that was its last set today' };
   const to = nextWeight(EXERCISES[row.ex], kit, row.weight);
   if (to == null) return { to: null, why: "that's as heavy as your gear goes" };
+  if (theirs && plan.guess) return { to, why: '' };
   if (raised.has(row.ex)) return { to: null, why: 'it already went up once today' };
   if (!plan.guess) return { to: null, why: 'it goes up next session if today goes well' };
   const need = plan.high + KEEP_BACK - row.reps; // reps left that would make room for more weight; 4 is the most anyone reports
@@ -34,7 +37,9 @@ export function mayGoUp(session, row, kit, raised) {
 /** One step down for the sets of this lift still to come. null: none left, or already the lightest. */
 export function lighterTo(session, row, kit) {
   if (!row || noLoad(row.ex) || !steps(session, row.ex).length) return null;
-  const to = prevWeight(EXERCISES[row.ex], kit, row.weight);
+  const step = (w) => prevWeight(EXERCISES[row.ex], kit, w);
+  let to = step(row.weight);
+  if (row.weight - to < 1) to = step(to); // the fixed 8s down to a dial at 7.5 is a trip for nothing
   return to < row.weight ? to : null;
 }
 

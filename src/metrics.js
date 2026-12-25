@@ -13,7 +13,7 @@
  *   rider is fading at that effort
  */
 
-const MOVING_WATTS = 15;
+export const MOVING_WATTS = 15;
 const MIN_DRIFT_MS = 10 * 60 * 1000; // drift needs at least 10 moving minutes
 
 export class RideStats {
@@ -41,7 +41,16 @@ export class RideStats {
     const dt = this.lastT === null ? 1000 : Math.min(Math.max(t - this.lastT, 0), 5000);
     this.lastT = t;
     this.elapsedMs += dt;
-    if (held) return;
+    if (!held) this.count({ hr, watts, rpm, leftPct }, dt);
+  }
+
+  /** A held second that turns out to have been ridden (auto-resume.js): everything but the clock, which ran. @param {object} s @param {number} dt */
+  giveBack({ hr = null, watts = null, rpm = null, leftPct = null }, dt) {
+    this.count({ hr, watts, rpm, leftPct }, dt);
+  }
+
+  /** What a ridden second adds. */
+  count({ hr, watts, rpm, leftPct }, dt) {
     if (Number.isFinite(watts)) this.powerSeen = true;
     const w = watts ?? 0;
     this.joules += (w * dt) / 1000;

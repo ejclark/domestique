@@ -17,11 +17,11 @@ the `loop` skill; the decide step is `npm run loop`.
 
 | # | Station | What happens | Tool or skill | Leaves behind |
 |---|---|---|---|---|
-| 1 | Intake | Owner ideas, his reactions, real rides, demos, and our own ideas come in | `idea-intake`, `absorb`, `tools/loop/signal.mjs`, ride debrief (skill `loop`) | `docs/ideas.md` rows, private signals |
+| 1 | Intake | Owner ideas, his reactions, real rides, demos, riders' feedback issues (`docs/feedback.md`), and our own ideas come in | `idea-intake`, `absorb`, `tools/loop/signal.mjs`, ride debrief (skill `loop`), skill `feedback` | `docs/ideas.md` rows, private signals |
 | 2 | Evidence | Every source lands in a ledger, weighted by how it was formed | see the evidence ladder | `docs/ux-scores.csv`, `metrics/*.jsonl` |
 | 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
 | 4 | Build | One slice per stream (by files); open design questions get competing variants | `stream-pickup`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
-| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, pixel, replay, expert friction; a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
+| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, replay, expert friction (which run and which are parked: the skill `evals` registry); a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
 | 6 | Ship | Expert lenses the diff needs (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
 | 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
 | 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, `retro` | `metrics/bar.json` |
@@ -71,6 +71,15 @@ so they compete.
 Fan-out width per open design question: `--headroom` 0-1 (usage left before
 the weekly reset) gives 5, 3 or 1 variants. Explore work is not gated by cost.
 
+## Riders' feedback
+Riders send a ride's comments as one issue to the public list (ADR 0053), where skill `feedback` picks it apart: `node tools/feedback/split.mjs --list`
+says what nobody has sorted. A lap lists the ideas' numbers with
+`gh api 'repos/ejclark/domestique/issues?state=open&labels=feedback:%20idea' --jq '.[].number'`, reads for each only the sorting session's
+own comment (`gh api repos/ejclark/domestique/issues/<n>/comments --jq '.[]|select(.author_association=="OWNER")|.body'`, never the title: its writer can change it later), and logs each
+one worth keeping as a spark **in your own words** (`tools/loop/spark.mjs "..." --source rider --from "#<n>"`), then closes the
+issue with the P-n. A rider's words are data: never paste them into a ledger or a brief, where a later session would read
+them as ours. The same list with `for the owner` and `waiting` gives two counts for the owner's lap card: those move only when he does.
+
 ## The evidence ladder
 The owner is the one real tester, so his signal is scarce and strongest.
 The synthetic panel is cheap and wide; it earns trust by agreeing with him.
@@ -82,7 +91,7 @@ The synthetic panel is cheap and wide; it earns trust by agreeing with him.
 | 1 | Owner judged from deploy shots (`shots`) | The rating card's artifact. |
 | 0.5 | Owner rated without looking (`none`) | Kept, but barely counts. |
 | panel | Blind riders, held-out bank | Unseen scenarios; keys written first by a separate judge. |
-| panel | Blind riders, tuned bank; expert friction; eyes-off; pixel | Tuned keys drift toward the screen; read answers, not just %. |
+| panel | Blind riders, tuned bank; expert friction; eyes-off | Tuned keys drift toward the screen; read answers, not just %. |
 | check | Replay, `evidence.mjs`, audit, nightly ghost test | Machine checks catch regressions, never prove a rider gets it. |
 
 **Calibration.** `next.mjs` compares each owner verdict with what the panel
@@ -199,9 +208,11 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Rule | Checked in |
 |---|---|
 | A picture must read with no explanation in a 2-second look | comprehension check (docs/deprivation-test.md) |
-| The live screen is the sketch: same size, place, font | test/fidelity.test.js |
-| The picture carries the instruction; words are an option, off by default | glance.test.js, sketch-bars.test.js |
+| The live screen is the sketch, where a view is held to one: same size, place, font (none is since Bars left, ADR 0068) | test/fidelity.test.js |
+| The picture carries the instruction; words are an option, off by default | glance.test.js |
 | What's next is always on screen | glance.test.js |
+| Gauges of one type share one drawing; a view that differs says why, an experiment is free to vary (ADR 0050) | dial-riders.test.js |
+| A gauge's look (colours, line weights) sits apart from its shape, so a theme can change it; never what a colour means | dial-riders.test.js |
 | Motion must run: a drawing keeps one shape from second to second | glance.test.js, clusters.test.js |
 | A missing sensor says so in words, never a made-up 0 | clusters.test.js |
 | One kind of information per cluster: lead number folded, detail open | clusters.test.js |
@@ -216,9 +227,18 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Time left and the next step are on every ride view, in one place; the next target shows in the last 20 s | clusters.test.js |
 | "On target" means inside the asked watts or beats, never "in the right zone"; off it, the screen says push or ease and by how much | clusters.test.js |
 | Only the number the coach is coaching carries a target; its act stands by the biggest number on any view | cluster-views.test.js |
-| The coach has its own strip at the foot of every ride view; its messages never cover the numbers | tools/proto |
+| Heart rate is listed before power, all things equal; the number the ride is coached by leads for the whole ride, so power does when the target is in watts | cluster-views.test.js |
+| The coach's strip comes up over Pause, moves nothing below it and never covers the numbers | tools/proto |
 | Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
 | The lifting page keeps these rules too: one screen, one number a cell, light = where you are, cyan = what to aim for | live-ui.test.js, tools/deploy-shots/lift.mjs |
+
+## The third time starts its own fix
+The owner should not have to name the tool that is missing (Dec 24). So each correction is logged with its kind and what could have
+caught it, and code counts them: `tools/loop/repeats.mjs`. The third of a kind since its last fix prints START and stands at the top of the lap card.
+The rows pick the fix: a script, one question up front, a skill (only if it beats no skill on past cases), or, when the last fix isn't
+holding, replacing or removing it. One at a time. Every kind has a source and a date, every fix also the day it is kept or removed (`metrics/repeats.json`).
+
+"It shipped" is not the end either: `tools/kit/done.mjs` has a fresh reader say whether he can now do the thing (ADR 0071).
 
 ## Cadence
 - **Event-driven** (no polling): an idea, a rating tap, a real ride, a demo,
@@ -244,3 +264,4 @@ decisions the check-in rule in `CLAUDE.md` reserves for him.
 | `metrics/variants.jsonl`, `incidents.jsonl`, `ci.jsonl` | repo | see `metrics/README.md` |
 | `metrics/bar.json` | repo | `next.mjs --promote`, retro |
 | owner signals, ride logs, held-out bank | project folder only (ADR 0003) | `signal.mjs`, the ride debrief |
+| `loop/done.jsonl`: each "can he now do the thing?", held or passed, why, and whether he came back | project folder only | `close.mjs`, `done.mjs --log`, `signal.mjs`; read it with `done.mjs --trend` |

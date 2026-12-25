@@ -1,4 +1,4 @@
-# 0048 A ready pull request merges itself once the gate is green
+# 0048 A ready pull request merges itself once its checks are green
 
 - Status: proposed (accepted when the owner merges it and turns the two settings on)
 - Date: 2026-12-22
@@ -13,10 +13,10 @@ before each deploy, and GitHub's auto-merge was off: with nothing required on
 main it has nothing to wait for.
 
 ## Decision
-- **Main takes a commit only after the check `gate` passed on it** (a rule the
-  owner sets). `gate.yml` runs it on every pull request, and again when a
-  draft turns ready. A new check is one more step in that job, so the rule on
-  GitHub never changes.
+- **Main takes only pull requests whose check `test` passed** (a rule the owner
+  sets). `test` is the job in `deploy.yml` that is green when `unit` and `e2e`
+  both are (0049). A new check goes in its `needs`; renaming it would stop every
+  merge until the owner edits the rule, so a test pins the name.
 - **Draft means shaping; ready with auto-merge means the owner agreed to
   build it.** Steps: `docs/ship-safety.md`.
 - **The switches are the owner's**: "Allow auto-merge" and the rule on main.
@@ -24,7 +24,9 @@ main it has nothing to wait for.
   off, nothing merges by itself.
 - `tools/ci/push.mjs` pushes the branch, never main, and brings main in by
   merge. Pull requests land as merge commits, so the shas that findings,
-  reviews and stream logs cite stay on main.
+  reviews and stream logs cite stay on main. A branch whose history must not
+  reach main (something private in an old commit) is first put on a fresh
+  branch as one commit.
 - The branch need not be level with main to merge. The ship job tests main
   again before it deploys, so two changes that clash stop there, not live.
 
@@ -38,5 +40,6 @@ main it has nothing to wait for.
 - Each change is tested twice, on the pull request and on main: about 1.5 minutes more before it is live.
 - GitHub ignores `merge=union` (ADR 0024), so two open changes that both add a log row can show as conflicted: run `push.mjs` again.
 - Two clashing changes can turn main red; the live site stays on the last good build and the next change must fix it.
-- The end-to-end check joins `gate` with 0049, which makes it dependable. A check outside `gate` (thumb-press) doesn't hold a merge.
-- Until 0048 and 0049 are both on main, `deploy.yml` keeps its own pull request job, so tests run twice there; then drop that job.
+- A check outside `test` (thumb-press, the nightly) doesn't hold a merge.
+- GitHub counts a skipped `test` as passed. It is skipped only on runs that aren't pull requests; never start `deploy.yml` by hand on a branch.
+- Whoever holds back releases (one at a time, none at night) now does it by leaving pull requests as drafts.

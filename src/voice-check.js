@@ -7,6 +7,8 @@
  *
  * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
  */
+import { goPage } from './start-pages.js';
+import { isClaudeKey } from './key-kind.js';
 import { MicWatch } from './mic-watch.js';
 import { EchoGuard, normal } from './talk.js';
 import { SYSTEM, MODEL, WHY } from './talk-claude.js';
@@ -134,9 +136,9 @@ export class VoiceCheck {
 /** The Preflight line at rest: [word, what a tap does, tone]. @param {{key: boolean, on: boolean, canHear: boolean}} o */
 export function voiceRow({ key, on, canHear }) {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
-  if (!key) return ['Needs a key', 'Tap to add your Claude key, so the coach can hear you and talk back.', 'idle'];
+  if (!key) return ['Optional, add a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
   if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
-  return ['Not checked', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
+  return ['Tap to check', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
 }
 
 /** The same line once a check has ended. */
@@ -145,14 +147,17 @@ const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["C
 /**
  * The voice line in Preflight, beside the strap and pedals. It always shows, because hiding it without a key hid the
  * reason too: Eric rode four times with no key saved and nothing said so (Dec 21). With no key a tap opens the key
- * box; with one, a tap runs the check.
- * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, isOpen: () => boolean, ask: Function, log: object, about: () => object,
+ * box right under it, and a pasted key is tested at once (Eric, Dec 22: "so you don't have to dig through the settings");
+ * with one, a tap runs the check. tryKey and dropKey are Settings' own (talk-ui.js), so both places keep one key.
+ * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, tryKey: (raw: string) => Promise<{ok: boolean, kept: boolean, text: string}>, dropKey: () => void,
+ *   isOpen: () => boolean, ask: Function, log: object, about: () => object,
  *   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}} o
  *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
  * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}} draw: the key or the switch changed
  */
-export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
   const [btn, word, out] = ['voice-check', 'voice-check-word', 'voice-check-state'].map((id) => doc.getElementById(id));
+  const $ = (id) => doc.getElementById(id);
   if (!btn || !word || !out) return { stop() {}, voice() {}, draw() {} };
   let ears = null;
   let beat = null;
@@ -160,6 +165,9 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     word.textContent = state;
     out.textContent = hint;
     btn.dataset.tone = tone;
+    // the mic as the ride shows it (gear.js): crossed out only when this ride would start without it
+    const icon = btn.querySelector?.('.gear');
+    if (icon) icon.dataset.state = tone === 'bad' ? 'lost' : tone !== 'idle' || (getKey() && isOpen() && Recognition) ? 'on' : 'off';
   };
   const draw = () => {
     if (!ears) paint(...voiceRow({ key: Boolean(getKey()), on: isOpen(), canHear: Boolean(Recognition) }));
@@ -178,6 +186,7 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     done({ result, text }) {
       if (result === 'voice') warn();
       close();
+      if (result === 'claude') keyBox(true); // the key may be why: swap it or take it off here
       paint(ENDED[result][0], result === 'pass' ? `${text} ${clockLabel(Date.now())}` : text, ENDED[result][1]);
     },
   });
@@ -187,16 +196,10 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     close();
     draw();
   };
-  /** The key box, opened and in view. */
-  const toKey = () => {
-    const box = doc.getElementById('talk');
-    for (let d = box?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
-    box?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    doc.getElementById('talk-key')?.focus({ preventScroll: true });
-  };
   btn.addEventListener('click', () => {
     if (ears) return stop();
-    if (!getKey()) return toKey();
+    if (!getKey()) return keyBox(box.hidden || busy);
+    keyBox(false);
     onTap();
     onStart();
     log.begin('voice check', about());
@@ -222,6 +225,40 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     }, 250);
     check.tick();
   });
+  /** The key box under the line: a box to paste into, or, with a key kept, a way to swap or remove it. */
+  const box = $('key-box');
+  let busy = false; // a key is being tested
+  const keyBox = (open, paste = !getKey()) => {
+    box.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    $('key-new').hidden = $('key-go').hidden = $('key-how').hidden = !paste;
+    $('key-swap').hidden = $('key-drop').hidden = paste;
+    if (open && paste && !busy) $('key-paste').select(); // a refused key is replaced by the next paste
+  };
+  const go = async () => {
+    if (busy) return;
+    busy = true;
+    $('key-go').disabled = true;
+    paint('Testing\u2026', 'Asking Claude one word to see that the key works.', 'warn');
+    const r = await tryKey($('key-paste').value);
+    busy = false;
+    $('key-go').disabled = false;
+    if (r.kept) $('key-paste').value = '';
+    keyBox(true, !r.kept);
+    if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
+    else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
+  };
+  $('key-go').addEventListener('click', go);
+  $('key-paste').addEventListener('keydown', (e) => e.key === 'Enter' && go());
+  // a pasted key is whole: test it at once, one tap fewer
+  $('key-paste').addEventListener('paste', () => setTimeout(() => isClaudeKey($('key-paste').value) && go(), 0));
+  $('key-swap').addEventListener('click', () => keyBox(true, true));
+  $('key-drop').addEventListener('click', () => {
+    dropKey();
+    keyBox(false);
+    draw();
+  });
+  $('key-how').addEventListener('click', () => goPage('prefs', 'key-steps'));
   draw();
   return { stop, voice: (what) => check.voice(what), draw };
 }

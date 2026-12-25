@@ -11,8 +11,9 @@ import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 import { holdRepeat } from './hold-repeat.js';
 import { tracker } from './close-reasons.js';
+import { K } from './saved.js';
 
-const KEY = 'ride-coach:coach';
+const KEY = K.coach;
 /** Starting guesses until the rider enters their own. */
 export const DEFAULT_ANCHORS = { hr: 190, power: 200 };
 const $ = (id) => document.getElementById(id);
@@ -43,7 +44,9 @@ export function loadCoach(storage) {
 /** @param {Storage} storage @param {Coach} coach */
 export function saveCoach(storage, coach) {
   coach.bands[coach.mode] = [coach.low, coach.high];
-  storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  try {
+    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  } catch { /* storage full: ending the ride matters more */ }
 }
 
 /** The dial's 100%: max heart rate or FTP. @param {Coach} coach */

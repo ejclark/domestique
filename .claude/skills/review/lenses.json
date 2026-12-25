@@ -37,7 +37,7 @@
         "^index\\.html$",
         "^sw\\.js$",
         "^CLAUDE\\.md$",
-        "^\\.claude/",
+        "^\\.claude(-plugin)?/",
         "^\\.gitattributes$"
       ],
       "content": [],
@@ -99,6 +99,11 @@
         "^[^/]+\\.html$"
       ]
     },
+    { "id": "information-architecture", "name": "Information architect",
+      "why": "what is on a screen: does each thing belong there, say what it does, and can someone find it",
+      "paths": ["^src/(lab-state|experiments|view-charters|start-pages)\\.js$", "^src/apps/list\\.js$"],
+      "content": ["<button\\b", "<h[1-3]\\b", "<summary\\b", "role=\"switch\""],
+      "pathsAdded": ["^[^/]+\\.html$"], "independentAdded": ["^[^/]+\\.html$"], "independent": [] },
     {
       "id": "accessibility",
       "name": "Accessibility specialist",

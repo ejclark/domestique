@@ -28,11 +28,12 @@ safe side.
 
 ## 2. Do the pass marks match a real rider?
 
-Not yet known. The Lab's **Glance test** (Settings › Lab) flashes the dial
-for one second and asks what a reading said, with near-miss choices. Run it
-on the bike at your real distance; a reading that scores under 2 of 2
+Not yet known. The way to find out is a glance test on the bike at the
+rider's real distance: flash the screen for one second, then ask what a
+reading said, with near-miss choices. A reading that scores under 2 of 2
 means its pass mark is too low for that rider, and the audit's threshold
-should move up to match.
+should move up to match. An early version ran in the app's Lab; it is no
+longer there.
 
 ## 3. Do the readings fit together?
 
@@ -47,7 +48,7 @@ fix the pill needed 206 px with 137 px of room; it now takes 108 px.
 The audit now carries the measurable sweaty-hand criteria
 (`docs/ux-eval.md`, S1, S2, S4): every mid-ride control's guaranteed
 height while riding against 48 px (`tools/audit/targets.mjs`, a small CSS
-cascade over `index.html` and its sheets; under 44 px is severity 3), the
+cascade over `ride.html` and its sheets; under 44 px is severity 3), the
 smallest other button against WCAG 2.5.8's 24 px, one instruction at a
 glance (the lines that say act must agree, severity 3), and the product-line
 moods kept off the colour jobs (20 dE, severity 3; 10 dE for colour-blind

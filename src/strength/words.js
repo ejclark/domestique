@@ -4,7 +4,7 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
-import { BANDS, DEFAULT_KIT, PLATES, perSide } from './library.js';
+import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -84,9 +84,10 @@ export function targetText(step) {
   return `${reps.n}${reps.u}${reps.sub} × ${load.word ?? `${load.n}${load.u}${load.sub}`}${tempo}`;
 }
 
-/** Which plates make that weight, when the number alone doesn't say: "20 lb bar + 5 each side", "5 lb on each peg"; else ''. */
+/** Which plates make that weight, when the number alone doesn't say: "20 lb bar + 5 each side", "5 lb on each peg", or that no dial needs turning; else ''. */
 export function loadHow(step, kit = DEFAULT_KIT) {
   if (step.load === 'ez') return barPlates(step.weight, kit);
+  if (['each', 'one'].includes(step.load) && kit.lightdb && LIGHT_DB.includes(step.weight)) return `fixed ${step.load === 'each' ? 'pair' : 'one'}: no dial`;
   return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
 }
 
@@ -106,6 +107,21 @@ export function rirText(step) {
 
 /** Seconds as the rest clock shows them: 1:30, 0:09. */
 export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
+
+/**
+ * Why this rest is this long, in a line (sources: rest-interval, supersets; 45 and 60 s after a light set are our own).
+ * @param {number} sec the rest as planned @param {boolean} pair between two lifts done back to back
+ */
+export function restWhy(sec, { warm = false, pair = false } = {}) {
+  if (warm) return 'A short one: that set was light. Set your weights.';
+  if (sec <= 20) return '';
+  if (pair) return 'Enough: this muscle also rested while you did the other lift.';
+  if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
+  return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';
+}
+
+/** Minutes left as the screen says them: rounded up, never "0 min". */
+export const minLeft = (sec) => `${Math.max(1, Math.ceil(sec / 60))} min left`;
 
 /** Spoken rest length: "90 seconds", "2 minutes". */
 const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes` : `${sec} seconds`);
@@ -129,11 +145,15 @@ export function speechFor(ev) {
       return { p: 'info', chime: 'tick', buzz: 'tick' };
     case 'go':
       // Every set start says how close to stop (P-41), not only the first.
-      return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'go', buzz: 'work' };
+      return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'lift', buzz: 'work' };
     case 'ask-last':
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
+    case 'set-long':
+      return { say: 'Still with me? Finish the set, then tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
+    case 'lift-back':
+      return { say: `It's back. ${ev.next.name} is next.`, p: 'step', buzz: 'tap' };
     case 'rest-added':
       return { say: `Added ${ev.sec} seconds.`, p: 'info', buzz: 'tap' };
     case 'finished':
@@ -160,8 +180,7 @@ export function nextText(n, ex) {
     return `${top}: at the top of this ladder, keep the sets hard`;
   }
   if (n.action === 'hold') {
-    const why = n.why === 'too-close' ? 'a set went closer to failure than planned' : `not every set reached ${ex.high}`;
-    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps: ${why}`;
+    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : ''}`;
   }
   return 'Not done this time';
 }

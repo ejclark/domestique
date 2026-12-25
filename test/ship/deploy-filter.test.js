@@ -7,8 +7,8 @@ import { decide, isDocsPath } from '../../tools/ci/deploy-filter.mjs';
 const ahead = (...names) => ({ status: 'ahead', files: names.map((filename) => ({ filename })) });
 
 test('docs, metrics, the agent kit and Markdown are docs-only; site files are not', () => {
-  for (const p of ['docs/adr/0001-ship-safety.md', 'metrics/ci.jsonl', '.claude/skills/adr/SKILL.md', 'CLAUDE.md', 'LESSONS.md', 'src/notes.md']) assert.ok(isDocsPath(p), p);
-  for (const p of ['src/app.js', 'index.html', 'styles.css', 'sw.js', 'test/fixtures/icu/curve.json', '.github/workflows/deploy.yml', 'package.json', 'tools/ci/deploy-filter.mjs', 'docs.html']) assert.ok(!isDocsPath(p), p);
+  for (const p of ['docs/adr/0001-ship-safety.md', 'metrics/ci.jsonl', '.claude/skills/adr/SKILL.md', '.claude-plugin/marketplace.json', 'CLAUDE.md', 'LESSONS.md', 'src/notes.md']) assert.ok(isDocsPath(p), p);
+  for (const p of ['src/app.js', 'index.html', 'ride.html', 'styles.css', 'sw.js', 'test/fixtures/icu/curve.json', '.github/workflows/deploy.yml', 'package.json', 'tools/ci/deploy-filter.mjs', 'docs.html']) assert.ok(!isDocsPath(p), p);
 });
 
 test('a push with only docs changes since live skips the deploy', () => {
@@ -43,6 +43,6 @@ test('deploy.yml gates build, upload, deploy and smoke on the plan; tests always
   assert.match(plan, /continue-on-error: true/, 'a broken filter must not block a ship');
   const gated = /if: steps\.plan\.outputs\.deploy != 'false'/;
   for (const re of [/name: Build site/, /upload-pages-artifact[^]*path: _site(?!_)/, /name: Deploy\n/, /name: Smoke\n/]) assert.match(step(re), gated, String(re));
-  assert.doesNotMatch(step(/name: Gate/), /steps\.plan/, 'tests run on every push');
-  assert.doesNotMatch(step(/name: Start tests/), /steps\.plan/);
+  assert.ok(yml.indexOf('name: Gate') < yml.indexOf('\n  ship:') && yml.indexOf('name: Gate') > 0, 'the tests are a job before the ship');
+  assert.doesNotMatch(yml.split('\n  ship:')[0], /steps\.plan/, 'tests run on every push');
 });

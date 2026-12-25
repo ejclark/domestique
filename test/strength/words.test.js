@@ -35,7 +35,8 @@ test('every session event the page plays has a line or a sound', () => {
   assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many reps were left in the tank?');
   assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
-  assert.equal(speechFor({ type: 'go' }).chime, 'go');
+  assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
+  assert.equal(speechFor({ type: 'set-long', step }).chime, 'heads');
   assert.equal(speechFor({ type: 'go' }).say, 'Go.');
   assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Go close/);
   assert.equal(speechFor({ type: 'nope' }), null);
@@ -50,7 +51,7 @@ test('P-41: every set start says how close to stop, not only the first (Go plus 
 test('next-time words for up, hold and maxed lifts', () => {
   const ex = { load: 'one', high: 12 };
   assert.equal(nextText({ action: 'up', from: 35, weight: 40, reps: 8 }, ex), 'Up next time: 35 lb dumbbell → 40 lb dumbbell, aim for 8 reps');
-  assert.equal(nextText({ action: 'hold', from: 35, weight: 35, reps: 11, why: 'short' }, ex), 'Same weight next time (35 lb dumbbell), aim for 11 reps: not every set reached 12');
+  assert.equal(nextText({ action: 'hold', from: 35, weight: 35, reps: 11, why: 'short' }, ex), 'Same weight next time (35 lb dumbbell), aim for 11 reps');
   assert.match(nextText({ action: 'hold', from: 35, weight: 35, reps: 12, why: 'too-close' }, ex), /closer to failure than planned/);
 });
 

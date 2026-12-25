@@ -15,6 +15,8 @@
  * count, not just the drawing. Passes at GATE.screen. Scripted so it
  * costs no tokens; test/fidelity.test.js runs it in npm test whenever Chrome
  * is on the machine (CI has it), so a drift from the sketch fails the deploy.
+ * With no sketch listed in moments.js it says so and runs nothing: since Bars
+ * left (Dec 23, ADR 0068) no view is held to a sketch.
  *
  *   node tools/fidelity/run.mjs            # one line per sketch, then JSON
  *   node tools/fidelity/run.mjs --out dir  # also sketch, live and diff-map PNGs
@@ -27,7 +29,7 @@ import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
 import { decodePng, encodePng } from './png.mjs';
 import { MOMENTS, VIEWS } from '../../test/fixtures/sketches/moments.js';
 import { PIXEL_6 } from '../e2e/devices.mjs';
-import { harnessSource } from '../pixel-eval/harness.mjs';
+import { AWAKE, harnessSource } from '../pixel-eval/harness.mjs';
 import { rideSpec, EPOCH } from '../pixel-eval/shoot.mjs';
 import { storageFor, RIDE, AT } from '../deploy-shots/shots.mjs';
 
@@ -91,7 +93,7 @@ export function compare(a, b, scale = 1) {
 
 /**
  * The last sketch row (from the top of the picture, in device pixels) with anything drawn on it. Below it the sketch is
- * empty, and the ride's controls may stand there: Bars on a phone gives that room to the coach's strip (ADR 0037).
+ * empty, and the ride's controls or the coach's strip may stand there (ADR 0037).
  */
 export function lastInk({ width, height, data }) {
   const at = (x, y) => (y * width + x) * 4;
@@ -110,9 +112,10 @@ export const topOf = ({ width, data }, rows) => ({ width, height: rows, data: da
  */
 async function screen(cdp, base, s, out) {
   const p = await cdp.page({ ...PIXEL_6 });
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor('ride', 'night') }) });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...storageFor('ride', 'night'), 'ride-coach:view': VIEWS[s].lens } }) });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
-  await p.go(base);
+  await p.go(`${base}ride.html`);
   await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
   await p.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: MOMENTS[s].rest ? AT.rest : AT.focus }))})`);
   const v = VIEWS[s];
@@ -122,12 +125,12 @@ async function screen(cdp, base, s, out) {
     const m = ${JSON.stringify(MOMENTS[s])};
     const el = document.getElementById('glance');
     el.innerHTML = mod['${v.draw}']({ ...m, words: true });
+    document.getElementById('effort-tap').style.visibility = 'hidden'; // the ± every view carries is newer than the sketch, and stands on empty ground
     // the drawing's text in its own font before the picture (fonts load when first used, and swap in late)
     if (document.fonts) { await Promise.all(['400', '600', '700', '800'].map((w) => document.fonts.load(w + ' 20px Inter').catch(() => null))); await document.fonts.ready; }
     const r = el.querySelector('svg').getBoundingClientRect();
     const c = document.querySelector('.controls').getBoundingClientRect();
-    const below = document.querySelector('.effort-bar').getBoundingClientRect();
-    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top, below: below.top, end: c.bottom, screen: innerHeight };
+    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top, end: c.bottom, screen: innerHeight };
   })()`);
   await new Promise((r) => setTimeout(r, 300));
   const k = PIXEL_6.metrics.deviceScaleFactor;
@@ -141,21 +144,23 @@ async function screen(cdp, base, s, out) {
   // every mark of the sketch counts, down to its last one; nothing may stand on it, and Stop must be on the screen
   const rows = Math.min(sk.height, lastInk(sk) + 1 + Math.round(2 * k));
   const r = compare(topOf(sk, rows), topOf(live, rows), k);
-  const clear = box.below >= 80 + rows / k && box.end <= box.screen;
+  const clear = box.controls >= 80 + rows / k && box.end <= box.screen;
   if (out) writeFileSync(join(out, `${s}-screen.png`), encodePng(live));
-  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls), belowTop: Math.round(box.below), controlsEnd: Math.round(box.end), sketchEnd: Math.round(80 + rows / k) };
+  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls), controlsEnd: Math.round(box.end), sketchEnd: Math.round(80 + rows / k) };
   return { pass: clear && r.ssim >= GATE.screen, ssim: r.ssim, diff: r.diff, worstRows: r.rows, place };
 }
 
 /** Run the gate on every sketch. @returns {Promise<object>} */
 export async function fidelity({ chrome = findChrome(), out, only } = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
+  const sketches = Object.keys(MOMENTS).filter((k) => !only || k.includes(only));
+  if (!sketches.length) return { skipped: 'no live view is held to a sketch now (test/fixtures/sketches/moments.js); nothing was run' };
   const local = await serve();
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
   const results = [];
   try {
-    for (const s of Object.keys(MOMENTS).filter((k) => !only || k.includes(only))) {
+    for (const s of sketches) {
       const p = await cdp.page({ metrics: { width: 900, height: H, deviceScaleFactor: 2, mobile: false }, touch: false, userAgent: 'fidelity', platform: 'Linux' });
       await p.go(`${local.url}tools/fidelity/frame.html?s=${s}`);
       await p.waitFor('window.__ready === true', `${s} drawn`);

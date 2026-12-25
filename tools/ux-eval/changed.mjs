@@ -24,7 +24,7 @@
  * closure): a re-test can't see those either, so they need screens.mjs
  * work, not riders.
  *
- * --history N: the last N commits that changed src/ or index.html, each
+ * --history N: the last N commits that changed src/ or ride.html, each
  * against its parent, and the median share of tasks changed: the expected
  * rider saving of `round.mjs prep --changed-since`.
  *
@@ -193,7 +193,7 @@ export const importsOf = (src) => [...src.matchAll(/(?:from\s+|import\s*\(\s*|im
  * @returns {string[]}
  */
 export function unseen(files, closure) {
-  return files.filter((f) => (/^src\/.*\.m?js$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f) || f === 'index.html');
+  return files.filter((f) => (/^src\/.*\.m?js$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f) || f === 'ride.html');
 }
 
 /** Repo paths screens.mjs imports, directly or not, at one commit (read with git show). */
@@ -212,13 +212,13 @@ export function closureAt(root, sha, start = SCREENS_REL) {
 
 /** Site files changed between two commits that the screen render can't show. */
 export function unseenAt(root, a, b) {
-  const files = git(root, ['diff', '--name-only', a, b, '--', 'src/', '*.css', 'index.html']).split('\n').filter(Boolean);
+  const files = git(root, ['diff', '--name-only', a, b, '--', 'src/', '*.css', 'ride.html']).split('\n').filter(Boolean);
   return unseen(files, closureAt(root, b));
 }
 
-/** The last n commits with a parent that changed the site (src/ or index.html), newest first. */
+/** The last n commits with a parent that changed the site (src/ or ride.html), newest first. */
 export function siteCommits(root, n) {
-  return git(root, ['log', '--format=%h %p', '--', 'src/', 'index.html']).split('\n').map((l) => l.trim().split(' ')).filter((x) => x.length > 1).map((x) => x[0]).slice(0, n);
+  return git(root, ['log', '--format=%h %p', '--', 'src/', 'ride.html']).split('\n').map((l) => l.trim().split(' ')).filter((x) => x.length > 1).map((x) => x[0]).slice(0, n);
 }
 
 /** One line per bank: "changed 4 of 30 (13%): live-01, ...". */

@@ -110,13 +110,14 @@ test('F-38: over the band while drifting, the voice and the screen give the same
 });
 
 // F-6 (ho-13) "If I stop now, do I lose the ride? How do I stop?"
-// Key: hold the button about a second; the ride so far is saved.
-test('F-6: next to Hold to stop, how long to hold and that the ride so far is saved', () => {
+// Key: hold the button about a second; nothing is lost, you then save it or discard it.
+test('F-6: next to Hold to stop, how long to hold and that you then save or discard', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
-  assert.match(line(screen, '[Buttons]'), /Hold 1 second to stop \(Your ride so far is saved\)$/);
+  assert.match(line(screen, '[Buttons]'), /Pause \(Pause to finish\)$/); // riding, the way out; paused, the two below
+  assert.equal(stopNote(false), 'Then save it or discard it');
   assert.equal(HOLD_MS, 900);
   assert.equal(holdWords, '1 second');
-  assert.equal(stopLabel(true), 'Hold 1 second to stop');
+  assert.equal(stopLabel(true), 'Hold 1 second to finish');
   assert.equal(stopNote(true), 'Practice ride: not saved'); // a practice ride never promises saving
 });
 

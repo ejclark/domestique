@@ -1,0 +1,130 @@
+/**
+ * The release check (ADR 0066): a ride begun on the version that is live now takes this one mid-ride and goes on: the same
+ * second, step, lap, notes, report and settings, and a ride saved whole. The other swap scenarios put this checkout in twice, so
+ * they can't see a change in how something is saved. A version that says it can't carry the ride (CARRIES_FROM in src/form.js)
+ * must not be offered until the ride has ended.
+ */
+import { execFile } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { ANSWERS, check, clean, connect, note, realRide, ride, same, stage } from './swap.mjs';
+
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const SITE = 'https://ejclark.github.io/domestique/';
+// never execFileSync: six scenarios share this process, and a fetch that stops it holds a finger down in someone else's (lesson 158)
+const run = promisify(execFile);
+const git = (...a) => run('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
+
+/** The commit that is live: $LIVE_SHA, or what the site says. A signal can fail once; not knowing is a failure, never a pass. */
+async function liveSha() {
+  if (process.env.LIVE_SHA) return process.env.LIVE_SHA;
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(`${SITE}version.json?t=${Date.now()}`, { signal: AbortSignal.timeout(8000), cache: 'no-store' });
+      const sha = /^[0-9a-f]{7,40}/.exec((await res.json()).version)?.[0];
+      if (sha) return sha;
+      throw new Error('it names no commit');
+    } catch (err) {
+      if (i === 2) throw new Error(`can't tell which version is live (${err.message}); set LIVE_SHA to check against another`);
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+}
+
+let fetching; // one fetch for all who ask: two at once trip over git's own lock
+
+/** That version's files, in a folder of their own. CI has one commit, so older ones are fetched. @returns {Promise<{sha: string, dir: string}>} */
+export async function liveCheckout() {
+  const sha = await liveSha();
+  const has = () => git('cat-file', '-e', `${sha}^{commit}`).then(() => true, () => false);
+  if (!(await has())) await (fetching ??= git('fetch', '--quiet', '--depth=60', 'origin', 'main'));
+  check(await has(), `the live version ${sha} is not among the last 60 commits of main`);
+  const dir = mkdtempSync(join(tmpdir(), 'domestique-live-'));
+  const tar = join(dir, 'live.tar');
+  await git('archive', '--format=tar', '-o', tar, sha);
+  await run('tar', ['-xf', tar, '-C', dir]);
+  rmSync(tar);
+  return { sha: sha.slice(0, 7), dir };
+}
+
+const carries = (dir) => {
+  try {
+    const src = readFileSync(join(dir, 'src/form.js'), 'utf8');
+    return Number(/CARRIES_FROM = (\d+)/.exec(src)[1]);
+  } catch {
+    return 1; // from before src/form.js
+  }
+};
+
+/** What was saved and has to be there on the other side. The ride's own place is in swap.mjs's RIDE. */
+const KEPT = `(() => {
+  const all = Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]));
+  const log = JSON.parse(all['ride-coach:current-log'] ?? 'null');
+  const lines = JSON.parse(all['ride-coach:talk-log'] ?? '[]').flatMap((s) => s.lines).map(([, type, x]) => type + JSON.stringify(x));
+  return { form: log?.form ?? 1, startedAt: log?.startedAt, samples: log?.samples ?? [], lines, reports: JSON.parse(all['ride-coach:talk-log'] ?? '[]').filter((s) => s.kind === 'ride').length,
+    settings: ['ride-coach:coach', 'ride-coach:plan', 'ride-coach:claude', 'ride-coach:auto-lap', 'ride-coach:level:threshold', 'ride-coach:device:hr', 'ride-coach:device:power', 'domestique:weight', 'domestique:bests'].map((k) => k + ' ' + all[k]) };
+})()`;
+
+export const fromLiveScenario = (serve) => ({
+  name: 'from the live version, mid-ride',
+  long: true,
+  async run(p) {
+    const live = await liveCheckout();
+    const s = await stage(p, serve, live.dir);
+    try {
+      await realRide(p, s);
+      await p.evaluate(`localStorage.setItem('domestique:weight', '{"value":170,"unit":"lb"}'); localStorage.setItem('domestique:bests', '{"60":999}')`);
+      await ride(p, { min: 14, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
+      await s.pause();
+      s.release('bbbbbbb');
+      const waits = (await p.evaluate(KEPT)).form < carries(repo);
+      if (waits) {
+        for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
+        check(!(await s.offered()), 'a version that can’t carry this ride was offered in the middle of it');
+        await p.tap('#pause');
+        await s.stop();
+        await p.tap('[data-finish-act="done"]');
+        await s.run(3000);
+        await p.waitFor(`${note}.checkVisibility()`, 'the offer once the ride has ended');
+        await clean(p);
+        return { live: live.sha, waited: true };
+      }
+      await s.offer(`the live version, ${live.sha}`);
+      await s.run(4000);
+      const [was, had] = [await s.see(), await p.evaluate(KEPT)];
+      check(had.samples.length > 700 && had.lines.length > 3, `too little before the update: ${had.samples.length} readings, ${had.lines.length} lines in the report`);
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      await s.back('bbbbbbb');
+      await s.run(2500);
+      same(was, await s.see(), `from ${live.sha}`, ['paused', 'plan', 'lap', 'hushed', 'mic', 'step', 'box']); // not how the screen words things: that may change
+      const has = await p.evaluate(KEPT);
+      check(has.startedAt === had.startedAt && JSON.stringify(has.samples.slice(0, had.samples.length)) === JSON.stringify(had.samples), 'readings from before the update changed or went');
+      for (const [i, x] of had.settings.entries()) check(has.settings[i] === x, `a setting changed: ${x.split(' ')[0]}`);
+      const lost = had.lines.filter((x) => !has.lines.includes(x));
+      check(!lost.length, `the report lost ${lost.length} lines: ${lost[0]}`);
+      check(has.reports === had.reports, `the ride's report is in ${has.reports} parts, and was in ${had.reports}`);
+      await connect(p, s);
+      await p.tap('#pause');
+      await ride(p, { min: 3, answers: ANSWERS });
+      await s.stop();
+      await p.go(`${s.url}ride.html?again`); // closed before Save: the ride and its report wait, whole
+      await p.waitFor(`window.started && document.querySelector('[data-finish-act="copy"]')?.getClientRects().length`, 'the open ride after the page was loaded again');
+      await s.run(1500); // past the moment it ignores a lifting finger
+      const again = await p.evaluate(KEPT);
+      check(again.reports === had.reports && had.lines.every((x) => again.lines.includes(x)), `loaded again before Save, the report is in ${again.reports} parts, or lost a line`);
+      await p.tap('[data-finish-act="done"]');
+      await s.run(3000);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
+      const kept = await p.evaluate(`import('./src/saved.js?v=bbbbbbb').then(({ records }) => records('ride').all()).then(([r]) => ({ first: r.samples[0], n: r.samples.length }))`);
+      check(JSON.stringify(kept.first) === JSON.stringify(had.samples[0]) && kept.n >= had.samples.length + 150, `the ride was saved with ${kept.n} readings, after ${had.samples.length} before the update`);
+      await clean(p);
+      return { live: live.sha, readings: kept.n, step: was.step };
+    } finally {
+      s.close();
+      rmSync(live.dir, { recursive: true, force: true });
+    }
+  },
+});

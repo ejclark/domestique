@@ -78,6 +78,8 @@ export class Ride {
     this.hrTrace = [];
     this.last = { watts: null, hr: null, rpm: null, mph: null };
     this.seen = { hr: null, at: 0 }; // the last heart rate that arrived and when, for a strap that goes quiet
+    this.turned = false; // has a cadence ever been read, and has power: a number no sensor gives takes no room on Overview
+    this.powered = false;
     this.effortPeak = 0; // the highest heart rate of the last hard step, so a rest can say how far it has come down
   }
 
@@ -88,13 +90,25 @@ export class Ride {
     if (kind === 'work' && this.last.hr) this.effortPeak = Math.max(this.effortPeak, this.last.hr);
   }
 
-  /** @param {{watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}} r one second's reading */
-  add(r) {
+  /**
+   * One second's reading.
+   * @param {{watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}} r
+   * @param {boolean} [held] paused: the numbers stay live and the reserve refills, but averages, zones and bests wait
+   */
+  add(r, held = false) {
     this.sec += 1;
     this.last = { watts: r.watts ?? null, hr: r.hr ?? null, rpm: r.rpm ?? null, mph: r.mph ?? null };
     const w = Number.isFinite(r.watts) ? r.watts : 0;
     this.reserve.tick(w, 1);
     this.smooth.add(w, 1);
+    if (r.rpm > 0) this.turned = true;
+    if (w > 0) this.powered = true;
+    if (Number.isFinite(r.hr) && r.hr > 0) this.seen = { hr: Math.round(r.hr), at: this.sec };
+    if (!held) this.count(r, w);
+  }
+
+  /** What a ridden second adds; also called for held seconds that turn out to have been ridden (auto-resume.js). */
+  count(r, w = Number.isFinite(r.watts) ? r.watts : 0) {
     this.watts.push(w);
     if (this.watts.length > Math.max(...BEST_WINDOWS)) this.watts.shift();
     if (w > 0) {
@@ -110,7 +124,6 @@ export class Ride {
       if (this.best[win] === null || avg > this.best[win]) this.best[win] = Math.round(avg);
     }
     if (Number.isFinite(r.hr) && r.hr > 0) {
-      this.seen = { hr: Math.round(r.hr), at: this.sec };
       this.hrSum += r.hr;  // averages use the raw reading; the peak is rounded when shown
       this.hrSec += 1;
       this.hrPeak = Math.max(this.hrPeak, r.hr);

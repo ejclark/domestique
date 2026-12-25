@@ -92,8 +92,8 @@ export const EXPERT_PRIMER = [
  * @param {Record<string, string>} personas the bank's personas block
  * @param {{as?: string|null, mode?: 'expert'|null, seq?: 'standard'|'legacy', page?: boolean}} [o] as: a library persona
  *   to ride as (personas.mjs), else the bank's own; mode expert adds friction;
- *   seq legacy uses the pre-Dec-19 ease wording; page draws a live step as the page does, in Bars
- *   (screens.mjs glance), where the bank's keys still read the old Focus panels
+ *   seq legacy uses the pre-Dec-19 ease wording; page draws a live ride as the page does, in
+ *   Overview (screens.mjs glance), where the bank's keys still read the old Focus panels
  */
 export function promptFor(task, personas, { as = null, mode = null, seq = 'standard', page = false } = {}) {
   const { screen, heard = [] } = SCREENS[task.screen]({ ...(page && task.screen === 'live' ? { glance: true } : {}), ...(task.state ?? {}) });

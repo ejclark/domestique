@@ -41,7 +41,7 @@ export function liveLine(v, mic) {
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
   if (v.paused) return 'Paused. Say “carry on” when you are ready.';
-  if (v.gate) return v.waiting ? 'Waiting for you. Say “ready” when you are set up.' : 'New lift: say “ready” when you are set up.';
+  if (v.gate) return v.waiting ? 'Waiting for you. Say “ready” when you are set up.' : 'New lift: the clock waits for “ready”.';
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 
@@ -108,6 +108,18 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear.start();
   };
 
+  // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
+  let hiddenAt = null;
+  globalThis.document?.addEventListener?.('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return void (hiddenAt = Date.now());
+    const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+    hiddenAt = null;
+    if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
+    ear?.stop();
+    openEar();
+    drawBar();
+  });
+
   $('buddy-mic')?.addEventListener('click', () => {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();
@@ -127,14 +139,15 @@ export function setupBuddy({ storage, voice, wanted }) {
     key: () => Boolean(loadClaude(storage)),
     active: () => Boolean(buddy),
     drawReport,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string}} o @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '' }) {
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
+    start({ session, name, kit, play, onStart, preflight = '', again = null }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
-      buddy.intro();
+      if (again) buddy.again(again.paused, again.calm);
+      else buddy.intro();
       openEar();
       clearInterval(timer);
       timer = setInterval(() => {
@@ -146,9 +159,13 @@ export function setupBuddy({ storage, voice, wanted }) {
       return true;
     },
     events: (evs) => buddy?.events(evs),
+    /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
+    skipLift: (ex) => buddy?.skipLift(ex, true),
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
     view: () => buddy?.view() ?? null,
+    /** Paused because something hurt, and which lift; kept with an open workout. */
+    paused: () => buddy?.paused ?? null,
     /** Leaving the summary: stop listening, keep what was said. */
     stop: () => buddy?.stop(),
   };

@@ -24,13 +24,22 @@ export const TONES = {
   good: [[660, 0, 0.09], [880, 0.1, 0.16]], // rising: back where you should be
   tick: [[880, 0, 0.06]], // countdown
   go: [[1175, 0, 0.25]], // the step starts now
+  lift: [[784, 0, 0.16], [988, 0.18, 0.16], [1319, 0.36, 0.5]], // rest is over, from across a room: three rising, the last one long
   warn: [[523, 0, 0.12], [392, 0.15, 0.2]], // falling: ease off
   heads: [[740, 0, 0.08], [740, 0.14, 0.08]], // something's coming
 };
 
-/** Play a chime. @param {keyof TONES} kind */
+/**
+ * How loud a chime peaks, 0 to 1. Loudness decides whether it is heard over a fan and a class (Dec 22 research: at 0.3 it was
+ * likely lost), and a soft start over 20 ms keeps it from startling. Notes of one chime follow each other, so this can't clip.
+ */
+export const LOUD = 0.6;
+const ATTACK_S = 0.02;
+
+/** Play a chime. A page loaded again mid-ride has sound asleep until it is asked for once more after a tap. @param {keyof TONES} kind */
 export function chime(kind) {
   if (!audio || !TONES[kind]) return;
+  if (audio.state !== 'running') audio.resume?.();
   const t0 = audio.currentTime + 0.01;
   for (const [f, at, dur] of TONES[kind]) {
     const o = audio.createOscillator();
@@ -38,7 +47,7 @@ export function chime(kind) {
     o.type = 'sine';
     o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t0 + at);
-    g.gain.exponentialRampToValueAtTime(0.3, t0 + at + 0.012);
+    g.gain.exponentialRampToValueAtTime(LOUD, t0 + at + ATTACK_S);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
     o.connect(g).connect(audio.destination);
     o.start(t0 + at);
@@ -59,6 +68,8 @@ export const WAIT_MS = { 3: 30000, 2: 6000, 1: 0 };
 
 /** A line that hasn't started this long after speak() didn't play (Chrome drops some; iOS needs a tap first). */
 export const STALL_MS = 5000;
+/** A line that takes longer than this to start is not getting out: a working voice starts in a few tenths (a design threshold). */
+const LATE_START_MS = 1000;
 
 /** Gap between cancel() and the next speak(): Chrome on Android can drop a speak() issued straight after cancel(). */
 export const AFTER_CANCEL_MS = 120;
@@ -98,7 +109,7 @@ const OWN_CUT = new Set(['interrupted', 'canceled']);
  *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
  *   setTimer?: Function, clearTimer?: Function,
  *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void,
- *   onError?: (e: {error: string, tries: number, last: boolean}) => void}} [o] onError: each engine error; last: no more tries
+ *   onError?: (e: {error: string, tries: number, last: boolean, text: string, started: boolean}) => void}} [o] onError: each engine error; last: no more tries
  * Every line said leaves exactly once through onGone, with why (close-reasons.js
  * REASONS: finished, replaced, stale, skipped, timeout, error, cleared) and the
  * time it was asked for; `what` is 'voice.p' + its priority, never its text.
@@ -163,7 +174,7 @@ export function createSpeaker({
       setHealth('ok');
     };
     u.onend = () => {
-      report('speech-end');
+      report('speech-end', { text });
       if (mine()) {
         gone(line, 'finished');
         next();
@@ -178,7 +189,7 @@ export function createSpeaker({
       stall = null;
       setHealth('failed', { error });
       const again = tries < RETRY_MS.length && error !== 'not-allowed' && !(line.started && now() - line.startedAt > HALF_SAID_MS);
-      onError({ error: error ?? 'unknown', tries, last: !again });
+      onError({ error: error ?? 'unknown', tries, last: !again, text, started: line.started });
       if (again) {
         const slot = { text, p, u: null, started: false, at }; // holds the turn, so a higher line can still cut in
         line.gone = true; // the same line, still on its way
@@ -197,8 +208,12 @@ export function createSpeaker({
       stall = null;
       if (!mine() || line.started) return;
       setHealth('failed', { error: 'never-started' });
+      report('speech-never', { text });
       gone(line, 'timeout');
-      for (const w of waiting) gone(w, 'cleared');
+      for (const w of waiting) {
+        gone(w, 'cleared');
+        report('speech-never', { text: w.text });
+      }
       waiting = []; // the voice isn't playing; don't pile lines up behind it
       current = null;
       synth.cancel();
@@ -245,6 +260,7 @@ export function createSpeaker({
         const slot = current;
         synth.cancel();
         report('speech-cut', { text: cut.text });
+        if (!cut.started && now() - cut.at > LATE_START_MS) report('speech-never', { text: cut.text });
         setTimer(() => {
           if (current === slot) start(text, p, slot.at);
         }, AFTER_CANCEL_MS);

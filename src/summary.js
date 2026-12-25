@@ -25,10 +25,11 @@ import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 import { PLANS } from './plan.js';
 import { workKj, totalsLine } from './ride-totals.js';
 import { dayLabel, lengthLabel } from './format.js';
+import { K } from './saved.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
-const BESTS_KEY = 'domestique:bests';
+const BESTS_KEY = K.bests;
 /** A reading past this is a sensor glitch, not a rider. */
 const MAX_SANE_W = 2500;
 
@@ -119,8 +120,10 @@ export function loadBests(storage) {
 export function saveBests(storage, efforts) {
   const saved = loadBests(storage);
   for (const e of efforts) if (!saved[e.sec] || e.w > saved[e.sec]) saved[e.sec] = e.w;
-  storage.setItem(BESTS_KEY, JSON.stringify(saved));
+  setBests(storage, saved);
 }
+/** @param {Storage} storage @param {Record<number, number>} bests watts by length in seconds */
+export const setBests = (storage, bests) => storage.setItem(BESTS_KEY, JSON.stringify(bests));
 
 /**
  * Load from heart rate when there's no power (research backlog T2): Friel's
@@ -143,7 +146,7 @@ export function hrLoad(hrs, lthr) {
   return n >= 60 ? { value: Math.round(sum), from: 'hr' } : null;
 }
 
-const STEADY_KEY = 'domestique:steady';
+const STEADY_KEY = K.steady;
 const STEADY_MIN_MS = 20 * 60000;
 
 /**
@@ -175,8 +178,14 @@ export function loadSteady(storage) {
 
 /** Keep this steady ride, the last 20. @param {Storage} storage @param {{zone: number, drift: number, minutes: number}} ride @param {string} date */
 export function saveSteady(storage, ride, date) {
-  const list = [...loadSteady(storage), { ...ride, date }].slice(-20);
+  const list = [...loadSteady(storage), { ...ride, date }].sort((a, b) => a.date.localeCompare(b.date)).slice(-20); // by day: a ride put back goes to its place
   storage.setItem(STEADY_KEY, JSON.stringify(list));
+}
+/** A discarded ride's own row goes: the last with its numbers, since a row holds no ride. */
+export function dropSteady(storage, { zone, drift, minutes }) {
+  const list = loadSteady(storage);
+  const i = list.findLastIndex((r) => r.zone === zone && r.drift === drift && r.minutes === minutes);
+  if (i >= 0) storage.setItem(STEADY_KEY, JSON.stringify(list.toSpliced(i, 1)));
 }
 
 /** How many intervals a workout plans, by its name (plan.js), or null. @param {string|null} name */
@@ -614,7 +623,7 @@ export function summaryHtml(s) {
   return `${bottom}${top}${more}`;
 }
 
-/** More: averages, zones, each effort (index.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */
+/** More: averages, zones, each effort (ride.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */
 function moreHtml(s, trust = '') {
   const est = s.speedEst ? ', est.' : '';
   // distance is on the top's totals line (F-44); a ride saved before that line keeps it here

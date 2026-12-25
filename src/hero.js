@@ -46,6 +46,8 @@ let lastAt = null;
 
 /** Distance so far, in miles (from the wheel sensor, or estimated from power). */
 export const rideMiles = () => miles;
+/** Held seconds that turned out to have been ridden (auto-resume.js). @param {{mph?: number|null}[]} samples one a second */
+export const giveBackMiles = (samples) => { for (const s of samples) miles += (s.mph ?? 0) / 3600; };
 
 /** Start a new ride: distance, zone times, the lead dial and the pillar traces. */
 export function resetHero() {
@@ -109,8 +111,8 @@ const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? '-
  * Fill every tile's explaining numbers (once a second).
  * @param {{live: object, snap: object, coach: object, breaths: number|null, now: number}} s
  */
-export function renderHero({ live, snap, coach, breaths, now }) {
-  if (lastAt !== null && live.mph) miles += (live.mph * Math.min(now - lastAt, 5000)) / 3600000;
+export function renderHero({ live, snap, coach, breaths, now, held = false }) {
+  if (lastAt !== null && live.mph && !held) miles += (live.mph * Math.min(now - lastAt, 5000)) / 3600000;
   lastAt = now;
   const maxHr = coach.anchors.hr;
 

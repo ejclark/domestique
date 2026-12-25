@@ -1,6 +1,6 @@
 # 0035 Glance views: Bars, Dial and Loop replace Sky and Track
 
-- Status: accepted
+- Status: accepted; Dial's drawing superseded by 0050; Bars removed by 0068, with its sketch test
 - Date: 2026-12-21
 - Supersedes: 0033 (sky Focus); amends 0034 (Track becomes Loop)
 

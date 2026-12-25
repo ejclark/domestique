@@ -1,6 +1,6 @@
 # 0012 The start screen asks one question first, then shows the setup on one screen
 
-- Status: accepted
+- Status: accepted (the first question stands, with Set up my bike first since Dec 23, ADR 0057; the setup screen's order is 0055's)
 - Date: 2026-12-19
 
 ## Context

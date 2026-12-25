@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { parse, entriesOf, entryDate, entryId, citations, nextId, check, archive, missingDeltas, INDEX_MAX, LESSONS, ARCHIVE } from '../../tools/kit/lessons.mjs';
+import { parse, entriesOf, entryDate, entryId, citations, nextId, check, archive, missingDeltas, oneLine, listed, forBrief, INDEX_MAX, LESSONS, ARCHIVE } from '../../tools/kit/lessons.mjs';
 
 const FX = `# Lessons
 
@@ -117,4 +117,24 @@ test('a Performance lesson banks its measured delta (before → after, numbers b
   const c = check(bad);
   assert.equal(c.ok, false);
   assert.match(c.message, /delta:.*Felt faster/);
+});
+
+test('Q: Which past misses is this job likeliest to repeat? One line a lesson: what happened, then its rule, no date', () => {
+  assert.deepEqual(listed(FX, '## 9. From the archive (Dec 1)\nBody nine. Rule: nine.\n').split('\n'),
+    ['1. Old bullet. One.', '2. New bullet. Two.', '3. Undated prose entry. Three.', '4. A prose entry. Four.', '9. From the archive. Nine.']);
+  assert.equal(oneLine({ title: '5. No rule named (Dec 3)', text: '## 5. No rule named (Dec 3)\nIt broke. Then more.\n' }), '5. No rule named. It broke.');
+});
+
+test('every real lesson has a line with words after its title, so the list can be picked from', () => {
+  const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+  const lines = listed(read(LESSONS), read(ARCHIVE)).split('\n');
+  assert.equal(lines.length, nextId(read(LESSONS), read(ARCHIVE)) - 1);
+  for (const l of lines) assert.match(l, /^\d+\. .+?\. .{12,}/, l);
+});
+
+test('the picked lessons come out as a block for the brief: three at most, and an unknown id is refused', () => {
+  assert.equal(forBrief([4, 1], FX), 'Past misses closest to this job:\n- LESSONS 4. A prose entry. Four.\n- LESSONS 1. Old bullet. One.');
+  assert.throws(() => forBrief([1, 2, 3, 4], FX), /1 to 3/);
+  assert.throws(() => forBrief([], FX), /1 to 3/);
+  assert.throws(() => forBrief([1, 77], FX), /No lesson 77/);
 });

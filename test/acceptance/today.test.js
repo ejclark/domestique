@@ -215,7 +215,7 @@ test('noon, midnight and the minute before', () => {
 
 test('the page is private to its address until he says otherwise, and in every deploy', () => {
   const link = /today\.html/;
-  for (const f of ['index.html', 'strength.html']) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), link);
+  for (const f of ['ride.html', 'strength.html']) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), link);
   assert.match(readFileSync(new URL('../../.github/workflows/build-site.sh', import.meta.url), 'utf8'), link);
 });
 

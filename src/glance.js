@@ -1,19 +1,19 @@
 /**
- * The glance views' one model (Eric, Dec 21: views are generic; "focus" is a
+ * A glance view's model (Eric, Dec 21: views are generic; "focus" is a
  * setting meaning one screen). Every second it turns the ride state into
  * what a glance needs, in the order the power-only deprivation test ranked:
- * time left, the number against its target, what's next; the other pillar
- * and cadence small. Bars (sketch E2), Dial (F3) and Loop (E1) draw this one
- * model (glance-draw.js), so they always agree. Words on screen are an
- * option, off by default: the bar, needle or dot says "raise power" and the
+ * time left, the number against its target, what's next, and cadence small. Loop (sketch E1) draws it
+ * (glance-draw.js). Bars (sketch E2) did too until Dec 23 (ADR 0068), and Dial until Dec 22; Dial now
+ * shares the Power view's gauge (dial-draw.js). Words on screen are an
+ * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
 import { bandOf, stepName } from './plan.js';
 import { nextLine } from './instructions.js';
-import { dialSvg, loopSvg } from './glance-draw.js';
-import { barsSvg } from './glance-sketch.js';
+import { loopSvg } from './glance-draw.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
+import { K, phone } from './saved.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -32,7 +32,7 @@ export function glanceScale(plan, mode, anchor) {
 }
 
 /**
- * The scale a bar, dial or mini bar draws on for one step: zoomed around the
+ * The scale a dial or mini bar draws on for one step: zoomed around the
  * target so an 8 W gap is a visible gap (sketch E2 drew about 2.4 px per watt;
  * the whole ride's 0-270 W gave 1), with room below the band to show "short"
  * and above it to show "over". A rest's ceiling gets the bottom 60%.
@@ -49,15 +49,17 @@ export function stepScale([lo, hi], ceiling) {
  * Everything a glance view shows this second, or null when it shouldn't draw
  * (no plan, plan done, or the coached sensor is lost: the old Focus and its
  * fallback line take over).
- * @param {{plan: object|null, live: object, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[]}} s
+ * @param {{plan: object|null, live: object, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],
+ *   asked?: [number, number]|null, strips?: object[]}} s asked: the coach's own band, so a target the rider moved shows here
+ *   too; strips: the numbers Loop sets inside its track (cluster-views.js stripsNow)
  */
-export function glanceModel({ plan, live = {}, mode, anchors, lost = [] }) {
+export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [] }) {
   if (!plan || plan.done || lost.includes(mode)) return null;
   const step = plan.current();
   if (!step) return null;
   const anchor = mode === 'hr' ? anchors.hr : anchors.power;
   const reps = plan.reps();
-  const [lo, hi] = bandOf(step, mode, anchor);
+  const [lo, hi] = asked ?? bandOf(step, mode, anchor);
   const rideScale = glanceScale(plan, mode, anchor);
   const raw = mode === 'hr' ? live.hr : live.watts;
   const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
@@ -74,16 +76,13 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [] }) {
     ? `${stepName(step, reps)} · ${reps - step.rep} left after this`
     : rest ? `Rest · ${reps - step.rep} intervals to go` : stepName(step, reps);
   return {
-    mode, unit, value, state, rest, kind: step.kind, title, scale,
+    mode, unit, value, state, strips, rest, kind: step.kind, title, scale,
     zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
     say: instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
-    other: mode === 'power'
-      ? (Number.isFinite(live.hr) && live.hr > 0 ? `${Math.round(live.hr)} bpm` : '-- bpm')
-      : (Number.isFinite(live.watts) ? `${Math.round(live.watts)} W` : '-- W'),
     rpm: Number.isFinite(live.rpm) ? `${Math.round(live.rpm)} rpm` : '-- rpm',
   };
 }
@@ -100,19 +99,19 @@ export function instruction(state, kind, mode, band, unit) {
 }
 
 
-/** The glance drawing for each lens of the one-screen layout (views.js). */
-export const GLANCE_DRAW = { '': barsSvg, dial: dialSvg, lap: loopSvg };
+/** The glance drawing for each lens of the one-screen layout that has one (views.js); the others draw themselves (cluster-views.js). */
+export const GLANCE_DRAW = { lap: loopSvg };
 
-export const WORDS_KEY = 'ride-coach:glance-words';
+export const WORDS_KEY = K.glanceWords;
 
 /** Whether the instruction shows as words on the glance views (default off). @param {Storage} [storage] */
-export function wordsOn(storage = globalThis.localStorage) {
+export function wordsOn(storage = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 
 /**
  * Draw the glance view that shows, updating it in place (svg-morph.js) so
- * bars and needles glide; with no model the old Focus panels come back.
+ * its dot and strips glide.
  * @param {object|null} m from glanceModel
  */
 export function renderGlance(m) {
@@ -122,6 +121,6 @@ export function renderGlance(m) {
   if (!el) return;
   el.hidden = !m;
   if (!m || body.dataset.view !== 'focus') return;
-  const draw = GLANCE_DRAW[body.dataset.lens ?? ''] ?? barsSvg;
-  morph(el, draw({ ...m, words: wordsOn() }));
+  const draw = GLANCE_DRAW[body.dataset.lens ?? ''];
+  if (draw) morph(el, draw({ ...m, words: wordsOn() }));
 }

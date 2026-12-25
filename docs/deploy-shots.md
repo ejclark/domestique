@@ -21,18 +21,24 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 | File | When | What |
 |---|---|---|
 | `NOTE.md` | always | one line: what changed and what to look at; the range; where on each screen |
+| `CHECKS.txt` | always | the screen checks on every screen (ADR 0069); lines marked `NEW` are faults this release brought |
 | `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 412 × 915 at DPR 2.625 (the Pixel 6, `tools/e2e/devices.mjs`); only screens that visibly differ (≥40 pixels changed by 64+ in a channel that a sub-pixel shift of the same picture can't explain, or a size change; the rest is render noise, checked by the `control` run: `fetch.sh control`); a screen only one side has is kept alone |
 | `voice-diff.md` | coach, director, cue, voice, workout, plan, difficulty or bookends changed | spoken lines that differ, with ride time, over 16 simulated rides |
 | `numbers.md` | the after-ride numbers changed | two columns, before and after |
 | `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |
 
-Screens: start, focus (1:30 into rep 1 of 5 × 3 VO2), rest, stopped,
+Screens: start, focus (the view a ride opens on, Overview, 1:30 into rep 1 of
+5 × 3 VO2), rest, stopped,
 summary (whole card), settings (intervals.icu in `?mock=icu`), strength,
 and the Show me ride (docs/demo.md) at 0:15, 0:54 and 1:58 (`demo-warmup`,
-`demo-effort`, `demo-end`), plus Workout, Lab and the group ride with the
-pretend partner at the focus moment (`workout`, `lab`, `group`) and focus
+`demo-effort`, `demo-end`), plus Workout, Loop, Dial and the group ride with the
+pretend partner at the focus moment (`workout`, `track`, `dial`, `group`) and focus
 coached by heart rate (`focus-hr`), added after the Dec 20 audit found slips
-in views the camera skipped (P-318). A workout on the lifting page, state by
+in views the camera skipped (P-318). The Lab (ADR 0068): Settings with
+Experiments open (`lab`), and mid-ride with Quick choices on, the list the beaker
+opens (`lab-list`) and a choice over Pause (`lab-choice`); a commit without one of
+these leaves that shot out. A ride with no workout on Overview, coached
+by heart rate (`free`), and that ride with the page loaded again before Save (`reopened`). A workout on the lifting page, state by
 state at the height Chrome leaves (`lift-*`, `lift.mjs`).
 Day theme; night too when the change touches night styling. Nothing visible
 or audible changed: `NOTE.md` alone says "Nothing to rate".

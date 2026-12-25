@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 const REPO = process.env.GITHUB_REPOSITORY || 'ejclark/domestique';
 
 /** Paths that never reach the served site's behavior: docs, metrics, the agent kit, Markdown. */
-export const DOCS_ONLY = [/^docs\//, /^metrics\//, /^\.claude\//, /\.md$/];
+export const DOCS_ONLY = [/^docs\//, /^metrics\//, /^\.claude(-plugin)?\//, /\.md$/];
 
 /** True when a path is docs, metrics, kit or Markdown. */
 export const isDocsPath = (path) => DOCS_ONLY.some((re) => re.test(path));

@@ -25,37 +25,53 @@ and at least 48 px tall (sweaty-hand S1).
 
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
-the demo ride is still the long pole). e2e is not on the deploy path, so
-push-to-live is unchanged; nightly runs `all` locally and the Pixel 6
-against the live site.
-Headless Chrome, a fresh empty profile per scenario and device, all side by side
-(10-25 s with a cold Chrome; the demo ride is the long pole at ~9 s). No packages: `tools/e2e/run.mjs`
+the demo ride is still the long pole). The gate runs the Pixel 6 only;
+nightly runs `all` locally and the Pixel 6 against the live site, there without the paths a stand-in answers
+(`liveToo` in `run.mjs`: the made-up Claude, intervals.icu, microphone and home); the run names what it left out.
+Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
+(~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
 Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 
 | Scenario | What it proves |
 |---|---|
-| first run | a new rider's start screen: steps, preflight line, Simulate |
+| first run | a new rider's start screen: steps, preflight line |
 | demo ride | `?smoke=1` rides the demo to the summary (`src/smoke.js`) |
+| group ride sheet opens where it can be tapped | Host a ride opens its sheet in sight, and closes, on the Demo page and on Build & test |
 | icu connect (mock) | Settings → intervals.icu reads the fixture account, the table shows it, no request reaches intervals.icu, Copy diagnostics gives a clean blob |
 | icu refused (mock) | a turned-down key says so in words |
-| talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
+| talk (mock) | no strip without a key, and the mic icon says off; with one, save and test, tap a question, ask one aloud, go on after a pause with no second tap; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
-| coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| coach asks first (mock) | a quiet rider with no sensors is asked one free question (trainer or road, ADR 0054), its answers come up in the same strip by themselves, and a tapped one is heeded with no call; "feedback" is written down, costs one small call, waits on the phone for a look and lands in the report |
+| newcomer sends feedback (mock) | an invite link says what joining means and leaves the address bar; a typed line goes to a stand-in for the relay exactly as shown, and comes back; Talk with the coach leads to the key box and its steps |
+| a whole ride of feedback, one send (mock) | five made-up comments after a ride: a cross drops one and Undo returns it, "drop number five" and a spoken comment change the list, and two taps open one filled-in GitHub page (noted, never opened) with all of them |
+| hush the coach (mock) | a real ride: one tap, then 14 minutes off target with nothing said; near max heart rate exactly one line aloud; "talk to me" and "quiet" work; the report says which. A practice ride with no key: silent for a minute, and a way to hear it |
 | laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
-| an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
+| an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, Discard and Undo work, a double tap on Discard starts nothing, Save ride keeps it once (the ride was lost before ADR 0046) |
+| discard a saved ride | Past rides: Discard beside a ride takes it and its best out, a double tap doesn't take it back, Undo does; the same from the ride's own summary, where a past ride's own report is copied; on the next visit it is under Discarded and can be put back |
+| what the phone already holds | a ride and three lifts, written straight into the browser as the version before left them: each lift gets a row, word for word, and the old copy isn't touched; the ride is listed, discarded, and still opens the way an older page opens it; both pages open with the phone's store full; every saved name is on the list (ADR 0065) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
+| the Lab, in Settings and on the ride | a phone left on the Lab stop opens on Overview with what it had on; the workout asks whether to start where the last one ended, and the watts follow; Menu, Settings, Experiments, one opened, switched on, and the phone's Back lands there again; on every ride view the beaker stands beside the name and the name is in the same spot with it on and off, a tap opens what is on, Back on the screen or the phone shuts it, a quick choice stands right above Pause, and Pause never moves; all off, no beaker (ADR 0068) |
+| ride bar, every view | on every view of a group ride, by finger: one wide Pause and no Finish, a tap splits it into Resume and Finish in the same place, nothing lies over them, a brush, a slide off or a second finger on Finish does nothing, a hold ends the ride; then by key; the ± opens the step's target clear above Pause, +2 moves it, and it tucks away |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
-| coach strip keeps every view clear | all seven views, alone and on a practice group ride, at the full 915 px and at the 813 px Chrome's address bar leaves: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
+| front door | The base address is the list of apps, for a new phone and a known one; every app leads back to it ("All apps"); the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
+| dinner game | `dinner.html` played whole by two on one phone: every picture fits the phone, a never-food is gone from the recipe and the list, the hand-over survives a closed page, "Find it near me" is a map search with no place in it, and a test round leaves the real picks alone |
+| a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
+| a new version mid-ride, by voice / that fails / no sensors / in a practice ride, by tap | a newer version taken over a pause (ADR 0061, `tools/e2e/swap.mjs`): the ride is back in the same second with its laps, target, hush and mic; a file missing, no signal at the tap, an old page and a version that doesn't start all keep the ride |
+| views wait for their sensor | a real ride with no sensors has no Heart rate or Power view, as Settings says; a strap mid-ride brings its view without moving the screen; an update and a lost strap keep it; an update taken on a screen that is gone lands on Overview; a practice ride shows them all (ADR 0064) |
+| from the live version, mid-ride | the release check (ADR 0066): a ride begun on what is live now takes this build over a pause and has every reading, report line and setting on the other side, then is saved whole; `LIVE_SHA=<commit>` checks against another. A build that can't carry it must wait for the end |
+| coach strip keeps every view clear (three rides) | every view, with the strip away and with answers up, Pause in the same place both times, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
-Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,
-against a local server and the live site) and from any session with Chrome.
-Not on deploy: push-to-live stays under ~40 s, and the post-deploy smoke
-(`tools/smoke/check.mjs`) already rides the demo on every ship.
+Where it runs: in the gate, on every pull request and before every deploy
+(`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
+(`.github/workflows/nightly-ux.yml`, job `e2e`, both devices and the live
+site); and from any session with Chrome. A scenario waits for something on the
+page (the ride clock moving), never a fixed time, taps with `p.tap` (Chrome
+treats it as a finger's), and sets up the moment it checks. One that fails now and then is a bug report: don't loosen or retry it.
 
 ## A real thumb press: `tools/touch/run.mjs`
 Headless Chrome's touches skip Android's own long-press handling, so holding Stop selected its words on the owner's Pixel
-while every check here passed. The thumb-press workflow presses Stop and Pause in Chrome on an Android emulator with
+while every check here passed. The thumb-press workflow presses Stop, Pause and the mic's icon in Chrome on an Android emulator with
 `adb shell input`, after proving it still catches that bug on the old build (ADR 0043). It needs a booted emulator or phone on
 adb; cloud sessions have neither, so push a branch, open a PR and read the job's log. New ride button: add a line to
 `tools/touch/press.mjs`.
@@ -110,3 +126,12 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
    dates, curve values and Strava-copy counts end to end.
 4. Writes (future: pushing a planned workout) could be tested safely there.
 5. Until then: mock mode for e2e, the drift check on his account for honesty.
+
+## The pilot rehearsal
+`npm run e2e -- --only "a whole"`: one lift and one ride from start to saved, by voice, the page killed midway, resumed and
+kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
+minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
+pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
+at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0058; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+`getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
+microphone restarts and a sensor's range are still the phone's to show.

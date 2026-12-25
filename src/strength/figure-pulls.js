@@ -9,7 +9,8 @@
  * the shoulders and arms for moves whose arms travel out to the sides,
  * which a side view can't show. Same primitives and colors as figure.js.
  */
-import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body, bench, leg, arm } from './figure.js';
+import { gear, unmarked } from './rig.js';
+import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -45,7 +46,7 @@ export function paint(j, card, names) {
  */
 export function dbEnd(at, { r = 10, faint = false } = {}) {
   const hex = (o, c, sw) => ({ k: 'poly', pts: Array.from({ length: 6 }, (_, i) => add(add(at, o), [r * Math.cos(rad(30 + 60 * i)), r * Math.sin(rad(30 + 60 * i))])), c: 'panel', stroke: c, sw });
-  return [hex([4, -3], 'far', 2), hex([0, 0], faint ? 'far' : 'kit', 2.6)];
+  return gear([hex([4, -3], 'far', 2), hex([0, 0], faint ? 'far' : 'kit', 2.6)], { kind: 'db', at, faint });
 }
 
 /** A band anchor: a door edge with a strap, the anchor point at y. */
@@ -115,7 +116,7 @@ export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30,
     if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
     return q;
   };
-  const figure = [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...more(j), ...g.nearArm].map(fit);
+  const figure = [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...unmarked(more(j)), ...g.nearArm].map(fit);
   const floor = T([x0, y1])[1];
   return [
     { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
@@ -146,11 +147,34 @@ export function benchEnd(x, y) {
  */
 export function ezEndSmall(at, { faint = false, r = 10.5 } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  return gear([
     { k: 'circle', at, r, c: 'none', stroke: c, sw: 3.2 },
     { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.2 },
     { k: 'circle', at, r: 3.4, c },
-  ];
+  ], { kind: 'bar', at, faint });
+}
+
+/**
+ * A hinge's hips: the knee stays put, a small bend forward of the ankle
+ * (HINGE_FEET), and the hips swing back round it by deg (from straight up).
+ */
+export const HINGE_FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
+const HINGE_KNEE = [101 + 40 * Math.sin(rad(8.8)), 177 - 40 * Math.cos(rad(8.8))];
+export const hingeHip = (deg) => [HINGE_KNEE[0] - 39.95 * Math.sin(rad(deg)), HINGE_KNEE[1] - 39.95 * Math.cos(rad(deg))];
+
+/**
+ * Where the hands are when a weight hangs in front of the legs (a hinge):
+ * arms long, the weight as close to straight under the shoulders as the
+ * legs let it, resting against them. pose: the hip, lean and legs; gap: from
+ * the leg's surface to the hand's middle.
+ */
+export function onLegs(pose, gap = 3) {
+  const j = joints({ ...pose, arms: { near: arm([0, 0], 1), far: arm([0, 0], 1) } });
+  const clear = (w) => legGap(j, w) - gap;
+  const at = (a) => add(j.shoulder, [54.5 * Math.sin(rad(a)), 54.5 * Math.cos(rad(a))]);
+  let a = 60; // from out in front, back toward the legs, until it touches them
+  while (a > -25 && clear(at(a - 0.25)) >= 0) a -= 0.25;
+  return at(a);
 }
 
 /** A numbered step badge (1, 2) for a set-up card drawn as two moments in one picture. */
@@ -298,7 +322,7 @@ export const PHONE_WORDS = ['Back flat? Film one set from the', 'side, phone at 
  */
 export function fromCradle(at, { x0 = 150, w = 44, n = 2, label = 'cradles' } = {}) {
   const P = [
-    { k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 },
+    ...gear([{ k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 }], { kind: 'cradle', still: true }),
     { k: 'text', at: [x0 + w / 2, 162], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
     ...arrowLine([x0 + 4, 172], add(at, [14, -2])),
   ];

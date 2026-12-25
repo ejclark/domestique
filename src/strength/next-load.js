@@ -1,0 +1,82 @@
+/**
+ * After a set: what the next set of that lift could weigh, and how many reps to shoot for at each weight. The lifter
+ * asked for it mid-workout (Dec 24): "tell me the next weight down and how many reps I should be shooting for".
+ *
+ * The reps come from the set just done: reps plus reps left is what it could have gone to; Brzycki's equation
+ * (reps-at-weight) turns that into the same effort at another weight, less the 2 the program keeps in the tank. It is
+ * an estimate, best under 10 reps, so the screen says "about". It is not used where the lifter's own body is most of
+ * the load (legs) or a lever is (the leg attachment): there the plan's reps stand.
+ * Which weights are offered is the program's rule, not this file's (buddy-plan.js). Pure.
+ */
+import { EXERCISES, RIR } from './library.js';
+import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
+
+/** Nobody is sent past the top of the program's widened range (progression.js CEILING). */
+const MOST = 20;
+const LEGS = ['quads', 'glutes', 'hamstrings', 'calves'];
+
+/** Can the reps be worked out for this lift: the number on it is the whole load. */
+const fits = (ex) => ['each', 'one', 'ez'].includes(ex.load) && !ex.muscles.some((m) => LEGS.includes(m));
+
+/**
+ * Reps to shoot for at another weight, or null when it can't be said (no reps-left answer, legs, bands, the attachment).
+ * @param {{ex: string, reps: number, rir: number|null, weight: number}} row the set just done @param {number} to
+ */
+export function repsAt(row, to) {
+  const ex = EXERCISES[row.ex];
+  if (row.rir == null || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
+  const most = Math.min(row.reps + row.rir, 30); // the equation runs out at 37
+  const there = 37 - ((37 - most) * to) / row.weight;
+  return Math.max(1, Math.min(MOST, Math.floor(there + 1e-9) - RIR[ex.kind][0]));
+}
+
+const later = (session, ex) => session.steps.slice(session.i + 1).find((s) => s.ex === ex && s.kind === 'work') ?? null;
+
+/**
+ * The weights to choose from before this lift's next set, lightest first: a step down, the one just lifted, a step up
+ * where the program allows it.
+ * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
+ * @returns {{weight: number, reps: number, on: boolean, way: 'down'|'same'|'up'}[]} [] when there is nothing to choose
+ */
+export function nextLoads(session, row, kit) {
+  if (!row || row.kind !== 'work' || row.rir == null || ['body', 'band'].includes(row.load)) return [];
+  const plan = later(session, row.ex);
+  if (!plan) return [];
+  const up = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low).to; // on a starting guess the step up is there every set: theirs to tap
+  const weights = new Set([lighterTo(session, row, kit), row.weight, up, plan.weight].filter((w) => w != null));
+  if (weights.size < 2) return [];
+  return [...weights].sort((a, b) => a - b).map((weight) => ({
+    weight, on: weight === plan.weight, way: weight < row.weight ? 'down' : weight > row.weight ? 'up' : 'same',
+    reps: aimAt(row, plan, weight),
+  }));
+}
+
+/** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. */
+function aimAt(row, step, weight) {
+  const n = repsAt(row, weight);
+  const planned = step.plan?.reps ?? step.reps;
+  if (n == null) return planned;
+  return weight === row.weight ? Math.min(planned, n) : n;
+}
+
+/** Take one of them for this lift's sets still to come. @param {number} weight */
+export function takeLoad(session, row, weight) {
+  const plan = later(session, row.ex);
+  if (!plan) return;
+  if (weight > row.weight) session.raised.add(row.ex);
+  else if (plan.weight > row.weight) session.raised.delete(row.ex); // the step up was tapped, then taken back
+  session.setLoad(row.ex, weight, aimAt(row, plan, weight));
+}
+
+/**
+ * The reps left were just answered, by tap or voice: the sets to come follow what was lifted. A weight changed on the bar
+ * stays changed, and a set that missed the low end takes a step off, which is the rule the screen already states. A weight
+ * they picked themselves for the next set is theirs: only its reps follow.
+ */
+export function followSet(session, row, kit) {
+  if (!row || row.kind !== 'work' || row.rir == null) return;
+  const plan = later(session, row.ex);
+  if (plan && session.chosen === row.ex) return takeLoad(session, row, plan.weight);
+  const down = missedLow(session, row) ? lighterTo(session, row, kit) : null;
+  takeLoad(session, row, down ?? row.weight);
+}

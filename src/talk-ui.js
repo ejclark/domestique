@@ -1,40 +1,52 @@
 /**
- * The Talk button and its Settings (ADR 0036). Tap Talk, speak, hear the answer. Everything here stays hidden
- * until the rider saves their own Claude API key, except where the mic stands: that always shows, on the ride and in
- * Preflight, with what is missing. The key box works like the
- * intervals.icu one: typed here, kept only on this phone, never shown again. When the phone can't hear (a call
- * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap.
+ * The coach on the ride screen, and its Settings (ADR 0036, 0060). Everything here stays quiet until the rider saves
+ * their own Claude API key. The microphone and the coach's voice are the two switches in the ride's top corner (gear.js),
+ * a tap or a word each; "Coach me" is a small button beside the workout. What the coach says is not written: "it uses more
+ * real estate than we have to offer" (Eric, Dec 22). A strip comes up over the Pause button only when something has to be
+ * read or tapped, and goes again by itself (stripFor). The key box works like the
+ * intervals.icu one: typed here, kept only on this phone, never shown again.
  *
  * Open mic: with a key saved, the microphone comes on by itself when a real ride starts (Eric, Dec 21: "just have the
- * mic hot out of the gate"), and the ride screen says so beside a one-tap off switch for that ride. Only the tick in
- * Settings keeps it off, and a ride with its mic off says so aloud (mic-watch.js RideMic). No button
- * and no trigger word (talk-listen.js); talk.js judge() drops what isn't for the coach. A practice ride starts with
- * it off, because that is where the app is shown to other people. The listening check shows those judgments for a minute with no
- * call to Claude, so the rider can try their headset and a class first.
+ * mic hot out of the gate"). Only the tick in Settings keeps it off, and a ride with its mic off says so aloud
+ * (mic-watch.js RideMic). No trigger word (talk-listen.js); talk.js judge() drops what isn't for the coach. A practice
+ * ride starts with it off, because that is where the app is shown to other people. The listening check shows those
+ * judgments for a minute with no call to Claude, so the rider can try their headset and a class first.
  */
+import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
-import { judge, answer, EchoGuard } from './talk.js';
+import { judge, answer, understand, EchoGuard } from './talk.js';
 import { opensNote } from './talk-notes.js';
 import { cannedFor, askShown } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
-import { notForClaude } from './key-kind.js';
-import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
+import { RideMic, Spell, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
-import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
+import { Checks } from './checks.js';
+import { Hush, HUSHED_START, BACK } from './hush.js';
+import { buzz } from './haptics.js';
+import { KEPT } from './note-filing.js';
+import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
+import { K } from './saved.js';
 
-/** Stop waiting for words after this. */
-export const LISTEN_MS = 10000;
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
 const ASKED_MS = 22000;
+const BRIEF_MS = 4000;
 /** Longer than this, a line is set smaller, so three lines still fit the strip. */
 const LONG = 95;
 const DOUBLE_MS = 350;
+/** Said and tapped at once: the later of the two lands on a strip the first has already changed, so for this long it changes nothing. */
+const CROSS_MS = 1500;
+/** "Stop pedaling, call 911" plays to its end whatever is tapped meanwhile. */
+const HELP_MS = 12000;
+/** While the rider talks the mic's icon lights this often: "could you hear me?" answered without a word. */
+const RIPPLE_MS = 800;
+/** Called by name, and not made out: only then does the mic's icon say so, or a class would keep it asking. */
+const NAMED = /\b(coach|domestique)\b/i;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
-export const OPEN_KEY = 'ride-coach:open-mic';
+export const OPEN_KEY = K.openMic;
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
 export const TAIL_MS = 900;
 export const CHECK_MS = 60000;
@@ -51,12 +63,14 @@ export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
 /** The button, tapped with no key saved. */
 export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
 
-/** On screen as the ride starts. */
-export const MIC_ON = 'Mic on. Just talk, or say “feedback” to leave us a note. “Quiet” stops it.';
-
-/** The big button's words, which always say where the mic stands: hidden, a missing key looked like a broken app (Eric,
- * Dec 21). Never says it is on before Chrome says it is listening. @param {boolean} on @param {string} state @param {boolean} [key] */
-export const micLine = (on, state, key = true) => (!key ? 'Mic off: needs a Claude key' : !on ? 'Mic off: tap to talk' : state === 'listening' ? 'Mic on: just talk' : state === 'opening' ? 'Mic starting…' : 'Mic trouble');
+/**
+ * What the strip over the Pause button shows: nothing, unless there is something to read or to tap. While the coach has its
+ * voice, what it says is said and not written; hushed, the answer to what the rider asked is written; trouble always is.
+ * @param {{text: string, state: string, asking?: boolean, hushed?: boolean, mute?: boolean}} o state: thinking, answer or
+ *   error; asking: a question with answers to tap; mute: nobody will say it, so it has to be read
+ * @returns {'quiet'|'says'|'asks'}
+ */
+export const stripFor = ({ text, state, asking = false, hushed = false, mute = false }) => (asking ? 'asks' : text && (state === 'error' || mute || (hushed && state === 'answer')) ? 'says' : 'quiet');
 
 /** Pass a state on only when it changes: each restart says "listening" again. @param {(s: string) => void} on */
 const changes = (on) => {
@@ -100,102 +114,99 @@ const MIC = {
   unsupported: "This browser can't turn speech into words.",
 };
 
-/** What to say when listening didn't work. @param {string} [error] the recogniser's error code */
-export function deafLine(error) {
-  if (error === 'not-allowed' || error === 'service-not-allowed') return 'The microphone is blocked for this page. Tap a question instead.';
-  if (error === 'unsupported') return "This browser can't turn speech into words. Tap a question instead.";
-  if (error === 'network') return "No signal to turn speech into words. Tap a question instead.";
-  return "I didn't hear you. If you're on a call, it may hold the microphone. Tap a question instead.";
-}
-
-/**
- * Listen for one spoken line. Resolves once, with the words or why there are none. Interim words are kept, because
- * Android can end a session without marking the last line final.
- * @param {{Recognition: Function|null, onWords?: (t: string) => void, ms?: number}} o
- * @returns {{done: Promise<{text?: string, error?: string}>, stop: () => void}}
- */
-export function listenOnce({ Recognition, onWords = () => {}, ms = LISTEN_MS }) {
-  if (!Recognition) return { done: Promise.resolve({ error: 'unsupported' }), stop() {} };
-  const rec = new Recognition();
-  let words = '';
-  let error = null;
-  let timer = null;
-  const done = new Promise((resolve) => {
-    const finish = () => {
-      clearTimeout(timer);
-      resolve(words ? { text: words } : { error: error ?? 'no-speech' });
-    };
-    rec.lang = 'en-US';
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      // the last result is the whole line on Android; desktop splits it, so join what isn't a repeat
-      const parts = Array.from(e.results, (r) => r[0]?.transcript?.trim() ?? '').filter(Boolean);
-      words = parts.reduce((all, p) => (p.toLowerCase().startsWith(all.toLowerCase()) ? p : `${all} ${p}`), '').trim();
-      onWords(words);
-    };
-    rec.onerror = (e) => { error = e?.error ?? 'error'; };
-    rec.onend = finish;
-    timer = setTimeout(() => { rec.stop(); setTimeout(finish, 1500); }, ms); // some phones never send the end event
-    try {
-      rec.start();
-    } catch {
-      error = 'error';
-      finish();
-    }
-  });
-  return { done, stop: () => rec.stop() };
-}
-
 const $ = (id) => document.getElementById(id);
 
-/** Money in words: under a cent reads as that, not as $0.00. @param {number} usd */
-export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
-
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, version?: () => string, onTap?: () => void, warn?: () => void}} o
- *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them
- *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, outbox?: object, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void}} o
+ *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them; outbox: where feedback said on a ride waits and goes (send-note.js)
+ *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.js)
  */
-export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }) {
   const bar = $('talk-bar');
-  const btn = $('talk-go');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
-  if (!bar || !btn || !out || Object.values(el).some((e) => !e)) return { start() {}, stop() {} };
+  if (!bar || !out || Object.values(el).some((e) => !e)) return { start() {}, stop() {} };
   let hide = null;
-  let ear = null;
 
   const canned = $('talk-canned');
+  // Hush (hush.js, ADR 0056): a tap or "quiet" and the coach says nothing; the same icon, or "talk to me", brings it back
+  const hush = new Hush();
+  let changed = { at: -Infinity, by: '' }; // the last hush or return
+  /** One short pulse of an icon, so the eye knows something landed (talk.css; none when the phone asks for less motion). */
+  const pulse = (e) => {
+    if (!e) return;
+    e.classList.remove('ping');
+    void e.offsetWidth; // starts it again when the last one is still on
+    e.classList.add('ping');
+  };
   let asking = null; // the question in the strip, waiting for a tap
   /** The strip shows one thing at a time (talk.css): quiet, says, asks or answers. */
   const strip = (state) => { bar.dataset.strip = state; };
+  const me = $('coach-me');
+  /** He was heard, and what comes of it: on the microphone for a word, on Coach for a tap. Read from the talk as it stands, often, so it can't get stuck. */
+  const light = () => {
+    const s = talk.signal();
+    hold(s.by === 'voice' ? s.sign : null);
+    if (!me) return;
+    if (s.by === 'tap' && s.sign) me.dataset.sign = s.sign;
+    else delete me.dataset.sign;
+    me.setAttribute('aria-busy', String(s.by === 'tap' && Boolean(s.sign)));
+  };
   const later = (ms) => {
     clearTimeout(hide);
     hide = setTimeout(() => show('', 'thinking'), ms);
   };
-  const show = (text, state) => {
+  const show = (text, state, { answers: own = null, opens = false, brief = false, mute = false } = {}) => {
     clearTimeout(hide);
-    const answers = canned && state === 'answer' && talk.live ? cannedFor(text) : [];
-    asking = answers.length ? { text, answers } : null;
+    const answers = canned && state === 'answer' && talk.live ? own ?? cannedFor(text) : [];
+    asking = answers.length ? { text, answers, opens } : null; // opens: the answers come up by themselves once it has been said (quiz.js)
     out.textContent = asking ? askShown(text) : text;
     out.dataset.state = state;
     out.dataset.long = String(out.textContent.length > LONG);
     out.hidden = !text;
-    strip(!text ? 'quiet' : asking ? 'asks' : 'says');
-    if (text && state !== 'thinking') later(asking ? ASKED_MS : SHOW_MS);
+    strip(stripFor({ text, state, asking: Boolean(asking), hushed: hush.on, mute }));
+    light();
+    if (text && state !== 'thinking') later(asking ? ASKED_MS : brief ? BRIEF_MS : SHOW_MS);
   };
+  /**
+   * The one switch behind both ways in, the tap and the word. Each asks for hushed or for the voice, never for "the other
+   * one", so the second to arrive finds it done, and one that comes too late to be about what is there now is dropped.
+   * @param {boolean} on @param {'tap'|'voice'} by
+   */
+  const setHush = (on, by) => {
+    const now = Date.now();
+    if (on === hush.on || now - changed.at < (by === changed.by ? DOUBLE_MS : CROSS_MS)) return;
+    changed = { at: now, by };
+    const help = now - talk.unwellAt < HELP_MS;
+    director.hushed = hush.on = on;
+    const parked = talk.parkNote();
+    talk.unsaid(on ? 'hushed' : 'the voice is back');
+    if (!help) director.drop();
+    trace('hush', { act: on ? 'hushed' : 'back', by }); // the report tells which way the rider used
+    note('hush', { act: on ? 'hushed' : 'back', by });
+    buzz('tick'); // felt, since nothing is said
+    show(parked ? KEPT : help ? director.line?.text ?? '' : '', 'answer');
+    onGear();
+    pulse($('gear-voice'));
+    if (on || help || !talk.live) return;
+    if (practice) rideMic.offLine = null; // they want the coach, not word that the mic is off
+    const f = facts();
+    const line = f && !f.paused && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
+    if (director.answer(line)) talk.echo.said(line); // where the ride is now, said and not written
+  };
+  bar.addEventListener('click', (e) => { // the strip has just changed under the finger: a bouncy tap's second half hits nothing
+    if (Math.abs(Date.now() - changed.at) < DOUBLE_MS) e.stopPropagation();
+  }, { capture: true });
   /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
   const openAnswers = () => {
-    if (!asking) return show('', 'thinking'); // a plain line: a tap puts it away
+    if (!asking) return show('', 'thinking'); // a plain line, said: a tap puts it away
     const at = Date.now();
     canned.replaceChildren(...asking.answers.map((a) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = a;
       b.addEventListener('click', () => {
-        if (Date.now() - at < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
+        if (Math.abs(Date.now() - at) < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
         onTap();
         show('', 'thinking');
         talk.tapped(a);
@@ -205,13 +216,35 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     strip('answers');
     later(ASKED_MS);
   };
+  /** The question has been said: its answers come up by themselves, one tap and not two, with no breath to spare. */
+  const openQuiz = () => {
+    if (!asking?.opens) return;
+    openAnswers();
+    asking.opens = false;
+  };
   out.addEventListener('click', openAnswers);
   $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
-  const trace = (type, detail) => log.add(type, detail);
+  const checks = new Checks({ storage, trace: (type, detail) => log.add(type, detail) });
+  /** The ride's log calls this on every event, so a slip in it may never reach the ride. */
+  const used = (type, detail) => {
+    try {
+      checks.seen(type, detail, Date.now());
+    } catch (err) {
+      log.add('checks-error', { error: String(err) });
+    }
+  };
+  const trace = (type, detail = {}) => {
+    log.add(type, detail);
+    used(`talk:${type}`, detail);
+  };
+  /** The ride screen showing, by the name its pill goes by (views.js). */
+  const screen = () => document.body.dataset.lens || document.body.dataset.view;
+  globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
+  director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(facts()?.hot) });
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const speaking = () => Boolean(globalThis.speechSynthesis?.speaking);
@@ -228,15 +261,34 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   let beat = null; // hears the coach's lines end, and every 8th time asks whether the coach should speak first
   let state = 'off'; // what the recogniser last said
   const micState = changes((s) => trace('mic', { state: s }));
-  let hushed = false; // "quiet" closes the open mic until Talk is tapped
+  let rippled = -Infinity; // the mic's icon last moved
+  const spell = new Spell(); // a long stretch with no words
+  const unheard = ({ ears, starts }) => {
+    const s = spell.end(Date.now(), ears, starts);
+    if (s) trace('silence', s);
+  };
+  let deaf = false; // "stop listening" closes the open mic until Talk is tapped
   const mic = new Listener({
-    Recognition, coachTalking, onWords: (text) => talk.words(text),
-    onHeard: async (text, confidence, over) => {
+    Recognition, coachTalking, urgent: (text) => understand(text) === 'unwell', soon: (text) => talk.soon(text),
+    onWords: (text, over) => {
+      if (Date.now() - rippled > RIPPLE_MS && (over ? talk.echo.joined(text) || !talk.echo.isOwn(text) : !talk.echo.isEcho(text))) { // words are really coming in, and not the coach's own
+        rippled = Date.now();
+        sign('you');
+      }
+      talk.words(text, over);
+      unheard(mic);
+    },
+    onSame: () => talk.same(),
+    onHeard: async (text, confidence, over, when) => {
       const q = asking;
-      const r = await talk.heard(text, confidence, over);
-      if (q && asking === q && !talk.starter.asked) show('', 'thinking'); // answered out loud: fold away
-      if (r?.intent !== 'quiet') return;
-      hushed = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
+      const done = talk.heard(text, confidence, over, when);
+      light(); // at once, not when the answer is in
+      const r = await done;
+      light();
+      if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
+      if (r?.act === 'ignore' && NAMED.test(text) && !talk.echo.isOwn(text)) sign('missed');
+      if (r?.intent !== 'deaf') return;
+      deaf = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
       mic.stop();
       label();
     },
@@ -252,7 +304,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     },
   });
   const openMic = () => {
-    if (!talk.live || !wanted || hushed) return;
+    if (!talk.live || !wanted || deaf) return;
     trace('mic', { state: 'opening' });
     state = 'opening';
     if (!mic.on) rideMic.opened(Date.now());
@@ -262,7 +314,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
 
   /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
   const tellMic = () => {
-    if (hushed || ear || !loadClaude(storage)) return false;
+    if (deaf || hush.on || !loadClaude(storage)) return false;
     const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.starter.opened });
     if (!line || !director.say(line, 'warn')) return false;
     rideMic.spoke(line);
@@ -271,56 +323,37 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     return true;
   };
 
-  const sw = $('talk-mic');
+  /** With no key there is no coach to ask, so "Coach me" goes; the mic's icon stays, crossed out, and a tap on it says why. */
   const label = () => {
-    const key = Boolean(loadClaude(storage));
-    bar.dataset.key = String(key); // with none, only the button that says so shows (talk.css)
-    btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
-    btn.setAttribute('aria-pressed', String(Boolean(ear)));
-    btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
-    if (sw) sw.textContent = mic.on ? 'Turn mic off' : 'Turn mic on';
+    if (me) me.hidden = !loadClaude(storage);
+    onGear();
   };
-  sw?.addEventListener('click', () => {
-    onTap();
-    if (ear) ear.stop();
-    wanted = !mic.on;
-    if (!wanted && talk.notes) mic.flush();
-    hushed = false;
-    if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
-    if (wanted) return openMic();
-    mic.stop();
-    label();
-    rideMic.offLine = null; // they just turned it off, so no need to say it
-    show('The mic is off for this ride. To keep it off every ride, untick Open mic in Settings.', 'answer');
-  });
-  btn.addEventListener('click', async () => {
+  /** The mic's icon, tapped: off for this ride, or on again. */
+  const flipMic = () => {
     onTap();
     if (!loadClaude(storage)) {
       show(NO_KEY, 'error');
       return void director.say(NO_KEY, 'warn');
     }
-    if (ear) return ear.stop();
-    show('', 'answer');
-    mic.stop(); // one listener at a time
-    hushed = false;
-    ear = listenOnce({ Recognition, onWords: (t) => show(t, 'thinking') });
+    wanted = !mic.on;
+    if (!wanted && talk.notes) mic.flush();
+    deaf = false;
+    buzz('tick');
+    if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
+    if (wanted) {
+      talk.attend(); // they tapped to say something
+      return openMic();
+    }
+    mic.stop();
+    rideMic.offLine = null; // they just turned it off, so no need to say it
     label();
-    const r = await ear.done;
-    ear = null;
-    label();
-    if (!talk.live) return;
-    if (r.error) trace('button', { error: r.error });
-    note('talk-heard', { ok: Boolean(r.text), error: r.error ?? null }); // never the words
-    openMic();
-    if (r.error) return show(deafLine(r.error), 'error');
-    talk.said(r.text);
+  };
+  me?.addEventListener('click', () => {
+    onTap();
+    pulse(me);
+    talk.said(me.dataset.ask, 'tap');
+    light();
   });
-  for (const b of bar.querySelectorAll('[data-ask]')) {
-    b.addEventListener('click', () => {
-      onTap();
-      talk.said(b.dataset.ask, 'tap');
-    });
-  }
 
   let voiceCheck = null;
   const render = (said) => {
@@ -330,6 +363,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     el.key.value = '';
     el.key.placeholder = kept ? 'paste a new key to replace it' : 'paste your key';
     el.test.hidden = el.forget.hidden = !kept;
+    if ($('key-steps')) $('key-steps').hidden = Boolean(kept);
     if ($('talk-open-row')) $('talk-open-row').hidden = !kept;
     if ($('talk-open')) $('talk-open').checked = isOpen();
     el.state.textContent = said ?? (kept ? `Key saved on this phone, ending ${kept.slice(-4)}.` : 'No key saved, so Talk is off.');
@@ -342,95 +376,167 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     el.state.dataset.ok = String(r.ok);
     render(r.ok ? `${r.text} That test cost ${costSaid(costUsd(r.usage))}.` : r.text);
   };
-  el.save.addEventListener('click', () => {
-    if (!el.key.value.trim()) return render('Paste your key first.');
-    const why = notForClaude(el.key.value);
-    if (why) return render(why);
-    saveClaude(storage, el.key.value);
-    render();
-    test();
-  });
+  /** A key pasted here or on the preflight row takes the same way in. */
+  const tryKey = async (raw) => {
+    el.save.disabled = true;
+    el.state.textContent = 'Asking Claude…';
+    const r = await tryClaude(storage, raw);
+    el.save.disabled = false;
+    el.state.dataset.ok = String(r.ok);
+    render(r.text);
+    return r;
+  };
+  el.save.addEventListener('click', () => tryKey(el.key.value));
   el.test.addEventListener('click', test);
-  el.forget.addEventListener('click', () => {
+  const dropKey = () => {
     forgetClaude(storage);
     render('Key removed from this phone. Talk is off.');
-  });
+  };
+  el.forget.addEventListener('click', dropKey);
   $('talk-open')?.addEventListener('change', (e) => {
     keepOpen(e.target.checked);
     voiceCheck?.draw();
   });
   const about = () => ({ build: version(), openMic: isOpen() });
-  const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage) });
-  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
+  const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage), tail: checks.report(log.sessions) });
+  let past = null; // the summary shows a past ride: that ride's own sessions
+  const shown = { get sessions() { return past ?? log.sessions; }, get past() { return Boolean(past); } };
+  const drawSettings = mountReport($('talk-report'), { log, env, onChange: () => redraw() });
+  const drawSummary = mountReport($('sum-talk'), { log: shown, env, wipes: false });
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
     drawSettings();
     drawSummary();
-    if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
+    if ($('sum-talk') && !talked && !past) $('sum-talk').hidden = true;
   };
   const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
-  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), isOpen, ask: askClaude, log, about, onTap, onStart: () => check.stop(), onDone: redraw, warn });
+  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), tryKey, dropKey, isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
   render();
   redraw();
 
   return {
     /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
     talked: () => talked,
+    /** One or two lines on what the ride's questions showed. */
+    asked: () => talk.quizSaid(),
     copyReport: () => drawSummary.copy(),
+    /** The coach's voice, the icon beside the mic: on, or off while hushed; and the tap on it, there with or without a key. */
+    speaks: () => (hush.on ? 'off' : 'on'),
+    flipVoice: () => {
+      onTap();
+      setHush(!hush.on, 'tap');
+    },
+    /** The mic's icon (gear.js): on, off (or no key), or on but not hearing; and the tap on it. */
+    flipMic,
+    gear: () => (!loadClaude(storage) || !mic.on ? 'off' : state === 'listening' || state === 'opening' ? 'on' : 'lost'),
+    /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
+    report: {
+      of: (from, to) => log.of(from, to),
+      /** The summary shows a past ride, or one the page was loaded again on: its own report is there to copy, or none. @param {object[]|null} sessions null: this ride again, just stopped */
+      show(sessions) {
+        past = sessions;
+        redraw();
+      },
+      take(from, to) {
+        const out = log.take(from, to);
+        redraw();
+        return out;
+      },
+      give(sessions) {
+        log.give(sessions);
+        redraw();
+      },
+    },
+    /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
+    seen: used,
+    /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.js). */
+    leave() {
+      if (talk.notes) mic.flush(); // a note half spoken is kept
+      talk.closeNote({ quietly: true });
+      return { hushed: hush.on, mic: wanted && !deaf, talk: talk.keep() };
+    },
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
     voice(type, e) {
       if (type === 'speech-start') {
         if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
+        if (e?.text) talk.started(e.text);
         if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
         voiceCheck.voice('start');
       }
+      if (type === 'speech-end') director.ended(e?.text);
+      if (type === 'speech-never' || type === 'speech-skipped' || (type === 'error' && e.last && !e.started)) talk.voiceless(e.text);
+      if (type === 'speech-end' && talk.quiz.open && !talk.quiz.open.ended) {
+        talk.quiz.voiceEnded(Date.now());
+        openQuiz();
+      }
       if (type !== 'error') return;
       heardOut.errors += 1;
       if (e.last) voiceCheck.voice('gave-up');
+      if (e.last && !e.started) director.unheard(e.text);
+      if (e.last && director.line) director.line.cut = true; // not heard, or not to its end
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
-    start({ demo = false } = {}) {
+    /** Before the first line of a ride. @param {{quiet?: boolean, practice?: boolean}} o quiet: it starts hushed. Hush lasts until
+     * the next ride or voice check, so a hushed ride's closing line isn't said either */
+    ready(o) {
+      hush.begin(o);
+      director.hushed = hush.on;
+      show('', 'thinking');
+    },
+    /** @param {{demo?: boolean, was?: {mic: boolean, talk?: object}|null}} [o] was: this ride a moment ago, before the page was loaded again (leave) */
+    start({ demo = false, was = null, since = 0 } = {}) {
       check.stop();
       voiceCheck.stop();
-      log.begin(demo ? 'demo' : 'ride', about());
+      log.goOn(demo ? 'demo' : 'ride', about(), since, was ? 'update' : 'resumed');
       heardOut = { started: 0, errors: 0 };
-      talk.start();
-      hushed = false;
+      talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
+      used('ride-on', { lab: trying(storage) });
+      deaf = false;
       practice = demo;
-      wanted = isOpen() && !demo;
+      wanted = was ? was.mic && Boolean(loadClaude(storage)) : isOpen() && !demo;
+      spell.begin(Date.now(), mic.ears, mic.starts);
       openMic();
       const off = !isOpen();
       rideMic.start(Date.now(), { off, practice: demo && !off });
       if (mic.on) rideMic.opened(Date.now());
-      if (mic.on) show(MIC_ON, 'answer');
-      else if (loadClaude(storage)) show(off ? OFF_SAID : PRACTICE_SAID, 'answer');
+      if (was) rideMic.offLine = null; // they know how they had it
+      else if (hush.on && demo) show(HUSHED_START, 'answer', { mute: true }); // nothing will be said, so say once where the voice is
       label();
       clearInterval(beat);
       let n = 0;
       beat = setInterval(() => {
         if (mic.on) coachTalking();
+        light();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
-        if ((n += 1) % 8) return;
-        if (tellMic() || !mic.on) return;
-        if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
+        if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
+        if ((n += 1) % 4 === 0) {
+          talk.watch();
+          checks.on(screen());
+        }
+        if (n % 8) return;
+        if (hush.on && !facts()?.hot) hush.calm();
+        if ((!talk.quiz.open && tellMic()) || !mic.on) return; // a question gets its answer time first; then the mic's trouble is news
+        if (mic.on && state === 'listening') talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
       }, BEAT_MS);
     },
     /** The ride is over: stop listening, and say what the talking cost. */
     stop() {
-      ear?.stop();
       if (talk.notes) mic.flush();
       director.held = null;
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);
-      const { starts } = mic;
+      const { starts, gaps } = mic;
+      if (mic.on) unheard(mic);
       mic.stop();
       mic.starts = 0;
+      mic.gaps = { n: 0, ms: 0 };
       talk.stop();
+      light();
       talked = Boolean(log.open);
-      log.end({ micStarts: starts, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
+      log.end({ micStarts: starts, micGaps: gaps.n, micGapMs: gaps.ms, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
       redraw();
       show('', 'answer');
       if (talk.spend.calls) render(`Last ride: ${talk.spend.calls} question${talk.spend.calls === 1 ? '' : 's'} to Claude, ${costSaid(talk.spend.usd)}.`);

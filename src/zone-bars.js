@@ -246,7 +246,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const numW = shown.length * numSize * 0.6;
     parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${u}</text>`);
     // a sensor that never reported says so in words: "--" over an empty bar read as broken (W2 round 1)
-    // a sensor that was reading and went quiet says "signal", the word a partner's lost link uses (duo-ui.js)
+    // a sensor that was reading and went quiet says "signal", the word a partner's lost link uses (riders-draw.js)
     const gone = v == null && lost.includes(m);
     if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} ${gone ? 'signal' : 'reading'}</text>`);
     // the coached sensor gone: what to ride by now in its place, never its old target (held-out ho-08, ho-09)

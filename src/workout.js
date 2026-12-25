@@ -28,6 +28,8 @@ import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
+import { startLevel, useCarry } from './carry.js';
+import { says } from './says.js';
 import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
@@ -35,11 +37,13 @@ import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
 import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
+import { knownPlace, putBack } from './ride-place.js';
+import { K } from './saved.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'ride-coach:plan';
+const KEY = K.plan;
 const OFFER_MS = 20000; // a choice stays up this long, then the plan carries on
 const HOT_CUE_AFTER = 8000; // a rest ridden hard this long gets called out
 const HOT_CUE_GAP = 45000;
@@ -155,6 +159,7 @@ export class Workout {
    * @returns {boolean} true when a plan is running
    */
   start(coach, now, demo = false, key = this.key, played) {
+    const again = this.saved && this.plan && this.running === key ? this.level.start : null; // the same workout begun over mid-ride starts where it did
     this.stopped = null;
     this.coach = coach;
     this.demo = demo;
@@ -182,9 +187,9 @@ export class Workout {
     const last = $('m-vo2-last');
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
-    // the level carried from the last ride is a Lab idea until the rider is asked to accept it
-    const carry = !demo && document.body.dataset.labCarry === 'on';
-    this.level = new Difficulty(carry ? Difficulty.load(this.storage, key) : 1);
+    // where the last ride of it ended is used only when the rider said so on its card (carry.js)
+    this.level = new Difficulty(demo ? 1 : again ?? startLevel(this.storage, key));
+    if (!demo) useCarry(this.storage, key);
     this.shift = 0;
     // a carried level says so on screen, not only in the start line (H4)
     this.why = this.level.level === 1 ? null : 'carried';
@@ -287,6 +292,37 @@ export class Workout {
     document.body.dataset.wtype = was.wtype;
     document.body.dataset.plan = this.plan ? 'on' : 'off';
     return true;
+  }
+
+  /**
+   * Resume after the page closed: the workout goes on in the step, and with the intervals, it stood in. Nothing is
+   * said here; the caller says where the ride stands. A free ride, or a place this app no longer knows, starts free.
+   * @param {import('./coach.js').Coach} coach @param {number} now
+   * @param {ReturnType<typeof import('./ride-place.js').placeOf>} place @param {object[]} samples the ride so far
+   * @returns {boolean} true with a workout running again
+   */
+  pickUp(coach, now, place, samples) {
+    const { say } = this;
+    const known = knownPlace(place);
+    this.say = () => false;
+    if (place?.own) this.saved = { low: place.own[0], high: place.own[1] }; // theirs to go back to, whether or not the workout is still known
+    try {
+      this.start(coach, now, Boolean(place?.quick), known ? place.plan : 'steady');
+      if (known) putBack(this, now, place, samples);
+      if (!this.plan) this.freeRidden(samples);
+    } finally {
+      this.say = say;
+    }
+    return known;
+  }
+
+  /** A free ride's story so far, ten minutes at a time. */
+  freeRidden(samples) {
+    for (const s of samples.filter((x) => !x.held)) {
+      this.freeMs += 1000; // one reading a second
+      const i = Math.floor(this.freeMs / BLOCK_MS);
+      this.free.add(i, s, [0, Infinity], 'free', this.freeMs - i * BLOCK_MS);
+    }
   }
 
   restoreBand(now) {
@@ -447,7 +483,7 @@ export class Workout {
     renderRest(rf ? restCard({ kind: 'rest', mode: this.coach.mode, ...rf, reps: this.plan.reps(), ceiling: bandOf(step, 'hr', anchors.hr)[1], hrNow: live.hr }) : null);
     if (moving && step?.kind === 'work' && !this.plan.done && this.mid) {
       // inside a long interval: halfway with time left, and the last minute of the last one (round 2 listeners)
-      const due = midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
+      const due = says('mid', this.storage) && midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
       // out of the band, the nudge is the line that matters: a halfway would hold it back 15 s (voice eval V-4)
       const inBand = this.coach.zoneOf(this.coach.mode === 'hr' ? live.hr : live.watts) === 'in';
       if (due === 'half' && inBand && this.say(halfwaySaid({ mode: this.coach.mode, leftMs: this.plan.left(), hr: live.hr, lastPeak: this.prevPeak }), 'report')) this.mid.half = true;
@@ -705,7 +741,7 @@ export class Workout {
     if (!force && document.body.dataset.view !== 'all') return;
     const { power, hr } = this.coach.anchors;
     if (this.plan && this.log) el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
-    else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr);
+    else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr, this.coach.mode);
   }
 }
 

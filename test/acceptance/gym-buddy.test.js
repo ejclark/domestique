@@ -21,7 +21,7 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^I'll talk between sets.*goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
+  assert.match(g.spoken[0].text, /^Time to work\. You lift, I count.*goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
   for (let i = 0; i < 40 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
@@ -200,8 +200,8 @@ test('Q: A lift I already set up starts on the clock, with the set said before i
   const at = g.now();
   await g.wait(90);
   assert.equal(g.session.phase, 'set');
-  assert.ok(g.since(at).some((s) => /^10 seconds\. Set 2 of 2, 10 reps\./.test(s)));
-  assert.equal(g.since(at).at(-1), 'Go.');
+  assert.ok(g.since(at).some((s) => /^10 seconds\. .+ Set 2 of 2, 10 reps\./.test(s)));
+  assert.match(g.since(at).at(-1), /^Go! Last (set|one)/, 'a push, and which set it is');
 });
 
 test('Q: It was too heavy. Does it drop the weight for my next set, to one my dumbbell has?', async () => {
@@ -240,9 +240,10 @@ test('Q: Can I just tell it the weight, and does it say the change back?', async
   assert.equal(g.session.next.weight, 20);
   assert.equal(g.last(), 'Goblet squat, one dumbbell, 20 pounds.');
   await g.wait(5);
+  g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false }));
   await g.say('make it 45');
   await g.wait(2);
-  assert.equal(g.session.next.weight, 20, 'up goes by the program');
+  assert.equal(g.session.next.weight, 20, 'a weight known from last time goes up by the program (a starting guess is theirs: lift-weights.test.js)');
   assert.match(g.last(), /^Staying at one dumbbell, 20 pounds/);
   await g.wait(5);
   await g.say('make it 19');
@@ -413,3 +414,16 @@ test('Q: I set it down and leave the room. The question is asked once, not nagge
 });
 
 test('the made-up workout has the shape the program gives', () => assert.ok(WORKOUT.items.every((i) => i.low < i.high)));
+
+test('Q: "I skipped a lift by tapping." It says what is next and waits; and after something hurt, no push, also once the page has reopened', async () => {
+  const g = gym();
+  await toFirstRest(g);
+  const at = g.spoken.length;
+  g.buddy.skipLift(g.session.next.ex, true);
+  await g.wait(5);
+  assert.match(g.since(at).join(' '), new RegExp(`Dropping the .*${g.session.next.name.split(' ').at(-1)}`, 'i'));
+  g.buddy.again(null, true);
+  assert.equal(g.buddy.push('go'), '');
+  g.buddy.again(null, false);
+  assert.notEqual(g.buddy.push('go'), '');
+});

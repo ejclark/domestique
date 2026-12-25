@@ -1,35 +1,25 @@
-/** The pull request gate (gate.yml, ADR 0048): one check name on every pull request, that can't pass by being skipped. */
+/** The check a pull request has to pass (ADR 0048): the owner's rule on main asks for it by the name `test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-/** A workflow's text without its comments. */
-const yml = (name) => readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8').replace(/^\s*#.*\n/gm, '').replace(/ # .*$/gm, '');
-const on = (text) => text.match(/^on:\n([^]*?)^permissions:/m)[1];
-const gate = yml('gate');
+const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replace(/^\s*#.*\n/gm, '');
+/** One job's text. */
+const job = (name) => yml.split('\njobs:\n')[1].match(new RegExp(`^  ${name}:\\n((?:    .*\\n|\\n)+)`, 'm'))?.[1] ?? '';
 
-test('the gate runs on every pull request, again when a draft turns ready, and on nothing else', () => {
-  assert.deepEqual([...on(gate).matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]), ['pull_request']);
-  assert.match(on(gate), /types: \[opened, synchronize, reopened, ready_for_review\]/);
-  assert.doesNotMatch(on(gate), /paths|branches/, 'a filtered required check never starts, and the pull request waits forever');
+test('the check is there by its name on every pull request: renamed or filtered, nothing could merge until the owner edits his rule', () => {
+  assert.ok(job('test'), 'no job called test');
+  assert.doesNotMatch(job('test'), /^    name:/m, 'a name would replace the one the rule asks for');
+  const on = yml.match(/^on:\n([^]*?)^permissions:/m)[1];
+  assert.match(on, /^  pull_request:\n(?!    )/m, 'no paths, branches or types: a check that never starts keeps a pull request waiting forever');
 });
 
-test('its one job is called gate, always runs, and no step may fail quietly', () => {
-  const jobs = [...gate.split(/^jobs:\n/m)[1].matchAll(/^ {2}([\w-]+):\n/gm)].map((m) => m[1]);
-  assert.deepEqual(jobs, ['gate'], 'the rule on main names this job');
-  assert.doesNotMatch(gate, /^ {4}(name|if):/m, 'a skipped job counts as passed');
-  assert.doesNotMatch(gate, /continue-on-error|\|\| true/);
-  assert.match(gate, /bash -eo pipefail/, 'a red npm test is seen though its output is piped');
-  assert.match(gate, /\[ "\$t" = 0 \]/, 'the tests decide');
-  assert.match(gate, /npm run -s e2e -- --require/, 'and so does the end-to-end check (ADR 0049)');
-  assert.match(gate, /cut -c1-400 "\$RUNNER_TEMP\/e2e\.log"; \[ "\$e" = 0 \]; fi/);
+test('it runs even when a job it needs failed, because GitHub counts a skipped check as passed', () => {
+  assert.match(job('test'), /^    if: always\(\) && github\.event_name == 'pull_request'$/m);
 });
 
-test('the gate can only read, and nothing in it merges, approves or publishes', () => {
-  assert.match(gate, /^permissions:\n {2}contents: read\n/m);
-  assert.doesNotMatch(gate, /: write|secrets\.|merge|approve|deploy-pages/);
-});
-
-test('shipping starts from main only, never from a pull request', () => {
-  assert.match(yml('deploy'), /\n  ship:\n    if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'\n/);
+test('a pull request can only read, and never goes live by itself', () => {
+  assert.match(yml, /^permissions:\n  contents: read\n/m);
+  for (const name of ['unit', 'e2e', 'test']) assert.doesNotMatch(job(name), /: write|secrets\.|deploy-pages/, name);
+  assert.match(job('ship'), /github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
 });

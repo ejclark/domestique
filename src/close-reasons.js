@@ -17,6 +17,8 @@
  * and Settings → Copy diagnostics carries its summary (diag.js).
  */
 
+import { K, phone } from './saved.js';
+
 /** The vocabulary. Each reason means one thing; record() refuses any other word. */
 export const REASONS = Object.freeze({
   'close-button': "the surface's own Done, Close or Back button",
@@ -39,7 +41,7 @@ export const REASONS = Object.freeze({
 /** Records kept, newest last. */
 export const MAX = 200;
 /** Where the page's log lives on the phone. */
-export const KEY = 'ride-coach:closes';
+export const KEY = K.closes;
 
 /** True for a word in the vocabulary. @param {string} reason */
 export const isReason = (reason) => Object.hasOwn(REASONS, reason);
@@ -110,7 +112,7 @@ export function closes() {
   if (!pageLog) {
     let storage = null;
     try {
-      storage = typeof window !== 'undefined' ? window.localStorage : null;
+      storage = typeof window !== 'undefined' ? phone : null;
     } catch {
       /* storage blocked */
     }

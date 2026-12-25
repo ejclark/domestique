@@ -4,9 +4,12 @@
  * keeps the ride, and downloadable as JSON for review after the ride.
  */
 
-const KEY = 'ride-coach:current-log';
+import { bringUp, formOf, UNDER_WAY } from './form.js';
+import { K, phone } from './saved.js';
+
+const KEY = K.rideLog;
 /** A kept ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */
-const ASIDE = 'ride-coach:unfiled:';
+const ASIDE = K.unfiled;
 const parse = (raw) => {
   try {
     return raw ? JSON.parse(raw) : null;
@@ -24,7 +27,7 @@ export class RideLog {
   static KEY = KEY;
 
   /** @param {Storage|null} [storage] localStorage, or null in tests */
-  constructor(storage = globalThis.localStorage ?? null) {
+  constructor(storage = phone) {
     this.storage = storage;
     this.data = { startedAt: null, version: null, samples: [], events: [] };
   }
@@ -37,7 +40,8 @@ export class RideLog {
    */
   start(nowMs, version) {
     const kept = !this.storage || RideLog.setAside(this.storage);
-    this.data = { startedAt: new Date(nowMs).toISOString(), version, open: true, samples: [], events: [] };
+    this.inTheWay = !kept; // the only copy of a ride: nothing is written over it (save)
+    this.data = { startedAt: new Date(nowMs).toISOString(), version, form: formOf(UNDER_WAY), open: true, samples: [], events: [] };
     this.event(nowMs, 'ride-start');
     if (!kept) this.event(nowMs, 'set-aside-failed');
   }
@@ -66,28 +70,35 @@ export class RideLog {
    */
   resume(data, nowMs) {
     this.data = data;
+    this.inTheWay = false;
     Object.assign(this.data, { open: true, filed: false, dropped: false });
+    // cut off or finished while paused: going on ends that pause too, or the file for Garmin stays stopped (fit-write.js)
+    if (this.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type === 'pause') this.event(nowMs, 'resume');
     this.event(nowMs, 'ride-resumed');
   }
 
-  /** Write the log to storage; errors (quota) are recorded, not thrown. */
+  /** Write the log to storage; errors (quota) are recorded, not thrown. @returns {boolean} written */
   save() {
-    if (!this.storage) return;
+    if (!this.storage) return false;
+    if (this.inTheWay && !RideLog.setAside(this.storage)) return false; // still no room to move it: this ride waits, and he is told
+    this.inTheWay = false;
     try {
       this.data.savedAt = Date.now();
       this.storage.setItem(KEY, JSON.stringify(this.data));
+      return true;
     } catch (err) {
       this.data.events.push({ t: Date.now(), type: 'save-failed', message: String(err) });
+      return false;
     }
   }
 
   /** @returns {object|null} the last saved ride, if any */
-  static loadSaved(storage = globalThis.localStorage ?? null) {
-    return parse(storage?.getItem(KEY));
+  static loadSaved(storage = phone) {
+    return bringUp(parse(storage?.getItem(KEY)), UNDER_WAY);
   }
 
   /**
-   * The ride waiting for the rider's word: begun, and neither kept (Done) nor thrown away (New ride), however long
+   * The ride waiting for the rider's word: begun, and neither kept (Save) nor thrown away (Discard), however long
    * ago. A log from before ADR 0046 has no `open`; it waits if it was never stopped.
    * @param {Storage|null} storage @returns {object|null}
    */
@@ -97,35 +108,69 @@ export class RideLog {
     return data.open ?? !data.events?.some((e) => e.type === 'ride-stop') ? data : null;
   }
 
-  /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). */
-  static mark(storage, change) {
+  /**
+   * The ride left a moment ago on purpose (swap.js), readings or none: a ride by talk alone counts too.
+   * @param {Storage|null} storage @returns {object|null}
+   */
+  static underWay(storage) {
     const data = RideLog.loadSaved(storage);
-    if (data) storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+    return data?.startedAt && data.open && !data.dropped && Array.isArray(data.samples) ? data : null;
+  }
+
+  /** Does the last log hold this ride? Another page may have started one since. @param {Storage} storage @param {number} startedAt @returns {object|null} it */
+  static of(storage, startedAt) {
+    const data = RideLog.loadSaved(storage);
+    return data && Date.parse(data.startedAt) === startedAt ? data : null;
+  }
+
+  /**
+   * Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole).
+   * @param {Storage} storage @param {object} change @param {number} [startedAt] only if it is this ride's
+   * @returns {boolean} written, or nothing to change
+   */
+  static mark(storage, change, startedAt = null) {
+    const data = startedAt === null ? RideLog.loadSaved(storage) : RideLog.of(storage, startedAt);
+    if (!data) return true;
+    try {
+      storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+      return true;
+    } catch {
+      return false; // no room, even for a word more
+    }
   }
 
   /** Rides the rider kept that Past rides may not have yet: the last one and any set aside. @param {Storage} storage @returns {{key: string, data: object}[]} */
   static leftovers(storage) {
     const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
     const waits = RideLog.waiting(storage) !== null;
-    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
+    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: bringUp(parse(storage.getItem(key)), UNDER_WAY) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
   }
 
   /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */
   static filed(storage, key, startedAt) {
     if (key !== KEY) return storage.removeItem(key);
     if (RideLog.loadSaved(storage)?.startedAt !== startedAt) return undefined; // another ride has started since
-    return RideLog.mark(storage, { filed: true });
+    if (!RideLog.mark(storage, { filed: true, open: false })) storage.removeItem(key); // no room to say so: left as it was it would be offered as unfinished
+    return undefined;
   }
 
   /** Move a last ride that is neither filed nor thrown away out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
   static setAside(storage) {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
+    const raw = storage.getItem(KEY);
     try {
-      storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
+      storage.setItem(ASIDE + data.startedAt, raw);
       return true;
-    } catch {
-      return false; // the phone's store is full
+    } catch { // no room for two of it: moved, not copied
+      storage.removeItem(KEY);
+      try {
+        storage.setItem(ASIDE + data.startedAt, raw);
+        return true;
+      } catch {
+        storage.setItem(KEY, raw); // it fitted there a moment ago
+        return false;
+      }
     }
   }
 

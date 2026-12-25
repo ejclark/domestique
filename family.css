@@ -1,0 +1,32 @@
+/* One team, a colour each (ADR 0063). Loaded by every app, right after theme.css. The ground, the type, the go button and the
+   line at the top are the same everywhere; what is an app's own is its colour (--app) and its texture:
+   the ride has its gauges, lifting a stroke of chalk, Today its line of stops, dinner a woven cloth.
+   --app says whose page this is and nothing else. Cycling and the front door keep the brand's cyan. */
+:where(html) { --app: var(--mark-cyan); }
+[data-app="lift"] { --app: var(--mood-strength); }
+[data-app="today"] { --app: var(--mood-recovery); }
+[data-app="dinner"] { --app: var(--mood-fuel); }
+
+/* the mark: the lead rider in lime, the three behind in the page's own colour */
+.fam-mark { width: 28px; flex: none; }
+.fam-mark polygon { fill: var(--app); }
+.fam-mark polygon:first-child { fill: var(--mark-lime); }
+.fam-mark polygon:nth-child(3) { opacity: 0.7; }
+.fam-mark polygon:nth-child(4) { opacity: 0.45; }
+
+/* The cloth. A thing on it that sets --weave gets a cloth of its own colour. */
+.cloth, .cloth.both::before, .ap-tile[data-app="dinner"] .ap-pic {
+  --check: color-mix(in srgb, var(--weave) var(--weave-soft), transparent);
+  --thread: color-mix(in srgb, var(--weave) var(--weave-line), transparent);
+  --weft: transparent 0 var(--w, 14px), var(--thread) var(--w, 14px) calc(var(--w, 14px) + 1.5px), var(--check) calc(var(--w, 14px) + 1.5px) calc(2 * var(--w, 14px) - 1.5px), var(--thread) calc(2 * var(--w, 14px) - 1.5px) calc(2 * var(--w, 14px));
+  background: repeating-linear-gradient(0deg, var(--weft)), repeating-linear-gradient(90deg, var(--weft)), var(--linen);
+}
+
+/* Sign in, then your account: one small button, the same on every page that has it (src/home/follow.js) */
+[data-home] a { display: inline-flex; align-items: center; gap: 9px; box-sizing: border-box; min-height: 48px; padding: 5px 14px 5px 11px; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel-solid); color: var(--strong); text-decoration: none; }
+[data-home] svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+[data-home] .hw-ok { stroke: var(--ok); stroke-width: 3; }
+[data-home] .hw-wait { fill: var(--warn); stroke: none; }
+[data-home] a b { display: block; font: 700 16px/1.15 var(--font-text); color: var(--strong); }
+[data-home] a small { display: block; margin-top: 1px; font: 600 13px/1.2 var(--font-text); color: var(--text); white-space: nowrap; }
+.home-line { display: inline-block; padding: 12px 0; color: var(--text); font: 600 15px/1.4 var(--font-text); }

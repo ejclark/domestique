@@ -61,7 +61,7 @@ const base = (x, y) => [(x * 37 + y * 11) & 255, (x * 5 + y * 53) & 255, (x ^ y)
 test('classify: screens, voice and numbers by path; docs and tests are none of them', () => {
   assert.deepEqual(classify(['docs/x.md', 'test/a.test.js', 'tools/ux-eval/x.mjs', 'metrics/ci.jsonl']), { visual: false, voice: false, numbers: false, other: ['docs/x.md', 'test/a.test.js', 'tools/ux-eval/x.mjs', 'metrics/ci.jsonl'] });
   assert.equal(classify(['styles.css']).visual, true);
-  assert.equal(classify(['index.html']).visual, true);
+  assert.equal(classify(['ride.html']).visual, true);
   assert.equal(classify(['strength.html']).visual, true);
   assert.equal(classify(['src/strength/render.js']).visual, true);
   assert.equal(classify(['tools/deploy-shots/x.css']).visual, false, 'only top-level sheets are the app');
@@ -149,8 +149,8 @@ test('pairs: keep only screens whose pixels differ; a screen on one side only is
   ]);
   assert.deepEqual(kept.map((k) => `${k.screen}:${k.status}`), ['summary:changed', 'strength:new', 'settings:gone']);
   assert.deepEqual(pairFiles({ screen: 'focus', theme: 'night' }), { before: 'before-focus-night.png', after: 'after-focus-night.png' });
-  assert.deepEqual(SCREENS, ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'group', 'focus-hr', 'track', 'dial',
-    'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest']);
+  assert.deepEqual(SCREENS, ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'lab-list', 'lab-choice', 'group', 'focus-hr', 'free', 'reopened', 'track', 'dial',
+    'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest', 'apps', 'dinner-start', 'dinner-play', 'dinner-match', 'dinner-out']);
 });
 
 test('voice diff: only differing spoken lines, same second side by side, with ride time', () => {
@@ -244,6 +244,7 @@ test('server: an old checkout gets the tools\' own copy of an app file the tools
     assert.equal(at('/src/app.js'), join(old, 'src/app.js'), 'the old app\'s own files never change');
     assert.equal(at('/src/new-page.js'), null, 'a new app file the tools don\'t import stays missing');
     assert.equal(at('/'), join(old, 'index.html'));
+    assert.equal(at('/ride.html'), join(old, 'index.html'), 'before ADR 0057 the ride page was the bare address');
     assert.equal(at('/tools/replay/riders.mjs'), join(toolsRoot, 'tools/replay/riders.mjs'));
     put('old/src/heart-model.js', 'old heart');
     assert.equal(at('/src/heart-model.js'), join(old, 'src/heart-model.js'), 'the checkout\'s own copy wins when it has one');

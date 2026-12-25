@@ -91,13 +91,14 @@ const WATCH = `(() => {
 
 /** One case: fresh page, demo ride, one press, what happened. */
 async function runCase(cdp, url, c, map, out) {
-  await within(cdp.send('Page.navigate', { url: `${url}?touch=${Date.now()}` }), 'the page');
+  await within(cdp.send('Page.navigate', { url: `${url}ride.html?touch=${Date.now()}` }), 'the page');
   await waitFor(cdp, `document.readyState === 'complete' && location.search.includes('touch') && !!document.getElementById('demo')`, 'the page');
   await sleep(1500);
   await evaluate(cdp, `document.getElementById('demo').click()`);
   await waitFor(cdp, `document.body.dataset.riding === 'true'`, 'the demo ride');
   await sleep(2500);
-  const box = await evaluate(cdp, `(() => { const r = document.getElementById('${c.button}').getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+  if (c.paused) { await evaluate(cdp, `document.getElementById('pause').click()`); await sleep(500); }
+  const box = await evaluate(cdp, `(() => { const r = document.getElementById('${c.button}')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
   if (!box) return { ...c, pass: false, why: 'the button is not on the screen', events: [] };
   await evaluate(cdp, WATCH);
   const before = await evaluate(cdp, `document.getElementById('pause').getAttribute('aria-pressed')`);

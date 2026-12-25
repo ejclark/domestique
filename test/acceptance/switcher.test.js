@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = read('ride.html');
 const css = read('switcher.css');
 
 test('one arrow each side of the view name, wired to step one view', () => {
@@ -15,7 +15,7 @@ test('one arrow each side of the view name, wired to step one view', () => {
   const steps = [...nav.matchAll(/data-view-step="(-?1)"/g)].map((m) => m[1]);
   assert.deepEqual(steps, ['-1', '1'], 'previous first, next last');
   assert.ok(nav.indexOf('data-view-step="-1"') < nav.indexOf('data-view-pill'), 'the left arrow sits before the names');
-  assert.match(read('src/views.js'), /\[data-view-step\][\s\S]*neighbor\(current\(\), Number\(b\.dataset\.viewStep\)\)/);
+  assert.match(read('src/views.js'), /\[data-view-step\][\s\S]*beside\(current\(\), Number\(b\.dataset\.viewStep\)\)/);
 });
 
 test('only the current view name shows; the arrows are sweaty-hand size and dim at the ends', () => {

@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POWER_ZONES } from '../../src/zones.js';
 import { Ride, powerCluster, hrCluster, coreStrip, askOf, placeOf } from '../../src/clusters.js';
+import { dialClusterSvg } from '../../src/dial-draw.js';
 import { powerClusterSvg, hrClusterSvg, coreSvg, stepSvg, overviewSvg } from '../../src/cluster-draw.js';
 
 const ride = (secs, reading) => { const r = new Ride({ ftp: 200, maxHr: 190 }); for (let i = 0; i < secs; i++) r.add(reading(i)); return r; };
@@ -65,7 +66,7 @@ test('numbers of one kind sit together: % of FTP in the row with the best effort
   const svg = powerClusterSvg(powerCluster(ride(400, () => ({ watts: 220, hr: 160 }))));
   const y = (re) => Number(new RegExp(`<text class="[\\w-]+" x="[\\d.]+" y="([\\d.]+)"[^>]*>${re}`).exec(svg)?.[1]);
   assert.equal(y('of FTP'), y('best 5 s'), 'same row');
-  assert.ok(Math.abs(y('ride avg ') - y('\\d+<tspan class="cl-unit"')) <= 40, 'average within a line of the live watts');
+  assert.ok(Math.abs(y('ride avg ') - Number(/class="cl-big[^>]* y="([\d.]+)"/.exec(svg)[1])) <= 40, 'average within a line of the live watts');
 });
 
 // Eric's heart rate reaction (Dec 21): the bands in the two-minute graph were too small; show the zones flat, with an
@@ -75,15 +76,15 @@ test('during the ride, a cluster shows where you are now; no chart over time', (
   for (const svg of [powerClusterSvg(powerCluster(r)), hrClusterSvg(hrCluster(r))]) assert.doesNotMatch(svg, /<polyline/);
 });
 
-test('the heart rate strip lights your zone and fills its accent as far through the zone as you are', () => {
-  const mid = hrCluster(ride(30, () => ({ watts: 200, hr: 161.5 }))); // 85% of 190: halfway through Z4 (80-90%)
+test('the heart rate gauge lights your zone, and its needle stands as far along as your heart is from half of max to max', () => {
+  const mid = hrCluster(ride(30, () => ({ watts: 200, hr: 161.5 }))); // shown as 162 of 190
   assert.equal(mid.zone, 3);
-  assert.ok(Math.abs(mid.zoneFrac - 0.5) < 0.05, String(mid.zoneFrac)); // shown rounded to 162 bpm
+  assert.ok(Math.abs(mid.zoneFrac - 0.5) < 0.05, String(mid.zoneFrac));
   const svg = hrClusterSvg(mid);
-  assert.match(svg, /class="cl-seg" data-on="true"/);
-  const w = [...svg.matchAll(/class="cl-acc"[^>]*width:([\d.]+)px/g)].map((x) => Number(x[1]));
-  assert.equal(w.filter((v) => v > 0).length, 1, 'one accent, in your zone');
-  assert.ok(Math.abs(w[3] - 71.4 * mid.zoneFrac) < 1, String(w[3]));
+  const lit = [...svg.matchAll(/class="cl-zone" data-on="(true|false)"/g)].map((x) => x[1] === 'true');
+  assert.deepEqual(lit, [false, false, false, true, false]);
+  const deg = Number(/class="cl-needle"[^>]*rotate\((-?[\d.]+)deg/.exec(svg)[1]);
+  assert.ok(Math.abs(deg - (-90 + ((162 / 190 - 0.5) / 0.5) * 180)) < 0.1, String(deg));
 });
 
 // Eric (Dec 21, on the strip at Z3 Tempo): Z3 and Z4 looked alike, and "where should I be versus where I'm at" was
@@ -131,9 +132,10 @@ test('Q: Should I push, hold or ease, and by how much? Judged by the asked watts
   const h = hrCluster(r, -1, { band: { lo: 95, hi: 123 } });
   assert.equal(h.ask.state, 'on');
   assert.match(hrClusterSvg(h), /On target/);
-  // on the heart view with power coached, the act is beside the big number, not only in the folded row
-  assert.match(hrClusterSvg(hrCluster(r), true, { act: pw.ask }), /Power: push \+5 W/);
+  // on the heart view with power coached, the act is beside the big number, not only in the folded row; the unit says whose
+  assert.match(hrClusterSvg(hrCluster(r), true, { act: pw.ask }), /Push \+5 W/);
   assert.match(powerClusterSvg(powerCluster(r), true, { act: askOf(150, { lo: 160, hi: 170 }, 'bpm') }), /Push \+10 bpm/);
+  assert.match(hrClusterSvg(hrCluster(r), true, { act: askOf(200, { lo: 190, hi: 210 }, 'W') }), />W on target</, 'never read as the heart being on target');
 });
 
 test('the lit stretch is the asked band itself, on the same ruler as the marker', () => {
@@ -163,7 +165,8 @@ test('a heart in Z5 warms the screen only when the step did not ask for it; a ta
   const r = ride(60, () => ({ watts: 230, hr: 180 }));
   assert.equal(hrCluster(r, -1, { hard: true }).warn, false, 'a hard interval puts it there on purpose');
   assert.equal(hrCluster(r).warn, true);
-  assert.match(hrClusterSvg(hrCluster(r)), /Z5 · 10 to max/, 'how much room is left, in beats');
+  assert.match(hrClusterSvg(hrCluster(r)), /class="cl-corner" data-near="true"[^>]*>Z5</);
+  assert.match(hrClusterSvg(hrCluster(r)), /to max<\/text><text class="cl-v"[^>]*>10/, 'how much room is left, in beats');
   assert.match(hrClusterSvg(hrCluster(ride(60, () => ({ watts: 200, hr: 165 })))), /to max<\/text><text class="cl-v"[^>]*>25/);
   assert.equal(hrCluster(ride(60, () => ({ watts: 200, hr: 165 }))).warn, false);
 });
@@ -181,4 +184,34 @@ test('Q: How far has my heart come down in this rest? From the hard part\'s own 
   for (let i = 0; i < 30; i++) { r.add({ watts: 90, hr: 176 - i }); r.step('rest'); }
   assert.equal(hrCluster(r).dropped, 29);
   assert.match(hrClusterSvg(hrCluster(r)), /down<\/text><text class="cl-v"[^>]*>29/);
+});
+
+// Eric, Dec 22, on his phone: "the big 183 number for the heart rate is off centered because it gets pushed by the label of BPM".
+test('Q: What is the big number, and does it stand in the middle? Digits alone on the centre, a heart or a bolt above', () => {
+  const at = (r) => [[powerClusterSvg(powerCluster(r)), 'W'], [hrClusterSvg(hrCluster(r)), 'bpm'], [dialClusterSvg(hrCluster(r), { other: { text: '', rpm: '' } }), 'bpm']];
+  const spots = new Set();
+  for (const [watts, hr] of [[226, 183], [96, 98]]) for (const [svg, unit] of at(ride(60, () => ({ watts, hr })))) {
+    const [, x, inside] = /<text class="cl-big[^"]*" x="([\d.]+)"[^>]*text-anchor="middle">(.*?)<\/text>/.exec(svg);
+    assert.match(inside, /^\d+$/, 'nothing beside the digits to push them');
+    assert.equal(Math.abs(Number(x) - 206) <= 1, true);
+    spots.add(/<g class="cl-ico" data-icon="\w+" transform="([^"]+)"/.exec(svg)[1]);
+    assert.match(svg, unit === 'W' ? /data-icon="bolt"/ : /data-icon="heart"/);
+    assert.match(svg, new RegExp(`aria-label="[^"]*\\d ${unit}`), 'the unit is still said');
+  }
+  assert.equal(spots.size, 1, 'the icon keeps one spot on every gauge, whatever the number');
+});
+
+// Eric, Dec 22: the icon "feels a little small" and "some color on the icon ... would help"; red for the heart, yellow for power.
+test('Q: Does a colored icon ever look like a state? It keeps clear of the lime, the amber and the plan, for color-blind riders too', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { deltaE, simulate } = await import('../../tools/audit/vision.mjs');
+  const theme = readFileSync('theme.css', 'utf8');
+  const night = theme.slice(0, theme.indexOf(':root[data-theme="day"]'));
+  const v = (k) => new RegExp(`--${k}: (#[0-9a-f]{6})`).exec(night)[1];
+  for (const icon of ['icon-heart', 'icon-bolt']) for (const state of ['mark-lime', 'warn', 'mark-cyan']) {
+    assert.ok(deltaE(v(icon), v(state)) >= 25, `${icon} beside ${state}`);
+    for (const eye of ['protan', 'deutan', 'tritan']) assert.ok(deltaE(simulate(v(icon), eye), simulate(v(state), eye)) >= 15, `${icon} beside ${state}, ${eye}`);
+  }
+  const css = readFileSync('cluster.css', 'utf8');
+  assert.equal(css.split('--icon-heart').length - 1 + css.split('--icon-bolt').length - 1, 2, 'on the gauges\' icons and nowhere else');
 });

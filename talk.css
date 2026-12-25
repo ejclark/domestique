@@ -1,41 +1,36 @@
-/* The coach's strip (talk-ui.js, ADR 0037): the foot of every ride view, outside its scroll, --strip high with --strip-gap
-   above it. The screen gives it that room, so nothing the coach shows covers a number, and it never grows: a question
-   stands in it, one tap turns it into the answers, and it folds back by itself (Eric, Dec 21). */
+/* The coach's strip (talk-ui.js, ADR 0060): there only while there is something to read or to tap, in the flow right over the
+   Pause button, --strip high. The drawing above gives it the room and takes it back; Pause never moves, and nothing the
+   coach shows covers a number (Eric, Dec 21 and 22). One tap turns a question into its answers. */
 :root { --strip: 64px; --strip-gap: 8px; }
-.talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; overflow: hidden; }
-body:not([data-riding='true']) .talk-bar { display: none; }
+.talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; overflow: hidden; }
+body[data-riding='true'] .ride > .talk-bar { flex: 0 0 var(--strip); }
+body:not([data-riding='true']) .talk-bar, .ride > .talk-bar[data-strip='quiet'] { display: none; }
+/* the room to spare goes above it, so it stands on the button's own gap whatever the view does with that one's margin */
+body[data-riding='true'][data-view='focus'] .ride > .talk-bar { margin-top: auto; }
+body[data-riding='true'][data-view] .ride > .talk-bar:not([data-strip='quiet']) + .controls { margin-top: var(--strip-gap); }
+/* a short Workout or Data (no plan, a ride just begun) leaves room under its last line: it goes above the foot, so Pause stands where it does elsewhere */
+body[data-riding='true'][data-view='all'] .ride > .talk-bar, body[data-riding='true'][data-view='all'] .ride > .talk-bar[data-strip='quiet'] + .controls { margin-top: auto; }
+/* views that scroll keep it at the foot, on top of the button that is kept there too (ride-bar.css) */
+body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 5; position: sticky; bottom: 84px; z-index: 2; }
 .talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;
   background: var(--panel-solid); color: var(--text); border: 1px solid var(--muted); }
-.talk-bar .talk-go { font-size: 18px; font-weight: 800; border: 2px solid var(--mark-cyan); }
-/* the mic is live: a filled button, so it reads from across the bike */
-.talk-bar .talk-go[data-mic='on'] { background: var(--mark-cyan); color: var(--panel-solid); }
-.talk-bar .talk-go[aria-pressed='true'] { border-width: 5px; }
 .talk-said { box-sizing: border-box; height: var(--strip); margin: 0; padding: 0 12px; align-content: center; overflow: hidden; font-size: 16px; line-height: 1.2; font-weight: 700;
   color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
 .talk-said[data-long='true'] { font-size: 14px; line-height: 1.15; }
 .talk-canned { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .talk-bar .talk-canned button { font-size: 19px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 .talk-bar .talk-answer { background: var(--mark-cyan); color: var(--panel-solid); border: 0; font-weight: 800; }
-/* one thing at a time: the buttons, a line with the mic beside it, a question with its answer button, or the answers */
-.talk-bar[data-strip='quiet'] > :is(.talk-said, .talk-answer, .talk-canned),
-.talk-bar[data-strip='says'] > :not(.talk-go, .talk-said),
+/* one thing at a time: a line, a question with its answer button, or the answers */
+.talk-bar[data-strip='says'] > :not(.talk-said),
 .talk-bar[data-strip='asks'] > :not(.talk-said, .talk-answer),
 .talk-bar[data-strip='answers'] > :not(.talk-canned) { display: none; }
-.talk-bar[data-strip='says'] { grid-template-columns: var(--strip) minmax(0, 1fr); }
 .talk-bar[data-strip='asks'] { grid-template-columns: minmax(0, 1fr) 92px; }
-.talk-bar[data-strip='answers'] { grid-template-columns: minmax(0, 1fr); }
-.talk-bar[data-strip='says'] .talk-go { font-size: 0; }
-.talk-bar[data-strip='says'] .talk-go::before { width: 28px; height: 28px; margin: 0; }
 /* The listening check: newest line first, what was heard over what the coach would do */
 .talk-check { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .talk-check[hidden] { display: none; }
 .talk-check li { padding: 8px 12px; border: 1px solid var(--muted); border-radius: 12px; color: var(--text); }
 .talk-check li[data-act='ignore'] { color: var(--muted); }
 .talk-check b { display: block; font-size: 17px; }
-/* A newer version is live (update-note.js): start screen only */
-.update-note { display: block; width: 100%; min-height: 56px; margin: 0 0 12px; padding: 12px; font-size: 17px; font-weight: 700; text-align: left;
-  color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 14px; }
-.update-note[hidden], body[data-riding='true'] .update-note { display: none; }
 #talk-open { width: auto; margin: 0 8px 0 0; }
 /* The report for the chat: what it holds is said above the buttons */
 .talk-report { margin: 12px 0; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; }
@@ -43,33 +38,24 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
 /* The voice line in Preflight (voice-check.js): its hint always shows, since it says what to do or what was said */
-.sensor.pf-row.voice-row .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
-/* The mic, always in sight: crossed out unless it is really listening */
-.mic-icon, .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
-  -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
-.talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+.sensor.pf-row.voice-row:not([data-tone='idle']) .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
+/* The key box the line opens: lined up under its words, like the pedals' own button */
+.key-box { display: grid; gap: 8px; margin: 0; padding: 2px 16px 12px 52px; }
+.key-box[hidden], .key-box [hidden] { display: none; }
+.key-box label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text); }
+.key-box input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 16px var(--font-text); }
+.key-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.key-do button { width: auto; min-height: 50px; margin: 0; padding: 0 16px; }
+.key-do #key-go { background: var(--go); color: var(--on-go); border: none; font-weight: 700; }
+.key-box .hint { margin: 0; font-size: 14px; }
+/* The microphone's and the coach's voice's icons, on and crossed out (gear.css) */
+:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M20 9.3a4.2 4.2 0 0 1 0 5.9'/%3E%3C/svg%3E");
+  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
-.talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: 1fr; }
-.talk-bar[data-key='false'][data-strip='quiet'] > button:not(.talk-go) { display: none; }
-.talk-bar[data-key='false'] .talk-go { font-size: 17px; border-width: 1px; }
 /* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the
    drawing shrinks to what is left, and if a screen is too short even then it scrolls, so nothing slides under the strip */
 body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 body[data-riding='true'][data-view='focus'] .ride > #trace,
 body[data-riding='true'][data-view='focus'][data-glance='on'] .ride > #glance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 130px; }
 body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg { flex: 0 1 auto; min-height: 0; }
-/* On a phone Bars is the sketch at its own size (ADR 0035), never scaled down: the room comes from the empty foot under
-   its last mark (sketch y 675 to 705) and from the gaps between the controls. With the group panel up there is no such
-   room, so there it does shrink, as it does on a shorter page, like Chrome's with the address bar showing */
-@media (max-width: 520px) and (min-height: 900px) {
-  body[data-riding='true'][data-view='focus'][data-glance='on']:not([data-lens='dial'], [data-lens='lap'], [data-lens='power'], [data-group='on']) {
-    & .ride { overflow-y: visible; } /* it fits to the pixel, and a scroller is drawn on a layer of its own, half a pixel off */
-    & #glance { margin-bottom: 0; }
-    & #glance > .sk { margin-bottom: calc(-30vw / 4.12); }
-    & .effort-bar { margin-top: 2px; padding-block: 4px; }
-    & .controls { margin-top: 5px; }
-  }
-}
-/* the group panel keeps its own height beside a drawing, so it never runs into the controls */
-body[data-riding='true'][data-view='focus'][data-group='on'] .ride > .tiles:has(> #duo:not([hidden])) { flex: 1 0 auto; }

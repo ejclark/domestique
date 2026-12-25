@@ -1,24 +1,32 @@
 /**
- * Overview, Power and Heart rate: three one-screen ride views built from the clusters (clusters.js,
- * cluster-draw.js), live in the app beside Bars (Eric, Dec 22: "a good foundation to build from ... I would like
- * to see these views kind of integrated"). Overview: the four core numbers, two with a zone strip. Power: the
+ * Overview, Power, Heart rate, Dial and Riders: one-screen ride views built from the clusters (clusters.js,
+ * cluster-draw.js), live in the app (Eric, Dec 22: "a good foundation to build from ... I would like
+ * to see these views kind of integrated"). Overview: power with its cadence over its zones, the steps stacked, heart rate, and speed when it is worth a look. Power: the
  * power cluster open, heart rate folded to its raw numbers with cadence and speed. Heart rate: the reverse.
+ * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).
+ * Riders: everyone on the group ride, one row each (riders-draw.js).
  *
- * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next.
+ * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next. Dial and Overview, with
+ * room for it, have their own: Dial a clock on top and a card for the next step at the foot, Overview the
+ * stack (step-stack.js): this step with its time left, and the next ones under it.
  *
- * Fed by the app's live readings once a second of ride time, so a pause stops the record; a new ride starts a
- * new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
+ * Fed by the app's live readings once a second of ride time; a pause holds the averages, zones and bests (clusters.js
+ * add), and a new ride starts a new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
  * the voice and the target bar never disagree. The views size themselves to the room left between the
  * view switcher and the controls below, so nothing scrolls.
  */
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
 import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
+import { overviewStepsSvg, STEPS_MIN } from './overview-steps.js';
+import { stackModel } from './step-stack.js';
+import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
+import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
 import { bandOf, targetOf, stepName } from './plan.js';
 import { morph } from './svg-morph.js';
 
 /** The view ids (views.js) these draw, and their names. */
-export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate' };
+export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate', dial: 'Dial', riders: 'Riders' };
 
 /** From 106% of FTP (Z5) up, a step means a heart near its limit, so Z5 heart there is the plan, not a warning. */
 const HARD_FROM = POWER_ZONES[4].lo;
@@ -55,8 +63,11 @@ export function stepFacts(plan, mode = 'power', anchor = null) {
 
 let ride = null;
 
-/** Feed the record up to this second of ride time; a clock that went back means a new ride. */
-export function feed(live, elapsedMs, anchors) {
+/** Held seconds the ride got back when a pause ended by itself (auto-resume.js). @param {object[]} samples */
+export const giveBackClusters = (samples) => samples.forEach((s) => ride?.count(s));
+
+/** Feed the record up to this second of ride time; a clock that went back means a new ride. held: the rider paused. */
+export function feed(live, elapsedMs, anchors, held = false) {
   const sec = Math.floor((elapsedMs ?? 0) / 1000);
   if (!ride || sec < ride.sec - 2 || ride.ftp !== anchors.power || ride.maxHr !== anchors.hr) {
     ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
@@ -64,55 +75,128 @@ export function feed(live, elapsedMs, anchors) {
   }
   const reading = { watts: live.watts ?? null, hr: live.hr ?? null, rpm: live.rpm ?? null, mph: Number.isFinite(live.mph) ? live.mph : null };
   // catch up at most a few seconds (a backgrounded tab), never replay minutes
-  for (let n = 0; ride.sec < sec && n < 5; n++) ride.add(reading);
+  for (let n = 0; ride.sec < sec && n < 5; n++) ride.add(reading, held);
   if (ride.sec < sec) ride.sec = sec;
   return ride;
 }
 
-/** Room for the views: from the section's top down to the coach's strip (ADR 0037), less the target bar and controls under it. */
-function fit(el) {
-  const r = el.getBoundingClientRect();
-  const controls = document.querySelector('main.ride > .controls')?.getBoundingClientRect();
-  const below = controls ? Math.max(0, controls.bottom - r.bottom) : 0;
-  const strip = document.getElementById('talk-bar')?.getBoundingClientRect();
-  const foot = strip?.height ? strip.top : innerHeight; // to the page's foot, Pause and Stop ended under the strip
-  const room = Math.floor(foot - r.top - below - 8);
-  if (room >= 240 && Math.abs(room - el.clientHeight) > 1) el.style.height = `${room}px`;
+/**
+ * The two numbers' clusters this second, with what each is asked for: every view with a gauge or a strip draws these, so
+ * they can't disagree. ease: brought down from near the limit, the coach names an effort, not a band; the coached number says the same words.
+ * @param {Ride} r @param {{band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: object|null}} o
+ */
+export function numbersOf(r, { band = null, ease = null, mode, step = null }) {
+  const ask = asksFor({ band, mode, step });
+  const power = powerCluster(r, -1, ask.power);
+  const hr = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
+  if (ease) (mode === 'hr' ? hr : power).ask = { state: 'over', words: ease, far: true };
+  return { power, hr };
+}
+
+/**
+ * The strips a view with its own picture (Loop) sets inside it: the coached number first, then the other one once its
+ * sensor has read this ride. A sensor that went quiet keeps its place and says so, so nothing jumps mid-effort.
+ * @param {object} o as renderClusters
+ */
+export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = false, lost = [] }) {
+  const r = feed(live, snap?.elapsedMs, anchors, held);
+  const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null });
+  const had = { power: r.powered, hr: r.seen.hr !== null };
+  const other = mode === 'hr' ? 'power' : 'hr';
+  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
+}
+
+/** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param {object[]} samples one a second */
+export function catchUpClusters(samples, anchors) {
+  ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
+  for (const s of samples) ride.add(s, Boolean(s.held));
 }
 
 /** An open cluster with room to spare also gets its time in zones (after the ride it is on the summary anyway). */
 const ZONES_FROM = 300;
 
-/** Draw the view showing, if it is one of the three. band: what the coach asks for now, [low, high]
+/**
+ * What fills the view's main slot, in the drawings' own units: 412 wide, as tall as the slot is at that width; a slot wider
+ * than a phone (a laptop) counts by its height, and the drawing centres itself in it.
+ */
+const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))) - 2;
+
+/** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.js). */
+let latest = null;
+let sizes = null;
+const redrawn = (el) => {
+  if (sizes || typeof ResizeObserver === 'undefined') return;
+  let h = el.clientHeight;
+  sizes = new ResizeObserver(() => {
+    if (Math.abs(el.clientHeight - h) < 2 || !el.clientHeight) return;
+    h = el.clientHeight;
+    renderClusters(latest);
+  });
+  sizes.observe(el);
+};
+
+/** What a number says when its sensor read this ride and fell silent. */
+const LOST_SAID = { hr: 'strap lost', power: 'pedals lost', rpm: 'pedals lost' };
+const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
+
+/** Overview draws the place of the coach's button in the step it is about; elsewhere the button has a place of its own (effort-pop.css). */
+function placeCoach(el) {
+  const btn = document.getElementById('coach-me');
+  const at = el.querySelector('.ss-coach')?.getBoundingClientRect();
+  if (!btn?.style?.setProperty) return;
+  btn.dataset.placed = String(Boolean(at));
+  if (!at) return;
+  const from = btn.parentElement.getBoundingClientRect();
+  btn.style.setProperty('--x', `${Math.round(at.left + at.width / 2 - from.left)}px`);
+  btn.style.setProperty('--y', `${Math.round(at.top + at.height / 2 - from.top)}px`);
+}
+
+/** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
-export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null }) {
-  const r = feed(live, snap?.elapsedMs, anchors);
+export function renderClusters(o) {
+  const { live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null, lost = [] } = o;
+  latest = o;
+  const r = feed(live, snap?.elapsedMs, anchors, held);
   const step = plan && !plan.done ? plan.current() : null;
   r.step(step?.kind ?? null);
   if (typeof document === 'undefined') return;
   const view = document.body.dataset.lens;
   const el = document.getElementById('cluster-view');
-  if (!el || !(view in CLUSTER_VIEWS) || document.body.dataset.riding !== 'true') return;
+  if (!el || document.body.dataset.riding !== 'true') return;
+  // on a view that isn't one of these, leave no drawing behind: Overview's own ± stands in for the button that the others need
+  if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
-  fit(el);
-  const ask = asksFor({ band, mode, step });
-  const pw = powerCluster(r, -1, ask.power);
-  const hc = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
-  // brought down from near the limit, the coach names an effort, not a band: say the same words, on the coached number
-  if (ease) (mode === 'hr' ? hc : pw).ask = { state: 'over', words: ease, far: true };
-  const cells = coreStrip(r);
+  const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step });
+  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
-  put(s, facts ? stepSvg(facts) : '');
+  // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
+  const fullAt = { dial: DIAL_FULL, overview: STEPS_MIN }[view];
+  const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
+  put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
   const core = [['cadence', raw('rpm'), ''], ['mph', raw('mph'), '']];
-  if (view === 'overview') {
+  if (view === 'dial') {
+    put(b, '');
+    const other = mode === 'hr' ? `${pw.value ?? '--'} W` : `${hc.value ?? '--'} bpm`;
+    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight) }));
+  } else if (view === 'riders') {
+    put(b, '');
+    // your row uses the same smoothed watts as every other view, so its number and zone never differ from theirs
+    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? '--' : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
+    const ask = (mode === 'hr' ? hc : pw).ask;
+    put(a, ridersSvg(list, { h: unitsHigh(a.clientWidth, a.clientHeight), act: ask && { ...ask, tab: mode === 'hr' ? null : pw.tab } }));
+  } else if (view === 'overview') {
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
-    put(a, overviewSvg({ power: pw, hr: hc, cells, h }));
+    const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
+    const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band }) : null;
+    // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
+    const mine = cells.filter((c) => c.key !== 'mph' && (c.key !== 'rpm' || r.turned) && (c.key !== 'power' || mode === 'power' || r.powered));
+    put(a, steps ? overviewStepsSvg({ steps, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast, lead: mode }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));
@@ -120,6 +204,8 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
     put(b, powerClusterSvg(pw, false, { extra: [['of FTP', pw.pct, '%'], ...core] }));
     put(a, hrClusterSvg(hc, true, { act: pw.ask, zones: a.clientHeight >= ZONES_FROM - 30 }));
   }
+  placeCoach(el);
+  redrawn(el);
 }
 
 /** A tap on the folded cluster opens it: it switches to that number's own view. */

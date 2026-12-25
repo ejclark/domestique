@@ -18,9 +18,12 @@ const BENCH = { x0: 10, x1: 128, y: 140 }; // the knees sit just past its end
 const prone = (near, far, more = {}) => ({ face: -1, hip: [96, 129], lean: -90, upper: -90, head: -4, ...more, legs: { near, far }, arms: { near: arm([26, 152], -1), far: arm([30, 152], -1) } });
 
 // the top: shins about upright over the knees, hips still down
-const curled = prone(leg([138, 92], -40, 1), leg([142, 92], -40, 1));
+// the thigh lies still on the pad; only the shin turns about the knee (deg on screen: 0 level, -90 upright)
+const KNEE = [135.9, 131.8];
+const shin = (deg, foot) => leg([KNEE[0] + 39.8 * Math.cos((deg * Math.PI) / 180), KNEE[1] + 39.8 * Math.sin((deg * Math.PI) / 180)], foot, 1);
+const curled = prone(shin(-87, -40), shin(-83, -40));
 // legs long with a tiny bend (not locked), toes pulled toward the shins
-const straight = prone(leg([175, 132], 80, 1), leg([171, 132], 80, 1));
+const straight = prone(shin(-2, 80), shin(1, 80));
 // getting on (and off): face down first with straight legs, lying a little toward the head end so the
 // heels sit short of the roller; then slide back until the roller rests just above the heels. (Lower legs
 // hanging off the pad's end below the roller can't be done face down: the knee would bend backward.)
@@ -45,7 +48,7 @@ const atRoller = standing(add(REST.pad, [4, -5]), 'roller');
 const PLATE_AT = (j) => add(j.near.wrist, [-9, 2]); // the plate held by its rim, sliding onto the near peg
 const atPeg = standing(add(pegAt(REST), [9, -2]), 'plates');
 // set-up step 3: kneeling on the bench, hands down on the pad, about to walk them forward
-const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([126, 134], 180, 1), far: leg([122, 134], 180, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
+const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([121, 134], 0, 1), far: leg([117, 134], 0, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
 /**
  * Close-up of the roller swap (top-left x, y; 88 x 104): the lever as a bar
  * from its pivot at the bench end, two holes, the roller dim at the hole
@@ -157,7 +160,8 @@ export default {
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   // heels out from under it, the roller waits where the straight legs meet it; heels under, it rides on the legs
-  kit: (j) => (j.hip.stand ? standKit(j.hip.stand) : [...bench(BENCH), ...lever({ pivot: j.hip.out || !j.near.knee || j.hip[1] < 110 ? PIVOT : pivot(j), pad: j.hip.out || j.hip[1] < 110 ? REST_PAD : pad(j.near), post: [BENCH.x1 - 2, 172], both: true })]),
-  hold: () => ({ near: [], far: [] }),
+  kit: (j) => (j.hip.stand ? standKit(j.hip.stand) : bench(BENCH)),
+  // in front of the leg it rolls on, so the roller and the arm that holds it are seen joined
+  hold: (j) => ({ far: [], near: j.hip.stand ? [] : lever({ pivot: j.hip.out || !j.near.knee || j.hip[1] < 110 ? PIVOT : pivot(j), pad: j.hip.out || j.hip[1] < 110 ? REST_PAD : pad(j.near), post: [BENCH.x1 - 2, 172], both: true }) }),
   cards,
 };

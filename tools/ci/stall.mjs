@@ -9,9 +9,9 @@
  *
  * A stall: the live site (version.json) is behind main by at least one
  * site-changing commit (tools/ci/deploy-filter.mjs decides), and the oldest
- * undeployed commit is older than the limit. The ship job is capped at 12
- * minutes and a newer push replaces any waiting one, so a healthy queue
- * deploys anything within ~25 minutes. Not a stall: docs-only changes, a
+ * undeployed commit is older than the limit. A run is capped at 20 minutes (8
+ * for its tests, 12 for the ship) and takes about 5; a newer push replaces any
+ * waiting one, so a healthy queue deploys anything within ~25 minutes. Not a stall: docs-only changes, a
  * deliberate rollback still in place, or a live version that can't be read
  * (the smoke check owns a broken site). Prints one line; never throws.
  */

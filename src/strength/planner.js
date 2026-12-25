@@ -26,8 +26,14 @@ function workStep(it, set, kit) {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
+    ...(it.light && { light: true }),
   };
 }
+
+/** A warm-up set's share of the working weight, by set. */
+const WARM_SHARE = [0.5, 0.75];
+/** What a warm-up set weighs for a working weight. @param {string} id @param {object} kit @param {number} weight @param {number} set 1 or 2 */
+export const warmWeight = (id, kit, weight, set) => atOrBelow(EXERCISES[id], kit, weight * WARM_SHARE[set - 1]);
 
 /** Two light warm-up sets of the first lift, if it takes a weight (warm-up: a short specific warm-up). */
 function warmups(it, kit) {
@@ -35,10 +41,16 @@ function warmups(it, kit) {
   if (!ex || ex.load === 'body' || ex.load === 'band' || !it.weight) return [];
   const side = Boolean(ex.side);
   return [
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 1, of: 2, reps: 8, weight: atOrBelow(ex, kit, it.weight * 0.5), restSec: TIMING.WARM_REST },
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 2, of: 2, reps: 5, weight: atOrBelow(ex, kit, it.weight * 0.75), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 1, of: 2, reps: 8, weight: warmWeight(ex.id, kit, it.weight, 1), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 2, of: 2, reps: 5, weight: warmWeight(ex.id, kit, it.weight, 2), restSec: TIMING.WARM_REST },
   ];
 }
+
+/** The one light set a day can name for a lift (program.js warm), with the fixed dumbbells, so the dials are set once. */
+const oneWarm = (it, kit) => {
+  const ex = EXERCISES[it.ex];
+  return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
+};
 
 const sameMuscle = (a, b) => Boolean(EXERCISES[a.ex]?.muscles.some((m) => EXERCISES[b.ex]?.muscles.includes(m)));
 
@@ -61,10 +73,12 @@ export function groups(items, superset) {
  * @param {{superset?: boolean, kit: object, warmup?: boolean}} o
  */
 export function buildSteps(workout, { superset = false, kit, warmup = true }) {
-  const steps = warmup ? warmups(workout.items[0], kit) : [];
+  if (workout.straight) superset = false;
+  const steps = warmup && !workout.straight ? warmups(workout.items[0], kit) : []; // a straight day names its own
   for (const g of groups(workout.items, superset)) {
     if (g.length === 1) {
-      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: TIMING.REST_STRAIGHT });
+      if (warmup) steps.push(...oneWarm(g[0], kit));
+      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: workout.straight && EXERCISES[g[0].ex].load === 'body' && s < g[0].sets ? TIMING.WARM_REST : TIMING.REST_STRAIGHT }); // an easy day's bodyweight sets are there to warm up
       continue;
     }
     const [a, b] = g;
@@ -78,15 +92,29 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
 }
 
 /** Estimated seconds for a list of steps: sets, rests, and a setup each time a new lift or pair starts. */
-export function estimateSec(steps) {
+export function estimateSec(steps, seen = new Set()) {
   let t = 0;
-  const seen = new Set();
+  const under = seen.size > 0; // part of a workout: its first lift may need setting up too
   steps.forEach((s, k) => {
     t += TIMING.SET_SEC + s.restSec;
-    if (k > 0 && !seen.has(s.ex) && s.pair !== 'B') t += TIMING.SETUP;
+    if ((k > 0 || under) && !seen.has(s.ex) && s.pair !== 'B') t += TIMING.SETUP;
     seen.add(s.ex);
   });
   return t;
+}
+
+/**
+ * About how long a workout under way still takes, seconds: the rest on the clock, then every set, rest and setup to come.
+ * It is worked out from what is left, so it answers "when am I done" and not "am I on time".
+ */
+export function leftSec(session, now) {
+  if (session.phase === 'done') return 0;
+  const over = session.phase === 'rest' || session.phase === 'checkin';
+  const from = session.i + (over ? 1 : 0);
+  const seen = new Set(session.steps.slice(0, from).map((s) => s.ex));
+  if (!over) seen.add(session.step.ex); // set up already
+  const rest = session.phase === 'rest' ? Math.max(0, (session.restEnd - now) / 1000) : 0;
+  return rest + estimateSec(session.steps.slice(from), seen);
 }
 
 /** Rest words for one group of the plan, as the week list shows them. */
@@ -104,6 +132,6 @@ export const workSets = (steps) => steps.filter((s) => s.kind === 'work').length
  */
 export function estimates(workout, kit) {
   const straight = Math.round(estimateSec(buildSteps(workout, { kit })) / 60);
-  const superset = Math.round(estimateSec(buildSteps(workout, { kit, superset: true })) / 60);
+  const superset = workout.straight ? straight : Math.round(estimateSec(buildSteps(workout, { kit, superset: true })) / 60);
   return { straight, superset, saved: straight - superset, sets: workSets(buildSteps(workout, { kit })) };
 }

@@ -3,9 +3,13 @@
 # severity 3 or 4), and the replay riders' time in band against the baseline
 # (tools/ux-eval/nightly.mjs). The report lands in the run's summary.
 # A second job runs the headless end-to-end paths (npm run e2e: first run,
-# demo ride, intervals.icu in mock mode, diagnostics) against a local server
-# and the live site; kept here, not in deploy, so pushes stay fast. The local
-# run renders as the owner's Pixel 6 and a Mac laptop (tools/e2e/devices.mjs).
+# demo ride, intervals.icu in mock mode, diagnostics) against a local server;
+# another runs them against the live site, less those a stand-in answers. The gate runs the Pixel 6 on every change (ADR 0049); the
+# Mac laptop (tools/e2e/devices.mjs) and the live site are only here.
+# A third job rides made-up rides with trouble in them (ADR 0098), new ones
+# every night: first the old bugs are put back and have to be caught, then
+# 15 minutes of rides. Red when a break has a cause not yet on the list of
+# known ones (tools/chaos/ride/rules.mjs); the report names a seed for each.
 name: nightly-ux
 
 on:
@@ -25,6 +29,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+        env:
+          SCREENS: 1 # the screen checks in Chrome too (ADR 0069)
       - name: Page audit
         run: npm run audit | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
@@ -42,7 +48,32 @@ jobs:
       - name: End to end, this commit on a local server (Pixel 6 and Mac laptop)
         run: npm run e2e -- --device all | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
+
+  # Apart, since it takes its time: one page at a time, or GitHub Pages turns us away (AT_ONCE_LIVE, tools/e2e/run.mjs)
+  e2e-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: End to end, the live site
-        if: always()
         run: npm run e2e -- --url https://ejclark.github.io/domestique/ | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+
+  chaos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Old bugs put back are caught
+        run: node tools/chaos/ride/fixed.mjs --plants | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - name: New rides with trouble in them
+        if: always()
+        run: node tools/chaos/ride/run.mjs --night | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

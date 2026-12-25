@@ -1,6 +1,6 @@
 /**
  * Claude for the questions the ride can't answer by itself (ADR 0036). Optional: it runs only with the rider's own
- * API key, typed into Settings, kept only in this phone's storage under one name and sent only to
+ * API key, pasted in Settings or on the preflight row, kept only in this phone's storage under one name and sent only to
  * api.anthropic.com in a header. The key is never in the app's code, an address, the event log or diagnostics.
  *
  * Browser calls need the anthropic-dangerous-direct-browser-access header (platform.claude.com, Authentication,
@@ -10,8 +10,10 @@
  */
 import { POWER_ZONES } from './zones.js';
 import { saidTime } from './talk.js';
+import { notForClaude } from './key-kind.js';
+import { K } from './saved.js';
 
-export const CLAUDE_KEY = 'ride-coach:claude';
+export const CLAUDE_KEY = K.claude;
 /** The medium model, Eric's pick (Dec 21). Prices per million tokens from the Claude models page, Dec 2026. */
 export const MODEL = 'claude-sonnet-5-6';
 export const PRICE = { in: 2, out: 10 };
@@ -75,17 +77,18 @@ export function factsLine(f) {
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
  * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]}} o aside: lines heard since
- *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first
+ *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first; unheard: the last reply was cut off before he heard it
  */
-export function askRequest({ said, facts, history, open = false, starting = false, aside = [] }) {
+export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }) {
   const also = aside.length ? `Heard just before, and not answered (maybe not meant for you): ${aside.join('. ')}.\n` : '';
+  const lost = unheard ? 'The rider never heard your last answer: you stopped when they went on talking. If it still matters, give it now with this one.\n' : '';
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
   return {
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
     system: open ? `${SYSTEM}\n\n${OPEN_MIC}` : SYSTEM,
-    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${also}${starting ? START_TALK : `Heard: ${said}`}` }],
+    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${also}${lost}${starting ? START_TALK : `Heard: ${said}`}` }],
   };
 }
 
@@ -118,8 +121,9 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
     });
     if (!res.ok) {
       const why = await res.json().catch(() => null);
-      // out of credit arrives as a 400, so its message is read for that one word
-      return { error: /credit balance/i.test(why?.error?.message ?? '') ? 'limit' : STATUS[res.status] ?? 'busy', status: res.status };
+      const said = why?.error?.message ?? '';
+      // no credit left and the rider's own spending limit both arrive as a 400 (platform.claude.com, Rate limits), so the message is read for them
+      return { error: /credit balance/i.test(said) ? 'limit' : /API usage limits/i.test(said) ? 'cap' : STATUS[res.status] ?? 'busy', status: res.status };
     }
     return readReply(await res.json());
   } catch (err) {
@@ -133,13 +137,32 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
  */
 export async function testClaude(key, o) {
   const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
-  return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
+  return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, error: r.error, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
 }
+
+/**
+ * A pasted key, from Settings or the preflight row: looked at, tested, then kept. One that Claude turns down isn't kept, so the key
+ * before it stays; one with no credit left, or no signal to test it, is.
+ * @param {Storage} storage @param {string} raw @param {{fetchImpl?: typeof fetch}} [o] @returns {Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}>}
+ */
+export async function tryClaude(storage, raw, o) {
+  const key = String(raw ?? '').trim();
+  const why = key ? notForClaude(key) : 'Paste your key first.';
+  if (why) return { ok: false, kept: false, text: why };
+  const r = await testClaude(key, o);
+  if (r.error === 'key') return { ok: false, kept: false, text: `${r.text} It wasn't kept.` };
+  saveClaude(storage, key);
+  return { ok: r.ok, kept: true, untested: ['offline', 'slow', 'busy'].includes(r.error), text: r.ok ? `${r.text} That test cost ${costSaid(costUsd(r.usage))}.` : r.text };
+}
+
+/** Money in words: under a cent reads as that, not as $0.00. @param {number} usd */
+export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /** What went wrong, and what to do, in words. */
 export const WHY = {
   key: 'Claude turned this key down. Check that you copied all of it, or make a new one.',
   limit: 'The key works, but it has no credit left or has hit its limit. Check Billing and Limits in the Claude Console.',
+  cap: 'This key has reached its spending limit for now. If someone gave it to you, ask them. If it is yours, raise it under Spend limits in the Claude Console.',
   offline: "Couldn't reach Claude. Check your signal and try again.",
   slow: 'Claude took too long to answer. Try again.',
   busy: 'Claude is busy right now. Try again in a minute.',

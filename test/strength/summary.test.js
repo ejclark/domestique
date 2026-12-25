@@ -26,7 +26,7 @@ test('summary: time, sets, reps, and what goes up next time', () => {
   assert.match(s.lifts[0].nextText, /Up next time: 35 lb dumbbell → 40 lb dumbbell/);
   assert.equal(s.lifts[1].sets, '2 × 10, 9 at bodyweight');
   assert.equal(s.lifts[1].rir, '1');
-  assert.match(s.lifts[1].nextText, /Same weight.*aim for 10 reps: not every set reached 12/);
+  assert.match(s.lifts[1].nextText, /Same weight.*aim for 10 reps$/);
   assert.equal(s.lifts[2].sets, 'not done');
   assert.equal(s.lifts[2].nextText, 'Not done this time');
 });

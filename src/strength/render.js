@@ -16,8 +16,8 @@ import { moveFor } from './technique.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
-import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
-import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
+import { DAYS, EASY, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
@@ -101,7 +101,7 @@ export function dayList(workout, { kit, superset }) {
   return groups(workout.items, superset).map((g) => {
     n += 1;
     const lifts = g.map((it, k) => ({ tag: g.length === 2 ? `${n}${'AB'[k]}` : `${n}`, ...liftLine(it, kit, { markGuess }) }));
-    return { label: g.length === 2 ? `${n}. Superset (alternate ${n}A and ${n}B)` : `${n}.`, rest: restText(g, superset), lifts };
+    return { label: g.length === 2 ? `${n}. Superset (alternate ${n}A and ${n}B)` : `Lift ${n}`, rest: restText(g, superset), lifts };
   });
 }
 
@@ -121,20 +121,22 @@ export function programView(s) {
   const split = SPLITS[s.days];
   const wk = weekInfo(s.startAt, s.now);
   const today = nextDay(s.days, s.sessions);
-  const pick = s.pick && split.days.includes(s.pick) ? s.pick : today;
+  const pick = s.pick && (s.pick === EASY || split.days.includes(s.pick)) ? s.pick : today;
   const since = weekStart(s.now);
-  const doneIds = new Set(s.sessions.filter((x) => x.at >= since).map((x) => x.dayId));
+  const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
   const resolve = (id) => resolveDay(id, { kit: s.kit, block: wk.block, lifts: s.lifts });
   const full = resolve(pick);
   const minutesOf = (wk) => { const e = estimates(wk, s.kit); return s.superset ? e.superset : e.straight; };
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
-  const w = s.short ? shortW : full;
+  const w = s.short && pick !== EASY ? shortW : full;
+  const superset = s.superset && !w.straight;
+  const easy = resolve(EASY);
   const e = estimates(w, s.kit);
   const minutes = minutesOf(w);
   const weekly = weeklySets(split.days.map(resolve));
   const swapIn = wk.swapWeek - wk.week;
-  const all = dayList(w, { kit: s.kit, superset: s.superset });
+  const all = dayList(w, { kit: s.kit, superset });
   const [g1, ...more] = all;
   const lead = { label: `${g1.label} · ${g1.rest}`, lift: g1.lifts[0] };
   const rest = g1.lifts.length > 1 ? [{ ...g1, label: `${g1.label.split(' (')[0]}, continued`, lifts: g1.lifts.slice(1) }, ...more] : more;
@@ -159,12 +161,17 @@ export function programView(s) {
       id: pick,
       name: DAYS[pick].name,
       minutes,
-      header: `${pick === today ? 'Today' : 'Viewing'} · ${DAYS[pick].name} · about ${minutes} min`,
-      meta: `${DAYS[pick].focus} · ${e.sets} sets${s.superset ? ' · supersets' : ''}`,
+      header: `${pick === today || pick === EASY ? 'Today' : 'Viewing'} · ${DAYS[pick].name} · about ${minutes} min`,
+      meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : pick === EASY ? ' · one lift at a time' : ''}`,
       lead,
       groups: rest,
       dropped: w.dropped?.length ? `Short day: kept the main lifts; skipped ${w.dropped.map((x) => EXERCISES[x].name).join(', ')}. They come back next time.` : '',
     },
+    // the easy day (program.js): offered on top after two weeks away, always there under This week
+    easy: { id: EASY, on: pick === EASY, offer: pick !== EASY && longAway(s.sessions, s.now),
+      title: s.sessions.length ? 'Back after a break? Start easy' : 'First lift in a while? Start easy',
+      sub: `${DAYS[EASY].name}: full body, light, about ${minutesOf(easy)} min`,
+      tile: { when: 'Any day', name: DAYS[EASY].name, focus: DAYS[EASY].focus } },
     guess: guessLine(w),
     effort: EFFORT_LINE,
     load: `Too heavy: ${LOAD_RULE}`,
@@ -198,25 +205,31 @@ export function techView(id, start = null) {
   };
 }
 
+/** The end of a rest, when it is time to be back at the weights: as the ten-second call (session.js). */
+const SOON_SEC = 10;
+
 /** The live screen, from Session.view(). */
 export function liveView(v) {
   const s = v.step;
   const progress = `${v.setsDone} of ${v.setsTotal} sets · ${clock(v.elapsedSec)}`;
+  const left = minLeft(v.leftSec);
   if (v.phase === 'set') {
     return {
-      screen: 'set', progress,
-      label: s.kind === 'warmup' ? `Warm-up ${s.set} of ${s.of}` : `Set ${s.set} of ${s.of}${s.pair ? ` · superset ${s.pair}` : ''}`,
+      screen: 'set', progress, left,
+      label: s.kind === 'warmup' ? `Go · Warm-up ${s.set} of ${s.of}` : `Go · Set ${s.set} of ${s.of}${s.pair ? ` · superset ${s.pair}` : ''}`,
       exercise: s.name, target: targetText(s), rir: rirText(s),
-      note: s.guess && s.kind === 'work' && s.set === 1 && !['body', 'band'].includes(s.load) ? `Starting guess: ${ADJUST_RULE}` : '',
+      note: s.guess && s.kind === 'work' && s.set === 1 && !['body', 'band'].includes(s.load) ? 'Starting guess. After this set you can go lighter or heavier.' : '',
+      long: v.long ? 'Finished? Tap Done' : '',
       done: 'Done',
     };
   }
   if (v.phase === 'rest' || v.phase === 'checkin') {
     const ask = v.asking ? { question: 'Reps left in the tank?', options: RIR_OPTIONS, hint: RIR_HINT, logged: `Logged ${v.asking.name}: ${v.asking.reps} reps × ${weightText({ load: v.asking.load, weight: v.asking.weight })}`, answered: false } : null;
-    if (v.phase === 'checkin') return { screen: 'checkin', progress, label: 'Last set done', ask, finish: 'Finish' };
+    if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
-      screen: 'rest', progress, label: 'Rest', clock: clock(v.restLeftSec),
+      screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
+      why: restWhy(v.restSec, { warm: s.kind === 'warmup', pair: Boolean(s.pair) }),
       next: `Next: ${nextSetText(n)}`,
       ask, more: '+30 s', skip: 'Skip rest',
       answered: !v.asking && s.kind === 'work' ? 'Thanks, logged.' : '',
@@ -225,15 +238,23 @@ export function liveView(v) {
   return { screen: v.phase, progress };
 }
 
-/** After the workout. */
-export function summaryView(sum, { demo = false } = {}) {
+/** Is it on the phone? Said only when it is. */
+function savedLine(sum, { demo, kept }) {
+  if (demo) return 'Made-up workout: not saved.';
+  if (!sum.setsDone) return 'Nothing to save: no sets were done.';
+  if (!kept) return 'Not saved: this phone has no room for it. The lift is still open: free some space, go back to the program and tap Done.';
+  return 'Saved on this phone. Next time starts at these weights.';
+}
+
+/** After the workout. @param {object} sum @param {{demo?: boolean, kept?: boolean}} [o] kept: it read back from the phone (store.js); if not, the lift is still open */
+export function summaryView(sum, { demo = false, kept = true } = {}) {
   return {
     screen: 'summary',
     title: `${sum.name} done`,
     facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
-    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'No lift goes up yet: same weights, a rep more',
+    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'Same weights next time, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
-    saved: demo ? 'Made-up workout: not saved.' : 'Saved on this phone. Next time starts at these weights.',
+    saved: savedLine(sum, { demo, kept }),
     why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice).',
   };
 }
@@ -250,10 +271,13 @@ export function toText(vm, { open = [] } = {}) {
     push(`# ${vm.today.header}`);
     push(vm.today.meta);
     push(vm.today.dropped);
+    push(`[Big button] ${vm.start}`);
+    if (vm.easy.offer) push(`[Row ›] ${vm.easy.title}: ${vm.easy.sub}`);
     push(`[Row ${open.includes('week') ? '⌄ open' : '›'}] ${vm.weekRow}`);
     if (open.includes('week')) {
       push(vm.weekLine);
       for (const d of vm.week) push(`  [${d.on ? 'x' : ' '}] ${d.when} · ${d.name} · ${d.focus}${d.done ? ' · done ✓' : ''}${d.today ? ' · next up' : ''}`);
+      push(`  [${vm.easy.on ? 'x' : ' '}] ${vm.easy.tile.when} · ${vm.easy.tile.name} · ${vm.easy.tile.focus}`);
       push(vm.suggest);
     }
     push(`[Row ${open.includes('settings') ? '⌄ open' : '›'}] ${vm.settingsRow}`);
@@ -269,7 +293,6 @@ export function toText(vm, { open = [] } = {}) {
     if (vm.gear.first) push(`[Row ›] ${vm.gear.row}: ${vm.gear.sub}`);
     push(vm.today.lead.label);
     lift(vm.today.lead.lift, true);
-    push(`[Big button] ${vm.start}`);
     push(vm.guess);
     push(vm.effort);
     push(vm.load);
@@ -302,24 +325,27 @@ export function toText(vm, { open = [] } = {}) {
     vm.steps.forEach((st, k) => push(`${k + 1}. ${st.label}: ${st.text}`));
     push('[Big button] Back to the workout');
   } else if (vm.screen === 'set') {
-    push(`Top bar: ${vm.progress} · [Finish]`);
+    push(`Top bar: ${vm.left} · ${vm.progress} · [Finish]`);
     push(vm.label);
     push(`HUGE: ${vm.exercise}`);
     push(`Big: ${vm.target}`);
     push(`Big: ${vm.rir}`);
-    push(vm.note);
+    push(vm.long || vm.note);
+    push('[How to do it] [Skip this lift]');
     push(`[Giant button, half the screen] ${vm.done}`);
   } else if (vm.screen === 'rest' || vm.screen === 'checkin') {
-    push(`Top bar: ${vm.progress} · [Finish]`);
+    push(`Top bar: ${vm.left} · ${vm.progress} · [Finish]`);
     push(vm.label);
     if (vm.clock) push(`HUGE countdown: ${vm.clock}`);
     push(vm.next);
+    if (vm.screen === 'rest') push('[How to do it] [Skip this lift]');
     if (vm.ask) {
       push(vm.ask.logged + ' [reps − +] [weight − +]');
       push(`${vm.ask.question} [${vm.ask.options.join('] [')}]`);
       push(vm.ask.hint);
     }
     push(vm.answered);
+    if (!vm.ask) push(vm.why);
     if (vm.more) push(`[${vm.more}] [${vm.skip}]`);
     if (vm.finish) push(`[${vm.finish}]`);
   } else if (vm.screen === 'summary') {

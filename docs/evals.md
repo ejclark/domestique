@@ -13,7 +13,7 @@ node tools/evals/run.mjs                  # every suite, ~4 min (voice sweep: 84
 node tools/evals/run.mjs --suite agents   # voice | readiness | difficulty | agents | closes
 node tools/evals/run.mjs --gherkin        # the cases as Given / When / Then
 node tools/evals/run.mjs --record         # append to metrics/evals.jsonl (loop board: coach, agents)
-node tools/evals/judge.mjs --render --out <dir>   # model-as-judge prompt for spoken lines
+node tools/evals/judge.mjs --render --out <dir>   # model judge for spoken lines (parked, see the registry)
 node tools/evals/judge.mjs --score <dir>/lines.json a.json b.json
 ```
 
@@ -44,27 +44,37 @@ Two kinds of case:
   one slips. A capability case that holds steadily graduates to regression.
 - **Capability**: something we are growing; its rate is the number to move.
 
-## The map: what we already had, in eval terms
+## Every eval, and its life cycle
+One row per eval, code or model, with what it guards, why, when it runs, its cost and status:
+`.claude/skills/evals/registry.json`. Adding, running, demoting and retiring them: skill `evals`.
+`node .claude/skills/evals/scripts/stale.mjs` lists the overdue, too easy and lost ones (free, a second).
 
-| Check | Eval terms | Grader | Samples | Gap it leaves |
-|---|---|---|---|---|
-| `npm test`, answer-key tests | unit tests, exact outputs | code | one case each | tests the cases we thought of; none rode threshold by heart rate (E-1) |
-| Mutation (`tools/mutate`) | eval of the tests themselves | code | planted bugs | per module, by hand |
-| Replay (`tools/replay`) | trajectory eval of the voice | code (line vs screen, airtime) | 7 personas, one seed, one plan at a time | one seed; plans and modes run by hand; scores logged by hand in `docs/voice-scores.md` |
-| Blind riders, tuned bank (`tools/ux-eval`) | capability eval, golden set | model riders + answer keys, 95% CI | 30 tasks x riders | the tuned bank drifts toward the builders (contamination) |
-| Held-out bank (v1, v2) | held-out eval set, keys written first | model riders + keys | 30 tasks | rotates by hand (ADR 0015) |
-| Eyes-off riders | capability eval of voice alone | model riders + keys | 14 rides | small n, wide intervals |
-| Pixel riders, deploy shots | visual regression | model riders; pixel diff with a control run | per deploy | none new |
-| Expert lenses (ADR 0017) | human-style review | model reviewers, precision tracked | per change | not a rate over samples |
-| `kit-check` | agent-kit health | code | git, 7 days | counts misses, no pass rate per rule, no history |
-| Owner signals (`signal.mjs`), panel calibration | judge calibration | the owner | his reactions | few labels so far |
+## What the research says (read Dec 23)
+| Practice | Backed by | Us |
+|---|---|---|
+| Grade with code where a rule can be written, then a model, people last | [Anthropic docs][a1] | same |
+| Start from real failures, 20-50 tasks; read the transcripts | [Anthropic engineering][a2] | same: F-n findings, rides |
+| Capability cases that pass graduate to regression, run on every change | [Anthropic engineering][a2] | same (ADR 0020) |
+| Cheap checks on every change, costly ones on a cadence | [Husain][h1] | same, plus: only when a guarded file changed |
+| Choose what to run by what changed, rather than shrink the suite | [Google][g1]: of 5.5M affected tests 1.2% ever failed, and those far from the change hardly ever; [a reduction study][r1]: trimming redundant tests found fewer bugs (small C projects, planted faults) | this is why we demote before we retire |
+| Always passing is a reason to run an expensive eval less, or retire it; phase out model judges sooner than cheap checks | [Husain FAQ][h2] | same, and code cases are kept: they cost no tokens |
+| Say why something was retired and what replaces it | [a framework for retiring benchmarks][d1]; [Pan][p1] on eval cases (an argument, no data) | the registry's `note` |
 
-What was missing: (1) the coach's own judgment calls, swept across riders,
-seeds and histories instead of the few cases with tests; (2) properties that
-must hold for any input (make the data worse, the call never gets harder);
-(3) the agents' rule-following as a rate with history; (4) a judge for what
-code can't grade in a spoken line, checked for agreement; (5) scores over
-time on the loop board.
+**Where they disagree.** Anthropic says build evals before the feature, and prefers many roughly graded cases to a few
+careful ones. Husain says generally don't write them first, look at real failures, and judge pass or fail with one expert.
+Anthropic also shows 1-5 scales for tone; Husain wants pass or fail. We write the case first when the outcome is
+plain (a rule, a bug that came back) and from failures otherwise; pass or fail, except ease (SEQ), a published scale.
+**Where the docs are silent.** Anthropic's pages say a suite needs an owner and upkeep, not when to retire a case.
+That part rests on software-testing research and practitioners, so it is the least proven part of our cycle.
+
+[a1]: https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+[a2]: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+[h1]: https://hamel.dev/blog/posts/evals/
+[h2]: https://hamel.dev/blog/posts/evals-faq/
+[g1]: https://web.eecs.umich.edu/~xwangsd/courses/w23/readings/googletest.pdf
+[r1]: https://arxiv.org/pdf/2207.12733
+[d1]: https://arxiv.org/html/2507.06434v1
+[p1]: https://tianpan.co/blog/2026-05-16-deleting-eval-case-decision-not-cleanup
 
 ## The cases (tools/evals)
 
@@ -81,7 +91,7 @@ time on the loop board.
 | R-4 | regression | under 14 HRV readings: no call, and it says why | property | 50 thin histories |
 | D-1 | regression | level in 85-105%, raise at most 2% a ride, easing never blocked, kept raise needs 2 strong | property | 500 random rides |
 | A-1..A-6 | capability (A-6 regression) | Phase trailer, Refs #, subject rules, ADR on structural, spark within an hour, green pushes | code over git and `metrics/ci.jsonl` | every commit since each rule appeared |
-| J (judge.mjs) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
+| J (judge.mjs, parked) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
 | C-1 | regression | a sheet or dialog closed by Done/Close, backdrop, Escape or Back records exactly that reason, once, with ms open | code over the fake DOM | 7 wired paths |
 | C-2 | capability (known gap) | Adjust closes on Escape with reason escape, focus back on the effort bar | code over the fake DOM | 1 |
 | C-3 | capability (known gap) | closing Adjust returns focus to the effort bar | code over the fake DOM | 2 |

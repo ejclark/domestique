@@ -4,11 +4,12 @@
  * Chrome allows it.
  */
 
-import { SensorLink, SensorWatch, isReading } from './sensors.js';
+import { SensorLink, SensorWatch, impossible, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
+import { K, phone } from './saved.js';
 
 const $ = (id) => document.getElementById(id);
-const deviceKey = (kind) => `ride-coach:device:${kind}`;
+const deviceKey = (kind) => K.device + kind;
 
 /**
  * @param {{note: (type: string, detail?: object) => void, onWheel: (on: boolean) => void,
@@ -22,34 +23,47 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
   const links = {};
   const watch = new SensorWatch();
 
+  /** The speed sensor is optional (speed is estimated without one), so its row sits in Settings until one is paired; then it is hardware to check. */
+  const placeSpeed = () => {
+    if (phone.getItem(deviceKey('speed'))) $('pf-guess-row')?.before($('connect-speed'));
+  };
+
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
   function setup(kind, onData) {
     const btn = $(`connect-${kind}`);
+    let wild = false; // a run of impossible readings is one line in the log
     const link = new SensorLink(kind, {
       onData: (d) => {
+        if (impossible(kind, d)) {
+          if (!wild) note(`${kind}-impossible`, { sent: d.bpm ?? d.watts });
+          wild = true;
+          return;
+        }
+        wild = false;
         if (isReading(kind, d)) watch.seen(kind, Date.now());
         onData(d);
       },
       onStatus: (status, detail) => {
         if (kind === 'speed') onWheel(status === 'connected');
         if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
-        if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
+        if (status === 'connected' && detail.id) phone.setItem(deviceKey(kind), detail.id);
+        if (kind === 'speed') placeSpeed();
+        const news = btn.dataset.status !== status; // a sensor looked for every 15 s is one line in the log, not hundreds
         btn.dataset.status = status;
-        $(`dot-${kind}`).dataset.status = status;
         onStatus(kind, status, detail);
-        note(`${kind}-${status}`, detail);
+        if (news) note(`${kind}-${status}`, detail);
       },
     });
     btn.addEventListener('click', async () => {
       if (isLive(kind)) return;
-      if (link.wanted) link.disconnect(); // stuck or silent: start over with the picker
       try {
-        await link.pick();
+        await link.pick(); // stuck or silent: it starts over
       } catch (err) {
         note(`${kind}-error`, { text: err.message });
       }
     });
     links[kind] = link;
+    if (kind === 'speed') placeSpeed();
     if (kind === 'power') setupZero(link);
   }
 
@@ -75,7 +89,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       Object.entries(links).map(async ([kind, link]) => {
         if (link.wanted) return;
         try {
-          await link.reconnectKnown(localStorage.getItem(deviceKey(kind)));
+          await link.reconnectKnown(phone.getItem(deviceKey(kind)));
         } catch (err) {
           note(`${kind}-reconnect-failed`, { text: err.message });
         }

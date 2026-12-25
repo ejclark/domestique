@@ -1,12 +1,13 @@
 // npm run e2e (tools/e2e/run.mjs): skips cleanly without Chrome, serves the
 // repo the way Pages does (plus a made-up version.json), refuses paths
 // outside the repo, and covers the core paths by name. The Chrome run itself
-// happens in the nightly workflow and from any session with Chrome.
+// happens in the deploy gate, the nightly and any session with Chrome.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { request } from 'node:http';
-import { e2e, findChrome, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
+import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
   assert.equal(findChrome({ CHROME: '' }), null);
@@ -14,6 +15,57 @@ test('without Chrome the run is skipped with a clear line, not failed', async ()
   assert.match((await e2e({ chrome: null })).skipped, /no Chrome found/);
   const out = execFileSync('node', ['tools/e2e/run.mjs'], { env: { ...process.env, CHROME: '' }, encoding: 'utf8' });
   assert.match(out, /^e2e skipped: no Chrome found/);
+});
+
+test('the gate runs the end-to-end check before anything goes live, on a push and on a PR, and a run that was skipped fails it (ADR 0049)', () => {
+  assert.throws(() => execFileSync('node', ['tools/e2e/run.mjs', '--require'], { env: { ...process.env, CHROME: '' }, stdio: 'pipe' }), { status: 1 });
+  const jobs = shipJobs();
+  assert.match(jobs.e2e, /npm run -s e2e -- --require/);
+  assert.match(jobs.unit, /timeout 300 npm test/);
+  assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
+  for (const job of ['unit', 'e2e']) {
+    assert.match(jobs[job], /^    if: \$\{\{ !inputs\.sha \}\}$/m, `${job} runs on every pull request, push and drill; only a rollback goes without`);
+    assert.doesNotMatch(jobs[job], /continue-on-error/, `${job} can say no`);
+  }
+  assert.match(jobs.test, /needs: \[unit, e2e\]/, 'the one check a pull request has to pass waits for both');
+  assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
+});
+
+/** The jobs of deploy.yml by name, as text. */
+function shipJobs() {
+  const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const parts = yml.split('\njobs:\n')[1].split(/^  (\w+):\n/m).slice(1);
+  return Object.fromEntries(parts.flatMap((p, i) => (i % 2 ? [] : [[p, parts[i + 1]]])));
+}
+
+// GitHub's own rules for a job's `if`: with a status word in it (cancelled) it is judged as written, whatever happened to the
+// jobs it needs; without one, a needed job that failed or was skipped skips it. The ship's rule, worked through as he'd meet it.
+test('the ship goes live only when both passed on main, and a rollback needs neither (ADR 0049)', () => {
+  const { ship } = shipJobs();
+  assert.match(ship, /^    needs: \[unit, e2e\]$/m);
+  const rule = ship.match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
+  assert.match(rule, /cancelled\(\)/, 'a status word, or a rollback is skipped with the tests it skips');
+  const goes = (unit, e2e, { sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, e2e: { result: e2e } }, { sha }, () => stopped));
+  assert.equal(goes('success', 'success'), true);
+  for (const bad of ['failure', 'cancelled', 'skipped']) {
+    assert.equal(goes(bad, 'success'), false, `tests: ${bad}`);
+    assert.equal(goes('success', bad), false, `end to end: ${bad}`);
+  }
+  assert.equal(goes('skipped', 'skipped', { event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
+  assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch' }), true, 'ship by hand, or a drill');
+  assert.equal(goes('success', 'success', { event_name: 'pull_request', ref: 'refs/pull/1/merge' }), false);
+  assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch', ref: 'refs/heads/x' }), false);
+  assert.equal(goes('success', 'success', { stopped: true }), false);
+});
+
+test('one run on main at a time, tests and all, so an older push whose tests ran longer never lands on a newer one', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const [, group, cancel] = yml.split('\njobs:\n')[0].match(/^concurrency:\n  group: \$\{\{ (.*) \}\}\n  cancel-in-progress: (\w+)$/m);
+  assert.equal(cancel, 'false', 'a running ship finishes');
+  const of = (event_name, ref, run_id) => new Function('github', `return ${group}`)({ event_name, ref, run_id });
+  assert.equal(of('push', 'refs/heads/main', 1), 'pages');
+  assert.equal(of('workflow_dispatch', 'refs/heads/main', 2), 'pages', 'a rollback waits its turn too');
+  assert.equal(of('pull_request', 'refs/pull/1/merge', 3), 3, 'pull requests wait for nobody');
 });
 
 const get = (url, path) => new Promise((resolve) => request(new URL(url), { path }, (res) => {
@@ -25,7 +77,7 @@ const get = (url, path) => new Promise((resolve) => request(new URL(url), { path
 test('the local server serves the page, modules, fixtures and a build stamp, and nothing outside the repo', async () => {
   const s = await serve();
   try {
-    const page = await get(s.url, '/?mock=icu');
+    const page = await get(s.url, '/ride.html?mock=icu');
     assert.equal(page.status, 200);
     assert.match(page.body, /src="src\/mock\.js"/);
     assert.equal((await get(s.url, '/src/mock.js')).type, 'text/javascript');
@@ -38,6 +90,18 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
   }
 });
 
+// The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
+// on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear', 'an open ride waits', 'stop, resume, done', 'today page']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'from the live version, mid-ride']);
+});
+
+test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {
+  const live = SCENARIOS.filter(liveToo).map((s) => s.name);
+  for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
+  assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
+  assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
+  assert.deepEqual(live.filter((s) => /two devices/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
+  const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
+  assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
 });

@@ -1,0 +1,158 @@
+/**
+ * The home online in a real browser (ADR 0067): two devices, each its own browser storage, and the real server on this
+ * computer with a made-up Google. A ride saved on one is on the other; then every copy is deleted and both keep theirs.
+ * It is walked as a rider would, from the front door: Sign in, at the top of the first screen, and the way back says who's in.
+ * Someone signed out sees that one button about it, and nothing is asked of it.
+ */
+import { serveHome } from '../home/stand-in.mjs';
+import { writeFileSync } from 'node:fs';
+import { findChrome, launch, Cdp } from './run.mjs';
+import { WHERE } from '../../src/home/where.js';
+import { TAP_MS } from '../../src/home/page.js';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const check = (ok, say) => { if (!ok) throw new Error(say); };
+const SAID = `document.getElementById('dv-said')?.textContent ?? ''`;
+const TITLE = `document.querySelector('#devices h1')?.textContent`;
+const RIDES = `import('./src/saved.js').then(({ records }) => records('ride').all())`;
+
+/** Before the page's scripts: where the home is, and Google's button as one that hands over a made-up card. */
+export const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
+  globalThis.google = { accounts: { id: { initialize: (o) => { globalThis.gotCard = o.callback; }, renderButton: (at) => {
+    const b = document.createElement('button'); b.id = 'google'; b.textContent = 'Sign in with Google'; b.onclick = () => gotCard({ credential: ${JSON.stringify(card)} }); at.append(b); } } } };`;
+
+/** A picture for whoever reviews the page, when SHOTS names a folder (home.yml). */
+const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+
+/** The front door's one button about this: its words, and whether it is whole, on the first screen and big enough to tap. */
+const WAY = `(() => { const a = document.querySelector('[data-home] a'); const r = a?.getBoundingClientRect(); return r?.height ? { says: a.innerText.replace(/\\s+/g, ' ').trim(), fits: r.top >= 0 && r.bottom < 140 && r.right <= innerWidth && r.height >= 48 } : null; })()`;
+
+const signIn = async (p, base) => {
+  await p.go(`${base}index.html`);
+  await p.waitFor(`document.querySelector('#apps a')`, 'the front door');
+  const way = await p.evaluate(WAY);
+  check(/^Sign in/.test(way?.says) && way.fits, `no Sign in at the top of the front door: ${JSON.stringify(way)}`);
+  await p.tap('[data-home] a');
+  await p.waitFor(`document.getElementById('google')`, 'Google’s button');
+  await shot(p, 'signed-out');
+  await p.tap('#google');
+  await p.waitFor(`/^(Done|Everything)/.test(${SAID})`, 'the first copy');
+  check((await p.evaluate(TITLE)) === 'You’re signed in', 'signed in, and the page doesn’t say so first');
+  return p.evaluate(SAID);
+};
+
+export const homeScenario = {
+  name: 'a ride on two devices',
+  here: true, // its home is a server on this machine
+  async run(p, base, device) {
+    await p.go(`${base}index.html`);
+    await p.waitFor(`document.querySelector('#apps a')`, 'the front door');
+    // as the site itself is set: a home is mentioned only once there is one, and asked nothing by someone signed out
+    check((await p.evaluate(`document.querySelector('[data-home]').hidden`)) === !WHERE.home, `the front door ${WHERE.home ? 'has no way to the home' : 'mentions a home that isn’t open'}`);
+    check(!p.requests.some((u) => /workers\.dev|accounts\.google/.test(u)), 'signed out, the front door asked the home or Google');
+
+    const h = await serveHome(new URL(base).origin);
+    const browser = await launch(findChrome());
+    try {
+      const cdp = await Cdp.open(browser.ws);
+      const q = await cdp.page(device); // the other device: another browser altogether
+      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) });
+      await p.go(`${base}devices.html?a`);
+      await p.waitFor(`document.getElementById('google')`, 'the page');
+      const id = Date.now() - 86400000;
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id}, sum: { moving: '15:00', bests: [{ sec: 60, w: 240 }] }, events: [], talk: [{ heard: 'pretend' }],
+        samples: Array.from({ length: 900 }, (_, i) => ({ t: ${id} + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) }))`);
+      check((await signIn(p, base)) === 'Done: 1 copied online.', 'the ride was not sent');
+      check((await signIn(q, base)) === 'Done: 1 came from your other devices.', 'the ride was not fetched');
+      await p.tap('.home-line'); // All apps
+      await p.waitFor(`document.querySelector('#apps a')`, 'the front door again');
+      const mine = await p.evaluate(WAY);
+      check(/^You Synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
+      const [got] = await q.evaluate(RIDES);
+      check(got.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
+      await shot(q, 'copied');
+      const wide = await q.evaluate('document.documentElement.scrollWidth - innerWidth');
+      check(wide <= 0, `the page is ${wide} px too wide`);
+
+      // by itself, from then on: a ride saved on the second device, the ride page opened on the first
+      await q.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id + 5000}, sum: { moving: '1:00' }, events: [], samples: [{ t: ${id + 5000}, watts: 200 }] }))`);
+      await q.go(`${base}today.html`);
+      await q.waitFor(`import('./src/home/sync.js').then(async (m) => { const { phone } = await import('./src/saved.js'); return Object.keys(m.markOf(phone, 1).sent).length === 2; })`, 'the second ride to go by itself');
+      await p.go(`${base}ride.html#past`);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
+
+      await shot(p, 'past-rides');
+
+      // the copies online are wiped, and nothing can go up: the page names what is only here; then it goes again by itself (ADR 0085)
+      h.db.exec(`DELETE FROM rows; CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`document.querySelectorAll('.dv-only li').length === 2 && document.querySelector('.dv-now').textContent === '2 workouts are only on this device'`, 'the two workouts named that are only here');
+      await shot(p, 'only-here');
+      await p.go(`${base}index.html`);
+      await p.waitFor(`/2 only on this phone/.test((${WAY})?.says)`, 'the front door to say so');
+      const door = await p.evaluate(WAY);
+      check(door.fits, `the front door's button doesn't fit: ${JSON.stringify(door)}`);
+      await shot(p, 'only-here-door');
+      h.db.exec('DROP TRIGGER full');
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`/^Copied online/.test(document.querySelector('.dv-now')?.textContent) && !document.querySelector('.dv-only')`, 'both to go again by themselves');
+      check(h.db.prepare('SELECT count(*) AS n FROM rows WHERE length(body) > 0').get().n === 2, 'called copied, and not there');
+      check((await p.evaluate(RIDES)).length === 2, 'a ride went missing here');
+
+      // feedback goes by itself for someone signed in: no GitHub page opens
+      await p.go(`${base}ride.html#feedback`);
+      await p.waitFor(`document.getElementById('send-go')?.offsetParent && !document.getElementById('send-auto-row').hidden`, 'the feedback page, with Send as I ride');
+      await p.evaluate(`(() => { const t = document.getElementById('send-text'); t.value = 'Pretend: bigger text'; t.dispatchEvent(new Event('input')); })()`);
+      await p.tap('#send-go');
+      await p.waitFor(`/Sent, number 41/.test(document.getElementById('send-gone').textContent)`, 'the comment to be on the list');
+      check(h.github.calls.length === 1 && h.github.calls[0].body.title === 'Feedback: Pretend: bigger text', 'not filed once, as one issue');
+      await shot(p, 'feedback-sent');
+
+      // a ride thrown away never goes, and one discarded later is emptied online (the owner, Dec 23: that is said once, as the ride ends)
+      const online = () => h.db.prepare('SELECT id, gone, length(body) AS bytes FROM rows ORDER BY id').all();
+      const put = (more) => p.evaluate(`import('./src/saved.js').then(async ({ records }) => { const r = records('ride'); await r.put(${more}); })`);
+      await put(`{ id: ${id + 9000}, discarded: Date.now(), sum: { moving: '0:40' }, events: [], samples: [{ t: ${id + 9000}, watts: 100 }] }`);
+      await put(`{ ...(await r.get(${id})), discarded: Date.now() }`);
+      for (let i = 0; i < 60 && !online()[0].gone; i++) await sleep(200);
+      check(online().length === 2 && online()[0].gone && online()[0].bytes === null, `a discarded ride is still online: ${JSON.stringify(online())}`);
+
+      // the front door in another tab says so when this one signs out, and nobody signed in is shown Google's button
+      await p.go(`${base}index.html`);
+      await p.waitFor(WAY, 'the front door');
+      await p.tap('[data-home] a');
+      await p.waitFor(`document.querySelector('[data-do="sure"]')`, 'the way to delete');
+      check(!(await p.evaluate(`document.getElementById('google')`)) && (await p.evaluate(TITLE)) === 'You’re signed in', 'signed in, and asked to sign in');
+      await p.tap('[data-do="sure"]');
+      await p.waitFor(`document.querySelector('[data-do="delete"]')`, 'the question before it');
+      await p.tap('[data-do="delete"]'); // the second half of a double tap answers nothing
+      await sleep(300);
+      check((await p.evaluate(TITLE)) === 'Delete your account?' && online().length === 2, 'a double tap deleted the account');
+      await shot(p, 'delete-asked');
+      await sleep(TAP_MS);
+      await p.tap('[data-do="keep"]');
+      await p.waitFor(`${TITLE} === 'You’re signed in'`, 'the account, kept');
+      await p.tap('[data-do="sure"]');
+      await p.waitFor(`document.querySelector('[data-do="delete"]')`, 'the question again');
+      await sleep(TAP_MS + 100);
+      await p.tap('[data-do="delete"]');
+      await p.waitFor(`${TITLE} === 'Your account is deleted'`, 'the account to be deleted, said in the title');
+      await shot(p, 'deleted');
+      check(!(await p.evaluate(`document.getElementById('google')`)), 'asked to sign in while being told it is deleted');
+      check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 0, 'a copy is still there');
+      check((await p.evaluate(RIDES)).length === 3 && (await q.evaluate(RIDES)).length === 2, 'a device lost a ride');
+      await p.tap('[data-do="again"]');
+      // the other device is told why, at the door and on the page, not asked in as a stranger
+      await q.go(`${base}index.html`);
+      await q.waitFor(`/^Sign in Signed out/.test((${WAY})?.says)`, 'the other device to say it was signed out');
+      // meanwhile: signing in again is offered, and a round planned before the delete (4 s, follow.js) didn't take the button away
+      await sleep(1500);
+      check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
+      check(!q.errors.length, `the other device: ${q.errors[0]}`);
+      cdp.ws.close();
+      return { readings: got.samples.length };
+    } finally {
+      await browser.stop();
+      h.close();
+    }
+  },
+};

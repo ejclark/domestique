@@ -51,6 +51,7 @@ export class DemoRide {
    */
   constructor({ aim: aimFor = aim, anchors = null } = {}) {
     this.aimFor = aimFor;
+    this.kind = 'demo';
     this.sec = 0;
     this.anchor(anchors);
     this.hr = this.body.restHr + 20; // sitting on the bike, about to roll
@@ -65,6 +66,18 @@ export class DemoRide {
    */
   anchor(anchors) {
     this.body = bodyOf(anchors);
+  }
+
+  /** Where this rider is, so a page loaded again can go on with them (swap.js). */
+  place() {
+    return { kind: this.kind, sec: this.sec, hr: this.hr };
+  }
+
+  /** @param {{sec: number, hr: number}} was from place() */
+  goOn({ sec, hr }) {
+    if (Number.isFinite(sec)) this.sec = sec;
+    if (Number.isFinite(hr)) this.hr = hr;
+    return this;
   }
 
   /**

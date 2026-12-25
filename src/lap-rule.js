@@ -4,9 +4,10 @@
  * Settings boxes and what this phone saved into one checked rule, and a rule back into words. Pure.
  */
 import { normal } from './talk.js';
+import { K } from './saved.js';
 
 /** Where the rule is kept on this phone: "5" is miles (as first saved, Dec 21), "10min" is minutes, "0" is off. */
-export const AUTO_LAP_KEY = 'ride-coach:auto-lap';
+export const AUTO_LAP_KEY = K.autoLap;
 /** Garmin's Auto Lap default, 5 miles. */
 export const DEFAULT_RULE = Object.freeze({ every: 5, unit: 'mi' });
 export const OFF = Object.freeze({ every: 0, unit: 'mi' });
@@ -39,8 +40,12 @@ export function amount({ every, unit }) {
 }
 
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
-const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90 };
+const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const one = (w) => (/^\d+$/.test(w ?? '') ? Number(w) : ONES.includes(w) ? ONES.indexOf(w) : TENS[w] ?? null);
+
+/** Number words as digits, one number each: "two minutes twenty five" reads "2 minutes 25". @param {string} words as normal() leaves them */
+export const digits = (words) => words.replace(new RegExp(`\\b(${Object.keys(TENS).join('|')}) (${ONES.slice(1, 10).join('|')})\\b`, 'g'), (_, a, b) => String(TENS[a] + ONES.indexOf(b)))
+  .split(' ').map((w) => one(w) ?? w).join(' ');
 
 /**
  * The one number in these words, or null when there is none or more than one: a wrong guess changes a setting.

@@ -20,14 +20,14 @@ const has = (screen, ...res) => res.forEach((re) => assert.match(screens[screen]
 const today = (screen) => screens[screen].split(/^# Today|^# Viewing/m)[1].split('## How it moves up')[0];
 const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[AB]? /.test(l));
 
-test('the first screen is today: header, two compact rows, the first lift\'s pictures with its numbers, Start, then the rest', () => {
+test('the first screen is today: header, Start, two compact rows, the first lift\'s pictures with its numbers, then the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 36 min$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^\[Big button\] Start Day A$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  const order = [/^# Today · Day A · about 36 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
-  assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 8, 'Start is within the first screen');
+  assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
-  assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[3], 'the gear row sits above the first lift');
+  assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[4], 'the gear row sits above the first lift');
   assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
   has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 36 min · supersets on/);
 });
@@ -46,7 +46,7 @@ test('Q2 / P-37 "How heavy on split squats?" 10 lb each hand; said once that wei
   has('pick', /How heavy: weights are starting guesses\. After set 1: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\. A step is the next dumbbell setting, or a pair of 2\.5s \(\+5 lb\) on a bar\. The program's own rule, not from a study\./);
   assert.equal(screens.pick.match(/starting guess/gi).length, 1, 'the guess is said once, not on every line');
   has('pick', /How hard: stop each set while you could still do 2 to 3 more good reps, on every lift/);
-  has('set', /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\./);
+  has('set', /Starting guess\. After this set you can go lighter or heavier\./);
 });
 
 test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and the bar\'s own weight as an estimate', () => {
@@ -153,6 +153,6 @@ test('the repo copy stays generic: the home kit, no owner name', () => {
 });
 
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {
-  assert.doesNotMatch(readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), /strength\.html/);
+  assert.doesNotMatch(readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'), /strength\.html/);
   assert.match(readFileSync(new URL('../../.github/workflows/build-site.sh', import.meta.url), 'utf8'), /for f in [^;]*strength\.html/);
 });

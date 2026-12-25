@@ -1,0 +1,61 @@
+/* The icons of what the ride runs on (src/gear.js), and the corner of the ride screen that holds them. An icon is a mask, so
+   it takes the color it stands in; Preflight uses the same ones, crossed out while a sensor is off. */
+.gear { position: relative; width: 18px; height: 18px; color: var(--muted); }
+.gear::before { content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+.gear[data-gear="mic"] { --g: var(--mic); }
+.gear[data-gear="hr"] { --g: var(--i-heart); }
+.gear[data-gear="power"] { --g: var(--i-bolt); }
+.gear[data-gear="speed"] { --g: var(--i-wheel); }
+.gear[data-state="off"]::before { opacity: 0.55; }
+.gear[data-state="off"]::after { content: ''; position: absolute; left: -2px; right: -2px; top: calc(50% - 1px); height: 2px; background: currentColor; box-shadow: 0 2px 0 var(--bg); transform: rotate(45deg); }
+.gear[data-state="lost"] { color: var(--warn); }
+.gear[data-state="lost"]::after { content: '!'; position: absolute; right: -4px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--warn); color: var(--bg);
+  font: 900 10px/12px var(--font-text); text-align: center; box-shadow: 0 0 0 1.5px var(--bg); }
+
+/* The corner: two switches, 48 px across and 8 px apart as Android asks, each with a tap area of about 60 px: on a Pixel 6
+   that is over the 9.2 mm a thumb needs (Parhi, Karlson and Bederson 2006), up to the edge of the screen and out of
+   the way of the arrow beside them. */
+.gears { display: flex; gap: 8px; flex: 0 0 auto; align-items: center; }
+.gears > .gear-sw { position: relative; flex: 0 0 auto; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 2px solid transparent; border-radius: 50%; box-shadow: none; backdrop-filter: none;
+  background: color-mix(in srgb, var(--text) 13%, var(--panel-solid)); color: var(--text); touch-action: manipulation; }
+.gears > .gear-sw::before { content: ''; position: absolute; inset: 10px; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+.gears > .gear-sw::after { content: ''; position: absolute; inset: -9px -6px -9px -11px; } /* from inside the border, which is one width in every state so the tap area is too */
+.gears > .gear-sw:last-child::after { inset: -9px -13px -9px -6px; } /* one px short of the screen edge: past it Chrome zooms the page out */
+.gear-sw[data-gear="mic"] { --g: var(--mic); }
+.gear-sw[data-gear="voice"] { --g: var(--sound); }
+/* off: the icon crossed out in an empty ring, as bright as when it is on: dimmed, two simulated riders took it for something greyed out */
+.gears > .gear-sw[data-state="off"] { background: none; border-color: var(--text); }
+.gear-sw[data-gear="mic"][data-state="off"] { --g: var(--mic-off); }
+.gear-sw[data-gear="voice"][data-state="off"] { --g: var(--sound-off); }
+/* on, and it can't hear */
+.gears > .gear-sw[data-state="lost"] { border-color: var(--warn); color: var(--warn); }
+/* it answers him: a ring while his words come in; a question mark when it couldn't make them out */
+.gears > .gear-sw[data-sign="you"] { box-shadow: 0 0 0 4px var(--mark-cyan); }
+.gears > .gear-sw[data-sign="missed"] { box-shadow: 0 0 0 4px var(--warn); --g: none; }
+.gears > .gear-sw[data-sign="missed"]::before { content: '?'; inset: 0; background: none; -webkit-mask: none; mask: none; font: 900 28px/45px var(--font-text); color: var(--warn); }
+/* lit: the coach has it. Three dots, an answer is coming; the microphone, it is answering; a tick, got it, with nothing to say. Coach lights the same way (effort-pop.css) */
+.gears > .gear-sw:is([data-sign="working"], [data-sign="answering"], [data-sign="noted"]) { background: var(--mark-cyan); color: var(--bg); border-color: transparent; }
+.gears > .gear-sw[data-sign="working"] { --g: var(--sign-dots); }
+.gears > .gear-sw[data-sign="noted"] { --g: var(--sign-tick); }
+:root { --sign-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='4' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3Ccircle cx='20' cy='12' r='3.4'/%3E%3C/svg%3E");
+  --sign-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 5.5L20 7'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) {
+  .gears > .gear-sw[data-sign="working"]::before { animation: coming 1s ease-in-out infinite; }
+  .gears > .gear-sw { transition: box-shadow 0.15s; }
+  .gears > .gear-sw.ping::before { animation: ping 0.4s ease-in-out 2; }
+  .gear-lost { animation: ping 0.7s ease-in-out 4; }
+}
+@keyframes ping { 50% { transform: scale(1.25); } }
+@keyframes coming { 50% { opacity: 0.45; } }
+/* A sensor that dropped out takes the place of the view's name: filled, so it is the loudest thing on the row */
+.gear-lost { display: flex; align-items: center; gap: 5px; height: 44px; box-sizing: border-box; padding: 0 9px 0 8px; border-radius: 14px; background: var(--warn); color: var(--on-accent); font: 800 17px/1 var(--font-text); }
+.gear-lost[hidden] { display: none; }
+.gear-lost .gear { width: 22px; height: 22px; color: inherit; }
+.ridebar:has(.gear-lost:not([hidden])) .views { flex: 0 0 auto; }
+.ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-selected="true"] { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.ridebar:has(.gear-lost:not([hidden])) { justify-content: space-between; }
+/* An hour in, the clock has three more characters: they come out of the dot and the size */
+.clock[data-long="true"] { font-size: 17px; letter-spacing: 0; }
+.ride-clock:has(.clock[data-long="true"]) .live-dot { display: none; }
+.ride-clock .badge { justify-self: start; }
+.ride-clock:has(.badge:not([hidden])) small { display: none; } /* a practice ride says so in the total's place */

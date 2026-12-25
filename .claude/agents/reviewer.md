@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent expert reviewer for one Domestique change through one lens (ux-research, architect, systems, data, product, accessibility, security-privacy, performance, dual-audience). Spawned by the orchestrator when tools/loop/reviewers.mjs marks a lens independent. Never the builder of the change.
+description: Independent expert reviewer for one Domestique change through one lens (ux-research, architect, systems, data, product, information-architecture, accessibility, security-privacy, performance, dual-audience). Spawned by the orchestrator when tools/loop/reviewers.mjs marks a lens independent. Never the builder of the change.
 tools: Read, Grep, Glob, Bash
 ---
 

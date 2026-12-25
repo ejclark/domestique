@@ -1,7 +1,7 @@
 /**
  * One open ride (ADR 0046): what Stop opens, and what the app opens on while a ride waits, in place of the start screen
  * with the summary far below it. One lead number (the ride's time) over the ride's own shape, three numbers under it,
- * and what becomes of it: Done keeps it, Resume carries it on, New ride throws it away. Length never decides: a
+ * and what becomes of it: Save keeps it, Resume carries it on, Discard throws it away. Length never decides: a
  * five-minute cool-down counts as much as an hour. The whole summary is a tap away.
  *
  * finishModel, finishHtml and noteHtml are pure; setupFinish puts them on the page.
@@ -9,37 +9,42 @@
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
 
-/** Taps this soon after the screen opens are the finger that held Stop, not a choice. */
-const GRACE_MS = 700;
+/** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
+export const GRACE_MS = 700;
+/** Was that a moment ago? A phone that has set its clock back since can't say, and must not swallow every tap until the old time comes round. @param {number} at @param {number} [now] */
+export const justNow = (at, now = Date.now()) => now >= at && now - at < GRACE_MS;
 
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, timeZone?: string}} o
- *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it
+ * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
+ *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it; notes: feedback from the ride the rider hasn't decided on;
+ *   asked: what the coach's questions showed (quiz-lines.js)
  */
-export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, timeZone }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, asked = [], lead = 'hr', timeZone }) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
   const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
   const at = samples[0]?.t;
   const shape = read ? shareModel({ sum, samples, ftp, maxHr, date: new Date(at) }) : { bars: [], by: '' };
+  const power = Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'];
+  const heart = hrs.length > 0 && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'];
   return {
-    read, waited, talked, copied,
-    status: copied ? 'Copied. Paste it into the chat.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
+    read, waited, talked, copied, notes, asked: asked ?? [],
+    status: copied ? 'Copied. Now paste it where you want to send it.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
     title: waited ? `${dayLabel(at, timeZone, { weekday: true })}, ${clockLabel(at, timeZone)}` : sum.title ?? 'Your ride',
     time: sum.moving,
     // a ride shorter than the picture has slices has gaps in it that nobody rode
     bars: shape.bars.map((b) => b.h).filter((h) => h || samples.length >= shape.bars.length),
     by: shape.by === 'power' ? 'power' : 'hr',
     facts: [
-      Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'],
-      hrs.length && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'],
+      ...(lead === 'power' ? [power, heart] : [heart, power]), // heart rate first, unless the ride was coached by power
       read && load !== null && [String(load), 'load'],
     ].filter(Boolean),
     main: waited ? 'resume' : !read && talked && !copied ? 'copy' : 'done',
   };
 }
 
-const WORDS = { done: 'Done', copy: 'Copy report', resume: 'Resume', fresh: 'New ride', story: 'How it went' };
+/** What each button does, in its own word, so no line has to explain them. With no reading there is nothing to save or discard: Done only leaves. */
+const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went', notes: 'Your feedback' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The ride's shape: one bar a slice, power (or heart rate) over its own top. */
@@ -52,41 +57,43 @@ function shapeSvg({ bars, by }) {
 
 /** @param {ReturnType<typeof finishModel>} m */
 export function finishHtml(m) {
-  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${WORDS[a]}</button>`;
-  const more = ['done', 'resume', 'fresh', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
+  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${a === 'done' && !m.read ? 'Done' : WORDS[a]}${a === 'notes' ? ` (${m.notes})` : ''}</button>`;
+  const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.notes > 0 && 'notes', m.talked && 'copy'].filter((a) => a && a !== m.main);
   return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
+    ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
-    ${m.read ? '<p class="fin-note">Done keeps this ride. New ride deletes it.</p>' : ''}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }
 
 /**
  * The line on the start screen after the choice, with the one tap that may be wanted next.
- * @param {'saved'|'failed'|'deleted'} what @param {string} time the ride's time
+ * @param {'saved'|'failed'|'unkept'|'discarded'} what unkept: part of it is only in this page @param {string} time the ride's time
  */
 export function noteHtml(what, time) {
   const [text, act, word] = {
     saved: [`${time} ride saved.`, 'see', 'See it'],
     failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
-    deleted: [`${time} ride deleted.`, 'undo', 'Undo'],
+    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
+    discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
   }[what];
   return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;
 }
 
 /**
- * The screen and the line on the page. body[data-finish] is "card" (the screen alone) or "story" (the whole summary under it).
- * @param {{onDone: () => void, onResume: () => void, onFresh: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
+ * The screen and the line on the page. body[data-finish] is "card" (the screen alone), "story" (the whole summary under it) or "notes" (the ride's feedback under it).
+ * @param {{onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>, onNotes?: () => void}} o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, onCopy }) {
+export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy, onNotes = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
   let openedAt = 0;
+  let leftAt = 0;
   const draw = () => {
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
@@ -108,16 +115,26 @@ export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, 
     note.hidden = true;
   };
   const leave = (then) => () => {
+    leftAt = Date.now();
     close();
     $('summary').hidden = true;
     scrollTo({ top: 0, behavior: 'instant' });
     then();
+    leftAt = Date.now(); // again: a phone busy putting the ride away hears a second tap only now
   };
   const acts = {
     done: leave(onDone),
-    fresh: leave(onFresh),
-    resume: onResume,
+    discard: leave(onDiscard),
+    resume: () => {
+      leftAt = Date.now();
+      onResume();
+      leftAt = Date.now();
+    },
     story,
+    notes: () => {
+      view('notes');
+      onNotes();
+    },
     copy: async () => {
       const ok = await onCopy();
       if (!shown) return;
@@ -126,9 +143,15 @@ export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, 
       draw();
     },
   };
+  // Start ride comes up right under these buttons: the second half of a double tap on New ride started a ride nobody asked for (Dec 22)
+  document.addEventListener('click', (e) => {
+    if (!justNow(leftAt)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, { capture: true });
   box.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.finishAct;
-    if (act && shown && Date.now() - openedAt >= GRACE_MS) acts[act]();
+    if (act && shown && !justNow(openedAt)) acts[act]();
   });
   note.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.noteAct;
@@ -151,6 +174,14 @@ export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, 
       note.innerHTML = noteHtml(what, time);
       note.hidden = false;
     },
+    /** Feedback was sent, dropped or added below: its button keeps count. @param {number} n */
+    waiting(n) {
+      if (!shown || (shown.notes ?? 0) === n) return;
+      shown = { ...shown, notes: n };
+      draw();
+    },
     close,
+    /** Discard from elsewhere on the page: the button at the end of the summary. */
+    discard: () => shown && acts.discard(),
   };
 }

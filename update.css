@@ -1,0 +1,19 @@
+/* A newer version is live (src/update-note.js): on every page, kept in sight while the page scrolls (after a practice ride
+   the page stands at its summary, far below the top), never during a ride or a lift. */
+button#update-note { display: block; position: sticky; top: 8px; z-index: 20; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 12px; padding: 12px; font: 700 17px var(--font-text); text-align: left;
+  color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 14px; }
+button#update-note[hidden], body[data-riding='true']:not([data-paused='true']) #update-note { display: none; }
+/* Over a paused ride (src/swap.js, ADR 0061) it lies just above the bar with Pause in it, so nothing under it moves. The first
+   \`bottom\` is for a browser that can't measure from the bar itself */
+body[data-riding='true'] .controls { anchor-name: --ride-controls; }
+body[data-riding='true'] #update-note { position: fixed; top: auto; left: 12px; width: calc(100% - 24px); margin: 0; bottom: 190px; bottom: calc(anchor(--ride-controls top) + 8px); }
+#update-note small { display: block; margin-top: 2px; font: 600 14px/1.3 var(--font-text); }
+/* Found while riding: Pause, where it is taken, says so with a cyan dot until then */
+#pause[data-ready='true'][aria-pressed='false'] small { font-size: 15px; }
+#pause[data-ready='true'][aria-pressed='false'] small::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--mark-cyan); }
+/* These two pages have no padding of their own; one thing open on Today fits the phone exactly, so there it waits */
+body:is(.td, .st-lift) > :is(#update-note, p[data-build], p[data-home]) { width: calc(100% - 32px); max-width: 528px; margin-inline: auto; }
+body.td > :is(#update-note, p[data-build]) { max-width: 448px; }
+body.td:has(#today[data-level='1']) > :is(#update-note, p[data-build]) { display: none; }
+/* Which build this page runs, so a screenshot can tell */
+p[data-build] { margin: 20px 0 max(16px, env(safe-area-inset-bottom)); font-size: 12px; color: var(--muted); }

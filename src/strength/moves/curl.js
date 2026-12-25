@@ -11,7 +11,7 @@
  * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { arrow } from '../figure.js';
-import { biceps, dbInHand, standSide, gripInset, curlHand, dbFlat } from '../figure-arms.js';
+import { biceps, dbInHand, PALMS_UP, standSide, gripInset, curlHand, dbFlat } from '../figure-arms.js';
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }));
@@ -37,7 +37,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => [],
-  hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: dbInHand(j), far: dbInHand(j, 'far') }),
+  hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: dbInHand(j, 'near', { yaw: PALMS_UP }), far: dbInHand(j, 'far', { yaw: PALMS_UP }) }),
   cards: {
     setup: {
       // r7: where they come from first (out of the cradles, beside your feet), then the floor pick-up as its own step

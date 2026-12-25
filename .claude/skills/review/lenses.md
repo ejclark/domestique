@@ -83,6 +83,24 @@ lanes; scope cut before quality cut; one roadmap picture, epics not stories.
 - Dual audience: does what the owner sees come with structured data an
   agent can read (and the other way round)?
 
+## information-architecture
+Fires on: an added button, heading, fold or switch; the front door's list, Settings and its experiments, view charters; a new page.
+Principles: the words and the place do the explaining. You built it, so you know the answers: read the picture as
+someone who doesn't. A new page, or a screen laid out anew, also gets one fresh reader (ADR 0069): all its pictures in
+one go, two plain facts each, none of the lines below, and only this: "What is wrong with this screen's design for the
+person using it? Finding nothing is a good result: many screens are fine as they are."
+- Belongs: the group's purpose in one sentence, then each item's kind by what it does, not its label (act, preference,
+  reading, page, thing on trial). Two people could both be right with opposite choices? A preference, so settings.
+  Evidence would settle it for everyone? It can be on trial. Settled? With its finished siblings.
+- Right moment: each item helps decide or do something while this screen is up. A fact that can't change meanwhile
+  holds no permanent place.
+- The words tell: from what is shown, a newcomer can say what a tap does, and when to pick it over its neighbour.
+- Together: what must be held in mind at once sits together, and a control sits by what it changes, once.
+- No hidden need: an item that works only when something else is on, linked or set says so, there.
+- Agrees with itself: no two statuses, numbers or headings say different things.
+- Findable: a new feature or page has a goal in `tools/loop/doors.mjs`, in the rider's words, and it passes. Then
+  someone told only what the rider wants, not where it is, starts at the front door and gets there.
+
 ## accessibility
 Principles: the rider is sweaty, glancing, one-handed, at 75 cm on a Pixel 6;
 anything acted on mid-effort is also spoken (S1-S5, `tools/ux-eval/sweaty.mjs`).

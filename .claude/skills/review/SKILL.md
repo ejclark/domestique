@@ -1,6 +1,6 @@
 ---
 name: review
-description: Expert review gate for any Domestique change before it ships - a file-based router names which lenses the diff needs (UX researcher, principal architect, systems, data structures, product manager, accessibility, security and privacy, performance, dual-audience), you walk only their checklists, log findings in the rider severity format, and log each review so we can measure which reviewers catch real problems. Use before every push that touches more than LESSONS or a spark, and when planning roadmap, scope or sequencing (product lens).
+description: Expert review gate for any Domestique change before it ships - a file-based router names which lenses the diff needs (UX researcher, principal architect, systems, data structures, product manager, information architect, accessibility, security and privacy, performance, dual-audience), you walk only their checklists, log findings in the rider severity format, and log each review so we can measure which reviewers catch real problems. Use before every push that touches more than LESSONS or a spark, and when planning roadmap, scope or sequencing (product lens).
 ---
 
 # Review

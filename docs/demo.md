@@ -7,7 +7,7 @@ nothing to history.
 
 ## Run it in 3 steps
 1. Open https://ejclark.github.io/domestique/ and turn the volume up.
-2. Tap **Show me a ride** at the top of the start screen. Hand over the phone.
+2. Under **Ride** on the Bike coach tile, tap **New here? Try a 2-minute demo**. Hand over the phone.
 3. Watch and listen for about 2 minutes (a sped-up preview of the 47-minute
    5 × 3 min VO2 workout):
    - 0:00 warm-up, then 0:20 "Go": the first interval (a step change)

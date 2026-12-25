@@ -9,8 +9,8 @@ S4 short day).
 
 The need it answers: "structure in what lifts to do, how many reps". The
 start screen is today first (the owner: a wall of text doesn't help, visuals
-first): a header with the minutes ("Today · Day A · about 36 min"), the
-first lift as a big picture card with sets x reps x weight, Start, then one
+first): a header with the minutes ("Today · Day A · about 36 min"), Start right under
+it, whether the gym buddy will listen, the first lift as a big picture card with sets x reps x weight, then one
 "How heavy / How hard" note (weights are guesses, said once, with the
 program's own rule for adjusting after set 1) and the rest of today as
 picture cards you can follow without the coach. The week and the plan
@@ -46,6 +46,13 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   (curl ↔ incline curl, hammer ↔ reverse or preacher curl, lateral ↔
   lean-away raise, skull crusher ↔ close-grip press, triceps extension ↔
   kickback, face pull ↔ rear-delt fly).
+- **Easy day** (`EASY`, `strength.html?day=easy`): five light lifts, 13 sets, one at a time, about 32 min, mostly chest and
+  arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
+  to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
+- **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
+- **Energy** after a workout (`energy-ui.js`): one tap, 1 (drained) to 5 (charged), or none; the workout is saved before it
+  shows. Our own scale, for comparing with yourself. It and the tape readings live in a value of their own on this phone
+  (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
@@ -77,13 +84,30 @@ one big number each, five marks for the reps to leave, one Done button), rest
 weight − and + move to the real setting; once answered, the next lift's pictures), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 
+### Kept to the clock
+- **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a
+  long rest moves them.
+- **Why this rest**: one line under the clock (`restWhy`), from rest-interval.
+- **When to go**: a frame from 10 s left, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
+  itself, and the buddy's call. A set open past `LONG_SET` gets "finished?" up to three times, then silence.
+- **Next set's weight** (`next-load.js`): once the reps left are answered, the step down, the same and (where the program
+  allows) the step up, each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
+  the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
+- **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
+- **The push** (`drill.js`): short lines at the start, go, last set, rest, 10 seconds, too long and finish. Upbeat and direct.
+  It stops for the day once something hurts, and never argues with a lift being dropped. Our own words, nobody's catchphrases.
+
 ### The gym buddy (ADR 0038)
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
 rest once there's breath. Talk over it any time.
-- **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "too heavy", "make it 20", "skip", "more time",
+- **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
   "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep.
-- **With the Claude key saved on the ride page**: it answers whatever else is said and reads reps, effort and "that was
+- **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
+- **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time
+  starts from what was really lifted. The first number in "8 of 10" is the reps done. Counts and weights are said back at once, with no call to Claude. A
+  number that could be pounds or reps ("let's do 10") gets "Is that pounds or reps?", and over 20 is never taken for reps unless it says so. "20 pounds" just
+  after the buddy said it is taken for the speaker, not the lifter.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
@@ -116,7 +140,7 @@ Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
 next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
-`words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`next-load.js`, `drill.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
@@ -149,7 +173,9 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
 ```
 
 ## Known gaps (explore)
-- `npm run audit`, `npm run e2e` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
+- A workout under way is kept on the phone (`src/strength/open-lift.js`, ADR 0052): if Chrome closes the page, it opens on
+  Resume, Done or New workout. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
+- `npm run audit` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
   workout, and a walk through each day that fails if a screen scrolls (`tools/deploy-shots/lift.mjs`).
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
   the network-first service worker.

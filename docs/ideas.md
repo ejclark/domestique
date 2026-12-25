@@ -96,8 +96,8 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Variants: a streak meter that fills while you stay in the target band and
   drains, not resets, when you leave it; scored by the step's intent (on a
   zone 2 ride, staying low is the win; over the band counts as a miss).
-- Waits on: Bars passing the fidelity gate and Eric's sign-off; drawn into
-  the Bars sketch first, then through the gate.
+- Waits on: a view to live in and Eric's sign-off. It was to be drawn into
+  Bars, which left on Dec 23 (ADR 0068); Overview's zone strip is the nearest.
 - Score: moves live-01/06 ("am I where I should be?") and ride fun; confidence 0.5; cost M; rank 1.7.
 - Outcome: -
 
@@ -105,7 +105,7 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 > "Queue those two" (Domestique channel, Dec 21)
 - Construct: race your own line from the last interval or last ride; the lab
   ghost already graduated, so it becomes the game you see first.
-- Variants: ghost marker on the Bars power bar or the Loop; ahead/behind in
+- Variants: ghost marker on Overview's power strip or the Loop; ahead/behind in
   seconds or watts. Same rule as O-6: beat the ghost inside the band.
 - Waits on: same as O-6.
 - Score: moves ride fun and repeat use; confidence 0.5; cost M; rank 1.7.

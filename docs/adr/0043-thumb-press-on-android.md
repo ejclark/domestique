@@ -11,12 +11,13 @@ Android's own long-press handling, and the unit test for the fix reads the CSS i
 
 ## Decision
 - `tools/touch/run.mjs` drives Chrome on an Android 16 emulator and presses with `adb shell input`, which goes through Android
-  like a finger does. It holds Stop still and with a small roll, holds and taps Pause, and fails when any words
+  like a finger does. It holds Stop still and with a small roll, brushes it, slides off it onto Pause, holds and taps
+  Pause, and holds the coach's strip; it fails when any words
   get selected or the button doesn't do its job.
 - **Every run first presses the build with the bug (8556ccf), which must fail.** If an Android or Chrome update stops showing
   the bug, the run goes red instead of quietly proving nothing.
 - It runs apart from the deploy, so it never slows one: on a push to main that touches the buttons (`index.html`,
-  `polish.css`, `styles.css`, `src/start-stop.js`, the check itself), on pull requests to the same files, and nightly for
+  `polish.css`, `ride-bar.css`, `talk.css`, `styles.css`, `src/start-stop.js`, the check itself), on pull requests to the same files, and nightly for
   everything else. It takes about 4 minutes.
 - No packages and no third-party action: the runner's own Android SDK. New SDK licences stop the job; they are never accepted
   by script.
@@ -30,6 +31,6 @@ Android's own long-press handling, and the unit test for the fix reads the CSS i
 - A touch bug on these buttons is caught without the owner, but up to 4 minutes after it is live, not before.
 - The emulator's Chrome is the one in its system image (133), older than the owner's.
 - It covers one thumb on one button at a time: not sweat, gloves, two fingers or a phone on a shaking bar.
-- Its first runs also found the coach strip's button (`#talk-go`) selecting its words when held. Not in the check yet: it
-  goes in with the fix.
+- Its first runs also found the coach strip's button (`#talk-go`) selecting its words when held; fixed and in the check with
+  the joined ride bar.
 - A new ride button needs a line in `tools/touch/press.mjs`.

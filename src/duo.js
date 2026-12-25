@@ -107,7 +107,8 @@ export function createRoom(selfId) {
  * @param {ReturnType<typeof createRoom>} room
  * @param {number} [now] ms
  * @returns {{id: string, name: string, you: boolean, stale: boolean,
- *   pct: string, watts: string, hr: string, bpm: string, rpm: string, zone: number}[]}
+ *   pct: string, watts: string, hr: string, bpm: string, rpm: string, zone: number,
+ *   zoneFrac: number}[]} zoneFrac: how far through the zone, 0 to 1; the top zone runs to 160% of FTP, as on the gauges
  */
 export function rows(room, now = Date.now()) {
   const out = [];
@@ -115,8 +116,10 @@ export function rows(room, now = Date.now()) {
     const you = id === room.selfId;
     const stale = !you && now - heard > STALE_MS;
     const zone = pkt.p ? zoneIndex(pkt.p, 1, POWER_ZONES) : -1;
+    const z = POWER_ZONES[zone];
     out.push({
       id, you, stale, zone,
+      zoneFrac: z ? Math.min(1, Math.max(0, (pkt.p - z.lo) / (Math.min(z.hi, 1.6) - z.lo))) : 0,
       name: you ? 'You' : pkt.n,
       pct: pkt.p ? `${Math.round(pkt.p * 100)}%` : '--',
       watts: pkt.w ? `${pkt.w} W` : '',

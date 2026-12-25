@@ -5,6 +5,7 @@
  * button is in the Adjust sheet, with its Undo beside it.
  */
 import { Laps, lapLine, UNDO_SEC } from './laps.js';
+import { says } from './says.js';
 import { loadRule, saveRule, lapRule, amount, LIMITS } from './lap-rule.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +27,7 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
   const closed = (lap) => {
     const line = lapLine(lap);
     note('lap', { text: line, lap: lap.n, ms: lap.ms, watts: lap.watts, hr: lap.hr, auto: lap.auto });
-    say(line);
+    if (!lap.auto || says('laps', storage)) say(line); // one the rider marked is always answered
     buzz();
     label();
     hideUndo(); // of the lap before
@@ -81,9 +82,10 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
   draw();
 
   return {
-    /** A new ride. */
-    start() {
+    /** A new ride, or one that goes on with the laps it had (keep). */
+    start(was = null) {
       laps = new Laps(loadRule(storage));
+      laps.back(was);
       speed = false;
       hideUndo();
       label();
@@ -96,6 +98,7 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
       return Boolean(lap);
     },
     all: () => laps.all(),
+    keep: () => laps.keep(),
     count: () => laps.done.length,
     speed: () => speed,
     rule: () => laps.rule,

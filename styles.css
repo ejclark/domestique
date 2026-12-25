@@ -33,16 +33,11 @@ body {
   backdrop-filter: blur(10px);
 }
 
-/* Ride bar: clock, view pills, sensor lights. One slim row; no title bar while riding. */
+/* Ride bar: day or night, view pills, the hardware icons (gear.css). One slim row; no title bar while riding. */
 body[data-riding="true"] .ridebar.ride-only { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.ride-clock { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.clock-now { display: flex; align-items: center; gap: 6px; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--bad); box-shadow: 0 0 0 0 var(--glow-bad); animation: beat 1.4s infinite; }
 .badge { background: var(--warn); color: var(--on-accent); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 6px; padding: 2px 5px; }
-/* Sensor lights: small dots that only draw the eye when something's wrong */
-.dots { display: flex; gap: 5px; flex: 0 0 auto; }
-.dot { width: 9px; height: 9px; border-radius: 50%; font-size: 0; background: transparent; border: 1.5px solid var(--muted); transition: all 0.3s; }
-.dot[data-status="connected"] { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 8px var(--glow-ok); }
-.dot[data-status="dropped"], .dot[data-status="retrying"], .dot[data-status="connecting"] { background: var(--warn); border-color: var(--warn); animation: blink 1s infinite; }
 .clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* View pills with a sliding highlight */
@@ -53,7 +48,6 @@ body[data-riding="true"] .ridebar.ride-only { display: flex; align-items: center
   transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 body[data-view="all"] .views::before { transform: translateX(100%); }
-body[data-view="lab"] .views::before { transform: translateX(200%); }
 .views button { position: relative; min-height: 34px; padding: 0; min-width: 0; border: none; background: none; box-shadow: none; backdrop-filter: none; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
 .views button[aria-selected="true"] { color: var(--text); }
 
@@ -180,10 +174,6 @@ button:active { transform: scale(0.97); }
   font-size: 24px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-accent); border: none;
   background: linear-gradient(135deg, var(--ok), var(--accent)); box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 60%, transparent);
 }
-.start[data-riding="true"] { color: var(--strong); background: var(--bad); box-shadow: 0 10px 30px -10px var(--glow-bad); }
-/* Hold to stop: the fill shows how long is left to hold */
-.start[data-riding="true"]::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--shade) 40%, transparent); transform: scaleX(0); transform-origin: left; }
-.start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }
 .controls { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
 .controls .start { margin-top: 0; }
 
@@ -277,8 +267,6 @@ body[data-riding="true"] .ride > .chart { flex: 0.5 1 60px; min-height: 60px; }
 body[data-riding="true"] .tiles { min-height: 0; grid-template-rows: 1fr 1fr; }
 body[data-riding="true"] .tile { padding: 4px; min-height: 0; }
 body[data-riding="true"] .num { font-size: clamp(36px, 8dvh, 92px); }
-body[data-riding="true"] .controls { margin-top: 8px; }
-body[data-riding="true"] .controls .start { min-height: 72px; font-size: 17px; }
 
 /* Focus view: one tile is the big panel (.is-hero), the rest a row of three.
    The big panel is a grid: the dial takes whatever height is left, then the
@@ -435,13 +423,6 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 .adj-hint { font-size: 12px; color: var(--muted); }
 
 .callout { position: relative; }
-.pivot { display: none; position: absolute; left: 0; right: 0; top: -4px; z-index: 3; backdrop-filter: blur(10px); padding: 8px; border-radius: 18px; gap: 8px; align-items: center; grid-template-columns: 1fr auto auto; background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)), color-mix(in srgb, var(--panel-solid) 92%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent) 70%, transparent); animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-body[data-riding="true"][data-pivot="on"] .pivot:not([hidden]) { display: grid; }
-body[data-pivot="on"] #watch { visibility: hidden; }
-#pivot-title { font-weight: 800; font-size: 15px; color: var(--accent); padding-left: 6px; }
-.pivot button { min-height: 46px; padding: 0 14px; border-radius: 14px; font-size: 16px; font-weight: 800; }
-.pivot-go { background: var(--accent); color: var(--on-accent); border: none; }
-.pivot-keep { background: color-mix(in srgb, var(--strong) 6%, transparent); }
 .seg-wrap { flex-wrap: wrap; }
 
 /* Trends view: the chart large, numbers compact */
@@ -530,15 +511,9 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-band::before { content: 'THIS STEP\2019S TARGET'; }
 .effort-bar .track { display: none; }
 .effort-btn .effort-u { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; margin-top: 2px; opacity: 0.8; }
-/* Pause beside Hold to stop; laps left the ride screen (ADR 0039) */
-body[data-riding="true"] .controls { grid-template-columns: minmax(96px, 1fr) 2fr; }
-body[data-riding="true"] .controls .lap { min-height: 72px; font-size: 17px; font-weight: 800; letter-spacing: 0.06em; border-radius: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--rule); touch-action: manipulation; }
-body[data-riding="true"] .controls .lap:active { transform: scale(0.96); }
 /* Zero the pedals: sits under the power pedals row, shown once they connect */
 .zero-box { margin: 2px 0 10px; }
 .zero-box .hint { margin: 6px 2px 0; }
-/* Pause: once paused it reads Resume and is lit, so the way back is the obvious tap */
-body[data-riding="true"] .controls .pause[aria-pressed="true"] { color: var(--accent); border: 2px solid var(--accent); }
 /* While paused, a glance shows it: the step card leads with PAUSED and the live numbers dim (they still read, so the strap can be checked) */
 body[data-riding="true"][data-paused="true"] .plan-step::before { content: 'PAUSED \00b7  '; color: var(--accent); font-weight: 800; }
 body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transition: opacity 0.3s ease; }
@@ -591,14 +566,3 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .icu-ready h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
 .icu-ready p, .icu-ready ul { margin: 0.25rem 0; }
 .icu-ready ul { padding-left: 1.1rem; }
-
-/* Start-screen readiness glance (#ready-today), above Show me a ride: one quiet line, detail one tap away */
-.ready-today { margin: 0.5rem 0 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted); border-radius: 10px; }
-.ready-today summary { cursor: pointer; list-style-position: inside; }
-.ready-today .rt-from { color: var(--muted); font-size: 0.85rem; }
-.ready-today ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
-
-/* Comeback zones offer (#comeback), under today's readiness */
-.comeback { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--warn); }
-.comeback p { margin: 0 0 0.4rem; }
-.comeback-do { display: flex; gap: 0.5rem; flex-wrap: wrap; }

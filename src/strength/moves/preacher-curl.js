@@ -12,17 +12,19 @@ import { bench, leg, arm, add } from '../figure.js';
 import { biceps, preacherPad, ezLight } from '../figure-arms.js';
 
 const BENCH = { x0: 10, x1: 100, y: 140 };
-const PAD = { a: [79.8, 94.6], b: [105.2, 120.1], px: 92 }; // top edge, under the upper arm
+const PAD = { a: [89.5, 101.5], b: [110.5, 122.6], px: 100, back: [87.5, 117] }; // top edge, under the upper arm
 const ELBOW = [98.1, 104.5]; // resting on the pad
 const hand = (deg) => add(ELBOW, [27 * Math.cos((deg * Math.PI) / 180), 27 * Math.sin((deg * Math.PI) / 180)]);
+// the far hand a touch behind, round the same elbow, so that upper arm lies on the pad too
+const farHand = (w) => { const [x, y] = [w[0] - ELBOW[0], w[1] - ELBOW[1]]; return [ELBOW[0] + x * 0.997 + y * 0.07, ELBOW[1] + y * 0.997 - x * 0.07]; };
 const sit = (wrist, bend = 1, more = {}) => ({
   hip: [70, 132], lean: 10, head: 0,
   legs: { near: leg([112, 177], 0, -1), far: leg([108, 177], 0, -1) },
-  arms: { near: arm(wrist, bend), far: arm(add(wrist, [-2, -1]), bend) },
+  arms: { near: arm(wrist, bend), far: arm(farHand(wrist), bend) },
   ...more,
 });
 const top = sit(hand(-70));
-const bottom = sit(hand(55), -1);
+const bottom = sit(hand(38)); // short of straight: the forearm still points a little up from the upper arm's line
 const lime = (j) => biceps(j);
 
 export default {
@@ -40,7 +42,7 @@ export default {
   sources: [],
   kit: () => [...bench(BENCH), ...preacherPad(PAD.a, PAD.b, PAD.px, { cushion: false })],
   // the cushion sits between the body and the near arm: drawn over the near thigh, under the arm
-  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false }), ...ezLight(add(j.near.wrist, [1, 1]))], far: [] }),
+  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false, back: PAD.back }), ...ezLight(add(j.near.wrist, [1, 1]))], far: [] }),
   cards: {
     setup: {
       pose: bottom,

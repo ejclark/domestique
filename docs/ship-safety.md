@@ -4,15 +4,18 @@ The live site (https://ejclark.github.io/domestique/) is safe to demo at any
 moment because every push is gated, checked live, and undone by itself if it
 breaks. Confidence in the process, not a frozen demo build.
 
-## The path of a push (`.github/workflows/deploy.yml`, one job)
-1. **Gate**: `npm test` runs in the background while the site builds
-   (`.github/workflows/build-site.sh` stamps every file with the commit) and
-   uploads; nothing deploys until the tests pass.
-2. **Deploy** to GitHub Pages.
+## The path of a push (`.github/workflows/deploy.yml`)
+1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
+   job `e2e`) run side by side on a machine each (ADR 0049); the job `ship`
+   starts only when both pass. A pull request runs the same two.
+2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
+   with the commit; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
    stamped sheet, script and module import returns 200 with this build's
    stamp; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
    demo, watches the live clock tick, holds Stop and waits for the summary.
+   Every other page the build ships opens too (`tools/smoke/pages.mjs`): each
+   must draw itself with no error.
 4. **Auto-revert**: if the smoke fails, the same job builds the last green
    commit (`tools/rollback/last-green.mjs`: newest successful push run on
    main), deploys it and smoke-checks it. The run stays red so the break is
@@ -30,38 +33,38 @@ failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
 `pulse.html` shows new metrics rows after the next code ship. Why:
 `docs/adr/0009-docs-only-pushes-skip-deploy.md`.
 
-A running ship always finishes (smoke and revert included) before the next
+A running push always finishes (tests, smoke and revert) before the next
 starts; only the newest waiting push runs next, carrying every commit before it.
 
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
-   pull request as a draft. `gate` (`.github/workflows/gate.yml`) tests every
-   push to it; a draft can't merge.
-2. **Agree**: the owner says to build it, in his own words, about that change.
-3. **Ready**: take it out of draft, which starts `gate` again; once that run
-   shows, turn on auto-merge, as a merge commit (our logs cite shas, so they
-   must reach main). While `gate` is still green from before, GitHub has
-   nothing to wait for and refuses auto-merge.
+   pull request as a draft. Its check `test` runs on every push; a draft can't
+   merge.
+2. **Agree**: the owner says to build it, in his own words, about that change,
+   and it is this change's turn to go out.
+3. **Ready**: finish everything but the last commit (the close-out rows), then,
+   without a pause:
    ```sh
    gh api -X POST repos/ejclark/domestique/pulls/<n>/ccr/ready_for_review
-   gh api repos/ejclark/domestique/commits/<head sha>/check-runs -q '.check_runs[]|[.name,.status]|@tsv'  # gate queued or in_progress
+   node tools/ci/push.mjs                    # the close-out commit, with main merged in
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
-   Finish everything first, the close-out rows included: a push after the
+   In that order, because GitHub takes auto-merge only while something is still
+   to pass: a pull request that is already green is refused. A push after the
    merge never reaches main.
-4. GitHub merges once `gate` is green, and the merge is the push that starts the
-   ship above.
-   Whoever marked it ready follows it until it is live. If GitHub calls it
-   conflicted it waits without a word: run `node tools/ci/push.mjs` again.
+4. GitHub merges once `test` is green, and the merge is the push that starts the
+   ship above. Whoever marked it ready follows it until it is live. If GitHub
+   calls it conflicted it waits without a word: run `node tools/ci/push.mjs`.
 
 Refused by GitHub or by a safety check: stop, tell the owner, take no other
 route. **Off switch** (the owner's): untick "Allow auto-merge" in the
 repository's settings, and nothing merges by itself.
 
 **The rule on main** (a branch ruleset, the owner's): a pull request is
-required, with 0 approvals; the status check `gate`, from GitHub Actions, must
+required, with 0 approvals; the status check `test`, from GitHub Actions, must
 pass; not "up to date"; nobody on the bypass list, because sessions act as the
-owner; deletions and force pushes blocked.
+owner; deletions and force pushes blocked. Set to Disabled, main takes direct
+pushes again.
 
 ## Stall watch
 `.github/workflows/stall-watch.yml` checks every 15 minutes that no site

@@ -62,7 +62,7 @@ What gets easier, what gets harder, what to watch.
 | [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
 | [0024](0024-union-merged-ledgers-id-check.md) | Union-merged ledgers, checked for id clashes after every rebase | accepted |
 | [0025](0025-view-charters.md) | Each ride view answers one question, written as a charter | accepted |
-| [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | accepted |
+| [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | superseded by 0055 |
 | [0027](0027-lab-exits.md) | Every lab experiment leaves by a door: graduate or retire, each with an exit test | accepted |
 | [0028](0028-retest-changed-screens.md) | Re-test only the task screens that changed, plus a drift sample | accepted |
 | [0029](0029-panel-riders-per-task-budget.md) | Ride a batch as a panel in one agent; budget rider start-load per task | accepted |
@@ -77,6 +77,33 @@ What gets easier, what gets harder, what to watch.
 | [0043](0043-thumb-press-on-android.md) | Press the ride buttons through a real Android, on an emulator in CI, with the old bug as a control | accepted |
 | [0044](0044-picture-rounds.md) | Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts | accepted |
 | [0045](0045-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | accepted |
-| [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing | accepted |
-| [0048](0048-pull-requests-merge-on-the-gate.md) | A ready pull request merges itself once the gate is green | proposed |
-| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own unlinked page until the owner has used it | accepted |
+| [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Save keeps it, Discard deletes it, a closed page loses nothing | accepted |
+| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own page (its door: 0057) | accepted |
+| [0048](0048-pull-requests-merge-on-the-gate.md) | A ready pull request merges itself once its checks are green | proposed |
+| [0049](0049-end-to-end-in-the-gate.md) | The end-to-end check runs in the gate, and the check after a deploy opens every page | accepted |
+| [0050](0050-dial-shares-the-gauge-riders-own-view.md) | One shared gauge in every ride view, and riders have a view of their own on a group ride | accepted |
+| [0051](0051-pages-update-themselves-on-return.md) | A page picks up a newer version when you come back to it, never during a ride or a lift | accepted |
+| [0052](0052-an-open-workout-survives-a-closed-page.md) | A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval | accepted |
+| [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, a ride's worth in one issue, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
+| [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
+| [0055](0055-start-screen-one-path-and-a-menu.md) | The start screen is one path (preflight, workout, go); everything else is a page behind a menu | accepted |
+| [0056](0056-hush-the-coach.md) | Hush: one tap or "quiet" and the coach says nothing; two lines still get through; practice rides start hushed | accepted |
+| [0057](0057-one-front-door-from-one-list.md) | One front door: a list of apps, an example day that joins them, and one link for strangers and riders | accepted |
+| [0058](0058-features-bring-their-own-check.md) | Every ride feature brings its own check in one small entry, and the ride asks about it | accepted |
+| [0059](0059-a-fix-that-reaches-the-bike.md) | A fix that reaches the bike during the ride: a trial copy, offered on an easy stretch | proposed, not built |
+| [0060](0060-ride-screen-one-button-and-a-stack.md) | The ride screen: Overview first, one button that never moves, the steps stacked, mic and voice as switches on top, a pause that ends by itself | accepted |
+| [0061](0061-a-paused-ride-takes-an-update.md) | A paused ride can take a newer version and come back to the same second | accepted |
+| [0062](0062-dinner-an-app-with-its-own-theme.md) | Dinner joins the site with a theme of its own; ordering in is a map search around the visitor, and no place is kept | accepted |
+| [0063](0063-one-family-a-colour-and-a-texture-each.md) | One family: one ground, one go button, one line at the top; a colour and a texture for each app | accepted |
+| [0064](0064-the-lab-is-a-mode.md) | The Lab is a mode over every ride screen, with a last stop people swipe into; the line is five views and riders add the rest | accepted |
+| [0065](0065-one-way-to-save.md) | One way to save: one door, one list of what is saved, one row per ride or lift | accepted |
+| [0066](0066-an-update-never-interrupts.md) | An update mid-ride leaves the ride alone, also when what is saved changes shape; a release check from the live version | accepted |
+| [0067](0067-a-home-online.md) | A home online: a copy of finished rides and lifts on Cloudflare, by Google sign-in; the phone always saves first | accepted to build, not live |
+| [0068](0068-the-lab-is-part-of-settings.md) | The Lab is part of Settings: a page per experiment, a beaker on the ride only while one is on; Bars goes | accepted |
+| [0069](0069-scripts-measure-one-plain-question-reads.md) | Scripts measure distance and movement on today's screens; a fresh reader gets one plain question, no rules | accepted |
+| [0070](0070-the-kit-reaches-cloud-jobs-as-a-plugin.md) | Our four helpers reach cloud jobs as a plugin whose root is `.claude/agents/`; skills stay out | accepted |
+| [0071](0071-asked-before-done-fixed-on-the-third.md) | A fresh reader is asked "can he now do the thing?" before a push is closed; the third miss of a kind starts its own fix | accepted, on trial to Jan 14 |
+| [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
+| [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
+| [0085](0085-copied-means-seen-there.md) | A workout counts as copied once it is seen on the home's own list; what is only on this phone is named; the look only adds | accepted |
+| [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |

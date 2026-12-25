@@ -1,0 +1,26 @@
+{
+  "about": "Kinds of miss the owner had to point out (tools/loop/repeats.mjs, ADR 0071). Generic words only; the rows that count them are private. fix: null, or { kind: check|question|skill|remove, what, at, source, until }, where until is the day someone keeps it with a new date or removes it. fix.at carries the time. building: when its fix was started, on the one being fixed now (it lapses after three days). on: false switches the counting off. A new kind: add a row with its source and date.",
+  "on": true,
+  "kinds": [
+    {"id": "group-first", "name": "related things sit together, and structure is settled before style", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "plain-words", "name": "an ask or a label he can't act on without decoding it", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "already-agreed", "name": "asking for a yes he already gave", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "made-to-hunt", "name": "he has to search for something or do a step we could do", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "lean-process", "name": "process that costs more than it catches", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "now-first", "name": "what matters now isn't first on the screen", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "asked-before", "name": "the same request had to be made twice", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "leaders-first", "name": "built before looking at how the best do it", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "control-answers", "name": "a control that doesn't show what it did, or can't be undone", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "show-it", "name": "described in words instead of shown", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "he-is-the-test", "name": "he is the one who finds out, or is asked to test what we can", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "feedback-in-place", "name": "feedback has no way in at the moment he has it", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "nothing-jumps", "name": "something moves or gets covered when another part appears", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "events-not-clocks", "name": "checking on a timer instead of on an event", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "one-step", "name": "several steps or topics at once", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "report-short", "name": "a report too long or at the wrong level", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "pictures-over-words", "name": "words where a picture would do", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "not-bland", "name": "simplified until the character is gone", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "same-part", "name": "two of a kind drawn or built differently", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
+    {"id": "miss-to-rule", "name": "a miss fixed once, with nothing to stop the next", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null}
+  ]
+}

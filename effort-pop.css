@@ -1,0 +1,48 @@
+/* The step's target with its −2 and +2 (src/effort-pop.js): shut while riding, open for a few seconds right above the
+   Pause button after a tap on your number. It lies over the drawing, so opening it moves nothing. */
+body[data-riding="true"] .ride > .effort-bar { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: var(--over, 100px); max-width: 720px; margin: 0 auto;
+  background: var(--panel-solid); border: 2px solid var(--mark-cyan); box-shadow: 0 10px 30px color-mix(in srgb, var(--shade) 60%, transparent); }
+body[data-riding="true"]:not([data-effort="open"]) .ride > .effort-bar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-effort="open"] .ride > .effort-bar { animation: effort-up 0.18s ease-out; }
+}
+@keyframes effort-up { from { opacity: 0; transform: translateY(12px); } }
+.effort-again { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* The sign that the target can be changed, always in sight (a hidden control is found far less often than one that shows):
+   a small ± with a full-size tap area round it, top right of the drawing, stepping aside where a view has something there. */
+.effort-tap { position: absolute; z-index: 1; top: 0; right: 0; width: 48px; height: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.effort-tap::before { content: '\00b1'; width: 34px; height: 24px; border: 1.5px solid var(--mark-cyan); border-radius: 8px; font: 800 17px/21px var(--font-text); text-align: center; color: var(--mark-cyan); background: var(--bg); }
+.effort-tap[aria-expanded="true"]::before { background: var(--mark-cyan); color: var(--bg); }
+body:not([data-riding="true"]) .effort-tap { display: none; }
+body[data-riding="true"] .ride { position: relative; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .effort-tap { top: 58px; }
+body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it changes */
+body[data-lens="data"] .effort-tap { top: -6px; }
+/* Overview draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
+body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+/* The coach's button (talk-ui.js): the other small button that belongs to the workout, a speech bubble over what it asks, in the
+   fill of the mic and the megaphone because it is the coach's too. It says what it asks because "Coach" read as a
+   feature of its own on a real ride, and the bubble alone read as help (two simulated riders). Beside the \00b1 on most views; Overview draws its place inside the step it asks about (cluster-views.js). */
+.coach-me { position: absolute; z-index: 1; top: 0; right: 52px; width: 60px; height: 52px; min-height: 48px; padding: 21px 0 0; border: 0; border-radius: 14px; box-shadow: none; backdrop-filter: none;
+  background: color-mix(in srgb, var(--text) 13%, var(--panel-solid)); color: var(--text); font: 700 13px/13px var(--font-text); letter-spacing: -0.2px; text-transform: none; }
+.coach-me[hidden], body:not([data-riding="true"]) .coach-me { display: none; }
+.coach-me::before { content: ''; position: absolute; left: 21px; top: 2px; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ask) center / contain no-repeat; mask: var(--ask) center / contain no-repeat; }
+.coach-me::after { content: ''; position: absolute; inset: -4px -2px; }
+/* lit from the tap until the whole answer has been said, as the microphone's icon is for a word (gear.css) */
+.coach-me:is([data-sign="working"], [data-sign="answering"]) { background: var(--mark-cyan); color: var(--bg); }
+.coach-me[data-sign="working"]::before { -webkit-mask-image: var(--sign-dots); mask-image: var(--sign-dots); }
+@media (prefers-reduced-motion: no-preference) {
+  .coach-me.ping::before { animation: ping 0.4s ease-in-out 2; }
+  .coach-me[data-sign="working"]::before { animation: coming 1s ease-in-out infinite; }
+}
+body[data-lens="overview"] .coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -30px; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .coach-me { top: 58px; }
+body[data-lens="workout"] .coach-me { right: 158px; }
+body[data-lens="data"] .coach-me { top: -6px; }
+/* these three are full of numbers: the bubble alone, with nothing behind it, so it covers none of them */
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me { width: 48px; height: 48px; padding: 0; font-size: 0; }
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me:not([data-sign]) { background: none; }
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me[data-sign] { clip-path: inset(7px round 11px); } /* lit, it still covers no number */
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me::before { left: 12px; top: 12px; width: 24px; height: 24px; }
+body[data-lens="lap"] .coach-me { right: auto; left: 0; } /* the loop's own drawing has the right side */
+:root { --ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16a1.8 1.8 0 0 1 1.8 1.8v9.4A1.8 1.8 0 0 1 20 17h-8l-4.6 4v-4H4a1.8 1.8 0 0 1-1.8-1.8V5.8A1.8 1.8 0 0 1 4 4z'/%3E%3Cpath d='M7.6 10.5v.1M12 10.5v.1M16.4 10.5v.1' stroke-width='2.8'/%3E%3C/svg%3E"); }

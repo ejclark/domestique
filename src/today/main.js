@@ -9,7 +9,7 @@ import { drawDay, drawOne, drawWeek } from './draw.js';
 import { loadWeek, saveWeek, cleanWeek } from './week.js';
 import { rodeMinutes } from './ride.js';
 import { applyTheme } from '../theme.js';
-import { History, idbBackend } from '../history.js';
+import { History } from '../history.js';
 import { PLAN_KEY } from '../start-steps.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
@@ -17,6 +17,10 @@ import { StrengthStore } from '../strength/store.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { dayLabel } from '../format.js';
+import { setupUpdateNote } from '../update-note.js';
+import { readFrom, seen } from '../apps/from.js';
+import { exampleHtml, openExample, tourSystems } from '../apps/example.js';
+import { phone, records } from '../saved.js';
 
 const DAY = 86400000;
 
@@ -72,8 +76,8 @@ export async function freshWellness(storage, { fetchFn = globalThis.fetch, nowMs
   }
 }
 
-/** @param {{root: HTMLElement, storage: Storage, history: History, clock?: () => number}} o */
-export function setupToday({ root, storage, history, clock = Date.now }) {
+/** @param {{root: HTMLElement, storage: Storage, history: History, clock?: () => number, systems?: object[], links?: boolean}} o */
+export function setupToday({ root, storage, history, clock = Date.now, systems = SYSTEMS, links = false }) {
   let rides = [];
   let wellness = keptWellness(storage);
   let edit = null; // the usual week while it is being changed
@@ -105,11 +109,11 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
       edit = null;
       failed = false;
       const ctx = readDay({ storage, rides, wellness, nowMs });
-      const day = dayOf(ctx, SYSTEMS);
+      const day = dayOf(ctx, systems);
       if (day.failed.length) console.warn('Today left out:', day.failed.join(', '));
-      const tomorrow = dayOf(readDay({ storage, rides, wellness, nowMs, ahead: 1 }), SYSTEMS).items.filter((x) => x.go);
+      const tomorrow = dayOf(readDay({ storage, rides, wellness, nowMs, ahead: 1 }), systems).items.filter((x) => x.go);
       put(hash.startsWith('one-') ? drawOne(day, hash.slice(4), { now: ctx.now })
-        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow }), hash);
+        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow, links }), hash);
     }
     const level = hash === 'week' || hash.startsWith('one-') ? 1 : 0;
     if (!level) inside = false;
@@ -178,5 +182,13 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
 
 if (globalThis.document?.getElementById?.('today')) {
   applyTheme();
-  setupToday({ root: document.getElementById('today'), storage: localStorage, history: new History(idbBackend()) });
+  const root = document.getElementById('today');
+  if (readFrom(location.search).from === 'tour') {
+    // the front door's example day: a made-up person's phone, never this one's (src/apps/example.js)
+    root.insertAdjacentHTML('beforebegin', `<div class="fr-example">${exampleHtml(seen())}</div>`);
+    root.insertAdjacentHTML('afterend', '<a class="fr-own" href="today.html?from=apps">Set up my own day</a>');
+    document.body.dataset.example = 'true';
+    setupToday({ root, ...openExample(), systems: tourSystems(SYSTEMS), links: true });
+  } else setupToday({ root, storage: phone, history: new History(records('ride')) });
+  setupUpdateNote({ isHeld: () => location.hash === '#week' }); // the usual week may be half filled in
 }

@@ -52,5 +52,6 @@ globalThis.document = {
   querySelectorAll: (sel) => extra.filter((e) => (sel === '[data-kit]' ? e.dataset.kit : e.dataset.adj)),
   addEventListener: () => {},
   documentElement: { dataset: {} },
+  body: { dataset: {} },
   visibilityState: 'visible',
 };

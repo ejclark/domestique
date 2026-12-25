@@ -11,15 +11,15 @@
  */
 
 /** Paths that can change what a rider sees. */
-export const VISUAL = [/^index\.html$/, /^strength\.html$/, /^[^/]+\.css$/, /^src\//, /^icons\//, /^manifest\.webmanifest$/];
+export const VISUAL = [/^index\.html$/, /^ride\.html$/, /^strength\.html$/, /^dinner\.html$/, /^[^/]+\.css$/, /^src\//, /^icons\//, /^manifest\.webmanifest$/];
 /** Paths that can change what the coach says (the replay rides them). */
 export const VOICE = [/^src\/(coach|director|cue|voice|workout|plan|difficulty|bookends)\.js$/];
 /** Paths that can change the after-ride numbers. */
 export const NUMBERS = [/^src\/(summary|summary-grid|story|metrics|zones|efforts|records|laps|rates|relative-load|ride-log|trained|purpose)\.js$/];
 
 /** The fixed set of screens, in the order the owner meets them. */
-export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'group', 'focus-hr', 'track', 'dial',
-  'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
+export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'lab-list', 'lab-choice', 'group', 'focus-hr', 'free', 'reopened', 'track', 'dial',
+  'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest', 'apps', 'dinner-start', 'dinner-play', 'dinner-match', 'dinner-out'];
 
 /**
  * What kind of change a list of changed paths is.

@@ -17,6 +17,7 @@
 import { shapeLines, redact } from './shape.js';
 import { voiceErrors } from './voice-errors.js';
 import { closes as closeLog } from './close-reasons.js';
+import { K, phone } from './saved.js';
 
 /** Close records carried in the blob (the summary covers all kept). */
 const LAST_CLOSES = 20;
@@ -79,8 +80,8 @@ const json = (storage, key) => {
  *   closes?: {summary: () => object, recent: () => object[]}}} env closes: a close log (close-reasons.js); none, null in the blob
  */
 export function diagnostics({ nav, win, storage, version, log, now, closes = null }) {
-  const coach = json(storage, 'ride-coach:coach') ?? {};
-  const last = json(storage, 'ride-coach:icu-last')?.read ?? null;
+  const coach = json(storage, K.coach) ?? {};
+  const last = json(storage, K.icuLast)?.read ?? null;
   const has = (b) => !!b;
   const blob = {
     kind: 'domestique-diagnostics',
@@ -102,11 +103,11 @@ export function diagnostics({ nav, win, storage, version, log, now, closes = nul
       maxHr: coach.anchors?.hr ?? null,
       lthr: coach.anchors?.lthr ?? null,
       ftpSetOn: has(coach.anchorsAt?.power),
-      cueSec: storage.getItem('ride-coach:cue-sec'),
+      cueSec: storage.getItem(K.cueSec),
       mock: win.document?.documentElement?.dataset?.mock ?? null,
     },
     icu: {
-      keySaved: has(json(storage, 'ride-coach:icu')?.key),
+      keySaved: has(json(storage, K.icu)?.key),
       lastRead: last && {
         ok: last.ok,
         minutesAgo: Number.isFinite(last.at) ? Math.round((now - last.at) / 60000) : null,
@@ -133,7 +134,7 @@ function setup() {
   const box = document.getElementById('diag-text');
   if (!btn || !box) return;
   btn.addEventListener('click', async () => {
-    const text = JSON.stringify(diagnostics({ nav: navigator, win: window, storage: localStorage, version: document.getElementById('version')?.textContent ?? 'dev', log: calls, now: Date.now(), closes: closeLog() }), null, 1);
+    const text = JSON.stringify(diagnostics({ nav: navigator, win: window, storage: phone, version: document.getElementById('version')?.textContent ?? 'dev', log: calls, now: Date.now(), closes: closeLog() }), null, 1);
     box.value = text;
     const kb = `${(text.length / 1024).toFixed(1)} KB`;
     try {

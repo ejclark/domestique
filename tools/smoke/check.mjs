@@ -3,20 +3,22 @@
  * Post-deploy smoke check: is the live site the build we just shipped, and
  * does the core demo path work there?
  *
- *   node tools/smoke/check.mjs --url https://ejclark.github.io/domestique/ --sha <full sha> [--no-browser]
+ *   node tools/smoke/check.mjs --url https://ejclark.github.io/domestique/ --sha <full sha> [--src <built from>] [--no-browser]
  *
  * 1. Polls version.json (cache-busted) until it names the sha.
- * 2. Fetches index.html; every stamped sheet, script and module import
+ * 2. Fetches index.html, ride.html and apps.html; every stamped sheet, script and module import
  *    (?v=<sha7>) must carry this build's stamp and return 200 (retried for
  *    ~90 s, while Pages' edges catch up).
  * 3. Opens ?smoke=1 in headless Chrome (src/smoke.js rides the demo to the
  *    summary) and reads <html data-smoke> from --dump-dom.
+ * 4. Opens every other page the build ships (pages.mjs): each must draw itself with no error.
  *
- * Prints one JSON line ({ok, sha, assets, smoke, ms, why}) and exits 1 on
+ * Prints one JSON line ({ok, sha, assets, smoke, pages, ms, why}) and exits 1 on
  * failure. Dependency-free; Chrome comes with GitHub's ubuntu runners.
  */
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { otherPages, openPages } from './pages.mjs';
 
 /**
  * Local stamped asset paths an HTML page links (href/src with ?v=).
@@ -87,10 +89,13 @@ async function waitForVersion(base, sha7, ms) {
 
 /** Every stamped asset, and every module those scripts import, must be this build's and 200. */
 async function checkAssets(base, sha7) {
-  const html = await get(`${base}?${bust()}`);
   const seen = new Set();
-  let queue = stampedRefs(html);
-  if (!queue.length) throw new Error('index.html links no stamped assets');
+  let queue = [];
+  for (const page of ['', 'ride.html', 'apps.html']) { // the list of apps, the ride page, and the list's first address
+    const refs = stampedRefs(await get(`${base}${page}?${bust()}`));
+    if (!refs.length) throw new Error(`${page || 'index.html'} links no stamped assets`);
+    queue.push(...refs.filter((r) => !queue.some((x) => x.path === r.path)));
+  }
   while (queue.length) {
     const fresh = queue.filter((r) => !seen.has(r.path));
     fresh.forEach((r) => seen.add(r.path));
@@ -104,7 +109,7 @@ async function checkAssets(base, sha7) {
 
 /** Ride the demo in headless Chrome and return the verdict. */
 function browserRide(base, chrome, budgetMs) {
-  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}?smoke=1&${bust()}`];
+  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}ride.html?smoke=1&${bust()}`];
   return new Promise((resolve) => {
     execFile(chrome, args, { timeout: 60000, maxBuffer: 32 << 20 }, (err, stdout) => {
       if (err && !stdout) return resolve(`fail: chrome ${err.code ?? err.message}`);
@@ -114,11 +119,11 @@ function browserRide(base, chrome, budgetMs) {
 }
 
 /** Run the whole check; returns the report. */
-export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000, budgetMs = 20000 }) {
+export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000, budgetMs = 20000, pages = [] }) {
   const base = url.endsWith('/') ? url : `${url}/`;
   const sha7 = sha.slice(0, 7);
   const t0 = Date.now();
-  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', ms: 0, why: '' };
+  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
   try {
     await waitForVersion(base, sha7, waitMs);
     // Pages edges can serve the old index for a few seconds after version.json flips
@@ -133,9 +138,11 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
     }
     if (browser) {
       const tb = Date.now();
-      report.smoke = await browserRide(base, chrome, budgetMs);
+      [report.smoke, report.pages] = await Promise.all([browserRide(base, chrome, budgetMs), openPages(base, pages, { chrome, sha7 })]);
       report.browserMs = Date.now() - tb;
       if (report.smoke !== 'pass') throw new Error(`demo ride: ${report.smoke}`);
+      const broken = Object.entries(report.pages).filter(([, said]) => said !== 'pass');
+      if (broken.length) throw new Error(broken.map(([page, said]) => `${page}: ${said}`).join('; '));
     }
     report.ok = true;
   } catch (err) {
@@ -148,10 +155,10 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const a = parseArgs(process.argv.slice(2));
   if (!a.url || !a.sha) {
-    console.error('usage: check.mjs --url <site url> --sha <commit> [--no-browser] [--chrome path] [--wait-ms n]');
+    console.error('usage: check.mjs --url <site url> --sha <commit> [--src built-from] [--no-browser] [--chrome path] [--wait-ms n]');
     process.exit(2);
   }
-  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000), budgetMs: Number(a['budget-ms'] || 20000) });
+  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000), budgetMs: Number(a['budget-ms'] || 20000), pages: otherPages(a.src || '.') });
   if (a['force-fail']) Object.assign(report, { ok: false, why: 'forced failure (drill)' });
   console.log(JSON.stringify(report));
   process.exit(report.ok ? 0 : 1);

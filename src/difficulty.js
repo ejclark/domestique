@@ -33,6 +33,8 @@
  * Easing is never capped above the floor: a rider who needs less gets it.
  */
 
+import { K } from './saved.js';
+
 export const NUDGE = { harder: 0.02, easier: -0.03, strong: 0.01, weak: -0.02 };
 /** Most the level may rise within one ride (ACSM 2009: 2-10% steps, low end). */
 export const RIDE_RAISE_CAP = 0.02;
@@ -41,7 +43,7 @@ export const TOTAL_CAP = 1.05;
 export const RANGE = [0.85, TOTAL_CAP];
 /** "Strong" window, as shares of the band top: at the top, not over it (story.js: over 103% is "over"). */
 export const STRONG = [0.98, 1.03];
-const KEY = 'ride-coach:level:';
+const KEY = K.level;
 
 export class Difficulty {
   /** @param {number} [level] */
@@ -99,7 +101,9 @@ export class Difficulty {
 
   /** @param {Storage} storage @param {string} plan */
   save(storage, plan) {
-    storage.setItem(KEY + plan, String(this.kept()));
+    try {
+      storage.setItem(KEY + plan, String(this.kept()));
+    } catch { /* storage full: ending the ride matters more */ }
   }
 }
 

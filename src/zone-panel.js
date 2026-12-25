@@ -9,6 +9,7 @@
  */
 
 import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time } from './zones.js';
+import { MOVING_WATTS } from './metrics.js';
 import { ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,6 +38,13 @@ export const zoneMs = () => ({ power: [...powerClock.ms], hr: [...hrClock.ms] })
 /** VO2 work so far this ride, in ms. */
 export const vo2Ms = () => vo2Time(powerClock.ms, hrClock.ms);
 
+/** A held second that turned out to have been ridden (auto-resume.js): its time goes to the zones it was ridden in, not to the zone of the second the pause ended. @param {{hr?: number|null, watts?: number|null}} s @param {number} movedMs @param {{hr: number, power: number}} anchors */
+export function giveBackZone(s, movedMs, anchors) {
+  hrClock.add(zoneIndex(s.hr, anchors.hr, HR_ZONES), movedMs);
+  powerClock.add(zoneIndex(s.watts, anchors.power, POWER_ZONES), movedMs);
+  lastMoving += movedMs;
+}
+
 /** Nothing to draw up front since the zone dials were retired (Dec 19); kept so callers stay simple. */
 export function setupZones() {}
 
@@ -47,6 +55,22 @@ export function resetZones() {
   reserve?.reset();
   lastAt = null;
   lastMoving = 0;
+}
+
+/**
+ * The seconds ridden before this page opened, for a ride that goes on: without them the whole ride so far landed in the zone
+ * of the first second back.
+ * @param {{watts?: number|null, hr?: number|null, held?: boolean}[]} samples one a second @param {{hr: number, power: number}} anchors @param {number} movingMs the ride's moving time so far (metrics.js)
+ */
+export function catchUpZones(samples, { hr: maxHr, power: ftp }, movingMs) {
+  reserve = new Reserve(ftp);
+  for (const s of samples) {
+    reserve.tick(s.held ? 0 : s.watts, 1);
+    if (s.held || !(Number.isFinite(s.watts) ? s.watts >= MOVING_WATTS : s.hr > 0)) continue;
+    hrClock.add(zoneIndex(s.hr, maxHr, HR_ZONES), 1000);
+    powerClock.add(zoneIndex(s.watts, ftp, POWER_ZONES), 1000);
+  }
+  lastMoving = movingMs;
 }
 
 /**
