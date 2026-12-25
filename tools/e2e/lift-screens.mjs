@@ -71,6 +71,8 @@ const walk = (name, store) => ({
         for (const f of faults(v)) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
       }
     };
+    /** One lifter uses the buttons, the other never touches the page after Start: a word does what each button does. */
+    const press = async (id, words) => { if (store) await p.evaluate(`document.getElementById('${id}').click()`); else await say(words); await run(store ? 1200 : 2500); };
     /** Look once at each kind of moment of each lift. */
     const once = async (key, what) => { if (!looked.has(key)) { looked.add(key); await look(what); } };
     await p.evaluate(`document.getElementById('start').click()`);
@@ -81,12 +83,12 @@ const walk = (name, store) => ({
       if (s.screen === 'ready') { await once('ready', 'before the first set'); await say('ready'); await run(1200); }
       else if (s.screen === 'set') {
         await once(`set ${s.now} ${s.count}`, 'a set');
-        if (s.count === 'finished' || !s.count) { await p.evaluate(`document.getElementById('done').click()`); await run(1200); } else await run(3000);
+        if (['finished', 'own', ''].includes(s.count)) { if (s.count === 'own') await run(6000); await press('done', 'done'); } else await run(3000);
       } else if (s.screen === 'rest') {
         await once(`rest ${s.now}`, 'a rest');
         if (!looked.has('options')) {
-          for (const id of ['options', 'set-was']) { await p.evaluate(`document.getElementById('${id}').click()`); await run(900); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
-          await p.evaluate(`document.getElementById('rir-row').children[2].click()`);
+          for (const [id, words] of [['options', 'options'], ['set-was', 'fix last set']]) { await press(id, words); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
+          if (store) await p.evaluate(`document.getElementById('rir-row').children[2].click()`); else { await say('two left'); await run(3000); }
         }
         if (s.held === 'true') { await once(`held ${s.now}`, 'waiting for them'); await say('ready'); await run(1200); } else await run(6000);
       } else { await once('last', 'after the last set'); await say('two left'); await run(9000); }

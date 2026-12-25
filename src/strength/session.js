@@ -102,6 +102,9 @@ export class Session {
     return this.steps[this.i + 1] ?? null;
   }
 
+  /** The set under way goes by the figure's 'count' or at their 'own' pace (main.js); kept with the set, since the first is the harder one. @type {'count'|'own'|null} */
+  by = null;
+
   /** Start the first set. */
   start(now) {
     this.startedAt = now;
@@ -178,7 +181,7 @@ export class Session {
     this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < setMs(s) / 3;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), t: now, ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), t: now, ...(this.by && { by: this.by }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;

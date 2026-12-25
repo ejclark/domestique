@@ -13,12 +13,21 @@
 import { repPhase } from './card.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
+import { EXERCISES } from './library.js';
 
 const DAY_MS = 86400000;
 
-/** Different days with this lift before it is learning, then known. Our own numbers. */
-export const LEARNING = 3;
-export const KNOWN = 6;
+/**
+ * Different days with a lift before it is learning, then known: a curl is learned sooner than a press, and a press sooner
+ * than a squat or a hinge. Our own numbers, near the few days a first strength test takes to settle.
+ */
+export const FADE = { small: [1, 3], press: [2, 4], legs: [3, 5] };
+const LEGS = ['quads', 'hamstrings', 'glutes'];
+/** @param {string} ex @returns {[number, number]} */
+export function fadeOf(ex) {
+  const { kind, muscles = [] } = EXERCISES[ex] ?? {};
+  return kind === 'isolation' ? FADE.small : LEGS.includes(muscles[0]) ? FADE.legs : FADE.press;
+}
 /** Away from it for longer than this, a level back. */
 export const LONG_GAP_DAYS = 28;
 
@@ -53,12 +62,22 @@ function daysOf(ex, sessions) {
  */
 export function teachLevel(ex, sessions, now, { said = null } = {}) {
   const days = daysOf(ex, sessions);
-  let level = days.length < LEARNING ? 1 : days.length < KNOWN ? 2 : 3;
+  const [learning, known] = fadeOf(ex);
+  let level = days.length < learning ? 1 : days.length < known ? 2 : 3;
   if (days.length && now - days[0] > LONG_GAP_DAYS * DAY_MS) level = Math.max(1, level - 1);
   if (said === 'known') level = 3;
   if (said === 'help') level = 1;
   return { level, turn: days.length };
 }
+
+/**
+ * A workout's steps, with the lifts they know marked to go at their own pace (count.js, pace.js).
+ * @param {object[]} steps @param {object[]} sessions @param {number} now @param {Record<string, number>} [known] lifts they said they know
+ */
+export const atOwnPace = (steps, sessions, now, known = {}) => {
+  const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => teachLevel(ex, sessions, now, { said: known[ex] ? 'known' : null }).level === 3));
+  return own.size ? steps.map((s) => (own.has(s.ex) ? { ...s, own: true } : s)) : steps;
+};
 
 /**
  * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then a

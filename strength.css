@@ -125,6 +125,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-rep path { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .st-rep-way { stroke: var(--track); }
 .st-rep-now { stroke: var(--ok); stroke-dasharray: var(--in, 0) 2; opacity: min(1, var(--in, 0) * 60); }
+#live[data-count="own"] .st-rep-now { stroke: var(--mark-cyan); } /* a beat to lower to, not a count */
 /* The lift in three short steps, beside it in a rest */
 .st-steps-3 { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 8px; align-content: center; }
 .st-steps-3[hidden] { display: none; }

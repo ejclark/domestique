@@ -20,7 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
-import { teachLevel, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -105,10 +105,13 @@ const sayFor = (step) => {
 let drawnOn = 0;
 const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
 
+/** A workout as its sets, the lifts they know at their own pace. */
+const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: store.data.superset, kit }), store.sessions, Date.now(), store.data.known);
+
 /** When it would be over, starting now: the number a morning is planned on. */
 function drawDoneBy() {
   if (run || $('pick').hidden || !vm) return;
-  const steps = buildSteps(vm.workout, { superset: store.data.superset, kit: store.kit });
+  const steps = stepsFor(vm.workout, store.kit);
   $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
@@ -387,7 +390,13 @@ function countFor(events) {
   for (const ev of events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'undone') { run.count?.off(); }
+    setBy();
   }
+}
+
+/** How the set under way is done, for the set's own record: with the figure's count, or at their own pace. The two are never compared. */
+function setBy() {
+  run.session.by = run.demo ? null : run.count && !run.count.isOff && !run.count.own ? 'count' : 'own';
 }
 
 /** Ticks for the 3, 2, 1 and the first rep, and room for the coach to finish its line. The count itself is silent. */
@@ -415,12 +424,15 @@ function countDo(what, n = 0) {
     if (store.data.count === false) store.setPrefs({ count: true });
     run.count ??= new RepCount(run.session.step, { now });
     run.count.again(now, LEAD);
+    const { ex } = run.session.step; // they want this lift counted: the rest of its sets too
+    run.session.steps = run.session.steps.map((s) => (s.ex === ex && s.own ? { ...s, own: false } : s));
   } else if (!run.count) return false;
   else if (what === 'at') return run.count.at(n, now) && (draw(), true);
   else if (what === 'pace') {
     run.count.pace(n, now);
     run.slow = run.count.slow;
   }
+  setBy();
   draw();
   return true;
 }
@@ -452,6 +464,7 @@ function teachDo(what) {
   if (!step) return false;
   if (what === 'options' || what === 'fixset') return restOpen(what);
   if (what === 'known') {
+    run.session.steps = run.session.steps.map((s) => (s.ex === step.ex ? { ...s, own: true } : s)); // its own pace from the next set on
     store.setPrefs({ known: { ...store.data.known, [step.ex]: Date.now() } });
     run.said = { ...run.said, [step.ex]: 'known' };
     run.look = null;
@@ -476,7 +489,7 @@ function checkFor(session) {
     vm = view();
     if (session.phase !== 'ready' || run?.session !== session) return;
     run.workout = easy ? goEasy(vm.workout) : vm.workout;
-    session.steps = buildSteps(run.workout, { superset: store.data.superset, kit: run.kit });
+    session.steps = stepsFor(run.workout, run.kit);
     draw();
   };
   return {
@@ -515,7 +528,7 @@ function begin(demo, picked = null, open = null) {
   } else {
     const workout = picked ?? vm.workout;
     const kit = store.kit;
-    const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
+    const session = new Session(stepsFor(workout, kit));
     run = { demo: false, session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.pace = new Pace(session.steps, now);
     const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());

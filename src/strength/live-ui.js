@@ -81,7 +81,7 @@ const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side ==
 /** The line over the lift's name during a set. Colour does the rest: cyan while nothing counts, lime when it does (strength-wide.css). */
 export function countLabel(v, step) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
-  if (!v || v.state === 'off') return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
+  if (!v || ['off', 'own'].includes(v.state)) return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
   if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
@@ -98,7 +98,7 @@ export function drawRep(v, ex) {
   host.hidden = !v || v.state === 'off';
   if (host.hidden) return;
   if (!host.innerHTML) host.innerHTML = `<svg viewBox="0 0 70 50" focusable="false">${['st-rep-way', 'st-rep-now'].map((c) => `<path class="${c}" pathLength="1" d="M6 6C16 20 20 42 34 42S54 22 64 4"/>`).join('')}</svg>`;
-  host.dataset.up = String(moveFor(ex)?.starts === 'bottom');
+  host.dataset.up = String(moveFor(ex)?.starts === 'bottom' && v.state !== 'own'); // at their own pace the mark is only ever the way down
   host.setAttribute('style', `--in: ${repDrawn(v, ex).toFixed(3)}`);
 }
 
@@ -110,9 +110,9 @@ export function drawCount(v, on) {
   if (big.textContent !== n) big.textContent = n;
   big.hidden = !n;
   document.getElementById('count-ctl').hidden = !on;
-  const again = !v || v.state === 'off' ? 'Count my reps' : ['watch', 'switch'].includes(v.state) ? 'Start now' : 'Start over';
+  const again = !v || ['off', 'own'].includes(v.state) ? 'Count my reps' : ['watch', 'switch'].includes(v.state) ? 'Start now' : 'Start over';
   document.getElementById('count-again').textContent = again;
-  document.getElementById('count-off').hidden = !v || v.state === 'off';
+  document.getElementById('count-off').hidden = !v || ['off', 'own'].includes(v.state);
 }
 
 /** A new lift's points side by side, a guideline on each (teach.js). null hides them. @param {string|null} ex */
