@@ -63,7 +63,7 @@ test('one person’s delete and weekly clean-up leave the other’s alone', asyn
   assert.deepEqual(h.db.prepare('SELECT id FROM notes').all().map((r) => r.id), ['b']);
 });
 
-/** Just enough of the browser's row store for idbRows() in saved.js. */
+/** Just enough of the browser's row store for idbRows() in saved.js. A row whose id is `bad` can't be read, and then nor can the whole list, as in Chrome. */
 function rowStore() {
   const dbs = new Map();
   const soon = (f) => setTimeout(f, 0);
@@ -75,9 +75,10 @@ function rowStore() {
       const transaction = () => {
         const tx = {};
         const done = (result) => { soon(() => tx.oncomplete()); return { result }; };
+        const failed = () => { tx.error = new Error('Failed to read'); soon(() => tx.onerror()); return {}; };
         tx.objectStore = () => ({
-          put: (r) => done(void rows.set(r.id, structuredClone(r))), get: (id) => done(structuredClone(rows.get(id))),
-          getAll: () => done([...rows.values()].map((r) => structuredClone(r))), delete: (id) => done(void rows.delete(id)),
+          put: (r) => done(void rows.set(r.id, structuredClone(r))), get: (id) => (id === rows.bad ? failed() : done(structuredClone(rows.get(id)))),
+          getAll: () => (rows.bad ? failed() : done([...rows.values()].map((r) => structuredClone(r)))), getAllKeys: () => done([...rows.keys()]), delete: (id) => done(void rows.delete(id)),
         });
         return tx;
       };
@@ -88,6 +89,34 @@ function rowStore() {
   };
   return { open, dbs };
 }
+
+/** Found by a second reader: the round went on past the ride that can't be read, and what follows it did not. */
+test('a ride discarded on the other device takes its bests along, also while another one here can’t be read', async () => {
+  const was = [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent];
+  try {
+    const h = home();
+    const other = asker(HOME, (await signIn(h)).token, h.fetch);
+    const send = async (row, changed, headers) => other(`/row/ride/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...headers }, body: await pack({ ...row, changed }) });
+    const [mine, theirs, odd] = [200, 300, 100].map((w, i) => ({ id: T + i, sum: { bests: [{ sec: 60, w }] } }));
+    for (const r of [mine, theirs, odd]) await send(r, r.id);
+    const { storage } = await signIn(h);
+    const store = rowStore();
+    const heard = [];
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent, globalThis.fetch] = [store, storage, (e) => void heard.push(e.type), h.fetch];
+    const go = () => copyNow({ doc: { body: { dataset: {} }, getElementById: () => null }, storage, where: { home: HOME } });
+    assert.equal((await go()).did, 'all');
+    assert.equal(loadBests(storage)[60], 300);
+    await send(theirs, T + 100, { 'x-gone': String(T + 100) });
+    store.dbs.get('domestique-history').bad = odd.id;
+    heard.length = 0;
+    assert.equal((await go()).did, 'later');
+    assert.ok(store.dbs.get('domestique-history').get(theirs.id).discarded);
+    assert.equal(loadBests(storage)[60], 200);
+    assert.ok(heard.includes('domestique:came'));
+  } finally {
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = was;
+  }
+});
 
 test('"I closed the page while my new phone was copying." What had come is in the lifting list and the bests already', async () => {
   const was = [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent];

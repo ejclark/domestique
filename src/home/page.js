@@ -164,7 +164,11 @@ if (root) {
   let turn = 0;
   let html = '';
   let tried = false;
-  const rowsOf = async (kind, unread) => ((await records(kind)?.all().catch(unread)) ?? []).filter((r) => !r.discarded);
+  const rowsOf = async (kind, unread) => {
+    const all = await records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
+    if (all?.unread) unread();
+    return (all?.rows ?? []).filter((r) => !r.discarded);
+  };
   const draw = async ({ focus = false } = {}) => {
     const mine = turn += 1;
     let unsure; // rows this device can't read: nothing is known of them, so no tick
