@@ -23,6 +23,17 @@ says what it would do. The repo is public: nothing personal in a picture, and ta
 Anywhere a picture goes, a moving page goes too: a 16 by 9 `.html` with everything it needs inside it. It plays from its start
 each time it is shown. A clip works as an animated PNG (`ffmpeg -i in.webm -plays 0 -f apng out.png`).
 
+## Show the map
+
+```sh
+node tools/local/pick.mjs --map                       # the map fills the screen
+node tools/local/pick.mjs --map map.json              # the same, redrawn from this file (its shape: map/map.json)
+node tools/local/pick.mjs --map map.json --quiet      # redrawn, but what is on the screen stays
+```
+
+M, or `#map`, shows it from anywhere, and M again goes back. The tool refuses data the map can't draw. These pushes, like a new
+round, carry no code, so they need no test run.
+
 ## Move around
 
 Arrow keys, or the address: `#3` is round 3, `#3-2` its second card, no `#` is the newest.
