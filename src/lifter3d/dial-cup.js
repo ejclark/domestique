@@ -10,7 +10,7 @@ import { fingers } from './lifts/hands.js';
 import { SLOTS } from './dial-stack.js';
 
 /** In the chest's own terms, from the middle between his shoulders. bell: up and ahead, lean: its top back toward him, degrees. hand: how far to the side, along the fingers and under the plate the wrist sits, which way the fingers point (in: toward the middle), tilt, elbow: which way it points. */
-export const CUP = { bell: [-0.1123, 0.2116], lean: 6, side: 0.0803, along: -0.0153, under: 0.0276, turn: 3.3, tilt: -0.7, elbow: [0.18, -1.44, 0.09], bend: [15, 32, 42], thumb: 0.46, flat: 30 };
+export const CUP = { bell: [-0.1123, 0.2116], lean: 6, side: 0.0823, along: -0.0153, under: 0.0286, turn: 3.3, tilt: -0.7, elbow: [0.18, -1.44, 0.09], bend: [15, 32, 42], thumb: 0.46, flat: 30 };
 /** Where the dumbbell and each hand go for a chest turned like this, from the middle between the shoulders. */
 export function cupAt(chest, c = CUP) {
   const own = (o, u, a) => turn(chest, [o, u, a]), l = rad(c.lean), f = rad(c.turn), t = rad(c.tilt), axis = own(0, Math.cos(l), -Math.sin(l)), ahead = own(0, Math.sin(l), Math.cos(l)), at = own(0, ...c.bell);

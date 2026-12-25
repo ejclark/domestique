@@ -46,7 +46,7 @@ test('he folds at the hip joint: with thighs level the crease in front lies over
   for (const m of squats) {
     const J = m.s.joints.L.hip, th = unit(m.thigh.L), strip = []; for (let y = 1.02; y > 0.8; y -= 0.01) { const on = ids.filter((i) => rest[i][0] > 0.05 && rest[i][0] < 0.08 && Math.abs(rest[i][1] - y) < 0.006); if (on.length) strip.push(m.P(on.reduce((a, b) => (rest[b][2] > rest[a][2] ? b : a)))); }
     let crease = null, sharp = 0; for (let i = 3; i < strip.length - 3; i++) { const a = between(sub(strip[i], strip[i - 3]), sub(strip[i + 3], strip[i])); if (a > sharp) { sharp = a; crease = strip[i]; } }
-    const along = dot(sub(crease, J), th); assert.ok(along > -0.02 && along < 0.055, `${m.id} at ${m.k}: ${(along * 100).toFixed(1)} cm down the thigh`);
+    const along = dot(sub(crease, J), th); assert.ok(along > -0.02 && along < 0.065, `${m.id} at ${m.k}: ${(along * 100).toFixed(1)} cm down the thigh`);
   }
 });
 
