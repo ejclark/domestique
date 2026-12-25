@@ -333,3 +333,11 @@ test('the voice turns an answer down the moment it is handed over: it is on the 
   const { speak } = r.director.out; r.director.out.speak = (text) => { speak(text); r.talk.voiceless(text); };
   await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(3000); assert.deepEqual(onScreen, [LONG]);
 });
+
+test('an answer the coach\'s cues cut off twice is on the screen to read, not said a third time', async () => {
+  const r = wired({ reply: onlyAsked }); const onScreen = []; const { show } = r.talk; r.talk.show = (x, state, o) => { if (o?.mute) onScreen.push(x); show(x, state, o); };
+  await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(300); r.director.say('Rest in 10 seconds.', 'step');
+  await until(r, 3); assert.equal(r.said().filter((x) => x === LONG).length, 2); assert.deepEqual(onScreen, []);
+  await r.wait(300); r.director.say('Rest. Ease under 110 watts.', 'step'); await r.wait(20000);
+  assert.deepEqual(onScreen, [LONG]); assert.equal(r.said().filter((x) => x === LONG).length, 2);
+});

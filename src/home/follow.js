@@ -25,12 +25,12 @@ const ago = (at, now) => {
   return min < 1 ? 'just now' : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} days ago`;
 };
 
-/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark */
-export const homeLine = (mark, now = Date.now()) => (mark.at ? `Copied online, checked ${ago(mark.at, now)}` : 'Copying…');
+/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark @param {number} [only] workouts on this device alone */
+export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `Copied online, checked ${ago(mark.at, now)}` : 'Copying…');
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
- * @param {{home: string|null}} where @param {object|null} me signedIn() @param {{at: number|null}} mark
+ * @param {{home: string|null}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
  * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
@@ -41,8 +41,10 @@ export function homeWay(where, me, mark, round = null, now = Date.now(), { off =
   const title = 'You';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at > (mark.at ?? 0) ? round.did : ''; // another page's round may have ended well since
-  if (did === 'later' || did === 'stopped') return { state: 'waits', title, note: 'Will sync later' };
-  if (!mark.at || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
+  const alone = mark.only ? `${mark.only} only on this phone` : '';
+  if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
+  if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
+  if (alone) return { state: 'waits', title, note: alone };
   return { state: now - mark.at <= STALE ? 'copied' : 'going', title, note: `Synced ${ago(mark.at, now)}` };
 }
 
@@ -50,6 +52,28 @@ const FACE = '<circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
 const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', waits: '<circle class="hw-wait" cx="19.500" cy="18.500" r="3"/>' };
 /** The same small button on every page that has one. */
 export const wayHtml = ({ state, title, note }) => `<a href="devices.html" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
+
+/** Something was saved here: until the next look nobody may call it copied, also after this page closes. @param {Storage} storage */
+export function doubt(storage) {
+  const me = signedIn(storage);
+  if (!me) return;
+  try {
+    storage.setItem(K.homeMark, JSON.stringify({ ...markOf(storage, me.person), unsure: Date.now() }));
+  } catch { /* a full phone: this page says it's syncing, as it did */ }
+}
+
+/**
+ * Ask the browser not to clear what is saved to make room, once something worth keeping is: a ride or a lift, whichever page.
+ * Chrome decides by itself and asks nobody (ADR 0085). It never stops the person clearing it, or losing the phone.
+ * @param {{persist?: () => Promise<boolean>, persisted?: () => Promise<boolean>}} [store] @returns {Promise<boolean>} whether it is protected
+ */
+export async function protect(store = globalThis.navigator?.storage) {
+  try {
+    return Boolean((await store?.persisted?.()) || (await store?.persist?.()));
+  } catch {
+    return false;
+  }
+}
 
 /** What another tab may change about being signed in. */
 export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
@@ -64,19 +88,23 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const rows = { ride: records('ride'), lift: records('lift') };
     const { rideCame, liftCame } = await import('./arrive.js');
     const run = async () => {
-      const came = [];
+      let some = false;
+      const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
         busy: () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token,
-        came: (kind, row, had) => came.push([kind, row, had]),
+        // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
+        came: (kind, row, had) => {
+          some = true;
+          if (kind === 'lift') liftCame(storage, row);
+          else if (row.discarded) gone.push([row, had]);
+          else rideCame(storage, row, had);
+        },
       });
-      const kept = came.some(([k]) => k === 'ride') ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
-      for (const [kind, row, had] of came) {
-        if (kind === 'lift') liftCame(storage, row);
-        else rideCame(storage, row, had, kept.filter((x) => x.id !== row.id).map((x) => x.sum ?? {}));
-      }
+      const kept = gone.length ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
+      for (const [row, had] of gone) rideCame(storage, row, had, kept.map((x) => x.sum ?? {}));
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
-      if (came.length) dispatchEvent(new CustomEvent('domestique:came'));
+      if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
     };
     return navigator.locks ? navigator.locks.request('domestique-home', run) : run();
@@ -95,6 +123,8 @@ export function drawWay({ doc = document, storage = phone, where = WHERE, round 
     at.innerHTML = way ? wayHtml(way) : '';
   }
 }
+
+if (globalThis.document?.querySelector) addEventListener('domestique:kept', () => protect());
 
 if (globalThis.document?.querySelector && WHERE.home) {
   let timer = null;
@@ -119,7 +149,7 @@ if (globalThis.document?.querySelector && WHERE.home) {
   };
   draw();
   soon();
-  addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { draw('kept'); soon(); } }); // one that came from the home needn't go back
+  addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { doubt(phone); draw('kept'); soon(); } }); // one that came from the home needn't go back
   addEventListener('pageshow', (e) => { if (e.persisted) { draw(); soon(); } }); // back from signing in, or out
   addEventListener('storage', (e) => { if (HOME_KEYS.includes(e.key)) draw(); }); // signed in or out in another tab
   document.addEventListener('visibilitychange', () => {

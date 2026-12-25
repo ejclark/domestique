@@ -1,4 +1,4 @@
-# 0085 Rides are broken on purpose: a few rules, seeded trouble, no AI
+# 0098 Rides are broken on purpose: a few rules, seeded trouble, no AI
 
 - Status: accepted
 - Date: 2026-12-24
@@ -17,9 +17,9 @@ thought of. Nothing tried what we hadn't: a strap that drops while the voice fai
   about five seconds. Sensors, Claude, microphone and voice are all stand-ins: nothing leaves the machine, nothing costs money.
 - **Causes, not counts.** `shrink.mjs` rides each break again and takes trouble away until it holds. What is left is the
   cause. Ranked by how bad times how likely; how likely is a judgment, written beside each kind of trouble.
-- **Two places it runs.** Seven fixed rides in `npm test` where there is a Chrome (about 15 s), one for each trouble that once
+- **Two places it runs.** Ten fixed rides in `npm test` where there is a Chrome (about 15 s), one for each trouble that once
   broke the page. New rides for 15 minutes every night (`nightly-ux.yml`), red only when a cause is not on the `KNOWN` list.
-- **It has to prove itself.** Each night six fixed bugs are put back in copies (`fixed.mjs --plants`) and must be caught.
+- **It has to prove itself.** Each night eight fixed bugs are put back in copies (`fixed.mjs --plants`) and must be caught.
 
 ## Options weighed
 - AI riders judging each ride: costs money per ride and can't be replayed.

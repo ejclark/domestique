@@ -59,7 +59,7 @@ export async function drive({ ride, truth: T }) {
     mishear: () => { T.mishear = true; }, music: () => { T.music = true; },
     nomic: (t) => { c.mic.how = t.of; c.cutMic(); },
     voice: (t) => { c.voice.how = t.of; },
-    lock: (t) => { c.hide(true); if (t.of === 'asleep') { c.sleep(t.sec); T.away += t.sec; T.gapAt = T.sec; T.gap += t.sec; } },
+    lock: (t) => { c.hide(true); if (t.of === 'asleep') { c.sleep(t.sec); T.away += t.sec; T.gapAt = T.sec; T.gap += t.sec; if (T.paused) T.held += t.sec; } },
     call: () => { c.mic.how = 'taken'; c.cutMic(); speechSynthesis.cancel(); c.hide(true); c.voice.how = 'fails'; },
     full: (t) => { c.store.full = t.of; T.wasFull = true; },
     clock: (t) => { c.jump(t.of); T.slack += 6; T.stepSlack += 6; },
@@ -73,8 +73,8 @@ export async function drive({ ride, truth: T }) {
       if (is) { T.paused = true; T.legs = false; }
     },
     legs: () => { T.legs = false; },
-    replan: (t) => { document.querySelector(`[data-plan="${t.of}"]`)?.click(); T.plan = t.of; Object.assign(T, { idx: 0, into: 0, done: !PLANS[t.of].steps.length, stepAt: T.sec, stepSlack: 6 }); },
-    effort: (t) => { document.querySelector(t.of > 0 ? '#effort-up' : '#effort-down')?.click(); },
+    replan: (t) => { document.querySelector(`[data-plan="${t.of}"]`)?.click(); T.plan = t.of; Object.assign(T, { idx: 0, into: 0, done: !PLANS[t.of].steps.length, stepAt: T.sec, stepSlack: 6, aimAt: w.now() }); },
+    effort: (t) => { T.aimAt = w.now(); document.querySelector(t.of > 0 ? '#effort-up' : '#effort-down')?.click(); },
   };
   const end = {
     drop: (t) => both(t).forEach((k) => { c.sensors[k].inRange = true; }), slowlink: (t) => { c.sensors[t.of].hang = false; },
@@ -168,13 +168,15 @@ export async function drive({ ride, truth: T }) {
     }
     const recent = (k, ms) => c.sensors[k].sent.filter((x) => w.now() - x.at <= ms).map((x) => x.v);
 
-    /* RULE clock-wrong */
+    /* RULE clock-wrong: the time ridden; it waits while paused (src/paused.js) */
+    if (T.paused) T.held += 1;
+    const rode = T.sec + T.away - T.held;
     const shown = secs(text('#clock'));
     if (shown === null) offClock += 1;
     else {
-      const off = shown - T.sec - T.away;
+      const off = shown - rode;
       offClock = Math.abs(off) > T.slack ? offClock + 1 : 0;
-      if (offClock > 3) { fail('clock-wrong', `the ride clock shows ${shown} s and ${T.sec + T.away} s went by`); T.slack = Math.abs(off) + 4; }
+      if (offClock > 3) { fail('clock-wrong', `the ride clock shows ${shown} s and ${rode} s were ridden`); T.slack = Math.abs(off) + 4; }
     }
     if (shown === null && offClock > 3) fail('clock-wrong', 'no ride clock on the screen');
 
@@ -196,7 +198,7 @@ export async function drive({ ride, truth: T }) {
       /* RULE target-wrong: the target on the screen is the one last said */
       const aimed = text('.ss-aim')?.match(/\d+/g)?.map(Number);
       const lastSaid = heard().findLast((s) => /\d+ to \d+ watts|under \d+ watts/.test(s.text) && !/ in \d+ seconds|Next:/.test(s.text));
-      const line = lastSaid && w.now() - lastSaid.at > 3000 && w.now() - lastSaid.at < 8000 && T.sec - T.stepAt > 3 ? lastSaid.text.match(/(\d+) to (\d+) watts|under (\d+) watts/) : null;
+      const line = lastSaid && lastSaid.at > (T.aimAt ?? 0) && w.now() - lastSaid.at > 3000 && w.now() - lastSaid.at < 8000 && T.sec - T.stepAt > 3 ? lastSaid.text.match(/(\d+) to (\d+) watts|under (\d+) watts/) : null;
       if (line && aimed && ride.mode === 'power') {
         const spoken = line[3] ? [Number(line[3])] : [Number(line[1]), Number(line[2])];
         offTarget = spoken.at(-1) !== aimed.at(-1) ? offTarget + 1 : 0;

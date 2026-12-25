@@ -44,7 +44,7 @@ in the workout; and the icons on top were too small to tap.
   best the rider has held on a wheel sensor (`speed-moment.js`). A number no sensor gives takes no room.
 - **Paused, said the same way on every view** (added Dec 25; `paused.js`, `paused.css`; the owner: "we should be able to clearly tell"). Until
   then two views named it, and on the others the clock ran on beside a red dot. Now one sign stands joined to the bar, with how long; the
-  ride goes grey and steps back, except the big heart rate, which is live; Resume is the one lime thing. The bar's clock shows time without
+  ride goes grey and steps back, the heart rate too (as in the picture the owner approved; its number still moves); Resume is the one lime thing. The bar's clock shows time without
   pauses (`heldMs`, metrics.js); `elapsedMs` still runs for the records and the file. Nothing is asked of a rider standing still: no
   "on target", push or ease. Everything he could press he still can, in its place. The sign's 72 px (56 on a short phone) come out of
   the drawing's foot, so Overview shows fewer next steps. The target bar, once asked for, lies over a new version's offer for its 5 s. On

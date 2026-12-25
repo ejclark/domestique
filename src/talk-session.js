@@ -1031,7 +1031,12 @@ export class Talk {
     const said = director.line;
     const look = () => {
       if (!this.live || reply.giving !== giving) return; // his own words or a tap stopped it, or it was said
-      if (said?.cut || director.line !== said) return void (!director.hushed && !this.facts()?.hot && reply.cut(giving.text) && this.repay(this.now(), line));
+      if (said?.cut || director.line !== said) {
+        if (director.hushed || this.facts()?.hot) return;
+        if (reply.cut(giving.text)) this.repay(this.now(), line);
+        else if (giving.again && giving.cut) this.show(line(), 'answer', { mute: true }); // cut off twice: not said a third time, but there to read
+        return;
+      }
       if (this.now() < director.until || this.playing()) this.setTimer(look, LOOK_MS);
     };
     this.setTimer(look, LOOK_MS);

@@ -22,9 +22,6 @@ function head(kind, label, m, h = 34) {
   </g>${statusText(m, W - 46, 21, 'cl-fz', 'end')}`;
 }
 
-/** The heart beats on through a pause, so its big number keeps its colour while the rest goes grey (paused.css). */
-const LIVE = (m) => (m.kind === 'hr' ? ' hr-live' : '');
-
 export const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** The zone in words, and once the heart is in the last zone, how many beats are left ("Z5 · 3 to max"). */
@@ -63,7 +60,7 @@ function zoneBar(ms, x, y, w, label) { // y: the label's baseline; the bar ends 
  */
 function folded(kind, label, m, unit, facts, zones, lead) {
   const p = [head(kind, label, m)];
-  p.push(`<text class="cl-fv${LIVE(m)}" x="20" y="68">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
+  p.push(`<text class="cl-fv" x="20" y="68">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
   facts.forEach(([k, v, u], i) => {
     const x = 188 + i * 74;
     p.push(`<text class="cl-k" x="${x}" y="42">${k}</text><text class="cl-v" x="${x}" y="68">${v ?? '--'}${u ? `<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan>` : ''}</text>`);
@@ -220,7 +217,7 @@ export function gaugeNumber(m, { cls = '', y = CY - 16 } = {}) {
   const ico = ICONS[name].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
   return `<g class="cl-ico" data-icon="${name}" transform="translate(${CX - 15.6} ${CY - 98}) scale(1.3)">${ico}</g>`
     // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
-    + `<text class="cl-big ${cls}${LIVE(m)}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
+    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
 }
 
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
@@ -329,7 +326,7 @@ export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) 
   const half = edges.length * 4.1; // half its width at 14 px, so the words stay over the strip
   const mid = m.tab ? x + ((m.tab[0] + m.tab[1]) / 2) * (w / n) : x + w / 2;
   const said = (t) => t || '\u00a0'; // an empty text has no node, and the morph would rebuild the drawing
-  return `<text class="sc-v${LIVE(m)}" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? '--'}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
+  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? '--'}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
     + `<text class="ov-wz" x="${x + w}" y="${y - 21}" text-anchor="end">${said(act ? place : '')}</text>`
     + `<text class="ov-w sc-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || missing)}" data-long="${act.length > 11}" x="${x + w}" y="${y}" text-anchor="end">${said(act || place)}</text>`
     + zoneStrip(x, y + 18, w, n, m, 18, true)
@@ -356,7 +353,7 @@ export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast
   const px = 18 + size * 1.98; // three digits wide, and a breath
   const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
     nudge ? `<rect class="ov-pm" x="${nx}" y="${f1(top - 2)}" width="30" height="21" rx="7"/><text class="ov-pmt" x="${nx + 15}" y="${f1(top + 14)}" text-anchor="middle">\u00b1</text>` : '',
-    `<text class="ov-v${LIVE(m)}" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
     pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
     `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || c.lost)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
     `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${act ? place : ''}</text>`,

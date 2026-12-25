@@ -135,9 +135,9 @@ test('a heart near its limit asks nobody to ease off during a pause: the target 
   assert.match(effortBandText(c), /\d+–\d+ W/);
 });
 
-test('Q: Is that my heart now, or from before? The big heart rate keeps its colour, and nothing else in the drawing does', () => {
-  for (const [view, svg] of Object.entries(views(at({ watts: 0, mode: 'hr' })))) assert.equal((svg.match(/hr-live/g) ?? []).length, 1, view);
-  assert.doesNotMatch(dialClusterSvg(at({ watts: 0 }).n.power, { other: { text: '', rpm: '' } }), /hr-live/);
+test('Q: Am I paused? Every drawing goes grey whole, the heart rate too, as in the picture he said yes to (Dec 25)', () => {
+  const css = read('paused.css');
+  assert.match(css, /:is\(#cluster-view, #glance\) svg \{ filter: var\(--still\); \}/);
 });
 
 test('Q: Did the screen change its shape on me? On a short phone the next step moves into the line, and nothing else goes', () => {

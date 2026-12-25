@@ -35,14 +35,13 @@ body[data-riding='true'][data-paused='true'][data-view='all'] { --clear: calc(ma
 body[data-riding='true'][data-paused='true'][data-view='all']:has(.ride > .talk-bar:not([data-strip='quiet'])) { --clear: calc(max(10px, env(safe-area-inset-bottom)) + 84px + var(--sign) + var(--strip) + var(--strip-gap)); }
 body[data-riding='true'][data-paused='true'][data-view='all'] :is(#update-note, .pause-notes):not([hidden]) { bottom: var(--clear); }
 
-/* 2. The ride goes still: its colours drain and it steps back, the same on every view. Only the big heart rate stays as it was
-   (cluster-draw.js), because the heart is the one thing still going. */
+/* 2. The ride goes still: its colours drain and it steps back, the same on every view. The heart rate
+   goes grey with the rest, as in the picture Eric said yes to (Dec 25); its number still moves. */
 body[data-riding='true'][data-paused='true'] { --still: grayscale(1) opacity(0.6); }
 /* Workout and Data are for reading, and a stop is when he reads: they step back less */
 body[data-riding='true'][data-paused='true'][data-view='all'] { --still: grayscale(1) opacity(0.8); }
 body[data-riding='true'][data-paused='true'] .ride > :is(#trace, #story, #session, #data-feed, #plan, #power-view, #chart, .tiles, .mini),
-body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) svg:not(:has(.hr-live)),
-body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) :is(svg, g):has(.hr-live) > :not(.hr-live, :has(.hr-live)) { filter: var(--still); }
+body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) svg { filter: var(--still); }
 
 /* 3. What he can press keeps its colour and its place. Overview draws its ± inside the ride that goes grey, so there the
    real button stands on that spot, which cluster-views.js finds */

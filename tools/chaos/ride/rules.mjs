@@ -1,5 +1,5 @@
 /**
- * The rules every ride has to keep, whatever goes wrong (ADR 0085), in plain words, and the breaks we know of and live with
+ * The rules every ride has to keep, whatever goes wrong (ADR 0098), in plain words, and the breaks we know of and live with
  * for now. The checks themselves are in drive.js (each second), finish.js (stopping) and run.mjs (is the ride kept).
  */
 
@@ -33,6 +33,7 @@ export const RULES = {
 export const KNOWN = [
   { rule: 'clock-wrong', needs: ['lock'], why: 'the page sleeps with the screen: that time is missing from the ride clock. What it should do then is a choice, not a slip' },
   { rule: 'step-wrong', needs: ['lock'], why: 'the same sleep: the workout stands still with the clock' },
+  { rule: 'target-wrong', needs: ['replan'], why: 'another workout picked mid-ride: a cue already on its way from the old one is still said, once' },
   ...['zeros', 'legs'].map((k) => ({ rule: 'step-wrong', needs: [k], why: 'pedals that send zeros read as legs that stopped, so the workout waits for him' })),
   ...['wrong-number', 'no-sign', 'old-number', 'silent-coach', 'unheard', 'unheard-claude', 'clock-wrong', 'step-wrong', 'not-back'].map((rule) => ({ rule, needs: ['clock'], why: 'the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again' })),
 ];

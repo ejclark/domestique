@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Chaos for the ride: thousands of made-up rides in the real page, each with trouble drawn from a seed, judged by plain rules
- * (rules.mjs) and no AI (ADR 0085). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
+ * (rules.mjs) and no AI (ADR 0098). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
  *
  *   CHROME=/path/to/chrome node tools/chaos/ride/run.mjs --n 500 [--from 1] [--jobs 4] [--out rides.jsonl]
  *   ... --clean                 rides with no trouble: anything they raise is the harness's own fault
@@ -107,7 +107,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
   const found = [];
   const log = [];
   const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
-  const T = { sec: 0, away: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
+  const T = { sec: 0, away: 0, held: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
   let truth = T;
   const fail = (rule, why) => { if (!truth.failed[rule]) { truth.failed[rule] = truth.sec; found.push({ rule, sec: truth.sec, why, amid: truth.on.filter((t) => truth.sec < t.until + 20).map((t) => t.kind) }); } };
   try {
@@ -146,6 +146,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     await run(1200);
     const saved = await p.evaluate(LOG);
     const there = await p.evaluate(`Boolean(document.querySelector('[data-finish-act="resume"]')?.getClientRects().length)`);
+    if (!there && truth.on.some((o) => o.kind === 'tab' && o.of === 'save') && (await p.evaluate(ROWS)).some((x) => !x.gone && x.n >= truth.sec - 30)) return false; // he saved it in the other tab: over, and kept
     if (!there || !saved || saved.n < truth.sec - 8 - (truth.lost ?? 0)) {
       if (!blind) fail('lost-ride', `after the page closed at ${truth.sec} s the phone holds ${saved?.n ?? 'no'} seconds${there ? '' : ', and no way back to the ride'}`); // no room: he was told to keep the page open (the rule unsaved)
       truth.lost = truth.sec - (saved?.n ?? 0);
@@ -165,6 +166,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     truth.legs = true;
     truth.had = { hr: false, power: false };
     truth.near = {};
+    truth.aimAt = from + 9000; // Resume says the step it came back to, which may be over a second later
     truth.unsaved = 0;
     truth.wrong = {};
     for (const o of truth.on) if (['lock', 'call', 'pause', 'legs'].includes(o.kind)) o.ended = true;
