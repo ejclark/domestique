@@ -8,8 +8,11 @@
 import { chance } from './chance.js';
 import { NUMBERS, numbers } from './numbers.js';
 
-/** What a leg lift carries besides the number on it, in that lift's own unit (a guess for a made-up 170 lb body; NUMBERS.body scales it). */
-const BODY = { 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
+/**
+ * What a lift moves besides the number on it, in that lift's own unit: the lifter on the legs, an arm on a raise, a shin and the
+ * bar of the leg attachment (guesses for a made-up 170 lb body; NUMBERS.body scales them all).
+ */
+const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
 /** A lift the program swaps in: how strong they are on it beside a lift they already do (guesses; NUMBERS.alike scales them). */
 const LIKE = {
   'lean-lateral-raise': ['lateral-raise', 0.85], kickback: ['triceps', 0.5], 'skull-crusher': ['triceps', 2], 'incline-curl': ['curl', 0.85],
@@ -40,6 +43,7 @@ export function draw(seed, set = {}, change = {}) {
     easy: c.of('easy') < 0.6, // takes the easy day when it is offered on top
     pace: 0.8 + 0.8 * c.of('pace'), // how long setting up takes them, beside the usual
     leaves: c.of('leaves') < 0.1 ? 35 : null, // has to stop after this many minutes
+    early: c.of('early') < 0.15, // does Monday's workout on the Sunday before, now and then
     openedBefore: Math.floor(c.of('opened') * 15), // days before the first Monday the app was first opened
     noise: true,
     ...set,
@@ -83,9 +87,14 @@ export class Body {
     return this.ten[ex];
   }
 
-  /** What they could lift ten times on their best day now, in the app's number: what "stronger" means here. */
+  /** What they could lift ten times on a usual day now, themselves included where they are part of the load: what "stronger" means here. */
   strength(ex) {
-    return this.start(ex) * (1 + (this.gained[ex] ?? 0)) - this.load(ex, 0) * (['body', 'band'].includes(this.R.EXERCISES[ex].load) ? 0 : 1);
+    return this.start(ex) * (1 + (this.gained[ex] ?? 0));
+  }
+
+  /** The weight that would fit them on a usual day: ten reps, with two more in the tank. In the app's number. */
+  fits(ex) {
+    return (this.strength(ex) * (this.n.curve + 10)) / (this.n.curve + 12) - this.load(ex, 0);
   }
 
   muscles(ex) {

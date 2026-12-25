@@ -82,7 +82,7 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
     session.tick(t);
   }
   const sum = await finish(R, store, rows, { session, workout, kit, dayId });
-  return { dayId, at: now, day, says: vm.today.minutes, minutes: sum.minutes, asked: workout.items.map(({ ex, slot, sets, reps, weight, guess, last, like, high, low }) => ({ ex, slot: slot ?? ex, sets, reps, weight, guess: Boolean(guess), last, like, high, low })), sets: did, setsPlanned: sum.setsPlanned };
+  return { dayId, at: now, day, light: Boolean(vm.buildUp), says: vm.today.minutes, minutes: sum.minutes, asked: workout.items.map(({ ex, slot, sets, reps, weight, guess, last, like, high, low }) => ({ ex, slot: slot ?? ex, sets, reps, weight, guess: Boolean(guess), last, like, high, low })), sets: did, setsPlanned: sum.setsPlanned };
 }
 
 /** "I did it without the coach" for a day (main.js markDone). */
@@ -113,23 +113,25 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   const view = (now) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now });
   const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;
-  for (let day = 0; day < days; day++) {
+  for (let day = -2; day < days; day++) {
     const week = Math.floor(day / 7);
+    if (at(day) < opened) continue;
     body.wake(day);
     if (last !== null) body.idle(day - last);
     const now = at(day, 7, who.noise ? Math.floor(c.of('hour', day) * 40) : 0);
     const gone = who.away && day >= who.awayFrom && day < who.awayFrom + who.away;
     if (!gone) {
       let vm = view(now);
-      const today = R.keepsDays(store.data.days) ? vm.strip[day % 7] : null;
+      const today = R.keepsDays(store.data.days) ? vm.strip[(day + 7) % 7] : null;
       const planned = today?.state === 'plan';
       if (vm.note?.kind === 'plan') store.keepPlan();
       if (vm.note?.kind === 'miss' && c.of('says why', day) < 0.8) store.addMiss(vm.note.day, c.one([['tired', 0.3], ['time', 0.4], ['sore', 0.1], ['start', 0.2]], 'why', day), now);
-      const weekend = day % 7 > 4;
+      const weekend = (day + 7) % 7 > 4;
       const missDay = who.misses === 'one a week' ? [0, 1, 3, 4][Math.floor(c.of('miss day', week) * 4)] : -1;
       const skips = day % 7 === missDay || (who.misses !== 'none' && c.of('skip', day) < 0.04) || (weekend && !who.weekend);
-      const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, now };
-      if (planned && !skips) {
+      const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, strip: vm.strip.map((x) => x.state), block: vm.weekLine, now };
+      const early = who.early && !planned && weekend && today?.state === 'open' && vm.today.id === 'u4a' && c.of('early', day) < 0.4;
+      if (early || (planned && !skips)) {
         if (vm.easy.offer && who.easy) { store.setPrefs({ pick: R.EASY }, now); vm = view(now); }
         const w = await workOut(R, store, rows, vm, who, now, { body, c, day, set: set ? (step, t, id) => set(body, step, t, id) : (step, t, id) => doSet(body, step, t, id) });
         body.rest();
@@ -147,8 +149,8 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
       }
       out.calendar.push(cell);
     }
-    if (day % 7 === 6 || day === days - 1) {
-      out.truth.push({ day, strength: Object.fromEntries(R.mainLifts(4).map((ex) => [ex, body.strength(ex)])) });
+    if (day >= 0 && (day % 7 === 6 || day === days - 1)) {
+      out.truth.push({ day, strength: Object.fromEntries(R.mainLifts(4).map((ex) => [ex, body.strength(ex)])), fits: Object.fromEntries(R.mainLifts(4).map((ex) => [ex, body.fits(ex)])) });
       out.progress.push({ day, ...R.progressView({ rows: rows.list(), sessions: store.sessions, days: store.data.days, body: { tape: [], energy: [] }, now: at(day, 21), line: R.LINE }) });
     }
   }
