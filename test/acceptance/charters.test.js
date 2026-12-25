@@ -61,6 +61,10 @@ test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and va
   assert.equal(row('Cadence and speed', 'Speed now (estimated from power)'), '21.9 mph');
   assert.equal(row('Ride so far', 'In the target band'), '98%');
   assert.equal(row('Time in power zones', 'Z5 VO2 max'), '3:00');
+  // what comes next is on every view, this one too (critics, ADR 0094)
+  const step = { name: 'Warm-up', leftMs: 471000, target: '112–150 W', next: { name: 'interval 1', kind: 'work', ms: 180000, target: '212–240 W' } };
+  assert.deepEqual(feedGroups({ live: {}, snap: {}, mode: 'power', step })[0], { title: 'Workout', rows: [['Warm-up', '7:51 left · 112–150 W'], ['Next', 'Interval 1 · 3:00 · 212–240 W']] });
+  assert.notEqual(feedGroups({ live: {}, snap: {}, mode: 'power' })[0].title, 'Workout', 'a free ride has none');
   const none = feedGroups({ live: {}, snap: {}, ftp: 200, maxHr: 190, mode: 'hr', lost: ['power'] });
   assert.equal(none.find((x) => x.title === 'Power').rows[0][1], '--', 'never read: a dash, not 0');
   assert.equal(none.find((x) => x.title === 'Sensors').rows.find(([l]) => l === 'Power')[1], 'signal lost');

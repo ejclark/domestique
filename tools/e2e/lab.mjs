@@ -85,11 +85,11 @@ export const labScenario = {
     await tap('[data-add-view="lap"]');
     await tap('#set-screens > summary');
     await tap('#set-says > summary');
-    need((await p.evaluate(`[...document.querySelectorAll('#says-list input')].map((i) => i.checked).join()`)) === 'true,true,true,true,true', 'What the coach says lost new bests, or another');
+    need((await p.evaluate(`[...document.querySelectorAll('#says-list input')].map((i) => i.checked).join()`)) === 'true,true,true,false,true', 'What the coach says lost new bests, or another');
+    await tap('[data-says="minute"]');
+    await p.waitFor(`document.getElementById('cue-sec').value === '60'`, 'the status cue to come on');
     await tap('[data-says="minute"]');
     await p.waitFor(`document.getElementById('cue-sec').value === '0'`, 'the status cue to go off');
-    await tap('[data-says="minute"]');
-    await p.waitFor(`document.getElementById('cue-sec').value === '60'`, 'the status cue to come back');
 
     p.doing = 'the ride';
     await p.evaluate(`document.getElementById('demo-workout').click()`);

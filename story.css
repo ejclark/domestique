@@ -50,7 +50,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .sy-detail.sy-miss { grid-area: miss; } /* the missed-interval words had shared the detail cell and printed over it */
 /* The verdict chip is the parts chip (parts.css .pt-chip); here only its place, size and the "still riding" look */
 .sy-chip { grid-area: chip; justify-self: end; font-size: 13px; }
-.sy-chip[data-final="false"] { background: transparent; color: var(--text); border: 1.5px dashed var(--rule); }
+:root .pt-chip.sy-chip[data-state][data-final="false"] { background: transparent; color: var(--text); border: 1.5px dashed var(--rule); }
 .sy-nums { grid-area: nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .sy-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
 .sy-n b { font: 700 20px var(--font-num); }

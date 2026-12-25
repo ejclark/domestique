@@ -73,7 +73,7 @@ test('a stop holds the workout and pauses corrections and band time', () => {
   assert.equal(c.phase, 'stopped');
   assert.equal(c.totals.stops, 1);
   const rollCues = run(c, 81, 100, { hr: 135, watts: 150 });
-  assert.match(rollCues[0].cue, /^Rolling again/);
+  assert.match(rollCues[0].cue, /^Back on\./);
   assert.equal(rollCues.length, 1, 'no correction during the ease-back-in');
 });
 
@@ -144,10 +144,13 @@ test('a power nudge also says how: a cadence to spin at, or resistance', () => {
     const r = c.update(s * 1000, { hr: 150, watts: 180, rpm: 85 });
     if (r.cue) got = r;
   }
-  assert.equal(got.cue, 'Push above 200 watts. Spin about 94 rpm, or add resistance.'); // 85 x 200 / 180 = 94.4
-  // over the band, and a cadence that isn't whole: 92 x 240 / 260 = 84.9
-  assert.equal(cadenceTarget(260, 92.4, 212, 240), 'Spin about 85 rpm, or ease resistance.');
-  assert.equal(cadenceTarget(260, 92.6, 212, 240), 'Spin about 86 rpm, or ease resistance.'); // 93 x 240 / 260 = 85.8: rounds, not floors
-  assert.equal(cadenceTarget(400, 75, 212, 240), 'Ease the resistance.'); // under 70 rpm would be needed
+  assert.equal(got.cue, 'Push above 200 watts. Spin about 94 rpm.'); // 85 x 200 / 180 = 94.4
+  // a cadence that isn't whole: 85 x 212 / 200 = 90.1, 86 x 212 / 200 = 91.2
+  assert.equal(cadenceTarget(200, 85.4, 212, 240), 'Spin about 90 rpm.');
+  assert.equal(cadenceTarget(200, 85.6, 212, 240), 'Spin about 91 rpm.');
+  assert.equal(cadenceTarget(100, 90, 212, 240), 'Add resistance.'); // no cadence closes that gap
+  // over the band the edge says it all: one number, one act
+  assert.equal(cadenceTarget(260, 92, 212, 240), '');
+  assert.equal(cadenceTarget(240, 92, 212, 240), '');
   assert.equal(cadenceTarget(225, 90, 212, 240), '');
 });
