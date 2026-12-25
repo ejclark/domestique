@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>One stroke a rep</title>
+  <link rel="stylesheet" href="../../../theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <div id="where"></div>
+    <div id="ends"></div>
+    <div id="tools"></div>
+  </header>
+  <section id="stage">
+    <div id="title"></div>
+    <div id="actor"><svg id="wash" aria-hidden="true"></svg><div id="body"></div></div>
+    <div id="num" aria-live="off"></div>
+  </section>
+  <div id="stills"></div>
+  <div id="floor" aria-hidden="true"><i></i><b></b></div>
+  <div id="band"></div>
+  <footer><div id="words" aria-live="polite"></div><div id="keys"></div></footer>
+  <section id="scroll"></section>
+</main>
+<script type="module">
+  import { start } from '../core.js';
+  import { draw } from './screen.js';
+  import { events } from './coach.js';
+  import { look } from './look.js';
+  start({ draw, events, learn: look().stance });
+</script>
+</body>
+</html>
