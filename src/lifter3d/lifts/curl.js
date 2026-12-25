@@ -14,7 +14,7 @@ export default {
     return { ...body, arms };
   },
   wrong: 'He leans back and swings his elbows forward to get the weight up.',
-  camera: { three: [-0.58, 0.2, 0.8] },
+  camera: { three: [0.1, 0.3, 0.97] }, // from beside him and a little above, so the near arm stays in sight at the top,
   sourced: [
     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',
     'elbow 125 to 145 at the top, near the front of the shoulders (ace-hammer-curl, ace-seated-curl, cdc-elbow-range)',

@@ -25,7 +25,7 @@ const bad = q.has('lesson') ? perform(lift, body, { wrong: true }) : null;
 for (const run of bad ? [show, bad] : [show]) for (const k of [0, 0.35, 0.7, 1]) { const s = run.by(k); keep.push(s.joints.crown, s.joints.hips); if (bad) for (const d of ['L', 'R']) keep.push(s.joints[d].shoulder.map((v, i) => v + (i === 1 ? 0.13 : 0))); for (const d of ['L', 'R']) { const j = s.joints[d], a = j.ankle; const y = Math.min(a[1], 0.1) - 0.07, w = lift.turned ? [0, 0.19] : [0.19, 0]; keep.push(j.knee, j.elbow, j.wrist, [a[0] - w[0], y, a[2] - w[1]], [a[0] + w[0], y, a[2] + w[1]]); } for (const g of lift.gear ?? []) if (g.kind !== 'wall') keep.push(...edges(g, whereIs(g, s, k))); }
 if (lift.turned) bench.push([0.1, 0.42, 0.15], [0.8, 0.42, -0.15], [0.5, 0, -0.3]); else if (lift.bench) bench.push([0.86, 0, 0.33], [0.86, 0, -0.33], [-0.36, 0.42, 0], [0.95, 0.42, 0]);
 const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), faces = lift.faces === 'head' ? 1 : -1;
-const WAYS = { side: [0, 0.1, 1], three: [faces * 0.72, 0.3, 0.8], front: [faces, 0.16, 0.0001], back: [-faces * 0.72, 0.3, 0.8], ...lift.camera, ...(q.has('wrong') || q.has('lesson') ? lift.cameraWrong : null) };
+const WAYS = { side: [0, 0.1, 1], three: [faces * 0.72, 0.3, 0.8], front: [faces, 0.16, 0.0001], back: [-faces * 0.72, 0.3, 0.8], ...lift.camera, ...(q.has('cam') ? { three: q.get('cam').split(',').map(Number) } : null), ...(q.has('wrong') || q.has('lesson') ? lift.cameraWrong : null) };
 const inside = (cam, pts, a) => { const eye = { ...cam }, f = cam.to.map((v, i) => v - cam.from[i]), l = Math.hypot(...f), d = f.map((v) => v / l), r = [-d[2], 0, d[0]], rl = Math.hypot(...r), side = r.map((v) => v / rl), up = [side[1] * d[2] - side[2] * d[1], side[2] * d[0] - side[0] * d[2], side[0] * d[1] - side[1] * d[0]], t = Math.tan((cam.fov * Math.PI) / 360); return pts.every((p) => { const v = p.map((x, i) => x - eye.from[i]), dot = (q) => v.reduce((s, x, i) => s + x * q[i], 0), z = dot(d); return Math.abs(dot(side) / z / t / a) < 0.98 && Math.abs(dot(up) / z / t) < 0.98; }); };
 const cams = {}, camOf = (n, a) => (cams[`${n}${a.toFixed(2)}`] ??= (() => { const start = { from: mid.map((m, i) => m + WAYS[n][i] * 4), to: mid, fov: 26 }, room = [0.05, 0.05, 0.05, 0.06], c = fit(start, keep, a, room); return inside(c, bench, a) ? c : fit(start, [...keep, ...bench], a, room); })());
 // close looks that follow a part of him: judges miss feet and hands in a small whole-body picture
@@ -50,16 +50,18 @@ if (q.has('lesson')) {
   const LINES = { press: (j) => [[j.L.elbow, j.L.shoulder], [j.R.elbow, j.R.shoulder]], knees: (j) => [[j.L.knee, j.L.ankle], [j.R.knee, j.R.ankle]], trunk: (j) => [[j.hips, j.neck]], across: (j) => [[j.L.shoulder, j.R.shoulder]] };
   // the cross stands beside the joint, never on him: from a point of his, so many dots (at 720 high) right and down
   const beside = (j) => { const [l, r] = [stage.project(j.L.elbow)[0], stage.project(j.R.elbow)[0]]; return [[j.L.elbow, l > r ? 58 : -58, 0], [j.R.elbow, l > r ? -58 : 58, 0]]; }, amid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
-  const crosses = { 'db-bench': beside, 'incline-press': beside, 'bodyweight-squat': (j) => [[amid(j.L.knee, j.R.knee), 0, 74]], curl: (j) => [[j.neck, 84, 40]], row: (j) => [[j.R.shoulder, -64, 6]] }[id];
+  const crosses = { 'db-bench': beside, 'incline-press': beside, 'bodyweight-squat': (j) => [[amid(j.L.knee, j.R.knee), 0, 20]], curl: (j) => [[amid(j.neck, j.hips), 78, -30]], row: (j) => [[j.R.shoulder, -46, -34]] }[id];
   const lines = LINES[{ 'db-bench': 'press', 'incline-press': 'press', 'bodyweight-squat': 'knees', curl: 'trunk', row: 'across' }[id]], ease = (a, b, v) => { const u = Math.min(Math.max((v - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
   window.shot = (sec, view = 'front') => {
     const off = sec >= show.total, run = off ? bad : show, at = off ? sec - show.total : sec, m = run.at(at); draw(m.solved, m.k, m.load, view, m); x.drawImage(gl, 0, 0);
     const far = off ? Math.min(...['start', 'end'].map((e) => (e === 'start' ? ease(0.15, 0.35, at / run.total) : 1 - ease(0.8, 0.95, at / run.total)))) : 0, on = (p) => { const [a, b] = stage.project(p); return [a * W, b * H]; }, s = H / 720;
     x.save(); x.lineCap = 'round'; x.shadowColor = '#000c'; x.shadowBlur = 8 * s; x.globalAlpha = off ? Math.max(1 - ease(0, 0.06, at / run.total), far) : ease(0.02, 0.1, at / run.total);
-    for (const [a, b] of lines(m.solved.joints)) {
-      const [p, r] = [on(a), on(b)]; x.strokeStyle = far > 0.02 ? '#ff4d4d' : '#46d67c'; x.lineWidth = (far > 0.02 ? 9 : 5) * s; x.beginPath(); x.moveTo(...p); x.lineTo(...r); x.stroke();
-    }
-    if (far > 0.5) for (const [p, dx, dy] of crosses(m.solved.joints)) { const [u, v] = on(p), c = [u + dx * s, v + dy * s], d = 14 * s; x.lineWidth = 9 * s; x.beginPath(); x.moveTo(c[0] - d, c[1] - d); x.lineTo(c[0] + d, c[1] + d); x.moveTo(c[0] + d, c[1] - d); x.lineTo(c[0] - d, c[1] + d); x.stroke(); }
+    const wrong = far > 0.02, line = (p, r, wide, color) => { x.strokeStyle = color; x.lineWidth = wide * s; x.beginPath(); x.moveTo(...p); x.lineTo(...r); x.stroke(); };
+    const strokes = lines(m.solved.joints).flatMap(([a, b]) => { // never across his face: a line that would go over his head stops at it
+      const [p, r, h] = [on(a), on(b), on(m.solved.joints.head)], d = [r[0] - p[0], r[1] - p[1]], l = Math.hypot(...d), u = ((h[0] - p[0]) * d[0] + (h[1] - p[1]) * d[1]) / l, off2 = Math.hypot(h[0] - p[0] - (d[0] * u) / l, h[1] - p[1] - (d[1] * u) / l), big = 30 * s;
+      const at = (v) => [p[0] + (d[0] * v) / l, p[1] + (d[1] * v) / l], half = off2 < big ? Math.sqrt(big ** 2 - off2 ** 2) : 0; if (!half || id !== 'row' || u < half || u > l - half) return [[p, r]]; return [[p, at(u - half)], [at(u + half), r]]; });
+    for (const [p, r] of strokes) { if (wrong) { line(p, r, 16, '#060a14'); line(p, r, 13, '#fff'); line(p, r, 9, '#ff1414'); } else { line(p, r, 12, '#060a14'); line(p, r, 8, '#1fd655'); } }
+    if (far > 0.5) for (const [p, dx, dy] of crosses(m.solved.joints)) { const [u, v] = on(p), c = [u + dx * s, v + dy * s], d = 15 * s; for (const [w, color] of [[17, '#060a14'], [14, '#fff'], [9, '#ff1414']]) { line([c[0] - d, c[1] - d], [c[0] + d, c[1] + d], w, color); line([c[0] + d, c[1] - d], [c[0] - d, c[1] + d], w, color); } }
     x.restore(); return true;
   };
   window.lessonTotal = show.total + bad.total;
