@@ -1,0 +1,183 @@
+{
+ "id": "K-9",
+ "page": "ride.html",
+ "at": "2026-12-25",
+ "findings": [
+  {
+   "by": "recheck",
+   "moment": "BONES 8, 02.png",
+   "what": "The way to ride without sensors leads to a ride that is not saved, although no ride may ever be lost.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 1
+  },
+  {
+   "by": "recheck",
+   "moment": "BONES 2, 31.png",
+   "what": "Discard stands among the harmless buttons, right beside Resume and in the same size, just under Save ride.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 2
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 at 10:43, 14:05, 17:24 and 22:46",
+   "what": "In the middle of an interval set at 190 to 210 watts the coach orders about 150 watts, without saying that the target has changed or for how long.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 3
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 12:42 to 13:55",
+   "what": "Heart rate climbs from 183 to 188 and the coach says nothing about it, though in ride 3 it warns at 177 against a max of 190.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 4
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 at 10:43, 14:05, 17:24, 22:46 and 26:23",
+   "what": "In an interval set at 190 to 210 watts the coach orders about 150 watts, without saying that the target has changed or for how long.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 5
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 12:42 to 13:55",
+   "what": "Heart rate goes from 183 to 188 and the coach never mentions it, though in ride 3 it warns at 177 against a max of 190 and in ride 2 it sets a limit of 181.",
+   "hurts": "stops",
+   "seen": "still there since K-8",
+   "was": 6
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 at 26:07 and 26:23",
+   "what": "Two orders 16 seconds apart give different limits, first under 210 watts and then about 150, and the second does not say that it replaces the first.",
+   "costs": "The rider does not know which number to ride",
+   "hurts": "slows",
+   "seen": "Ease under 210 watts. / Heart rate 181, still near your max. Ease to about 150 watts."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 at 18:00 and 30:00",
+   "what": "After ordering about 150 watts several times in the interval, the coach calls an average of 193 or 192 watts on target.",
+   "costs": "Teaches the rider that heart rate warnings can be ignored",
+   "hurts": "slows",
+   "seen": "Rest. Ease under 110 watts. That one averaged 193 watts, on target."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 from 10:43 to 14:05, and to 17:24",
+   "what": "The rider does not follow the order to ease to 150 watts, and the coach waits over three minutes, then repeats the same sentence.",
+   "costs": "Minutes at a heart rate the coach itself called too high",
+   "hurts": "slows",
+   "seen": "silence"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 1:31",
+   "what": "The coach reports a missing answer and guesses at a phone call, though the rider only left its question alone.",
+   "costs": "The rider looks for a fault or a call that is not there",
+   "hurts": "slows",
+   "seen": "I heard no answer. A call may have the microphone."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 0:47",
+   "what": "The coach asks a setup question once the ride is under way, though this is set once before a ride.",
+   "costs": "An answer owed while getting going",
+   "hurts": "slows",
+   "seen": "Are you on the trainer, or out on the road?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 6:31",
+   "what": "The coach breaks a good silence with a sound check about a class that nobody mentioned.",
+   "costs": "The rider wonders what class, and whether to answer",
+   "hurts": "slows",
+   "seen": "Can you hear the class and me at the same time?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 14:07",
+   "what": "The coach chats and asks a vague question 12 seconds into a rest the rider is riding exactly as asked.",
+   "costs": "Breath spent on an answer in the rest",
+   "hurts": "slows",
+   "seen": "Looks like you're getting after it. Still good?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 2 at 9:50, 15:50 and 21:50, and ride 1 at 11:55",
+   "what": "A hard interval is given as 6 to 7 out of 10, which sounds like a middling effort, and nothing says what the scale means.",
+   "costs": "The rider goes too easy or has to guess",
+   "hurts": "slows",
+   "seen": "Then 6 to 7 out of 10, for 3 minutes."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 17:19",
+   "what": "The coach says the ride is done but not that it still has to be saved.",
+   "costs": "The rider may get off before tapping Save",
+   "hurts": "slows",
+   "seen": "Ride done. Moderate ride. Check the numbers on screen."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 17:19",
+   "what": "The coach calls it a moderate ride after an interval that took heart rate to 188.",
+   "costs": "The rider trusts the coach's judgment less",
+   "hurts": "small",
+   "seen": "Moderate ride."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 8:31",
+   "what": "The coach explains the training zone two minutes ahead and names efforts of 3 to 8 minutes, when today's are 3 minutes.",
+   "costs": "The rider may expect longer intervals",
+   "hurts": "small",
+   "seen": "Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 2 at 12:05 to 12:50, and the same in intervals 2 and 3",
+   "what": "After the one call to push, power and heart rate keep falling and the coach says nothing more until the rest countdown.",
+   "costs": "The last minute of each interval is lost",
+   "hurts": "small",
+   "seen": "silence"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1 at 3:19",
+   "what": "Asked whether to ease off, the coach does not begin with no.",
+   "costs": "The rider has to work out the answer",
+   "hurts": "small",
+   "seen": "Hold it here. You are in the middle of your target."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3 at 14:00 and 26:00",
+   "what": "The 8 minute intervals get no halfway or time-left call, though the shorter and the longer intervals in the other rides do.",
+   "costs": "Nearly 8 hard minutes with no spoken time left",
+   "hurts": "small",
+   "seen": "silence"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, every interval start, first in ride 1 at 10:21 and 10:31",
+   "what": "The target is said in full twice, with about 4 seconds between.",
+   "costs": "Extra talk at the hardest change of pace",
+   "hurts": "small",
+   "seen": "Go. 212 to 240 watts."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 5 at 0:00",
+   "what": "The coach says to keep a heart rate of 133 to 151 when it is 81, with no word about building up to it.",
+   "costs": "The rider may start too hard to reach the number",
+   "hurts": "small",
+   "seen": "Rolling. Keep your heart rate 133 to 151."
+  }
+ ]
+}

@@ -84,7 +84,7 @@ export const rideScenario = {
     const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
     const one = await ride({ min: 26, script: [{ at: 690, open: true, say: 'lap' }, { at: 1000, open: true, say: "how's my power" }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
-    check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
+    check(asked(one.log).join(', ') === 'Are you on, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
     check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 

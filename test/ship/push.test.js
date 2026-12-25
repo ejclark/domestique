@@ -86,6 +86,8 @@ test('the push lands on the branch and leaves main alone; a branch that moved on
     writeFileSync(join(b, 'package.json'), '{"scripts":{"test":"echo \\"# tests 1\\""}}\n');
     mkdirSync(join(b, 'test'));
     writeFileSync(join(b, 'test', 'floor.json'), '{"tests":1}\n');
+    mkdirSync(join(b, 'tools', 'critic'), { recursive: true });
+    writeFileSync(join(b, 'tools', 'critic', 'screens.json'), '{"pages":{}}\n'); // no page for a critic to judge
     git(b, 'add', '.'); git(b, 'commit', '-q', '-m', 'work');
     const mine = git(b, 'rev-parse', 'HEAD');
     const push = () => spawnSync('node', [PUSH], { cwd: b, env, encoding: 'utf8' });

@@ -145,7 +145,7 @@ test('Q: I hop off for two minutes mid-ride. If I tap Pause, do the workout, my 
   assert.equal(snap.elapsedMs, 240000);
   assert.equal(Math.round(snap.avgHr), 150); // the off-bike heart rate stays out of the average
   assert.equal(coach.totals.stoppedMs, 120000);
-  assert.deepEqual(said, ['Paused. Tap Resume when you\u2019re back.', 'Resuming. Ease back in over the next half minute.']);
+  assert.deepEqual(said, ['Paused.', 'Back on. Build to 200 watts.']);
 });
 
 test('Q: After a paused ride, do the summary\u2019s zones, bests and averages leave out the paused minutes?', () => {
@@ -285,16 +285,15 @@ test('Q: On a strap-only ride, do power numbers read as missing rather than zero
 });
 
 test('Q: Do I hear the same plain opening and closing every ride, without a list of numbers?', async () => {
-  const { OPENING, CLOSING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
-  assert.equal(OPENING, 'Rolling. I’ll call the changes.');
-  assert.equal(CLOSING, 'Your summary is ready.');
+  const { OPENING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
+  assert.equal(OPENING, 'Rolling.'); // a rider needs the next thing to do, not word that lines will come (critics, ADR 0094)
   // free ride and workout both open with the same words, then the one thing to do
-  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. I’ll call the changes. Power band 150 to 180.');
-  assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. I’ll call the changes. Heart rate band 140 to 150.');
+  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. Hold 150 to 180 watts.');
+  assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. Keep your heart rate 140 to 150.');
   assert.ok(workoutStartLead('Over-unders. ').startsWith(OPENING + ' Over-unders.'));
   // every ride closes the same way; the one headline sits between, the numbers stay on screen
-  assert.equal(closingLine('Hard ride'), 'Ride done. Hard ride. Your summary is ready.');
-  assert.equal(closingLine(null), 'Ride done. Your summary is ready.');
+  assert.equal(closingLine('Hard ride'), 'Ride done. Hard ride.');
+  assert.equal(closingLine(null), 'Ride done.');
   assert.doesNotMatch(closingLine('Endurance ride'), /\d/);
   // and the ride code uses them, not its old lines
   const { readFileSync } = await import('node:fs');

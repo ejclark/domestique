@@ -608,7 +608,7 @@ function trustList(s) {
  */
 export function closingTomorrow(s) {
   const line = recoveryLine(Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null);
-  return line && trustList(s).problems.length ? 'check the numbers on screen first' : line;
+  return line && trustList(s).problems.length ? 'check the numbers on screen' : line;
 }
 
 /** The summary's heading: the ride's title (round 11: a title line above the effort was a third headline). @param {{title?: string|null}} s @param {string} fallback */

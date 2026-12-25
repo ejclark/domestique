@@ -156,10 +156,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     clearTimeout(hide);
     hide = setTimeout(() => show('', 'thinking'), ms);
   };
-  const show = (text, state, { answers: own = null, opens = false, brief = false, mute = false } = {}) => {
+  const show = (text, state, { answers: own = null, short = null, opens = false, brief = false, mute = false } = {}) => {
     clearTimeout(hide);
     const answers = canned && state === 'answer' && talk.live ? own ?? cannedFor(text) : [];
-    asking = answers.length ? { text, answers, opens } : null; // opens: the answers come up by themselves once it has been said (quiz.js)
+    asking = answers.length ? { text, answers, opens, short: short ?? askShown(text) } : null; // opens: the answers come up by themselves once it has been said (quiz.js)
     out.textContent = asking ? askShown(text) : text;
     out.dataset.state = state;
     out.dataset.long = String(out.textContent.length > LONG);
@@ -191,8 +191,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (on || help || !talk.live) return;
     if (practice) rideMic.offLine = null; // they want the coach, not word that the mic is off
     const f = facts();
-    const line = f && !f.paused && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
-    if (director.answer(line)) talk.echo.said(line); // where the ride is now, said and not written
+    const reads = f?.[f.mode === 'hr' ? 'hr' : 'watts'] ?? null;
+    const off = f && !f.paused && reads !== null && (reads < f.band[0] || reads > f.band[1]); // on target there is nothing to add
+    const line = off && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
+    if (director.answer(line)) talk.echo.said(line); // said and not written
   };
   bar.addEventListener('click', (e) => { // the strip has just changed under the finger: a bouncy tap's second half hits nothing
     if (Math.abs(Date.now() - changed.at) < DOUBLE_MS) e.stopPropagation();
@@ -201,7 +203,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const openAnswers = () => {
     if (!asking) return show('', 'thinking'); // a plain line, said: a tap puts it away
     const at = Date.now();
-    canned.replaceChildren(...asking.answers.map((a) => {
+    const of = document.createElement('span'); // what they answer: "Trainer, Road, Not now" alone left a rider guessing (critics, ADR 0094)
+    of.className = 'talk-of';
+    of.textContent = asking.short;
+    canned.replaceChildren(of, ...asking.answers.map((a) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = a;
@@ -315,7 +320,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
   const tellMic = () => {
     if (deaf || hush.on || !loadClaude(storage)) return false;
-    const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.starter.opened });
+    const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.unanswered() });
     if (!line || !director.say(line, 'warn')) return false;
     rideMic.spoke(line);
     talk.echo.said(line);
