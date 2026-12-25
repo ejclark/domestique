@@ -168,5 +168,5 @@ test('two flat shoes: soles on the floor, the same length and angle on each side
   const [a, b] = found.map((P) => { const lo = [0, 1, 2].map((k) => Math.min(...P.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...P.map((p) => p[k]))), flat = P.filter((p) => p[1] < lo[1] + 0.0004).map((p) => p[0]); return { lo, hi, long: hi[0] - lo[0], flat: Math.max(...flat) - Math.min(...flat) }; });
   for (const f of [a, b]) { assert.ok(Math.abs(f.lo[1]) < 0.0015, `the sole is ${(f.lo[1] * 1000).toFixed(1)} mm off the floor`); assert.ok(f.flat > 0.24, `only ${f.flat} m of the sole is down`); }
   assert.ok(Math.abs(a.long - b.long) < 0.001 && Math.abs(a.lo[0] - b.lo[0]) < 0.001, `${a.long} and ${b.long}`);
-  assert.ok(statSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)).size < 800_000, 'the body stays a small file');
+  assert.ok(statSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)).size < 330_000, 'the body stays a small file');
 });

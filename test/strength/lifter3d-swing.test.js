@@ -3,8 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { swingClock, swingAt, camera, seatOf, between, PACE } from '../../src/lifter3d/swing.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
-import { readFileSync } from 'node:fs';
-import { unpack } from '../../src/lifter3d/body.js';
+import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../src/lifter3d/lifts/where.js';
@@ -32,7 +31,7 @@ test('a camera and its seat say the same thing, and the short way round is taken
   const s = { at: [0.2, 0.7, 0.1], round: 35, up: 9, tall: 1.4, fov: 30 }, t = seatOf(camera(s)); for (const k of ['round', 'up', 'tall']) assert.ok(Math.abs(s[k] - t[k]) < 1e-9);
   assert.ok(Math.abs(between({ ...s, round: 170 }, { ...s, round: -170 }, 0.5).round - 180) < 6);
 });
-const raw = readFileSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)), body = unpack(JSON.parse(readFileSync(new URL('../../src/lifter3d/body/body.json', import.meta.url), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+const body = await readBody();
 test('every lift has one or two spots, one short line for one thing, the main view keeps up as up, and no picture cuts through his face', async () => {
   for (const [id, l] of Object.entries(SPOTS)) {
     assert.ok(l.spots.length >= 1 && l.spots.length <= 2, id); assert.ok(Math.abs(l.main.round) <= 45, `${id}: the main view must keep up as up`);
