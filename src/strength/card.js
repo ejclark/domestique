@@ -464,8 +464,28 @@ export function toSvg(p) {
   }
 }
 
+/** One rep of the lift now on the set screen, already drawn: a set is the same rep over and over, and drawing it is the page's heaviest work. */
+const reel = { of: null, look: null, frames: new Map() };
+const REEL_FPS = 30; // what the page plays (technique-ui.js FPS_MS)
+
+/** A frame of the looping rep, drawn the first time round and kept for the rest of the set. */
+function loopFrame(move, opts) {
+  const { up, down } = move.tempo;
+  const count = Math.round((up + down + 1) * REEL_FPS); // repPhase's loop, its two half-second holds included
+  const n = ((Math.round(opts.sec * REEL_FPS) % count) + count) % count;
+  const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0].join('|');
+  if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
+  if (!reel.frames.has(n)) reel.frames.set(n, drawSvg(move, repPhase(move.tempo, n / REEL_FPS, move.starts), { ...opts, sec: n / REEL_FPS }));
+  return reel.frames.get(n);
+}
+
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
+  const looping = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && Math.abs(id - repPhase(move.tempo, opts.sec, move.starts)) < 1e-9;
+  return looping ? loopFrame(move, opts) : drawSvg(move, id, opts);
+}
+
+function drawSvg(move, id, opts) {
   const mode = opts.mode ?? 'full';
   const H = mode === 'full' && typeof id !== 'number' ? fullH(move) : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);

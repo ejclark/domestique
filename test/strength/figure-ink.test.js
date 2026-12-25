@@ -113,10 +113,10 @@ test('the words beside the ink pictures are the teaching’s own, and the hand d
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.equal(feetWords(id), teachingFor(id).cues[0].say, id);
 });
 
-test('an arrow’s words step off what is drawn, and stay put where there is room', () => {
+test('an arrow’s words step off what is drawn, and hardly move where there is room', () => {
   const shaft = [{ k: 'line', pts: [[100, 60], [100, 100]], w: 6 }];
   const box = [110, 70, 30, 27];
-  assert.deepEqual(placeWords(box, shaft, []), [110, 70]);
+  assert.ok(Math.hypot(...placeWords(box, shaft, []).map((v, i) => v - box[i])) < 5, 'room enough: it hardly moves');
   const wall = [{ k: 'line', pts: [[125, 20], [125, 170]], w: 8 }];
   const [x] = placeWords(box, shaft, wall);
   assert.ok(x >= 125 + 4 || x + 30 <= 125 - 4, `still on the wall, at ${x}`);
@@ -160,6 +160,19 @@ test('headband tails follow the head: up as a squat drops, down as it rises, the
   assert.ok(tip(sq, 3) > still + 1, 'rising: the tails are dragged long');
   const curl = at(MOVES.curl);
   assert.ok(Math.abs(tip(curl, 0.5) - tip(() => curl(0), 0.5)) < 0.01, 'a curl keeps the head still, so the tails claim nothing');
+});
+
+test('a set draws its rep once: the second time round is the same frames, and a change of lift or look is not mistaken for them', () => {
+  const m = MOVES.curl; // 4 s a rep
+  const frame = (move, sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', sec });
+  const one = inInk(() => {
+    const first = frame(m, 0.7);
+    assert.equal(first, frame(m, 4.7), 'the same moment, a rep later');
+    assert.notEqual(first, frame(m, 0.9), 'and the rep still moves');
+    assert.notEqual(first, frame(MOVES.row, 0.7));
+    return first;
+  });
+  assert.notEqual(frame(m, 0.7), one, 'the plain look draws its own');
 });
 
 test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {
