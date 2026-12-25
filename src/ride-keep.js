@@ -92,7 +92,7 @@ export async function putBack({ history, storage, id, report }) {
  * @returns {Promise<'saved'|'failed'|'unkept'>} failed: its log has all of it and is filed the next time the app opens; unkept: part of it is only in this page
  */
 export async function keepRide({ storage, history, ride, today, note = () => {}, report }) {
-  RideLog.mark(storage, { open: false }); // first, so a page closed right here still files it
+  RideLog.mark(storage, { open: false }, ride.startedAt); // first, so a page closed right here still files it
   try {
     countRide(storage, ride.sum, today);
   } catch (err) {
@@ -105,8 +105,38 @@ export async function keepRide({ storage, history, ride, today, note = () => {},
     return 'saved';
   } catch (err) {
     note('history-error', { error: String(err) });
-    const left = RideLog.loadSaved(storage);
-    return Date.parse(left?.startedAt) === ride.startedAt && left.samples.length >= ride.samples.length ? 'failed' : 'unkept';
+    return RideLog.of(storage, ride.startedAt)?.samples.length >= ride.samples.length ? 'failed' : 'unkept';
+  }
+}
+
+/** May this page write its log over the last one kept? Not over another ride, nor over more of this one: a page left open can be behind. @param {Storage} storage @param {object} data */
+export function ahead(storage, data) {
+  const there = RideLog.loadSaved(storage);
+  return !there || (there.startedAt === data.startedAt && there.samples.length <= data.samples.length);
+}
+
+/**
+ * Discard, tapped: out of the way, but kept a week in Past rides' own drawer, so a stray tap survives a closed page.
+ * @param {{storage: Storage, history: import('./history.js').History|null, ride: object, talk: object[], note?: Function}} o
+ */
+export async function throwAway({ storage, history, ride, talk, note = () => {} }) {
+  const marked = RideLog.mark(storage, { dropped: true }, ride.startedAt);
+  if (!history || !shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return;
+  try {
+    await history.save({ ...ride, extra: { ...ride.extra, discarded: Date.now(), talk } });
+    if (!marked && RideLog.of(storage, ride.startedAt)) storage.removeItem(RideLog.KEY); // no room to say it was thrown away: left there, it would be offered again
+  } catch (err) {
+    note('history-error', { error: String(err) }); // Undo still works, from the log
+  }
+}
+
+/** Undo that: open again. Its row goes only when the log has the ride, and never a ride kept in another page. @param {{storage: Storage, history: import('./history.js').History|null, ride: object, note?: Function}} o */
+export async function takeBack({ storage, history, ride, note = () => {} }) {
+  if (!RideLog.mark(storage, { dropped: false }, ride.startedAt) || !(RideLog.of(storage, ride.startedAt)?.samples.length >= ride.samples.length)) return;
+  try {
+    if ((await history?.get(ride.startedAt))?.discarded) await history.remove(ride.startedAt);
+  } catch (err) {
+    note('history-error', { error: String(err) });
   }
 }
 
