@@ -9,7 +9,7 @@ export default {
   camera: { three: [-0.9, 0.2, 0.46] },
   beat: { down: 2.1, turn: 0.2, up: 1.4, top: 0.35 },
   bench: SET, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['shoulders'],
-  rest: leaning(SET, 0.01), once: true,
+  rest: leaning(SET, 0.0), once: true,
   work: (s) => levered(s),
   pose(k, { push }) {
     const low = 1 - k, b = breath(low, push);

@@ -3,7 +3,7 @@ import { rounding, through, hump, gently, folded, trunk, riding, hangs, mix, cla
 
 const OUT = 0.215, TOES = 8;
 /** The hip joint against the ankle: how far behind it, how high. */
-const HIP = through([[0, [0.012, 0.931]], [0.1, [0.052, 0.884]], [0.25, [0.09, 0.812]], [0.5, [0.137, 0.692]], [0.75, [0.168, 0.574]], [1, [0.19, 0.46]]]);
+const HIP = through([[0, [0.012, 0.926]], [0.1, [0.052, 0.884]], [0.25, [0.09, 0.812]], [0.5, [0.137, 0.692]], [0.75, [0.168, 0.574]], [1, [0.19, 0.46]]]);
 export default {
   id: 'db-squat', starts: 'top', stands: true, still: ['feet'],
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.5 },

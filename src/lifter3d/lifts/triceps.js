@@ -19,7 +19,7 @@ export default {
   id: 'triceps', starts: 'top', still: ['feet', 'hips', 'elbows'], elbowMost: 0.04,
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
   bench: SET, kg: 4, gear: [{ kind: 'bell', size: SIZE, r: 0.065, at: (s, k) => { const L = s.joints.L.wrist, R = s.joints.R.wrist, w = cupWrist('L'), v = turn(tipped(k), [-w[0], -w[1] - 0.0665 * SIZE, 0]); return { at: [(L[0] + R[0]) / 2 + v[0], L[1] + v[1], 0], axis: turn(tipped(k), [0, 1, 0]) }; } }], muscles: ['triceps'],
-  rest: leaning(SET, 0.012), once: true,
+  rest: leaning(SET, 0.007), once: true,
   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.27); },
   pose(k, { push }) {
     const b = breath(k, push);

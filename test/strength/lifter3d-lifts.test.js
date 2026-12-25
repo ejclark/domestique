@@ -17,9 +17,12 @@ import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits
 /** Lifts that do not load yet: { id: why }. */
 const BROKEN = {};
 /** Misses we know of: { id: { 'the check, without its side': why it stands } }. */
+const FULLER = 'his thighs are fuller than the flat drawing\'s, so what slides down them hangs half a centimetre further out';
 const KNOWN = {
   'db-hip-thrust': { 'handDownTorso at 0,1': 'the sheet wrote it for the flat drawing; the lift\'s own file says why' },
-  'ez-rdl': { 'wrist tips to the thumb too far': 'the hands hold a straight stretch of bar while the arms hang wider: 37 degrees' },
+  'ez-rdl': { 'wrist tips to the thumb too far': 'the hands hold a straight stretch of bar while the arms hang wider: 39 degrees', 'handAhead at 0.4,1': FULLER },
+  rdl: { 'handAhead at 0.4,1': FULLER },
+  'sl-rdl': { 'handAhead at 0.4,1 (far)': FULLER },
   'glute-bridge': { 'shoulder turns in too far': 'the upper arms lie turned in 98 degrees, palms on the floor' },
   'goblet-squat': { 'wrist tips to the thumb too far': 'the cupped hands tip 34 degrees; both palms under one plate' },
   'reverse-crunch': { 'shoulder turns in too far': 'the upper arms are turned in 93 degrees at the top' },

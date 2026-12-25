@@ -2,7 +2,7 @@
 import { facing, mix, clamp, SIDES } from './kit.js';
 import { PLATE, plateAt, calfLeg, onWall, palmsOnWall } from './family-core.js';
 
-const WALL = -0.55, OUT = 0.07, HIP = 0.008; // the wall; each foot out from the middle line, close together on the round plate; the hip joints, behind the balls of the feet
+const WALL = -0.55, OUT = 0.07, HIP = -0.004; // the wall; each foot out from the middle line, close together on the round plate; the hip joints, behind the balls of the feet
 export default {
   id: 'calf-raise-bw', starts: 'bottom', stands: true, ground: PLATE.top, still: [],
   beat: { down: 2.2, turn: 0.3, up: 1.1, top: 0.6 },
