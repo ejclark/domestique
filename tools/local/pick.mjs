@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Put a picture and a question on the owner's TV: the page he leaves open there shows the newest by itself (docs/picks/README.md).
+ * Send a picture and a question to the owner's TV through the repo: the slow road, for when nobody can reach the page itself
+ * (docs/picks/README.md, "Put something up"). It waits in line there, and the screen stays as it is; --now puts it up.
  *
- *   node tools/local/pick.mjs "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--dry]
+ *   node tools/local/pick.mjs "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--now] [--dry]
  *   node tools/local/pick.mjs --round cards.json [--dry]      several cards, their pictures named from that file's folder
  *   node tools/local/pick.mjs --map [map.json] [--quiet]      the map fills the screen, redrawn from that file; quiet: only redraw it
  *
@@ -20,14 +21,16 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 /** What is wrong with a card, or nothing. @param {object} c @returns {string|null} */
 export function wrong(c) {
-  if (c?.map === true) return Object.keys(c).length > 1 ? 'the map comes alone' : null;
+  const his = ['guess', 'critics', 'words', 'said', 'before'].find((k) => k in (c ?? {}));
+  if (his) return `${his} never goes through a public repo: hand it to the page itself (docs/picks/README.md)`;
+  if (c?.map === true) return Object.keys(c).some((k) => k !== 'map' && k !== 'now') ? 'the map comes alone' : null;
   if (typeof c?.ask !== 'string' || !c.ask.trim()) return 'a card needs a question';
   const kinds = ['pair', 'both', 'picture', 'open'].filter((k) => k in c);
   if (kinds.length > 1) return `one thing a card: this has ${kinds.join(' and ')}`;
   if (c.pair && !(Array.isArray(c.pair) && c.pair.length >= 2 && c.pair.length <= 9)) return 'a pair is two pictures, or up to nine side by side';
   if (c.open !== undefined && !/^\/(?!\/)/.test(c.open)) return 'open takes a page of the app, starting with /';
   if (c.seconds !== undefined && !(c.seconds > 0 && c.picture)) return 'seconds go with one picture';
-  if (pictures(c).some((p) => !/\.(png|svg|html)$/.test(p))) return 'a picture is .png or .svg, and a moving one is a whole .html page: the laptop serves no video';
+  if (pictures(c).some((p) => !/\.(png|svg|html|mp4)$/.test(p))) return 'a picture is .png or .svg, and a moving one an .mp4 or a whole .html page';
   return null;
 }
 
@@ -49,24 +52,46 @@ export const pictures = (c) => [c.pair, c.both, c.picture].flat().filter(Boolean
 /** The cards the words on the command line ask for. @param {string[]} argv @returns {object[]} */
 export function cardsFrom(argv, read = (f) => JSON.parse(readFileSync(f, 'utf8'))) {
   const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? undefined : argv.splice(i, 2)[1]; };
-  argv = argv.filter((a) => a !== '--dry');
+  const now = argv.includes('--now');
+  argv = argv.filter((a) => !['--dry', '--now', '--quiet'].includes(a)); // waiting in line is the rule now, so --quiet only says it aloud
   const round = opt('--round');
-  if (round) return [read(round)].flat().map((c) => ({ ...c, ...rebase(c, dirname(resolve(round))) }));
+  if (round) return [read(round)].flat().map((c, i) => ({ ...c, ...rebase(c, dirname(resolve(round))), ...(now && i === 0 && { now }) }));
   const seconds = opt('--seconds');
   const open = opt('--open');
   const [ask, ...files] = argv;
   return [{
     ask,
     ...(files.length === 1 && { picture: resolve(files[0]) }), ...(files.length > 1 && { pair: files.map((f) => resolve(f)) }),
-    ...(open !== undefined && { open }), ...(seconds !== undefined && { seconds: Number(seconds) }),
+    ...(open !== undefined && { open }), ...(seconds !== undefined && { seconds: Number(seconds) }), ...(now && { now }),
   }];
 }
 const rebase = (c, dir) => Object.fromEntries(['pair', 'both', 'picture'].filter((k) => c[k]).map((k) => [k, Array.isArray(c[k]) ? c[k].map((p) => resolve(dir, p)) : resolve(dir, c[k])]));
 
+/** A clip as a page of its own, since the laptop serves no video: all of it is there before it starts, and it ends on a held frame and a fade, so going round never looks like a jump back. */
+export const clipPage = (title, mp4) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title.replace(/[<&]/g, '')}</title><style>html,body{margin:0;height:100%;background:#12172a;overflow:hidden}video{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}</style><video muted playsinline preload="auto" src="data:video/mp4;base64,${mp4.toString('base64')}"></video><script>
+const v = document.querySelector('video'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), once = (e) => new Promise((ok) => v.addEventListener(e, ok, { once: true }));
+(async () => {
+  if (v.readyState < 4) await once('canplaythrough');
+  for (;;) {
+    v.style.opacity = 1;
+    await wait(500);
+    const over = once('ended');
+    await v.play();
+    await over;
+    await wait(1000);
+    v.style.opacity = 0;
+    await wait(450);
+    const back = once('seeked');
+    v.currentTime = 0;
+    await back;
+  }
+})();
+</script></html>`;
+
 /** The folder's files: pictures under names of their own, so two called a.png don't meet. @returns {{cards: object[], files: Map<string, string>}} name in the folder → file here */
 export function pack(cards) {
   const files = new Map();
-  const put = (path, i, j) => { const name = `${i + 1}${'abcdefghi'[j]}-${basename(path).replace(/[^\w.-]/g, '-')}`; files.set(name, path); return name; };
+  const put = (path, i, j) => { const name = `${i + 1}${'abcdefghi'[j]}-${basename(path).replace(/[^\w.-]/g, '-').replace(/\.mp4$/, '.html')}`; files.set(name, path); return name; };
   return { files, cards: cards.map((c, i) => ({ ...c, ...(c.pair && { pair: c.pair.map((p, j) => put(p, i, j)) }), ...(c.both && { both: put(c.both, i, 0) }), ...(c.picture && { picture: put(c.picture, i, 0) }) })) };
 }
 
@@ -83,7 +108,7 @@ function push({ cards, files, map = null }, dry) {
       if (dry) return String(n);
       git(['read-tree', tip]);
       const add = (name, sha) => git(['update-index', '--add', '--cacheinfo', `100644,${sha},docs/picks/${name}`]);
-      for (const [name, path] of files) add(`${n}/${name}`, git(['hash-object', '-w', path]));
+      for (const [name, path] of files) add(`${n}/${name}`, path.endsWith('.mp4') ? git(['hash-object', '-w', '--stdin'], clipPage(basename(path, '.mp4'), readFileSync(path))) : git(['hash-object', '-w', path]));
       if (cards.length) add(`${n}/card.json`, git(['hash-object', '-w', '--stdin'], `${JSON.stringify(cards, null, 2)}\n`));
       if (map) add('map/map.json', git(['hash-object', '-w', '--stdin'], map));
       const commit = git(['commit-tree', git(['write-tree']), '-p', tip, '-m', cards.length ? `Show round ${n} on the big screen` : 'Redraw the map on the big screen', '-m', `${cards.map(title).join('\n')}\n\nPhase: explore`.trim()]);
@@ -101,7 +126,7 @@ function showMap(argv, dry) {
   const bad = map && wrongMap(JSON.parse(map));
   const quiet = argv.includes('--quiet');
   if (bad || (quiet && !map)) { console.error(bad || 'quiet needs the map.json to redraw from'); process.exit(1); }
-  const n = push({ cards: quiet ? [] : [{ map: true }], files: new Map(), map }, dry);
+  const n = push({ cards: quiet ? [] : [{ map: true, now: true }], files: new Map(), map }, dry);
   console.log(`${dry ? 'Would' : 'Pushed:'} ${[map && 'redraw the map', !quiet && `show it, round ${n}`].filter(Boolean).join(' and ')}`);
 }
 
@@ -113,5 +138,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (bad) { console.error(`${bad}. How: docs/picks/README.md`); process.exit(1); }
   const packed = pack(cards);
   const n = push(packed, dry);
-  console.log(`${dry ? 'Would show' : 'Pushed'} round ${n}: ${cards.map(title).join(' | ')} (${packed.files.size} pictures). Address: docs/picks/index.html#${n}`);
+  console.log(`${dry ? 'Would push' : 'Pushed'}${cards.some((c) => c.now) ? ' to show now,' : ' to wait in line,'} round ${n}: ${cards.map(title).join(' | ')} (${packed.files.size} pictures). Address: docs/picks/index.html#${n}`);
 }

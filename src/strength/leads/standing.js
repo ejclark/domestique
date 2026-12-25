@@ -8,7 +8,8 @@
 import { arm, add, dumbbell, ezEnd, joints, FLOOR } from '../figure.js';
 import { dbEnd, ezEndSmall, ezPick, padEnd, PAD, floorPick } from '../figure-pulls.js';
 import { ezLight } from '../figure-arms.js';
-import { stand } from './stand.js';
+import { PLATE } from '../calf-plate.js';
+import { stand, feetOf } from './stand.js';
 
 const none = () => ({ near: [], far: [] });
 const both = (wrist, off = [-3, 0]) => ({ near: arm(wrist, 1), far: arm(add(wrist, off), 1) });
@@ -19,11 +20,11 @@ const both = (wrist, off = [-3, 0]) => ({ near: arm(wrist, 1), far: arm(add(wris
 const offPad = ({ draw, r, tall = 'Stand tall, the bar against the front of your thighs', start, words = 'Bend your knees, back flat, both hands on top of the bar' }) => (move) => {
   const at = [136, PAD.y - r];
   const wrist = add(at, [-1, -1]);
-  const legs = move.cards.start.pose.legs;
+  const { legs } = move.cards.start.pose;
+  const { near: a, far: b } = feetOf(move);
   const pick = { ...ezPick(wrist), hip: [80, 114 - (r - 10)], legs };
   const waits = () => draw(at);
   const held = (j) => ({ near: draw(add(j.near.wrist, [1, 1])), far: [] });
-  const [a, b] = [legs.near.ankle, legs.far.ankle];
   return {
     round: true,
     says: { start },
@@ -97,25 +98,26 @@ export const STANDING_LEADS = {
       then: ['start'],
       says: { start: 'Stand tall, dumbbells on the front of your thighs, palms facing you' },
       steps: [
-        { pose: stand(99, FEET), say: 'Stand with the dumbbells on the floor, just in front of your feet', hold: none, kit: () => dbEnd(at) },
+        { pose: stand(99, feetOf(move)), say: 'Stand with the dumbbells on the floor, just in front of your feet', hold: none, kit: () => dbEnd(at) },
         { pose: { ...frames[1].pose, legs: move.cards.start.pose.legs, arms: both([111, 171]) }, say: 'Bend your knees, back flat, and take one in each hand', hold: move.hold },
       ],
     };
   },
-  // facing the wall, the free hand on it all the way down and up
+  // the plate lies by the wall: the dumbbell first, on the floor behind it, then a hand on the wall and up onto it
   'calf-raise': (move) => {
     const start = move.cards.start.pose;
-    const at = [112, FLOOR - 9.5];
-    const feet = { near: start.legs.near.ankle, far: add(start.legs.near.ankle, [-12, 0]) };
-    const tall = stand(95, feet); // the weight between both feet; it shifts onto the right one as the left lifts
+    const feet = { near: [PLATE.x0 - 17.5, 177], far: [PLATE.x0 - 23.5, 177] }; // toes just short of the plate
+    const x = (feet.near[0] + feet.far[0]) / 2;
+    const at = [feet.near[0] + 8, FLOOR - 9.5];
     const held = (j) => ({ near: dumbbell(add(j.near.wrist, [0, 4])), far: [] });
     return {
       then: ['start'],
-      says: { start: 'Tuck your left foot up behind you' },
+      says: { start: 'Step up on it, left foot tucked behind, and let your heel sink' },
       steps: [
-        { pose: tall, say: 'Stand facing the wall, the dumbbell by your right foot', hold: none, kit: () => dumbbell(at) },
-        { pose: { ...floorPick({ wrist: add(at, [0, -4]), hip: [73, 145], lean: 54, feet: [feet.near[0], feet.far[0]] }), arms: { near: arm(add(at, [0, -4]), 1), far: arm([140, 118], 1) } }, say: 'Left hand on the wall, squat down, take it in your right hand', hold: held },
-        { pose: { ...tall, arms: { near: arm([101, 103.5], 1), far: arm([138, 84], 1) } }, say: 'Stand tall, hand still on the wall', hold: held },
+        { pose: stand(x, feet), say: 'Stand facing the wall, the plate at your toes, dumbbell by your right foot', hold: none, kit: () => dumbbell(at) },
+        { pose: { ...floorPick({ wrist: add(at, [0, -4]), hip: [x - 28, 145], lean: 54, feet: [feet.near[0], feet.far[0]] }) }, say: 'Squat down, back flat, and take it in your right hand', hold: held },
+        { pose: stand(x, feet), say: 'Stand tall, the dumbbell at your side', hold: held },
+        { pose: { ...stand(start.hip[0] - 10, feet), hip: [start.hip[0] - 10, start.hip[1] + 1.6], lean: 3, legs: { near: start.legs.near, far: { ankle: feet.far, foot: 0, bend: -1 } }, arms: { near: arm([start.hip[0] - 6, 105], 1), far: start.arms.far } }, say: 'Left hand on the wall, ball of your right foot on the plate', hold: held },
       ],
     };
   },

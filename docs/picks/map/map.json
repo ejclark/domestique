@@ -1,5 +1,5 @@
 {
- "asOf": "11:02 PM",
+ "asOf": "11:34 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -18,7 +18,7 @@
     {
      "at": 0,
      "text": "Bench and rest screens",
-     "state": "building"
+     "state": "live"
     },
     {
      "at": 1,
@@ -28,12 +28,12 @@
     {
      "at": 1,
      "text": "Getting into each lift",
-     "state": "built"
+     "state": "building"
     },
     {
      "at": 0,
      "text": "Leg lifts redrawn",
-     "state": "building"
+     "state": "live"
     },
     {
      "at": 2,
@@ -51,19 +51,19 @@
      "state": "next"
     },
     {
-     "at": 1,
+     "at": 0,
      "text": "Your real weights",
-     "state": "built"
+     "state": "live"
     },
     {
      "at": 0,
      "text": "Four days, lighter start",
-     "state": "building"
+     "state": "live"
     },
     {
-     "at": 1,
+     "at": 0,
      "text": "Your limits",
-     "state": "built"
+     "state": "live"
     },
     {
      "at": 2,
@@ -133,9 +133,9 @@
     "state": "building"
    },
    {
-    "t": "23:30",
+    "t": "23:06",
     "text": "Bench and rest",
-    "state": "building"
+    "state": "live"
    },
    {
     "t": "23:30",
@@ -171,11 +171,12 @@
    },
    {
     "text": "Leg lifts redrawn",
-    "state": "building"
+    "state": "live",
+    "t": "23:26"
    },
    {
     "text": "Four-day plan on the laptop",
-    "state": "building"
+    "state": "live"
    },
    {
     "text": "Five worst faults fixed",
@@ -187,117 +188,80 @@
    }
   ]
  },
- "flow": {
-  "fresh": [
-   "Five pieces joined",
-   "Finish tap fixed"
-  ],
-  "see": [
-   "Bench set-up",
-   "New rest screen"
-  ],
-  "lines": [
+ "road": {
+  "main": "body",
+  "walls": [
    {
-    "name": "Drawings",
-    "to": "laptop",
-    "stops": [
-     {
-      "col": 0,
-      "text": "Squat",
-      "state": "live"
-     },
-     {
-      "col": 1,
-      "text": "Four more lifts",
-      "state": "building",
-      "judge": "copy test checks"
-     },
-     {
-      "col": 2,
-      "text": "Technique check",
-      "state": "next"
-     }
-    ],
-    "id": "drawings"
+    "id": "release",
+    "text": "Next release"
    },
-   {
-    "name": "Rules and words",
-    "to": "laptop",
-    "stops": [
-     {
-      "col": 0,
-      "text": "Four-day plan",
-      "state": "built"
-     },
-     {
-      "col": 1,
-      "text": "Worst faults",
-      "state": "building",
-      "judge": "break test checks"
-     },
-     {
-      "col": 2,
-      "text": "Short, dry words",
-      "state": "next"
-     }
-    ],
-    "id": "rules"
-   },
-   {
-    "name": "Ride coach",
-    "to": "release",
-    "stops": [
-     {
-      "col": 0,
-      "text": "Keeps answers",
-      "state": "live",
-      "judge": "break test checks"
-     },
-     {
-      "col": 1,
-      "text": "Four fixes",
-      "state": "built"
-     }
-    ],
-    "id": "ride"
-   },
-   {
-    "name": "Backup",
-    "to": "release",
-    "stops": [
-     {
-      "col": 1,
-      "text": "Backup check",
-      "state": "built"
-     }
-    ],
-    "id": "backup"
-   }
-  ],
-  "meets": [
-   {
-    "id": "laptop",
-    "to": "lift",
-    "text": "Laptop version",
-    "note": "pieces joining",
-    "state": "building",
-    "holding": true,
-    "judge": "critics check"
-   }
-  ],
-  "ends": [
    {
     "id": "lift",
     "text": "Next lift"
-   },
-   {
-    "id": "release",
-    "text": "Next release",
-    "note": "backup goes first"
    }
   ],
-  "settled": [
-   "bench"
-  ]
+  "lines": [
+   {
+    "id": "body",
+    "name": "A real 3D lifter",
+    "stops": [
+     {
+      "text": "Making two to compare",
+      "state": "building",
+      "before": "lift"
+     }
+    ]
+   },
+   {
+    "id": "drawings",
+    "name": "Each lift drawn correctly",
+    "stops": [
+     {
+      "text": "Putting the bench in",
+      "state": "building",
+      "before": "lift"
+     }
+    ]
+   },
+   {
+    "id": "rules",
+    "name": "The right weight, short cues",
+    "stops": [
+     {
+      "text": "Fixing faults",
+      "state": "building",
+      "before": "lift"
+     },
+     {
+      "text": "Say bench numbers",
+      "state": "next",
+      "before": "lift"
+     },
+     {
+      "text": "Shorten the words",
+      "state": "next",
+      "before": "lift"
+     }
+    ]
+   },
+   {
+    "id": "ride",
+    "name": "Every ride and lift saved",
+    "stops": [
+     {
+      "text": "Backup check",
+      "state": "built",
+      "before": "release"
+     },
+     {
+      "text": "Four ride fixes",
+      "state": "built",
+      "before": "release"
+     }
+    ]
+   }
+  ],
+  "settled": [],
+  "goal": "Building a strength coach that keeps you on task, start to finish"
  }
 }

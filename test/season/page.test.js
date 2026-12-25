@@ -4,11 +4,21 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { byId, extra, startWell, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { loadRules } from '../../tools/season/rules.js';
 import { season } from '../../tools/season/season.js';
 import { draw } from '../../tools/season/lifter.js';
+
+/**
+ * The page looks for room for each arrow's words, four pixels at a time: a lot of work for pictures nobody sees here. In this
+ * test it takes big steps. Its own tests check where the words land.
+ */
+registerHooks({ load(url, context, next) {
+  const file = next(url, context);
+  return url.endsWith('/arrow-words.js') ? { ...file, source: String(file.source).replace('const STEP = 4;', 'const STEP = 100;') } : file;
+} });
 
 const OPENED = new Date(2026, 11, 25, 20).getTime();
 const $ = (id) => byId[id];

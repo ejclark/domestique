@@ -94,6 +94,10 @@ export function leadFaults(m, way, rep) {
   // where each foot stands, or lands next: a step carries the body toward the landing
   const flat = (q, s) => { const low = Math.max(q[s].toe[1], q[s].heel[1]); return low > FLOOR - 7 || pads.some((b) => q[s].toe[0] > b.x0 - 3 && q[s].toe[0] < b.x1 + 3 && Math.abs(low + THICK.foot / 2 - b.y) < 6); };
   const stands = (i) => ['near', 'far'].flatMap((s) => { const f = way.slice(i).find((x) => flat(x.j, s)); return f ? [f.j[s].toe[0], f.j[s].heel[0]] : []; });
+  const limbs = (q) => [...['near', 'far'].flatMap((s) => [[q.hip, q[s].knee, THICK.thigh, `${s} thigh`], [q[s].knee, q[s].ankle, THICK.shin, `${s} shin`]]), [q.hip, q.mid, THICK.torso, 'trunk'], [q.mid, q.shoulder, THICK.torso, 'trunk']];
+  // a bar in the crease of the hips lies as deep as the lift itself has it when the rep starts, and no deeper
+  const start = rep?.[0]; const bar = start && weights(start).find((g) => g.kind === 'bar');
+  const least = limbs(last.j).map(([, , w], n) => Math.min(w / 2 - 1, bar && start.j.near ? toSeg(bar.at, limbs(start.j)[n][0], limbs(start.j)[n][1]) - 0.3 : 99));
   for (const [i, f] of way.entries()) {
     const q = f.j;
     const under = (p, r) => pads.find((s) => p[0] >= s.x0 - 3 && p[0] <= s.x1 + 3 && Math.abs(p[1] + r - s.y) < 6);
@@ -120,9 +124,7 @@ export function leadFaults(m, way, rep) {
       if (g.kind === 'db' && !g.cup && len(sub(g.at, q.head)) < THICK.head - 1) say('head', f.at, 'a dumbbell passes over the head');
       if (g.kind !== 'bar') continue;
       if (len(sub(g.at, q.head)) < THICK.head + 2) say('through', f.at, 'the bar passes through the head');
-      for (const [a, b, w, what] of [...['near', 'far'].flatMap((s) => [[q.hip, q[s].knee, THICK.thigh, `${s} thigh`], [q[s].knee, q[s].ankle, THICK.shin, `${s} shin`]]), [q.hip, q.mid, THICK.torso, 'trunk'], [q.mid, q.shoulder, THICK.torso, 'trunk']]) {
-        if (toSeg(g.at, a, b) < w / 2 - 1) say('through', f.at, `the bar passes through the ${what}`);
-      }
+      for (const [n, [a, b, , what]] of limbs(q).entries()) if (toSeg(g.at, a, b) < least[n]) say('through', f.at, `the bar passes through the ${what}`);
     }
   }
   if (lean) say('balance', lean.at, lean.off === 99 ? 'nothing holds the body up' : `the body is ${lean.off.toFixed(0)} past its feet with nothing under it`);

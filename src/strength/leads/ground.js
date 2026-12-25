@@ -3,11 +3,11 @@
  * down with the fingertips on the floor, sit back, then take the weight that
  * waits within reach of someone sitting there.
  */
-import { add, arm, ezEnd, FLOOR } from '../figure.js';
+import { add, sub, rad, arm, ezEnd, FLOOR } from '../figure.js';
 import { gear } from '../rig.js';
 import { dbEnd, ezEndSmall } from '../figure-legs.js';
 import { BENCH, thrust } from '../moves/ez-hip-thrust.js';
-import { stand, pairAt, ON_END } from './stand.js';
+import { stand, pairAt, feetOf, ON_END } from './stand.js';
 
 const none = () => ({ near: [], far: [] });
 const legsOn = (near, far, foot, bend) => ({ near: { ankle: near, foot, bend }, far: { ankle: far, foot, bend } });
@@ -50,27 +50,25 @@ const ezFloor = () => ({
 });
 
 // ---- on the back, head to the left (glute bridge)
-const BRIDGE = { near: [128, 177], far: [124, 177] };
-const bridge = () => ({
+const bridge = (move) => { const { legs } = move.cards.start.pose; const feet = feetOf(move); return {
   says: { start: 'Lie back, feet flat, arms beside you' },
   steps: [
-    { pose: stand(126, BRIDGE), say: 'Stand with clear floor behind you', hold: none },
-    { pose: { hip: [101, 158], lean: 45, head: -18, legs: legsOn(BRIDGE.near, BRIDGE.far, 0, -1), arms: { near: arm([128, 175], 1), far: arm([124, 174], 1) } }, say: DOWN, hold: none },
-    { pose: { hip: [94.7, 169], lean: -18, head: 6, nod: 36, legs: legsOn(BRIDGE.near, BRIDGE.far, 0, -1), arms: { near: arm([72, 175.5], 1), far: arm([70, 174.5], 1) } }, say: 'Sit down on the floor, hands behind you', hold: none },
+    { pose: stand((feet.near[0] + feet.far[0]) / 2, feet), say: 'Stand with clear floor behind you', hold: none },
+    { pose: { hip: [101, 158], lean: 45, head: -18, legs: legs, arms: { near: arm([128, 175], 1), far: arm([124, 174], 1) } }, say: DOWN, hold: none },
+    { pose: { hip: [94.7, 169], lean: -18, head: 6, nod: 36, legs: legs, arms: { near: arm([72, 175.5], 1), far: arm([70, 174.5], 1) } }, say: 'Sit down on the floor, hands behind you', hold: none },
   ],
-});
+}; };
 
 // ---- onto the hands (push-up): the hips stay up while each foot goes back, or the knee would have no room to pass under
-const HANDS = { near: arm([132, 176], 1), far: arm([136, 174], 1) };
-const pushUp = () => ({
+const pushUp = (move) => { const { arms } = move.cards.start.pose; return {
   says: { start: 'Now the other foot, body in one straight line' },
   then: ['start'], // straight back onto the toes; knees down first is the lift's own easier way
   steps: [
     { pose: stand(104), say: 'Stand with clear floor in front of you', hold: none },
-    { pose: { hip: [84, 126], lean: 86, head: -22, legs: legsOn([106, 177], [102, 177], 0, -1), arms: HANDS }, say: 'Bend your knees and put both hands flat on the floor', hold: none },
-    { pose: { hip: [86, 132], lean: 78, head: -14, legs: { near: { ankle: [109.5, 167.4], foot: 40, bend: -1 }, far: { ankle: [12.2, 164], foot: 76, bend: -1 } }, arms: HANDS }, say: 'Step one foot straight back onto its toes', hold: none },
+    { pose: { hip: [84, 126], lean: 86, head: -22, legs: legsOn([106, 177], [102, 177], 0, -1), arms }, say: 'Bend your knees and put both hands flat on the floor', hold: none },
+    { pose: { hip: [86, 132], lean: 78, head: -14, legs: { near: { ankle: [109.5, 167.4], foot: 40, bend: -1 }, far: { ankle: [12.2, 164], foot: 76, bend: -1 } }, arms }, say: 'Step one foot straight back onto its toes', hold: none },
   ],
-});
+}; };
 
 // ---- from the bench edge down (hip thrusts). Small plates won't roll over your legs and one dumbbell can't be passed
 // through them, so nothing starts on the floor under you: sit on the edge first, lay the towel (or bar pad) over your
@@ -84,10 +82,15 @@ const cloth = (at, deg, thick, more = {}) => {
   const p = (a, b) => add(at, [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)]);
   return gear([{ k: 'poly', pts: [p(-17, -thick / 2), p(17, -thick / 2), p(17, thick / 2), p(-17, thick / 2)], c: 'panel', stroke: 'kit', sw: 1.8 }], { kind: 'towel', at, deg, ...more });
 };
+/** A vector turned with the body, deg degrees of lean. */
+const turned = ([x, y], deg) => { const [s, c] = [Math.sin(rad(deg)), Math.cos(rad(deg))]; return [x * c - y * s, x * s + y * c]; };
 const WEIGHT = [97, 171.5];
 const ON_LAP = [70, 112];
 /** draw: the weight's end, as the lift draws it; thick: the towel or pad; pad, weight: what to call them. */
-const fromEdge = ({ draw, thick, pad, weight, take }) => () => {
+const fromEdge = ({ draw, thick, pad, weight, take }) => (move) => {
+  const start = move.cards.start.pose;
+  const slide = { hip: [64, 146], lean: -40 };
+  const held = add(slide.hip, turned(sub(start.arms.near.wrist, start.hip), slide.lean - start.lean)); // on the hips where the rep has it, so it rides down with them
   const waits = () => [...cloth([25, BENCH.y - thick / 2], 0, thick), ...draw(WEIGHT)];
   const lap = () => cloth([62, 121], 8, thick, { onHips: true });
   return {
@@ -101,7 +104,7 @@ const fromEdge = ({ draw, thick, pad, weight, take }) => () => {
       { pose: { ...EDGE, arms: hands([60, 115]) }, say: `Lay the ${pad} across your hips`, hold: none, kit: () => [...lap(), ...draw(WEIGHT)] },
       { pose: { ...EDGE, lean: 76, head: -26, arms: hands(WEIGHT) }, say: take, hold: none, kit: () => [...cloth([64, 122], 10, thick, { onHips: true }), ...draw(WEIGHT)] },
       { pose: { ...EDGE, arms: hands(ON_LAP) }, say: `Sit up and set it on the ${pad}`, hold: none, kit: () => [...lap(), ...draw(ON_LAP)] },
-      { pose: { hip: [64, 146], lean: -40, head: 28, legs: legsOn([119, 177], [115, 177], 0, -1), arms: hands([80, 122]) }, say: `Hold the ${weight}, walk your feet out, slide down against the edge`, hold: none, kit: () => [...cloth([72, 135], -4, thick, { onHips: true }), ...draw([80, 122])] },
+      { pose: { ...slide, head: 28, legs: start.legs, arms: hands(held) }, say: `Hold the ${weight}, walk your feet out, slide down against the edge`, hold: none, kit: () => [...cloth([72, 135], -4, thick, { onHips: true }), ...draw(held)] },
     ],
   };
 };

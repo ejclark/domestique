@@ -11,6 +11,8 @@
  *   when both change place they go one after the other;
  * - a foot that steps back to take a lunge lands before the body drops onto it,
  *   and until then the hips stay over the foot that is standing;
+ * - a back that leans on a bench edge at both ends (pose.edge) turns on that
+ *   edge, neither sliding along it nor sinking in (a hip thrust);
  * - a foot flat at both ends stays flat; a heel that rises turns on its
  *   toes, which stay put; any other foot turns at the ankle;
  * - an arm that hangs long at both ends stays long (a deadlift's elbows
@@ -127,6 +129,12 @@ export function tween(a, b, u) {
     const [x, y] = [sub(ja.hip, ja.near.ankle), sub(jb.hip, jb.near.ankle)];
     const [at, r] = [degOf(x) + short(degOf(y) - degOf(x)) * u, lerp(len(x), len(y), u)];
     p.hip = add(ja.near.ankle, [Math.cos(rad(at)) * r, Math.sin(rad(at)) * r]);
+  }
+  if (a.edge && b.edge) { // where on the back the edge touches, read off each end: s up from the hips, o out behind
+    const on = (q) => { const [x, y] = sub(q.edge, q.hip); const [s, c] = [Math.sin(rad(q.lean)), Math.cos(rad(q.lean))]; return [x * s - y * c, -x * c - y * s]; };
+    const [along, out] = lerp2(on(a), on(b), u);
+    const [s, c] = [Math.sin(rad(p.lean)), Math.cos(rad(p.lean))];
+    p.hip = sub(lerp2(a.edge, b.edge, u), [along * s - out * c, -along * c - out * s]);
   }
   if (lunge) { // the step first, then the weight onto it
     p.hip = [lerp(ja.hip[0], jb.hip[0], u ** FOLLOW.back), lerp(ja.hip[1], jb.hip[1], u ** FOLLOW.down)];

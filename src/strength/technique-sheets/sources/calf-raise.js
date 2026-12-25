@@ -35,11 +35,6 @@ export default {
     url: 'https://searchworks.jioinstitute.edu.in/articles/edb__145355681',
     says: 'Abstract only. 22 young men, 9 weeks, 3 times a week, on a leg press. Inner calf: toes out 8.4, ahead 5.8, in 3.8 percent. Outer calf: toes in 9.1, ahead 6.4, out 5.5.',
   },
-  'achilles-insertion': {
-    who: 'Leicestershire Partnership NHS Trust: Achilles tendinopathy leaflet', kind: 'coaching',
-    url: 'https://www.leicspart.nhs.uk/wp-content/uploads/2026/08/LPT-CHSMSK22-Achilles-Tendinopathy.pdf',
-    says: 'For soreness where the tendon meets the heel bone: heel raises on the floor, and no heel below a step, which can increase the pain. Pain under 4 of 10 is fine to go on; over 7, do less. Get help if it is not improving; a sudden snap or not being able to stand on tiptoe is an emergency.',
-  },
   'achilles-midpoint': {
     who: 'Oxford University Hospitals: Achilles tendinopathy leaflet', kind: 'coaching',
     url: 'https://www.ouh.nhs.uk/media/0svhhdqk/86720achilles.pdf',
@@ -49,5 +44,10 @@ export default {
     who: 'Review of Achilles tendon loads, 2022 (record at the University of Lausanne)', kind: 'load',
     url: 'https://serval.unil.ch/notice/serval:BIB_8F5AF064145A',
     says: 'Abstract only. 11 studies. Walking loads the tendon with about 2.7 to 4 times body weight, running about 4.2 to 7.7, strengthening exercises 0.4 to 7.3 depending on the exercise. It gives no figure for a one-leg heel raise.',
+  },
+  'plate-edge-log': {
+    who: 'StrengthLog, a training log maker: barbell standing calf raise', kind: 'coaching',
+    url: 'https://www.strengthlog.com/barbell-standing-calf-raise/',
+    says: 'Toes and the ball of the feet on a step, such as a weight plate. Says nothing on its height or how steady it is.',
   },
 };
