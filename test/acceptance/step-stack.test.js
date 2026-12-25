@@ -26,10 +26,8 @@ test('Q: How long is left in this one? It is the first thing on the step, and bi
   assert.match(svg, /class="ss-t"[^>]*>2:20<tspan[^>]*>left</);
   assert.ok(sizeOf(svg, 'ss-t') >= 72, 'at arm\'s length');
   assert.ok(sizeOf(stackSvg(at('endurance', 900), { h: 340 }), 'ss-t') >= 72, 'a longer time too');
-  for (const held of [true, false]) assert.equal(sizeOf(stackSvg(at('vo2', 1000), { h: 340, held }), 'ss-t'), sizeOf(svg, 'ss-t'), 'a pause does not change its size');
   const fill = (sec) => Number(stackSvg(at('vo2', sec), { h: 340 }).match(/class="st-fill"[^>]*width:([\d.]+)px/)[1]);
   assert.ok(fill(970) < fill(1040) && fill(1040) < fill(1130), 'the fill reaches the end as it runs out');
-  assert.match(stackSvg(at('vo2', 1000), { h: 340, held: true }), />paused</);
 });
 
 test('Q: What comes next, how long, how hard, and after that?', () => {
@@ -129,8 +127,8 @@ test('Q: No cadence sensor? Then there is no empty box for it', () => {
 test('Q: Am I well off target? Then the act is said in amber, and paused it gives no orders', () => {
   assert.match(overview({ reading: { watts: 112 } }).svg, /class="ov-w cl-st" data-ask="under" data-far="true"[^>]*>Push \+100 W</);
   const { svg } = overview({ held: true });
-  assert.match(svg, />paused</);
-  assert.doesNotMatch(svg, />On target</);
+  assert.match(svg, /class="ss-left"[^>]*>left</, 'the sign on the bar says paused, once (paused.js)');
+  assert.doesNotMatch(svg, />On target<|>paused</);
 });
 
 test('a free ride keeps the pair and the heart, and draws no step; a short screen keeps the step row', () => {

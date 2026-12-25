@@ -1,0 +1,59 @@
+/* A paused ride, said the same way on every ride view (src/paused.js, ADR 0060; Eric, Dec 23: "we should be able to clearly
+   tell"). Until then most views said it only by the word Resume. */
+/* 1. The sign: one solid slab on top of the ride bar and one piece with it, the page's own light turned over (dark by day,
+   light by night). It stands where the thumb just pressed. Its room comes out of the drawing's foot, as the coach's strip
+   does, so Pause and the top of every view stay where they were. Resume under it is lime (ride-bar.css). */
+:root { --sign: 72px; }
+@media (max-height: 700px) { :root { --sign: 56px; } }
+.paused-sign { display: none; }
+body[data-riding='true'][data-paused='true'] .ride > .paused-sign { display: flex; flex: 0 0 var(--sign); align-items: center; box-sizing: border-box; height: var(--sign); margin: 8px 0 0; padding: 0 18px;
+  border-radius: 16px 16px 0 0; background: var(--strong); color: var(--bg); anchor-name: --paused-sign; font: 700 32px/1 var(--font-num); white-space: nowrap; }
+.paused-sign i { flex: none; box-sizing: border-box; width: 30px; height: 38px; margin-right: 16px; border: solid currentColor; border-width: 0 11px; }
+.paused-sign b { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
+.paused-sign span { margin-left: auto; font-size: 18px; font-family: var(--font-text); }
+.paused-sign time { margin-left: 4px; font: 700 32px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.paused-sign[data-long='true'] time { font-size: 22px; }
+@media (max-width: 380px) { .paused-sign b { font-size: 32px; } .paused-sign time { font-size: 28px; } }
+body[data-riding='true'][data-paused='true'][data-view] .ride > .paused-sign ~ .controls { margin-top: 0 !important; border-radius: 0 0 16px 16px; }
+/* Loop draws to its own size: the room left goes above the sign */
+body[data-riding='true'][data-paused='true'][data-lens='lap'] .ride > .paused-sign { margin-top: auto; }
+/* Workout and Data scroll: the sign stays with the bar, and the coach's strip and a quick choice stand on it */
+body[data-riding='true'][data-paused='true'][data-view='all'] .ride > .paused-sign { order: 5; position: sticky; bottom: 76px; z-index: 2; margin-top: auto; }
+body[data-riding='true'][data-paused='true'][data-view='all'] .ride > :is(.talk-bar, .pivot:not([hidden])) { bottom: calc(84px + var(--sign)); }
+body[data-riding='true'][data-paused='true'][data-view='all'] .ride:has(> .talk-bar:not([data-strip='quiet'])) > .pivot:not([hidden]) { bottom: calc(84px + var(--sign) + var(--strip) + var(--strip-gap)); }
+/* The coach's strip, or a quick choice, already took the room to spare above it */
+body[data-riding='true'][data-paused='true'][data-view] .ride > :is(.talk-bar:not([data-strip='quiet']), .pivot:not([hidden])) ~ .paused-sign { margin-top: 8px; }
+
+/* A newer version's offer and his waiting feedback stand on whatever is on top at the foot, so none of them hides another (update.css, send.css) */
+.ride > .talk-bar { anchor-name: --coach-strip; }
+.ride > .pivot { anchor-name: --quick-choice; }
+body:has(.ride > .talk-bar:not([data-strip='quiet'])) { --foot: --coach-strip; }
+body[data-pivot='on']:has(.ride > .pivot:not([hidden])) { --foot: --quick-choice; }
+/* On Workout and Data the foot is held in place by scrolling, and there a browser measures from where it would stand without that, far
+   below the screen, where the offer went unseen: so there its height is counted */
+body[data-riding='true'][data-paused='true'][data-view='all'] { --clear: calc(max(10px, env(safe-area-inset-bottom)) + 76px + var(--sign) + 8px); }
+body[data-riding='true'][data-paused='true'][data-view='all']:has(.ride > .talk-bar:not([data-strip='quiet'])) { --clear: calc(max(10px, env(safe-area-inset-bottom)) + 84px + var(--sign) + var(--strip) + var(--strip-gap)); }
+body[data-riding='true'][data-paused='true'][data-view='all'] :is(#update-note, .pause-notes):not([hidden]) { bottom: var(--clear); }
+
+/* 2. The ride goes still: its colours drain and it steps back, the same on every view. Only the big heart rate stays as it was
+   (cluster-draw.js), because the heart is the one thing still going. */
+body[data-riding='true'][data-paused='true'] { --still: grayscale(1) opacity(0.6); }
+/* Workout and Data are for reading, and a stop is when he reads: they step back less */
+body[data-riding='true'][data-paused='true'][data-view='all'] { --still: grayscale(1) opacity(0.8); }
+body[data-riding='true'][data-paused='true'] .ride > :is(#trace, #story, #session, #data-feed, #plan, #power-view, #chart, .tiles, .mini),
+body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) svg:not(:has(.hr-live)),
+body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) :is(svg, g):has(.hr-live) > :not(.hr-live, :has(.hr-live)) { filter: var(--still); }
+
+/* 3. What he can press keeps its colour and its place. Overview draws its ± inside the ride that goes grey, so there the
+   real button stands on that spot, which cluster-views.js finds */
+body[data-riding='true'][data-paused='true'] :is(.ov-pm, .ov-pmt) { opacity: 0; }
+body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap { clip-path: none; pointer-events: auto; top: var(--y); left: var(--x); right: auto; margin: -24px 0 0 -24px; }
+body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap::before { box-sizing: border-box; width: 30px; height: 21px; border-radius: 7px; font-size: 15px; line-height: 17px; }
+/* Too short for that, Overview has the step row on top, and both small buttons stand under it, as on Power and Heart rate */
+body[data-riding='true'][data-paused='true'][data-lens='overview']:has(#cluster-view .cl-step) .ride > :is(.effort-tap, .coach-me) { top: 58px; }
+/* The target he just asked for lies over a newer version's offer and his waiting feedback for its few seconds: behind them the
+   tap would do nothing he can see */
+body[data-riding='true'][data-paused='true'] .ride > .effort-bar { z-index: 22; }
+
+/* 4. The time is standing still, so nothing blinks beside it */
+body[data-riding='true'][data-paused='true'] .live-dot { display: none; }

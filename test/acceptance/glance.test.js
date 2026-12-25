@@ -120,7 +120,7 @@ test('the loop says one lap is this interval and which way round it runs', () =>
 
 // Eric, Dec 22: the zone bars of Power and Heart rate "could fit inside of the track", instead of a watts bar "without the
 // heart or the power zones", and "we could just leverage the same component there".
-const strips = (svg) => svg.split('class="sc-v"').slice(1);
+const strips = (svg) => svg.split(/class="sc-v(?: hr-live)?"/).slice(1);
 const lit = (part) => [...part.matchAll(/<rect class="ov-zs" data-on="(\w+)"/g)].map((z) => z[1] === 'true');
 
 test('Q: Which zone am I in, for power and for heart? Loop answers with the shared strip, power first, inside the track', () => {

@@ -16,10 +16,10 @@ export const SOON_MS = 10000;
 const MAX_TICKS = 12;
 /** Heights: the step you are in, the least and most it takes; a row; the line for the rest of the ride. */
 const NOW_H = [108, 128];
-const ROW_H = [42, 54];
+export const ROW_H = [42, 54];
 /** With every step in sight and room to spare, the step you are in takes it: its time left is the number to read from afar. */
 const NOW_MOST = 188;
-const GAP = 5;
+export const GAP = 5;
 const REST_H = 26;
 /** The shortest box it is drawn in: this step and one more. */
 export const STACK_MIN = NOW_H[0] + GAP + ROW_H[0];
@@ -80,6 +80,8 @@ export function repTicks(m, x, y, room = 100) {
 
 /** The coach's button (coach-me in ride.html) stands in the step you are in, at its right: this wide, this high, this far up. */
 const COACH = { w: 60, h: 52, up: 21 };
+/** The word "left" after the time, and air on both sides. */
+const LEFT_W = 75;
 /** About how wide words are set, so nothing is drawn into the next thing: 18 px and 21 px bold figures and letters. */
 const wide = (t, size) => t.length * size * 0.56;
 
@@ -99,15 +101,14 @@ export function stackFit(h, later) {
 
 /**
  * @param {ReturnType<typeof stackModel>} m
- * @param {{x?: number, y?: number, w?: number, h: number, held?: boolean}} o where it goes; held: paused, so the time left waits
+ * @param {{x?: number, y?: number, w?: number, h: number}} o where it goes
  */
-export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
+export function stackSvg(m, { x = 20, y = 0, w = 372, h }) {
   const { rows, all, nowH, rowH } = stackFit(h, m.later.length);
   const [l, r] = [x + 14, x + w - 14];
   const t = clockText(m.leftMs);
   const base = y + nowH - 27;
-  const word = held ? 'paused' : 'left';
-  const free = w - 28 - COACH.w - 8 - 8 - wide('paused', 20); // beside the coach's button, with the longer word, so a pause moves nothing
+  const free = w - 28 - COACH.w - 8 - LEFT_W; // beside the coach's button
   const size = Math.min(t.length > 5 ? 50 : 100, Math.floor((nowH - 27 - 36) / 0.73), Math.floor(free / ((t.length - 1) * 0.62 + 0.3))); // figures stand 0.73 of their size
   const name = nameOf(m.now, m.reps);
   const aim = targetText(m.now, m.unit);
@@ -117,7 +118,7 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
     // how far through, the same bar as on every other view, under the figures and never behind them
     `<rect class="st-bg" x="${l}" y="${f1(y + nowH - 17)}" width="${r - l}" height="7" rx="3.5"/><rect class="st-fill" x="${l}" y="${f1(y + nowH - 17)}" height="7" rx="3.5" style="width:${f1((r - l) * m.done)}px"/>`,
     `<text class="ss-name" x="${l}" y="${f1(y + 26)}">${esc(name)}</text><text class="ss-aim" x="${r}" y="${f1(y + 27)}" text-anchor="end">${esc(aim)}</text>`,
-    `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" data-held="${held}" dx="8">${word}</tspan></text>`,
+    `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" dx="8">left</tspan></text>`,
     repTicks(m, ticksAt, y + 14, r - wide(aim, 21) - 12 - ticksAt), // beside the name they count
     `<rect class="ss-coach" x="${r - COACH.w}" y="${f1(y + nowH - COACH.up - COACH.h)}" width="${COACH.w}" height="${COACH.h}"/>`, // the place of the coach's button
   ];
@@ -131,7 +132,7 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
   if (!all) {
     const rest = m.later.slice(rows);
     const min = Math.max(1, Math.round(rest.reduce((a, b) => a + b.ms, 0) / 60000));
-    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min</text>`);
+    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${span(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
   }
   return `<g class="ss">${p.join('')}</g>`;
 }

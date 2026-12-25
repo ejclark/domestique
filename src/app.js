@@ -19,6 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
+import { barClock, pausedFor, pausedSince, resumeHint } from './paused.js';
 import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './start-stop.js';
 import { setupEffortPop } from './effort-pop.js';
 import { setupGear } from './gear.js';
@@ -223,10 +224,11 @@ const surfaces = new Surfaces()
   .add('cluster views', (s) => renderClusters({ ...shown(s), riders: groupRows(), fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
   .add('hardware', () => showGear())
   .add('clock', (s) => {
-    $('clock').textContent = clock(s.snap.elapsedMs);
+    $('clock').textContent = barClock(s.snap);
     $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
     $('clock-of').textContent = s.plan && !s.plan.done ? `of ${clock(s.plan.total())}` : 'ride time';
   })
+  .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
 
@@ -505,16 +507,26 @@ function barWords(btn, does, help) {
   small.textContent = help;
   btn.replaceChildren(does, ' ', small); // the space keeps a screen reader from running them together
 }
+/** The sign over the bar while paused (paused.css): for how long; and under Resume, what ends the pause. */
+function showSign() {
+  if (!coach.paused) return;
+  $('paused-for').textContent = pausedFor(log.data.events, Date.now());
+  $('paused-sign').dataset.long = String($('paused-for').textContent.length > 5);
+  const hint = resumeHint({ practice: Boolean(demoSource), pedals: sensors.watch.lastAt.power !== undefined });
+  if ($('pause').querySelector('small')?.textContent !== hint) barWords($('pause'), 'Resume', hint);
+}
 let newsTimer = null;
 let newer = false; // a newer version waits for a pause (update-note.js)
 function showPause(news = null) {
   const btn = $('pause');
-  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', news ?? (newer ? READY_HINT : PAUSE_HINT));
+  if (!coach.paused) barWords(btn, 'Pause', news ?? (newer ? READY_HINT : PAUSE_HINT));
   btn.dataset.ready = String(newer);
   clearTimeout(newsTimer); // news of a pause that ended by itself stands in the hint's place for a moment
   if (news) newsTimer = setTimeout(showPause, NEWS_MS);
   btn.setAttribute('aria-pressed', String(coach.paused));
-  document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
+  document.body.dataset.paused = String(coach.paused); // the sign comes up and the ride goes grey (paused.css)
+  showSign();
+  effortPop?.settle();
   if (!coach.paused) stay();
   if (!coach.paused) sending?.rideOn();
   updates?.look(); // over a pause a newer version is offered, and gone again on Resume
@@ -828,6 +840,7 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   chart.clear();
   trace.clear();
   if (resumeData) {
+    const since = was && pausedSince(resumeData.events); // before the log ends that pause
     log.resume(resumeData, Date.now());
     for (const s of resumeData.samples) {
       stats.add(s);
@@ -845,7 +858,7 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
     awaitSensors(missing);
     if (was) {
       coach.pause(Date.now());
-      if (log.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type !== 'pause') note('pause'); // the file for Garmin stays stopped (fit-write.js)
+      if (log.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type !== 'pause') note('pause', since ? { since } : {}); // the file for Garmin stays stopped (fit-write.js)
       showPause();
       // once Chrome has had its chance to give the sensors back by itself, so only the ones that need a tap are named
       sensors.reconnectKnown().then(() => coach.paused && voice.say(backSaid({ changed: returned.changed, place: returned.free ? CHANGED_SAID : placeSaid(workout), sensors: sensorsSaid(demo ? [] : missingSensors(resumeData.samples, sensors.watch.lastAt)) }), 'step'));
@@ -1050,7 +1063,7 @@ async function main() {
   });
   setupClusterTaps(setupViews(phone));
   gear = setupGear($('gears'), { mic: () => talk?.flipMic(), voice: () => talk?.flipVoice() });
-  effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), controls: document.querySelector('.controls'), isRiding: () => riding });
+  effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), foot: () => (coach.paused ? $('paused-sign') : document.querySelector('.controls')), isRiding: () => riding });
   setupHaptics(phone);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();

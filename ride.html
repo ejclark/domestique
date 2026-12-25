@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="from.css">
+  <link rel="stylesheet" href="paused.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -341,6 +342,9 @@
       <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
       <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
     </section>
+
+    <!-- Up only while paused, joined to the bar under it: what every view says the same way (paused.css, src/paused.js) -->
+    <p id="paused-sign" class="paused-sign"><i aria-hidden="true"></i><b>Paused</b><span>for <time id="paused-for">0:00</time></span></p>
 
     <!-- mid-ride, one bar: Pause and Stop (start-stop.js, ride-bar.css), the same on every view -->
     <section class="controls">

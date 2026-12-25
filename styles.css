@@ -514,9 +514,6 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 /* Zero the pedals: sits under the power pedals row, shown once they connect */
 .zero-box { margin: 2px 0 10px; }
 .zero-box .hint { margin: 6px 2px 0; }
-/* While paused, a glance shows it: the step card leads with PAUSED and the live numbers dim (they still read, so the strap can be checked) */
-body[data-riding="true"][data-paused="true"] .plan-step::before { content: 'PAUSED \00b7  '; color: var(--accent); font-weight: 800; }
-body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transition: opacity 0.3s ease; }
 
 /* Why Domestique (C4): the tagline opens it; promises first, sources folded */
 .tagline a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
