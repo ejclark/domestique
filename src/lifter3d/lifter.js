@@ -94,7 +94,8 @@ float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, ov
 vec3 rn = normalize(vRestN), doing = works(rn); vec4 rise = texture2D(relief, onSheet()); float face = smoothstep(-0.35, 0.35, rn.z + 0.4 * max(vRest.x > 0.0 ? rn.x : -rn.x, 0.0)); tall = mix(rise.g, rise.r, face); swell = doing.z;
 // effort draws him sharper: deeper grooves and the threads of the fibres
 float threads = (mix(rise.a, rise.b, face) - 0.5) * smoothstep(0.35, 1.0, doing.y) * mix(1.0, 0.35, worn), taut = doing.y; tall = tall * (1.0 + 0.75 * taut) + threads * 0.035;
-vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.56, 0.42, 0.39), vec3(0.5, 0.53, 0.62), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); cave *= mix(0.84 - 0.16 * taut, 1.04, smoothstep(0.1, 0.7, mix(rise.g, rise.r, face))); cave *= 1.0 + threads * 0.05; float w = clamp(doing.x, 0.0, 1.0) * (1.0 - belt) * light;
+// in the armpit the lamp's own shadow is dark enough, so his own shade is lighter there
+vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.56, 0.42, 0.39), vec3(0.5, 0.53, 0.62), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), max(belt, 0.35 * smoothstep(0.17, 0.19, at.x) * smoothstep(1.24, 1.28, at.y))); cave *= mix(0.84 - 0.16 * taut, 1.04, smoothstep(0.1, 0.7, mix(rise.g, rise.r, face))); cave *= 1.0 + threads * 0.05; float w = clamp(doing.x, 0.0, 1.0) * (1.0 - belt) * light;
 float seam = striped * smoothstep(0.0125, 0.0115, abs(at.z - 0.036)) * smoothstep(0.1, 0.12, at.x) * step(0.0, normalize(vRestN).x * vRest.x); vec2 ring = abs(sockTop - at.y - ringAt) - ringWide * 0.5; // a stripe down the leg of the shorts, rings round the socks
 diffuseColor.rgb = mix(mix(mix(diffuseColor.rgb, mix(cloth, stripe, seam), shorts), trim, belt), mix(sockColor, ringColor, smoothstep(0.0005, -0.0005, min(ring.x, ring.y))), sock);
 // real skin is never one color: warmer where blood is near, a little uneven, with pores that catch the light
@@ -107,7 +108,7 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);' + head.shine)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = tall * ${RISE.toFixed(4)} + swell, det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(up) * a + dFdy(up) * b); normal = normalize(abs(det) * normal - g); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * s * 0.9;' + head.glow);
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.066, 0.058), vec3(0.04), worn) + red * s * 0.9;' + head.glow);
   }; }
   let share = {}, only = null, levels = {};
   /** Which muscles work: 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 }, groups or parts (muscles.js). Under 0.4 a part only braces: it tightens, with no tint. side: 'L' or 'R' when only that side works. */
