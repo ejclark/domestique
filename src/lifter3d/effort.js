@@ -9,12 +9,24 @@ import { SIDES, sign } from './rig.js';
 /** How far a belly stands out at full effort and fully short, metres. */
 const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.015, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
 const kind = (name) => name.split('-')[0];
+/** How far the flesh in the bend of the elbow presses out when the arm is fully bent, metres: at least what bending the skin takes away there (a test measures it). */
+export const FOLD = 0.0175;
+/**
+ * Bending the hip bunches the skin of the thigh: a hump on top, a dent before the waist, a sag below. What evens the outline out again at
+ * full bend: [front or back, how far down the thigh at rest (0 the hip, 1 the knee), reach, metres outward].
+ */
+export const THIGH = [['front', 0.52, 0.34, -0.02], ['front', 0.1, 0.24, 0.018], ['back', 0.3, 0.3, -0.008]];
+const hill = (x, at, reach) => 1 - smooth(0, reach, Math.abs(x - at));
+/** That, in metres, at a place t down the thigh, bent 0..1. */
+export const evened = (t, front, bent) => bent * THIGH.reduce((sum, [f, at, reach, out]) => sum + ((f === 'front') === front ? out * hill(t, at, reach) : 0), 0);
+/** How far each hip is bent, 0..1: none up to a half squat's start, all of it at a full one. */
+export const seated = (solved, s) => { const J = solved.joints[s], pelvis = solved.bones[0].q, a = turn(pelvis, [0, -1, 0]), b = unit(sub(J.knee, J.hip)); return smooth(35, 100, (Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)) * 180) / Math.PI); };
 /** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
 const BELOW = { brachialis: 0.6 };
-/** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past 0.6: what is left is his own skin. */
-export const TONE = (work) => 0.22 * smooth(0.1, 0.45, work) + 0.34 * smooth(0.4, 1, work);
+/** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past half: what is left is his own skin. */
+export const TONE = (work) => 0.2 * smooth(0.1, 0.45, work) + 0.3 * smooth(0.4, 1, work);
 /** The most color that stays in a muscle after its sets are done: always well under what a hard rep shows. */
-export const STAYS = 0.13;
+export const STAYS = 0.11;
 /** A share under this only braces: it tightens and is never tinted. */
 export const TINTED = 0.4;
 
