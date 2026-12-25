@@ -92,7 +92,7 @@ function girths() {
   return { neck: tape(along(spotOf('neck01'), spotOf('head'), 0.35), less(spotOf('head'), spotOf('neck01')), 0.1), chest: flat(chestY, 0.205), waist: flat(waistY, 0.24), arm: widest(S, E, [0.45, 0.55, 0.65], 0.09), forearm: widest(E, Wr, [0.12, 0.2, 0.28], 0.08), wrist: Math.min(...[0.88, 0.93, 0.97].map((u) => tape(along(E, Wr, u), less(Wr, E), 0.06))), thigh: widest(H, K, [0.2, 0.26], 0.135), calf: widest(K, A, [0.22, 0.3, 0.38], 0.1), ankle: tape(along(K, A, 0.86), less(A, K), 0.08) };
 }
 /** What we size him to: men who train with weights, 78 kg and 176 cm (14 men, table 1 of the streetlifting study in SOURCE.md), at this height; the wrist, ankle, neck and waist it leaves out are our own choice, in proportion. Arm: their flexed arm less 3 cm, since his hangs straight. */
-const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36.6, forearm: 29.7, wrist: 17.6, thigh: 56, calf: 38.6, ankle: 22.5 }).map(([k, v]) => [k, (v * 174) / 175.8]));
+const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36.6, forearm: 29.7, wrist: 17.6, thigh: 63, calf: 40, ankle: 22.5 }).map(([k, v]) => [k, (v * 174) / 175.8]));
 /** Let a limb out (or take it in) round its own middle line: [where along it (0..1), which girth] by joint pairs, eased between, shared by how much each point hangs on those bones. */
 function letOut(chain, bonesOf, knots) {
   for (const s of ['L', 'R']) {
@@ -101,7 +101,7 @@ function letOut(chain, bonesOf, knots) {
       const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (ids.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue;
       let best = null; for (let k = 0; k + 1 < P.length; k++) { const d = less(P[k + 1], P[k]), u = Math.min(Math.max(less(V[i], P[k]).reduce((t, v, a) => t + v * d[a], 0) / d.reduce((t, v) => t + v * v, 0), 0), 1), m = along(P[k], P[k + 1], u), far = Math.hypot(...less(V[i], m)); if (!best || far < best.far) best = { far, m, u: k + u }; }
       const n = knots.findIndex(([u]) => u > best.u), [a, b] = n < 0 ? [knots.at(-1), knots.at(-1)] : n === 0 ? [knots[0], knots[0]] : [knots[n - 1], knots[n]], t = a === b ? 0 : step(a[0], b[0], best.u), f = 1 + (a[1] + (b[1] - a[1]) * t - 1) * w;
-      V[i] = best.m.map((v, k) => v + (V[i][k] - v) * f);
+      const o = s === 'L' ? 1 : -1, x = V[i][0] * o; near = step(0, 0.02, x), was = V[i]; V[i] = best.m.map((v, k) => was[k] + (v + (was[k] - v) * f - was[k]) * near); if (x > 0) V[i][0] = o * Math.max(V[i][0] * o, Math.min(x, 0.0015 + x * 0.2)); // his thighs may touch, never pass through each other
     }
   }
 }
@@ -113,7 +113,7 @@ show('before'); if (process.env.GIRTHS) console.error('wanted', JSON.stringify(W
 for (let n = 0; n < 3; n++) {
   const g = girths(), r = Object.fromEntries(Object.keys(g).map((k) => [k, (WANT[k] - (DRAWN[k] ?? 0)) / g[k]]));
   letOut(['upperarm01', 'lowerarm01', 'wrist'], ['upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist'], [[0.05, 1], [0.5, r.arm], [0.95, 1 + (r.arm + r.forearm - 2) * 0.12], [1.2, r.forearm], [1.55, (r.forearm + r.wrist) / 2], [1.9, r.wrist], [2, 1 + (r.wrist - 1) * 0.6]]);
-  letOut(['upperleg01', 'lowerleg01', 'foot'], ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'], [[0, 1], [0.24, r.thigh], [0.95, 1 + (r.thigh + r.calf - 2) * 0.25], [1.28, r.calf], [1.62, 1 + (r.calf + r.ankle - 2) * 0.2], [1.88, r.ankle], [2, 1]]);
+  letOut(['upperleg01', 'lowerleg01', 'foot'], ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'], [[0, 1], [0.2, 1 + (r.thigh - 1) * 1.05], [0.62, r.thigh], [0.95, 1 + (r.thigh + r.calf - 2) * 0.32], [1.28, r.calf], [1.62, 1 + (r.calf + r.ankle - 2) * 0.2], [1.88, r.ankle], [2, 1]]);
   // the trunk and neck: in and out round the spine, level by level
   const S = spotOf('upperarm01.L')[1], N = spotOf('neck01')[1], waistAt = spotOf('spine04')[1] + 0.03, levels = [[waistAt - 0.13, 1], [waistAt, r.waist], [S - 0.1, r.chest], [S + 0.02, 1], [N - 0.02, 1], [N + 0.035, r.neck], [N + 0.1, 1]], trunk = new Set(Object.keys(at0).filter((b) => /spine|neck|root|pelvis|breast|clavicle/.test(b)).map((b) => at0[b]));
   for (const i of allIds) { const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (trunk.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue; const y = V[i][1], n2 = levels.findIndex(([u]) => u > y); if (n2 <= 0) continue; const [a, b] = [levels[n2 - 1], levels[n2]], f = 1 + (a[1] + (b[1] - a[1]) * step(a[0], b[0], y) - 1) * w; V[i][0] *= f; V[i][2] = 0.01 + (V[i][2] - 0.01) * f; }

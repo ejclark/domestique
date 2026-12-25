@@ -16,6 +16,6 @@ Sized to men who train with weights: the mean girths of 14 competitive streetlif
 |---|---|---|---|---|---|---|---|---|---|
 | before | 36.1 | 103.1 | 76.4 | 34.2 | 26.0 | 16.8 | 57.1 | 35.8 | 20.0 |
 | sized to the study | 37.9 | 107.0 | 80.1 | 35.6 | 29.3 | 17.4 | 57.5 | 37.5 | 22.3 |
-| now | 37.9 | 106.9 | 80.3 | 36.6 | 29.3 | 17.4 | 55.4 | 38.3 | 22.3 |
+| now | 37.8 | 106.9 | 80.3 | 36.6 | 29.3 | 17.4 | 62.6 | 39.7 | 22.3 |
 
-The study has chest, flexed arm, forearm, thigh and calf. The arm here hangs straight, so 3 cm comes off their flexed arm. Neck, waist, wrist and ankle are not in it: those are our own choice, in proportion. The last row then moves arm, thigh and calf by eye: a little more arm and calf, a slimmer thigh, so the legs don't outweigh the rest. Measured by `GIRTHS=1 node tools/lifter3d/bake.mjs`.
+The study has chest, flexed arm, forearm, thigh and calf. The arm here hangs straight, so 3 cm comes off their flexed arm. Neck, waist, wrist and ankle are not in it: those are our own choice, in proportion. The last row then moves arm, thigh and calf by eye: a little more arm and calf, and a fuller thigh, so his legs carry his chest and shoulders and no gap shows between them. Measured by `GIRTHS=1 node tools/lifter3d/bake.mjs`.
