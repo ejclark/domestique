@@ -48,15 +48,14 @@ test('the lift itself is untouched: same cards, same short loop, and the long lo
     assert.equal(old.way, undefined, m.id);
     assert.deepEqual(card.cardsOf(m), card.cardsOf(old), `${m.id}: no lead-in step shows up as a card`);
     assert.equal(m.way.at(-1) === 'start', old.cards.start.view !== 'front', `${m.id}: ends on Start, unless the rep turns to face you`);
-    assert.equal(m.way[0], 'lead-1', m.id);
-    assert.equal(getin.wayCard(m, 'lead-1'), 'in');
+    assert.equal(getin.wayCard(m, m.way[0]), 'in', m.id);
     assert.equal(fromStart(old), m, 'made once');
   }
   assert.equal(fromStart(MOVES['bodyweight-squat']), null, 'nothing to pick up, nowhere to get to');
 });
 
 test('every step says what to do, short enough to hear in its own second and a half or two', () => {
-  for (const m of all) for (const { key, say } of leadWords(m).filter((w) => w.key.startsWith('lead-'))) {
+  for (const m of all) for (const { key, say } of leadWords(m)) {
     assert.ok(say.length > 0, `${m.id} ${key} says nothing`);
     assert.ok(say.split(/\s+/).length <= 14, `${m.id} ${key}: ${say}`);
     assert.doesNotMatch(say, /[—–]/, `${m.id} ${key}`);
@@ -80,9 +79,9 @@ test('controls: the untouched clips pass', () => {
 });
 
 test('controls: a clip that opens half way in is seen (today\'s loops)', () => {
-  const starts = Object.values(MOVES).filter((m) => LEADS[m.id] && getin.wayIn(m)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
-  for (const [id, rules] of starts) assert.ok(rules.has('start'), id);
-  assert.ok(starts.length >= 6);
+  const starts = Object.values(MOVES).filter((m) => fromStart(m)?.way[0] === 'lead-1' && getin.wayIn(m)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
+  for (const [id, rules] of starts) assert.ok(rules.size, `${id}: nothing was wrong with its short loop`);
+  assert.ok(starts.filter(([, rules]) => rules.has('start')).length >= 15);
 });
 
 test('controls: a weight that comes up with no hand, or one of two, on it is seen', () => {

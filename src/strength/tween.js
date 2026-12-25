@@ -156,10 +156,11 @@ export function tween(a, b, u) {
     }
   }
   if (a.round && b.round) {
-    const now = joints(p);
-    for (const s of SIDES) {
-      const gaps = [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)];
-      if (Math.min(...gaps) >= 0) p.arms[s].wrist = roundLegs(p.arms[s].wrist, now, Math.min(1, lerp(...gaps, u)));
+    const gaps = [legGap(ja, ja.near.wrist), legGap(jb, jb.near.wrist)];
+    if (Math.min(...gaps) >= 0) { // both hands are on the one bar: the far one goes along
+      const w = roundLegs(p.arms.near.wrist, joints(p), Math.min(1, lerp(...gaps, u)));
+      p.arms.far.wrist = add(p.arms.far.wrist, sub(w, p.arms.near.wrist));
+      p.arms.near.wrist = w;
     }
   }
   // a foot flat at both ends stays flat; any other turns at the ankle as the shin swings

@@ -29,7 +29,7 @@ import { SQUAT_LEADS } from './leads/squat.js';
 import { STANDING_LEADS } from './leads/standing.js';
 import { GROUND_LEADS } from './leads/ground.js';
 
-/** Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees. */
+/** Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round?, kit?, says? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees. kit: what stands in the picture in place of the lift's own (the bench end a bar lies on). says: { key: words } for the lift's own steps and Start: a card's words may start further back than its step now does. */
 export const LEADS = { ...BENCH_LEADS, ...SQUAT_LEADS, ...STANDING_LEADS, ...GROUND_LEADS };
 
 const made = new WeakMap();
@@ -49,6 +49,8 @@ function make(move) {
   if (lead.round) round(cards, [...ids, ...then]);
   return {
     ...move,
+    ...(lead.kit ? { kit: lead.kit } : {}),
+    says: lead.says ?? {},
     cards,
     way: [...ids, ...then],
     supports: [...move.supports, ...(lead.supports ?? [])],
@@ -62,5 +64,5 @@ function round(cards, keys) {
   if (cards.setup) cards.setup = { ...(cards.setup.pose ? mark(cards.setup) : cards.setup), ...(cards.setup.frames ? { frames: cards.setup.frames.map(mark) } : {}) };
 }
 
-/** What to do at each step, in order: [{ key, say }]. A step's words say how to get to it; the last, Start, has the rep's own card. */
-export const leadWords = (move) => (move.way ?? wayIn(move) ?? []).filter((k) => k !== 'start').map((key) => ({ key, say: cardOf(move, key).say ?? '' }));
+/** What to do, step by step: [{ key, say }]. The first says where to stand; every other one, Start included, says how to get to that key from the one before. */
+export const leadWords = (move) => (move.way ?? wayIn(move) ?? []).map((key) => ({ key, say: move.says?.[key] ?? (key === 'start' ? '' : cardOf(move, key).say ?? '') }));

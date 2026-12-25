@@ -82,7 +82,7 @@ export function leadFaults(m, way, rep) {
     if (!on.length) say('carry', f.at, `no hand on the ${g.kind}`);
   }
   // ---- ends
-  if (rep && m.way.at(-1) === 'start') { // (a rep drawn from the front can't be compared point by point)
+  if (rep && (m.way?.at(-1) ?? 'start') === 'start') { // (a rep drawn from the front can't be compared point by point)
     const start = rep[0];
     for (const k of ['hip', 'shoulder', 'head']) if (len(sub(last.j[k], start.j[k])) > 0.5) say('ends', last.at, `the ${k} ends somewhere else than the rep starts`);
     for (const s of ['near', 'far']) for (const k of ['wrist', 'ankle', 'toe']) if (len(sub(last.j[s][k], start.j[s][k])) > 0.5) say('ends', last.at, `the ${s} ${k} ends somewhere else than the rep starts`);
@@ -101,6 +101,7 @@ export function leadFaults(m, way, rep) {
     const down = (p, r) => p[1] + r > FLOOR - 4;
     const body = THICK.torso / 2;
     const carried = under(q.hip, body) || down(q.hip, body) || under(q.mid, body) || under(q.shoulder, body)
+      || pads.some((s) => [s.x0, s.x1].some((x) => Math.min(toSeg([x, s.y], q.hip, q.mid), toSeg([x, s.y], q.mid, q.shoulder)) < body + 1)) // leaning on the pad's edge
       || ['near', 'far'].some((s) => down(q[s].knee, THICK.shin / 2) || under(q[s].knee, THICK.shin / 2) || down(q[s].wrist, THICK.fist) || under(q[s].wrist, THICK.fist));
     if (!carried) {
       const feet = stands(i);

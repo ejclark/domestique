@@ -196,7 +196,7 @@ function track(per, js, { id, far, pair }) {
   const reachOf = (s) => per.reduce((sum, g, i) => sum + (g ? Math.min(len(sub(g.at, js[i][s].wrist)), GRIP * 2) : 0), 0);
   const hand = per.some((g) => g?.onHips) ? 'hip' : pair ? (far ? 'far' : 'near') : reachOf('far') < reachOf('near') ? 'far' : 'near';
   const grip = (i) => handOf(js[i], hand);
-  const held = (g, i) => hand === 'hip' || len(sub(g.at, grip(i))) <= GRIP;
+  const held = (g, i) => (hand === 'hip' ? g.onHips : len(sub(g.at, grip(i))) <= GRIP);
   const at = per.map((g, i) => g && (held(g, i) ? { ...way(g), off: sub(g.at, grip(i)) } : { ...way(g), spot: g.at }));
   const first = at.findIndex(Boolean);
   at.forEach((x, i) => {
@@ -223,6 +223,7 @@ function thingAt(t, i, u, j) {
   const yaw = lerp(a.yaw, b.yaw, u);
   const wrist = handOf(j, t.hand);
   if (a.spot && b.spot) return placed(t.look, lerp2(a.spot, b.spot, u), { deg, scale, yaw });
+  if (a.spot && t.hand === 'hip') return placed(t.look, lerp2(a.spot, add(wrist, b.off), u), { deg, scale, yaw }); // a pad the hands lay on the hips
   if (a.spot) return placed(t.look, a.spot, way(a)); // it waits for the hand
   if (b.spot) return placed(t.look, lerp2(add(wrist, a.off), b.spot, u ** 4), { deg, scale, yaw }); // carried to where it is set down
   return placed(t.look, add(wrist, lerp2(a.off, b.off, u)), { deg, scale, yaw });

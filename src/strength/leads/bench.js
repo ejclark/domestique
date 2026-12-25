@@ -4,12 +4,18 @@
  * The dumbbells wait standing on end beside the feet: the handle is then a
  * hand's height nearer, so a seated reach keeps the back flat.
  */
-import { add, arm } from '../figure.js';
+import { add, arm, dumbbell, FLOOR } from '../figure.js';
+import { ezEndEmpty } from '../figure-presses.js';
 import { stand, pairAt, ON_END } from './stand.js';
 
 /** Flat bench, its end at x 60, feet at 39 and 45 as the presses have them. */
 const FEET = { near: [39, 177], far: [45, 177] };
 const legsAt = (feet) => ({ near: { ankle: feet.near, foot: 180, bend: 1 }, far: { ankle: feet.far, foot: 180, bend: 1 } });
+const UP = 'Sit up, the dumbbells on end on your thighs';
+const KICK = 'Lie back and let each knee kick its dumbbell up to your chest';
+const CHEST = 'Feet flat, both dumbbells at your chest';
+const PRESS = 'Press them up to straight arms over your shoulders';
+const SLIDE = 'Slide back to the pad, the dumbbells on end on your thighs';
 const WAIT = [27, ON_END];
 const waiting = () => pairAt(WAIT);
 const none = () => ({ near: [], far: [] });
@@ -19,13 +25,57 @@ const take = sit({ lean: -63, head: -22, arms: { near: arm(WAIT, 1), far: arm(ad
 
 const flat = () => ({
   steps: [
-    { pose: stand(42, { face: -1, ...FEET }), say: 'Stand with your back to the bench end, dumbbells on end by your feet', hold: none, kit: waiting },
+    { pose: stand(42, { face: -1, ...FEET }), say: 'Back to the bench end, a dumbbell on end by each foot', hold: none, kit: waiting },
     { pose: sit({ nod: 34 }), say: 'Sit down on the end', hold: none, kit: waiting },
     { pose: take, say: 'Lean forward, back flat, and take one in each hand', hold: none, kit: waiting },
   ],
+  says: { 'setup-1': UP, 'setup-2': KICK, setup: CHEST, start: PRESS },
 });
+
+/** The bar lies in front of the toes: lower than a dumbbell on end, so the chest comes right down to the thighs. */
+const BAR = [24, FLOOR - 9];
+const barOn = (at) => ezEndEmpty(at);
+const skull = () => ({
+  round: true,
+  then: ['setup', 'start'],
+  says: { setup: 'Lie back, the bar still on your chest', start: 'Press the bar up over your shoulders' },
+  steps: [
+    { pose: stand(42, { face: -1, ...FEET }), say: 'Back to the bench end, the bar on the floor by your toes', hold: none, kit: () => barOn(BAR) },
+    { pose: sit({ nod: 34 }), say: 'Sit down on the end', hold: none, kit: () => barOn(BAR) },
+    { pose: sit({ lean: -79, head: -30, arms: { near: arm(BAR, 1), far: arm(add(BAR, [3, -2]), 1) } }), say: 'Lean forward, back flat, and take the bar in both hands', hold: none, kit: () => barOn(BAR) },
+    { pose: sit({ lean: 10, arms: { near: arm([66, 92], -1), far: arm([69, 90], -1) } }), say: 'Sit up and bring the bar to your chest', hold: none, extra: (j) => barOn(j.near.wrist) },
+  ],
+});
+
+/**
+ * A bench with its back pad up: the feet stand either side of the seat
+ * (where the lift has them), so you stand over it, sit near the front,
+ * take the weights there, and the lift's own first step slides the hips
+ * back to the pad. seat: { hip } sitting near the front; lean: how far to
+ * tip for the handles; at: where the near dumbbell waits.
+ */
+const seatLead = ({ feet, hip, at, lean, x = (feet.near[0] + feet.far[0]) / 2, nod = 34, rest, say, one = false, scale = 1, says = { 'setup-1': UP }, supports, then, back }) => {
+  const legs = legsAt(feet);
+  const gearAt = () => (one ? dumbbell(at, { deg: 90, scale }) : pairAt(at, { scale }));
+  const both = one ? [3, -2] : [5, -2];
+  const seated = (m) => ({ face: -1, hip, lean: -4, head: 0, legs, arms: { near: arm(rest, 1), far: arm(add(rest, [6, -2]), 1) }, ...m });
+  return { says, supports, then, steps: [
+    { pose: stand(x, { face: -1, ...feet }), say: say[0], hold: none, kit: gearAt },
+    { pose: seated({ nod }), say: say[1], hold: none, kit: gearAt },
+    { pose: seated({ lean, head: -26, arms: { near: arm(at, 1), far: arm(add(at, both), 1) } }), say: say[2], hold: none, kit: gearAt },
+    // a lift whose own next step draws the dumbbells another way: on end on the thighs, as every other bench lift has them
+    ...(back ? [{ pose: seated({ hip: back.hip, lean: 4, arms: { near: arm(back.hands, 1), far: arm(add(back.hands, [6, -4]), 1) } }), say: UP, hold: none,
+      kit: (j) => dumbbell(j.far.wrist, { deg: 90, faint: true }), extra: (j) => dumbbell(j.near.wrist, { deg: 90 }) }] : []),
+  ] };
+};
+const OVER = 'Stand over the seat, a dumbbell on end by each foot';
 
 export const BENCH_LEADS = {
   'db-bench': flat,
-  'close-press': flat,
+  'close-press': () => ({ ...flat(), says: { 'setup-1': UP, setup: KICK, start: 'Press them up together to straight arms, palms facing' } }),
+  'skull-crusher': skull,
+  'incline-press': () => seatLead({ says: { 'setup-1': SLIDE, 'setup-2': KICK, setup: CHEST, start: PRESS }, feet: { near: [44, 177], far: [50, 177] }, hip: [70, 124], at: [32, ON_END], lean: -76, rest: [44, 116], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
+  'seated-ohp': () => seatLead({ says: { 'setup-1': SLIDE, 'setup-2': 'Kick one knee up: its dumbbell rides to that shoulder', setup: 'Now the other knee and the other dumbbell', start: 'Both feet flat, both dumbbells at your shoulders' }, feet: { near: [52, 177], far: [58, 177] }, hip: [84, 135], at: [40, ON_END], lean: -62, rest: [57, 126], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
+  'incline-curl': () => seatLead({ feet: { near: [40, 177], far: [46, 177] }, hip: [70, 122], at: [27, ON_END], lean: -76, rest: [44, 114], back: { hip: [79, 124], hands: [51, 109] }, then: ['start'], says: { start: 'Lie back on the pad and let your arms hang' }, supports: [{ x0: 30, x1: 92, y: 132 }], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
+  triceps: () => seatLead({ feet: { near: [52, 177], far: [58, 177] }, hip: [84, 135], at: [40, 182 - 12], lean: -64, rest: [57, 126], one: true, scale: 0.6, say: ['Stand over the seat, the dumbbell on end by your foot', 'Sit down on the front of the seat', 'Lean forward, back flat, both hands on it'], says: { 'setup-1': 'Slide back to the pad, the dumbbell on end on your thigh', setup: 'Press it up in front of your face', start: 'Straighten your arms, the dumbbell over your head' } }),
 };
