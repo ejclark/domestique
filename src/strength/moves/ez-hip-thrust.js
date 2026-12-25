@@ -8,11 +8,12 @@
  * cues, not trial results (no source in sources.js covers form). The
  * poses are shared with the dumbbell hip thrust (db-hip-thrust.js).
  */
-import { bench, leg, arm, blend, add, front, mul, joints } from '../figure.js';
+import { bench, leg, arm, add, front, mul, joints, rad } from '../figure.js';
+import { tween } from '../tween.js';
 import { ghostPose, wall, thickPad, ezEndSmall } from '../figure-legs.js';
 
 export const BENCH = { x0: 8, x1: 46, y: 143 };
-const FEET = { near: leg([128, 177], 0, -1), far: leg([124, 177], 0, -1) };
+const FEET = { near: leg([122, 177], 0, -1), far: leg([118, 177], 0, -1) };
 /** A thrust pose: hip, torso lean, hands on the load at the hips. */
 export const thrust = (hip, lean, hands, more = {}) => ({ hip, lean, head: 35, legs: FEET, ...more, arms: { near: arm(hands, 1), far: arm(add(hands, [-3, 0]), 1) } });
 /** Where the load sits: on the hip crease, out from the belly side. */
@@ -39,8 +40,14 @@ export const benchAbove = (x, y) => {
 };
 /** A thrust pose with the hands on the load, r out from the hips. */
 export const holding = (hip, lean, r) => thrust(hip, lean, onHips(joints(thrust(hip, lean, hip)), r));
-/** The two ends of the thrust for a load r out from the hips. Low, the back leans on the pad's corner, not through it. */
-export const ends = (r) => ({ top: holding([88, 136], -90, r), low: holding([82, 160], -54.3, r) });
+/**
+ * Where the pad's edge touches the back: 36 up from the hips, 12 below the shoulder joints, so just under the shoulder
+ * blades as the words say, and a little into the pad. The same spot at both ends: the back turns on it and doesn't slide.
+ */
+const EDGE = [BENCH.x1, BENCH.y];
+const turned = (lean, r) => { const [s, c] = [Math.sin(rad(lean)), Math.cos(rad(lean))]; return { ...holding([EDGE[0] - 36 * s + 7 * c, EDGE[1] + 36 * c + 7 * s], lean, r), edge: EDGE }; };
+/** The two ends of the thrust for a load r out from the hips. */
+export const ends = (r) => ({ top: turned(-90, r), low: turned(-50, r) });
 /** How far the bar's middle sits out from the hips: on the pad's top. The hands go where the bar is. */
 const BAR_OUT = 23.5;
 const { top, low } = ends(BAR_OUT);
@@ -52,6 +59,8 @@ const onThighs = (j) => add(j.near.knee, [-3, -20]);
 // set-up step 1: sitting, the bar on the thighs, about to slide up onto the pad on the hips
 const ON_THIGHS = [90, 135];
 const sitThighs = thrust(Object.assign([62, 168], { thighs: true }), -10, add(ON_THIGHS, [-9, 3]), { head: 5 });
+/** The fault: hips past flat, the low back arched, the head tipped back. */
+export const ARCHED = thrust([84, 128], -104, [86, 113], { upper: -70, head: -30 });
 /** Shared rep cards (start low, top flat, down) for a load's two ends, with the load's own cue words. */
 export const repCards = ({ top, low }) => ({
   start: {
@@ -63,10 +72,10 @@ export const repCards = ({ top, low }) => ({
     pose: top,
     depthAt: { x0: 34, x1: 136, y: 116 },
     cues: [{ word: 'Chin tucked,\neyes forward', part: 'head', at: [6, 44] }, { word: 'Ribs down,\ntuck tailbone', part: 'chest', at: [6, 73] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [106, 44] }],
-    arrows: [{ a: [150, 104], b: [150, 56], label: 'up\n1 s', at: [194, 72], anchor: 'end' }],
+    arrows: [{ a: [170, 104], b: [170, 56], label: 'up\n1 s', at: [194, 72], anchor: 'end' }],
   },
   down: {
-    pose: blend(top, low, 0.45),
+    pose: tween(top, low, 0.45),
     ghost: 'top',
     cues: [{ word: 'Back pivots\non the edge', part: 'shoulder', at: [6, 62] }, { word: 'Heels\ndown', part: 'heel', at: [150, 140] }],
     arrows: [{ a: [150, 56], b: [150, 104], label: 'down\n2 s', at: [194, 70], anchor: 'end' }],
@@ -116,7 +125,7 @@ export default {
     mistake: {
       behind: () => ghostPose(top), // the flat, shins-upright top behind the fault
       // the hips go past flat, the low back arches and the head tips back
-      pose: thrust([90, 128], -104, [92, 113], { upper: -70, head: -30 }),
+      pose: ARCHED,
     },
   },
 };

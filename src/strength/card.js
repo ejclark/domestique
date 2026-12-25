@@ -36,6 +36,7 @@
  * 'still' (teach.js): a card's figure, its line and its arrow, no words;
  * ring: body parts to circle, on a still or on a frame of the rep.
  */
+import { GEAR } from './rig.js';
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
 import { placeWords, roomFor } from './arrow-words.js';
 import { gripOf } from './grips.js';
@@ -394,10 +395,11 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   }
   if (card.behind && t === null) P.push(...card.behind(j));
   P.push(...(card.kit ?? move.kit)(j, kk));
-  P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...f.nearLeg);
+  const hugged = hold.near.filter((p) => p[GEAR]?.cup); // held against the middle of the body: between the knees at the bottom of a goblet squat, so the near leg covers it
+  P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...hugged, ...f.nearLeg);
   const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
   if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
-  P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
+  P.push(...hold.near.filter((p) => !hugged.includes(p)), ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));

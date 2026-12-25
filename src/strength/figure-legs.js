@@ -205,13 +205,13 @@ const degOf = (d) => (Math.atan2(d[1], d[0]) * 180) / Math.PI;
  * joint, the body's surface), so a beginner sees the pad, not bare bar on bone.
  */
 export function towel(j, r = 13) {
-  const f = front(j);
-  const along = unit(sub(j.shoulder, j.hip));
-  const c = add(j.hip, mul(f, r));
-  const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
-  // on the belly side of the hips, longer than the bar end is wide so it shows past it
-  return gear([{ k: 'poly', pts: [corner(-17, -3.5), corner(17, -3.5), corner(17, 3.5), corner(-17, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
-    { k: 'line', pts: [corner(-17, 0), corner(17, 0)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(0, 0), deg: degOf(along) });
+  const [f, along] = [front(j), unit(sub(j.shoulder, j.hip))];
+  return cloth(add(j.hip, mul(f, r)), along, f);
+}
+/** The towel itself, at a place, lying along one direction with up away from the body: soft, its ends hanging (square ends read as part of the weight). */
+export function cloth(at, along, up) {
+  const soft = [[-17, -3], [-9, 0], [9, 0], [17, -3]].map(([a, b]) => add(at, add(mul(along, a), mul(up, b))));
+  return gear([{ k: 'line', pts: soft, w: 9.4, c: 'bg' }, { k: 'line', pts: soft, w: 6.4, c: 'far' }, { k: 'line', pts: soft, w: 0.9, c: 'bg' }], { kind: 'towel', onHips: true, at, deg: degOf(along) });
 }
 
 /** A cyan ring on the attachment's pivot, with its name: "line your knee up with this". */

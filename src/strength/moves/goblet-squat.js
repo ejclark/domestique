@@ -25,7 +25,7 @@ const bottom = held([87, 142], 28, { head: -14 });
 // plates are locked): the hands sit just under the bell's top head
 const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint, cup: true });
 // picking it up and setting it down: knees bent, back flat, the bell standing on its end on the floor
-const floorPick = pose([76, 138], 42, [120, 153], { head: -6 });
+const floorPick = pose([78, 140], 42, [130, 153], { head: -6 });
 
 export default {
   id: 'goblet-squat',

@@ -103,7 +103,7 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.ok(Math.abs(shin) < 10, `${id}: shin ${shin.toFixed(0)}° on top`);
     for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
-      assert.ok(Math.abs(j.shoulder[0] - 40) < 6 && Math.abs(j.shoulder[1] - 137) < 6, `${id} ${c}: shoulders on the bench edge`);
+      assert.ok(Math.abs(j.shoulder[0] - 38) < 6 && Math.abs(j.shoulder[1] - 133) < 7, `${id} ${c}: shoulders over the pad, its edge under the shoulder blades`);
     }
     const b = joints(m.cards.start.pose);
     assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the start`);
@@ -390,7 +390,7 @@ test('round 6 legs: the easier first lifts get the full treatment; the harder on
     // the way out is drawn: sitting, the dumbbell on the thighs, an arrow to where it rests on the floor
     const f = joints(m.cards.finish.pose);
     assert.ok(f.hip[1] > FLOOR - 16, 'hips on the floor');
-    const ends = m.hold(f, 'finish').near.filter((q) => q.k === 'circle' && q.r === 11);
+    const ends = m.hold(f, 'finish').near.filter((q) => q.k === 'poly' && q.sw === 2.6);
     assert.equal(ends.length, 2, 'on the thighs and its spot on the floor');
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }
