@@ -51,7 +51,7 @@ export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades =
       handle: [Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
     };
   }
-  return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 4), chest: facing(lean + 5 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };
+  return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 8), chest: facing(lean + 1 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };
 }
 /**
  * The skin's lowest point over the pads for a solved pose: the back and seat of the body, sampled.

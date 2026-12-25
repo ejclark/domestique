@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts, FILES } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
+import { BENCH } from '../../src/lifter3d/bench.js';
+import { lying, settle, undersides } from '../../src/lifter3d/poses.js';
 import { JOINT, BODY } from '../../src/lifter3d/lifts/kit.js';
 import { add, sub, mul, dot, cross, len, unit, square, turn, between } from '../../src/lifter3d/maths.js';
 
@@ -89,4 +91,10 @@ test('his left hip bends as his right does', () => {
   const squat = moments.find((m) => m.id === 'goblet-squat' && m.k === 1);
   let pairs = 0, worst = 0; for (const i of ids) { const j = near.get(key([-rest[i][0], rest[i][1], rest[i][2]])); if (j === undefined) continue; pairs++; const [a, b] = [squat.P(i), squat.P(j)]; worst = Math.max(worst, len(sub(a, [b[0], b[1], -b[2]]))); }
   assert.ok(pairs > ids.length * 0.9, `${pairs} of ${ids.length} have a twin`); assert.ok(worst < 0.004, `${(worst * 1000).toFixed(1)} mm apart`);
+});
+
+test('lying on the flat bench both his seat and his shoulders press into the pad', () => {
+  const low = (s, a, b) => { let y = 9; for (let i = 0; i < info.points; i += 2) { const p = rest[i]; if (p[2] > 0 || Math.abs(p[0]) > 0.14 || p[1] < a || p[1] > b) continue; let h = 0; for (let k = 0; k < 4; k++) { const w = how[i * 4 + k] / 255; if (w) { const n = who[i * 4 + k]; h += (s.bones[n].p[1] + turn(s.bones[n].q, sub(p, heads[n]))[1]) * w; } } y = Math.min(y, h); } return y - BENCH.top; };
+  const flat = [settle(body.rig, lying(0), (s) => undersides(body)(s, () => BENCH.top)).solved, settle(body.rig, lying(1), (s) => undersides(body)(s, () => BENCH.top)).solved, ...moments.filter((m) => m.id === 'close-press').map((m) => m.s)]; assert.ok(flat.length >= 4);
+  for (const s of flat) for (const [what, a, b] of [['seat', 0.8, 0.97], ['shoulders', 1.2, 1.4]]) { const h = low(s, a, b); assert.ok(h < 0.002 && h > -0.02, `${what} ${(h * 100).toFixed(1)} cm over the pad`); }
 });
