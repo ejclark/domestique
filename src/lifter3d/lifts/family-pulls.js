@@ -1,5 +1,6 @@
 /** Words the rows and pulls share: an arm that hangs like a rope from its elbow, a shoulder blade that glides, a tube with loose ends. */
-import { limb, swung, way, mix, rad, clamp, smooth, add, mul, sub, unit, len } from './kit.js';
+import { limb, swung, way, mix, rad, clamp, add, mul } from './kit.js';
+import { pads } from '../bench.js';
 
 /** Shares of the rep for parts that don't move as one: the blade starts first, the elbow follows, the last of the squeeze comes late. */
 export const early = (k) => 1 - (1 - clamp(k)) ** 1.7;
@@ -17,4 +18,6 @@ export function rowArm(s, k, { back = 88, out = [3, 14], soft = 8, tip = 3, fore
   const a = rad(along);
   return limb(swung(s, swing, mix(out[0], out[1], k)), swung(s, fore, mix(foreOut[0], foreOut[1], k)), { handle: add(mul(way(s, -1, 0, 0), Math.cos(a)), mul(way(s, 0, 0, 1), Math.sin(a))) });
 }
-void smooth; void sub; void unit; void len;
+
+/** Lying chest down on the back pad at its notch: the front of his trunk touches it, wherever along it he lies. For a pose turned to face the head end. */
+export const lieOn = (bench, sunk = 0.016) => { const pad = pads(bench).back; return [{ bones: /^(spine0[1-5]|root)$/, keep: (x, y, z) => z > 0.02 && Math.abs(x) < 0.12 && y > 1.0, from: pad.from, up: pad.up, sunk, inside: (p) => { const a = (p[0] - pad.from[0]) * pad.along[0] + (p[1] - pad.from[1]) * pad.along[1]; return a > 0 && a < pad.long && Math.abs(p[2]) < 0.14; } }]; };
