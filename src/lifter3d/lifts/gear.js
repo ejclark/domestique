@@ -82,6 +82,8 @@ void BENCH; void turn;
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
+  // a one-leg or one-arm lift lights up only the side that works (lift.lights: 'L' or 'R')
+  if (lift.lights) { const m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(abs(vRest.x), vRest.yz); float d', `vec3(${lift.lights === 'R' ? '-' : ''}vRest.x, vRest.yz); float d`); }; m.needsUpdate = true; }
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },

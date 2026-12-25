@@ -1,5 +1,5 @@
 /** Bodyweight squat: sits down between the heels to level thighs, arms floating up in front to balance the hips. */
-import { through, hump, gently, folded, trunk, mix, clamp, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { through, hump, gently, folded, trunk, riding, mix, clamp, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */
@@ -10,7 +10,7 @@ export default {
   bench: null, kg: 0, gear: [], muscles: ['quads', 'glutes'],
   track: (s) => s.joints.hips,
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
-  pose(at, { push }) {
+  pose(at, { push, breath }) {
     const k = gently(at);
     const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms = {}, legs = {};
     for (const s of SIDES) {
@@ -18,8 +18,8 @@ export default {
       arms[s] = { ...limb(swung(s, ahead - 4, wide + 3), swung(s, ahead + 5, wide - 5)), ...openHand(swung(s, ahead + 6, wide - 3), way(s, -0.1, -0.75, -0.65), -0.16) };
       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.42 });
     }
-    const t = trunk(lean, { low: 0, high: -1.5, look: 0.42 });
-    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: { back: mix(-4, -10, f), up: mix(1, 4, f) }, arms, legs };
+    const t = trunk(lean, { low: 0, high: -1.5, look: 0.42, breath });
+    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: mix(-4, -10, f), up: mix(1, 4, f) }), arms, legs };
   },
   camera: {},
   sourced: [

@@ -1,7 +1,7 @@
 /** Puts a lift's data on the rig: its pose at any moment, let down onto whatever holds him, with its clock. No page here. */
 import { solve } from '../rig.js';
 import { add, mul } from '../maths.js';
-import { liftClock, glow } from './kit.js';
+import { liftClock, glow, spin } from './kit.js';
 import { skinOf, gap } from './skin.js';
 
 /** Move a pose until his skin just touches a pad. Each rest slides the whole body along its own `slide` (default: the pad's up). */
@@ -24,11 +24,15 @@ export function settleOn(body, rests) {
 /**
  * A lift ready to run on a body: at(sec) -> { k, push, solved, load }, or by(k).
  * The rest is found once a moment and kept, so hips that must stay put do.
+ * A lift done across the bench is written facing -x like any other and says `turned: { by, at }`: the whole of him is turned last.
  */
 export function perform(lift, body) {
   const clock = liftClock(lift.beat, lift.starts), rests = typeof lift.rest === 'function' ? lift.rest(body) : lift.rest, down = rests ? settleOn(body, rests) : (pose) => ({ pose, solved: solve(body.rig, pose) });
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
-  const by = (k, push = 0) => { const pose = lift.pose(k, { push, body }); const s = first ? solve(body.rig, { ...pose, hips: first }) : down(pose).solved; return { ...s, feet: { L: pose.legs.L.foot, R: pose.legs.R.foot } }; }; // feet: how each is turned, for a shoe that bends
-  const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
+  const by = (k, push = 0, breath = 1) => {
+    const pose = lift.pose(k, { push, breath, body }), rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, p = lift.turned ? spin(rested, lift.turned.by, lift.turned.at) : rested;
+    return { ...solve(body.rig, p), feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
+  };
+  const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push, c.breath); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
   return { clock, by, at, total: clock.total };
 }

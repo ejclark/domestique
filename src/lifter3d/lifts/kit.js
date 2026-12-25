@@ -78,19 +78,25 @@ export function ramp(a, b, n = 400) {
 export const BEAT = { down: 2.1, turn: 0.15, up: 1.3, top: 0.35 };
 /**
  * The clock of a rep. A lift that starts low (starts: 'bottom') goes up first; one that starts high goes down first.
- * at(sec) -> { k, push }: k 0 at the start of the rep, 1 at its far end; push 0..1, how much he is lifting just now.
+ * at(sec) -> { k, push, breath }: k 0 at the start of the rep, 1 at its far end; push 0..1, how much he is lifting just now; breath 0 let go to 1 held.
  * Lowering is slower than lifting, both ease in and out, the hard way is slow off the bottom.
  */
 export function liftClock(beat = {}, starts = 'top') {
   const b = { ...BEAT, ...beat }, total = b.down + b.turn + b.up + b.top, LOWER = ramp(1.2, 1.05), PUSH = ramp(1.5, 1.25);
+  // half: { to, up, top, down, turn }: before the real way up he rises part of the way (to, 0..1) and sinks back once more
+  const h = b.half, extra = h ? h.up + h.top + h.down + h.turn : 0, whole = total + extra;
+  const dip = (s) => (s < h.up ? h.to * PUSH(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - LOWER((s - h.up - h.top) / h.down)) : 0);
   /** How high the weight is: 1 high, 0 low; s counts from the moment lifting begins. */
   const high = (s) => (s < b.up ? PUSH(s / b.up) : s < b.up + b.top ? 1 : s < b.up + b.top + b.down ? 1 - LOWER((s - b.up - b.top) / b.down) : 0);
-  const from = starts === 'bottom' ? 0 : b.up + b.top;
+  const from = starts === 'bottom' ? 0 : b.up + b.top, pushing = (s, up) => smooth(-0.12, 0.25, s) * (1 - smooth(up * 0.8, up + 0.1, s));
   const at = (sec) => {
-    const s = (((sec + from) % total) + total) % total, h = high(s), late = s > total - 0.12 ? s - total : s;
-    return { k: starts === 'bottom' ? h : 1 - h, high: h, push: smooth(-0.12, 0.25, late) * (1 - smooth(b.up * 0.8, b.up + 0.1, late)) };
+    const w = (((sec + from + extra) % whole) + whole) % whole, first = w < extra, s = first ? w : w - extra, up = first ? dip(s) : high(s);
+    const to = whole - w < 0.12 ? w - whole : w, push = h ? Math.max(pushing(to, h.up), pushing(w - extra, b.up)) : pushing(to, b.up);
+    // breath: 1 full and braced for the way down and the turn, let go on the way up, taken again while he waits, so he is never frozen
+    const breath = first ? 1 : 1 - smooth(b.up * 0.35, b.up + b.top * 0.3, s) + smooth(b.up + b.top * 0.3, b.up + b.top + 0.4, s);
+    return { k: starts === 'bottom' ? up : 1 - up, high: up, push, breath };
   };
-  return { at, total, beat: b, low: starts === 'bottom' ? 0 : b.down, liftFrom: starts === 'bottom' ? 0 : b.down + b.turn };
+  return { at, total: whole, beat: b, low: starts === 'bottom' ? 0 : b.down, liftFrom: starts === 'bottom' ? 0 : b.down + b.turn };
 }
 /** Green, 0..1, from how hard the muscle works (0..1): never fully dark, brightest while lifting. */
 export const glow = (work, push = 0) => clamp(0.08 + (0.74 + 0.18 * push) * clamp(work) ** 1.1);
