@@ -8,7 +8,7 @@
  * down in the report. A line that isn't an answer goes where it would have gone (mine). Never "good form": nobody saw it.
  */
 import { normal } from '../../talk.js';
-import { HurtAsk, NOTE } from '../hurt-ask.js';
+import { HurtAsk } from '../hurt-ask.js';
 import { dayWith, plainHurt } from '../hurt.js';
 import { liftName } from '../buddy-words.js';
 import { mainLesson } from './index.js';
@@ -54,10 +54,12 @@ export class FeltAsk {
   view() {
     if (!this.isOpen) return null;
     if (this.pain) return this.pain.view();
-    return { title: this.line().replace('R D L', 'RDL'), sub: NOTE, options: [...this.spots.map((f) => [f.id, f.name]), [UNSURE, 'Not sure']], wipe: '' };
+    return { title: `${this.lift().replace('R D L', 'RDL')}: felt where?`, sub: '', options: [...this.spots.map((f) => [f.id, f.name]), [UNSURE, 'Not sure']], wipe: '' };
   }
 
-  line() { return !this.isOpen ? '' : this.pain ? this.pain.line() : `Where did you feel the ${lowerFirst(liftName({ ex: this.ex }))} most?`; }
+  /** Out loud, a whole sentence; on the screen, its fewest words: a rest has room for a dozen (tools/e2e/lift-screens.mjs). */
+  line() { return !this.isOpen ? '' : this.pain ? this.pain.line() : `Where did you feel the ${lowerFirst(this.lift())} most?`; }
+  lift() { return liftName({ ex: this.ex }); }
 
   /** Their time starts when it has been said: until then this is called every tick. */
   hearing() { this.since = this.now(); }
