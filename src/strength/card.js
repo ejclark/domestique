@@ -357,7 +357,7 @@ export function cardFrame(H, mist = false) {
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
- * grip: before the set, a look's close-up of the hand (none in the plain look).
+ * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
 export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false } = {}) {
   const t = typeof id === 'number' ? id : null;
@@ -403,7 +403,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
     }
   }
   const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...words];
-  if (grip && worn()) out.push(...worn().closeup(gripOf(move.id), out.slice(frame.length)));
+  if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
