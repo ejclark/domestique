@@ -8,3 +8,13 @@
 
 `body.bin` holds, in order: points (3 × uint16, spread between `lo` and `hi`), triangles (uint16), bone numbers (4 × uint8), bone weights (4 × uint8).
 three.js is MIT, its text is in `../vendor/three.LICENSE`.
+
+## Its proportions
+Sized to men who train with weights: the mean girths of 14 competitive streetlifters in the under-83 kg class, 175.8 cm and 78.4 kg (table 1 of "Relationships between Anthropometric and Strength Profiles of Streetlifting Athletes", University of Bologna repository, <https://cris.unibo.it/retrieve/b3a55bcd-cfe8-49c9-9c4b-f1faa38cb869/Relationships%20between%20Anthropometric%20and%20Strength%20Profiles%20of%20Streetlifting%20Athletes.pdf>), scaled to this body's 174 cm. Centimetres:
+
+| | neck | chest | waist | arm | forearm | wrist | thigh | calf | ankle |
+|---|---|---|---|---|---|---|---|---|---|
+| before | 36.1 | 103.1 | 76.4 | 34.2 | 26.0 | 16.8 | 57.1 | 35.8 | 20.0 |
+| now | 37.8 | 107.5 | 80.2 | 35.6 | 29.4 | 17.4 | 57.7 | 37.3 | 22.3 |
+
+The study has chest, flexed arm, forearm, thigh and calf. The arm here hangs straight, so 3 cm comes off their flexed arm. Neck, waist, wrist and ankle are not in it: those are our own choice, in proportion. Measured by `GIRTHS=1 node tools/lifter3d/bake.mjs`.

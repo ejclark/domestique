@@ -6,7 +6,7 @@ import { BENCH } from './bench.js';
 /** How far above the pad the hip joint starts; settle() then lets the body down to touch. */
 const UP = 0.1;
 /** Feet flat, a little wider than the hips. x: the ankle, out: from the middle line. */
-export const feet = (x, out, toes = 14, y = 0.0715) => Object.fromEntries(SIDES.map((s) => [s, { ankle: [x, y, sign(s) * out], pole: [-1, 0.35, sign(s) * 0.12], foot: planted(s, toes) }]));
+export const feet = (x, out, toes = 8, y = 0.0715) => Object.fromEntries(SIDES.map((s) => [s, { ankle: [x, y, sign(s) * out], pole: [-1, 0.35, sign(s) * 0.12], foot: planted(s, toes) }]));
 
 /**
  * The bench press: the numbers of the lift-technique sheet, at this body's own arm lengths.
@@ -51,7 +51,7 @@ export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades =
       handle: [Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
     };
   }
-  return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 4), chest: facing(lean + 5 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.43, 0.2) };
+  return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 4), chest: facing(lean + 5 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };
 }
 /**
  * The skin's lowest point over the pads for a solved pose: the back and seat of the body, sampled.
@@ -90,7 +90,7 @@ export function rolling(u) {
  * on each side of the pad. stride: { L, R } 0..1 how far each foot is into a step from `was` (its hips' x) to x.
  */
 export function onBench(u, x = SEAT.x, { step = null, off = 0 } = {}) {
-  const r = rolling(u), foot = (s, hipX) => { const wide = smooth(0.12, 0.34, hipX); return { x: hipX - mix(0.43, 0.33, wide), out: mix(0.2, 0.36, wide), toes: mix(14, 32, wide) }; };
+  const r = rolling(u), foot = (s, hipX) => { const wide = smooth(0.12, 0.34, hipX); return { x: hipX - mix(0.415, 0.33, wide), out: mix(0.19, 0.36, wide), toes: mix(8, 30, wide) }; };
   const legs = {}, arms = {};
   for (const s of SIDES) {
     const o = sign(s), a = foot(s, step ? step.from : x), b = foot(s, step ? step.to : x), k = step ? step[s] : 0, e = smooth(0, 1, k), lift = Math.sin(Math.PI * k);

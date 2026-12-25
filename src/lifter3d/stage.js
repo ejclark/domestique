@@ -66,16 +66,19 @@ function makeMarks() {
 export function makeBell(r = 0.082) {
   const g = new T.Group(), plate = paint(COLOR.plate, 0.42, 0.35), edge = paint(COLOR.grip, 0.3, 0.85);
   const disc = (z, rr, w, m) => { const k = new T.Mesh(new T.CylinderGeometry(rr, rr, w, 40), m); k.rotation.x = Math.PI / 2; k.position.z = z; k.castShadow = k.receiveShadow = true; g.add(k); };
-  disc(0, 0.0145, 0.15, edge);
-  for (const o of [-1, 1]) { for (let i = 0; i < 4; i++) disc(o * (0.076 + i * 0.019), r * (i === 3 ? 0.86 : 1), 0.0165, plate); disc(o * 0.0665, 0.03, 0.006, edge); disc(o * 0.146, 0.03, 0.012, edge); }
+  disc(0, 0.0145, 0.16, edge);
+  for (const o of [-1, 1]) { for (let i = 0; i < 4; i++) disc(o * (0.08 + i * 0.019), r * (i === 3 ? 0.86 : 1), 0.0165, plate); disc(o * 0.0705, 0.024, 0.005, edge); disc(o * 0.15, 0.03, 0.012, edge); }
   return g;
 }
 
-/** The muscles that can light up, as soft balls round the body at rest: middle, half-widths, on the lifter's left (mirrored to the right). z0: only skin in front of (or, with back, behind) this. */
+/**
+ * The muscles that can light up: an outline drawn on the body at rest, seen from its front or back, on the lifter's left
+ * (mirrored to the right). [x from the middle, y from the floor], metres. root: where its fibres run to.
+ */
 export const MUSCLES = {
-  chest: [{ at: [0.085, 1.29, 0.12], r: [0.09, 0.066, 0.11] }, { at: [0.115, 1.33, 0.08], r: [0.085, 0.05, 0.09] }],
+  chest: { view: 'front', edge: [[0.01, 1.358], [0.075, 1.376], [0.142, 1.37], [0.192, 1.332], [0.174, 1.276], [0.128, 1.236], [0.066, 1.222], [0.012, 1.238]], root: [0.215, 1.35] },
 };
-const SPOTS = 4; // the most balls one lift's muscles may use
+const EDGE = 10; // the most corners an outline may have
 const WEAR = { skin: () => paint(COLOR.skin, 0.58), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
 export function makeBody(body) {
@@ -90,19 +93,22 @@ export function makeBody(body) {
   }
   // the working muscle: green over the skin and lit a little from inside, as much as the load (0..1). Worked out for
   // every dot on screen from where that skin is at rest, so its edge is a clean line however few points the body has.
-  const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, at = { value: Array.from({ length: SPOTS }, () => new T.Vector3(0, -9, 0)) }, size = { value: Array.from({ length: SPOTS }, () => new T.Vector3(1, 1, 1)) };
+  const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, outline = { value: Array.from({ length: EDGE }, () => new T.Vector2(9, 9)) }, corners = { value: 0 }, front = { value: 1 }, root = { value: new T.Vector2() };
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
   meshes.skin.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { load, green, spotAt: at, spotSize: size, sore, hurt, red });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    Object.assign(sh.uniforms, { load, green, outline, corners, front, root, sore, hurt, red });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest; uniform float load; uniform vec3 green; uniform vec3 spotAt[${SPOTS}]; uniform vec3 spotSize[${SPOTS}]; uniform vec3 sore; uniform float hurt; uniform vec3 red;
-float working() { vec3 p = vec3(abs(vRest.x), vRest.yz); float d = 9.0; for (int i = 0; i < ${SPOTS}; i++) { float e = length((p - spotAt[i]) / spotSize[i]); float h = clamp(0.5 + 0.5 * (d - e) / 0.25, 0.0, 1.0); d = mix(d, e, h) - 0.25 * h * (1.0 - h); } return (1.0 - smoothstep(0.93, 1.0, d)) * smoothstep(0.004, 0.009, p.x); }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat w = load > 0.0 ? working() : 0.0; diffuseColor.rgb = mix(diffuseColor.rgb, green * mix(0.2, 1.0, load), w); float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * pow(load, 1.7) * 0.34 + red * s * 0.9;');
+varying vec3 vRest; varying vec3 vRestN; uniform float load; uniform vec3 green; uniform vec2 outline[${EDGE}]; uniform int corners; uniform float front; uniform vec2 root; uniform vec3 sore; uniform float hurt; uniform vec3 red;
+float inside() { vec2 p = vec2(abs(vRest.x), vRest.y); float d = 9.0, s = 1.0; vec2 a = outline[0]; for (int i = 0; i < ${EDGE}; i++) if (i == corners - 1) a = outline[i];
+  for (int i = 0; i < ${EDGE}; i++) { if (i >= corners) break; vec2 b = outline[i], e = a - b, w = p - b, q = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0); d = min(d, dot(q, q)); bvec3 c = bvec3(p.y >= b.y, p.y < a.y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; a = b; }
+  return smoothstep(-0.007, 0.003, -s * sqrt(d)) * smoothstep(-0.02, 0.02, vRest.z * front) * smoothstep(-0.05, 0.25, vRestN.z * front); }
+float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y, -v.x); return 0.5 + 0.5 * sin(a * 62.0 + sin(length(v) * 30.0) * 0.5); }`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat w = load > 0.0 ? inside() : 0.0; float thread = mix(1.0, 0.89 + 0.11 * fibres(), w); diffuseColor.rgb = mix(diffuseColor.rgb, green * mix(0.2, 1.0, load) * thread, w * 0.94); float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * thread * pow(load, 1.7) * 0.3 + red * s * 0.9;');
   };
-  const work = (names) => { const list = names.flatMap((n) => MUSCLES[n] ?? []); at.value.forEach((v, i) => v.set(...(list[i]?.at ?? [0, -9, 0]))); size.value.forEach((v, i) => v.set(...(list[i]?.r ?? [1, 1, 1]))); };
+  const work = (name) => { const m = MUSCLES[name] ?? { edge: [], root: [0, 0] }; outline.value.forEach((v, i) => v.set(...(m.edge[i] ?? [9, 9]))); corners.value = m.edge.length; front.value = m.view === 'back' ? -1 : 1; root.value.set(...m.root); };
   // shoes: rings from heel to toe round the foot, on the foot's own bone
   const { foot } = info, ankle = info.bones.find((b) => b.name === 'foot.L').head, long = foot.z[1] - foot.z[0], mid = (foot.x[0] + foot.x[1]) / 2;
   const shoe = (o) => {
