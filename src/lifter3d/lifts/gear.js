@@ -1,0 +1,83 @@
+/**
+ * Gear the bench press doesn't need: one dumbbell anywhere, an EZ bar, a band, a plate to stand on, the bench's leg
+ * lever, a wall, a towel; and the muscles that light up for the other lifts. three.js, so only a page loads it.
+ *
+ * A lift's gear list: { kind, hand } rides in that hand; { kind, at(solved, k) } goes where it says.
+ *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are
+ *   bar     { hand: 'both' }                                     an EZ bar through both hands
+ *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
+ *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
+ *   lever   at -> { pivot: [x, y], roller: [x, y], weight? }     the leg attachment, across the bench at z 0
+ *   wall    { x, z? }     towel { at -> { at, axis } }
+ */
+import * as T from '../vendor/three.js';
+import { COLOR, MUSCLES, makeBell } from '../stage.js';
+import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
+import { BENCH } from '../bench.js';
+
+/** Soft balls round the body at rest (arms hanging out about 40 degrees), on the lifter's left; at most four a lift. */
+export const MORE_MUSCLES = {
+  biceps: [{ at: [0.315, 1.272, 0.052], r: [0.068, 0.072, 0.045] }, { at: [0.29, 1.3, 0.05], r: [0.05, 0.055, 0.045] }],
+  triceps: [{ at: [0.292, 1.283, -0.03], r: [0.07, 0.08, 0.044] }, { at: [0.33, 1.235, -0.03], r: [0.055, 0.055, 0.04] }],
+  forearms: [{ at: [0.405, 1.165, 0.06], r: [0.05, 0.06, 0.07] }],
+  shoulders: [{ at: [0.222, 1.385, 0.012], r: [0.052, 0.062, 0.075] }],
+  'rear-delts': [{ at: [0.215, 1.375, -0.05], r: [0.06, 0.055, 0.045] }, { at: [0.09, 1.37, -0.09], r: [0.075, 0.06, 0.05] }],
+  back: [{ at: [0.11, 1.22, -0.085], r: [0.085, 0.13, 0.07] }, { at: [0.085, 1.35, -0.09], r: [0.09, 0.07, 0.055] }],
+  core: [{ at: [0.045, 1.1, 0.12], r: [0.055, 0.13, 0.07] }],
+  glutes: [{ at: [0.09, 0.89, -0.12], r: [0.1, 0.1, 0.08] }],
+  quads: [{ at: [0.13, 0.72, 0.085], r: [0.075, 0.17, 0.07] }, { at: [0.135, 0.59, 0.075], r: [0.06, 0.075, 0.05] }],
+  hamstrings: [{ at: [0.125, 0.72, -0.07], r: [0.075, 0.17, 0.06] }],
+  calves: [{ at: [0.165, 0.38, -0.05], r: [0.06, 0.11, 0.055] }],
+};
+Object.assign(MUSCLES, MORE_MUSCLES);
+
+const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
+const solid = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
+/** A rod between two points, as a mesh to be moved with rod.set(a, b, radius). */
+function rod(mat, sides = 14) {
+  const m = solid(new T.CylinderGeometry(1, 1, 1, sides), mat);
+  m.userData.set = (a, b, r) => { const d = sub(b, a), l = len(d) || 1e-4, y = unit(d), x = unit(cross(y, Math.abs(y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), z = cross(x, y); m.quaternion.set(...fromAxes(x, y, z)); m.position.set(...mul(add(a, b), 0.5)); m.scale.set(r, l, r); };
+  return m;
+}
+/** Place a thing whose own z is its handle. side: which way its x should lean, so round things don't spin on their own. */
+const along = (g, at, axis, side) => { const z = unit(axis), y = unit(cross(z, side ?? (Math.abs(z[1]) < 0.9 ? [1, 0.02, 0.01] : [1, 0, 0]))), x = cross(y, z); g.quaternion.set(...fromAxes(x, y, z)); g.position.set(...at); };
+
+const MAKE = {
+  bell: ({ r }) => { const g = makeBell(r ?? 0.082); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
+  bar: () => {
+    // an EZ bar: two gentle bends on each side of the middle, plates at the ends; its line runs along the row of knuckles
+    const g = new T.Group(), steel = paint(COLOR.grip, 0.3, 0.85), plate = paint(COLOR.plate, 0.42, 0.35);
+    const pts = [[-0.6, 0], [-0.24, 0], [-0.17, 0.028], [-0.085, -0.002], [0, 0.022], [0.085, -0.002], [0.17, 0.028], [0.24, 0], [0.6, 0]];
+    for (let i = 1; i < pts.length; i++) { const p = rod(steel); p.userData.set([0, pts[i - 1][1], pts[i - 1][0]], [0, pts[i][1], pts[i][0]], 0.0135); g.add(p); const j = solid(new T.SphereGeometry(0.0135, 12, 8), steel); j.position.set(0, pts[i][1], pts[i][0]); g.add(j); }
+    for (const o of [-1, 1]) for (const [z, r, w] of [[0.42, 0.1, 0.028], [0.45, 0.082, 0.022], [0.475, 0.028, 0.02]]) { const d = solid(new T.CylinderGeometry(r, r, w, 40), z > 0.46 ? steel : plate); d.rotation.x = Math.PI / 2; d.position.z = o * z; g.add(d); }
+    return { g, put: (w) => along(g, w.at, w.axis, w.side) };
+  },
+  band: () => {
+    const g = new T.Group(), mat = paint(0x4f9bd8, 0.45), rods = Array.from({ length: 8 }, () => { const r = rod(mat, 10); g.add(r); return r; }), ends = Array.from({ length: 9 }, () => { const b = solid(new T.SphereGeometry(1, 10, 8), mat); g.add(b); return b; });
+    return { g, put: ({ points, slack = 0.42 }) => { let long = 0; for (let i = 1; i < points.length; i++) long += len(sub(points[i], points[i - 1])); const r = 0.0085 * Math.min(1, Math.sqrt(slack / Math.max(long, 0.1))) + 0.002; rods.forEach((m, i) => { m.visible = i < points.length - 1; if (m.visible) m.userData.set(points[i], points[i + 1], r); }); ends.forEach((m, i) => { m.visible = i < points.length; if (m.visible) { m.position.set(...points[i]); m.scale.setScalar(r); } }); } };
+  },
+  plate: ({ at }) => { const g = new T.Group(), m = paint(0x1b2232, 0.6), rim = paint(COLOR.steel, 0.4, 0.6); const d = solid(new T.CylinderGeometry(0.225, 0.225, 0.034, 64), m), h = solid(new T.CylinderGeometry(0.05, 0.05, 0.036, 32), rim), lip = solid(new T.TorusGeometry(0.205, 0.012, 10, 64), paint(0x2a3550, 0.5)); lip.rotation.x = Math.PI / 2; lip.position.y = 0.012; g.add(d, h, lip); g.position.set(at[0], 0.017, at[2]); return { g }; },
+  lever: () => {
+    const g = new T.Group(), steel = paint(COLOR.steel, 0.38, 0.75), foam = paint(0x10151f, 0.85), plate = paint(COLOR.plate, 0.42, 0.35), pin = paint(COLOR.grip, 0.3, 0.85);
+    const beam = rod(steel, 4), post = rod(steel, 4), axle = rod(pin), roller = rod(foam, 24), peg = rod(pin), hub = rod(pin, 20), weights = [-1, 1].map(() => rod(plate, 40)); g.add(beam, post, axle, roller, peg, hub, ...weights);
+    return { g, put: ({ pivot: [x, y], roller: [rx, ry], peg: at = 0.62, plates = 0.03, from = [-0.33, 0.33] }) => {
+      const P = [x, y, 0], R = [rx, ry, 0], q = [mix(x, rx, at), mix(y, ry, at), 0];
+      post.userData.set([from[0], from[1], 0], P, 0.026); beam.userData.set(P, R, 0.024); axle.userData.set([rx, ry, -0.2], [rx, ry, 0.2], 0.011); roller.userData.set([rx, ry, -0.19], [rx, ry, 0.19], 0.048); hub.userData.set([x, y, -0.045], [x, y, 0.045], 0.032);
+      peg.userData.set([q[0], q[1], -0.13], [q[0], q[1], 0.13], 0.012); weights.forEach((w, i) => { const o = i ? 1 : -1; w.userData.set([q[0], q[1], o * 0.045], [q[0], q[1], o * (0.045 + plates)], 0.1); });
+    } };
+  },
+  wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x18223c, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
+  towel: () => { const g = new T.Group(), m = rod(paint(0x55688f, 0.95), 20); g.add(m); return { g, put: ({ at, axis, long = 0.34, r = 0.035 }) => m.userData.set(sub(at, mul(unit(axis), long / 2)), add(at, mul(unit(axis), long / 2)), r) }; },
+};
+void BENCH; void turn;
+
+/** The gear of a lift on a stage: put(solved, k) moves it. */
+export function makeGear(stage, lift) {
+  const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g); stage.scene.add(m.g); return { g, m }; });
+  return {
+    put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
+    list,
+  };
+}
+export { whereIs } from './where.js';
+import { whereIs } from './where.js';
