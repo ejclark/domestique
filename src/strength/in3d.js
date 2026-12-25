@@ -57,8 +57,18 @@ function roomIn(w, h) {
   return [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + OVER) / (1 + 2 * OVER) : v));
 }
 
+/** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns {string} what is wrong, or '' */
+export function noCard(make = () => document.createElement('canvas')) {
+  const gl = make().getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return 'no graphics card for 3D';
+  const info = gl.getExtension('WEBGL_debug_renderer_info'), name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  gl.getExtension('WEBGL_lose_context')?.loseContext(); // a page may hold only so many
+  return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
+}
+
 async function load(want) {
   const from = performance.now();
+  if (mode !== 'any') { const none = noCard(); if (none) return stop(none); }
   const c = Object.assign(document.createElement('canvas'), { className: 'st-3d' });
   Object.assign(c.style, { position: 'absolute', left: `${-OVER * 100}%`, top: '0', width: `${(1 + 2 * OVER) * 100}%`, height: '100%', display: 'block' });
   const fade = ['to right', 'to bottom'].map((way, i) => `linear-gradient(${way}, transparent ${i ? 0 : 10}%, #000 ${i ? 8 : 24}%, #000 ${i ? 92 : 76}%, transparent ${i ? 100 : 90}%)`).join(', ');

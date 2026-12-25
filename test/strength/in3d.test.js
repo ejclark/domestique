@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has } from '../../src/strength/in3d.js';
+import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -36,3 +36,8 @@ test('shown at any point of the rep, he is there, on the way out and on the way 
   for (const starts of ['top', 'bottom']) { const c = liftClock({}, starts), own = parts(starts, c.beat), k = (s) => c.at(s).k; for (let x = 0; x <= 1; x += 0.05) for (const back of [false, true]) { const s = secondAt(x, back, k, own); assert.ok(Math.abs(k(s) - x) < 0.01, `${starts} ${x} ${back}`); assert.equal(s > own[0] + own[1] / 2, back || x === 1 && s > own[0]); } }
 });
 test('only lifts with a scene of their own on the TV are moved', () => { for (const id of MOVED) assert.ok(SPOTS[id] && moveFor(id), id); });
+test('a machine that would draw 3D with its processor is told apart before anything is fetched', () => {
+  const card = (name) => () => ({ getContext: (kind, o) => { assert.equal(kind, 'webgl2'); assert.equal(o.failIfMajorPerformanceCaveat, true); return name && { getExtension: (x) => (x === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : { loseContext() {} }), getParameter: () => name }; } });
+  assert.equal(noCard(card('ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)')), '');
+  assert.match(noCard(card('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')), /processor/); assert.match(noCard(card(null)), /no graphics card/);
+});
