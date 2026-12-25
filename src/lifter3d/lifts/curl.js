@@ -3,7 +3,7 @@ import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './fam
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
-  beat: { down: 2.4, turn: 0.45, up: 1.55, top: 0.45 },
+  beat: { down: 2.6, turn: 0.5, up: 1.7, top: 0.5 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
   pose(k, { push, wrong = 0 }) {

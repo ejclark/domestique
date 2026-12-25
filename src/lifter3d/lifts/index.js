@@ -22,7 +22,7 @@
  */
 export const LIFTS = {};
 const FILES = [
-  'band-curl', 'band-lateral-raise', 'band-pull-apart', 'band-row', 'bodyweight-squat', 'calf-raise', 'calf-raise-bw', 'close-press', 'cs-row', 'curl', 'db-bench', 'db-hip-thrust', 'dead-bug', 'ez-curl', 'ez-floor-press', 'ez-hip-thrust', 'ez-ohp', 'ez-rdl', 'ez-reverse-curl', 'ez-row', 'face-pull', 'floor-press', 'glute-bridge', 'goblet-squat', 'hammer-curl', 'incline-curl', 'incline-press', 'kickback', 'lateral-raise', 'lean-lateral-raise', 'leg-curl', 'leg-extension', 'ohp', 'preacher-curl', 'push-up', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge', 'rfe-1half', 'rfe-split-squat', 'row', 'seated-ohp', 'skull-crusher', 'sl-rdl', 'split-squat', 'triceps',
+  'band-curl', 'band-lateral-raise', 'band-pull-apart', 'band-row', 'bodyweight-squat', 'calf-raise', 'calf-raise-bw', 'close-press', 'cs-row', 'curl', 'db-bench', 'db-hip-thrust', 'db-squat', 'dead-bug', 'ez-curl', 'ez-floor-press', 'ez-hip-thrust', 'ez-ohp', 'ez-rdl', 'ez-reverse-curl', 'ez-row', 'face-pull', 'floor-press', 'glute-bridge', 'goblet-squat', 'hammer-curl', 'incline-curl', 'incline-press', 'kickback', 'lateral-raise', 'lean-lateral-raise', 'leg-curl', 'leg-extension', 'ohp', 'preacher-curl', 'push-up', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge', 'rfe-1half', 'rfe-split-squat', 'row', 'seated-ohp', 'skull-crusher', 'sl-rdl', 'split-squat', 'triceps',
 ];
 /** Load every lift's file. */
 export async function loadLifts(ids = FILES) { for (const id of ids) LIFTS[id] ??= (await import(`./${id}.js`)).default; return LIFTS; }

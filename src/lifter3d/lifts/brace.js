@@ -32,7 +32,7 @@ const tip = (d) => qmul(facing(d), qinv(facing(0)));
 export function bracing({ clock, total, drift = null }) {
   const STEP = 1 / 40, n = Math.max(8, Math.round(total / STEP)), wide = (s) => Math.max(1, Math.round((s * n) / total));
   const rows = Array.from({ length: n }, (_, i) => clock((i / n) * total));
-  const raw = rows.map(({ phase, hard, tired }) => ({ set: 0.55, up: 0.45 + 0.55 * hard, hold: 0.3, down: 0.25 + 0.4 * hard }[phase] * tired));
+  const raw = rows.map(({ phase, hard, tired }) => ({ set: 0.8, up: 0.45 + 0.55 * hard, hold: 0.3, down: 0.25 + 0.4 * hard }[phase] * tired));
   const quick = soften(raw, wide(0.14)), slow = soften(raw, wide(0.3)), air = soften(rows.map((r) => r.breath), wide(0.22)), out = soften(rows.map((r) => (drift ? drift(r.k) : 0)), wide(0.16));
   const read = (list, sec) => { const x = ((((sec / total) % 1) + 1) % 1) * n, i = Math.floor(x); return mix(list[i % n], list[(i + 1) % n], x - i); };
   /** At a second: effort, the slower part of it, the breath, and how far out the weight is, which his hips answer a moment ahead, his trunk with it and his head last. */
