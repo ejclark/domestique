@@ -1,7 +1,9 @@
 /**
  * The shared pieces of a way in (leadin.js): one person, standing the same
  * way at the start of every lift, and the weights where they wait.
- * Poses are figure.js poses; nothing here says how anything looks.
+ * Poses are figure.js poses; nothing here says how anything looks. Whatever a
+ * step shares with the lift itself (its feet, its hands, where the weight is) is
+ * read off the lift, never written again: drawings get corrected.
  */
 import { add, arm, leg, dumbbell, FLOOR } from '../figure.js';
 
@@ -24,3 +26,6 @@ export const pairAt = (at, { deg = 90, scale = 1, depth = [5, -2] } = {}) => [
   ...dumbbell(add(at, depth), { deg, scale, faint: true }),
   ...dumbbell(at, { deg, scale }),
 ];
+
+/** Where the lift has its feet, read off the lift, so a way in follows when its drawing is corrected. key: the card to read. */
+export const feetOf = (move, key = 'start') => { const { near, far } = move.cards[key].pose.legs; return { near: near.ankle, far: far.ankle }; };
