@@ -180,8 +180,7 @@ export function nextText(n, ex) {
     return `${top}: at the top of this ladder, keep the sets hard`;
   }
   if (n.action === 'hold') {
-    const why = n.why === 'too-close' ? 'a set went closer to failure than planned' : `not every set reached ${ex.high}`;
-    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps: ${why}`;
+    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : ''}`;
   }
   return 'Not done this time';
 }

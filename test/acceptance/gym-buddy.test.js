@@ -240,9 +240,10 @@ test('Q: Can I just tell it the weight, and does it say the change back?', async
   assert.equal(g.session.next.weight, 20);
   assert.equal(g.last(), 'Goblet squat, one dumbbell, 20 pounds.');
   await g.wait(5);
+  g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false }));
   await g.say('make it 45');
   await g.wait(2);
-  assert.equal(g.session.next.weight, 20, 'up goes by the program');
+  assert.equal(g.session.next.weight, 20, 'a weight known from last time goes up by the program (a starting guess is theirs: lift-weights.test.js)');
   assert.match(g.last(), /^Staying at one dumbbell, 20 pounds/);
   await g.wait(5);
   await g.say('make it 19');

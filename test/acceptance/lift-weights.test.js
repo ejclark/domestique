@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
+import { parseHeard } from '../../src/strength/heard.js';
 import { EASY, resolveDay } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { buildSteps } from '../../src/strength/planner.js';
@@ -194,4 +195,36 @@ test('Q: "Why is it still saying Go, I just finished?" A call still being said w
   buddy.play(g.session.done(g.now()));
   assert.equal(cuts, 1);
   assert.doesNotMatch(String(buddy.saying?.text ?? ''), /^Go/);
+});
+
+test('Q: "That was light. Give me 35." On a starting guess his own number goes up on every set, by voice and on the buttons', async () => {
+  const g = gym({ workout: easy, warmup: true, key: null });
+  await g.wait(12);
+  await toLift(g, 'db-bench');
+  await lift(g, 'four left', 'make it 35');
+  assert.equal(g.session.next.weight, 35);
+  assert.match(g.last(), /35 pounds each hand\. Aim for 8\./);
+  await lift(g, 'two left');
+  assert.ok(nextLoads(g.session, g.session.log.at(-1), kit).some((o) => o.way === 'up'), 'a step up is there to tap again');
+  await g.say('too light');
+  await g.wait(3);
+  assert.ok(g.session.next.weight > 35, 'and to ask for again');
+  await toLift(g, 'row');
+  await lift(g, 'four left');
+  assert.deepEqual(nextLoads(g.session, g.session.log.at(-1), kit).filter((o) => o.way === 'up'), [], 'a lift the day keeps light offers no step up');
+  await g.say("let's go with 25");
+  await g.wait(3);
+  assert.equal(g.session.next.weight, 25, 'his own number still goes');
+});
+
+test('Q: "It was far too light all night. What happens next time?" A guess with 4 or more left on every set goes up a step', () => {
+  const sets = (rir) => [1, 2, 3].map(() => ({ kind: 'work', ex: 'db-bench', reps: 10, weight: 20, rir }));
+  const next = (rir) => nextForWorkout(easy, sets(rir), kit).find((n) => n.ex === 'db-bench');
+  assert.deepEqual([next(4).action, next(4).weight], ['up', 22.5]);
+  assert.deepEqual([next(2).action, next(2).weight, next(2).reps], ['hold', 20, 11]);
+});
+
+test('Q: "It started by itself." The end of its own line coming back off the TV, a bare "set", starts nothing', () => {
+  assert.equal(parseHeard('set.'), null);
+  for (const t of ["I'm set", 'all set', 'ready', "let's go"]) assert.equal(parseHeard(t)?.type, 'ready', t);
 });

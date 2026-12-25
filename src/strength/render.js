@@ -252,7 +252,7 @@ export function summaryView(sum, { demo = false, kept = true } = {}) {
     screen: 'summary',
     title: `${sum.name} done`,
     facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
-    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'No lift goes up yet: same weights, a rep more',
+    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'Same weights next time, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
     saved: savedLine(sum, { demo, kept }),
     why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice).',

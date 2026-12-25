@@ -72,7 +72,7 @@ export const commands = {
       case 'lighter':
       case 'heavier': {
         if (s.phase === 'ready') return false;
-        const line = this.changeWeight(cmd.type);
+        const line = this.changeWeight(cmd.type, '', { theirs: true });
         if (line) this.reply(line);
         return Boolean(line);
       }
@@ -158,11 +158,11 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true } = {}) {
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false } = {}) {
     const row = this.lastWork();
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
-    const { to, why } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised);
+    const { to, why } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
     this.log.add('weight', { lift: row.name, dir, from: row.weight, to, why: to == null ? why : null });
     if (to == null) return dir === 'lighter' ? said || null : `Staying at ${load(row.weight)}: ${why}.`;
     if (dir === 'heavier') this.raised.add(row.ex);
@@ -183,9 +183,9 @@ export const commands = {
   },
 
   /**
-   * "Make it 20": the lift just done, or the next one while it is being set up. A starting guess they haven't lifted
-   * yet is theirs to correct, to any weight the gear sets. After that down is always theirs to take and up goes by the
-   * program's rule. Says the change back.
+   * "Make it 20": the lift just done, or the next one while it is being set up. While a weight is still a starting
+   * guess it is theirs to set, on every set of that first time, to any weight the gear sets. After that down is always
+   * theirs to take and up goes by the program's rule. Says the change back.
    * @param {number} want pounds @returns {string}
    */
   weightTo(want) {
@@ -201,8 +201,7 @@ export const commands = {
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
-    const guess = step.guess && !s.log.some((r) => r.ex === ex && r.kind === 'work');
-    if (to > step.weight && !guess) {
+    if (to > step.weight && !step.guess) {
       const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
       if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
       this.raised.add(ex);
@@ -210,7 +209,8 @@ export const commands = {
     s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set), { now });
     const did = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
     const fits = !now && did?.ex === ex && did.kind === 'work' && did.rir != null && to !== step.weight;
-    if (fits) takeLoad(s, did, to);
+    if (fits && to < did.weight) takeLoad(s, did, to);
+    else if (fits) s.setLoad(ex, to, Math.max(step.plan?.low ?? step.low, repsAt(did, to) ?? 0)); // "4 or more" says little about a big jump: the low end of the range, and the set tells
     const next = now ? s.step : s.next;
     this.loads[ex] = next.ex === ex ? next.weight : to;
     this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to });

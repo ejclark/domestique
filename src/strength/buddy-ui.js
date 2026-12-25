@@ -108,6 +108,18 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear.start();
   };
 
+  // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
+  let hiddenAt = null;
+  globalThis.document?.addEventListener?.('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return void (hiddenAt = Date.now());
+    const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+    hiddenAt = null;
+    if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
+    ear?.stop();
+    openEar();
+    drawBar();
+  });
+
   $('buddy-mic')?.addEventListener('click', () => {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();

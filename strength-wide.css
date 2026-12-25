@@ -95,15 +95,22 @@
 
   /* Finished: what you did on the left with the way on, each lift on the right */
   .st-lift main:has(> #summary:not([hidden])) { max-width: none; padding-top: 8px; }
-  .st-lift #summary:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto) minmax(min-content, 1fr); column-gap: 28px; align-items: start; }
+  .st-lift #summary:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) minmax(min-content, 1fr); column-gap: 28px; align-items: start; }
   .st-lift #summary > * { grid-column: 1 / -1; }
-  .st-lift #summary > :is(#sum-title, .st-cheer, .st-facts, #sum-up, #again) { grid-column: 1; margin: 0 0 8px; }
+  .st-lift #summary > :is(#sum-title, .st-cheer, .st-facts, .st-energy, #sum-up, #again) { grid-column: 1; margin: 0 0 8px; }
   .st-lift #summary > #sum-title { font-size: 30px; }
   .st-lift #summary > .st-cheer { font-size: 17px; }
   .st-lift #summary > #sum-up { font-size: 16px; }
   .st-lift #summary .st-facts .st-n { font-size: 26px; }
-  .st-lift #summary > #again { grid-row: 5; min-height: 54px; }
-  .st-lift #summary > .st-lifts { grid-area: 1 / 2 / 6 / 3; align-self: stretch; contain: size; overflow-y: auto; overscroll-behavior: contain; font-size: 15px; padding-bottom: 32px; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); } /* fades out where there is more to scroll to */
+  .st-lift #summary > #again { grid-row: 6; min-height: 54px; }
+  /* The energy question (energy-ui.js), small enough that the way on stays on screen under it */
+  .st-lift #summary:has(> .st-energy:not([hidden])) > .st-cheer, .st-lift .st-energy .st-sub { display: none; }
+  .st-lift .st-energy { padding-bottom: 0; border: 0; }
+  .st-lift .st-energy h2 { margin: 0 0 4px; }
+  .st-lift .st-energy-row button { min-height: 44px; font-size: 22px; }
+  .st-lift .st-energy-ends { margin-top: 1px; font-size: 13px; line-height: 1.2; }
+  .st-lift #summary:has(> .st-energy:not([hidden])) > #again { min-height: 48px; }
+  .st-lift #summary > .st-lifts { grid-area: 1 / 2 / 7 / 3; align-self: stretch; contain: size; overflow-y: auto; overscroll-behavior: contain; font-size: 15px; padding-bottom: 32px; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); } /* fades out where there is more to scroll to */
   .st-lift #summary > .st-lifts li { padding: 5px 4px; line-height: 1.3; }
   .st-lift #summary > .st-lifts li:first-child { border-top: 0; }
   .st-facts .st-cell { padding: 4px 4px; }
