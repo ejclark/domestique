@@ -283,9 +283,9 @@ export function wayFrame(move, at) {
 }
 
 /** A loop frame as an SVG element string (the rep loop's frame size and class). */
-export function waySvg(move, at, opts = {}) {
+export function waySvg(move, at, { box = `0 0 ${PIC} ${PIC}`, ...opts } = {}) {
   const label = `${move.name}: ${(move.cards.setup.title ?? 'set up').toLowerCase()}, moving`;
-  return `<svg class="st-fig" viewBox="0 0 ${PIC} ${PIC}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${wayScene(move, at, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig" viewBox="${box}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${wayScene(move, at, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** The sheet's line under the lift's name (the page and its text twin, render.js techView, share it). */
