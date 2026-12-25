@@ -16,7 +16,7 @@ node tools/plant/score.mjs match|count --key s.json --runs /tmp/r --name v1-scre
 
 | File | What |
 |---|---|
-| `faults-screen.mjs`, `faults-body.mjs`, `faults-walk.mjs` | the faults: about 85 kinds in body, movement, color, size, words, truth, time, sound, order, and things that are missing |
+| `faults-screen.mjs`, `faults-body.mjs`, `faults-walk.mjs` | the faults: 110 kinds in body, movement, color, size, words, truth, time, sound, order, and things that are missing |
 | `check-screen.mjs`, `check-motion.mjs`, `check-walk.mjs`, `check-lines.mjs` | what plain code can see of them: free, so always first |
 | `judge-questions.mjs` | the questions that ask for the rest |
 
