@@ -17,7 +17,7 @@
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor, withFixed } from './technique.js';
-import { cardsOf, repCards, farCard, firstHalf, cardSvg, repPhase, steps, title, tempoLine } from './card.js';
+import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
@@ -180,7 +180,7 @@ export function showDemo(id, where = null) {
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo' }); return; }
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', box: repBox(move) }); return; }
   const mine = demo;
   const t0 = performance.now();
   let last = 0;
@@ -191,7 +191,7 @@ export function showDemo(id, where = null) {
       last = now;
       const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [] };
       const key = `${w.at.toFixed(3)}|${w.ring}`;
-      if (key !== was) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring });
+      if (key !== was) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

@@ -146,7 +146,7 @@ export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec)
  */
 export function restWhy(sec, { warm = false, pair = false } = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
-  if (sec <= 20) return '';
+  if (sec <= 20 || (sec < 75 && !pair)) return ''; // a short one after a set with no weight on it, or by their own choice
   if (pair) return 'Enough: this muscle also rested while you did the other lift.';
   if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
   return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';

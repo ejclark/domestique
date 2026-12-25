@@ -117,7 +117,9 @@ test('Q: "Am I resting too long, or not enough?" The rest says why it is this lo
   assert.match(restWhy(60, { warm: true }), /light/);
   assert.match(restWhy(75, { pair: true }), /other lift/);
   assert.equal(restWhy(15, { pair: true }), '');
+  assert.equal(restWhy(45), '', 'a short one after a set with no weight on it needs no reason');
   const g = under();
+  g.to('row');
   g.set();
   assert.match(toText(liveView(g.s.view(g.now()))), /1:30 is enough/);
 });

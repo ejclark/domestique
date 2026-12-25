@@ -71,7 +71,7 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
-        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit));
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false)));
         return true;
       case 'recount':
         return this.count('again');

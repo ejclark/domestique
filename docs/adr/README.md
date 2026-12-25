@@ -105,3 +105,4 @@ What gets easier, what gets harder, what to watch.
 | [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
 | [0075](0075-one-plug-for-the-coachs-mind.md) | One plug for the coach's thinking: the API, or Claude Code on the owner's laptop, which serves the lifting page to itself | proposed |
+| [0076](0076-the-screen-counts-with-the-lifter.md) | The set screen counts with the lifter, keeps one finish time, and teaches less as a lift is known | accepted to build, not live |

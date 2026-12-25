@@ -421,6 +421,34 @@ export function scene(move, id, { mode = 'full', start = null, ring = [], more =
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 
+// ---- as big as it gets -------------------------------------------------------
+
+/** How far a primitive reaches: [x0, y0, x1, y1]. */
+function reach(p) {
+  const r = p.k === 'circle' ? p.r + (p.sw ?? 0) / 2 : (p.w ?? 0) / 2;
+  if (p.k === 'rect') return [p.x, p.y, p.x + p.w, p.y + p.h];
+  const pts = p.pts ?? (p.a ? [p.a, p.b] : p.at ? [p.at] : []);
+  return [Math.min(...pts.map((q) => q[0])) - r, Math.min(...pts.map((q) => q[1])) - r, Math.max(...pts.map((q) => q[0])) + r, Math.max(...pts.map((q) => q[1])) + r];
+}
+const crops = new Map();
+/**
+ * The part of the picture a lift uses, as a viewBox: everything in all these pictures, and the floor under it. The same for
+ * each of them, so nothing jumps between two. @param {object} move @param {string} key what to remember it by @param {[number|string, object][]} shots id and scene options
+ */
+export function cropBox(move, key, shots) {
+  const k = `${move.id}|${key}`;
+  if (!crops.has(k)) {
+    const all = shots.flatMap(([id, o]) => scene(move, id, o).slice(2)).filter((p) => p.k !== 'text').map(reach); // less the frame and the floor line
+    const x0 = Math.min(...all.map((b) => b[0])) - 6;
+    const x1 = Math.max(...all.map((b) => b[2])) + 6;
+    const y0 = Math.min(...all.map((b) => b[1])) - 4;
+    crops.set(k, [x0, y0, x1 - x0, FLOOR + 15 - y0].map((n) => Math.round(n)).join(' '));
+  }
+  return crops.get(k);
+}
+/** The moving figure's: the rep from end to end. */
+export const repBox = (move) => cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }]));
+
 // ---- SVG --------------------------------------------------------------------
 
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -453,7 +481,7 @@ export function cardSvg(move, id, opts = {}) {
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */

@@ -6,7 +6,7 @@
  */
 import { moveFor, sidesLine, benchLine } from './technique.js';
 import { formCue } from './buddy-words.js';
-import { cardSvg, farCard } from './card.js';
+import { cardSvg, cropBox } from './card.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
 import { stillsOf } from './teach.js';
 
@@ -96,9 +96,10 @@ export function drawStills(host, ex) {
   const stills = ex ? stillsOf(ex) : null;
   const move = ex ? moveFor(ex) : null;
   host.hidden = !stills;
-  show(host, stills ? ex : '', () => (stills ?? []).map((s) => {
+  show(host, stills ? ex : '', () => (stills ?? []).map((s, _, all) => {
     const pic = el('div', 'st-still-pic');
-    pic.innerHTML = cardSvg(move, s.at, { mode: 'still', ring: s.on, more: s.more });
+    const shot = (x) => ({ mode: 'still', ring: x.on, more: x.more });
+    pic.innerHTML = cardSvg(move, s.at, { ...shot(s), box: cropBox(move, 'stills', all.map((x) => [x.at, shot(x)])) });
     return el('figure', 'st-still', pic, el('figcaption', '', s.say));
   }));
 }
@@ -119,7 +120,7 @@ export function drawGrip(host, step, say = null) {
   if (!host) return;
   const m = step ? moveFor(step.ex) : null;
   // the first set of a lift: how they get into it; after that, what to think of
-  const lines = m && say ? [sidesLine(step), ...(step.set === 1 && m.grip ? [m.grip] : []), ...say] : m ? [sidesLine(step), m.grip, !m.grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
+  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), m.grip, !m.grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
   show(host, lines.join('|'), () => lines.map((l) => el('span', 'st-line', l)));
 }
 
@@ -161,18 +162,12 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
-/** What comes after the rest: its name, set and numbers, and its pictures when there is room for them. */
-export function drawNext(words, pics, step, { room, from = null, kit, say = null }) {
+/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
+export function drawNext(words, step, { from = null, kit, say = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), change === 'New lift' || !say ? moveFor(step.ex)?.grip : '', ...(say ?? [])].filter(Boolean).join(' '))]);
-  const move = room ? moveFor(step.ex) : null;
-  pics.hidden = !move;
-  const key = move?.id ?? '';
-  if (!move || drawn.get(pics) === key) return;
-  drawn.set(pics, key);
-  pics.innerHTML = cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' });
+  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), (change === 'New lift' && step.load !== 'body') || !say ? moveFor(step.ex)?.grip : '', ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**

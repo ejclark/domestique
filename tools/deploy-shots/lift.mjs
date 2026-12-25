@@ -45,6 +45,8 @@ const TO = (until, each = '') => `(async () => {
   throw new Error('never reached: ' + ${JSON.stringify(until)});
 })()`;
 const LABEL = "$('label').textContent";
+/** The second lift of day A's first pair. */
+const ROW = "/row/.test($('exercise').textContent)";
 
 /** The lift is drawn at least this tall, CSS px. */
 const MIN_FIG = 130;
@@ -82,7 +84,7 @@ export async function liftJob(t, base) {
   await wait(20000);
   out['lift-ready'] = await t.shot();
   await hear('ready', 2500);
-  await t.evaluate(TO(`/Set 2 of 3 · superset B/.test(${LABEL})`));
+  await t.evaluate(TO(`/^Set 2 of 3/.test(${LABEL}) && ${ROW}`));
   await wait(12000);
   out['lift-set'] = await t.shot();
   await t.evaluate("document.getElementById('done').click()");
@@ -125,10 +127,10 @@ export async function liftTapsJob(t, base) {
   const out = {};
   if (!(await open(t, base))) return out;
   await t.evaluate("(document.getElementById('start').click(), window.__px.advance(2500))");
-  await t.evaluate(TO(`/Set 1 of 3 · superset A/.test(${LABEL})`)); // the first working set: its weight is a guess, and it says so
+  await t.evaluate(TO(`/^Set 1 of 3/.test(${LABEL})`)); // the first working set: its weight is a guess, and it says so
   await t.evaluate('window.__px.advance(3000)');
   out['lift-taps'] = await t.shot();
-  await t.evaluate(TO(`/Set 1 of 3 · superset B/.test(${LABEL})`));
+  await t.evaluate(TO(`/^Set 1 of 3/.test(${LABEL}) && ${ROW}`));
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
   const tight = [];

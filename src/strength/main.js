@@ -87,7 +87,7 @@ const teach = (ex) => teachLevel(ex, store.sessions, Date.now(), { said: run?.sa
 const sayFor = (step) => {
   const t = teach(step.ex);
   const all = stillsOf(step.ex);
-  return all ? (t.level === 3 ? [] : [all[(t.level === 1 ? step.set - 1 : t.turn) % all.length].say]) : null;
+  return all ? (t.level === 3 ? [] : [all[(t.level === 1 ? step.set : t.turn) % all.length].say]) : null;
 };
 
 /* ---------- program ---------- */
@@ -441,7 +441,7 @@ function begin(demo, picked = null, open = null) {
 const hooks = {
   count: countDo, pace: paceDo, teach: teachDo, counting,
   /** What to say about how a lift is done: while it is set up, all it is still taught; at a set, one. null: the lift has none written. */
-  guide: (step, setUp) => (stillsOf(step.ex) ? (setUp ? guidelines(step.ex, teach(step.ex)) : sayFor(step)) : null),
+  guide: (step, setUp) => (stillsOf(step.ex) ? (setUp ? guidelines(step.ex, teach(step.ex)) : step.set === 1 ? [] : sayFor(step)) : null), // set 1: just said, as it was set up
 };
 
 function loop() {
@@ -470,7 +470,7 @@ const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape), (m
 function flashGo(now) {
   goAt = now;
   const { step } = run.session;
-  $('go').querySelector('b').textContent = !counting() ? 'Go' : step.kind === 'warmup' ? 'Warm-up' : `Set ${step.set}`; // the count says when to go
+  $('go-word').textContent = !counting() ? 'Go' : step.kind === 'warmup' ? 'Warm-up' : `Set ${step.set}`; // the count says when to go
   $('go').dataset.count = String(counting());
   $('go-lift').textContent = `${liftName(step)} · ${step.reps} ${step.side ? 'each side' : 'reps'}`;
   $('go').hidden = false;
@@ -510,11 +510,11 @@ function draw() {
     $('label').textContent = `First lift: set up, then say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
-    drawGrip($('grip'), v.step, stills ? [] : hooks.guide(v.step, true));
+    drawGrip($('grip'), v.step, stills ? (v.step.load === 'body' ? [] : [moveFor(v.step.ex)?.grip]) : hooks.guide(v.step, true));
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'answered']) $(id).textContent = '';
     $('note').textContent = run.watch ? START_NOTE : '';
-    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
     figure(stills ? null : v.step.ex);
     return;
@@ -524,7 +524,7 @@ function draw() {
     drawTarget($('target'), $('plates'), null);
     drawTrack($('track'), run.session);
     drawName($('exercise'), run.demo ? 'Starting the made-up workout…' : 'Get ready…');
-    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
     for (const id of ['progress', 'left']) $(id).textContent = '';
     return;
   }
@@ -556,17 +556,16 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  const ahead = vm.screen === 'rest' && wide();
+  const ahead = vm.screen === 'rest' && (!vm.ask || wide() || v.step.ex !== v.next.ex); // a lift to set up is in the picture from the first second
   figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
-  if (vm.screen !== 'rest') $('next-pics').hidden = true;
-  else {
+  if (vm.screen === 'rest') {
     $('clock').textContent = vm.clock;
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
     $('why-rest').textContent = vm.ask ? '' : vm.why;
-    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead && !stills, from: v.step, kit: run.kit, say: stills ? [] : v.step.ex === v.next.ex ? sayFor(v.next) : hooks.guide(v.next, true) });
+    drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: stills ? [] : v.step.ex === v.next.ex ? sayFor(v.next) : hooks.guide(v.next, true) });
     const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
@@ -584,6 +583,7 @@ function draw() {
     $('logged').textContent = vm.ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);
+    $('fix-weight').hidden = load.word === 'bodyweight'; // nothing to make lighter or heavier
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
@@ -656,7 +656,6 @@ function wireLiftCtl() {
   $('stills').addEventListener('click', () => { if (run?.look) teachDo('show'); });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
-  $('next-pics').addEventListener('click', how);
   $('drop').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (!dropAt) {

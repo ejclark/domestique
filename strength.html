@@ -113,7 +113,7 @@
     </section>
 
     <!-- Rest is over: the whole screen says so for a moment, to be seen from the bench (main.js) -->
-    <div id="go" class="st-goflash" aria-hidden="true" hidden><b>Go</b><span id="go-lift"></span></div>
+    <div id="go" class="st-goflash" aria-hidden="true" hidden><b id="go-word">Go</b><span id="go-lift"></span></div>
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
@@ -146,7 +146,6 @@
       </div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
       <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button></div>
-      <div id="next-pics" class="st-thumbs st-next-pics" hidden></div>
       <div id="ask" class="st-ask" hidden>
         <p id="question" class="st-q"></p>
         <div id="rir-row" class="st-rir-row"></div>
@@ -154,7 +153,7 @@
         <p id="logged" class="st-logged"></p>
         <div class="st-fix">
           <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
-          <span class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
+          <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
         </div>
         <div id="set-check" class="st-set-check"></div>
       </div>

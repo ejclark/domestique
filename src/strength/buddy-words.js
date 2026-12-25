@@ -109,7 +109,7 @@ export const OPENERS = [
 ];
 
 /** The next set again, on request. */
-export const againLine = (step, kit) => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, gripSay(step), setLine(step));
+export const againLine = (step, kit, guide = null) => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');
