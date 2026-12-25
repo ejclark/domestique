@@ -29,6 +29,7 @@
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -50,6 +51,7 @@ import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario } from './laptop.mjs';
+import { liftScreensScenario, liftScreensKnownScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -945,6 +947,8 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  liftScreensScenario,
+  liftScreensKnownScenario,
   dinnerScenario,
   liftScenario,
   rideScenario,

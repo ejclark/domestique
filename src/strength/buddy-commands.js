@@ -8,6 +8,7 @@ import { numbersIn } from './heard.js';
 import { warmWeight } from './planner.js';
 import { repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
+import { teachingFor } from './teaching/index.js';
 import { isOffDay, parseHeard, startsLight, usualIn } from './heard.js';
 import * as W from './buddy-words.js';
 
@@ -87,6 +88,15 @@ export const commands = {
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
       case 'show':
         return this.teach('show');
+      case 'fixset':
+      case 'options':
+        return this.teach(cmd.type);
+      case 'more-on-it': {
+        const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
+        if (!more) return false;
+        this.reply(more);
+        return true;
+      }
       case 'known':
         if (!this.teach('known')) return false;
         this.reply("Okay. Say show me if you want it back.");

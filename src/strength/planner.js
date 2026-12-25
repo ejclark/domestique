@@ -51,6 +51,9 @@ function warmups(it, kit) {
   ];
 }
 
+/** The one set whose effort is asked for: a lift's first with a weight that is still a guess. After any other, silence means it went to plan (ADR 0077). */
+export const checksGuess = (s) => s.kind === 'work' && Boolean(s.guess) && !s.told && !s.quiet && s.set === 1 && !['body', 'band'].includes(s.load);
+
 /** One light set is enough up to this many times its weight (our own number). */
 const ONE_WARM = 3;
 /** The one light set a day can name for a lift (program.js warm), with the fixed dumbbells, so the dials are set once. */

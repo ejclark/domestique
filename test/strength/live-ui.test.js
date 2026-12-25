@@ -72,7 +72,7 @@ test('Q: "Which lift is it?" the name leads; its bracketed note is there, small,
   drawName(host, 'Leg extension (bench attachment)');
   assert.equal(host.textContent, 'Leg extension (bench attachment)');
   assert.equal(host.children[0], 'Leg extension');
-  assert.equal(host.children[1].className, 'st-where');
+  assert.equal(host.children[1].className, 'st-off');
   drawName(host, 'Split squat');
   assert.deepEqual(host.children, ['Split squat']);
   drawName(host, '');

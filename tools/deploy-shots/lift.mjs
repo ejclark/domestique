@@ -11,6 +11,7 @@
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
  * The easy day and day A are walked again with the phone on its side, as a TV mirrors it (strength-wide.css).
  */
+import { LOOK, MOST_WORDS } from '../e2e/lift-screens.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
@@ -52,10 +53,11 @@ const ROW = "/row/.test($('exercise').textContent)";
 const MIN_FIG = 130;
 const MIN_REST_FIG = 60;
 /** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0040) promises to. */
-const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
+const FITS = `{ const look = ${LOOK}; if (/^(set|rest)/.test(look.screen) && look.words.length > ${MOST_WORDS}) (window.__tight ??= []).push(look.lift + ', ' + look.screen + ': ' + look.words.length + ' words: ' + look.words.join(' '));
+  const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
   if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
-    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, picture ' + fig + ' px)'); }`;
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
 
 /** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
@@ -95,7 +97,7 @@ export async function liftJob(t, base) {
   await hear('feedback the picture on the row has the bench a bit too low for me', 2000);
   out['lift-feedback'] = await t.shot();
   await wait(6000);
-  await t.evaluate("document.getElementById('rir-row').children[2].click()");
+  await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
   await wait(1500);
   out['lift-next'] = await t.shot();
   await t.evaluate(TO("/EZ-bar/.test($('exercise').textContent)"));
