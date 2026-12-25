@@ -1,0 +1,120 @@
+/**
+ * The 3D lifter in place of the flat figure, in a set and in the rest before one. Off unless switched on, and never needed: it is loaded
+ * before the workout starts, and the moment it fails to load, loses the graphics card, throws, or draws too slowly, the flat figure is back
+ * in the same picture and stays for the rest of the workout. Nothing here is asked by the count, the voices or the saving.
+ *
+ *   IN_3D       the switch for everybody. In the address, for one page: ?lifter=3d, ?lifter=flat, and ?lifter=3d-any (3D however slow: for
+ *               the checks, on machines with no graphics card)
+ *   MOVED       the lifts that have been looked at beside their scene on the TV. Any other lift shows the flat figure.
+ *   prepare(ids)            load and warm up; again with other lifts: only what is new
+ *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
+ *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
+ */
+export const IN_3D = true;
+export const MOVED = ['bodyweight-squat'];
+
+/** Slower than this for SLOW_FOR pictures in a row, on average, and the flat figure takes over, ms a picture: about 30 a second. */
+export const SLOW_MS = 1000 / 29;
+export const SLOW_FOR = 45;
+/** One long wait (another program, the page starting to load something) counts for no more than this, ms. */
+const LONGEST = 250;
+/** As wide as this beyond its place on each side, so the sideways nudges of the figure (strength-wide.css) never show an edge; the picture has faded out by then. */
+const OVER = 0.06;
+
+/** Is the picture coming too slowly? add(ms since the last one) answers true once it has been. No page here, so a test can ask it. */
+export function slowness(most = SLOW_MS, over = SLOW_FOR) {
+  let list = [], sum = 0;
+  return {
+    add(ms) { const x = Math.min(ms, LONGEST); list.push(x); sum += x; if (list.length > over) sum -= list.shift(); return list.length === over && sum / over > most; },
+    mean: () => (list.length ? sum / list.length : 0),
+    clear() { list = []; sum = 0; },
+  };
+}
+/** @param {string} [search] the address's own part @returns {'off'|'on'|'any'} */
+export function asked(search = globalThis.location?.search, on = IN_3D) {
+  const v = new URLSearchParams(search ?? '').get('lifter');
+  return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
+}
+
+let mode = null; let live = null; let canvas = null; let why = ''; let ids = new Set(); let loading = null; let was = 0; let shot = null;
+const took = { loadMs: 0, frameMs: 0 };
+const pace = slowness();
+
+/** Back to the flat figure for good (until the page opens again). The graphics card's own things are let go when there is time. */
+function stop(reason) {
+  if (why) return;
+  why = String(reason?.message ?? reason);
+  const [l, c] = [live, canvas];
+  live = null; canvas = null;
+  try { c?.remove(); } catch { /* the page is going away */ }
+  setTimeout(() => { try { l?.stop(); } catch { /* it is gone already */ } }, 0);
+}
+globalThis.document?.addEventListener?.('visibilitychange', () => pace.clear());
+
+/** How he stands in his place: words on both sides of him where the screen is wide, else all of it is his. */
+function roomIn(w, h) {
+  const side = w > h * 1.2 ? Math.min(0.2, 230 / w) : 0.03;
+  return [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + OVER) / (1 + 2 * OVER) : v));
+}
+
+async function load(want) {
+  const from = performance.now();
+  const c = Object.assign(document.createElement('canvas'), { className: 'st-3d' });
+  Object.assign(c.style, { position: 'absolute', left: `${-OVER * 100}%`, top: '0', width: `${(1 + 2 * OVER) * 100}%`, height: '100%', display: 'block' });
+  const fade = ['to right', 'to bottom'].map((way, i) => `linear-gradient(${way}, transparent ${i ? 0 : 10}%, #000 ${i ? 8 : 24}%, #000 ${i ? 92 : 76}%, transparent ${i ? 100 : 90}%)`).join(', ');
+  Object.assign(c.style, { maskImage: fade, maskComposite: 'intersect' }); // its room goes over into the page's own dark, with no edge
+  c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
+  const { makeLive } = await import('../lifter3d/live.js');
+  const l = await makeLive(c, want);
+  if (why) return l.stop();
+  const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
+  let ms = l.tryOut(size);
+  if (ms > SLOW_MS * 0.6) ms = l.tryOut({ ...size, dots: 1 }); // a plainer picture before none
+  took.frameMs = Math.round(ms * 10) / 10;
+  took.loadMs = Math.round(performance.now() - from);
+  if (ms > SLOW_MS && mode !== 'any') { l.stop(); return stop(`a picture takes ${Math.round(ms)} ms`); }
+  const old = live;
+  live = l; canvas = c; ids = new Set(want); pace.clear();
+  setTimeout(() => { try { old?.stop(); } catch { /* it is gone already */ } }, 0);
+}
+
+/** Load what today's lifts need, before the workout. It is all right to call it often, and never to wait for it. */
+export function prepare(lifts) {
+  mode ??= asked();
+  if (mode === 'off' || why) return Promise.resolve();
+  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
+  if (!want.length || want.every((id) => ids.has(id))) return loading ?? Promise.resolve();
+  loading = (loading ?? Promise.resolve()).then(() => (why || want.every((id) => ids.has(id)) ? null : load(want))).catch(stop);
+  return loading;
+}
+
+/**
+ * @param {HTMLElement} host the figure's place @param {object|null} want what live.js draws: { ex, lb, sec, tempo } or { ex, lb, k, back } @param {number} by ms since the last picture
+ * @param {{mirrored?: boolean}} [o] @returns {boolean} false: the flat figure, please
+ */
+export function paint(host, want, by, { mirrored = false } = {}) {
+  if (!live || !want || !ids.has(want.ex)) return false;
+  try {
+    const now = performance.now();
+    if (canvas.parentNode !== host) { host.replaceChildren(canvas); live.away(); pace.clear(); was = 0; }
+    if (was && pace.add(now - was) && mode !== 'any') { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
+    was = now;
+    const { width: w, height: h } = host.getBoundingClientRect(); // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
+    if (w < 2 || h < 2) return true;
+    shot = { width: Math.round(w * (1 + 2 * OVER)), height: Math.round(h), room: roomIn(w, h) };
+    live.draw(want, { ...shot, by, mirrored });
+    return true;
+  } catch (e) {
+    stop(e);
+    return false;
+  }
+}
+/** Can this lift be drawn right now? */
+export const has = (ex) => Boolean(live && ids.has(ex));
+export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
+/** How far the rep on screen is, 0..1, and whether it is on its way back. */
+export function where() {
+  const now = live?.at(); if (!now) return { k: 0, back: false };
+  const { clock, own } = live.lifts[now.ex];
+  return { k: clock(now.sec), back: now.sec > own[0] + own[1] };
+}
