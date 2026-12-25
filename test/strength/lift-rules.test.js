@@ -43,8 +43,14 @@ test('controls: elbows bent under a hanging weight, a bar inside the legs', () =
   assert.ok(broken('db-hip-thrust', { pose: (p, k) => (k === 'start' ? { ...p, hip: [p.hip[0] - 3, p.hip[1] + 4] } : p) }).has('through'), 'the old start: the back inside the bench');
 });
 
+test('controls: a hinge\'s weight out in front of the legs, hands off the bar on the hips', () => {
+  for (const id of ['ez-rdl', 'rdl']) assert.ok(broken(id, { pose: (p, k) => (k === 'start' ? hands(p, [6, -1]) : p) }).has('drift'), id);
+  assert.ok(broken('ez-hip-thrust', { pose: (p) => hands(p, [0, -16]) }).has('grip'));
+});
+
 test('controls: a thigh that lifts off the seat, a bent plank, a fly that folds into a row', () => {
   assert.ok(broken('leg-extension', { pose: (p, k) => { if (far(k)) p.legs.far.ankle[1] -= 12; return p; } }).has('still'));
+  for (const id of ['kickback', 'preacher-curl']) assert.ok(broken(id, { pose: (p, k) => (far(k) ? hands(p, [8, 10]) : p) }).has('still'), `${id}: only the forearm moves`);
   assert.ok(broken('push-up', { pose: (p) => ({ ...p, hip: [p.hip[0] - 1.5, p.hip[1]] }) }).has('still'));
   assert.ok(broken('rear-delt-fly', { pose: (p, k) => { if (far(k)) { p.arms.near.wrist[0] -= 12; p.arms.far.wrist[0] += 12; } return p; } }).has('still'));
 });

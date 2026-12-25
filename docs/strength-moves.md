@@ -36,7 +36,7 @@ export default {
   bail: 'press',  // no spotter: 'press'|'skull'|'overhead'|'hinge' adds "Stuck? ..." (far card), load rule (Don't)
   tooHeavy: 'elbows flare or the dumbbells wobble: go 2.5 lb lighter.', // optional: this lift's own sign of too much weight, in place of the shared load rule
   kit: (j, card) => bench({ x0: 6, x1: 70, y: 140 }),          // drawn behind the body
-  hold: (j, card) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) }),
+  hold: (j, card) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) }), // over: gear in front of the fist
   cards: {
     setup: { pose: start, cues: [{ word: 'Laces on\nthe bench', part: 'foot', side: 'far', at: [8, 100] }],
       behind: (j) => [], extra: (j) => [] },       // optional extra marks behind / in front

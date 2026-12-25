@@ -19,7 +19,7 @@
  * Both ends are exactly the two poses. tween() is for side views;
  * tweenFront() moves a front view, its arms on arcs about the shoulders.
  */
-import { add, sub, len, lerp, lerp2, rad, blend, joints, footOff, FLOOR, SEG } from './figure.js';
+import { add, sub, len, lerp, lerp2, rad, blend, joints, legGap, footOff, FLOOR, SEG } from './figure.js';
 import { frontJoints } from './figure-views.js';
 
 const SIDES = ['near', 'far'];
@@ -29,6 +29,8 @@ const STILL = 6;
 const STEP = 4;
 /** How far an elbow may be bent (degrees) and still be a long, hanging arm. */
 const LONG = 22;
+/** A weight this close to the front of the legs at both ends slides along them (a Romanian deadlift). */
+const REST = 5;
 /** A drop of the hips this deep onto a foot that steps is a lunge: the foot lands at LAND of the way. */
 const LUNGE = 15;
 const LAND = 0.55;
@@ -40,6 +42,16 @@ const LIFT = 11;
 const degOf = (d) => (Math.atan2(d[1], d[0]) * 180) / Math.PI;
 const short = (d) => ((((d % 360) + 540) % 360) - 180);
 const smooth = (x) => x * x * (3 - 2 * x);
+
+/** A hanging hand kept against the legs when it is there at both ends (gaps): the long arm turns back until it is. */
+function alongLegs(w, j, gaps, u) {
+  if (Math.min(...gaps) < 0 || Math.max(...gaps) > REST) return w;
+  const [d, r, want] = [sub(w, j.shoulder), len(sub(w, j.shoulder)), lerp(...gaps, u)];
+  const at = (deg) => { const t = degOf(d) + deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
+  let k = 0;
+  while (k < 20 && legGap(j, at(k + 0.25)) >= want) k += 0.25;
+  return at(k);
+}
 
 /** The end of a limb (from root through mid to end) swung part way (u) between its angles in two poses, from this root. */
 function swing(A, B, root, u) {
@@ -122,8 +134,11 @@ export function tween(a, b, u) {
     }
   } else {
     // the body moves and the arms only hang: they stay long
-    const { shoulder } = joints(p);
-    for (const s of SIDES) if (!a.arms[s].free && !b.arms[s].free && Math.max(bent(ja, s), bent(jb, s)) < LONG) p.arms[s].wrist = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], shoulder, u);
+    const now = joints(p);
+    for (const s of SIDES) if (!a.arms[s].free && !b.arms[s].free && Math.max(bent(ja, s), bent(jb, s)) < LONG) {
+      const w = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], now.shoulder, u);
+      p.arms[s].wrist = alongLegs(w, now, [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)], u);
+    }
   }
   // a foot flat at both ends stays flat; any other turns at the ankle as the shin swings
   const j = joints(p);
