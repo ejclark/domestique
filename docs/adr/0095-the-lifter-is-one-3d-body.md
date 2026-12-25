@@ -15,7 +15,13 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
 - **Everything he wears is color on the skin**: shorts, waistband, socks, hair, eyes and muscle light are worked out from where each
   point is at rest, so nothing slips, tears or pokes through in a new pose. Shoes are real shapes, since feet don't bend here.
 - **Muscles are data** (`muscles.js`): a few curves a head. The same curves give the edge you see unlit and the light when it works.
-  Green is work and grows with the load; red is only ever a warning about a joint.
+  Work is a blood tone seen through his own skin, never a coat on it: plain at rest, then the belly tightens, fibers surface from its
+  middle, and last the tone deepens, capped at half. The fibers are worked out in the shader from each muscle's own direction, so a small
+  picture drops them and the big and small bodies are one body. A warning about a joint is a bright red ball of light, never this tone.
+- **He can grow** (`growth.js`): day one is this body with each muscle thinner by no more than twelve weeks of lifting added in people new
+  to it (Abe 2000). Three honest months barely show side by side, so a page should turn one body from day one to now in place.
+- **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.js` holds how much
+  is given back, and tests measure it on his skin.
 - **A lift is data too**: hips, trunk, hands and feet at moments of the rep. The rig works out every joint, so a hand can't slide on a
   handle and a foot can't leave the floor. Tests read the solved body, not the picture.
 - **Drawn live or filmed**: the same scene runs in a page, or `film.mjs` turns it into a clip. No build step; loaded only by pages that show him.

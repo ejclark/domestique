@@ -14,7 +14,7 @@ export const BASE = { night: 0x02050b, skin: 0xac9082, cloth: 0x2f4371, band: 0x
 export const COLOR = { ...BASE };
 
 /** The working muscle's color, on skin and through the shorts: one hue, only more of it for more work. `blood` is the one in use: warm as a muscle at work is, and clear of the green and red that judge form. */
-export const TINTS = { blood: [0x6a2e27, 0x8a3040], violet: [0x5f4598, 0x7f68b4], green: [0x1f7d46, 0x1f7d46], blue: [0x2449a8, 0x4a6cc4] };
+export const TINTS = { blood: [0x6a2e27, 0xa04038], violet: [0x5f4598, 0x7f68b4], green: [0x1f7d46, 0x1f7d46], blue: [0x2449a8, 0x4a6cc4] };
 /** Bytes as a picture for the graphics card. three.js as trimmed here has no DataTexture, so a plain one is told that its image is data. */
 function picture(data, width, height, fine = false) {
   const deep = data instanceof Uint16Array, t = new T.CanvasTexture({ data, width, height }); t.isDataTexture = true; t.flipY = false; t.unpackAlignment = 1; t.generateMipmaps = fine; t.anisotropy = fine ? 4 : 1;
@@ -57,12 +57,14 @@ export function makeBody(body, { bend = 'card', band = false, outfit = 'plain' }
   }
   // the muscles: every part has its place on pictures (muscles.js) laid on the body as it stands at rest, so it moves with the
   // skin, and four numbers for how it is just now (effort.js): its tint, its tension, how far its belly stands out, how gathered.
-  const load = { value: 0 }, light = { value: 1 }, tint = { value: new T.Color(TINTS.blood[0]) }, tintWorn = { value: new T.Color(TINTS.blood[1]) }, levelsNow = new Float32Array(NAMES.length * 8), now = { value: null }, relief = { value: null }, soft = { value: null }, ends = { value: null }, side = { value: null }, sideRise = { value: null }, grain = { value: null }, sideGrain = { value: null }, bunch = { value: new T.Vector2() }, bent = { value: new T.Vector2() }, sits = { value: new T.Vector2() }, kneels = { value: new T.Vector2() };
+  const load = { value: 0 }, light = { value: 1 }, tint = { value: new T.Color(TINTS.blood[0]) }, tintWorn = { value: new T.Color(TINTS.blood[1]) }, levelsNow = new Float32Array(NAMES.length * 8), now = { value: null }, relief = { value: null }, soft = { value: null }, ends = { value: null }, side = { value: null }, sideRise = { value: null }, grain = { value: null }, sideGrain = { value: null }, bunch = { value: new T.Vector2() }, bent = { value: new T.Vector2() }, sits = { value: new T.Vector2() }, kneels = { value: new T.Vector2() }, air = { value: 0 };
   const page = typeof document !== 'undefined';
   const moment = page ? makeNow() : null;
   if (page) { now.value = picture(moment.data, moment.w, moment.h); const p = paintParts(), r = paintRelief(); soft.value = picture(p.soft, p.w, p.h, true); ends.value = picture(p.ends, p.w, p.h, true); relief.value = picture(r.data, r.w, r.h, true); side.value = picture(p.side, p.w, p.h, true); sideRise.value = picture(r.side, r.w, r.h, true); const g = paintGrain(); grain.value = picture(g.data, g.w, g.h); sideGrain.value = picture(g.side, g.w, g.h); }
   const onBody = `
-uniform vec2 bunch; uniform vec2 bent; uniform vec2 sits; uniform vec2 kneels;
+uniform vec2 bunch; uniform vec2 bent; uniform vec2 sits; uniform vec2 kneels; uniform float air;
+// a breath: air 1 full, -1 let go. The ribs lift and the belly fills with it, and both draw in as he pushes; metres outward
+float breathes(vec3 n) { float x = abs(vRest.x), y = vRest.y, f = smoothstep(-0.2, 0.5, n.z), out1 = smoothstep(0.4, 0.8, abs(n.x)); return air * (0.006 * smoothstep(1.06, 1.12, y) * smoothstep(1.24, 1.17, y) * f * smoothstep(0.14, 0.07, x) + 0.0045 * smoothstep(1.12, 1.24, y) * smoothstep(1.42, 1.34, y) * max(f, 0.8 * out1) * smoothstep(0.21, 0.16, x)); }
 // the hollow behind a bent knee: pressed full, like the bend of the elbow
 float hollow(vec3 n) { return (vRest.x > 0.0 ? kneels.x : kneels.y) * smoothstep(0.075, 0.015, abs(vRest.y - 0.505)) * smoothstep(0.3, -0.25, n.z); }
 // evens out the thigh's outline as the hip bends (effort.js, THIGH), metres outward
@@ -85,13 +87,13 @@ vec4 level(vec2 at, float view) { vec4 m = texture2D(now, vec2((view * 2.0 + (vR
   const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, trim = { value: new T.Color(COLOR.band) }, head = makeFace(wear);
   const worn = { sockColor: { value: new T.Color() }, sockTop: { value: wear.sock }, ringColor: { value: new T.Color() }, ringAt: { value: new T.Vector2() }, ringWide: { value: new T.Vector2() }, stripe: { value: new T.Color() }, striped: { value: 0 } };
   { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.geometry.setAttribute('firm', firm); m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { light, tint, tintWorn, now, soft, ends, side, sideRise, grain, sideGrain, bunch, bent, sits, kneels, relief, cloth, hairColor, trim, sore, hurt, red, ...worn, ...head.uniforms });
+    Object.assign(sh.uniforms, { light, tint, tintWorn, now, soft, ends, side, sideRise, grain, sideGrain, bunch, bent, sits, kneels, air, relief, cloth, hairColor, trim, sore, hurt, red, ...worn, ...head.uniforms });
     const own2 = own ? ['rest', 'restN'] : ['position', 'normal'];
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float tone; attribute float firm; varying float vFirm; ${own ? 'attribute vec3 rest; attribute vec3 restN; ' : ''}varying vec3 vRest; varying vec3 vRestN; varying float vTone; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${onBody}`)
       // a tensed belly stands out along the skin's own direction
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own2[0]}; vRestN = ${own2[1]}; vTone = tone * 2.0 - 1.0; vFirm = firm;
 { vec2 at = onSheet(); vec4 s = texture2D(soft, at), a = level(at, 0.0), b = level(at, 1.0); vec3 o = outside(normalize(vRestN)); vec4 q = texture2D(side, o.yz), c = level(o.yz, 2.0);
-transformed += objectNormal * (crook(normalize(vRestN)) * ${FOLD.toFixed(3)} + even(normalize(vRestN)) + 0.010 * hollow(normalize(vRestN)) + mix(mix(pow(s.a, b.w) * b.z, pow(s.b, a.w) * a.z, smoothstep(-0.6, 0.6, normalize(vRestN).z)), pow(q.g, c.w) * c.z, o.x)); }`);
+transformed += objectNormal * (crook(normalize(vRestN)) * ${FOLD.toFixed(3)} + even(normalize(vRestN)) + breathes(normalize(vRestN)) + 0.010 * hollow(normalize(vRestN)) + mix(mix(pow(s.a, b.w) * b.z, pow(s.b, a.w) * a.z, smoothstep(-0.6, 0.6, normalize(vRestN).z)), pow(q.g, c.w) * c.z, o.x)); }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRest; varying vec3 vRestN; varying float vTone; varying float vFirm; float worn = 0.0; uniform float light; uniform vec3 tint; uniform vec3 tintWorn; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D ends; uniform sampler2D side; uniform sampler2D sideRise; uniform sampler2D grain; uniform sampler2D sideGrain; uniform sampler2D relief; float tall = 0.0; float swell = 0.0; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 uniform vec3 sockColor; uniform float sockTop; uniform vec3 ringColor; uniform vec2 ringAt; uniform vec2 ringWide; uniform vec3 stripe; uniform float striped;
@@ -116,7 +118,7 @@ return mix(vec3(got, mix(pow(max(s.a, 0.001), b.w) * b.z, pow(max(s.b, 0.001), f
 vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = dot(at - ${f3(wear.hem.at)}, ${f3(wear.hem.up)}), near = at.x < 0.26 ? 1.0 : 0.0;
 float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, over) * near, edge = (1.0 - smoothstep(0.0, 0.0045, min(abs(over), abs(low)))) * near, belt = shorts * (1.0 - smoothstep(0.029, 0.031, low)), sock = 1.0 - smoothstep(sockTop - 0.001, sockTop + 0.001, at.y); worn = max(shorts, sock);
 vec3 rn = normalize(vRestN), doing = works(rn); vec4 rise = texture2D(relief, vec2(abs(vRest.x) / ${SHEET.wide.toFixed(3)}, 1.0 - vRest.y / ${SHEET.high.toFixed(3)})); float face = smoothstep(-0.35, 0.35, rn.z + 0.4 * max(vRest.x > 0.0 ? rn.x : -rn.x, 0.0)); vec3 lat = outside(rn); vec4 flank = texture2D(side, lat.yz), flankRise = texture2D(sideRise, vec2(lat.y, lat.z - 0.741 * slide(rn) / ${SHEET.high.toFixed(3)})); float stands = mix(mix(rise.g, rise.r, face), flankRise.r, lat.x); stands = mix(stands, 0.45, smoothstep(0.375, 0.41, at.x) * smoothstep(0.75, 0.1, abs(rn.z))); // the forearm's edge has no picture of its own: one seen from the front would smear into grooves
-stands = mix(mix(stands, 0.5, 0.7), stands, vFirm); // an untrained man's muscles hardly show their edges
+stands = mix(mix(stands, 0.5, 0.9), stands, vFirm); // an untrained man's muscles hardly show their edges
 float fold = max(crook(rn), hollow(rn)); stands = mix(stands, mix(stands, 0.6, 0.65), (vRest.x > 0.0 ? bent.x : bent.y) * smoothstep(0.225, 0.26, at.x) * smoothstep(1.17, 1.21, at.y)); stands = mix(stands, max(stands, 0.6), fold); // the creases of a straight elbow open as it bends
  vec4 run = texture2D(grain, onSheet()); float fibre = mix(face > 0.5 ? fibres(run.xy) : fibres(run.zw), fibres(texture2D(sideGrain, lat.yz).xy), step(0.5, lat.x)) * abs(2.0 * smoothstep(0.35, 0.65, lat.x) - 1.0); tall = stands; swell = doing.z * (1.0 + 0.3 * doing.y);
 // effort draws him sharper: deeper grooves and the threads of the fibres
@@ -136,7 +138,8 @@ diffuseColor.rgb *= cave;
 float pale = mix(mix(end4.g, end4.r, face), flank.b, lat.x) * (1.0 - worn);
 float pit = (1.0 - worn) * smoothstep(0.05, 0.012, distance(vec2(at.x, at.y), vec2(0.372, 1.2))) * smoothstep(-0.2, 0.4, rn.z) * (1.0 - 0.8 * (vRest.x > 0.0 ? bent.x : bent.y)); diffuseColor.rgb *= 1.0 - 0.18 * pit; // the fold of the elbow: no lamp shines in there
 float depth = clamp(w * mix(1.0, 0.8, worn) * (1.0 - 0.4 * threads) * (1.0 - 0.82 * pale), 0.0, 1.0); vec3 under = max(mix(mix(tint * vec3(1.15, 1.9, 1.35), tint, core), tintWorn, worn), 0.002);
-diffuseColor.rgb = exp(mix(log(max(diffuseColor.rgb, 0.002)), log(under), depth)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.36, 0.27) * cave, 0.4 * pale * taut * min(w * 4.0, 1.0)) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - w));
+vec3 lit = mix(diffuseColor.rgb, tintWorn, min(depth * mix(1.45, 1.0, core), 0.65)); // under cloth nothing filters through: the muscle lights the cloth, over its whole shape
+diffuseColor.rgb = exp(mix(log(max(diffuseColor.rgb, 0.002)), log(under), depth)); diffuseColor.rgb = mix(diffuseColor.rgb, lit, worn); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.36, 0.27) * cave, 0.4 * pale * taut * min(w * 4.0, 1.0)) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - w));
 ${head.color.replaceAll('RISE_M', RISE.toFixed(4))}
 float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.74, taut * full), 0.88, worn);' + head.shine)
@@ -174,5 +177,5 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
   };
   /** What a shader on the body calls the skin's place at rest, and what it must declare first (the skin's own shader already has). */
   const atRest = own ? { name: 'rest', declare: (part) => (part === 'skin' ? '' : 'attribute vec3 rest;') } : { name: 'position', declare: () => '' };
-  return { group, meshes, pose, wear: dressed, load, light, work, tense, worked, grown, tint: hueOf, atRest, sore, hurt, material: meshes.skin.material };
+  return { group, meshes, pose, wear: dressed, air, load, light, work, tense, worked, grown, tint: hueOf, atRest, sore, hurt, material: meshes.skin.material };
 }

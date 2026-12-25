@@ -81,8 +81,8 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     lifter.hurt.value = sore?.show ?? 0; if (sore) lifter.sore.value.set(...sore.at);
   };
   /** One picture. held: true, false, or the one side that holds a dumbbell. view: [left, bottom, width, height] of the canvas. */
-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0 } = {}) => {
-    lifter.load.value = load;
+  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, breath = null } = {}) => {
+    lifter.load.value = load; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved);
     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
