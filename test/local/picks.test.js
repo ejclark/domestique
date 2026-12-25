@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { cardsFrom, pack, pictures, wrong } from '../../tools/local/pick.mjs';
+import { cardsFrom, pack, pictures, wrong, wrongMap } from '../../tools/local/pick.mjs';
 import { appPath } from '../../tools/local/serve.mjs';
 
 const dir = fileURLToPath(new URL('../../docs/picks/', import.meta.url));
@@ -41,4 +41,16 @@ test('two pictures with one name keep both', () => {
 test('a card that could not be shown is refused', () => {
   for (const c of [{}, { ask: 'x', pair: ['a.png'] }, { ask: 'x', picture: 'a.mp4' }, { ask: 'x', picture: 'a.png', both: 'b.png' }, { ask: 'x', open: '//elsewhere.example' }, { ask: 'x', pair: ['a.png', 'b.png'], seconds: 5 }]) assert.ok(wrong(c), JSON.stringify(c));
   assert.equal(wrong({ ask: 'Just a question' }), null);
+});
+
+test('the map can be drawn from what is there, and data it could not draw is refused', () => {
+  const map = JSON.parse(readFileSync(join(dir, 'map/map.json'), 'utf8'));
+  assert.equal(wrongMap(map), null);
+  assert.equal(wrong({ map: true }), null);
+  for (const bad of [{ ...map, asOf: '' }, { ...map, goals: map.goals.slice(1) }, { ...map, lanes: [{ name: 'x', items: [{ at: 9, text: 'x', state: 'live' }] }] }, { ...map, lanes: [{ name: 'x', items: [{ at: 0, text: 'x', state: 'nearly' }] }] }]) assert.ok(wrongMap(bad));
+});
+
+test('no page here puts another inside it by its address: the laptop would leave that blank', () => {
+  const pages = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html'));
+  for (const f of pages) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /<iframe[^>]*\ssrc=/, `${f}: fetch the page and set srcdoc, as round-3/index.html does`);
 });
