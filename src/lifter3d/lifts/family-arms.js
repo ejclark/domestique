@@ -42,11 +42,13 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
 }
 /** How far ahead of the elbow the hand is, 0..1, for a forearm `bend` off a plumb upper arm. */
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
+/** The forearm's own weight arm on the solved body, 0..1. */
+export const forearmOut = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
 /**
  * How hard the biceps works in a curl, 0..1: the forearm's own weight arm on the solved body, and near the top, where that arm gets
  * short, no less than three quarters: a muscle bunched up all the way is at its weakest, so it stays hard at it (our judgment, no number for it).
  */
-export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.max(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268, 0.78 * smooth(70, 120, s.off.L.elbowBend))); };
+export const curlWork = (s) => Math.max(forearmOut(s), 0.78 * smooth(70, 120, s.off.L.elbowBend));
 export { mix, clamp, smooth, rad, SIDES, sign, facing, way, swung, legTo, flat };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.

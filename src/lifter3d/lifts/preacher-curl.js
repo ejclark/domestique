@@ -1,5 +1,5 @@
 /** Preacher curl, EZ bar, sitting at a sloped pad: both upper arms lie on it and never leave it; only the forearms move, slowest near the bottom. */
-import { onBar, ezBar, legTo, flat, curlWork, facing, mix, SIDES, swung } from './family-arms.js';
+import { onBar, ezBar, legTo, flat, forearmOut, facing, mix, SIDES, swung } from './family-arms.js';
 
 const AHEAD = 47, PAD = { from: [-0.388, 0.789], to: [-0.592, 0.5985], wide: 0.6, post: -0.5 };
 const SEAT = { bones: /root|pelvis|spine05|upperleg01/, from: [0, 0.424, 0], up: [0, 1, 0], inside: (p) => p[0] > -0.34 && Math.abs(p[2]) < 0.14, sunk: 0.012 };
@@ -7,7 +7,7 @@ export default {
   id: 'preacher-curl', starts: 'bottom', still: ['feet', 'hips', 'elbows'], elbowMost: 0.02, once: true,
   beat: { down: 2.6, turn: 0.3, up: 1.4, top: 0.25 },
   bench: { incline: 0, seat: 0 }, rest: [SEAT], kg: 12, gear: [ezBar(), { kind: 'slope', ...PAD }], muscles: ['biceps'],
-  work: curlWork,
+  work: forearmOut,
   pose(k, { push, body }) {
     const a = AHEAD + mix(8, 113, k);
     return onBar(body.rig, {
