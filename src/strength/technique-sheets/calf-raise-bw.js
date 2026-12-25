@@ -13,7 +13,7 @@ export default {
   },
   hold: { grip: 'open' },
   checks: [
-    { at: 0, measure: 'heelUp', min: -8, max: -3, aim: -5, guards: 'muscle', part: 'calf',
+    { at: 0, measure: 'heelUp', min: -8, max: -2, aim: -2.7, guards: 'muscle', part: 'calf',
       fault: 'the heel starts and ends on the floor, so the calf never gets stretched', why: 'The stretched half of this lift built the most calf by far. From flat upward, which is all a flat floor gives you, built the least.',
       backing: 'growth', src: ['calf-range-trial', 'calf-standing-seated', 'ace-heel-raise'] },
     { at: 1, measure: 'heelUp', min: 8, max: 14, aim: 11, guards: 'muscle', part: 'calf',

@@ -50,4 +50,14 @@ export default {
     url: 'https://serval.unil.ch/notice/serval:BIB_8F5AF064145A',
     says: 'Abstract only. 11 studies. Walking loads the tendon with about 2.7 to 4 times body weight, running about 4.2 to 7.7, strengthening exercises 0.4 to 7.3 depending on the exercise. It gives no figure for a one-leg heel raise.',
   },
+  'plate-edge-maker': {
+    who: 'Rep Fitness, a maker of plates and benches: dumbbell calf raises', kind: 'coaching',
+    url: 'https://uk.repfitness.com/blogs/training/dumbbell-calf-raises',
+    says: 'Stand with the balls of the feet on a weight plate or a low step and let the heels drop below the edge before each rep; on one foot, use a wall for balance. Gives no height and says nothing about a plate slipping.',
+  },
+  'plate-edge-log': {
+    who: 'StrengthLog, a training log maker: barbell standing calf raise', kind: 'coaching',
+    url: 'https://www.strengthlog.com/barbell-standing-calf-raise/',
+    says: 'Toes and the ball of the feet on a step, such as a weight plate. Says nothing on its height or how steady it is.',
+  },
 };
