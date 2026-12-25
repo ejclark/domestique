@@ -118,7 +118,7 @@ test('the dumbbell card says how the dial works and the shake-test; the leg atta
   for (const w of ['3 lb', '5 lb', '8 lb']) assert.ok(lt.includes(w), w);
   assert.deepEqual(db.parts.map((p) => p.word.split(/[,:\n]/)[0]), ['dial', 'plates', 'cradle']);
   const leg = gearFor('leg-attachment');
-  assert.deepEqual(leg.parts.map((p) => p.word.split(/[:\n]/)[0]), ['pegs', 'pivot', 'roller', 'handle']);
+  assert.deepEqual(leg.parts.map((p) => p.word.split(/[:\n]/)[0]), ['pegs', 'pivot', 'lower', 'upper', 'handle']);
   assert.match(leg.lines.join(' '), /Pegs: a plate on each, clips on\. Pivot: knee lines up here\. Lower roller: extensions\. Upper roller: curls\./);
   const ez = gearFor('ez-bar');
   assert.match(ez.lines[0], /^Outer bends: the wider grip/);
@@ -134,7 +134,7 @@ test('the sheet in words (blind lifters see this): every card, then each card\'s
   assert.match(t, /^# Your gear \[Close\]$/m);
   assert.match(t, /^Pictures, left to right: 1 Adjustable dumbbells · 2 Fixed dumbbells · 3 Bench notches · 4 Leg attachment · 5 Extension or curl · 6 EZ bar · 7 Bands$/m);
   assert.match(t, /^1\. Adjustable dumbbells: Named: dial \(one on each end\), plates, cradle\. Dials: /m);
-  assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, roller, handle\./m);
+  assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, lower roller, upper roller, handle\./m);
   assert.match(t, /\[Big button\] Back to the workout$/);
   assert.equal(GEAR_ROW, 'New to this gear? 30-second look');
   assert.match(GEAR_LATER, /^Your gear/);

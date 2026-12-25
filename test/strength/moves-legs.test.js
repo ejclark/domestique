@@ -78,8 +78,10 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     assert.ok(angleAt(s.hip, s.near.knee, s.near.ankle) > 160, 'curl starts with the legs long');
     const t = joints(m.cards.top.pose);
     const shin = (Math.atan2(t.near.ankle[0] - t.near.knee[0], t.near.knee[1] - t.near.ankle[1]) * 180) / Math.PI;
-    assert.ok(Math.abs(shin) < 12, `curl top: shins about upright (${shin.toFixed(0)}° off), as the caption says`);
-    assert.match(m.up, /until your shins are about upright/);
+    assert.ok(Math.abs(angleAt(t.hip, t.near.knee, t.near.ankle) - 90) < 5, 'curl top: a right angle at the knees, as the caption says');
+    assert.ok(shin < -5 && shin > -25, `curl top: on the slope that is a little past upright (${shin.toFixed(0)}°)`);
+    assert.match(m.up, /until your knees make a right angle/);
+    assert.ok(t.shoulder[1] > t.hip[1] + 8 && t.head[0] < t.hip[0], 'head at the low end');
   }
 });
 
@@ -239,10 +241,9 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   if (has('leg-curl')) {
     assert.match(MOVES['leg-curl'].setup, /one 15° slope, head low\..*just above your heels/);
     // r8: the direction in plain words, the knees placed by what a rider sees, no "toes to shins" puzzle
-    assert.match(MOVES['leg-curl'].cards.setup.frames[0].say, /hole farthest from the bench/);
     assert.match(MOVES['leg-curl'].cards.start.say, /^Knees just past the high end of the bench pad/);
     assert.ok(!MOVES['leg-curl'].cards.start.cues.some((q) => q.word === 'Toes to\nshins'));
-    assert.ok(!scene(MOVES['leg-curl'], 'setup-1').some((p) => p.k === 'text' && p.s === 'far hole'), 'no bare "far hole"');
+    assert.doesNotMatch(JSON.stringify(MOVES['leg-curl'].cards) + MOVES['leg-curl'].setup, /hole|pin\b/, 'both rollers are always on: nothing to swap');
   }
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
@@ -303,10 +304,10 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     const f = m.cards.setup.frames;
     const [lie, under] = [f.at(-2), f.at(-1)];
     assert.match(lie.say, /lie face down/);
-    assert.match(under.say, /Slide back until the roller is just above your heels/);
+    assert.match(under.say, /Slide back until the upper roller is just above your heels/);
     const k = joints(m.cards.finish.pose);
     // r9 joint limits: face down the knee can't bend backward, so the lower legs never hang below the pad
-    assert.ok(k.near.knee[0] < 128 && Math.abs(k.near.knee[1] - 132) < 6, 'lying: the knees on the pad, short of its end');
+    assert.ok(m.supports.some((b) => !b.hang && k.near.knee[0] >= b.x0 && k.near.knee[0] < b.x1 && Math.abs(k.near.knee[1] + THICK.thigh / 2 - b.y) < 4), 'lying: the knees on the pad, short of its high end');
     assert.ok(k.near.ankle[0] < joints(under.pose).near.ankle[0] - 15, 'heels short of the roller before sliding back under it');
     assert.match(m.cards.start.say, /low end of the pad \(or the bench legs\)/);
   }
