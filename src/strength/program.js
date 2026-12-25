@@ -115,8 +115,13 @@ export const AWAY_DAYS = 14;
 
 /** Did a saved workout do its day: one stopped before half its sets leaves the day still to do. */
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
+const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
+/** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
+const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
+/** Long enough between two workouts to start easy again. */
+export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
 /** No lift done in the last two weeks. */
-export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && now - s.at < AWAY_DAYS * 86400000);
+export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && !isAway(s.at, now));
 
 /**
  * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps

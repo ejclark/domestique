@@ -4,9 +4,9 @@
  *
  * The order never changes. Each workout falls on the later of its own day and the day after the one before it, so a missed
  * Monday moves to Tuesday, Tuesday's to the open Wednesday, and Thursday's stays put. One workout a day. What no longer fits
- * by its last day (`by`) is let go, and Monday starts the week over. Two upper days or two lower days never run together.
+ * by its last day (`by`) is let go, and Monday starts the week over, less what was done early on the weekend. Two upper days or two lower days never run together.
  */
-import { DAYS, EASY, SPLITS, didDay } from './program.js';
+import { BONUS, DAYS, EASY, SPLITS, didDay } from './program.js';
 
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -42,10 +42,13 @@ export function planWeek({ days, sessions, planAt, now }) {
   const monday = mondayOf(Math.max(now, start));
   const today = monday > now ? -1 : dowOf(now);
   const at = WEEKDAYS.map((_, n) => dayAt(monday, n));
-  /** The workouts of one day, in the order they were done. The easy day takes the place of the day's, whichever it was. */
-  const did = (n) => sessions.filter((s) => (order.includes(s.dayId) || s.dayId === EASY) && didDay(s) && dayAt(s.at) === dayAt(monday, n)).sort((a, b) => a.at - b.at).map((s) => s.dayId);
+  /** The workouts of one day, in the order they were done. The easy day, or a day of another split, is that day's workout too. */
+  const did = (n) => sessions.filter((s) => DAYS[s.dayId] && s.dayId !== BONUS && didDay(s) && dayAt(s.at) === dayAt(monday, n)).sort((a, b) => a.at - b.at).map((s) => s.dayId);
   const slot = (id) => (order.includes(id) ? order.indexOf(id) : null);
-  let left = [...order.keys()];
+  /** Done on the weekend before, though that week no longer asked for it: done early, for this one, as the page offers it: the first, then the second. */
+  const early = (k) => [-2, -1].some((n) => did(n).includes(order[k]) && (dayAt(monday, n) < start || n + 7 > by[k] || WEEKDAYS.some((_, m) => m - 7 < n && did(m - 7).includes(order[k]))));
+  const from = order.findIndex((_, k) => !early(k));
+  let left = [...order.keys()].slice(Math.max(0, from));
   const dropped = [];
   let yesterday = slot(did(-1).at(-1)); // which workout sat on the day before
   const cells = at.map((t, n) => {

@@ -5,7 +5,7 @@
  * Then the bad moments: they drift off, the phone sleeps, the page closes, a day is missed, they stop early. Each walk looks
  * at every screen for a button off the page. Not in the gate: run it after a change to the days, the calendar or what is saved.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/new-week.mjs [--only <words>] [--shots dir] [--live <sha>]
+ *   CHROME=/path/to/chrome node tools/rehearse/new-week.mjs [--only <words>] [--shots dir] [--live <sha>] [--monday 2030-01-07]
  *   ... --plant weights|calendar|saved|layout     # break it on purpose in a copy: must come out red
  */
 import { execFileSync } from 'node:child_process';
@@ -50,8 +50,9 @@ function versionOf(sha) {
 }
 
 /** A Monday far off, by the clock of the page; day n of that week at an hour. */
-const MON = new Date(2030, 0, 7).getTime();
-const at = (n, h = 7) => new Date(2030, 0, 7 + n, h).getTime();
+const [Y, M, D] = (opt('--monday') ?? '2030-01-07').split('-').map(Number); // --monday 2031-03-03: another week, never one before today
+const MON = new Date(Y, M - 1, D).getTime();
+const at = (n, h = 7) => new Date(Y, M - 1, D + n, h).getTime();
 const UPRIGHT = { ...VIEWPORT, height: PAGE_HEIGHT };
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
@@ -190,6 +191,7 @@ const scenarios = [
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
     check(/^Monday · Upper 1 ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
+    check(await l.text('today-none') === 'Done for today. This one is for Monday.' && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
     // Monday starts from what was lifted
@@ -206,6 +208,15 @@ const scenarios = [
     const hard = await l.p.evaluate(HARD(rows));
     check(hard.biceps === 7 && hard.glutes === 11, `week 1 came to biceps ${hard.biceps}, glutes ${hard.glutes}: should be 7 and 11`);
     check(rows.every((r) => r.log.every((x) => x.go) && r.log.filter((x) => x.wait).length >= 4), 'a set lost its times');
+    if (await l.p.evaluate(`Boolean(document.getElementById('progress-row'))`)) { // Your progress, on the last day of the first week
+      await l.p.tap('#progress-row');
+      await l.p.evaluate('rehearsal.run(1500)');
+      const sheet = await l.p.evaluate(`document.getElementById('progress-sheet').innerText`);
+      check(/Fewer on purpose/.test(sheet) && !/to go/.test(sheet), 'your progress calls a light week short');
+      check(/One-arm dumbbell row/.test(sheet), 'your progress has none of the lifts');
+      await l.shot('progress');
+      await l.p.tap('#progress-close');
+    }
     for (const [n, biceps, glutes, line] of [[7, 10, 13, /^Week 2 of 2/], [14, 12, 16, /^$/]]) { // 9.5 shows as 10
       if (n === 14) await l.p.evaluate(`(() => { const k = 'domestique:strength:v2', d = JSON.parse(localStorage.getItem(k)); d.sessions = [...d.sessions.filter((s) => s.at >= ${at(0, 0)}).map((s) => ({ ...s, at: s.at + ${7 * 86400000} })), ...d.sessions]; localStorage.setItem(k, JSON.stringify(d)); })()`);
       await l.open(at(n));

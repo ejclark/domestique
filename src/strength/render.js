@@ -117,7 +117,7 @@ function guessLine(workout) {
 
 /** The two notes a week can carry, one at a time: the plan changed, or a day was missed. */
 function weekNote(s, planned, range) {
-  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. ${isEased(s) && buildWeek(s) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
+  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. ${isEased(s) && buildWeek(s.then) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
   const miss = missedDay(s);
   if (miss) return { kind: 'miss', day: isoOf(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID] };
   const answer = missAnswer(s.misses ?? [], s.now);
@@ -146,7 +146,8 @@ export function programView(s) {
   const since = weekStart(s.now);
   const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
-  const resolve = (id) => dayPlan(id, s);
+  const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
+  const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
   const minutesOf = (wk) => { const e = estimates(wk, s.kit); return s.superset ? e.superset : e.straight; };
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
@@ -168,9 +169,10 @@ export function programView(s) {
   const week = split.days.map((id, k) => ({ id, name: DAYS[id].name, focus: DAYS[id].focus, when: whenOf(id, k), done: doneIds.has(id), today: id === today, on: id === pick }));
   const now = cells.find((c) => c.at === dayAt(s.now));
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
-  const spare = Boolean(cal) && !easyOffer && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
+  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
   const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
-  const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...s, ease: false }))); // the plan at its full length
+  const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...then, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
   const doneCount = week.filter((d) => d.done).length;
   return {
@@ -187,11 +189,11 @@ export function programView(s) {
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `short day, about ${shortMin} min` : `full day, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · short day' : ''}${s.superset ? ' · supersets' : ''}`,
     strip: stripOf(cells, s.now),
-    note: cal ? weekNote(cal, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
+    note: cal ? weekNote({ ...cal, then }, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
     suggest: cal ? 'Miss a day and the week slides: one workout a day, in order, and Monday starts over. Hard rides on the days between.' : `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
     today: {
       id: pick,
-      none: !early ? '' : now?.state === 'done' ? 'Done for today.' : 'No workout today.',
+      none: !early ? '' : lifted ? `Done for today. This one is for ${whenWord(planned.at, s.now).replace('Tomorrow', 'tomorrow')}.` : 'No workout today.',
       name: DAYS[pick].name,
       minutes,
       header: `${DAYS[pick].outside ? 'Today' : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
@@ -213,7 +215,7 @@ export function programView(s) {
     load: `Too heavy: ${LOAD_RULE}`,
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,
-    buildUp: buildUpLine(pick, s),
+    buildUp: buildUpLine(pick, then),
     ease: SPLITS[s.days].ease ? isEased(s) : null, // the switch in Plan settings; null: this split has none
     easeLine: `Lighter start: fewer sets for the first ${EASE_WEEKS} weeks, or after 2 weeks away`,
     superset: s.superset,

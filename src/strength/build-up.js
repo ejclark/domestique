@@ -6,7 +6,7 @@
  * The cuts are our own rule, not a sourced one: one switch turns them off (Plan settings; EASED for everyone).
  */
 import { EXERCISES } from './library.js';
-import { AWAY_DAYS, BONUS, DAYS, EASY, SPLITS, didDay, resolveDay, weekInfo } from './program.js';
+import { BONUS, DAYS, EASY, SPLITS, didDay, isAway, resolveDay, weekInfo } from './program.js';
 import { dayAt, mondayOf } from './week-plan.js';
 
 /** The lighter start is on unless the lifter says otherwise (store.js `ease`, null until they do). One line to change it for everyone. */
@@ -20,16 +20,17 @@ export const isEased = (s) => Boolean(SPLITS[s.days].ease) && (s.ease ?? EASED);
 
 /**
  * Which week of lifting this is, 1 for the first: one more than the weeks before it with half their workouts done, back to
- * the last break of two weeks. From saved workouts, so changing a setting doesn't start it over.
+ * the last break of two weeks. From saved workouts, so changing a setting doesn't start it over; an easy day builds nothing up.
  */
 export function buildWeek({ days, sessions, now }) {
   const done = sessions.filter((s) => s.dayId && s.dayId !== BONUS && s.at <= now && didDay(s)).map((s) => s.at).sort((a, b) => b - a);
+  const light = new Set(sessions.filter((s) => s.dayId === EASY).map((s) => s.at));
   const weeks = {};
   let after = now;
   for (const at of done) {
-    if (after - at >= AWAY_DAYS * 86400000) break;
+    if (isAway(at, after)) break;
     after = at;
-    (weeks[mondayOf(at)] ??= new Set()).add(dayAt(at));
+    if (!light.has(at)) (weeks[mondayOf(at)] ??= new Set()).add(dayAt(at));
   }
   const half = SPLITS[days].days.length / 2;
   return 1 + Object.entries(weeks).filter(([monday, on]) => Number(monday) < mondayOf(now) && on.size >= half).length;

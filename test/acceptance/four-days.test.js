@@ -123,6 +123,19 @@ test('Q: "I did one already today." The next is tomorrow at the soonest; a day s
   assert.equal(line(see(0, [did('bonus', 0), did(null, 0)])), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b', 'extras are not the plan');
 });
 
+test('Q: "I did Monday early, on the weekend." It counts for the week it was for: before the plan begins, and after a full week', () => {
+  assert.equal(line(see(0, [did(EASY, -4), did('u4a', -1)])), 'Tue l4a, Thu u4b, Fri l4b');
+  assert.equal(line(see(1, [did('u4a', -2)])), 'Tue l4a, Thu u4b, Fri l4b', 'on Saturday too, and nothing was missed on Monday');
+  const full = [did('u4a', 0), did('l4a', 1), did('u4b', 3), did('l4b', 4)];
+  assert.equal(line(see(7, [...full, did('u4a', 6)])), 'Tue l4a, Thu u4b, Fri l4b');
+  assert.equal(line(see(7, [did('u4a', 1), did('l4a', 2), did('u4b', 3), did('l4b', 6)])), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b', 'the last one of its own week is not early');
+  assert.equal(line(see(7, [did('l4a', 1), did('u4a', 6)])), 'Tue l4a, Thu u4b, Fri l4b', 'let go this week, then done on Sunday: it was offered as next week’s');
+});
+
+test('Q: "I changed the days after lifting." One workout a day, whichever plan it was from', () => {
+  assert.equal(line(see(1, [did('f3a', 1)], { planAt: at(1, 0) })), 'Tue +f3a, Wed u4a, Thu l4a, Fri u4b, Sat l4b');
+});
+
 test('Q: "It asks what got in the way." Once, about the latest missed day, one tap, and it goes away', () => {
   const miss = missedDay(see(1));
   assert.deepEqual(miss, { day: MON, id: 'u4a', to: dayAt(MON, 1) });
@@ -237,7 +250,7 @@ test('what an outside read of the code found: each stays fixed', () => {
 test('Q: "Do I have to lift today?" With nothing due it says so, and Start steps back to "early"', () => {
   const full = [did('l4a', 1), did('u4a', 0)];
   assert.deepEqual([pick(2, full).today.none, pick(2, full).start], ['No workout today.', 'Start Upper 2 early']);
-  assert.deepEqual([pick(1, full).today.none, pick(1, full).start], ['Done for today.', 'Start Upper 2 early']);
+  assert.deepEqual([pick(1, full).today.none, pick(1, full).start], ['Done for today. This one is for Thursday.', 'Start Upper 2 early']);
   assert.deepEqual([pick(3, full).today.none, pick(3, full).start], ['', 'Start Upper 2']);
   assert.equal(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.none, '');
 });

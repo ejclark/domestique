@@ -37,13 +37,24 @@ test('Q: "Which week am I in?" From workouts done, not from the calendar: a week
   assert.equal(buildWeek(see(3, fullWeek(0).slice(0, 2))), 1, 'the week under way is still the first');
   assert.equal(buildWeek(see(7, fullWeek(0).slice(0, 1))), 1, 'one workout of four is not a week');
   assert.equal(buildWeek(see(7, fullWeek(0).slice(0, 2))), 2);
-  assert.equal(buildWeek(see(0, [did(EASY, -4)])), 1, 'one easy day before it starts');
+  assert.equal(buildWeek(see(0, [did(EASY, -4), did('u4a', -2)])), 1, 'an easy day and one done early before it starts');
   assert.equal(buildWeek(see(7, [did(BONUS, 0), did(BONUS, 2), did('u4a', 1)])), 1, 'the bonus is extra');
   assert.equal(buildWeek(see(7, [did('u4a', 0, { setsDone: 3 }), did('l4a', 1)])), 1, 'stopped early');
   assert.equal(buildWeek(see(0, [did('f3a', -14), did('f3b', -12), did('f3a', -7), did('f3b', -5)])), 3, 'someone who has been lifting carries on in full');
   assert.equal(buildWeek(see(7 * 6, fullWeek(0).concat(fullWeek(1), fullWeek(2)))), 1, 'three weeks away: it starts again');
+  assert.equal(buildWeek(see(18 + 14, fullWeek(0).concat(fullWeek(1), fullWeek(2)))), 1, 'fourteen days, an hour short of it by the clock');
   assert.equal(buildWeek(see(18 + 13, fullWeek(0).concat(fullWeek(1), fullWeek(2)))), 4, 'thirteen days is not away');
   assert.equal(buildWeek(see(7, fullWeek(0), { planAt: at(7) })), 2, 'changing a setting does not start it over');
+});
+
+test('Q: "What will Monday be?" The next workout is sized for its own day, not for the day it is looked at', () => {
+  const fri = programView(see(4, fullWeek(0)));
+  assert.match(fri.buildUp, /^Week 2 of 2/);
+  assert.equal(fri.today.meta, programView(see(7, fullWeek(0))).today.meta);
+  const three = [-14, -12, -10, -7, -5].map((n, k) => did(['f3a', 'f3b', 'f3c'][k % 3], n));
+  const move = programView(see(-4, three, { was: 3 }));
+  assert.equal(move.buildUp, '', 'lifting for two weeks already: Monday is the whole plan');
+  assert.doesNotMatch(move.note.sub, /lighter/);
 });
 
 test('Q: "Why is it short?" One line says so, and Plan settings has the way to all of it', () => {
@@ -77,6 +88,15 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
   assert.equal(item(later, 'u4a', 'row').guess, false, 'lifted on a day of the plan: its own number');
   assert.doesNotMatch(toText(programView(see(0, [easy], { lifts: { ...lifts, row: kept(25) } }))), /light on your easy day/, 'went up by itself: nothing to explain');
   assert.deepEqual(lifts.row, kept(15), 'what is saved is not touched');
+});
+
+test('Q: "I just lifted. Now what?" The evening of an easy day before the plan starts says done, and offers no more', () => {
+  const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21) }));
+  assert.equal(v.today.none, 'Done for today. This one is for Monday.');
+  assert.equal(v.bonus.offer, false);
+  assert.match(v.today.header, /^Monday · Upper 1/);
+  const next = programView(see(-3, [did(EASY, -4)]));
+  assert.deepEqual([next.today.none, next.bonus.offer], ['No workout today.', true]);
 });
 
 const session = (id, s = see(0)) => { const x = new Session(buildSteps(dayPlan(id, s), { superset: true, kit, warmup: false })); x.start(0); return x; };

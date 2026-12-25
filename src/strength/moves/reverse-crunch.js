@@ -30,7 +30,7 @@ const cards = {
   },
   top: {
     pose: top,
-    depthAt: { x0: 66, x1: 112, y: 174 },
+    depthAt: { x0: 66, x1: 112, y: 167 },
     cues: [{ word: 'Hips off\nthe floor', part: 'glutes', at: [6, 146] }, { word: 'Shoulders\nstay down', part: 'shoulder', at: [134, 130] }],
     arrows: [{ a: [40, 126], b: [54, 84], label: 'up\n1 s', at: [16, 86], bow: -6 }],
     extra: core,
