@@ -426,7 +426,7 @@ export function toText(vm, { open = [] } = {}) {
     if (vm.note) push(`[Note] ${[vm.note.title, vm.note.sub].filter(Boolean).join(' ')}${vm.note.options.map(([, o]) => ` [${o}]`).join('')}`);
     for (const x of [vm.easy, vm.bonus]) if (x.offer) push(`[Row ›] ${x.title}: ${x.sub}`);
     lifts();
-    push('[Row ›] Your progress');
+    if (!vm.fresh) push('[Row ›] Your progress');
     push(`[Row ${open.includes('week') ? '⌄ open' : '›'}] ${vm.weekRow}`);
     if (open.includes('week')) {
       const w = vm.weekScreen;

@@ -23,7 +23,7 @@ const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[A
 test('the first screen is today: header, Start, every lift with its numbers, then the rows for the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^ {2}1A Split squat: /m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m, /^\[Row ›\] Your progress$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m].map(at);
+  const order = [/^# Today · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^ {2}1A Split squat: /m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift

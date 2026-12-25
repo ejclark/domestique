@@ -153,8 +153,9 @@ test('a browser that keeps no rows still counts workouts from the page’s own l
   const none = progressView({ rows: rows.slice(-3), sessions: rows, days: 4, body, now: noon('2027-01-10'), keeps: false });
   assert.deepEqual([none.workouts.done, none.lifts.lifts.length, none.sets], [8, 0, null], 'three lifts waiting for a row are not his first three');
   assert.match(none.lifts.text, /doesn’t keep your sets/);
-  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 30 workouts · lifts, tape, energy');
-  assert.match(progressRow([], noon('2026-12-24')), /^Starts Dec 28/);
+  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 30 workouts · lifts, tape');
+  assert.equal(progressRow([], noon('2026-12-24')), '', 'nothing to see before the first workout');
+  assert.match(progressRow([{ at: noon('2026-12-24') }], noon('2026-12-24')), /^1 workout so far · the count starts Dec 28/, 'a workout before the count begins is not hidden');
   assert.equal(dayOf(dayStart('2027-01-09')), '2027-01-09');
 });
 

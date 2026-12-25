@@ -96,8 +96,8 @@ export function wireProgress({ store, rows, storage, canOpen }) {
   let toPlan = false; // closing to change the plan: its settings come into view
   let turn = 0;
 
-  /** The row on the start screen. */
-  const draw = () => { $('progress-sub').textContent = progressRow(store.sessions, Date.now()); };
+  /** The row on the start screen: there once a workout is saved. */
+  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; };
 
   async function drawSheet() {
     const mine = ++turn;

@@ -99,5 +99,5 @@
   .st-pg-form > #tape-said { grid-column: 2; margin: 0; }
 }
 
-/* Left out until the owner says yes to it: delete this rule and both ways in are back. The screen still opens at #progress. */
-#progress-row, #sum-progress { display: none; }
+/* The way in after a workout is left out until the owner says yes to it: delete this rule and it is back. The start screen has its row. */
+#sum-progress { display: none; }

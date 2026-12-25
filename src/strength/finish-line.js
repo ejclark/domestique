@@ -244,8 +244,9 @@ export function progressView({ rows, sessions, days, body, now, line = LINE, kee
   };
 }
 
-/** The row on the start screen that opens it: the count, from what the page already has. */
+/** The row on the start screen that opens it: the count, from what the page already has; '' before the first workout, when there is nothing to see. */
 export const progressRow = (sessions, now, line = LINE) => {
-  const w = workoutsView(sessions, now, line);
-  return w.now < 0 ? `Starts ${dayWords(line.from)}: workouts, lifts, tape, energy` : `${w.done} of ${w.goal} workouts · lifts, tape, energy`;
+  if (!sessions.length) return '';
+  const w = workoutsView(sessions, now, line), n = sessions.length;
+  return w.now < 0 ? `${n} workout${n === 1 ? '' : 's'} so far · the count starts ${dayWords(line.from)}` : `${w.done} of ${w.goal} workouts · lifts, tape`;
 };

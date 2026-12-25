@@ -25,6 +25,7 @@ test('the first screen is today: what it is and Start, every lift, then the rows
   const panel = (id) => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section><!-- /' + id + ' -->'));
   for (const id of ['days', 'phase', 'short', 'superset', 'count', 'listen', 'watch', 'usual-row', 'kit']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
   for (const id of ['week', 'week-line', 'week-rule', 'week-change']) assert.match(panel('week-panel'), new RegExp(`id="${id}"`), `${id} sits in This week`);
+  assert.equal($('progress-row').hidden, true, 'no way to progress before there is any');
   assert.equal($('settings-panel').hidden, true, 'closed until tapped');
   assert.equal($('week-panel').hidden, true);
 });
