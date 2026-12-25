@@ -43,6 +43,16 @@ export function signature(rows, text, talk = null) {
 /** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from */
 export const needed = (sig, was) => (sig.talk === undefined ? ['recheck'] : [...(sig.drawn === was.drawn ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
+/**
+ * Who settles a point raised before: the reader who gets the same material again. A reader of pictures asked about a line of another
+ * ride called it gone, because it stood nowhere in what it read (Dec 25). A point whose reader isn't needed still stands, unread.
+ * @param {object[]} stops @param {string[]} who the readers of this round
+ */
+export const settles = (stops, who) => {
+  const by = (s) => (s.by === 'talk' || /^TALK\b/.test(s.moment) ? 'talk' : 'recheck');
+  return { recheck: stops.filter((s) => by(s) === 'recheck'), talk: stops.filter((s) => by(s) === 'talk'), stand: stops.filter((s) => !who.includes(by(s))) };
+};
+
 /** The pictures a glance is asked about: one of each moving strip, spread over the walk. */
 export function glances(rows, most = MOST_GLANCES) {
   const all = rows.filter((r) => r.who === 'PICTURE' && !/, [2-9] of \d/.test(r.why)).map((r) => r.what);
@@ -151,10 +161,12 @@ async function run({ root, ledger, page, full, at }) {
   const names = pictures.map((r) => r.what);
   const all = s.readers ?? ['looks', 'glance'];
   const who = mode.kind === 'recheck' ? needed(sig, mode.of) : all;
+  const before = mode.kind === 'recheck' ? settles(mode.of.stops ?? [], who) : settles([], who);
+  job.stand = before.stand.map((x) => x.n);
   if (who.includes('recheck')) {
     const d = changed(kept(mode.of.id) ?? '', heard);
     writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
-    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'recheck.json'), before: mode.of.stops ?? [] }), codes);
+    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'recheck.json'), before: before.recheck }), codes);
   }
   if (who.includes('looks')) set('looks', looksPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
   if (who.includes('bones')) {
@@ -169,7 +181,7 @@ async function run({ root, ledger, page, full, at }) {
     picked.forEach(([n], i) => { const as = `p${String(i + 1).padStart(2, '0')}.png`; copyFileSync(join(dir, n), join(dir, 'glance', as)); names2[as] = n; codes2[as] = every[n]; });
     set('glance', glancePrompt({ as: s.walk, dir: join(dir, 'glance'), pictures: Object.keys(names2), out: join(dir, 'glance.json') }), codes2, { names: names2 });
   }
-  if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
+  if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, before: before.talk, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
   return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
@@ -183,6 +195,11 @@ function record({ root, ledger, page, at }) {
   const job = JSON.parse(read(join(dir, 'job.json')));
   const found = [];
   const { rows } = load(ledger);
+  const still = (name, n) => {
+    const was = rows.find((x) => x.id === job.of)?.stops?.find((x) => String(x.n) === String(n));
+    if (was) found.push({ by: was.by ?? name, moment: was.moment, what: was.what, hurts: 'stops', seen: `still there since ${job.of}`, was: was.n });
+  };
+  for (const n of job.stand ?? []) still('nobody', n);
   for (const [name, r] of Object.entries(job.readers)) {
     const hash = (n, code) => codeHash(r.names?.[n] ?? n, code);
     const a = readAnswer(read(join(dir, `${name}.json`)), r.codes, hash);
@@ -193,20 +210,17 @@ function record({ root, ledger, page, at }) {
       const real = (t) => String(t).replace(/\bp\d\d(\.png)?/g, (m) => r.names[`${bare(m)}.png`] ?? m);
       a.findings = a.findings.map((f) => ({ ...f, moment: real(f.moment).replace(/(, )?control\.png(, )?/, (m, x, y) => (x && y ? ', ' : '')) })).filter((f) => f.moment.trim());
     }
-    for (const [n, state] of Object.entries(a.before)) {
-      const was = rows.find((x) => x.id === job.of)?.stops?.find((x) => String(x.n) === n);
-      if (was && state === 'still') found.push({ by: name, moment: was.moment, what: was.what, hurts: 'stops', seen: `still there since ${job.of}`, was: was.n });
-    }
+    for (const [n, state] of Object.entries(a.before)) if (state === 'still') still(name, n);
     if (name === 'recheck' && !a.worse) throw new Error(`${name} left out "worse": what did the change take away? Give it to a fresh helper again.`);
     found.push(...(a.worse ?? []).map((f) => ({ by: name, ...f, hurts: 'worse' })), ...a.findings.map((f) => ({ by: name, ...f })));
   }
   const id = nextId(rows);
-  const stops = found.filter((f) => BLOCKS.includes(f.hurts)).map((f, i) => ({ n: i + 1, moment: f.moment, what: f.what, ...(f.was ? { was: f.was } : {}) }));
+  const stops = found.filter((f) => BLOCKS.includes(f.hurts)).map((f, i) => ({ n: i + 1, by: f.by, moment: f.moment, what: f.what, ...(f.was ? { was: f.was } : {}) }));
   const count = Object.fromEntries([...HURTS, 'worse'].map((h) => [h, found.filter((f) => f.hurts === h).length]));
   mkdirSync(join(ledger, 'metrics/critic'), { recursive: true });
   writeFileSync(join(ledger, `metrics/critic/${id}.json`), `${JSON.stringify({ id, page, at: job.at, findings: found }, null, 1)}\n`);
   copyFileSync(join(dir, 'heard.txt'), join(ledger, `metrics/critic/${id}.txt`));
-  const { readers, ...kept } = job;
+  const { readers, stand, ...kept } = job;
   add(ledger, { id, ...kept, at, readers: Object.keys(readers), found: count, stops });
   for (const st of stops.filter((x) => x.was)) { // an answer given before still holds
     const old = rows.find((x) => x.id === job.of)?.answers[st.was];

@@ -15,7 +15,7 @@ export const FACTS = [
   'Zone 3: tempo. Steady, with more leg effort than endurance.',
   'Zone 4: threshold. Efforts of 10 to 30 minutes.',
   'Zone 5: VO2 max. Hard efforts of 3 to 8 minutes.',
-  'Zone 6: anaerobic. 30 seconds to 3 minutes. Go by power, heart rate lags too much.',
+  'Zone 6: anaerobic. 30 seconds to 3 minutes. Go by power, heart rate lags.',
   'Zone 7: sprint. Very short, all out, judged by power alone.',
 ];
 
@@ -40,5 +40,6 @@ export function factFor({ on, kind, inStepMs, nextWorkZone, freeZone, freeZoneMs
     zone = freeZone;
   }
   if (zone === null || zone < 0 || said.has(zone) || !FACTS[zone]) return null;
-  return { zone, text: FACTS[zone] };
+  // before an interval it says it is about later: said bare in an easy warm-up, it sounded like an order (critics, ADR 0094)
+  return { zone, text: kind === null ? FACTS[zone] : `Coming up, ${FACTS[zone][0].toLowerCase()}${FACTS[zone].slice(1)}` };
 }

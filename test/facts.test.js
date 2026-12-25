@@ -7,7 +7,7 @@ import { SOURCES } from '../src/sources.js';
 const base = { on: true, kind: 'rest', inStepMs: 10000, nextWorkZone: 4, freeZone: null, freeZoneMs: 0, said: new Set() };
 
 test('in a rest, the next interval zone is explained once', () => {
-  assert.match(factFor(base).text, /^Zone 5: VO2 max/);
+  assert.match(factFor(base).text, /^Coming up, zone 5: VO2 max/);
   assert.equal(factFor({ ...base, said: new Set([4]) }), null);
   assert.equal(factFor({ ...base, inStepMs: 2000 }), null); // the step's own call first
   assert.equal(factFor({ ...base, kind: 'work' }), null); // never mid-effort
@@ -23,7 +23,7 @@ test('on a free ride, a zone held two minutes is explained', () => {
 test('every fact rests on a named source and says only what it says', () => {
   assert.ok(SOURCES[SOURCE]);
   assert.equal(FACTS.length, 7);
-  for (const f of FACTS) assert.ok(f.split(/\s+/).length <= 16, `one breath: ${f}`);
+  for (const f of FACTS) assert.ok(f.split(/\s+/).length <= 14, `one breath: ${f}`);
   assert.match(FACTS[3], /10 to 30 minutes/);
   assert.match(FACTS[4], /3 to 8 minutes/);
   assert.match(FACTS[5], /30 seconds to 3 minutes/);

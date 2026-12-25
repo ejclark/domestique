@@ -18,6 +18,7 @@
  * - start / settings: ride.html's own markup for those parts, with the
  *   preflight rows and workout cards filled in as their modules word them.
  */
+import { freeStartLine } from '../../src/bookends.js';
 import { readFileSync } from 'node:fs';
 import { installFakeDom, memoryStorage } from '../replay/fake-dom.mjs';
 import { Rider } from '../replay/riders.mjs';
@@ -131,7 +132,7 @@ export function liveScreen(o) {
     coach.anchors = { hr: p.maxHr, power: p.ftp, lthr: p.lthr };
     const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
     workout.strip = null; // a canvas: nothing a text prompt can show, and drawing it on the fake DOM is most of the run time
-    if (!workout.start(coach, vt, false, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
+    if (!workout.start(coach, vt, false, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
     const stats = new RideStats();
     const trace = new TraceView(null); // drawn only on the last second; earlier ones just count history and zone time
     let live = null;

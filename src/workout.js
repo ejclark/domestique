@@ -89,8 +89,10 @@ export function headsUpRange(next, mode, lo, hi) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
   if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
-  if (feel) return `Then feel ${feel}.`;
-  return `Then ${lo} to ${hi} ${unit}.`;
+  // how long, because the rider paces by it: neither line of a 20-minute effort said it was one (critics, ADR 0094)
+  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${mins(next.ms)}` : '';
+  if (feel) return `Then ${feel.replace(' of ', ' out of ')}${long}.`;
+  return `Then ${lo} to ${hi} ${unit}${long}.`;
 }
 
 /**

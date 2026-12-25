@@ -17,6 +17,7 @@
  * (zone shown, band, hot rest), so a line that disagrees with the screen
  * counts as a contradiction.
  */
+import { freeStartLine } from '../../src/bookends.js';
 import { installFakeDom, memoryStorage } from './fake-dom.mjs';
 import { Rider, askedWatts, logReadings, wattsAt } from './riders.mjs';
 import { Coach, DEFAULT_BAND } from '../../src/coach.js';
@@ -81,7 +82,7 @@ export function replay(o = {}) {
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: maxHr, power: ftp, ...(lthr ? { lthr } : {}) };
     const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
-    if (!workout.start(coach, vt, quick, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
+    if (!workout.start(coach, vt, quick, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
 
     const total = readings ? readings.length : o.seconds ?? Math.round((workout.plan ? workout.plan.total() : 1140000) / 1000) + 60;
     resetZones(); // VO2 time and the reserve tank, which the workout's lines and pivots read

@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
-import { changed, closest, glances, modeFor, readAnswer, sawTheControl, tally } from '../tools/critic/critic.mjs';
-import { glancePrompt, LOOKS, looksPrompt, recheckPrompt } from '../tools/critic/looks.mjs';
+import { changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
 
@@ -172,4 +172,40 @@ test('the planted picture never shows up in what the readers read', () => {
 
 test('his finds are scored by kind, never as one number', () => {
   assert.deepEqual(tally([{ kind: 'words', caught: true }, { kind: 'words', caught: false }, { kind: 'timing', caught: false }]), [{ kind: 'words', caught: 1, of: 2 }, { kind: 'timing', caught: 0, of: 1 }]);
+});
+
+test('the ride page: a change of words alone needs no reader of pictures, a change of drawing alone none of words', () => {
+  const pic = (look) => [{ who: 'PICTURE', what: '01.png', look }];
+  const walk = (line, screen = 'Interval 1') => `0:01  IT SAYS (riding 210 W): ${line}\n0:01  ON SCREEN NOW: ${screen}`;
+  const was = signature(pic('a'), walk('Go.'), 'Go.');
+  assert.deepEqual(needed(signature(pic('a'), walk('Go. Now.'), 'Go. Now.'), was), ['talk']);
+  assert.deepEqual(needed(signature(pic('b'), walk('Go.'), 'Go.'), was), ['recheck']);
+  assert.deepEqual(needed(signature(pic('a'), walk('Go.', 'Rest'), 'Go.'), was), ['recheck'], 'a word on the screen counts as drawn');
+  assert.deepEqual(needed(signature(pic('b'), walk('Stop.'), 'Stop.'), was), ['recheck', 'talk']);
+  assert.deepEqual(needed(signature(pic('b'), 'x'), signature(pic('a'), 'x')), ['recheck'], 'the lifting page has no talk of its own');
+  const rows = [{ id: 'K-1', page: 'p', kind: 'full', ...was }];
+  assert.equal(modeFor(rows, 'p', was).kind, 'same');
+  assert.equal(modeFor(rows, 'p', { ...was, talk: 'other' }).kind, 'recheck', 'another ride than the one walked says something new');
+});
+
+test('a point about the talk is settled by who reads the talk, and stands when nobody does', () => {
+  const stops = [{ n: 1, by: 'bones', moment: 'the end' }, { n: 2, by: 'talk', moment: 'ride 3' }, { n: 3, moment: 'TALK, ride 1' }];
+  const n = (l) => l.map((s) => s.n);
+  const both = settles(stops, ['recheck', 'talk']);
+  assert.deepEqual([n(both.recheck), n(both.talk), n(both.stand)], [[1], [2, 3], []]);
+  assert.deepEqual(n(settles(stops, ['recheck']).stand), [2, 3], 'never gone because nobody looked');
+  assert.match(talkPrompt({ dir: '/d', out: '/o', before: [{ n: 2, moment: 'ride 3', what: 'costs $& all' }] }), /2\. ride 3: costs \$& all[\s\S]*Write a JSON object[\s\S]*"before": \{"2"/);
+  assert.ok(!talkPrompt({ dir: '/d', out: '/o' }).includes('"before"'));
+});
+
+test('the structure reader gets each place once, and not the pictures where only a number moved', () => {
+  const p = (what, why) => ({ who: 'PICTURE', what, why });
+  assert.deepEqual(stills([p('1', 'getting ready'), p('2', 'about to begin, 1 of 3, 5 s apart'), p('3', 'about to begin, 2 of 3, 5 s apart'), p('4', 'over the target, just said'), p('5', 'resting')]), ['1', '2', '5']);
+  assert.match(bonesPrompt({ dir: '/d', pictures: ['01.png'], out: '/o', ship: true }), /structure only[\s\S]*01\.png/);
+});
+
+test('the gate says which page to run, so the lifting page is not judged by mistake', () => {
+  const s = site({ rows: [judged], files: { 'ride.html': '<p>ride</p>' }, pages: { 'ride.html': { judged: 'every push', walk: 'ride' } } });
+  assert.match(reasons(s.root)[0], /no critic has looked at this version of ride\.html.*critic\.mjs --page ride\.html/);
+  s.done();
 });

@@ -75,25 +75,30 @@ Up to 25 findings; one that holds for several pictures stands once, with all the
 ${answer(out, '<which pictures, by name>')}
 `;
 
+/** The points an earlier reader would have stopped at, each to be settled by who reads the same material again. @param {object[]} before */
+const askBefore = (before) => (before.length ? `An earlier reader of the version before said a person would stop at these points:
+${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
+For each, say in "before" whether it is "gone" or "still" there in what you just read.
+` : '');
+const beforeKey = (before) => (before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : '');
+
 /**
  * After a change: what did it take away, is what stopped a person gone, and did anything new come? The first try left out the
  * comparison: the reader saw that the reps and the weight had gone from the screen, and called it "slows" among 32 others (Dec 24).
  * @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]}} o
  */
 export const recheckPrompt = ({ before, ...o }) => {
-  const asked = before.length ? `An earlier reader of the version before said a person would stop at these points:
-${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
-For each, say in "before" whether it is "gone" or "still" there in what you just read.
-` : '';
+  const asked = askBefore(before);
   return looksPrompt(o)
     .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands there, or among an earlier reader's points, doesn't stand in "findings" again.
 ${asked}
 Then judge it`)
-    .replace('"findings": [{', `${before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : ''}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);
+    .replace('"findings": [{', `${beforeKey(before)}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);
 };
 
 /** The coach's words by themselves, over several rides (ride-looks.mjs). @param {{dir: string, out: string}} o */
-export const talkPrompt = ({ dir, out, ship = false }) => talk({ dir, out, blind: BLIND, about: aboutOf('ride', ship), weigh });
+export const talkPrompt = ({ dir, out, ship = false, before = [] }) => talk({ dir, out, blind: BLIND, about: aboutOf('ride', ship), weigh })
+  .replace('Write a JSON object', () => `${askBefore(before)}Write a JSON object`).replace('"findings": [{', `${beforeKey(before)}"findings": [{`);
 
 /** What stands where and when, and nothing else (ride-looks.mjs). @param {{dir: string, pictures: string[], out: string}} o */
 export const bonesPrompt = (o) => bones({ ...o, blind: BLIND, about: aboutOf('ride', o.ship), code: CODE, weigh });

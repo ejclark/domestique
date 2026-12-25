@@ -53,8 +53,9 @@ test('Q: can I answer the coach with a yes? One question at a time, not two with
   assert.equal(both, 'Can you hear the class and me at the same time?');
 });
 
-test('Q: a rest is coming. Long enough to spend everything now? The heads-up says how long', () => {
+test('Q: a rest is coming. Long enough to spend everything now? The heads-up says how long, and so it does for the work', () => {
   assert.equal(headsUpRange({ kind: 'rest', ms: 180000 }, 'power', 0, 110), 'You get 3 minutes.');
+  assert.equal(headsUpRange({ kind: 'work', ms: 1200000 }, 'power', 152, 174), 'Then 152 to 174 watts, for 20 minutes.');
 });
 
 test('Q: how do I close the list of workouts? Its Done stays at the top while the list scrolls', () => {
