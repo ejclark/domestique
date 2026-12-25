@@ -1,5 +1,5 @@
 {
-  "about": "Which critic looks at which page (ADR 0082). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. unwalked: sections the walk never opens, each with who looks at it.",
+  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. unwalked: sections the walk never opens, each with who looks at it.",
   "pages": {
     "strength.html": {
       "judged": "every push",

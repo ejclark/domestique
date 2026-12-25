@@ -27,4 +27,4 @@ findings already had it. `critic.mjs score` gives it by kind. Three missed of on
 
 ## What they can't do
 They miss sound in the room, which screen or speaker is really on, how long is too long for him, and his taste.
-A receipt says somebody looked, not that it is good. Scores and method: `docs/critics.md`. Why a gate: ADR 0082.
+A receipt says somebody looked, not that it is good. Scores and method: `docs/critics.md`. Why a gate: ADR 0083.

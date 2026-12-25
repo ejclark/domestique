@@ -1,4 +1,4 @@
-# 0082 No lifting screen ships that no critic has looked at
+# 0083 No lifting screen ships that no critic has looked at
 
 - Status: accepted (the owner asked for hard gates on events, not something an agent has to remember)
 - Date: 2026-12-24

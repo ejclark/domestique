@@ -3,7 +3,7 @@
  * The shared push for every builder (CLAUDE.md push rule, ADR 0019):
  * refuse untracked code files, rebase on main, refuse merge-conflict
  * markers in changed files, unparseable metrics rows and a judged page no critic
- * has looked at (tools/critic, ADR 0082), run the full tests on a
+ * has looked at (tools/critic, ADR 0083), run the full tests on a
  * clean checkout of the commit (so a file that was never committed fails
  * here, not on main), then push; if main moved meanwhile, repeat.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
@@ -120,7 +120,7 @@ function hygiene(root) {
   for (const f of changed) {
     try { for (const n of conflictLines(readFileSync(join(root, f), 'utf8'))) out.push(`${f}:${n} merge-conflict marker`); } catch { /* deleted or binary */ }
   }
-  return [...out, ...unjudged(root).map((r) => r.why), ...ledgerGuard(root)]; // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0082)
+  return [...out, ...unjudged(root).map((r) => r.why), ...ledgerGuard(root)]; // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
 }
 
 /** Lines a diff adds (`+` lines, not the `+++` header). */

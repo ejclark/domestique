@@ -1,6 +1,6 @@
 # The critics: what they catch, and how we know
 
-Two fresh readers live through a lifting workout before it ships (`tools/critic`, skill `critic`, ADR 0082). This page says how
+Two fresh readers live through a lifting workout before it ships (`tools/critic`, skill `critic`, ADR 0083). This page says how
 that pair was chosen on Dec 24, so the next change to it is measured the same way.
 
 ## The exam

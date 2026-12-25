@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The hard gate (ADR 0082): a judged page doesn't ship unless the critics have looked at exactly this version of it, and
+ * The hard gate (ADR 0083): a judged page doesn't ship unless the critics have looked at exactly this version of it, and
  * somebody has answered every point where they say a person would stop. Plain code, no model, well under a second. It runs inside
  * `npm test` on every push and pull request, and first thing in tools/ci/push.mjs.
  *

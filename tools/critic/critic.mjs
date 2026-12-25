@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One command for the critics (ADR 0082, skill `critic`). Run it when a judged page changed and is about to ship:
+ * One command for the critics (ADR 0083, skill `critic`). Run it when a judged page changed and is about to ship:
  *
  *   node tools/critic/critic.mjs                 walk the page; same screens and words as last time: a free receipt. Else: the prompts to hand out
  *   node tools/critic/critic.mjs record          check the readers' answers and write the receipt (metrics/critic.jsonl)

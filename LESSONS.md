@@ -33,10 +33,10 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
-- Flaky = bug: force its moment; slow: profile [111, 123, 140, 153]
-- A check fails first and blocks; edge fixtures hold that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 157]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run alone [11, 18, 54, 120]
-- Logic (screen lines too): in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
+- Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
+- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
+- Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
 ### Screens and copy
 - Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
@@ -649,8 +649,3 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
-
-## 157. The critics were good enough to help and nobody had to run them (Dec 24, the lifting page)
-One evening of real use found 33 faults on a page every check had passed. Our plain question would have found 6; it was never asked, because nothing made us ask.
-Pooling five readers of the same question added one find. One reader who lived the walk in order, seven questions one after the other, found three times as many.
-Rule: a check counts from the day something refuses to go on without it; show it refuse a planted fault before calling it wired. And ask one reader many questions in turn before paying for many readers.

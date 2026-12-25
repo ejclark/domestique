@@ -1,5 +1,5 @@
 /**
- * What the two critics are asked (ADR 0082). Tuned on one real evening, Dec 24, with a third of its finds kept hidden:
+ * What the two critics are asked (ADR 0083). Tuned on one real evening, Dec 24, with a third of its finds kept hidden:
  * docs/critics.md has the scores. Change one thing at a time, and score it before it goes in.
  *
  *   looks   one reader lives the whole walk in time order and judges it seven ways, one after the other

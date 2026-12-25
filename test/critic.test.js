@@ -1,4 +1,4 @@
-/** The critics' gate (tools/critic, ADR 0082): a judged page can't ship unless a critic looked at exactly this version. */
+/** The critics' gate (tools/critic, ADR 0083): a judged page can't ship unless a critic looked at exactly this version. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
