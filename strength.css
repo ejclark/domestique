@@ -14,7 +14,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-off, .st-target > .st-by, #live[data-over="true"] .st-next > :not(.st-over) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; } /* joins the pieces for a screen reader */
 
 /* One stroke of chalk under a title */
-.st-today::after, .st-exercise:not(:empty)::after, #live[data-screen="checkin"] > .st-label::after, #sum-title::after, .st-stopped h1::after { content: ''; display: block; flex: 0 0 100%; height: 11px; max-width: 210px; background: var(--mood-strength); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
+.st-today::after, #live[data-screen="checkin"] > .st-label::after, #sum-title::after, .st-stopped h1::after { content: ''; display: block; flex: 0 0 100%; height: 11px; max-width: 210px; background: var(--mood-strength); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 
 /* Buttons: one filled one a screen, the rest are quiet */
 .st-lift button { font: 700 17px var(--font-text); border-radius: 14px; border: 1px solid var(--rule); background: transparent; box-shadow: none; color: var(--strong); padding: 12px 16px; min-height: 48px; cursor: pointer; }
@@ -140,7 +140,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 #live[data-screen="rest"] .st-next { grid-area: next; }
 /* One line of text, under the lifter. All that could be said there, one at a time (live-ui.js restFoot) */
 .st-foot { grid-area: foot; margin: 0; color: var(--strong); font: 700 24px/40px var(--font-text); text-align: center; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
-.st-foot > span { color: var(--mark-cyan); font-weight: 600; }
+.st-foot > span, .st-foot[data-cue="true"] > b { color: var(--mark-cyan); }
+.st-foot > span { font-weight: 600; }
 .st-foot > b + span { margin-left: 0.7em; }
 .st-foot > span:only-child { color: var(--muted); font-size: 0.8em; } /* nothing is asked: only what could be said */
 /* What was said last between them: once, so the line by the mic steps back; also while the screen asks, or waits for them */
@@ -378,8 +379,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 
 /* The last ten seconds, felt from across the room: what comes next is lit whole, its light falls on the lifter, and one figure counts down */
 #live { --plan: var(--mark-cyan); --night: var(--bg); }
-#live[data-screen="rest"] .st-next { margin-right: 10px; border-radius: 10px; transition: background-color 0.5s, box-shadow 0.5s; }
-#live[data-screen="rest"][data-soon="true"] .st-next { background: var(--plan); box-shadow: 0 5px 0 10px var(--plan); --bg: var(--plan); --strong: var(--night); --text: var(--night); --muted: var(--night); --mark-cyan: var(--night); --kit: var(--night); --rule: var(--night); }
+#live[data-screen="rest"] .st-next { align-self: start; margin-right: 10px; border-radius: 10px; transition: background-color 0.5s, box-shadow 0.5s; }
+#live[data-screen="rest"][data-soon="true"] .st-next { background: var(--plan); box-shadow: 0 1px 0 11px var(--plan); --bg: var(--plan); --strong: var(--night); --text: var(--night); --muted: var(--night); --mark-cyan: var(--night); --kit: var(--night); --rule: var(--night); }
 #live[data-screen="rest"][data-soon="true"] .st-next-set::before { color: var(--plan); }
 #live[data-screen="rest"][data-soon="true"] .st-clock[data-big="1"] { font-size: 250px; line-height: 0.8; }
 #live[data-screen="rest"][data-soon="true"] .st-clock[data-big="2"] { font-size: 160px; line-height: 0.8; }
@@ -396,7 +397,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"] > .st-shown { grid-area: stage; }
   #live[data-screen="rest"][data-soon="true"] .st-clock:not([data-big=""]) { grid-row: 4 / 7; font-size: 150px; margin-top: 6px; }
   #live[data-screen="rest"][data-soon="true"] .st-clock[data-big="2"] { font-size: 110px; }
-  #live[data-screen="rest"][data-soon="true"] .st-rest-line { visibility: hidden; }
+  #live[data-screen="rest"][data-soon="true"] #rest-line { visibility: hidden; }
 }
 /* What they did last time, for the lift that is next: one quiet line under its weight (last-time.js) */
 .st-next > .st-last { margin-top: 8px; color: var(--muted); font: 600 17px/1.25 var(--font-text); }

@@ -95,25 +95,34 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 
 ## The coach
 One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (`strength-set.css`: which set it is, the one
-big number and its bar top left, the lifter on the floor line, one line of words under it only when it is needed, `captionFor`), rest (the clock over a bar
+big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`), rest (the clock over a bar
 that wears away on the left, the next set on the
-right, the next lift moving between them with its guidelines at a ring on the body, `cue-tag.js`, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
+right, the next lift moving between them, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 
 ### The set, moment by moment
-- **One place for the number**: the seconds to the first rep, "Go", then the reps. The bar under it says the same, in whole seconds and whole reps.
+- **The number top left is reps, never seconds** ("3" was read as three reps): dim 0 of 13 over an empty outline of a bar until the first is done, then whole reps.
+  The seconds to the first rep, and "Go", stand big under the floor (`stripWord`). The last ten seconds of a rest that runs into a count look the same (`aboutToCount`).
   The lifter gets in as they do and never lifts before them. The set about to start is an outline at the top, filled once it is done.
 - **The words under the floor**: which arm first and which is next; how to end the set, two reps from the target of the first two sets; "That's it" at
   the last rep, and the words to go on where the set is still open five seconds later.
 - **Last time's numbers to beat** (`last-time.js`, from the saved rows, nothing stored for it): in a rest "last time 20 lb × 10" under the next weight;
-  in a set at the same weight a notch in the bar, gone once it is passed; from the coach one dry line a lift, "One more than last time.", only for
+  in a set at the same weight a notch in the bar, "9 last time"; once it is passed the same small line says "1 more than last time"; from the coach one dry line a lift, "One more than last time.", only for
   reps that were told or counted to the end. Easy days, slow lowering, and counted reps against own-pace reps are never compared; a first time,
   or lighter on purpose, says nothing. The finish screen can use `againstLast`.
+
+### The rest, moment by moment
+- **The weight and the bench first**, on the right from the start, with how to hold it under the floor; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
+- **Then at most three short steps**, one at a time, in the one line under the floor, each with a ring on the body where it is meant (`cue-tag.js`) and the figure standing still at that moment.
+  One is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
+  its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
+- **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
+- **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 
 ### Kept to the clock
 - **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a
   long rest moves them.
-- **When to go**: from 10 s left the next set lit in cyan and one large figure, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
+- **When to go**: from 10 s left the next set lit in cyan and the seconds large under the floor, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
   itself, and the buddy's call. A set open past `LONG_SET` gets "finished?" up to three times, then silence.
 - **Next set's weight** (`next-load.js`): once the reps left are answered, the other weights ("Too heavy?" a step
   down, "Too easy?" a step up where the program allows it), each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in

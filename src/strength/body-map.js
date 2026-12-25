@@ -57,6 +57,22 @@ export function workoutSvg(sets) {
   return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}</svg>`;
 }
 
+/** Where each of the library's muscles is on the drawing: which side, whose part, and which of that part's shapes. */
+const MUSCLES = {
+  chest: [['front', 'chest', 0]], core: [['front', 'core', 0], ['front', 'core', 1]], back: [['behind', 'back', 1]], glutes: [['behind', 'legs', 0]], hamstrings: [['behind', 'legs', 1]],
+  quads: [['front', 'legs', 0]], calves: [['behind', 'legs', 2]], shoulders: [['front', 'shoulders', 0]], 'rear-delts': [['behind', 'shoulders', 0]], biceps: [['front', 'arms', 0]], triceps: [['behind', 'arms', 0]],
+};
+/** What a lift works, the main one first: at most two, the names a lifter uses. @param {{muscles: string[], also?: string[]}} ex library.js */
+export const worksOf = ({ muscles, also = [] }) => [...muscles, ...also].slice(0, 2);
+
+/** One lift's muscles on the body, front and back side by side: those parts in the figure's muscle color, the rest plain. @param {string[]} muscles */
+export const worksSvg = (muscles) => ['front', 'behind'].map((side) => {
+  const lit = muscles.flatMap((m) => MUSCLES[m] ?? []).filter(([s]) => s === side).map(([, a, k]) => `${a}${k}`);
+  const shapes = { ...PARTS.both, ...PARTS[side], legs: [...PARTS[side].legs, ...PARTS.both.legs], rest: [...(PARTS[side].rest ?? []), ...PARTS.both.rest] };
+  const parts = Object.entries(shapes).map(([a, ds]) => ds.map((d, k) => `<g data-tone="${lit.includes(`${a}${k}`) ? 'works' : 'none'}">${twice(d)}</g>`).join('')).join('');
+  return `<svg class="st-bm" viewBox="24 4 152 358" aria-hidden="true">${HEAD}${parts}</svg>`;
+}).join('');
+
 /** The six names' heights beside the figure (body.css stands them there), and the spot each one's line runs to on the sides that show it. */
 const NAMES = {
   shoulders: { from: [10, 62], to: { front: [52, 88], behind: [52, 88] } },

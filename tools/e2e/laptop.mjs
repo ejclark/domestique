@@ -42,7 +42,7 @@ export const laptopScenario = {
       await p.tap('#done');
       await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
       must(await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`) === 1, 'the set just done is gone');
-      must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
+      must((await p.evaluate(text('next'))).toLowerCase().includes(lift.split(' ').at(-1).toLowerCase()), 'it came back to another lift'); // a rest has the short name
       await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
       await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');
       for (let i = 0; i < 40 && !readdirSync(dir).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));

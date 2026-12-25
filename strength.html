@@ -146,12 +146,13 @@
       <div id="stage" class="st-stage" hidden>
         <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
       </div>
-      <!-- The one place for the number (strength-set.css): the seconds to the first rep, then the reps. Under it the bar that says the same, and on it last time's reps -->
+      <!-- The reps done, and nothing else ever (strength-set.css). Under them the bar that says the same, and on it last time's reps -->
       <p id="target" class="st-target"></p>
-      <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
-      <div id="set-line" class="st-rest-line st-set-line" aria-hidden="true" hidden><span id="set-last" class="st-set-last" hidden></span></div>
+      <div id="set-line" class="st-rest-line st-set-line" aria-hidden="true" hidden><i class="st-set-tick"></i><span id="set-last" class="st-set-last" hidden></span></div>
       <!-- The one line of words in a set, under the floor (live-ui.js captionFor) -->
       <p id="set-say" class="st-set-say"></p>
+      <!-- In the same place, the seconds to the first rep and the word that starts it, with what has to be known by then -->
+      <p id="count-in" class="st-count-in" hidden></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
       <div id="tank" class="st-tank" aria-hidden="true" hidden></div>
@@ -170,6 +171,8 @@
       </div>
       <!-- What the last set is kept as: silence means it went to plan, and a touch or a word puts it right -->
       <button id="set-was" class="st-kept" type="button" hidden></button>
+      <!-- What the lift that comes works, front and back: only between two different lifts (body-map.js worksSvg) -->
+      <p id="works" class="st-works" hidden></p>
       <!-- One question over the moment: what hurts before the first lift, or a raise that is a lot (ask-ui.js) -->
       <div id="ask-box" class="st-ask-box" role="status" hidden></div>
       <!-- The count's own two, with a set's options -->

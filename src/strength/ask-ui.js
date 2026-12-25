@@ -7,6 +7,7 @@
 import { typedLimit } from './limits.js';
 import { AREAS } from './areas.js';
 import { BOX, areaAt, bodySvg } from './body-map.js';
+import { shortName } from './buddy-words.js';
 import { cardSvg, repBox } from './card.js';
 import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
@@ -156,9 +157,9 @@ export function askBox(host, { onPick, onWipe }) {
 }
 
 /** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. The deadlift says it is the one with dumbbells: a bar's number is a great deal more. */
-const HEARD = { 'db-bench': 'Bench press', 'incline-press': 'Incline press', row: 'Row', curl: 'Curl', 'split-squat': 'Split squat', rdl: 'Dumbbell deadlift' };
+const heard = (ex) => (ex === 'rdl' ? 'Dumbbell deadlift' : shortName({ ex }));
 /** The weights picked by tap, as the line that says the same out loud. @param {Record<string, number>} picks */
-export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${HEARD[ex]} ${w}`).join(', ') || 'not sure';
+export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${heard(ex)} ${w}`).join(', ') || 'not sure';
 /** The question itself, on the screen: a pair of dumbbells has two numbers, and it wants the one in each hand. */
 const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
 
@@ -180,7 +181,7 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
     const told = { ...view.usual.told, ...picks };
     const any = Object.keys(told).length > 0; // one is in: another, or on to the first lift
     return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “${name}that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
-      lifts: usualRows(kit).map((r) => ({ ...r, name: HEARD[r.ex], on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
+      lifts: usualRows(kit).map((r) => ({ ...r, name: heard(r.ex), on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
       hearing: view.hearing, told };
   }
   return limits?.view() ?? null;

@@ -1,12 +1,13 @@
 /** Belly work on the floor: what to teach. Shape and rules: index.js. */
 export const families = {
   // on the back with nothing in the hands; what moves differs, so nothing is shared
-  core: { cues: {} },
+  core: { breath: 'lift', cues: {} },
 };
 
 export const lifts = {
   'dead-bug': {
     family: 'core',
+    least: 'feel', // which arm and which leg is there to see
     grip: 'Empty hands. Arms straight up over your shoulders.',
     cues: {
       in: { at: 'start', say: 'Low back pressed flat', src: ['nasm-dead-bug'] },
@@ -20,6 +21,7 @@ export const lifts = {
   },
   'reverse-crunch': {
     family: 'core',
+    breath: 'curl',
     grip: 'Empty hands. Arms by your sides, palms on the floor.',
     cues: {
       in: { at: 'start', say: 'Knees over your hips', src: ['ace-reverse-crunch'] },

@@ -45,10 +45,8 @@ export function stillsOf(ex) {
   return made.get(ex);
 }
 
-/** How far apart the feet are shows from the front only: from the side a ring on one shoe says nothing. */
-const FRONT_ONLY = /\b(width|apart)\b/;
-/** The stills that teach, at most three, in the order they come: what the coach also says, without the set-up and what this view can't show. */
-export const taughtIn = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null && !(FRONT_ONLY.test(s.say) && s.on.includes('foot') && moveFor(ex)?.cards.start.view !== 'front')).slice(0, 3);
+/** What teaches a lift on the moving figure: at most three short steps in the order they come, the same the coach has, the breath one of them (teaching/index.js `taught`). */
+export const taughtIn = (ex) => (teachingFor(ex)?.taught ?? []).map(({ at, say, role }) => ({ at, say, role, on: [partIn(say)].filter(Boolean) }));
 /** The lift in up to three short steps. @returns {string[]} */
 export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
 
@@ -96,14 +94,15 @@ export const atOwnPace = (steps, sessions, now) => {
 };
 
 /**
- * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then a
- * different one each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
+ * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then
+ * another of the three each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
  * @param {{ex: string, set: number}} step @param {{level: number, turn: number}} t @returns {string|null}
  */
 export function cueFor({ ex, set }, { level, turn, hidden = false }) {
   const t = teachingFor(ex);
   if (!t) return null;
-  const all = [t.first, ...t.cues.filter((c) => c !== t.first)];
+  const rest = t.taught.filter((c) => c.role !== t.first.role);
+  const all = [t.first, ...rest.filter((c) => c !== t.breath), t.breath]; // the breath last: how it is done comes before it
   return level === 3 || hidden ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
 }
 

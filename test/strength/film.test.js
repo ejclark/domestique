@@ -6,6 +6,8 @@ import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock
 import { RepCount } from '../../src/strength/count.js';
 import { stepsNow } from '../../src/strength/teach.js';
 import { MOVES } from '../../src/strength/technique.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
 import { viewOf } from '../../src/strength/card.js';
 
 const FPS = 30;
@@ -141,4 +143,21 @@ test('Q: "It might as well count along." The clean reps in a rest are counted, a
     assert.equal(film.at(film.sec + left - line.wait), 0, 'and ends where a rep ends');
   }
   assert.equal(repShown(film, { skip: 0 }, 3, film.sec + 5 * film.rep), 0, 'nothing once they are done');
+});
+
+test('Q: "Breathe out as I push, and it goes down?" A step for the way back comes after the far end, and the figure is on its way back while it is up', () => {
+  for (const ex of Object.keys(EXERCISES)) {
+    const film = filmFor(ex, { level: 1, room: 300 });
+    const { taught } = teachingFor(ex);
+    let far = 0;
+    let was = 0;
+    for (let t = 0; t < film.sec; t += 0.05) {
+      const now = film.at(t);
+      far = Math.max(far, now);
+      const step = taught[film.step(t)];
+      if (step?.role === 'breath' && step.at > 1) assert.ok(far > 0.99 && now <= was + 0.01, `${ex} at ${t.toFixed(2)} s`);
+      was = now;
+    }
+    assert.ok(far > 0.99, `${ex}: the whole rep is shown`);
+  }
 });

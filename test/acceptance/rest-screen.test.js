@@ -39,6 +39,7 @@ const say = async (words) => {
   }
 };
 const NEXT = 'Dumbbell bench press';
+const SHORT = 'Bench press'; // on the rest screen, on one line
 
 test('Q: "What do I do now?" Before a new lift the screen has that lift, its weight and its pictures; what was said in the set just done is gone', async () => {
   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
@@ -54,7 +55,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
     await advance(1000);
     if (set < 3) { $('skip').click(); await advance(1000); }
   }
-  assert.match(text('next'), new RegExp(`^New lift: ${NEXT}`));
+  assert.match(text('next'), new RegExp(`^New lift: ${SHORT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
   assert.equal($('steps').hidden, false);

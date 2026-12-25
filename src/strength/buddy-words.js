@@ -22,6 +22,11 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** The lift as a friend would say it: "one-arm row", not "One-arm dumbbell row". */
 export const liftName = (step) => (moveFor(step.ex)?.short ?? step.name).replace('1½', 'one and a half').replace(/\bRDL\b/, 'R D L');
 
+/** Shorter still on the screen, where the figure shows the rest of it. Every other lift goes by its move file's own short name. */
+const SHORT = { row: 'Row' };
+/** A lift's name in a workout: short enough for one line, on the set, the rest and the get-ready screen. The full one stays in its sheet and in what is saved. @param {{ex: string, name?: string}} step */
+export const shortName = ({ ex, name = '' }) => SHORT[ex] ?? moveFor(ex)?.short ?? name;
+
 /** Words for a voice: symbols spelled out. @param {string} s */
 const say = (s) => s.replace(/°/g, ' degrees').replace(/(\d)\s?-\s?(\d)/g, '$1 to $2').replace(/1½/g, 'one and a half').replace(/\blb\b/g, 'pounds').replace(/\s+/g, ' ').trim();
 

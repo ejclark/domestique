@@ -5,12 +5,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { El } from './page-dom.js'; // also puts the stand-in document in place
-import { setMarks, tankAim, restShare, drawName, drawLoads, getWord, setupLines, restFoot, drawClock, drawKept, drawNext } from '../../src/strength/live-ui.js';
+import { setMarks, tankAim, restShare, drawName, drawLoads, getWord, setupLines, restFoot, drawClock, drawKept, drawNext, drawWorks } from '../../src/strength/live-ui.js';
 import { targetParts, targetText, weightText, loadHow } from '../../src/strength/words.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { programView } from '../../src/strength/render.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { SPLITS } from '../../src/strength/program.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { shortName } from '../../src/strength/buddy-words.js';
+import { worksOf, worksSvg } from '../../src/strength/body-map.js';
 import { handsFree, NEAR_MS, READ_MS } from '../../src/strength/hands-free.js';
 
 const store = new StrengthStore(memoryStorage(), 1_000_000);
@@ -102,12 +105,13 @@ test('Q: "How do I set up?" how to hold it, in one line; the bench is drawn, so 
 test('Q: "What is it telling me now?" a rest has one line of text: what matters most at this moment', () => {
   const at = (o) => restFoot({ ms: 20000, voice: true, named: true, ...o });
   const setup = ['Bench flat.', 'Palms face your feet.'];
-  assert.deepEqual(at({ step: 'Lower beside your mid-chest', setup }), { say: '', hint: '' }, 'it stands at its ring, and is the only line');
-  assert.equal(at({ step: 'As high as you can', atRing: false, setup }).say, 'As high as you can', 'about the whole move: nothing to ring');
+  assert.deepEqual(at({ step: 'Lower beside your mid-chest', setup }), { say: 'Lower beside your mid-chest', hint: '', cue: true }, 'a guideline, while its ring is on the figure, is the only line');
+  assert.deepEqual(at({ setup, soon: true }), { say: '', hint: '' }, 'the last ten seconds are quiet');
+  assert.equal(at({ ms: 0, setup, soon: true, gate: true }).say, 'Bench flat.', 'but not where the set waits for them: there is no last second');
   assert.deepEqual([at({ ms: 0, setup }).say, at({ ms: 7000, setup }).say, at({ ms: 13000, setup }).say], ['Bench flat.', 'Palms face your feet.', 'Bench flat.']);
   assert.equal(at({ back: 'Back in Upper 2, where you left it.', step: 'x' }).say, 'Back in Upper 2, where you left it.');
   assert.equal(at({ answer: 'Take a minute.', answerMs: 2000, step: 'x' }).say, 'Take a minute.', 'what they asked for, first');
-  assert.equal(at({ answer: 'Take a minute.', answerMs: 60000, step: 'x' }).say, '');
+  assert.equal(at({ answer: 'Take a minute.', answerMs: 60000, step: 'x' }).say, 'x');
   assert.equal(at({ answer: 'Take a minute.', answerMs: 60000 }).say, 'Take a minute.', 'and it stays while nothing else is due');
   assert.equal(at({ wait: 'Paused.', answer: 'x' }).say, 'Paused.');
   assert.deepEqual(at({}), { say: '', hint: '' }, 'nothing to say: nothing said');
@@ -174,4 +178,26 @@ test('Q: "8 lb? The plan said 20." the lighter first set says Warm-up', () => {
   const step = { ex: 'db-bench', name: 'Dumbbell bench press', kind: 'warmup', set: 1, of: 1, reps: 10, load: 'each', weight: 8 };
   drawNext(host, step, { from: { ex: 'bodyweight-squat', load: 'body', weight: 0 }, kit: store.kit });
   assert.match(host.textContent, /Warm-up/);
+});
+
+test('Q: "What is that lift?" a short name on one line in a workout; the full one only where there is room for it', () => {
+  const name = (ex) => shortName({ ex, name: EXERCISES[ex].name });
+  assert.deepEqual(['db-bench', 'row', 'bodyweight-squat', 'curl', 'incline-press'].map(name), ['Bench press', 'Row', 'Squat', 'Curl', 'Incline press']);
+  for (const ex of Object.keys(EXERCISES)) assert.ok(name(ex).length <= 19 && !/[()]/.test(name(ex)), `${ex}: ${name(ex)}`);
+  assert.equal(shortName({ ex: 'made-up', name: 'Something new' }), 'Something new');
+});
+
+test('Q: "What will this one work?" the next lift’s muscles on a small body, front and back, in two words at most', () => {
+  const host = new El('p');
+  drawWorks(host, 'db-bench');
+  assert.equal(host.hidden, false);
+  assert.equal(host.children[1].textContent, 'Chest, triceps');
+  for (const [ex, { muscles, also }] of Object.entries(EXERCISES)) {
+    const svg = worksSvg(worksOf({ muscles, also }));
+    assert.equal(svg.match(/<svg /g).length, 2);
+    for (const m of worksOf({ muscles, also })) assert.match(worksSvg([m]), /data-tone="works"/, `${ex}: ${m} is on the body`);
+  }
+  assert.doesNotMatch(worksSvg(['chest']).split('</svg>')[1], /data-tone="works"/, 'the chest is not lit from behind');
+  drawWorks(host, null);
+  assert.equal(host.hidden, true);
 });

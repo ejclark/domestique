@@ -12,7 +12,7 @@ import { taughtIn } from './teach.js';
 import { repSec } from './count.js';
 import { teachingFor } from './teaching/index.js';
 import { moveFor } from './technique.js';
-import { cardSvg, farCard, backCard, repBox, repPhase, jointsOf, viewOf, PIC } from './card.js';
+import { cardSvg, repBox, repPhase, jointsOf, viewOf, PIC } from './card.js';
 import { wayIn, wayFrame, waySvg, STEP_S } from './getin.js';
 import { fromStart } from './leadin.js';
 import { passage, wayBox, onCard } from './passage.js';
@@ -29,12 +29,12 @@ const clamp = (x) => Math.min(Math.max(x, 0), 1);
 const ease = (x) => 0.5 - Math.cos(Math.PI * clamp(x)) / 2;
 const lerp = (a, b, u) => a + (b - a) * u;
 
-/** Where in the rep a still is: 0 its start, 1 its far end. The way back ends where it began. */
-const placeOf = (move, at) => (typeof at === 'number' ? at : at === farCard(move) ? 1 : at === backCard(move) || at === 'start' ? 0 : null);
+/** Where in the rep a step is (teaching/index.js `at`): 0 its start, 1 its far end. The way back ends where it began. */
+const placeOf = (at) => (typeof at === 'number' ? (at > 1 ? 2 - at : at) : { start: 0, far: 1, back: 0 }[at] ?? null);
 
 /** The guidelines to stop at, in the rep's own order: at most the three the coach says too. */
-function pointsOf(ex, move, core) {
-  const all = taughtIn(ex).map((s, step) => ({ step, say: s.say, on: s.on, to: placeOf(move, s.at) })).filter((p) => p.to !== null);
+function pointsOf(ex, core) {
+  const all = taughtIn(ex).map((s, step) => ({ step, say: s.say, on: s.on, to: placeOf(s.at), back: s.at === 'back' || s.at > 1 })).filter((p) => p.to !== null);
   const first = teachingFor(ex)?.first.say;
   return core ? all.filter((p) => p.say === first).slice(0, 1) : all;
 }
@@ -57,13 +57,24 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   const legs = []; // the slow rep: { t0, t1, a, b } moving, then a look until t2
   let t = inSec;
   let was = 0;
-  for (const p of teach ? pointsOf(ex, move, teach === 'core') : []) {
+  let far = false; // has it been to the far end yet
+  const onToFar = () => { // the step before stays up on the way there
+    const { step = -1, on = [] } = legs.at(-1) ?? {};
+    legs.push({ step, on, a: was, b: 1, t0: t, t1: t + (1 - was) * SLOW_SEC, t2: t + (1 - was) * SLOW_SEC });
+    t = legs.at(-1).t2;
+    was = 1;
+    far = true;
+  };
+  for (const p of teach ? pointsOf(ex, teach === 'core') : []) {
     if (t > cut) break;
+    if (p.back && !far) onToFar(); // a step on the way back comes after the far end
+    far ||= p.to === 1;
     const t1 = t + Math.abs(p.to - was) * SLOW_SEC;
     legs.push({ ...p, a: was, b: p.to, t0: t, t1, t2: Math.max(t1, Math.min(t1 + LOOK_SEC, cut + EASE_SEC)) });
     t = legs.at(-1).t2;
     was = p.to;
   }
+  if (teach === 'all' && legs.length && !far && t <= cut) onToFar(); // no lesson ends half way up
   if (was) { legs.push({ step: -1, on: [], a: was, b: 0, t0: t, t1: t + was * SLOW_SEC, t2: t + was * SLOW_SEC }); t = legs.at(-1).t2; }
   const sec = t;
 

@@ -220,9 +220,14 @@ export const WALKS = [
       }
       await h.run(4);
       await snap(`${name}-early`, 'You just finished the last set of one lift and are breathing hard. Another lift comes next.');
-      await h.until(`Boolean(document.querySelector('#demo-fig .st-cue')) || ${live}.held === 'true'`, 30);
-      await h.run(1.5);
-      await snap(`${name}-cue`, 'You are resting. Another lift comes next.');
+      let was = '';
+      for (let n = 1; n <= 3; n += 1) { // its short steps, one at a time
+        const cue = `(document.querySelector('#foot[data-cue="true"]:not([hidden])')?.textContent ?? '')`;
+        if (!(await h.until(`!['', ${JSON.stringify(was)}].includes(${cue}) || ${live}.soon === 'true' || ${live}.held === 'true'`, 40)) || !(await h.is(cue))) break;
+        was = await h.is(cue);
+        await h.run(0.7);
+        await snap(`${name}-cue-${n}`, 'You are resting. Another lift comes next.');
+      }
       await h.run(9);
       await snap(`${name}-middle`, 'You are resting. Another lift comes next.');
       await h.until(`${live}.held === 'true' || ${screen} !== 'rest'`, 200);
@@ -270,7 +275,7 @@ export const WALKS = [
     await h.tap('options'); await h.run(8);
     await h.toLift(/bench press/i);
     await h.until(counts('watch'), 20);
-    await h.until(`Number(document.getElementById('count-in').textContent) <= 6`, 30);
+    await h.until(`Number(document.querySelector('#count-in b')?.textContent) <= 6`, 30);
     await snap('moment-lying-down', 'You are lying down on the bench with the weights and look at the screen from there.');
     await h.until(`${counts('follow')} && ${rep(3)}`, 60);
     await snap('moment-warm-up', 'You lie on the bench and press a lighter weight first.');

@@ -215,7 +215,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
   assert.equal($('done').hidden, false);
   advance(2750);
   assert.equal($('rest').hidden, false);
-  assert.match(text('next'), /New lift: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
+  assert.match(text('next'), /New lift: Row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
   advance(50000);
   assert.equal($('summary').hidden, false, 'summary shown');
   assert.match(text('sum-up'), /1 of 2 lifts go up next time/);
@@ -253,7 +253,8 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   $('skip').click();
   assert.match(text('label'), /^Set 1 of 3 · start in \d+$/);
-  assert.equal(text('target'), '10 reps each side × 10 lb each hand');
+  assert.equal(text('target'), '0 / 10 reps first side × 10 lb each hand', 'the reps, none yet: the seconds have a place of their own');
+  assert.match(text('count-in'), /^First side first\d+$|^\D* first\d+$/);
   assert.match(text('note'), /^Starting guess\. After this set you can go lighter or heavier\.$/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
   assert.deepEqual($('tank').children.filter((c) => c.dataset.aim === 'true').map((c) => c.textContent), ['2', '3'], 'the same words as marks');

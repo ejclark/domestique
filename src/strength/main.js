@@ -25,7 +25,7 @@ import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, taughtIn, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -36,7 +36,7 @@ import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
-import { liftName, FIND_LINE, QUICK_LINE } from './buddy-words.js';
+import { liftName, shortName, FIND_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
@@ -59,8 +59,8 @@ import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { cueTag, noRing, partFor } from './cue-tag.js';
-import { restFoot, drawFoot, drawClock, drawKept, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
+import { ringOn, noRing } from './cue-tag.js';
+import { restFoot, drawFoot, drawClock, drawKept, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -687,25 +687,15 @@ const FLOOR = '<svg preserveAspectRatio="xMidYMax" ';
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
-/** A frame of a rest: the lifter on the floor, and the guideline they have come to written at its ring. */
+/** A frame of a rest: the lifter on the floor, and a ring on what the guideline under it is about. */
 function restFrame(steps) {
   const { film, t, held } = run.film;
   const [svg, k] = [film.svg(t).replace('<svg ', FLOOR), film.step(t)];
   if (k < 0 || !steps[k]) return svg;
   if (held) return noRing(svg);
-  const { buttons, options } = $('live').dataset;
-  const room = `${buttons}${options}${$('ask').hidden}`; // a touch can take some of its room: the words are placed again
-  if (run.film.cue?.k !== k || run.film.cue.room !== room) {
-    const poses = [film.joints(t)];
-    for (let s = t + 0.5; film.step(s) === k; s += 0.5) poses.push(film.joints(s));
-    const { clientWidth: w, clientHeight: h } = $('demo-fig');
-    const since = run.film.cue?.k === k ? run.film.cue.since : t;
-    run.film.cue = { k, room, since, tag: cueTag(steps[k], { ex: film.ex, poses, box: film.box(t), room: [w || 400, h || 380], px: w && w < CUE_PX * 18 ? CUE_PX * 0.85 : CUE_PX, since }) };
-  }
-  return run.film.cue.tag(svg, t, film.joints(t));
+  if (run.film.cue?.k !== k) run.film.cue = { k, since: t };
+  return ringOn(svg, steps[k], film.joints(t), t - run.film.cue.since);
 }
-/** A guideline's letters, px of the page's drawing. */
-const CUE_PX = 23;
 
 /** The film moves on by so many seconds. It waits at a guideline while something else is said, and stands still first for what would leave its last rep unfinished at the end of the rest. */
 function filmOn(sec) {
@@ -801,11 +791,11 @@ function draw() {
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   const lifting = v.phase === 'set' && !run.demo && !run.look;
-  const beat = lifting && c?.state === 'follow' ? toBeat(v.step, lastOf(v.step)) : null;
-  const passed = Boolean(beat && c.n > beat.reps); // the number says it from there
-  $('live').dataset.beat = String(passed);
-  drawCount(c, lifting, v.step, passed ? null : beat);
-  $('set-say').textContent = lifting ? setCaption(c, v.step, now) : '';
+  const beat = lifting && c && c.state !== 'own' && c.state !== 'off' ? toBeat(v.step, lastOf(v.step)) : null;
+  $('live').dataset.beat = String(Boolean(moreThanLast(c, beat)));
+  const caption = lifting ? setCaption(c, v.step, now) : '';
+  drawCount(c, lifting, { beat, say: caption });
+  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
@@ -827,7 +817,7 @@ function draw() {
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
     $('progress').textContent = '';
     $('label').textContent = `${buddy.view().again ? 'Once more: say' : 'Say'} “${buddy.word('ready')}”`; // heard over its own voice, or without its name: not taken, and said so
-    drawName($('exercise'), v.step.name);
+    drawName($('exercise'), shortName(v.step));
     drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
     drawTrack($('track'), run.session);
@@ -868,7 +858,9 @@ function draw() {
   if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step));
   else $('label').textContent = vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
-  drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
+  const into = v.phase === 'rest' && $('live').dataset.soon === 'true' && counting() && !v.next.own && !question ? aboutToCount(v.next, v.restLeftSec) : null; // the last seconds run on into the count: its place is there, empty
+  $('live').dataset.into = String(Boolean(into));
+  drawTarget($('target'), $('plates'), isSet ? v.step : into ? v.next : null, run.kit, into ? countCell(into, v.next) : countCell(c, v.step));
   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
   drawTrack($('track'), run.session, isWaiting(c));
   drawTank($('tank'), isSet ? v.step : null);
@@ -899,14 +891,16 @@ function draw() {
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: at < 0 ? '' : steps[at] ?? '', atRing: at >= 0 && Boolean(taughtIn(lift.ex)[at]?.on?.length || partFor(steps[at] ?? '', film.joints(run.film.t))) });
-    drawFoot($('foot'), says);
+    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: at < 0 ? '' : steps[at] ?? '' });
+    if (into) drawCount(into, false, { say: says.say || says.hint });
+    drawFoot($('foot'), into ? { say: '', hint: '' } : says);
     asks = Boolean(says.asks);
     if (run.film) run.film.held = at >= 0 && Boolean((says.say && says.say !== steps[at]) || says.hint || question || (ask && !run.free)); // one thing to read at a time: the guideline waits
     const waiting = Boolean(b?.gate && b.waiting); // two states only: resting, or waiting for them
     $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
     $('skip').classList.toggle('st-go', waiting);
   }
+  drawWorks($('works'), v.phase === 'rest' && !question && v.step.ex !== v.next.ex ? v.next.ex : null);
   const keeps = !run.demo && !question && !asks && !b?.waiting && canFix(v) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
   drawKept($('set-was'), keeps ? v.asking : null, b?.named ? 'coach' : '');
   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
@@ -946,13 +940,13 @@ function draw() {
 /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
 const ABOUT_SET = [QUICK_LINE, FIND_LINE];
 /** The line at the foot of a rest (live-ui.js restFoot), from everything that could stand there. */
-function footNow(v, { b, ask, said, now, step, atRing }) {
+function footNow(v, { b, ask, said, now, step }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.counting ? FIND_LINE : '');
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
   const voice = Boolean(run.free && $('live').dataset.buttons === 'false'); // with buttons up the question has its own
   return restFoot({
-    ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, atRing,
+    ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? `Back in ${run.workout.name}, where you left it.` : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
     answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),

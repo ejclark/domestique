@@ -1,13 +1,13 @@
 /**
  * The set as cold readers met it: nothing said it had not begun, the lifter on the screen was already at the bottom of a squat,
- * and the words that end a set were nowhere. Now one place holds the number from the last seconds before to the last rep, the bar
- * under it says the same, and one line of words comes only when it is needed.
+ * and the words that end a set were nowhere. Then the seconds stood where the reps are counted, and "3" was read as three reps. Now
+ * that place holds reps and nothing else, the bar under it says the same, and the seconds, like any words, are under the floor.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../strength/page-dom.js';
 import { RepCount, getInSec, repSec, LEAD } from '../../src/strength/count.js';
-import { captionFor, countCell, countWords, gettingIn, isWaiting, lineShare, setMarks } from '../../src/strength/live-ui.js';
+import { aboutToCount, captionFor, countCell, moreThanLast, stripWord, countWords, gettingIn, isWaiting, lineShare, setMarks } from '../../src/strength/live-ui.js';
 import { filmOf } from '../../src/strength/film.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -19,17 +19,27 @@ const say = (step, sec, o) => captionFor(at(step, sec), step, { done: 'coach, do
 const IN = getInSec('db-bench');
 const REP = repSec('db-bench');
 
-test('Q: "Has it started?" The seconds run out, then the word stands where the reps are counted next', () => {
-  assert.deepEqual([IN - 1, IN + 0.1, IN + REP, IN + 10 * REP].map((s) => countCell(at(STEP, s), STEP)?.n), [undefined, 'Go', 1, 10]);
+test('Q: "It says 3. Have I done three?" The place for the reps holds reps only, 0 and dim until there is one; the seconds and the word stand under the floor', () => {
+  const cell = (s) => { const c = countCell(at(STEP, s), STEP); return [c.n, c.dim]; };
+  assert.deepEqual([1, IN - 1, IN + 0.1, IN + REP, IN + 10 * REP].map(cell), [[0, true], [0, true], [0, true], [1, false], [10, false]]);
+  assert.deepEqual([IN - 3, IN - 1, IN + 0.1, IN + REP, IN + 10 * REP].map((s) => stripWord(at(STEP, s))), ['3', '1', 'Go', '', '']);
+  const rest = aboutToCount(STEP, 7);
+  assert.deepEqual([countCell(rest, STEP), stripWord(rest), lineShare(rest)], [countCell(at(STEP, 1), STEP), '7', 0], 'the last seconds of a rest that runs into it look the same');
   assert.deepEqual(setMarks([STEP, STEP], 0, 'ready')[0], ['next', 'todo'], 'its mark is not filled in before it is done');
 });
 
-test('Q: "Does the bar agree with the number?" Always: whole seconds, then whole reps, never a part of one', () => {
+test('Q: "Does the bar agree with the number?" Always: empty until a rep is done, then whole reps, never a part of one', () => {
   for (let s = 0; s < IN + 11 * REP; s += 0.2) {
     const v = at(STEP, s);
-    assert.equal(lineShare(v, STEP), isWaiting(v) ? v.left / IN : v.n / v.of, `at ${s.toFixed(1)} s`);
+    assert.equal(lineShare(v), isWaiting(v) ? 0 : v.n / v.of, `at ${s.toFixed(1)} s`);
   }
-  assert.equal(lineShare({ state: 'own' }, STEP), null, 'nothing is counted, so nothing fills');
+  assert.equal(lineShare({ state: 'own' }), null, 'nothing is counted, so nothing fills');
+});
+
+test('Q: "Did I beat last time?" Its mark stands until it is passed, then the same small line says by how many', () => {
+  const beat = { reps: 8 };
+  assert.deepEqual([7, 8, 9, 10].map((n) => moreThanLast(at(STEP, IN + n * REP), beat)), ['', '', '1 more than last time', '2 more than last time']);
+  assert.equal(moreThanLast(at(STEP, IN + 9 * REP), null), '');
 });
 
 test('Q: "Why is it already lifting?" It isn’t: while they get in the figure gets in too, and stands at the start for the last seconds, on every lift', () => {

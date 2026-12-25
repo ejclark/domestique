@@ -4,6 +4,7 @@ const HEELS = { at: 0.5, say: 'Push through your heels', src: ['hk-hip-thrust', 
 export const families = {
   // standing: the hips travel back and the weight goes down with them
   'hip-hinge': {
+    breath: 'stand',
     cues: {
       in: { at: 'start', say: 'Knees stay a little bent', src: ['ace-rdl', 'nasm-db-rdl', 'nasm-bar-rdl'] },
       feel: { at: 0.5, say: 'Push your hips back', src: ['ace-rdl', 'nasm-db-rdl', 'nasm-bar-rdl'] },
@@ -12,6 +13,8 @@ export const families = {
   },
   // upper back on a bench: ends level, so "table" is true here and not on the floor
   'hip-thrust': {
+    breath: 'push',
+    least: 'feel', // the breath says push as well
     cues: {
       in: { at: 'start', say: 'Bench edge under shoulder blades', src: ['scj-hip-thrust', 'hk-hip-thrust'] },
       feel: HEELS,
@@ -19,6 +22,7 @@ export const families = {
     },
   },
   'floor-bridge': {
+    breath: 'push',
     cues: {
       feel: HEELS,
       avoid: { at: 'far', say: 'Straight from knees to shoulders', src: ['nasm-floor-bridge'] },
@@ -26,6 +30,7 @@ export const families = {
   },
   // only the knee moves, against a roller on a lever
   'leg-attachment': {
+    breath: 'lift',
     cues: {
       in: { at: 'start', say: 'Roller just above your ankles', src: ['nasm-leg-curl', 'ace-leg-curl', 'leg-extension-trial'] },
       avoid: { at: 0.5, say: 'Hips stay on the pad', src: ['nasm-leg-curl', 'leg-extension-course', 'leg-extension-trial'] },
@@ -102,6 +107,7 @@ export const lifts = {
   },
   'leg-curl': {
     family: 'leg-attachment',
+    breath: 'curl',
     grip: 'Hands on the bench legs below your head. Palms face each other.',
     cues: {
       feel: { at: 'far', say: 'Curl until shins point up', src: ['ace-leg-curl'] },
