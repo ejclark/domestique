@@ -19,9 +19,16 @@ export const hump = (k) => 4 * clamp(k) * (1 - clamp(k));
 export const gently = (k, over = 0.09) => (k * k * (1 + over)) / (k + over);
 /** How far the joints have bent when the hips have come k of the way down: they fold fast near the top and slower near level, as a leg's height goes with the cosine. */
 export const folded = (k, from = 14, to = 88) => { const [a, b] = [Math.cos(rad(from)), Math.cos(rad(to))]; return (deg(Math.acos(mix(a, b, clamp(k)))) - from) / (to - from); };
-/** The trunk from its lean: the low back stays long, the head comes only part of the way so the eyes stay ahead. */
-export const trunk = (lean, { low = 2, high = -1, look = 0.55 } = {}) => ({ pelvis: facing(-(lean + low)), chest: facing(-(lean + high)), head: facing(-lean * look) });
+/** The trunk from its lean: the low back stays long, the head comes only part of the way so the eyes stay ahead. turn: his hips to the left. */
+export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0 } = {}) => ({ pelvis: facing(-(lean + low), { twist: turn, roll: tip }), chest: facing(-(lean + high), { twist: turn * 0.25 }), head: facing(-lean * look) });
 
-/** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down. */
-export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), 0, Math.sin(rad(toe))) });
+/** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
+export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
 export { add, mix, clamp, smooth, rad, deg, way, swung, limb, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
+
+/** Two dumbbells and shoes that bend at the ball. */
+export const TWO_BELLS = [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }, { kind: 'toes' }];
+/** The back leg: up on its ball, knee hanging down and forward. x is where the ball stands. */
+export const backLeg = (s, x, out, lift, height = 0) => ({ ...onBall(s, x, out, lift, { toes: 3, height }), pole: [-1, -0.6, sign(s) * 0.06] });
+/** The front leg: flat foot, knee over the toes. */
+export const frontLeg = (s, x, out) => legTo(s, flat(s, x, out, 6), { apart: 0.05 });

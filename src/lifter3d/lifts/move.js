@@ -28,7 +28,7 @@ export function settleOn(body, rests) {
 export function perform(lift, body) {
   const clock = liftClock(lift.beat, lift.starts), rests = typeof lift.rest === 'function' ? lift.rest(body) : lift.rest, down = rests ? settleOn(body, rests) : (pose) => ({ pose, solved: solve(body.rig, pose) });
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
-  const by = (k, push = 0) => { const pose = lift.pose(k, { push, body }); return first ? solve(body.rig, { ...pose, hips: first }) : down(pose).solved; };
+  const by = (k, push = 0) => { const pose = lift.pose(k, { push, body }); const s = first ? solve(body.rig, { ...pose, hips: first }) : down(pose).solved; return { ...s, feet: { L: pose.legs.L.foot, R: pose.legs.R.foot } }; }; // feet: how each is turned, for a shoe that bends
   const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
   return { clock, by, at, total: clock.total };
 }

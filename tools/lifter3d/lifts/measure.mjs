@@ -27,10 +27,11 @@ export function solid(s, lift) {
   const face = lift.faces === 'head' ? 1 : -1, B = (n) => s.bones[body.rig.at[n]];
   // o: away from the other side of the body
   const L = s.joints.L, R = s.joints.R, side = Math.sign((L.shoulder[2] + L.hip[2]) - (R.shoulder[2] + R.hip[2])) || 1;
+  const bends = (lift.gear ?? []).find((g) => g.kind === 'toes'), toes = bends && whereIs(bends, s, 0);
   const v = (d, k) => [d[0] * face, d[1], d[2] * (k === 'L' ? side : -side)];
   const limbs = Object.fromEntries(SIDES.map((k) => {
-    const j = s.joints[k], fq = B(`foot.${k}`).q, foot = (x, z) => add(j.ankle, turn(fq, [sign(k) * (x - ANK[0]), -ANK[1], z - ANK[2]])), mid = (FOOT.x[0] + FOOT.x[1]) / 2;
-    return [k, { upper: v(sub(j.elbow, j.shoulder), k), fore: v(sub(j.wrist, j.elbow), k), hand: v(sub(j.wrist, j.shoulder), k), thigh: v(sub(j.knee, j.hip), k), shin: v(sub(j.ankle, j.knee), k), toe: foot(mid, FOOT.z[1]), ball: foot(mid, 0.15), heel: foot(mid, FOOT.z[0]), axis: v(s.grip[k].axis, k) }];
+    const j = s.joints[k], fq = B(`foot.${k}`).q, foot = (x, z) => add(j.ankle, turn(fq, [sign(k) * (x - ANK[0]), -ANK[1], z - ANK[2]])), mid = (FOOT.x[0] + FOOT.x[1]) / 2, up = toes ? (toes.lift(k, 0) * Math.PI) / 180 : 0, tip = FOOT.z[1] - 0.15; // a shoe that bends at the ball
+    return [k, { upper: v(sub(j.elbow, j.shoulder), k), fore: v(sub(j.wrist, j.elbow), k), hand: v(sub(j.wrist, j.shoulder), k), thigh: v(sub(j.knee, j.hip), k), shin: v(sub(j.ankle, j.knee), k), toe: up ? add(j.ankle, turn(fq, [sign(k) * (mid - ANK[0]), tip * Math.sin(up) - ANK[1], 0.15 + tip * Math.cos(up) - ANK[2]])) : foot(mid, FOOT.z[1]), ball: foot(mid, 0.15), heel: foot(mid, FOOT.z[0]), axis: v(s.grip[k].axis, k) }];
   }));
   const up = (q) => { const d = turn(q, [0, 1, 0]); return [d[0] * face, d[1], 0]; };
   const low = up(B('root').q), high = up(B('spine01').q), neck = up(B('head').q), trunk = sub(s.joints.neck, s.joints.hips);
@@ -70,7 +71,8 @@ export const MEASURES = {
   thighOverLevel: (S, k) => -deg(Math.asin(clamp(S[k].thigh[1] / len(S[k].thigh), -1, 1))),
   shinLean: (S, k) => deg(Math.atan2(-S[k].shin[0], -S[k].shin[1])),
   heelUp: (S, k) => (S[k].heel[1] - S[k].toe[1]) / UNIT,
-  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = floor.map((p) => p[0] * S.face), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
+  // along the foot, 0 heel to 1 toe, heel up or not, as the sheets mean it (test/strength/technique-measure.js)
+  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = SIDES.filter((d) => [S.limbs[d].heel, S.limbs[d].ball, S.limbs[d].toe].some((p) => floor.includes(p))).flatMap((d) => [S.limbs[d].heel[0] * S.face, S.limbs[d].toe[0] * S.face]), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
   handleOffAcross: (S, k) => Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handleSideways: (S, k) => 90 - Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handsApart: (S) => { const J = S.s.joints; return Math.abs(J.L.wrist[2] - J.R.wrist[2]) / Math.abs(J.L.shoulder[2] - J.R.shoulder[2]); },
@@ -105,7 +107,7 @@ export function report(lift) {
     // the thigh and the upper arm: how far a hip or shoulder goes
     const hip = STEPS.map((k) => { const s = S(k).s, p = s.bones[body.rig.at.root].q, th = sub(J(k)[d].knee, J(k)[d].hip), local = [dot(th, turn(p, [1, 0, 0])), dot(th, turn(p, [0, 1, 0])), dot(th, turn(p, [0, 0, 1]))]; return { flex: deg(Math.atan2(local[2], -local[1])), out: deg(Math.asin(clamp(local[0] * sign(d) / len(th), -1, 1))) }; });
     if (Math.max(...hip.map((h) => h.flex)) > 128) bad(`${d} hip folds too far`, r1(Math.max(...hip.map((h) => h.flex))), 'up to 128'); if (Math.min(...hip.map((h) => h.flex)) < -25) bad(`${d} hip opens too far behind`, r1(Math.min(...hip.map((h) => h.flex))), '-25 or more');
-    if ((lift.still ?? ['feet']).includes('feet')) { const m = spread((k) => J(k)[d].ankle); if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
+    if ((lift.still ?? ['feet']).includes('feet')) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }
