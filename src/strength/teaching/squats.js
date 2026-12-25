@@ -42,7 +42,7 @@ export const lifts = {
       avoid: { at: 'back', say: 'Weight stays on your chest', src: ['nasm-goblet', 'hk-goblet', 'ace-goblet'], safety: true },
     },
     first: 'avoid',
-    more: 'Swap which hand is on the handle every set. If your heels lift or your back starts to round, stop a little higher.',
+    more: 'Swap which hand is on the handle every set. Go down until your elbows reach the insides of your knees, or stop higher if your heels lift or your back rounds.',
     moreSrc: ['hk-goblet', 'ace-squat'],
     differ: 'Depth: Human Kinetics and NASM stop with the thighs about level, ACE goes until the hips are below the knees. We use level. NASM starts with the feet at hip width, the others at the shoulders or a little wider.',
   },

@@ -52,17 +52,18 @@ export const GEAR = [
   {
     id: 'leg-attachment', floor: true, title: 'Leg attachment', kit: 'the bench\'s leg extension and leg curl attachment', draw: legCard,
     parts: [
-      { word: 'pegs: plates\ngo here', name: 'pegs (plates go here)', at: [128, 52], to: LEGS.peg },
-      { word: 'pivot', at: [154, 100], to: LEGS.pivot },
-      { word: 'roller', at: [150, 146], to: LEGS.roller },
-      { word: 'handle', at: [44, 56], to: LEGS.handle },
+      { word: 'pegs: plates\ngo here', name: 'pegs (plates go here)', at: [118, 172], to: LEGS.peg },
+      { word: 'pivot', at: [92, 52], to: LEGS.pivot },
+      { word: 'lower\nroller', at: [42, 172], to: LEGS.roller },
+      { word: 'upper\nroller', at: [140, 52], to: LEGS.upper },
+      { word: 'handle', at: [44, 78], to: LEGS.handle },
     ],
-    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Roller: just above ankles or heels.'],
+    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Lower roller: extensions. Upper roller: curls.'],
   },
   {
     id: 'leg-positions', title: 'Extension or curl', kit: 'the leg attachment, its two ways', draw: positionsCard,
     parts: [],
-    lines: ['Same lever, two ways: sit for extensions, face down for curls.', 'Both: knees in line with the pivot.'],
+    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back pad up a notch, seat down a notch.'],
   },
   {
     id: 'ez-bar', title: 'EZ bar', kit: 'the EZ bar, plates and spring clips', draw: ezCard,

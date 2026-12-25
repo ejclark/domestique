@@ -347,5 +347,304 @@
     ]
    }
   ]
+ },
+ {
+  "lift": "db-bench",
+  "views": [
+   "side",
+   "feet"
+  ],
+  "look": "c6986e76b581",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Lie on your back on a flat bench, head on the bench, knees bent, feet flat on the floor. Hold a weight in each hand, arms straight up above your shoulders, palms facing your feet. Bend your elbows and lower both weights out to the sides and slightly towards your hips, forearms staying upright, until the weights are just above chest height beside your chest and your elbows are about level with your body. Then push them up and inwards until your arms are straight above your shoulders again.",
+    "picks": {
+     "elbows": "About halfway between my ribs and straight out to the sides",
+     "depth": "About as high as my shoulders, or just under",
+     "low": "The middle of my chest",
+     "top": "My shoulders"
+    },
+    "how": {
+     "elbows": "guessed",
+     "depth": "saw",
+     "low": "saw",
+     "top": "saw"
+    },
+    "hard": "There is no view from above, so the exact angle of the upper arms away from the ribs has to be pieced together from the side and front views, and a friend could flare the elbows straight out or tuck them too close.",
+    "unclear": [
+     "elbows"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "row",
+  "views": [
+   "side",
+   "panel"
+  ],
+  "look": "b9fb13055bae",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Kneel on a flat bench with one knee and shin, and put the hand of that same side on the bench under your shoulder, arm straight. The other foot stands on the floor beside the bench. Tip your body forward so your back is flat and nearly level. Hold one weight in the free hand, arm hanging straight down. Pull it up and slightly back, bending the elbow, until the elbow is about level with your back and the weight is beside your waist. Lower it again until the arm is straight.",
+    "picks": {
+     "back": "Flat, tipped forward to near level with the floor",
+     "elbow": "About level with my back, or a little above",
+     "where": "Beside my lowest ribs or my waist",
+     "turn": "It keeps facing the floor"
+    },
+    "how": {
+     "back": "saw",
+     "elbow": "saw",
+     "where": "saw",
+     "turn": "guessed"
+    },
+    "hard": "There is only one front view and it doesn't say which moment of the rep it shows, so a friend could let the chest twist open as the weight comes up, or hold the weight too far from the body, without knowing it was wrong.",
+    "unclear": [
+     "turn",
+     "where"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "db-bench",
+  "views": [
+   "turned"
+  ],
+  "look": "327ae2d08aa8",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Lie face up on a flat bench, knees bent, feet on the floor. Hold a dumbbell in each hand. Start with both arms straight up, the weights above your shoulders, handles running in line with your body. Bend your elbows and lower them out to the sides and down, keeping your forearms upright, until your elbows drop below the edge of the bench and the weights are just above chest height on either side of you. Then push back up towards straight arms, where you began.",
+    "picks": {
+     "elbows": "About halfway between my ribs and straight out to the sides",
+     "depth": "Far lower than my shoulders: they hang down past the bench",
+     "low": "The middle of my chest",
+     "top": "My shoulders"
+    },
+    "how": {
+     "elbows": "guessed",
+     "depth": "guessed",
+     "low": "guessed",
+     "top": "saw"
+    },
+    "hard": "From this one slanted view I can't tell how far the elbows angle away from the ribs, exactly how far below the shoulders they stop, or whether the weights end beside the chest or the neck, because the near weight covers the shoulder and face.",
+    "unclear": [
+     "elbows",
+     "depth",
+     "low"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "incline-press",
+  "views": [
+   "turned"
+  ],
+  "look": "1a76da2e1225",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Lie back on a bench whose backrest is tilted up, bottom on the seat, knees bent, feet towards the floor. Hold a dumbbell in each hand. Start with both arms straight up, weights above your shoulders. Bend your elbows and lower the weights, letting the elbows travel out to the sides and down while the forearms stay upright. Stop when the weights are out beside your upper chest, elbows a bit below your shoulders. Then push back up along the same path towards straight arms.",
+    "picks": {
+     "elbows": "About halfway between my ribs and straight out to the sides",
+     "depth": "About as high as my shoulders, or just under",
+     "low": "My upper chest",
+     "top": "My shoulders"
+    },
+    "how": {
+     "elbows": "guessed",
+     "depth": "guessed",
+     "low": "guessed",
+     "top": "saw"
+    },
+    "hard": "From this one slanted view I can't tell how far the elbows are tucked in towards the ribs versus simply dropped lower: the near elbow seems to hang past the bench while the far one looks almost level with the shoulder, so a friend could flare the arms too much or go too deep, and could line the weights up with the wrong part of the chest.",
+    "unclear": [
+     "elbows",
+     "depth",
+     "low"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "row",
+  "views": [
+   "side",
+   "panel"
+  ],
+  "look": "a5642162753e",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Put one knee and shin on a flat bench and the hand on that same side further along it, arm straight. Stand the other foot on the floor beside the bench. Lean forward so your back is flat and nearly level. Let the free arm hang straight down with a dumbbell. Bend the elbow and pull it up and back until it is about level with your back, the dumbbell close beside your waist or hip. Keep your shoulders level, then lower it until the arm is straight again.",
+    "picks": {
+     "back": "Flat, tipped forward to near level with the floor",
+     "elbow": "About level with my back, or a little above",
+     "where": "Beside my lowest ribs or my waist",
+     "turn": "It keeps facing the floor"
+    },
+    "how": {
+     "back": "saw",
+     "elbow": "saw",
+     "where": "guessed",
+     "turn": "saw"
+    },
+    "hard": "The side view shows the dumbbell at the top hanging lower than the waist, in front of the upper thigh, and the front view shows it a little out from the body, so a friend could be unsure exactly where along the body it should finish and how close to keep it.",
+    "unclear": [
+     "where"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "db-bench",
+  "views": [
+   "side",
+   "turned"
+  ],
+  "look": "f84414dcc27a",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Lie on your back on a flat bench, head on it, knees bent, feet flat on the floor. Hold a dumbbell in each hand, arms straight up over your shoulders. Bend your elbows and lower both weights, letting the elbows go out and a little toward your feet, forearms staying upright. Stop when the weights are beside the middle of your chest, just above it, with elbows about level with the bench top. Then push up and slightly back until your arms are straight over your shoulders again.",
+    "picks": {
+     "elbows": "About halfway between my ribs and straight out to the sides",
+     "depth": "About as high as my shoulders, or just under",
+     "low": "The middle of my chest",
+     "top": "My shoulders"
+    },
+    "how": {
+     "elbows": "guessed",
+     "depth": "saw",
+     "low": "saw",
+     "top": "saw"
+    },
+    "hard": "There is no view from above or from the head end, so a friend could get the angle of the upper arms wrong, tucking them in or flaring them straight out, because I had to work it out by combining the side view and the slanted view.",
+    "unclear": [
+     "elbows"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "leg-curl",
+  "views": [
+   "side"
+  ],
+  "look": "dd25a9bd4503",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Lie face down on a sloping bench, head at the low end and knees at the high end, just past the edge. Rest your forearms by the low end and keep them still. Hook your lower legs under the roller, just above the heels. Start with your knees partly bent and feet out behind you. Bend your knees to swing the roller and the weight up and over until your shins point straight up or slightly towards your seat, level with the marker. Then lower back down slowly.",
+    "picks": {
+     "bench": "One gentle slope, higher at the end where my knees are",
+     "hips": "Stay down on the bench",
+     "pad": "Low on the back of my legs, just above the heels",
+     "far": "About a right angle or a bit more"
+    },
+    "how": {
+     "bench": "saw",
+     "hips": "saw",
+     "pad": "saw",
+     "far": "saw"
+    },
+    "hard": "The pictures don't show what the hands hold on to, or whether the legs should go straighter than in picture 1 at the bottom, so a friend could grip wrongly or start and stop the rep too high.",
+    "unclear": []
+   }
+  ]
+ },
+ {
+  "lift": "leg-extension",
+  "views": [
+   "side"
+  ],
+  "look": "35827404a9c4",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Sit upright on a bench that slopes gently up towards your knees, with nothing behind your back. Keep your arms straight down by your hips, hands at the bench edge. Your knees sit at the high end, lower legs hanging down, with a roller across the front of your legs just above the feet. The weight plate sits on the swinging arm. Push the roller up in an arc until your legs are about straight out in front, then lower it back down towards the start. Your body stays still.",
+    "picks": {
+     "bench": "Nothing behind my back; the bench is one gentle slope, higher at my knees",
+     "hands": "On the bench, holding it",
+     "pad": "On the front of my legs, just above the feet",
+     "far": "Straight, or as good as"
+    },
+    "how": {
+     "bench": "saw",
+     "hands": "guessed",
+     "pad": "saw",
+     "far": "saw"
+    },
+    "hard": "The hands are small closed fists beside the hips, so a friend could not be sure whether to grip the bench edge or just let the arms hang there.",
+    "unclear": [
+     "hands"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "goblet-squat",
+  "views": [
+   "side",
+   "panel"
+  ],
+  "look": "20b1aba08f95",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Stand tall with your feet a bit wider than your hips. Hold one dumbbell upright close in front of your chest, both hands together around the middle of the handle, elbows bent and pointing down. Bend your knees and push your hips back and down, letting your chest tip forward a little while your back stays flat. Keep your knees over your feet. Stop when your thighs are about level with the floor, then stand back up to where you began, keeping the weight at your chest.",
+    "picks": {
+     "hold": "Upright against my chest, one hand round the handle and the other over it",
+     "depth": "Until my thighs are about level with the floor",
+     "back": "Flat, tipped forward some",
+     "knees": "Out in line with my feet"
+    },
+    "how": {
+     "hold": "saw",
+     "depth": "saw",
+     "back": "saw",
+     "knees": "saw"
+    },
+    "hard": "The hands are drawn small and overlapping, and from the side the weight sits slightly in front of the chest, so a friend could get the exact grip wrong or not know whether the weight should touch the chest.",
+    "unclear": [
+     "hold"
+    ]
+   }
+  ]
+ },
+ {
+  "lift": "db-squat",
+  "views": [
+   "side",
+   "panel"
+  ],
+  "look": "7e3ac8385f59",
+  "when": "2026-12-25",
+  "readers": [
+   {
+    "says": "Stand tall with your feet a bit wider than your hips and one weight in each hand, arms hanging straight down beside your legs. Bend your knees and push your hips back and down, letting your chest tip forward while your back stays flat. Keep your arms long, so the weights drop beside your shins. Go down until your thighs are about level with the floor, feet flat and knees over your feet. Then push back up to standing tall.",
+    "picks": {
+     "hold": "One in each hand, hanging beside my legs",
+     "depth": "Until my thighs are about level with the floor",
+     "back": "Flat, tipped forward some",
+     "knees": "Out in line with my feet"
+    },
+    "how": {
+     "hold": "saw",
+     "depth": "saw",
+     "back": "saw",
+     "knees": "saw"
+    },
+    "hard": "The front view partly hides the knees behind the hands and weights and draws the feet head-on, so a friend could get the foot width, how far the toes turn out and exactly where the knees point wrong, and nothing shows how fast to go.",
+    "unclear": [
+     "knees"
+    ]
+   }
+  ]
  }
 ]

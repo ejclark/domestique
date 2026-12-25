@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CANT, KEYS, READINGS, lookOf, open, pictures, verdicts } from './copy/copy.js';
+import { CANT, KEYS, READINGS, lookOf, offScreen, open, pictures, verdicts } from './copy/copy.js';
 import { SHEETS } from '../../src/strength/technique-sheets/index.js';
 
 const answers = (id, change = {}, how = {}, unclear = []) => ({
@@ -44,7 +44,7 @@ test('the pictures carry no words, and the questions rest on the sheet', () => {
   for (const [id, k] of Object.entries(KEYS)) {
     for (const v of k.views) assert.ok(pictures(id, v).length && pictures(id, v).flat().every((p) => p.k !== 'text'), `${id} ${v}`);
     for (const p of k.points) {
-      assert.ok(SHEETS[id].checks.some((c) => c.measure === p.sheet) || SHEETS[id].hold?.[p.sheet], `${id}: ${p.id} asks about ${p.sheet}, which its sheet doesn't check`);
+      assert.ok(SHEETS[id].checks.some((c) => c.measure === p.sheet) || SHEETS[id].hold?.[p.sheet] || (p.sheet === 'bench' && SHEETS[id].bench) || (p.sheet.startsWith('says ') && Object.values(SHEETS[id].phases).join(' ').includes(p.sheet.slice(5))), `${id}: ${p.id} asks about ${p.sheet}, which its sheet doesn't check`);
       assert.ok(p.wrong.length + p.harm.length >= 1 && new Set([p.right, ...p.wrong, ...p.harm]).size === 1 + p.wrong.length + p.harm.length, `${id}: ${p.id}`);
     }
   }
@@ -60,3 +60,7 @@ test('every reading is whole: who read it said how he would lift, and answered e
 // Not a red light yet: the drawings are being changed on this very list, and a reading costs money. It says what is open.
 const todo = Object.keys(KEYS).flatMap((id) => open(id).map((w) => w.why));
 test('every lift with a key can be copied from its pictures', { todo: todo.length ? todo.join('; ') : false }, () => assert.deepEqual(todo, []));
+
+test('the reader is shown the moving figure the app shows: a press the app turns toward the feet is read turned', () => {
+  assert.deepEqual(offScreen(), []);
+});

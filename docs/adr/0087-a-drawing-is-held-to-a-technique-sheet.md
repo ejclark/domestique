@@ -22,10 +22,18 @@ and a panel said "elbows 45°" beside an arm drawn at 19. A copied fault can hur
 - **Questions as data** (`ask/`): "what if I do it differently?", one change at a time, each with the muscles that gain or lose, the part
   that takes more strain, the kind of proof, and what it became: a check, a view, words or nothing. The test follows that pointer.
 
+- **The bench is held to its real setting** (`benches.js`, `benchMisses`): Eric said on Dec 25 that a bench with
+  its leg attachment on is never flat. The maker's page and photos agree: one 15 degree slope, high end at the lever, no backrest. We had drawn the curl flat and
+  the extension against an upright pad, which that bench can't do. One table now says how back pad and seat stand for every bench
+  lift; the gate reads the drawn pads' slope, which end the knees are at, and the notches in the set-up words.
 - **The copy test, beside it** (`test/strength/copy/`, `tools/strength/copy.mjs`; Eric's idea, Dec 24): a drawing can measure right and
   still teach another lift. A fresh reader, told nothing, sees only the pictures, says how he would do it, and answers a few questions
   from the sheet, each with "saw" or "guessed", and names what the pictures leave open. A point is taught only if he saw it. One reader
   a lift, two more when the first is unsure, and only when the drawing changed. Answers are kept (`readings.json`).
+- **What a lift works, by head or part** (`src/strength/muscle-parts/`, `tools/strength/muscles.mjs`; Eric's idea, Dec 25): one table for
+  the drawings, the 3D body and the words. Each part has a level (main, helps, braces), one source, and a number only where that source
+  gives one. "Unknown" is an answer: no study of ours tells the biceps' inner head apart. The tests hold it to each sheet's muscles, and
+  to more and less, never on and off: every part of a lift's main muscle is listed (the back, a group of muscles, is the exception).
 
 ## Options
 - **A person or a fresh reader judges each picture**: readers passed these drawings four times; a side view hides the angle from them too.

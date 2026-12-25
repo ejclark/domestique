@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { MOVES } from '../../../src/strength/technique.js';
 import { PIC, farCard, firstHalf, jointsOf, repPhase, scene } from '../../../src/strength/card.js';
-import { STAND, angledView } from '../../../src/strength/angled.js';
+import { STAND, TURNED, angledView, isTurned, turnedView } from '../../../src/strength/angled.js';
 import { STANCES, stanceJoints, stancePanel } from '../../../src/strength/ink-stance.js';
 import { gripOf } from '../../../src/strength/grips.js';
 import { setLook } from '../../../src/strength/look.js';
@@ -29,9 +29,12 @@ export function pictures(id, view) {
   if (view === 'panel') return STANCES[id] ? [mute(stancePanel(id, [5, 5], { w: PIC - 10, h: PIC - 10 }))] : [];
   return moments(move).map((sec) => {
     const at = repPhase(move.tempo, sec, move.starts);
-    return mute(view === 'feet' ? angledView(move, at, { sec }) : scene(move, at, { mode: 'demo', sec }));
+    return mute(view === 'feet' ? angledView(move, at, { sec }) : view === 'turned' ? turnedView(move, at, { sec }) : scene(move, at, { mode: 'demo', sec }));
   });
 }
+
+/** Lifts whose key shows the reader another moving figure than the app does: read those and the answer is about a picture nobody sees. */
+export const offScreen = () => Object.keys(KEYS).filter((id) => KEYS[id].views.includes('turned') !== isTurned(MOVES[id]) || (isTurned(MOVES[id]) && KEYS[id].views.includes('side')));
 
 /** Rounded, so a hair's change asks for no new reader. */
 const round = (x) => (typeof x === 'number' ? Math.round(x) : Array.isArray(x) ? x.map(round) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, round(v)])) : x);
@@ -45,6 +48,7 @@ export function lookOf(id, views = KEYS[id].views) {
   const move = MOVES[id], far = farCard(move);
   const told = { views, pose: moments(move).map((sec) => round(jointsOf(move, repPhase(move.tempo, sec, move.starts)))), grip: gripOf(id), mark: round(move.cards[far].depthAt ?? null) };
   if (views.includes('feet')) told.stand = [STAND, move.angled];
+  if (views.includes('turned')) told.stand = [TURNED, move.angled];
   if (views.includes('panel')) told.panel = round(STANCES[id].stance ? stanceJoints(id) : pictures(id, 'panel'));
   return createHash('sha256').update(JSON.stringify(told)).digest('hex').slice(0, 12);
 }

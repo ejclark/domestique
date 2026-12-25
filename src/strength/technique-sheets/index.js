@@ -20,6 +20,8 @@
  *   differ   where good sources disagree, and whom we follow
  *   honest   what nobody has shown
  *
+ * And from benches.js: bench, how its back pad and seat are set.
+ *
  * And from ask/<lift>.js (from: a close relative whose answers hold here too):
  *   ask      "What if I do it differently?", one thing changed at a time: { ask, change, gains, loses, strain, job, sure,
  *            did, show, answer, src }
@@ -74,6 +76,7 @@ import slRdl from './sl-rdl.js';
 import splitSquat from './split-squat.js';
 import triceps from './triceps.js';
 import * as ASK from './ask/index.js';
+import { BENCHES } from './benches.js';
 
 export { SOURCES } from './sources/index.js';
 const LIST = [
@@ -85,7 +88,7 @@ const LIST = [
 const askOf = (id) => ASK[id.replace(/-(\w)/g, (_, c) => c.toUpperCase())];
 /** A lift's answers with those of the lift it takes after (from). */
 const asked = (id) => { const a = askOf(id); return a.from ? [...asked(a.from), ...a.ask] : a.ask; };
-export const SHEETS = Object.fromEntries(LIST.map((s) => [s.id, { ...s, map: askOf(s.id).map, own: askOf(s.id).ask, ask: asked(s.id) }]));
+export const SHEETS = Object.fromEntries(LIST.map((s) => [s.id, { ...s, bench: BENCHES[s.id], map: askOf(s.id).map, own: askOf(s.id).ask, ask: asked(s.id) }]));
 /** Lifts still waiting for a sheet. Only ever shorter: a new lift comes with its sheet. */
 export const WAITING = [
   'ez-floor-press', 'ez-ohp', 'floor-press', 'ohp', 'push-up', 'seated-ohp',
