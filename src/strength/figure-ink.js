@@ -17,32 +17,39 @@
  * body() and figure-views.js frontBody(). Pure: joints in, shapes out. The ink's
  * grain is fixed to the body, so nothing boils while it moves.
  */
-import { sub, len, dumbbell } from './figure.js';
+import { add, sub, mul, len, dumbbell } from './figure.js';
 import { gearIn } from './rig.js';
 import { goal } from './ink-goal.js';
 import { placeStance } from './ink-stance.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';
-import { brush, press, path, edged, grain } from './ink-brush.js';
+import { brush, press, path, edged, solid, grain } from './ink-brush.js';
 import { headband, wake } from './ink-cloth.js';
 import { hand } from './ink-hands.js';
 import { placeCloseup } from './ink-closeups.js';
-import { frontInk, facing } from './ink-front.js';
+import { frontInk, facing, frontShape } from './ink-front.js';
+import { sideMuscle } from './ink-muscle.js';
 
-/** How a shape is laid down: near parts with a night edge, far parts and ghosts plain. */
-const lay = (tone) => (tone === 'body' ? edged : (p, c) => [path(p, c)]);
+/** A limb's shapes as one body: near limbs with one night edge round the whole, far ones and ghosts plain. No joint has an edge of its own. */
+const whole = (parts, tone) => (tone === 'body' ? solid(parts, tone) : parts.map((p) => path(p, tone)));
+/** The fold inside a bent joint: from its middle out to where the two limbs part. */
+const crease = (m, { into, reach, bend }, from, w) => (bend < 0.02 ? [] : [path(brush(smooth([add(m, mul(into, from)), add(m, mul(into, (from + reach) / 2)), add(m, mul(into, reach + 0.6))], 4), press(w * Math.min(bend / 0.1, 1), 0.85, 0.15)), 'bg')]);
 
 function armInk(j, side, tone, told) {
   const A = armParts(j, side);
-  const P = [...lay(tone)(A.upper, tone), ...lay(tone)(A.fore, tone), { k: 'circle', at: A.elbow, r: 3.7, c: tone }]; // the elbow closes the two without an edge between them
-  if (tone === 'body') P.push(...grain(A.up, [[-0.06, 0.4, -4.6, -1.2, 1.5, -0.8], [0.42, 0.98, -3.4, -2.8, 1.7, -0.9]])); // under the shoulder cap; the triceps
-  return [...P, ...hand(j, side, { ...told, load: told.load?.[side] ?? [], tone })];
+  const P = whole([A.upper, A.tip, A.fore], tone);
+  if (tone === 'body') P.push(...crease(A.elbow, A.fold, 1.4, 1.5), ...grain(A.up, [[-0.06, 0.4, -4.6, -1.2, 1.5, -0.8]])); // under the shoulder cap
+  return [...P, ...hand(j, side, { ...told, load: told.load?.[side] ?? [], tone }), path(A.wrist, tone)];
 }
 
 function legInk(j, side, tone) {
   const L = legParts(j, side);
-  const P = [...lay(tone)(L.thigh, tone), ...lay(tone)(L.shin, tone), { k: 'circle', at: L.knee, r: 5, c: tone }, ...lay(tone)(L.shoe, tone)];
-  if (tone === 'body') P.push(...shorts(L.th), ...grain(L.sh, [[0.08, 0.62, -3.4, -2.2, 1.8, -1.6]])); // the calf
-  return P;
+  const P = whole([L.thigh, L.cap, L.shin, L.ankle, L.shoe], tone);
+  if (tone !== 'body') return P;
+  const { cap } = L.fold;
+  const k = (down, out) => add(add(L.knee, mul(L.sh.d, down)), mul(cap, out));
+  return [...P, ...shorts(L.th), ...crease(L.knee, L.fold, 2.6, 1.9),
+    path(brush(smooth([k(4.6, 4.4), k(5, 2.4), k(3.8, 0.4)], 5), press(1.3, 0.5)), 'bg'), // under the kneecap
+    ...grain(L.sh, [[0.16, 0.6, -2.6, -1.8, 1.5, -1.4]])]; // the calf
 }
 
 /** Shorts to mid-thigh: one wash with a clean hem. */
@@ -57,8 +64,11 @@ function torso(j) {
   const H = headParts(j);
   const s = (list, w, peak) => path(brush(smooth(list.map(([u, o]) => T.at(u, o)), 6), press(w, peak)), 'bg');
   return [
-    ...edged(H.neck, 'body'), ...edged(T.outline, 'body'), path(H.neck, 'body'), ...edged(H.skull, 'body'),
-    path(brush(smooth([H.at(-9.2, 5), H.at(-6.2, 0), H.at(-5.4, -4.5)], 5), press(1.4)), 'bg'), // under the jaw
+    ...solid([H.neck, T.outline, H.skull], 'body'),
+    path(brush(smooth(H.jaw, 5), press(1.5, 0.4)), 'bg'),
+    path(brush(smooth(H.eye, 5), press(1.7, 0.4, 0.3)), 'bg'),
+    path(brush(smooth(H.mouth, 5), press(1.2, 0.3, 0.3)), 'bg'),
+    path(brush(smooth(H.ear, 5), press(1.3, 0.5, 0.4)), 'bg'),
     s([[0.96, -8.6], [0.8, -7], [0.66, -8.4]], 2.2, 0.4), // shoulder blade
     s([[0.6, -6.4], [0.36, -5.2], [0.12, -6.4]], 1.9, 0.5), // beside the spine
     s([[0.86, 8.6], [0.7, 7.6], [0.62, 3.6]], 1.7, 0.4), // under the chest
@@ -90,20 +100,8 @@ function side(j, { tone = 'body', ...told } = {}) {
 /** The lime marks a move draws on its working muscles, brushed: same place, same size. A short one stays a round cap. */
 const mark = (p) => (p.k === 'cap' && p.c === 'lime' && len(sub(p.b, p.a)) > p.w * 1.2 ? path(brush(smooth([p.a, [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2], p.b], 5), press(p.w * 1.15, 0.45, 0.2)), 'lime') : p);
 
-/** The seat and the shoulder cap, which the plain figure marks with a disc: here the muscle's own shape. Others keep the move's mark. */
-function muscle(j, name, c) {
-  if (j.view === 'front') return null;
-  if (name === 'glutes') {
-    const T = trunk(j);
-    const th = legParts(j, 'near').th;
-    return [path(smooth([T.at(0.12, -5.4), T.at(0.05, -9.6), T.at(-0.08, -10), th.at(0.16, -8.2), th.at(0.26, -5.6), th.at(0.12, -2.4), T.at(0.02, -2)], 4, true), c)];
-  }
-  if (name === 'delts') {
-    const { up } = armParts(j, 'near');
-    return [path(smooth([up.at(-0.12, 1), up.at(-0.02, 4.6), up.at(0.16, 4.8), up.at(0.4, 1.2), up.at(0.46, -0.8), up.at(0.3, -3.6), up.at(0.06, -4.6), up.at(-0.1, -2.4)], 4, true), c)];
-  }
-  return null;
-}
+/** A working muscle, whole (ink-muscle.js; from the front, ink-front.js). */
+const muscle = (j, name, c, side) => (j.view === 'front' || name === 'side-delts' ? frontShape(j, name, c) : sideMuscle(j, name, c, side));
 
 /**
  * How a dumbbell's handle lies. The moves draw one that points partly at you
