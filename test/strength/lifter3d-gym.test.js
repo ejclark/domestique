@@ -31,6 +31,7 @@ test('the dialed kind picks up exactly the plates that make the weight, and stay
   for (const lb of SETTINGS) { const k = stackFor(lb); assert.equal(k.sum, lb); assert.equal(k.lb, lb); } assert.equal(SETTINGS.length, 15);
   assert.deepEqual(stackFor(5).on, [false, false, false, false, false]); assert.deepEqual(stackFor(52.5).on, [true, true, true, true, true]); assert.deepEqual(stackFor(25).on, [true, false, false, true, false]);
   assert.equal(stackFor(26).lb, 25); 
+  for (let i = 1; i < SLOTS.length; i++) assert.ok(SLOTS[i].r < SLOTS[i - 1].r && SLOTS[i].lb <= SLOTS[i - 1].lb && SLOTS[i].thick <= SLOTS[i - 1].thick + 0.002, 'the plates taper toward the end');
   let at = DIAL.clear; for (const s of SLOTS) { assert.ok(s.at - at > 0.003, 'no gap between two plates'); at = s.at + s.thick; } assert.ok(at < DIAL.half - DIAL.knob);
   assert.ok(DIAL.r > bellSize(25).r * 1.4, 'its head is wider than a round one of the same weight'); assert.ok(DIAL.half * 2 < 0.43, 'no longer than published');
 });

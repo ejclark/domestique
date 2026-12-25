@@ -3,15 +3,16 @@
  * length at every weight: the plates you don't pick stay behind in the stand and leave their places on the handle empty.
  * From a maker's manual (README): the handle alone is 5 lb, each end can take plates of 1.25, 2.5, 5, 7.5 and 7.5 lb, and
  * these are the weights it can be set to. The sums leave one answer for every weight but the few with two ways to the same
- * sum; there `ours` is the fewest plates. The order along the handle, heavy next to the hand, is ours too. Metres.
+ * sum; there `ours` is the fewest plates. From a reference description: the plates taper, thickest and widest next to the hand, lightest
+ * and smallest at the end. How much each one shrinks is ours. Metres.
  */
 export const HANDLE_LB = 5;
 export const SETTINGS = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
-/** Places on each end, from the hand outward: pounds, and how thick the plate is (steel of that weight at this size, plus its coat). */
-const STEEL = 0.0018, COAT = 0.003; // metres a pound for a plate this wide and high; the coat on both faces
-export const SLOTS = [7.5, 7.5, 5, 2.5, 1.25].map((lb) => ({ lb, thick: lb * STEEL + COAT }));
-/** r: a plate's radius; stand: from its middle down to the flat it stands on; clear: from the middle of the hand to the first plate. */
-export const DIAL = { r: 0.103, stand: 0.096, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
+/** Places on each end, from the hand outward: pounds, a plate's radius, and how thick solid steel of that weight and size is, plus its coat. */
+const steel = (lb, r) => (lb * 0.4536) / 7850 / (Math.PI * r * r * 0.9), COAT = 0.001; // a tenth of the round is the slot
+export const SLOTS = [[7.5, 0.103], [7.5, 0.098], [5, 0.092], [2.5, 0.085], [1.25, 0.077]].map(([lb, r]) => ({ lb, r, thick: steel(lb, r) + COAT }));
+/** r: the widest plate's radius; clear: from the middle of the hand to the first plate; half: to the very end; slot: half the slot's width. */
+export const DIAL = { r: SLOTS[0].r, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
 const free = (DIAL.half - DIAL.knob - DIAL.clear - SLOTS.reduce((a, s) => a + s.thick, 0)) / SLOTS.length;
 /** Where each place starts, from the middle of the hand. The gap after a plate is where the next one's hook turns. */
 SLOTS.reduce((at, s) => { s.at = at + free / 2; return s.at + s.thick + free / 2; }, DIAL.clear);

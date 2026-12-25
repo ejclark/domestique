@@ -5,17 +5,17 @@
  */
 import * as T from './vendor/three.js';
 import { SLOTS, DIAL, SETTINGS, stackFor } from './dial-stack.js';
-import { rod, slab, turned, moved, mesh, tube } from './shapes.js';
+import { rod, slab, turned, moved, mesh } from './shapes.js';
 
 /** The same shapes on the other end too, turned over so the slots still open the same way. */
 const twice = (list) => list.flatMap((g) => [g, g.clone().rotateX(Math.PI)]);
-/** A round plate standing across the handle from z = at outward, a little flat where it stands, with a slot from the open side to the middle. */
-function plate({ at, thick }) {
-  const e = Math.min(0.0018, thick * 0.3), r = DIAL.r - e, s = DIAL.slot, p = new T.Shape(), open = Math.asin((s + 0.008) / r), foot = Math.acos((DIAL.stand - e) / r);
-  // round from one lip of the slot (at -x) to the flat foot (at +x), along it, and round to the other lip; then down into the slot and back out
-  p.moveTo(-r * Math.cos(open), -r * Math.sin(open)); p.absarc(0, 0, r, Math.PI + open, 2 * Math.PI - foot, false); p.absarc(0, 0, r, foot, Math.PI - open, false);
+/** A round plate standing across the handle from z = at outward, with a slot from the open side to the middle. */
+function plate({ at, thick, r: whole }) {
+  const e = Math.min(0.0018, thick * 0.3), r = whole - e, s = DIAL.slot, p = new T.Shape(), open = Math.asin((s + 0.008) / r);
+  // round from one lip of the slot (at -x) to the other; then down into the slot and back out
+  p.moveTo(-r * Math.cos(open), -r * Math.sin(open)); p.absarc(0, 0, r, Math.PI + open, 3 * Math.PI - open, false);
   p.quadraticCurveTo(-r + 0.011, s, -r + 0.028, s); p.lineTo(0, s); p.absarc(0, 0, s, Math.PI / 2, -Math.PI / 2, true); p.lineTo(-r + 0.028, -s); p.quadraticCurveTo(-r + 0.011, -s, -r * Math.cos(open), -r * Math.sin(open));
-  const g = new T.ExtrudeGeometry(p, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 36 }); g.translate(0, 0, at + e); return g;
+  const g = new T.ExtrudeGeometry(p, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 64 }); g.translate(0, 0, at + e); return g;
 }
 /** The face of the dial: every weight round the edge, the one it is set to big in the middle. */
 function face(lb) {
@@ -39,16 +39,24 @@ export function makeDialBell(want, paint) {
   const map = face(lb); if (map) for (const way of [1, -1]) { const m = new T.Mesh(new T.CylinderGeometry(0.0425, 0.0425, 0.0008, 48), [paint.dark, new T.MeshStandardMaterial({ map, roughness: 0.5 }), paint.dark]); m.rotation.x = (way * Math.PI) / 2; m.position.z = way * (half - 0.0024); g.add(m); }
   g.userData = { lb, on }; return g;
 }
-/** The stand, its middle on the floor at the origin, with the plates that stayed behind. */
-export const STAND = { floor: 0.014, wall: 0.045 };
+/**
+ * The stand, its middle on the floor at the origin, with the plates that stayed behind: one molded piece, a solid middle and at each
+ * end a curved cradle that narrows with the plates, one slot a plate. up: how high the handle lies in it. Our own shape.
+ */
+export const STAND = { floor: 0.014, fin: 0.078, seat: 0.05, middle: 0.044, rim: 0.015 };
+/** A slice of the cradle from z = a to b: a block w wide each way and h high, hollowed by a circle of radius r round the handle. */
+function slice(a, b, w, h, r, up, soft) {
+  const p = new T.Shape(), e = Math.min(soft, (b - a) * 0.3), y = h - e, W = w - e, R = r + e, x = up - y < R ? Math.sqrt(R * R - (up - y) ** 2) : 0, q = Math.min(0.01, (W - x) * 0.6), turn = Math.acos((up - y) / R);
+  p.moveTo(-W + 0.006, e); p.lineTo(W - 0.006, e); p.quadraticCurveTo(W, e, W, e + 0.006); p.lineTo(W, y - q); p.quadraticCurveTo(W, y, W - q, y); p.lineTo(x, y); if (x) p.absarc(0, up, R, -Math.PI / 2 + turn, -Math.PI / 2 - turn, true); p.lineTo(-W + q, y); p.quadraticCurveTo(-W, y, -W, y - q); p.lineTo(-W, e + 0.006); p.quadraticCurveTo(-W, e, -W + 0.006, e);
+  const g = new T.ExtrudeGeometry(p, { depth: b - a - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 40 }); g.translate(0, 0, a + e); return g;
+}
 export function makeStand(want, paint) {
-  const g = new T.Group(), { on } = stackFor(want), { half, r, stand } = DIAL, wide = r * 2, { floor, wall } = STAND, long = half * 2 + 0.03, out = wide + 0.03, rest = SLOTS.filter((_, i) => !on[i]), up = floor + stand;
-  // slab lies flat, x along its length: turned so the length runs with the handle
-  const flat = moved(slab(long, out, floor, { r: 0.005, soft: 0.003, steps: 2 }), 0, floor, 0).rotateY(Math.PI / 2), low = [];
-  for (const s of [1, -1]) { low.push(tube([(s * (out - 0.008)) / 2, wall / 2, -long / 2], [(s * (out - 0.008)) / 2, wall / 2, long / 2], 0.008, wall, [1, 0, 0]), tube([-out / 2, wall * 0.6, (s * (long - 0.008)) / 2], [out / 2, wall * 0.6, (s * (long - 0.008)) / 2], 0.008, wall * 1.2)); }
-  // the ribs that keep the plates apart
-  const ribs = twice([DIAL.clear + 0.002, ...SLOTS.map((s) => s.at + s.thick + 0.004)].map((z) => tube([-wide / 2 + 0.01, floor + 0.008, z], [wide / 2 - 0.01, floor + 0.008, z], 0.003, 0.018)));
-  g.add(mesh([flat, ...low, ...ribs], paint.dark));
-  if (rest.length) { const p = twice(rest.map(plate)).map((x) => moved(x.rotateZ(-Math.PI / 2), 0, up, 0)); g.add(mesh(p, paint.plate)); }
+  const g = new T.Group(), { on } = stackFor(want), { floor, fin, seat, middle, rim } = STAND, up = floor + DIAL.r, rest = SLOTS.filter((_, i) => !on[i]), loose = 0.0012, end = [];
+  let from = DIAL.clear - 0.012;
+  SLOTS.forEach((s, i) => { const wide = Math.max(s.r, SLOTS[i - 1]?.r ?? 0); end.push(slice(from, s.at - loose, wide + rim, fin, wide + 0.003, up, 0.0025), slice(s.at - loose - 0.0005, s.at + s.thick + loose + 0.0005, s.r + rim - 0.002, seat, s.r + 0.001, up, 0.0004)); from = s.at + s.thick + loose; });
+  const last = SLOTS.at(-1); end.push(slice(from, from + 0.011, last.r + rim, fin, last.r + 0.003, up, 0.003), moved(slab(0.02, last.r * 1.3, 0.012, { r: 0.008, soft: 0.004, steps: 2 }), 0, 0.044, 0).rotateY(Math.PI / 2).translate(0, 0, from + 0.017));
+  const mirror = (list) => list.flatMap((m) => [m, m.clone().rotateY(Math.PI)]); // both ends stand on the floor, so turned about the upright
+  g.add(mesh([...mirror(end), slice(-DIAL.clear + 0.01, DIAL.clear - 0.01, DIAL.r + rim - 0.006, middle, 0.06, up + 0.03, 0.005)], paint.stand ?? paint.steel));
+  if (rest.length) g.add(mesh(twice(rest.map(plate)).map((x) => moved(x.rotateZ(-Math.PI / 2), 0, up, 0)), paint.plate));
   g.userData = { up }; return g;
 }
