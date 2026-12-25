@@ -22,6 +22,6 @@ export default {
   ours: [
     "Set-up (85 degree pad, seat a notch up), dumbbells from the shoulders to straight arms over them: the app's own words (moves/seated-ohp.js). No technique sheet yet.",
     'Upper arms start about 44 degrees from the ribs and 30 in front of the body, in line with the shoulder blade; forearms stay upright.',
-    'The blades turn up 30 degrees with the arms; the head comes forward between them only once the weights are past the forehead.',
+    'The blades turn up 14 degrees with the arms; the head comes forward between them only once the weights are past the forehead.',
   ],
 };

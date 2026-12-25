@@ -9,7 +9,7 @@ import { skinOf, gap } from './skin.js';
  * The shoulder muscle grows from the collarbone and the blade, so it can't roll with the arm: as the arm goes past level its cap stays
  * facing front instead of sliding into the armpit. Turns the top of the upper arm back round its own length, up to CAP degrees.
  */
-const CAP = 62;
+const CAP = 45;
 export function capped(rig, solved) {
   const trunk = sub(solved.joints.hips, solved.joints.neck), bones = solved.bones.slice();
   for (const s of SIDES) {

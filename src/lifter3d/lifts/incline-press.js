@@ -14,7 +14,7 @@ export default {
   pose(k, { push }) {
     const b = breath(k, push);
     return {
-      hips: [-0.08, 0.53, 0], pelvis: facing(LEAN - 5), chest: facing(LEAN + 1.5 - b), head: facing(LEAN + 6.5), blades: pinned(k),
+      hips: [-0.08, 0.53, 0], pelvis: facing(LEAN - 5), chest: facing(LEAN + 1.5 - b), head: facing(LEAN + 17), blades: pinned(k),
       arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, PRESS)])), legs: footing(-0.48, 0.27),
     };
   },

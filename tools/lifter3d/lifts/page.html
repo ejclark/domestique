@@ -12,6 +12,7 @@ import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
 const MATTE = { ...LOOKS[LOOK], floor: { ...LOOKS[LOOK].floor, fleck: 0 } }; // pale specks on a dark floor read as stars
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift');
 const lift = plant((await loadLifts([id]))[id], q.get('plant')), body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H, look: MATTE });
+if (q.has('bells')) stage.set({ bells: q.get('bells') });
 const show = perform(lift, body), gear = makeGear(stage, lift);
 // ?rough: no shadows, no mirrored light, coarser dots: for judging motion, never for showing
 if (q.has('rough')) { stage.renderer.shadowMap.enabled = false; stage.scene.environment = null; stage.scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = 1.6; }); }
