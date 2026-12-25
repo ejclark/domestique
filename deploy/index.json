@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7b9e889",
+    "at": "2026-12-25T21:41:43.771Z",
+    "run": "51851899651",
+    "note": "Show every lift with the 3D lifter. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4fe0664",
     "at": "2026-12-25T21:28:08.199Z",
     "run": "51850326544",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T16:55:12.702Z",
     "run": "51387388218",
     "note": "Park two evals nobody relies on, and correct a finding; Fix what a second reader found in the evals skill; Log the independent review of the evals skill; +1 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "10997c3",
-    "at": "2026-12-23T16:42:55.976Z",
-    "run": "51384765626",
-    "note": "Log the reviews of riding first on the front door. Nothing to rate: docs/test/tooling only."
   }
 ]
