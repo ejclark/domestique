@@ -20,7 +20,7 @@ export const commands = {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
-      else this.reply('Okay, carrying on.');
+      else this.reply(this.wantReps ? 'How many did you get?' : 'Okay, carrying on.');
       return true;
     }
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -36,6 +36,7 @@ export const commands = {
       case 'done':
         if (s.phase === 'ready') return false;
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
+        if (cmd.reps != null) this.whole = true;
         this.play(s.done(t));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);
@@ -53,6 +54,7 @@ export const commands = {
         if (s.phase === 'ready') this.onStart();
         else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
         else if (this.paused) return false;
+        else if (this.setUp()) return true;
         else if (s.phase === 'rest') this.play(s.skipRest());
         return true;
       case 'skip':
@@ -184,7 +186,7 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true, theirs = false } = {}) {
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, gear: withGear = true } = {}) {
     const row = this.lastWork();
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
@@ -196,7 +198,11 @@ export const commands = {
     const aim = withAim ? repsAt(row, to) : null;
     if (aim) this.session.setLoad(row.ex, to, aim);
     this.loads[row.ex] = to;
-    return said || `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} next time round${aim ? `, about ${aim} reps` : ''}.`;
+    if (said) return said;
+    const about = aim ? `, about ${aim} reps` : '';
+    const next = this.session.phase === 'rest' ? this.session.next : null;
+    const gear = withGear && next?.ex === row.ex ? W.gearSay(row, next, this.kit) : '';
+    return gear ? `${dir === 'lighter' ? 'Lighter' : 'Heavier'} for the next set${about}. ${gear}` : `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} for the next set${about}.`;
   },
 
   /** "What's the next weight down?": told, not taken. @returns {string|null} */

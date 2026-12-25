@@ -48,6 +48,9 @@ export function loadSay(step, kit) {
 /** How to hold it, said once, before the lift's first set. */
 export const gripSay = (step) => say([sidesLine(step), moveFor(step.ex)?.grip].filter(Boolean).join(' '));
 
+/** What the hands do before the next set, said. */
+export const gearSay = (from, next, kit) => say(gearStep(from, next, kit));
+
 const reps = (step) => `${plural(step.reps, 'rep')}${step.side ? ' each side' : ''}`;
 const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`;
 const sentence = (...bits) => bits.filter(Boolean).join(' ');
@@ -68,15 +71,18 @@ export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Sto
 
 
 /**
- * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.
- * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, changed: boolean}} o
+ * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
+ * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean}} o
  */
-export function restLine({ sec, from = null, next, kit, move, gate, changed, guide = null }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null }) {
   const name = lower(liftName(next));
   const gear = say(gearStep(from, next, kit));
-  if (sec <= 20) return gate ? sentence(`Now ${name}, ${loadSay(next, kit)}.`, gear, howSay(next, guide), "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
+  const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
+  const what = hands ? '' : `, ${loadSay(next, kit)}`;
+  const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
+  if (sec <= 20) return gate || dial ? sentence(`Now ${name}${what}.`, gear, gate ? grip : '', "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
   const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
-  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench, gear, howSay(next, guide)) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
+  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
 }
 
 /** Ten seconds out: the same lift or a new one, then its numbers, in one sentence. */
@@ -91,7 +97,10 @@ export function headsUpLine({ from, next, gate, kit }) {
 export const goLine = (step, go = 'Go.', guide = null) => sentence(go, step.side && step.set === 1 ? `${step.reps} on one side, then switch.` : '', step.set === 1 ? cueOf(step, guide) : '');
 
 /** The last set is down. */
-export const LAST_LINE = "That's the last set.";
+export const LAST_LINE = "That's the last set. You're done.";
+
+/** Done came far too soon for that many reps (buddy.js, rushed). No number in it, or its own echo would answer it. */
+export const QUICK_LINE = 'That was quick. Did you get them all?';
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
 const HOW = ['How many were left in the tank?'];

@@ -1,0 +1,177 @@
+/**
+ * What the first whole-workout read found (Dec 24): moments that would stop, mislead or annoy a lifter, each as the
+ * question they would ask. The gym is made up (buddy-gym.js), and "named" is the laptop, where the coach is called by name.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gym } from '../strength/buddy-gym.js';
+import { nextTime } from '../../src/strength/progression.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
+
+const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20, guess: true }, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15, guess: true }] };
+/** Into the first set, by voice. */
+async function started(o = {}) {
+  const g = gym({ workout: BENCH, ...o });
+  g.call = (t) => g.say(o.named ? `coach ${t}` : t);
+  await g.wait(16);
+  await g.call('ready');
+  assert.equal(g.session.phase, 'set');
+  return g;
+}
+const did = async (g, sec = 30) => { await g.wait(sec); await g.call('done'); await g.wait(1); };
+
+test('Q: I walked off before the next lift. Does the coach start it without me?', async () => {
+  const g = await started({ workout: { name: 'S', items: [{ ex: 'goblet-squat', sets: 1, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'row', sets: 1, low: 8, high: 12, reps: 10, weight: 15 }] } });
+  await did(g);
+  await g.wait(30 * 60);
+  assert.equal(g.session.phase, 'rest', 'half an hour later it still waits');
+  assert.equal(g.b.view().waiting, true, 'and says so');
+  assert.equal(g.since(0).filter((s) => /^Say ready/.test(s)).length, 1, 'it asked once, not every minute');
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set');
+});
+
+test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved without a word?', async () => {
+  const g = await started();
+  await did(g, 9);
+  assert.equal(g.session.phase, 'rest', 'asked about, never refused');
+  await g.wait(6);
+  assert.match(g.all(), /That was quick\. Did you get them all\?/);
+  await g.say('no');
+  await g.wait(3);
+  assert.equal(g.last(), 'How many did you get?');
+  await g.say('four');
+  await g.wait(2);
+  assert.equal(g.session.log.at(-1).reps, 4);
+  for (const answer of [null, 'yes']) {
+    const h = await started();
+    await did(h, 9);
+    await h.wait(5);
+    if (answer) await h.say(answer);
+    await h.wait(3);
+    assert.equal(h.session.log.at(-1).reps, 10, `${answer ?? 'silence'}: it stands`);
+  }
+});
+
+test('Q: I let "did you get them all" go by. Is my next number still what I had left?', async () => {
+  const g = await started();
+  await did(g, 9);
+  await g.wait(26);
+  assert.match(g.last(), /left in the tank/);
+  await g.say('two');
+  await g.wait(1);
+  const { reps, rir } = g.session.log.at(-1);
+  assert.deepEqual([reps, rir], [10, 2]);
+});
+
+test('Q: Does it doubt a set I did, a count I gave, or one I went back to?', async () => {
+  const g = await started();
+  await did(g, 20);
+  const h = await started();
+  await h.wait(9);
+  await h.say('got six');
+  const u = await started();
+  await did(u, 30);
+  await u.say('undo');
+  await did(u, 2);
+  for (const x of [g, h, u]) { await x.wait(8); assert.doesNotMatch(x.all(), /That was quick/); }
+  assert.equal(h.session.log.at(-1).reps, 6);
+});
+
+test('Q: The weight changed. Does "Go" come while I am still turning the dials?', async () => {
+  const g = await started();
+  await did(g);
+  await g.wait(14);
+  await g.say('too heavy');
+  await g.wait(2);
+  assert.match(g.last(), /^Lighter for the next set\. Put both back in their cradles\. Dial both dumbbells to 17\.5 pounds\.$/, 'which set, and what the hands do');
+  await g.wait(200);
+  assert.equal(g.session.phase, 'rest');
+  assert.deepEqual([g.b.view().gate, g.b.view().dial], [true, true]);
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set');
+  await did(g);
+  await g.wait(100);
+  assert.equal(g.session.phase, 'set', 'the same weight again starts on the clock');
+});
+
+test('Q: I am set up, but not rested. Does "ready" throw my rest away?', async () => {
+  const g = await started();
+  await did(g);
+  await g.say('too heavy');
+  await g.wait(8);
+  await g.say('ready');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'rest');
+  assert.match(g.last(), /^\d+ seconds of rest left\. Say ready again to go now\.$/);
+  await g.wait(70);
+  assert.doesNotMatch(g.b.view().answer, /seconds/, 'and a count of seconds does not stay up to be wrong');
+  await g.wait(20);
+  assert.equal(g.session.phase, 'set', 'and it starts by itself when the rest is over');
+  await did(g);
+  await g.say('too heavy');
+  await g.wait(3);
+  await g.say('ready');
+  await g.wait(3);
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set', 'said twice, it goes now');
+});
+
+test('Q: I did 7 at 20, then 10 and 10 at 17.5. What does next time ask for?', () => {
+  const item = { ex: 'db-bench', low: 8, high: 12, weight: 20, sets: 3 };
+  const n = nextTime(item, [{ reps: 7, weight: 20, rir: 1 }, { reps: 10, weight: 17.5, rir: 2 }, { reps: 10, weight: 17.5, rir: 2 }], DEFAULT_KIT);
+  assert.deepEqual([n.action, n.weight, n.reps], ['hold', 17.5, 11]);
+});
+
+test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?', async () => {
+  const g = await started({ named: true });
+  await did(g);
+  await g.wait(14);
+  assert.match(g.last(), /left in the tank/);
+  await g.say('two left');
+  await g.wait(1);
+  assert.equal(g.session.log.at(-1).rir, 2);
+  // the same room, on a phone call
+  for (const t of ['two hundred units shipped last week', 'yeah we can do two of those by Friday', 'three', 'yes']) {
+    const h = await started({ named: true });
+    await did(h);
+    await h.wait(t === 'three' ? 30 : 14); // "three" long after the question is nobody's answer
+    await h.say(t);
+    await h.wait(1);
+    assert.equal(h.session.log.at(-1).rir, null, t);
+    assert.equal(h.calls.length, 0, t);
+  }
+});
+
+test('Q: I said "done" and forgot the name. Do I find out, and how soon does it speak up?', async () => {
+  const g = await started({ named: true });
+  await g.wait(40);
+  const at = g.now();
+  await g.say('done');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'set');
+  assert.equal(g.b.view().answer, 'Say “coach, done”.');
+  assert.deepEqual(g.since(at), [], 'shown, not said over whoever it was for');
+  await g.wait(40);
+  await g.wait(3);
+  assert.match(g.last(), /^Still going\?/, 'twice the time the reps need');
+  await g.call('done');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'rest');
+});
+
+test('Q: Am I finished? The last set says so, and the summary does not keep me standing', async () => {
+  const g = await started({ workout: { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 8 }] } });
+  await did(g);
+  await g.wait(3);
+  assert.match(g.last(), /You're done\.$/);
+  await g.wait(27);
+  assert.equal(g.session.phase, 'done');
+});
+
+test('Q: Is the weight said once, and how to hold it once?', async () => {
+  const g = await started();
+  for (let n = 0; n < 3; n++) { if (g.session.phase === 'rest') await g.wait(95); await did(g); }
+  await g.wait(8);
+  assert.match(g.all(), /Rest 90\. One-arm row next\. Put both back in their cradles\. Dial one dumbbell to 15 pounds\. 10 right arm, then 10 left arm, then Done\. Palm facing in\./);
+});

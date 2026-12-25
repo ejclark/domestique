@@ -29,13 +29,13 @@ and the page audit (`npm run audit`) are our fast loop.
 - Why a source leads [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, cold reader [4, 10, 157]
-- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log the fix [11, 13, 14]
+- Test the shortest real case, both modes live, his window, cold, done wrong [4, 10, 157, 158]
+- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
 - Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits [35]
 ### Screens and copy
@@ -655,3 +655,8 @@ The laptop coach passed every check, and he hit ten things in twenty minutes: a 
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
 Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
+
+## 158. Every screen right, the minutes between them wrong (Dec 24, the first whole-workout read)
+Written down as one script, screen by screen and line by line, the workout had what no check had seen: a lift that promised to wait and
+began after four minutes, "Go" while he was still turning dials, "done" after four seconds saved as ten reps, a question only its own name could answer.
+Rule: before a lifting release, walk the whole workout with a lifter who does it wrong (`tools/rehearse/hear.mjs`), and read it in order: what now, what next, waiting for what.
