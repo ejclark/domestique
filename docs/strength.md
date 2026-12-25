@@ -96,13 +96,13 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 ## The coach
 One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
 one big number each, one Done button), rest (the clock over a chalk line that wears away on the left, the next set on the
-right, the next lift moving between them, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
+right, the next lift moving between them with its guidelines at a ring on the body, `cue-tag.js`, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 
 ### Kept to the clock
 - **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a
   long rest moves them.
-- **When to go**: a frame from 10 s left, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
+- **When to go**: from 10 s left the next set lit in cyan and one large figure, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
   itself, and the buddy's call. A set open past `LONG_SET` gets "finished?" up to three times, then silence.
 - **Next set's weight** (`next-load.js`): once the reps left are answered, the other weights ("Too heavy?" a step
   down, "Too easy?" a step up where the program allows it), each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in

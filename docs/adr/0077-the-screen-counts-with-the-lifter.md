@@ -27,14 +27,20 @@ long to scroll and wordy, at the moment it is needed most.
 - **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
   taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
   saved with no reps left noted, never with a made-up number.
-- **13 words at most on a set or rest screen**, numbers, button labels and the foot line aside; in a rest, one of three steps of at most five
-  words beside the figure while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
-  of weight, is drawn as the dumbbells (`load-ui.js`), not told.
+- **13 words at most on a set or rest screen**, numbers, button labels, what is written on a picture (the weight to get, the
+  bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
+  when it has to move, with "flat" or its angle on it (`bench-set.js`).
 - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
-  itself, so no lift reaches over a number. Under it one line of text, the thing that matters most just then (`restFoot`): the
-  guideline being shown, how to set up, a question. A question names the last set, says how to answer, and may go unanswered. A
-  new weight is shown alone: beside the old one, with an arrow, nobody knew whose the first was. Unfolded options and the set
-  to put right stand under the clock; other weights stand under Next.
+  itself, so no lift reaches over a number. **One line of text at a time.** A guideline of the lift stands at a ring on the part it
+  is about (`cue-tag.js`); everything else shares the foot line (`restFoot`): how to hold it, an answer, a question. While something is said there the
+  figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
+  may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+- **What the last set is kept as stands under the clock, quietly**, with the words that put it right; a touch opens it. Unfolded options
+  stand under the clock too, other weights under Next. A lighter first set says Warm-up.
+  A new weight is shown alone: beside the old one, with an arrow, nobody knew whose the first was.
+- **The last ten seconds before a set are felt from across the room**: what comes next is lit whole in the plan's cyan, its light falls on the lifter,
+  and one large figure counts down (the clock's own number: where the getting in is part of the rest, it starts at that much more). When it waits for them
+  nothing is lit but what to say. The clock never turns green: green and red are for form.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
 - **A lift they know goes at their own pace.** Known after three days of work for a small lift, four for a press or a row, five

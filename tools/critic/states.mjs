@@ -188,21 +188,34 @@ export const WALKS = [
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light');
     await h.toLift(/squat/i);
-    await h.run(30); await h.say('done');
+    /** A whole set, as planned: nothing about it needs asking. */
+    const whole = async () => { await h.until(counts('finished'), 120); await h.run(1); await h.say('done'); };
+    await whole();
     const live = `document.getElementById('live').dataset`;
     const left = (sec) => `(() => { const m = /(\\d+):(\\d\\d)/.exec(document.getElementById('clock').textContent); return m ? 60 * m[1] + 1 * m[2] <= ${sec} : ${live}.held === 'true'; })()`;
     await h.run(5);
     await snap('again-early', 'You just finished a set. The same lift comes again.');
-    await h.until(left(7), 200);
+    await h.until(`${live}.soon === 'true'`, 200);
+    await h.run(3);
     await snap('again-soon', 'You have been resting; the same lift comes again.');
+    await h.until(`${screen} === 'set'`, 30);
+    await h.until(counts('follow'), 30); await h.run(20); await h.say('done'); // half of it: that doesn't add up
+    await h.until(`/did you get/i.test(document.getElementById('foot').textContent)`, 12);
+    await snap('asked-reps', 'You stopped a set early and said "done". Now you rest.');
+    await h.say('I got 8');
+    await h.run(9);
+    await snap('put-right', 'You told the coach how many you got.');
     const rests = async (name, lift) => {
       for (let n = 0; n < 30; n += 1) { // to the rest before it
         if (await h.is(`${screen} === 'rest' && ${live}.same === 'false' && ${lift}.test(document.getElementById('next').textContent)`)) break;
-        if (await h.is(`${screen} === 'set'`)) { await h.run(8); await h.say('done'); } else if (await h.is(`${live}.held === 'true'`)) await h.say('ready'); else if (await h.up('ask')) await h.say('two left'); else { await h.tap('skip'); await h.run(2); }
+        if (await h.is(`${screen} === 'set'`)) { await whole(); } else if (await h.is(`${live}.held === 'true'`)) await h.say('ready'); else if (await h.up('ask')) await h.say('two left'); else { await h.tap('skip'); await h.run(2); }
       }
       await h.run(4);
       await snap(`${name}-early`, 'You just finished the last set of one lift and are breathing hard. Another lift comes next.');
-      await h.run(14);
+      await h.until(`Boolean(document.querySelector('#demo-fig .st-cue')) || ${live}.held === 'true'`, 30);
+      await h.run(1.5);
+      await snap(`${name}-cue`, 'You are resting. Another lift comes next.');
+      await h.run(9);
       await snap(`${name}-middle`, 'You are resting. Another lift comes next.');
       await h.until(`${live}.held === 'true' || ${screen} !== 'rest'`, 200);
       await h.run(3);
@@ -210,6 +223,7 @@ export const WALKS = [
     };
     await rests('to-bench', '/bench press/i');
     await rests('to-row', '/row/i');
+    await rests('to-incline', '/incline/i');
     await rests('to-curl', '/curl/i');
   } },
   { name: 'first-voice-told', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {

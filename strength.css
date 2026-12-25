@@ -115,7 +115,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   .st-lift #live[data-screen="set"] > #voice-note { grid-area: stage; align-self: end; }
   .st-lift #live[data-screen="set"][data-hands="free"] > .st-stage { grid-row: 4 / -1; }
   /* A rest, upright: the clock and what comes next side by side, the lifter under them, then the line of text and the buttons */
-  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; overflow-x: hidden; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px auto minmax(120px, 1fr) 54px auto auto auto;
+  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; overflow-x: hidden; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 54px auto auto auto; /* the lifter's floor and size are the same with the last set shown or not */
     grid-template-areas: "bar bar" "track track" "label next" "clock next" "line next" "stage stage" "foot foot" "said said" "pick pick" "act act"; }
   #live[data-screen="rest"] > .st-bar { grid-area: bar; }
   #live[data-screen="rest"] > .st-track { grid-area: track; }
@@ -126,7 +126,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 46px; }
   #live[data-screen="rest"] .st-next-target .st-u { font-size: 17px; }
   #live[data-screen="rest"] .st-next-target .st-per { font-size: 14px; }
-  .st-lift #live[data-screen="rest"][data-hands="on"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(120px, 1fr) auto auto auto auto; }
+  .st-lift #live[data-screen="rest"][data-hands="on"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) auto auto auto auto; }
   #live[data-screen="rest"] > :is(.st-ask, .st-lift-ctl) { grid-area: said; }
   #live[data-screen="rest"] > .st-load-pick { grid-area: pick; }
   #live[data-screen="rest"] > #rest-ctl { grid-area: act; }
@@ -233,13 +233,11 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 
 /* Rest: the clock, and a line of chalk that wears away with it */
 .st-clock { font: 700 clamp(88px, 24.5vw, 128px)/0.95 var(--font-num); color: var(--strong); letter-spacing: -0.05em; margin: 2px 0 4px -4px; }
-.st-clock.st-soon { color: var(--ok); }
 #live[data-held="true"] .st-clock { font: 700 34px/1.15 var(--font-num); letter-spacing: -0.02em; color: var(--mark-cyan); }
 #live[data-held="true"] .st-rest-line { visibility: hidden; }
 .st-rest-line { position: relative; height: 15px; }
 .st-rest-line::before, .st-rest-line::after { content: ''; position: absolute; inset: 0; background: var(--track); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-rest-line::after { background: var(--strong); clip-path: inset(0 calc(100% - var(--left, 0%)) 0 0); transition: clip-path 0.25s linear; }
-.st-soon + .st-rest-line::after { background: var(--ok); }
 /* What comes next, top to bottom as it is needed: which set, which lift, how many, and the weight as it lies in the hands */
 .st-next { margin: 0; line-height: 1.2; display: flex; flex-direction: column; min-width: 0; }
 .st-next > .st-next-set { order: -1; color: var(--text); font: 600 16px/1.3 var(--font-text); white-space: nowrap; }
@@ -258,9 +256,9 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-next-target .st-word { font: 600 20px/1.2 var(--font-text); color: var(--text); }
 .st-next-target .st-tempo { color: var(--mark-cyan); font: 700 17px var(--font-text); }
 .st-load-mark:is([data-get], [data-note]) { --tall: auto; width: 100%; }
-.st-load-mark[data-get]:not([data-get=""])::before { content: attr(data-get); display: block; margin-bottom: 2px; color: var(--mark-cyan); font: 700 20px/1.3 var(--font-text); }
+.st-load-mark[data-get]:not([data-get=""])::before { content: attr(data-get); display: block; white-space: nowrap; margin-bottom: 2px; color: var(--mark-cyan); font: 700 20px/1.3 var(--font-text); }
 .st-load-mark[data-note]:not([data-note=""])::after { content: attr(data-note); display: block; margin-top: 2px; color: var(--text); font: 600 16px/1.2 var(--font-text); }
-#live[data-over="true"] .st-next-set::before { content: 'Done'; background: var(--ok); }
+#live[data-over="true"] .st-next-set::before { content: 'Done'; background: var(--strong); }
 .st-over { display: grid; justify-items: start; }
 .st-over b { font: 700 23px/1.12 var(--font-num); color: var(--strong); margin-top: 6px; }
 .st-answered { text-align: center; }
@@ -306,9 +304,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-lift #rest-ctl { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: auto; padding-top: 10px; }
 .st-lift #rest-ctl button { min-height: 64px; padding: 6px; line-height: 1.2; }
 
-/* Seen from the bench: the last ten seconds put a frame round the phone, and the end of the rest fills it (main.js flashGo).
+/* Seen from the bench: the end of the rest fills the screen (main.js flashGo); the ten seconds before it are at the foot of this sheet.
    A set left open too long says so in the caution colour, by the button it is about */
-body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; position: fixed; inset: 0; z-index: 15; border: 7px solid var(--mark-cyan); pointer-events: none; }
 #live[data-screen="set"] > :is(.st-tank, .st-plates:empty) { display: none; }
 /* From a set to a rest and back the lifter has another place on the screen: they come in softly, never with a bang */
 @keyframes st-arrive-set { from { opacity: 0; } }
@@ -396,3 +393,41 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
    what is above it scrolls inside itself, so nothing ever slides under the strip. */
 .st-lift main:has(> .st-buddy:not([hidden])) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
 .st-lift main:has(> .st-buddy:not([hidden])) > #summary { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- a rest: what is kept, the warm-up, and its last seconds ---------- */
+/* What the last set is kept as: quiet, by the clock, and no button to look at until a hand comes near */
+.st-lift #live > .st-kept { grid-area: said; align-self: start; justify-self: start; display: grid; justify-items: start; gap: 3px; min-height: 0; margin: 14px 0 0; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; }
+.st-lift #live > .st-kept[hidden] { display: none; }
+.st-kept b { color: var(--text); font: 600 18px/1.25 var(--font-text); }
+.st-kept .st-fix-word { color: var(--muted); font: 600 15px/1.25 var(--font-text); }
+.st-lift #live[data-buttons="true"] > .st-kept b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }
+#live:has(> .st-can-say:not([hidden])) > :is(.st-kept, .st-shown) { visibility: hidden; } /* the list of words has their place */
+.st-lift #live[data-options="true"] > .st-kept .st-fix-word, #live[data-options="true"] > .st-shown { display: none; }
+/* Lighter than the plan on purpose: it says so as loudly as the weight */
+.st-next > .st-next-set.st-warm { color: var(--strong); font-weight: 700; font-size: 19px; }
+.st-bench-box { display: contents; }
+.st-bench b { color: var(--mark-cyan); font: 700 20px/1.3 var(--font-text); }
+.st-bench > span { color: var(--text); font: 600 16px/1.2 var(--font-text); }
+
+/* The last ten seconds, felt from across the room: what comes next is lit whole, its light falls on the lifter, and one figure counts down */
+#live { --plan: var(--mark-cyan); --night: var(--bg); }
+#live[data-screen="rest"] .st-next { margin-right: 10px; border-radius: 10px; transition: background-color 0.5s, box-shadow 0.5s; }
+#live[data-screen="rest"][data-soon="true"] .st-next { background: var(--plan); box-shadow: 0 5px 0 10px var(--plan); --bg: var(--plan); --strong: var(--night); --text: var(--night); --muted: var(--night); --mark-cyan: var(--night); --kit: var(--night); --rule: var(--night); }
+#live[data-screen="rest"][data-soon="true"] .st-next-set::before { color: var(--plan); }
+#live[data-screen="rest"][data-soon="true"] .st-clock[data-big="1"] { font-size: 250px; line-height: 0.8; }
+#live[data-screen="rest"][data-soon="true"] .st-clock[data-big="2"] { font-size: 160px; line-height: 0.8; }
+.st-lift main:has(> #live:not([hidden])) { position: relative; }
+.st-lift main:has(> #live:not([hidden]))::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40px, color-mix(in srgb, var(--mark-cyan) 30%, transparent) 130px, transparent 88%); opacity: 0; transition: opacity 0.7s; pointer-events: none; }
+.st-lift main:has(> #live[data-screen="rest"][data-soon="true"]:not([hidden]))::before { opacity: 1; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-lift #live[data-screen="rest"] > .st-kept { grid-area: line; margin-top: 22px; }
+  .st-lift #live[data-screen="rest"][data-fix="true"] { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; } /* no last set beside the clock: it is open below, to be put right */
+  #live[data-screen="rest"] .st-next-target { gap: 10px; }
+  #live[data-screen="rest"] .st-next-target > .st-load-mark { min-width: 92px; }
+  .st-load-mark[data-get]:not([data-get=""])::before { font-size: 17px; }
+  .st-bench > span { font-size: 14px; white-space: nowrap; }
+  #live[data-screen="rest"] > .st-shown { grid-area: stage; }
+  #live[data-screen="rest"][data-soon="true"] .st-clock:not([data-big=""]) { grid-row: 4 / 7; font-size: 150px; margin-top: 6px; }
+  #live[data-screen="rest"][data-soon="true"] .st-clock[data-big="2"] { font-size: 110px; }
+  #live[data-screen="rest"][data-soon="true"] .st-rest-line { visibility: hidden; }
+}

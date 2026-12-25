@@ -69,7 +69,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states [49, 64, 69, 70, 105, 154, 156]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot all states [49, 64, 69, 70, 105, 154, 156, 161]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -673,3 +673,8 @@ else on the screen: if two lines disagree, one is wrong.
 Written down as one script, screen by screen and line by line, the workout had what no check had seen: a lift that promised to wait and
 began after four minutes, "Go" while he was still turning dials, "done" after four seconds saved as ten reps, a question only its own name could answer.
 Rule: before a lifting release, walk the whole workout with a lifter who does it wrong (`tools/rehearse/hear.mjs`), and read it in order: what now, what next, waiting for what.
+
+## 161. A guideline placed by rule landed on the bench (Dec 25, the words beside the ring)
+The words of a guideline were set clear of the lifter's body, looked right on the squat, and lay over the bench on every press. All 135 of them drawn on
+one sheet showed it in a glance, and three lifts whose words named no part of the body.
+Rule: when code places something on every lift's picture, draw every lift on one sheet and look, before looking at the one screen.

@@ -25,7 +25,7 @@ import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, taughtIn, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -58,7 +58,8 @@ import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { restFoot, drawFoot, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted } from './live-ui.js';
+import { cueTag, noRing, partFor } from './cue-tag.js';
+import { restFoot, drawFoot, drawClock, drawKept, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -669,8 +670,26 @@ const FLOOR = '<svg preserveAspectRatio="xMidYMax" ';
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
-/** The film moves on by so many seconds: it stands still first for what would leave its last rep unfinished at the end of the rest. */
+/** A frame of a rest: the lifter on the floor, and the guideline they have come to written at its ring. */
+function restFrame(steps) {
+  const { film, t, held } = run.film;
+  const [svg, k] = [film.svg(t).replace('<svg ', FLOOR), film.step(t)];
+  if (k < 0 || !steps[k]) return svg;
+  if (held) return noRing(svg);
+  if (run.film.cue?.k !== k) {
+    const poses = [film.joints(t)];
+    for (let s = t + 0.5; film.step(s) === k; s += 0.5) poses.push(film.joints(s));
+    const { clientWidth: w, clientHeight: h } = $('demo-fig');
+    run.film.cue = { k, tag: cueTag(steps[k], { ex: film.ex, poses, box: film.box(t), room: [w || 400, h || 380], px: w && w < CUE_PX * 18 ? CUE_PX * 0.85 : CUE_PX, since: t }) };
+  }
+  return run.film.cue.tag(svg, t, film.joints(t));
+}
+/** A guideline's letters, px of the page's drawing. */
+const CUE_PX = 23;
+
+/** The film moves on by so many seconds. It waits at a guideline while something else is said, and stands still first for what would leave its last rep unfinished at the end of the rest. */
 function filmOn(sec) {
+  if (run.film.held) return;
   const { line } = run.film;
   const held = Math.min(line?.wait ?? 0, sec);
   if (held) line.wait -= held;
@@ -756,7 +775,7 @@ function draw() {
     $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
     $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: v.phase === 'rest' ? run.film.film.svg(run.film.t).replace('<svg ', FLOOR) : run.film.film.svg(run.film.t) }; });
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: v.phase === 'rest' ? restFrame(steps) : run.film.film.svg(run.film.t) }; });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
@@ -817,16 +836,19 @@ function draw() {
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
   const b = run.buddy ? buddy.view() : null;
-  const ask = askUp(v, b) && !question ? vm.ask : null;
+  const at = film ? film.step(run.film.t) : -1; // the guideline the figure has come to
+  const opened = run.open === run.session.i;
+  let asks = false; // is the foot line a question
+  const ask = askUp(v, b) && !question && (opened || at < 0 || !steps[at] || now - shown.at < ASK_MS) ? vm.ask : null; // unanswered, it steps aside for the guideline
   const offer = run.demo || question ? null : run.pace.offer(run.session, now, { paused: Boolean(b?.paused || b?.calm) });
   figure(isSet ? v.step.ex : vm.screen === 'rest' ? v.next.ex : null); // a rest has the lift that is coming from its first second
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {
     const held = b ? heldWord(b) : '';
-    $('clock').textContent = held || vm.clock;
+    drawClock($('clock'), held || vm.clock, $('live').dataset.soon === 'true' && !held);
     $('live').dataset.held = String(Boolean(held));
-    $('clock').classList.toggle('st-soon', v.toGoSec <= 10);
+    $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
     if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;
@@ -837,14 +859,18 @@ function draw() {
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-    drawFoot($('foot'), question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: film ? steps[film.step(run.film.t)] : '' }));
+const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: at < 0 ? '' : steps[at] ?? '', atRing: at >= 0 && Boolean(taughtIn(lift.ex)[at]?.on?.length || partFor(steps[at] ?? '', film.joints(run.film.t))) });
+    drawFoot($('foot'), says);
+    asks = Boolean(says.asks);
+    if (run.film) run.film.held = at >= 0 && Boolean((says.say && says.say !== steps[at]) || says.hint || question || (ask && !run.free)); // one thing to read at a time: the guideline waits
     const waiting = Boolean(b?.gate && b.waiting); // two states only: resting, or waiting for them
     $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
     $('skip').classList.toggle('st-go', waiting);
   }
-  $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
+  const keeps = !run.demo && !question && !asks && !b?.waiting && canFix(v) && (!ask || run.free) && !opened && $('live').dataset.soon !== 'true';
+  drawKept($('set-was'), keeps ? v.asking : null, b?.named ? 'coach' : '');
   $('ask').hidden = !ask || Boolean(question); // one question at a time
-  $('live').dataset.fix = String(Boolean(ask) && run.open === run.session.i);
+  $('live').dataset.fix = String(Boolean(ask) && opened);
   if (ask) {
     $('question').textContent = b?.counting ? FIND_LINE : ask.question;
     $('hint').textContent = b?.counting ? '' : v.phase === 'rest' ? 'No answer is fine.' : ask.hint;
@@ -880,18 +906,20 @@ function draw() {
 /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
 const ABOUT_SET = [QUICK_LINE, FIND_LINE];
 /** The line at the foot of a rest (live-ui.js restFoot), from everything that could stand there. */
-function footNow(v, { b, ask, said, now, step }) {
+function footNow(v, { b, ask, said, now, step, atRing }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.counting ? FIND_LINE : '');
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
   const voice = Boolean(run.free && $('live').dataset.buttons === 'false'); // with buttons up the question has its own
   return restFoot({
-    ms: now - shown.at, voice, soon: v.restLeftSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step: step ?? '',
+    ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, atRing,
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? `Back in ${run.workout.name}, where you left it.` : '',
-    asked, askedMs: now - run.asked.at, fixing: run.open === run.session.i && Boolean(ask),
+    asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
     answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
   });
 }
+/** How long the question about a guessed weight has a rest to itself, ms. */
+const ASK_MS = 20000;
 /** How long a workout picked up again says which one it is, ms. */
 const BACK_MS = 8000;
 

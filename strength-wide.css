@@ -74,7 +74,7 @@
   #live[data-screen="rest"] .st-clock { font-size: 88px; line-height: 0.95; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 42px; line-height: 1.1; margin: 6px 0; }
   .st-lift #live[data-screen="rest"] > .st-stage { margin: 0; }
-  #live[data-screen="rest"] .st-next { margin: 8px 0 0; }
+  #live[data-screen="rest"] .st-next { margin: 8px 10px 0 0; }
   #live[data-screen="rest"] .st-demo-fig svg { overflow: visible; } /* a foot in the way in reaches past its picture */
   #live[data-screen="rest"] .st-demo-fig { clip-path: inset(-10px -12px -10px -28px); }
   #live[data-screen="rest"][data-buttons="true"] .st-demo-fig { clip-path: inset(-10px 0); }
@@ -169,9 +169,12 @@
   #live[data-screen="rest"] > .st-ask .st-q { font-size: 14px; margin: 0 0 4px; }
   #live[data-screen="rest"] > .st-lift-ctl { grid-template-columns: 1fr 1fr; }
   #live[data-screen="rest"][data-options="true"] :is(.st-rest-line, .st-clock) { font-size: 40px; }
-  .st-bench { grid-auto-flow: column; align-items: center; gap: 8px; margin: 4px 0 0; }
+  .st-bench { grid-auto-flow: column; justify-content: start; align-items: center; gap: 6px; margin: 4px 0 0; }
   .st-bench-pic { width: auto; height: 44px; }
   .st-bench b { font-size: 16px; }
+  #live[data-screen="rest"] .st-bench b { font-size: 14px; }
+  .st-bench > span { font-size: 12px; white-space: nowrap; }
+  #live[data-screen="rest"] > .st-shown { grid-area: act; font-size: 18px; } /* no room for it over the floor */
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming
