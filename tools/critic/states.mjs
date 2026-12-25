@@ -4,7 +4,7 @@
  * upright and a phone on its side. The walk (walk.mjs) lives through 14 minutes in order; this opens the doors it never does:
  * the week, the finish, what hurts, behind, paused, a workout left open, progress and the tape. No tokens, about a minute.
  *
- *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--only words]
+ *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--walk name,name] [--only words]
  *
  * Leaves <size>/<state>.png, <state>.long.png where the page is longer than the window, and states.json: for each picture the
  * moment in a person's words, the words on the screen, how much room each part takes, and any fault plain code can see.
@@ -42,6 +42,8 @@ function lifterSaved(now, o = {}) {
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
 const screen = `document.getElementById('live').dataset.screen`;
 
+const counts = (state) => `document.getElementById('live').dataset.count === '${state}'`;
+
 /** Faults plain code can see: a word cut off, two words over each other, a small button on a phone, a page that runs off sideways. */
 function plain(mobile) {
   const W = document.documentElement.clientWidth;
@@ -64,7 +66,7 @@ function plain(mobile) {
 }
 
 /** The page open at a moment, with what was saved before. */
-async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark' }) {
+export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark' }) {
   const p = await cdp.page(device);
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');
@@ -77,7 +79,7 @@ async function open(cdp, base, { device, now, saved = {}, path = 'strength.html'
 }
 
 /** What a walk does with its hands. */
-function hands(p, laptopCoach) {
+export function hands(p, laptopCoach) {
   const run = (sec) => p.evaluate(`rehearsal.run(${sec * 1000})`);
   const tap = async (id) => { await p.evaluate(`document.getElementById('${id}').click()`, { userGesture: true }); await run(1); };
   const press = async (sel) => { const hit = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e?.click(); return Boolean(e); })()`, { userGesture: true }); await run(1); return hit; };
@@ -86,12 +88,23 @@ function hands(p, laptopCoach) {
   const until = async (expr, most = 240) => { for (let s = 0; s < most; s += 1) { if (await p.evaluate(expr)) return true; await run(1); } return false; };
   /** Through a set and to its rest, by the button. */
   const oneSet = async () => { await until(`${screen} === 'set' && ${shown('done')}`); await run(20); await tap('done'); };
-  return { run, tap, press, say, up, until, oneSet };
+  /** On to the set of a lift, by voice, with everything before it done or skipped. */
+  const toLift = async (name) => {
+    for (let n = 0; n < 40; n += 1) {
+      const at = await p.evaluate(`(() => { const l = document.getElementById('live').dataset; return { screen: l.screen, held: l.held, lift: document.getElementById('exercise').textContent }; })()`);
+      if (at.screen === 'set' && name.test(at.lift)) return;
+      if (at.screen === 'set') { await run(10); await say('done'); } else if (at.held === 'true' || at.screen === 'ready') await say('ready');
+      else if (await up('ask')) await say('two left');
+      else { await tap('skip'); await run(3); }
+    }
+    throw new Error(`never got to ${name}`);
+  };
+  return { run, tap, press, say, up, is: (expr) => p.evaluate(expr), until, oneSet, toLift };
 }
 
 /** Each walk: { name, now, saved, path, deaf, go(h, snap) }. snap(state, moment): the moment in the person's own words, for whoever judges the picture. */
 export const WALKS = [
-  { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+  { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
     await snap('start-first', 'You have never used this. You just opened it and want to start lifting.');
     await h.tap('start');
     await h.run(3);
@@ -111,8 +124,17 @@ export const WALKS = [
     await h.say('ready');
     await h.run(3);
     await snap('set-getting-in', 'The first set starts in a few seconds.');
-    await h.run(22);
+    await h.until(counts('lead'), 30);
+    await snap('set-last-seconds', 'You are in place. The first rep starts any moment.');
+    await h.until(counts('follow'), 30);
+    await snap('set-go', 'You were waiting for the first rep.');
+    await h.run(20);
     await snap('set-lifting', 'You are in the middle of the set.');
+    await p.evaluate("dispatchEvent(new Event('pointerdown'))");
+    await snap('set-touched', 'You are in the middle of the set, the microphone works, and you touched the screen.');
+    await h.until(counts('finished'), 60);
+    await h.run(1);
+    await snap('set-reached', 'You just did the last rep of the set and look up.');
     await h.say('done');
     await h.run(3);
     await snap('rest-same', 'You just finished a set. The same lift comes again.');
@@ -134,6 +156,61 @@ export const WALKS = [
     await h.run(2);
     await snap('rest-waiting', 'The rest is over and the app waits for you to be set up at the bench.');
   } },
+  { name: 'later-sets', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/bench press/i);
+    await h.run(3);
+    await snap('bench-getting-in', 'You said ready and are getting onto the bench with the dumbbells.');
+    await h.until(counts('lead'), 30);
+    await snap('bench-last-seconds', 'You lie on the bench and look over at the screen.');
+    await h.until(counts('follow'), 30);
+    await h.run(14);
+    await snap('bench-lifting', 'You lie on the bench in the middle of the set and look over.');
+    await h.until(counts('finished'), 90);
+    await h.run(1);
+    await snap('bench-reached', 'You lie on the bench and just pressed the last rep.');
+    await h.toLift(/row/i);
+    await h.until(counts('follow'), 30);
+    await h.run(18);
+    await snap('side-lifting', 'You are in a set that is done one arm at a time.');
+    await h.until(counts('switch'), 90);
+    await h.run(3);
+    await snap('side-switch', 'You just did the last rep with your first arm.');
+    await h.until(counts('follow'), 30);
+    await h.run(10);
+    await snap('side-other', 'You are lifting with your second arm.');
+  } },
+  { name: 'later-rests', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/squat/i);
+    await h.run(30); await h.say('done');
+    const live = `document.getElementById('live').dataset`;
+    const left = (sec) => `(() => { const m = /(\\d+):(\\d\\d)/.exec(document.getElementById('clock').textContent); return m ? 60 * m[1] + 1 * m[2] <= ${sec} : ${live}.held === 'true'; })()`;
+    await h.run(5);
+    await snap('again-early', 'You just finished a set. The same lift comes again.');
+    await h.until(left(7), 200);
+    await snap('again-soon', 'You have been resting; the same lift comes again.');
+    const rests = async (name, lift) => {
+      for (let n = 0; n < 30; n += 1) { // to the rest before it
+        if (await h.is(`${screen} === 'rest' && ${live}.same === 'false' && ${lift}.test(document.getElementById('next').textContent)`)) break;
+        if (await h.is(`${screen} === 'set'`)) { await h.run(8); await h.say('done'); } else if (await h.is(`${live}.held === 'true'`)) await h.say('ready'); else if (await h.up('ask')) await h.say('two left'); else { await h.tap('skip'); await h.run(2); }
+      }
+      await h.run(4);
+      await snap(`${name}-early`, 'You just finished the last set of one lift and are breathing hard. Another lift comes next.');
+      await h.run(14);
+      await snap(`${name}-middle`, 'You are resting. Another lift comes next.');
+      await h.until(`${live}.held === 'true' || ${screen} !== 'rest'`, 200);
+      await h.run(3);
+      await snap(`${name}-over`, 'Your rest is over.');
+    };
+    await rests('to-bench', '/bench press/i');
+    await rests('to-row', '/row/i');
+    await rests('to-curl', '/curl/i');
+  } },
   { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
     await snap('start-first-deaf', 'You have never used this. You just opened it, in a browser that cannot listen.');
     await h.tap('start');
@@ -141,6 +218,14 @@ export const WALKS = [
     await h.tap('usual-light');
     await h.run(2);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.until(counts('follow'), 40);
+    await h.run(14);
+    await snap('set-touch', 'You are in the middle of a set, in a browser that cannot listen.');
+    await h.tap('options');
+    await snap('set-touch-options', 'You are in a set and pressed Options.');
+    await h.tap('options');
+    await h.until(counts('finished'), 90);
+    await snap('set-touch-reached', 'You just did the last rep, in a browser that cannot listen.');
     for (let n = 0; n < 8; n += 1) { await h.oneSet(); await h.run(3); if (await h.up('ask')) break; }
     await snap('checkin-guess', 'You just finished your first set with a weight that was a guess.');
     await h.press('#rir-row button:nth-of-type(3)');
@@ -286,7 +371,11 @@ export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'si
     const cdp = await Cdp.open(browser.ws);
     try { for (let job = queue.shift(); job; job = queue.shift()) got.push(await shoot(cdp, { site: site.url, laptop: lap.url }, job[0], job[1], out, only)); } finally { await browser.stop(); }
   };
-  try { await Promise.all([worker(), worker(), worker(), worker()]); } finally { site.close(); lap.close(); }
+  const ends = await Promise.allSettled(Array.from({ length: Math.min(4, queue.length) }, worker)); // one that fails lets the others put their Chrome away
+  site.close();
+  lap.close();
+  const failed = ends.find((e) => e.status === 'rejected');
+  if (failed) throw failed.reason;
   const rows = got.flatMap((g) => g.rows).sort((a, b) => a.size.localeCompare(b.size) || a.state.localeCompare(b.state));
   const trouble = got.flatMap((g) => g.trouble);
   writeFileSync(join(out, 'states.json'), JSON.stringify({ rows, trouble }, null, 1));
@@ -298,7 +387,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
   const from = Date.now();
-  const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: opt('--walk') ? WALKS.filter((w) => w.name.includes(opt('--walk'))) : WALKS });
+  const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: opt('--walk') ? WALKS.filter((w) => opt('--walk').split(',').some((n) => w.name.includes(n))) : WALKS });
   console.log(JSON.stringify({ ...r, seconds: Math.round((Date.now() - from) / 1000) }, null, 1));
   process.exit(r.trouble.length ? 1 : 0);
 }
