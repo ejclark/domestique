@@ -1,0 +1,180 @@
+/**
+ * The lifter's skeleton: give it a pose in plain words (where the hips are, how
+ * the trunk leans, where the hands and feet must be) and it answers where every
+ * bone goes. Hands and feet are solved from their targets, so they cannot slide.
+ *
+ * Space is in metres, y up. The lifter's own axes at rest: +x their left, +y up,
+ * +z out of the chest. Each bone's answer is { p: where its near end is, q: how it
+ * is turned from rest }. No page and no three.js here: tests run it as it is.
+ */
+import { add, sub, mul, dot, cross, len, unit, square, mix, clamp, slerp, swing, align, qmul, qinv, turn, about, rad, between, NONE } from './maths.js';
+
+export const SIDES = ['L', 'R'];
+/** +1 for the lifter's left, -1 for their right (rest x). */
+export const sign = (s) => (s === 'L' ? 1 : -1);
+/** How far a joint may go, degrees: the elbow and knee off straight, the wrist and ankle off their middle. */
+export const LIMITS = { elbow: [0, 150], knee: [0, 150], wrist: 40, ankle: [-35, 55] };
+
+/** Facts about the body at rest, worked out once from body.json's bones. */
+export function makeRig(bones) {
+  const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
+  const head = (n) => bones[at[n]].head;
+  const limb = (s) => {
+    const [S, E, W] = ['upperarm01', 'lowerarm01', 'wrist'].map((n) => head(`${n}.${s}`));
+    const [H, K, A] = ['upperleg01', 'lowerleg01', 'foot'].map((n) => head(`${n}.${s}`));
+    const mid = head(`finger3-1.${s}`), [i, p] = [head(`finger2-1.${s}`), head(`finger5-1.${s}`)];
+    const u = unit(sub(E, S)), f = unit(sub(W, E)), point = unit(sub(mid, W)), row = unit(square(sub(p, i), point));
+    const palm = mul(cross(point, row), -sign(s));
+    return {
+      arm: { u, f, n: unit(cross(u, f)), l1: len(sub(E, S)), l2: len(sub(W, E)) },
+      hand: { point, row, palm, hold: add(mul(point, len(sub(mid, W)) * 0.93), mul(palm, 0.031)) },
+      leg: { u: unit(sub(K, H)), f: unit(sub(A, K)), n: [1, 0, 0], l1: len(sub(K, H)), l2: len(sub(A, K)) },
+    };
+  };
+  const rig = { bones, at, head, L: limb('L'), R: limb('R'), sole: head('foot.L')[1] };
+  for (const s of SIDES) {
+    const w = [2, 3, 4, 5].map((n) => wrapFinger(rig, s, n)); if (!w[3][0]) w[3] = w[2]; // the little finger starts too near to feel its way: it follows its neighbour
+    rig[s].hand.wrap = w; rig[s].hand.thumb = wrapThumb(rig, s);
+  }
+  return rig;
+}
+
+/** How far a finger's middle line stays off the middle of a handle: the handle's radius and half the finger. */
+const CLEAR = 0.0225;
+/** How far each joint of a finger bends to lie on a handle without going into it, degrees: each part turns in until it touches. */
+function wrapFinger(rig, s, n) {
+  const { row, hold } = rig[s].hand, o = sign(s), W = rig.head(`wrist.${s}`), C = add(W, hold);
+  let p = rig.head(`finger${n}-1.${s}`), q = NONE; const bend = [];
+  for (let k = 1; k <= 3; k++) {
+    const b = rig.bones[rig.at[`finger${n}-${k}.${s}`]], bone = sub(k < 3 ? rig.head(`finger${n}-${k + 1}.${s}`) : b.tail, b.head);
+    let best = 0;
+    for (let d = 0; d <= 105; d += 1) {
+      const v = turn(qmul(q, about(row, o * d)), bone); let near = Infinity;
+      for (let i = 1; i <= 6; i++) near = Math.min(near, len(square(sub(add(p, mul(v, i / 6)), C), row)));
+      if (near >= CLEAR) best = d; else if (d > 12) break;
+    }
+    bend.push(best); q = qmul(q, about(row, o * best)); p = add(p, turn(q, bone));
+  }
+  return bend;
+}
+
+/** The thumb's three turns when the hand is closed: across the palm, under the handle, its tip up against the first two fingers. */
+function wrapThumb(rig, s) {
+  const { row, palm, point, hold } = rig[s].hand, W = rig.head(`wrist.${s}`), C = add(W, hold);
+  const goal = add(C, add(mul(palm, 0.036), add(mul(point, -0.004), mul(row, -0.012)))), under = add(C, add(mul(palm, 0.02), add(mul(point, -0.034), mul(row, -0.03))));
+  const names = [1, 2, 3].map((k) => `finger1-${k}.${s}`), q = [NONE, NONE, NONE], bone = names.map((n, k) => sub(k < 2 ? rig.head(names[k + 1]) : rig.bones[rig.at[n]].tail, rig.head(n)));
+  const ends = () => { const p = [rig.head(names[0])]; q.forEach((r, k) => p.push(add(p[k], turn(r, bone[k])))); return p; };
+  for (let i = 0; i < 40; i++) for (const k of [2, 1, 0]) {
+    const p = ends(), aim = k === 0 && i < 6 ? [p[1], under] : [p[3], goal], r = slerp(NONE, swing(sub(aim[0], p[k]), sub(aim[1], p[k])), k === 0 ? 0.35 : 0.2);
+    for (let n = k; n < 3; n++) q[n] = qmul(r, q[n]);
+  }
+  return q;
+}
+
+/** Two bones from a to a target, the middle joint toward `pole`. Answers the joints and the hinge's axis. */
+export function reach(a, target, pole, l1, l2, maxBend = 150) {
+  const v = sub(target, a), d = unit(v);
+  const least = Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(rad(maxBend)));
+  const D = clamp(len(v), least, l1 + l2 - 1e-4);
+  const p = unit(square(pole, d));
+  const along = (D * D + l1 * l1 - l2 * l2) / (2 * D), out = Math.sqrt(Math.max(l1 * l1 - along * along, 0));
+  const mid = add(a, add(mul(d, along), mul(p, out))), end = add(a, mul(d, D));
+  return { mid, end, n: cross(p, d), miss: len(sub(end, target)), bend: between(sub(mid, a), sub(end, mid)) };
+}
+
+/**
+ * Solve a pose.
+ * pose: {
+ *   hips: [x, y, z], pelvis, chest, head: turns (see facing()),
+ *   blades: { back, up } degrees the shoulder blades are drawn back and lifted (both sides),
+ *   arms: { L, R: { wrist: [x,y,z] | fn(shoulder), pole: direction, handle: direction | null, level: 0..1, curl: 0..1, hand: turn? } },
+ *   legs: { L, R: { ankle: [x,y,z], pole: direction, foot: turn } },
+ * }
+ * @returns {{ bones: {p: number[], q: number[]}[], joints: object, grip: object, off: object }}
+ */
+export function solve(rig, pose) {
+  const out = rig.bones.map(() => null), J = {}, off = {}, grip = {};
+  const put = (name, p, q) => { out[rig.at[name]] = { p, q }; return out[rig.at[name]]; };
+  /** Hang a bone off the one above it, turned by q. */
+  const hang = (name, q) => { const b = rig.bones[rig.at[name]], up = out[rig.at[b.parent]]; return put(name, add(up.p, turn(up.q, sub(b.head, rig.head(b.parent)))), q); };
+
+  // the trunk: the hips' middle is the lowest spine joint; the bend is shared out up the back
+  const { pelvis, chest } = pose, headQ = pose.head ?? chest;
+  put('root', add(pose.hips, turn(pelvis, sub(rig.head('root'), rig.head('spine05')))), pelvis);
+  const curve = pose.curve ?? [0.06, 0.34, 0.62, 0.86, 1];
+  ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'].forEach((n, i) => hang(n, slerp(pelvis, chest, curve[i])));
+  ['neck01', 'neck02', 'neck03', 'head'].forEach((n, i) => hang(n, slerp(chest, headQ, [0.3, 0.6, 0.85, 1][i])));
+
+  for (const s of SIDES) {
+    const o = sign(s), { arm, hand, leg } = rig[s];
+    // ---- the leg
+    const want = pose.legs[s];
+    hang(`pelvis.${s}`, pelvis);
+    const hip = add(out[rig.at[`pelvis.${s}`]].p, turn(pelvis, sub(rig.head(`upperleg01.${s}`), rig.head(`pelvis.${s}`))));
+    const K = reach(hip, want.ankle, want.pole, leg.l1, leg.l2);
+    const thigh = align(leg.u, leg.n, sub(K.mid, hip), K.n), shin = align(leg.f, leg.n, sub(K.end, K.mid), K.n);
+    const loose = qmul(swing(turn(pelvis, leg.u), sub(K.mid, hip)), pelvis);
+    put(`upperleg01.${s}`, hip, slerp(loose, thigh, 0.5)); hang(`upperleg02.${s}`, thigh);
+    put(`lowerleg01.${s}`, K.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
+    put(`foot.${s}`, K.end, want.foot);
+    // ---- the arm
+    const a = pose.arms[s], b = { back: 0, up: 0, ...pose.blades, ...a.blade };
+    const blade = qmul(chest, qmul(about([0, 1, 0], o * b.back), about([0, 0, 1], o * b.up)));
+    hang(`clavicle.${s}`, slerp(chest, blade, 0.6)); hang(`shoulder01.${s}`, blade);
+    const S = add(out[rig.at[`shoulder01.${s}`]].p, turn(blade, sub(rig.head(`upperarm01.${s}`), rig.head(`shoulder01.${s}`))));
+    const wrist = typeof a.wrist === 'function' ? a.wrist(S, arm) : a.wrist;
+    const E = reach(S, wrist, typeof a.pole === 'function' ? a.pole(S, arm) : a.pole, arm.l1, arm.l2);
+    const u = sub(E.mid, S), f = unit(sub(E.end, E.mid));
+    const upper = align(arm.u, arm.n, u, E.n), fore = align(arm.f, arm.n, f, E.n);
+    // the hand: straight on from the forearm, its row of knuckles along the handle
+    let H = a.hand?.point ? align(hand.point, hand.palm, a.hand.point, a.hand.palm) : a.hand ?? fore;
+    if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.point, hand.row, unit(square(point, h)), h); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.row, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
+    const arm0 = qmul(swing(turn(blade, arm.u), u), blade);
+    put(`upperarm01.${s}`, S, slerp(arm0, upper, 0.45)); hang(`upperarm02.${s}`, slerp(arm0, upper, 0.9));
+    // the forearm's own turn (palm up or down) is shared between its two halves
+    const roll = align(hand.point, hand.row, f, turn(H, hand.row));
+    put(`lowerarm01.${s}`, E.mid, slerp(fore, twistOf(fore, roll, arm.f), 0.18)); hang(`lowerarm02.${s}`, slerp(fore, twistOf(fore, roll, arm.f), 0.62));
+    put(`wrist.${s}`, E.end, H);
+    // ---- the fingers close round the handle
+    const curl = a.curl ?? 0.25, axis = hand.row;
+    for (let n = 1; n <= 5; n++) {
+      let q = H;
+      for (let k = 1; k <= 3; k++) {
+        const name = `finger${n}-${k}.${s}`;
+        if (n === 1) q = qmul(H, slerp(NONE, hand.thumb[k - 1], curl > 0.9 ? 1 : curl * 0.5));
+        else q = qmul(q, about(axis, o * (curl > 0.9 ? hand.wrap[n - 2][k - 1] : FINGER[k - 1] * curl)));
+        const b2 = rig.bones[rig.at[name]], up = k === 1 ? out[rig.at[`wrist.${s}`]] : out[rig.at[b2.parent]], from = k === 1 ? rig.head(`wrist.${s}`) : rig.head(b2.parent);
+        put(name, add(up.p, turn(up.q, sub(b2.head, from))), q);
+      }
+    }
+    J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: K.mid, ankle: K.end };
+    grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.row), q: H };
+    off[s] = { wrist: E.miss, ankle: K.miss, elbowBend: E.bend, kneeBend: K.bend, wristBend: between(turn(H, hand.point), f) };
+  }
+  J.hips = pose.hips; J.neck = out[rig.at.neck01].p; J.head = out[rig.at.head].p;
+  J.crown = add(J.head, turn(headQ, [0, CROWN, 0]));
+  return { bones: out, joints: J, grip, off };
+}
+/** Head joint to the top of the head, metres. */
+export const CROWN = 0.165;
+/** A gripping wrist tips back a little, degrees, so the handle sits over the forearm. */
+const COCK = 14;
+const FINGER = [72, 92, 48];
+
+/** q with only as much of `to` as is a turn about the limb's own length (rest direction d). */
+function twistOf(q, to, d) {
+  const r = qmul(qinv(q), to), k = dot(r, d), l = Math.hypot(k, r[3]);
+  return l < 1e-6 ? q : qmul(q, [d[0] * k / l, d[1] * k / l, d[2] * k / l, r[3] / l]);
+}
+
+/**
+ * The way a trunk part is turned: lean 0 upright, 90 on the back; the belly faces the foot end
+ * of the bench (-x) when upright, the ceiling when lying. roll: tipped to the lifter's left, twist: turned to it.
+ */
+export function facing(lean, { roll = 0, twist = 0 } = {}) {
+  const base = align([0, 1, 0], [1, 0, 0], [Math.sin(rad(lean)), Math.cos(rad(lean)), 0], [0, 0, 1]);
+  return qmul(base, qmul(about([0, 1, 0], twist), about([0, 0, 1], -roll)));
+}
+/** A foot flat on the floor, toes `out` degrees off the bench's line, heel up by `lift` degrees. */
+export function planted(s, out = 12, lift = 0) { return qmul(about([0, 1, 0], -90 + sign(s) * out), about([1, 0, 0], lift)); }
+void NONE; void mix;

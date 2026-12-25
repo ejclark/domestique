@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>lesson</title><style>html,body{margin:0;background:#02050b;height:100%}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { loadBody } from '/src/lifter3d/body.js';
+import { settle, undersides, SEAT, onBench, lying, PRESS } from '/src/lifter3d/poses.js';
+import * as L from '/src/lifter3d/lessons.js';
+import { BENCH } from '/src/lifter3d/bench.js';
+const W = innerWidth, H = innerHeight, gl = document.createElement('canvas'), body = await loadBody(), stage = makeStage(gl, body, { width: W, height: H }), low = undersides(body);
+const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');
+const put = (p) => settle(body.rig, p, (s) => low(s) - BENCH.top).solved;
+/** One line in a pill, and a frame round the picture in the same tone. */
+function say({ ok, text, show }) {
+  if (show < 0.01) return; const k = H / 720, tone = ok ? L.TONE.right : L.TONE.wrong; x.save(); x.globalAlpha = show; x.strokeStyle = tone; x.lineWidth = 12 * k; x.beginPath(); x.roundRect(8 * k, 8 * k, W - 16 * k, H - 16 * k, 16 * k); x.stroke();
+  x.font = `800 ${38 * k}px system-ui, "Liberation Sans", sans-serif`; const w = x.measureText(text).width + 130 * k, y = H - 100 * k, l = (W - w) / 2; x.fillStyle = '#02050be6'; x.lineWidth = 3 * k; x.beginPath(); x.roundRect(l, y, w, 72 * k, 36 * k); x.fill(); x.stroke();
+  x.lineWidth = 9 * k; x.lineCap = x.lineJoin = 'round'; x.beginPath(); const m = [l + 48 * k, y + 36 * k]; if (ok) { x.moveTo(m[0] - 15 * k, m[1]); x.lineTo(m[0] - 4 * k, m[1] + 12 * k); x.lineTo(m[0] + 17 * k, m[1] - 13 * k); } else { x.moveTo(m[0] - 13 * k, m[1] - 13 * k); x.lineTo(m[0] + 13 * k, m[1] + 13 * k); x.moveTo(m[0] + 13 * k, m[1] - 13 * k); x.lineTo(m[0] - 13 * k, m[1] + 13 * k); } x.stroke();
+  x.fillStyle = tone; x.textBaseline = 'middle'; x.fillText(text, l + 88 * k, y + 38 * k); x.restore();
+}
+const pts = [0, 0.5, 1].flatMap((u) => [SEAT.x, SEAT.x + SEAT.tooFar].flatMap((q) => { const j = put(onBench(u, q)).joints; return [j.crown, ...['L', 'R'].flatMap((s) => [j[s].elbow, j[s].knee, [j[s].ankle[0] - 0.2, 0, j[s].ankle[2]], [j[s].ankle[0] + 0.05, 0, j[s].ankle[2]]])]; }));
+const cam = fit({ from: [-0.75, 1.3, 3.2], to: [0.4, 0.68, 0], fov: 28 }, [...pts, [0.86, 0, 0.33], [1.36, 0.45, 0]], W / H, [0.04, 0.04, 0.17, 0.05]);
+stage.lifter.work(['chest']);
+const over = { from: [-1.25, 2.55, 0], to: [0.5, 0.6, 0], fov: 30 }, tight = [0, 1].flatMap((k) => [L.elbows.mistake, {}].map((h) => { const s = put(lying(k, { ...PRESS, ...h })); return ['L', 'R'].flatMap((d) => [-0.16, 0.16].map((e) => [s.grip[d].at[0], s.grip[d].at[1] + 0.13, s.grip[d].at[2] + e])).concat([s.joints.crown, [0.08, 0.6, 0.2], [0.08, 0.6, -0.2]]); })).flat();
+const CAM = { seat: cam, elbows: fit(over, tight, W / H, [0.03, 0.03, 0.17, 0.04]) };
+window.shot = (sec, name = new URLSearchParams(location.search).get('of') ?? 'seat') => { const f = L[name].at(sec), s = put(f.pose);
+  stage.mark({ seat: f.seat, touch: f.touch, fan: f.fan, sore: f.sore, solved: s, shade: f.shade && { solved: put(f.shade.pose), show: f.shade.show } }); stage.draw(s, CAM[name], { held: !!f.held, load: f.load ?? 0 });
+  x.drawImage(gl, 0, 0, W, H); say(f.say); if (f.dark > 0) { x.fillStyle = `rgba(2,5,11,${f.dark})`; x.fillRect(0, 0, W, H); } return true; };
+window.ready = true; shot(1);
+</script>
