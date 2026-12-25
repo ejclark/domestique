@@ -1,20 +1,15 @@
-# Temporary: what the live site answers when the night's run fails, and the run on its own. Removed in the next commit.
+# Temporary: the live run two pages at a time, on three machines. Removed in the next commit.
 name: try-live
 on:
   push:
     branches: [claude/ride-chaos-yot0yb]
 jobs:
-  as-at-night:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: for i in 1 2; do npm run -s e2e -- --url https://ejclark.github.io/domestique/ | cut -c1-330 | grep -E "^(pass|FAIL|left)" || true; echo ROUND; done
   alone:
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm run -s e2e -- --url https://ejclark.github.io/domestique/ | cut -c1-330
+        shell: bash -o pipefail {0}

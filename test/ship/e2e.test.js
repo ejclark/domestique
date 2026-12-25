@@ -98,8 +98,9 @@ test('the scenarios cover the core paths', () => {
 
 test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {
   const live = SCENARIOS.filter(liveToo).map((s) => s.name);
-  for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds', 'a new version']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
+  for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
   assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
+  assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
   assert.ok(!live.includes('a ride on two devices'), 'its home is a server on this machine: a public page can\'t reach it');
   const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
   assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');

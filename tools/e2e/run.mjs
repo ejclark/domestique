@@ -977,11 +977,17 @@ const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 const LONGEST_MS = 280000;
 
 /**
- * What the live site is asked too. Not what a stand-in answers (a made-up Claude, intervals.icu or microphone, or a home
- * on this machine): that says nothing about the live site that the local run hasn't, and a public page can't reach a home
- * on this machine at all. @param {{name: string, here?: boolean}} s
+ * What the live site is asked too: a check that opens the address it is given, and that no stand-in answers. The updates
+ * bring two builds and a server of their own (their `run` takes no address), a made-up Claude, intervals.icu or microphone
+ * says nothing about the live site that the local run hasn't, and a public page can't reach a home on this machine.
+ * @param {{name: string, here?: boolean, run: Function}} s
  */
-export const liveToo = (s) => !s.here && !/\(mock\)/.test(s.name);
+export const liveToo = (s) => !s.here && s.run.length > 1 && !/\(mock\)/.test(s.name);
+/**
+ * Pages open at a time against the live site. Six opened some 150 files each, fast enough that GitHub Pages answered 429,
+ * too many requests, for a while: from Dec 23 the night's run failed on that, eleven paths at a time, with nothing wrong.
+ */
+const AT_ONCE_LIVE = 2;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
@@ -1020,7 +1026,7 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);
       }
     };
-    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !picked.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
