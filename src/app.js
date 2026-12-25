@@ -573,11 +573,12 @@ function saveLog() {
   return written;
 }
 let missed = 0; // saves in a row the phone had no room for
+let warned = false; // he has been told so aloud
 /** Told on the screen for as long as it lasts, and aloud once: a ride that isn't written down is gone if the page closes. @param {boolean} written */
 function roomFor(written) {
   const was = missed;
   missed = written ? 0 : missed + 1;
-  if (missed === 2) voice.say("Your phone is out of room, so I can't write this ride down. Keep the page open, and save it at the end.", 'warn');
+  if (missed >= 2 && !warned) warned = voice.say("Your phone is out of room, so I can't write this ride down. Keep the page open, and save it at the end.", 'warn');
   if (Math.min(was, 2) !== Math.min(missed, 2)) health.set('room', missed >= 2 ? 'full' : null);
 }
 /** Sensors a resumed ride had and this page has not heard from: a button each on the ride screen, until they connect. */
@@ -807,6 +808,8 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   laps.start(resumeData?.laps);
   open = null;
   missed = 0;
+  warned = false;
+  health.set('room', null);
   rideOn(demo);
   // a practice ride is for looking, so it starts hushed; Show me promises the voice, and says how many intervals it plays
   talk?.ready({ quiet: was ? was.hushed : demo && !played, practice: demo });
