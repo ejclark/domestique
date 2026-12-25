@@ -10,7 +10,7 @@
  *        [--walked architect,data] [--verdict pass|changes] [--phase explore|exploit]
  *        [--skills review] [--base <rev>] [--dry]
  *
- * Run it on the branch before the pull request is marked ready: rows pushed after the merge never reach main (ADR 0048).
+ * Run it on the branch before the pull request merges: rows pushed later never reach main (ADR 0048).
  * It refuses, and writes nothing, while a push he will notice has not been
  * asked "can he now do the thing?" (tools/kit/done.mjs, ADR 0071).
  *
@@ -116,7 +116,7 @@ export function close(f, now = new Date()) {
   else if (!f.dry && latest(asked, sha)) keep(askedIn, asked, sha, 'closed', latest(asked, sha).says, now);
   const pretend = work ? standIns(work.message) : [];
   if (pretend.length && !latest(asked, sha)?.settled) out.push(`tell him what it was tried on: the hand-back says ${pretend.join(', ')}, so "it works" is not known for his phone yet`);
-  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs; only then is the pull request marked ready`);
+  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs (its turn to go out? mark the pull request ready first: docs/ship-safety.md)`);
   return out;
 }
 

@@ -61,7 +61,7 @@ repeat. Trial, Dec 23: one job repeated its old mistake in 7 runs of 7 without t
 and in 0 of 5 with it: shown as they edited (3) or named in the brief (2). Matching lessons to files by path and words showed the right one for 9 of 38 past repeats, so a reader picks.
 After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
 appends the fixed rows, review rows and stream line, and prints the lenses
-that sha needs; commit that and push once more, before the pull request is marked ready.
+that sha needs; commit that and push once more, before the pull request merges (`docs/ship-safety.md`, step 3).
 
 ## Stream log line (one per push)
 `/mnt/project-files/domestique/streams/<stream>.log`:

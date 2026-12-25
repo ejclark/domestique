@@ -41,5 +41,7 @@ main it has nothing to wait for.
 - GitHub ignores `merge=union` (ADR 0024), so two open changes that both add a log row can show as conflicted: run `push.mjs` again.
 - Two clashing changes can turn main red; the live site stays on the last good build and the next change must fix it.
 - A check outside `test` (thumb-press, the nightly) doesn't hold a merge.
-- GitHub counts a skipped `test` as passed. It is skipped only on runs that aren't pull requests; never start `deploy.yml` by hand on a branch.
+- GitHub can count a skipped check as passed, and `test` is skipped on runs that aren't pull requests: never start `deploy.yml` by hand on a branch.
+- A ready pull request can wait in silence (a conflict starts no check), so the stall watch fails on one that has sat for 30 minutes.
+- Going back means the rule off first, then a revert: `docs/ship-safety.md`.
 - Whoever holds back releases (one at a time, none at night) now does it by leaving pull requests as drafts.

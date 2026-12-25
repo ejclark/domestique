@@ -193,6 +193,8 @@ function main(dry) {
     if (lenses) console.log(lenses);
   } catch { /* router missing or failed: push anyway */ }
   if (dry) { console.log(`dry run: would push ${head} to ${branch}`); return 0; }
+  const there = sh(`git ls-remote origin "refs/heads/${branch}"`, { cwd: root }).split('\t')[0];
+  if (there === sh('git rev-parse HEAD', { cwd: root }).trim()) { console.log(`nothing new: ${branch} is already at ${head} on GitHub, so no new check starts`); return 0; }
   try {
     execFileSync('git', ['push', '-q', '-u', 'origin', `HEAD:refs/heads/${branch}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (e) {

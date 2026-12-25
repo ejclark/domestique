@@ -50,11 +50,16 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
    In that order, because GitHub takes auto-merge only while something is still
-   to pass: a pull request that is already green is refused. A push after the
-   merge never reaches main.
+   to pass. Already green with nothing left to push? Tell the owner, who
+   presses Merge. A push after the merge never reaches main.
 4. GitHub merges once `test` is green, and the merge is the push that starts the
    ship above. Whoever marked it ready follows it until it is live. If GitHub
-   calls it conflicted it waits without a word: run `node tools/ci/push.mjs`.
+   calls it conflicted no check starts and it waits: run
+   `node tools/ci/push.mjs`. The stall watch fails on a ready pull request that
+   has sat for 30 minutes.
+5. **Main red after a merge** (two changes that clash): the live site stays on
+   the last good build, and every release after it fails too until a new pull
+   request fixes or reverts it.
 
 Refused by GitHub or by a safety check: stop, tell the owner, take no other
 route. **Off switch** (the owner's): untick "Allow auto-merge" in the
@@ -63,8 +68,13 @@ repository's settings, and nothing merges by itself.
 **The rule on main** (a branch ruleset, the owner's): a pull request is
 required, with 0 approvals; the status check `test`, from GitHub Actions, must
 pass; not "up to date"; nobody on the bypass list, because sessions act as the
-owner; deletions and force pushes blocked. Set to Disabled, main takes direct
-pushes again.
+owner; deletions and force pushes blocked.
+
+**Going back to direct pushes** (the owner's, in this order): set the rule to
+Disabled; press Revert on the pull request that brought in ADR 0048; when
+`test` is green on the revert, merge it. The rule alone isn't enough: today's
+push tool never pushes main, and with the rule off a red pull request can be
+merged by hand.
 
 ## Stall watch
 `.github/workflows/stall-watch.yml` checks every 15 minutes that no site

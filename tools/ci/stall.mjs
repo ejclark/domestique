@@ -13,7 +13,8 @@
  * for its tests, 12 for the ship) and takes about 5; a newer push replaces any
  * waiting one, so a healthy queue deploys anything within ~25 minutes. Not a stall: docs-only changes, a
  * deliberate rollback still in place, or a live version that can't be read
- * (the smoke check owns a broken site). Prints one line; never throws.
+ * (the smoke check owns a broken site). Also fails on a pull request marked
+ * ready that has not moved past the limit (ADR 0048). Never throws.
  */
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -53,6 +54,18 @@ export function stalled({ live, cmp, lastRun, now, limitMin }) {
   return { stalled: true, reason: `STALL: ${d.reason}; oldest undeployed commit ${first.sha.slice(0, 7)} is ${minutes} min old (limit ${limitMin})`, minutes };
 }
 
+/**
+ * Pull requests marked ready that nobody's check is moving (ADR 0048): a conflict starts no check, and a red one just sits.
+ * Only this repo's own branches: a stranger's pull request waits for the owner, not for a machine.
+ * @param {object[]} prs open pull requests from GitHub's list
+ */
+export function sitting(prs, now, limitMin) {
+  return (prs || [])
+    .filter((p) => !p.draft && p.head?.repo?.full_name && p.head.repo.full_name === p.base?.repo?.full_name)
+    .map((p) => ({ number: p.number, minutes: Math.round((now - new Date(p.updated_at)) / 60000) }))
+    .filter((p) => p.minutes > limitMin);
+}
+
 const gh = (path) => {
   try { return JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
 };
@@ -70,5 +83,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const lastRun = gh(`repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=1`)?.workflow_runs?.[0] ?? null;
   const r = stalled({ live, cmp, lastRun, now: new Date(), limitMin: Number(opt('--limit', 30)) });
   console.log(r.reason);
-  process.exitCode = r.stalled ? 1 : 0;
+  const waits = sitting(gh(`repos/${REPO}/pulls?state=open&per_page=100`), new Date(), Number(opt('--limit', 30)));
+  for (const w of waits) console.log(`SITTING: pull request ${w.number} is marked ready and has not moved for ${w.minutes} min: a conflict, a red check, or auto-merge is off. Run node tools/ci/push.mjs on its branch, or make it a draft again.`);
+  process.exitCode = r.stalled || waits.length ? 1 : 0;
 }

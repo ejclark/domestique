@@ -96,6 +96,7 @@ test('the push lands on the branch and leaves main alone; a branch that moved on
     assert.equal(git(b, 'ls-remote', 'origin', 'refs/heads/main'), main, 'main did not move');
     git(b, 'merge-base', '--is-ancestor', mine, 'HEAD'); // main came in by merge: the cited sha survives (throws if not)
     const tip = git(b, 'ls-remote', 'origin', 'refs/heads/work');
+    assert.match(push().stdout, /nothing new: work is already at/, 'a second run says that no check starts');
     git(b, 'reset', '-q', '--hard', 'HEAD~1');
     git(b, 'commit', '-q', '--allow-empty', '-m', 'another line of work');
     const second = push();

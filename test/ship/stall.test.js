@@ -1,7 +1,7 @@
 /** Deploy stall watch (tools/ci/stall.mjs): an undeployed site change older than the limit fails the watch. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stalled } from '../../tools/ci/stall.mjs';
+import { sitting, stalled } from '../../tools/ci/stall.mjs';
 
 const now = new Date('2026-12-19T21:00:00Z');
 const commit = (sha, at) => ({ sha, commit: { committer: { date: at } } });
@@ -44,4 +44,11 @@ test('a merged branch counts from its merge, not from its old commits; waiting m
   const late = stalled({ ...base, cmp: { status: 'ahead', files, commits: [...old, waiting, c('merge02', '2026-12-19T20:59:00Z', 'merge00', 'other')] } });
   assert.equal(late.stalled, true);
   assert.equal(late.minutes, 40);
+});
+
+test('a ready pull request that has sat past the limit is named; drafts, fresh ones and strangers\' are not', () => {
+  const pr = (number, over = {}) => ({ number, draft: false, updated_at: '2026-12-19T20:15:00Z', head: { repo: { full_name: 'o/r' } }, base: { repo: { full_name: 'o/r' } }, ...over });
+  const prs = [pr(1), pr(2, { draft: true }), pr(3, { updated_at: '2026-12-19T20:45:00Z' }), pr(4, { head: { repo: { full_name: 'x/r' } } }), pr(5, { head: { repo: null } })];
+  assert.deepEqual(sitting(prs, now, 30), [{ number: 1, minutes: 45 }]);
+  assert.deepEqual(sitting(null, now, 30), [], 'a list that could not be read raises no alarm');
 });
