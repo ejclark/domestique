@@ -83,6 +83,7 @@ picture, below the title bar (y 32+), clear of other labels and the head.
 ```sh
 node --test test/strength/technique.test.js   # format, cues, geometry, colors
 node tools/strength/technique.mjs --read <lift-id>   # its angles; without --read: where it misses its sheet
+node tools/strength/muscles.mjs <lift-id>            # what it works, by head or part; a new lift needs a line in src/strength/muscle-parts/lifts.js
 node tools/strength/frames.mjs /tmp/<you> --only <lift-id> --thumb --morph
 ```
 Look at every PNG before pushing. The tests also pin: limbs keep length, hands and feet reach marks, feet on the floor or a support, captions fit 5 lines.

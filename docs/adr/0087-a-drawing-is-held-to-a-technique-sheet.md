@@ -30,6 +30,10 @@ and a panel said "elbows 45°" beside an arm drawn at 19. A copied fault can hur
   still teach another lift. A fresh reader, told nothing, sees only the pictures, says how he would do it, and answers a few questions
   from the sheet, each with "saw" or "guessed", and names what the pictures leave open. A point is taught only if he saw it. One reader
   a lift, two more when the first is unsure, and only when the drawing changed. Answers are kept (`readings.json`).
+- **What a lift works, by head or part** (`src/strength/muscle-parts/`, `tools/strength/muscles.mjs`; Eric's idea, Dec 25): one table for
+  the drawings, the 3D body and the words. Each part has a level (main, helps, braces), one source, and a number only where that source
+  gives one. "Unknown" is an answer: no study of ours tells the biceps' inner head apart. The tests hold it to each sheet's muscles, and
+  to more and less, never on and off: every part of a lift's main muscle is listed (the back, a group of muscles, is the exception).
 
 ## Options
 - **A person or a fresh reader judges each picture**: readers passed these drawings four times; a side view hides the angle from them too.
