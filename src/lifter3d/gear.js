@@ -6,7 +6,7 @@ import * as T from './vendor/three.js';
 import { makeDialBell } from './dial-bell.js';
 import { tube, rod, slab, turned, moved, mesh } from './shapes.js';
 
-export { makeBench, prop, rungs, moving } from './bench-frame.js';
+export { makeBench, prop, rungs, moving, slotSeat } from './bench-frame.js';
 const both = (f) => [f(1), f(-1)].flat();
 
 /** Pounds -> [whole length, head across] in inches: a maker's published table for fixed dumbbells (README). */

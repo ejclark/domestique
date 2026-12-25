@@ -45,13 +45,30 @@ function slotted(name, z) {
   const edge = [[a - 0.04, off + 0.041], [b + 0.022, off + 0.041], [b + 0.036, off + 0.022], [b + 0.036, -0.026], [a - 0.036, -0.026], [a - 0.056, 0], [a - 0.056, off + 0.012]];
   const put = ([u, w]) => { const p = onBeam(name, u, w); return [p[0], p[1]]; }; return plate(edge.map(put), 0.005, z, [hole.map(put)]);
 }
-/** The numbers beside the back's slots, as a strip on the plate. */
-function numbers() {
-  if (typeof document === 'undefined') return null; const us = BACK_NOTCHES.map((d) => notch('back', d).u), a = Math.min(...us) - 0.02, b = Math.max(...us) + 0.03, W = 1024, H = 72, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.font = '700 52px system-ui, "Liberation Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; us.forEach((u, i) => x.fillText(BACK_NOTCHES[i], ((u - a + ({ 0: 0.012, 15: -0.006 }[BACK_NOTCHES[i]] ?? 0)) / (b - a)) * W, H / 2)); // 15 and 0 sit close: apart, or they read as 150
-  const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const long = b - a, m = new T.Mesh(new T.PlaneGeometry(long, (long * H) / W), new T.MeshBasicMaterial({ map, transparent: true, opacity: 0.75, depthWrite: false })), { v } = beam('back');
-  m.position.set(...onBeam('back', (a + b) / 2, 0.012)); m.position.z = 0.0417; m.rotation.z = Math.atan2(v[1], v[0]); return m; // it reads right from his left; the far side is seen against the light
+const NOTCHES = { back: BACK_NOTCHES, seat: SEAT_NOTCHES }, LIT = '#5fd4ff';
+/** The strip of a slotted plate that carries the numbers: from a to b down the beam, its middle w off the beam's middle line, high metres. */
+const strip = (name) => { const us = NOTCHES[name].map((d) => notch(name, d).u); return { us, a: Math.min(...us) - 0.03, b: Math.max(...us) + 0.03, w: 0.0165, high: 0.032 }; };
+/**
+ * The angle etched under each slot, on both sides of both plates, with a short line up to its slot. light(name, deg, show): that one number
+ * lights up, 0..1. Two pictures a ladder: all of them, and the lit one laid over.
+ */
+function etched(g) {
+  const lit = {}; if (typeof document === 'undefined') return () => {}; const px = 5200; // points a metre
+  for (const name of Object.keys(NOTCHES)) {
+    const { us, a, b, w, high } = strip(name), { v } = beam(name); lit[name] = { deg: null, sides: [] };
+    for (const side of [1, -1]) { // from his left the plate is read one way along the beam, from his right the other
+      const way = Math.sign(v[0]) * side, W = Math.round((b - a) * px), H = Math.round(high * px), at = (u) => (way > 0 ? u - a : b - u) * px;
+      const sheet = () => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; x.font = '700 88px system-ui, "Liberation Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; return { x, map }; };
+      const write = (x, i, color) => { const t = String(NOTCHES[name][i]).replace('-', '\u2212'), m = at(us[i]), n = at(us[i] + (name === 'back' ? { 0: 0.004, 15: -0.003 }[NOTCHES.back[i]] ?? 0 : 0)); /* 15 and 0 sit close: apart, or they read as 150 */ for (const [c, d] of color ? [[color, 0]] : [['#000', -3], ['#e6edf8', 0]]) { x.fillStyle = c; x.fillText(t, n, H * 0.63 + d); x.fillRect(m - 4, d + 2, 8, H * 0.2); } };
+      const lay = (map, opacity, out) => { const m = new T.Mesh(new T.PlaneGeometry(b - a, high), new T.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false })); m.position.set(...onBeam(name, (a + b) / 2, w)); m.position.z = side * (0.0417 + out); m.rotation.order = 'ZYX'; m.rotation.z = Math.atan2(v[1], v[0]) + (v[0] < 0 ? Math.PI : 0); m.rotation.y = side > 0 ? 0 : Math.PI; g.add(m); return m; };
+      const all = sheet(); us.forEach((_, i) => write(all.x, i)); lay(all.map, 0.85, 0);
+      const one = sheet(), m = lay(one.map, 0, 0.0004); m.visible = false; lit[name].sides.push({ m, draw: (i) => { one.x.clearRect(0, 0, W, H); one.x.shadowColor = LIT; one.x.shadowBlur = 26; write(one.x, i, LIT); write(one.x, i, LIT); one.map.needsUpdate = true; } });
+    }
+  }
+  return (name, deg, show = 1) => { const l = lit[name], i = NOTCHES[name].indexOf(deg); if (i < 0) show = 0; else if (l.deg !== deg) { l.deg = deg; l.sides.forEach((s) => s.draw(i)); } for (const { m } of l.sides) { m.visible = show > 0.01; m.material.opacity = show; } };
 }
+/** Where a camera stands to read a ladder of slots (a seat for swing.js): square on, close, from his left. */
+export const slotSeat = (name) => { const { us, w } = strip(name), at = onBeam(name, (Math.min(...us) + Math.max(...us)) / 2, w + 0.02); return name === 'back' ? { at, round: 8, up: 8, tall: 0.34, slide: 0 } : { at, round: -14, up: 8, tall: 0.24, slide: 0 }; };
 
 /** The bench as a group with set({ incline, seat }). paint: { pad, board, steel, dark, bright }. */
 export function makeBench(paint) {
@@ -85,7 +102,7 @@ export function makeBench(paint) {
     tube([upright, cap - 0.006, 0], [upright, cap, 0], 0.09, 0.09), tube([fx - 0.1, 0.004, 0], [fx + 0.105, 0.004, 0], 0.196, 0.008), // rubber: the upright's cap, under the front foot, the rear foot's ends
     ...both((s) => tube([rx, ry, s * (wide - 0.05)], [rx, ry, s * wide], 0.068, 0.06, [1, 0, 0])), ...both((s) => rod([rx + 0.05, 0.033, s * 0.2], [rx + 0.05, 0.033, s * 0.225], 0.032, 28)),
   ], paint.dark));
-  const nums = numbers(); if (nums) g.add(nums);
+  g.userData.light = etched(g); // light('back' or 'seat', degrees or null, 0..1)
   const posts = { back: new T.Group(), seat: new T.Group() }; // each post lies along x from where it hangs, and is turned into place
   for (const [name, a] of Object.entries(posts)) {
     const l = POSTS[name].long, isBack = name === 'back', hold = isBack ? l * 0.52 : l;

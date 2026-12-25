@@ -69,3 +69,9 @@ dumbbell on end, so there only the words carry it.
 `dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms half under the top one, fingers up round its
 front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
 `tools/lifter3d/cup.mjs` is the search that found it.
+
+## Reading the bench's slots
+Every slot has its angle etched beside it: seat -15, 0, 10, 20 and back 0, 15, 30, 45, 60, 75, 85. The pin really stands in the slot of the angle set.
+- Two camera spots for a rest or a set-up scene: `slotSeat('seat')` and `slotSeat('back')` (`bench-frame.js`), seats for `camera()` in `swing.js`.
+- Light the number to find: `stage.bench.userData.light('back', 30, show)`, show 0 to 1; `light('back', null)` puts it out.
+- Move the pin from slot to slot: `stage.bench.userData.move('back', 0, 30, t)`, t 0 to 1.

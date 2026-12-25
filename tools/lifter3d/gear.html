@@ -6,13 +6,15 @@ import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
 import { backdrop, makeFloor, makeLights } from '/src/lifter3d/light.js';
 import { makeDialBell, makeStand, STAND } from '/src/lifter3d/dial-bell.js';
 import { makeBell, makeBench } from '/src/lifter3d/gear.js';
+import { slotSeat } from '/src/lifter3d/bench-frame.js';
+import { camera } from '/src/lifter3d/swing.js';
 import { DIAL, SETTINGS } from '/src/lifter3d/dial-stack.js';
 import { paint } from '/src/lifter3d/lifter.js';
 const L = LOOKS[LOOK], W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
 const scene = new T.Scene(); scene.background = backdrop(L.back); const { reflect, front } = makeLights(r, scene, L, { shadow: 2048 }); scene.add(makeFloor(L));
 const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [c, a, m = 0]]) => [k, paint(c, a, m, { envMap: reflect, envMapIntensity: L.room.power })])), cam = new T.PerspectiveCamera(24, W / H, 0.05, 40), all = new T.Group(); scene.add(all);
 const up = STAND.floor + DIAL.r; const add = (g, x, y, z, flat = true) => { if (flat) g.rotation.z = -Math.PI / 2; g.position.set(x, y, z); all.add(g); };
-const look = (from, to) => { cam.position.set(...from); cam.lookAt(...to); front?.position.set(...from); front?.target.position.set(...to); };
+const look = (from, to, fov = 24) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...from); cam.lookAt(...to); front?.position.set(...from); front?.target.position.set(...to); };
 const kept = new Map(), one = (name, make) => { if (!kept.has(name)) kept.set(name, make()); return kept.get(name); }; // built once: a film asks for hundreds of pictures
 const dial = (lb) => one(`d${lb}`, () => makeDialBell(lb, wear)), stand = (lb) => one(`s${lb}`, () => makeStand(lb, wear));
 window.shot = (lb, view = 'stand') => {
@@ -26,6 +28,15 @@ window.shot = (lb, view = 'stand') => {
 // the bench on its own, and stepping through its slots: bench({ incline, seat }, 'front' | 'side' | 'end' | 'under')
 const FROM = { front: [[-2.1, 0.95, 2.1], [0.2, 0.33, 0]], side: [[0.25, 0.5, 3.3], [0.28, 0.42, 0]], end: [[-1.25, 0.42, 0.85], [-0.16, 0.26, 0]], under: [[1.5, 0.42, 1.7], [0.42, 0.22, 0]] };
 window.bench = (set, view = 'front') => { all.clear(); const b = one('bench', () => makeBench(wear)); b.userData.set(set); all.add(b); look(...FROM[view]); r.render(scene, cam); };
+// a ladder of slots up close, one number lit: slots('back' | 'seat', degrees)
+window.slots = (name, deg, set = { [name === 'back' ? 'incline' : 'seat']: deg }) => { all.clear(); const b = one('bench', () => makeBench(wear)); b.userData.set(set); b.userData.light(name, deg); all.add(b); const s = camera(slotSeat(name)); look(s.from, s.to, s.fov); r.render(scene, cam); };
+// both ladders, one after the other: the number to find lights up, the pin goes there, the camera moves on to the back
+window.ladders = (sec) => {
+  const soft = (u) => { const x = Math.min(Math.max(u, 0), 1); return x * x * (3 - 2 * x); }, b = one('bench', () => makeBench(wear)), [a, z] = [slotSeat('seat'), slotSeat('back')], go = soft((sec - 4.4) / 1.8), mix = (p, q) => p + (q - p) * go; all.clear(); all.add(b);
+  b.userData.set({}); if (sec < 6.4) b.userData.move('seat', 0, 10, (sec - 1.3) / 1.4); else { b.userData.set({ seat: 10 }); b.userData.move('back', 0, 30, (sec - 7.4) / 1.6); }
+  b.userData.light('seat', 10, soft((sec - 0.4) / 0.4) * (1 - soft((sec - 4) / 0.4))); b.userData.light('back', 30, soft((sec - 6.4) / 0.4));
+  const s = camera({ at: a.at.map((v, i) => mix(v, z.at[i])), round: mix(a.round, z.round), up: 8, tall: mix(a.tall, z.tall) + 0.35 * Math.sin(Math.PI * go), slide: 0 }); look(s.from, s.to, s.fov); r.render(scene, cam);
+};
 // setting it: the seat up a slot at a time, then the back. Each step moves, then waits.
 const SETS = [['seat', 0, 10], ['seat', 10, 20], ['seat', 20, 0], ['back', 0, 30], ['back', 30, 45], ['back', 45, 0]], STEP = 1.9, WAIT = 0.6;
 window.adjust = (sec) => {
