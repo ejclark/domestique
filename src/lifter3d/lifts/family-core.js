@@ -3,6 +3,7 @@ import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, rea
 import { align } from '../maths.js';
 import { solve } from '../rig.js';
 import { skinOf, gap } from './skin.js';
+import { settleOn } from './move.js';
 
 // ---- standing on the edge of a plate
 /** The plate's flat top over the floor, metres, and how far in from its near edge the ball of the foot stands. */
@@ -36,6 +37,13 @@ export function restingAt(body, name, make, { bones, from, up = [0, 1, 0], insid
   const skin = skinOf(body, bones); let h = start;
   for (let n = 0; n < 5; n++) h -= (gap(skin.at(solve(body.rig, make(h))), from, up, inside) + sunk) / up[1];
   return (seen[name] = h);
+}
+/** Where the hips go so he touches more than one pad (seat and back): make(hips) is the pose with them there. Found once a body and kept. */
+export function settledAt(body, name, make, rests, start) {
+  const seen = found.get(body) ?? found.set(body, {}).get(body); if (seen[name]) return seen[name];
+  const down = settleOn(body, rests); let hips = start;
+  for (let n = 0; n < 6; n++) hips = down(make(hips)).pose.hips;
+  return (seen[name] = hips);
 }
 /** A foot on the end of a shin that points along `shin`, its toes toward `toe`; pointed: degrees the toes point away, 0 square to the shin. */
 export const footOn = (shin, toe, pointed = 0) => qmul(align([0, -1, 0], [0, 0, 1], shin, toe), about([1, 0, 0], pointed));
