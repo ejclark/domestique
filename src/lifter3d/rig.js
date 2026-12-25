@@ -119,6 +119,8 @@ export function solve(rig, pose) {
     put(`upperleg01.${s}`, hip, slerp(loose, thigh, 0.5)); hang(`upperleg02.${s}`, thigh);
     put(`lowerleg01.${s}`, K.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
     put(`foot.${s}`, K.end, want.foot);
+    if (rig.at[`knee.${s}`]) put(`knee.${s}`, K.mid, slerp(thigh, shin, 0.5));
+    if (rig.at[`fold.${s}`]) put(`fold.${s}`, hip, slerp(pelvis, slerp(loose, thigh, 0.3), 0.5)); // skin between belly and thigh turns half as far
     // ---- the arm
     const a = pose.arms[s], b = { back: 0, up: 0, ...pose.blades, ...a.blade };
     const blade = qmul(chest, qmul(about([0, 1, 0], o * b.back), about([0, 0, 1], o * b.up)));
@@ -133,9 +135,11 @@ export function solve(rig, pose) {
     if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.bar, hand.point, h, point); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.bar, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
     const arm0 = qmul(swing(turn(blade, arm.u), u), blade);
     put(`upperarm01.${s}`, S, slerp(arm0, upper, 0.45)); hang(`upperarm02.${s}`, slerp(arm0, upper, 0.9));
+    if (rig.at[`cap.${s}`]) put(`cap.${s}`, S, slerp(blade, slerp(arm0, upper, 0.25), 0.5)); // and so does the shoulder's cap
     // the forearm's own turn (palm up or down) is shared between its two halves
     const roll = align(hand.point, hand.row, f, turn(H, hand.row));
     put(`lowerarm01.${s}`, E.mid, slerp(fore, twistOf(fore, roll, arm.f), 0.18)); hang(`lowerarm02.${s}`, slerp(fore, twistOf(fore, roll, arm.f), 0.62));
+    if (rig.at[`elbow.${s}`]) put(`elbow.${s}`, E.mid, slerp(out[rig.at[`upperarm02.${s}`]].q, out[rig.at[`lowerarm01.${s}`]].q, 0.5));
     put(`wrist.${s}`, E.end, H);
     // ---- the fingers close round the handle
     const curl = a.curl ?? 0.25, axis = hand.row;
