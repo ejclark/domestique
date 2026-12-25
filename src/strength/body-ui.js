@@ -6,7 +6,7 @@
  */
 import { bodyView, bodyWords, areaWorkout, areaChoices, areaWeek, AREAS } from './areas.js';
 import { bodySvg, areaAt, sideFor, showsOn, BOX } from './body-map.js';
-import { cardSvg, repBox } from './card.js';
+import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 
 const $ = (id) => document.getElementById(id);
@@ -48,7 +48,7 @@ export function wireBody({ store, onStart }) {
     const move = c.items.length === 1 ? moveFor(c.items[0].ex) : null;
     const b = c.items.length > 1 ? el('button', { type: 'button', className: 'st-ghost st-bm-both', textContent: c.go })
       : el('button', { type: 'button', className: 'st-bm-card' },
-        el('span', { className: 'st-bm-pic', innerHTML: move ? cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) : '' }), el('b', { textContent: c.name }), el('span', { className: `st-bm-start${i ? '' : ' st-first'}`, textContent: c.go }));
+        el('span', { className: 'st-bm-pic', innerHTML: move ? stillPic(move) : '' }), el('b', { textContent: c.name }), el('span', { className: `st-bm-start${i ? '' : ' st-first'}`, textContent: c.go }));
     b.addEventListener('click', () => start(c));
     return b;
   }

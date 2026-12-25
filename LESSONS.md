@@ -64,8 +64,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 174]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 177]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words; film what moves; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 174]
 ### Performance
 - Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders run after first paint [66, 74]
@@ -746,3 +746,8 @@ Rule: parts that share a place are photographed in pairs, each with each, in bot
 Each draft passed its own tests. Joined, one gave the line under the lifter to how to hold the weight, the other waited for that line before it
 moved, so a new lift's lesson stood still for the whole rest. Later the same line said "Weights end over your face", the mistake, with nothing
 to tell it from an instruction. Rule: after a join, live each side's own walk on the joined page, and look at every place two sides now share.
+
+## 177. The better-looking picture was the worse teacher (Dec 25, the 3D lifter as still pictures)
+Swapping the drawings on the how-to sheet for pictures of the 3D lifter dropped some 30 cues written inside the drawings, and every arrow; it looked right to its builder.
+Three fresh readers in a row would rather copy from the old drawings (6, 6 and 5 of 7 against 5, 5 and 4), also after the words and arrows were back: the working muscle hardly shows.
+Rule: before replacing a picture that teaches, list what the old one says (words, arrows, marks, color) and have a test hold the new one to it; then ask a fresh reader to copy from each.

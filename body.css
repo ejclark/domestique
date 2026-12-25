@@ -41,7 +41,8 @@
 /* What it can start: a card a lift, all of it the button; both, under them */
 .st-bm-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 .st-lift button.st-bm-card { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding: 8px; text-align: center; }
-.st-bm-pic svg { display: block; width: 100%; height: 110px; }
+.st-bm-pic :is(svg, img) { display: block; width: 100%; height: 110px; }
+.st-bm-pic img { height: auto; aspect-ratio: 1; } /* the whole of him: at the drawing's height his head was cut off */
 .st-bm-pic svg > rect:first-child { fill: none; stroke: none; } /* the card is the frame */
 .st-bm-card b { align-self: center; font: 700 16px/1.2 var(--font-num); }
 .st-bm-start { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--muted); font: 700 16px/1.2 var(--font-text); }
@@ -60,7 +61,7 @@
   .st-lift #body > .st-sheet-bar { grid-column: 1 / -1; }
   .st-lift #body > .st-bm-map { grid-area: 2 / 1 / 5 / 2; align-self: start; --bm-h: clamp(220px, calc(100 * var(--dvh) - 104px), 440px); }
   .st-lift #body > .st-bm-go { align-content: start; margin-top: 8px; }
-  .st-bm-pic svg { height: min(170px, calc(100 * var(--dvh) - 330px)); min-height: 60px; }
+  .st-bm-pic :is(svg, img) { aspect-ratio: auto; height: min(170px, calc(100 * var(--dvh) - 330px)); min-height: 60px; }
   /* Your gear (gear-ui.js): four across, so every piece is there to find; nothing to swipe with a mouse */
   .st-lift #gear-cards { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 4px 0 12px; }
 }

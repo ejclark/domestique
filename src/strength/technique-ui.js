@@ -22,6 +22,7 @@ import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, cardSvg, c
 import { FigureClock } from './figure-clock.js';
 import { paint } from './in3d.js';
 import { loadSvg } from './load-ui.js';
+import { stillPic, flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,7 @@ const DRY_MS = 700;
 export function liftCard(l, kit) {
   const move = moveFor(l.id);
   const pic = move
-    ? el('span', { className: 'st-tile-pic', innerHTML: cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) })
+    ? el('span', { className: 'st-tile-pic', innerHTML: stillPic(move) })
     : el('span', { className: 'st-tile-pic st-ph', textContent: 'Picture coming' });
   const bare = l.load.load === 'body';
   const dose = el('span', { className: 'st-tile-dose' }, el('b', { textContent: l.sets }), l.each ? el('span', { textContent: l.each }) : null);
@@ -214,6 +215,8 @@ export function closeSheet() {
 export function wireTechnique() {
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
+  // a picture that doesn't come (no signal on a first visit) gives its place to the drawing
+  document.addEventListener?.('error', (e) => { const n = e.target; if (n?.className === 'st-still') n.outerHTML = flat(moveFor(n.dataset.lift)); }, true);
 }
 
 let demo = null; // { id, raf }
