@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Bakes the lifter's body from the MakeHuman base mesh (CC0, src/lifter3d/body/SOURCE.md)
- * into one small file the page can load: rest-pose points, triangles, and which bones move each point.
+ * into one small file the page can load: rest-pose points, triangles, which bones move each point, and how hollow the skin is there.
  *   node tools/lifter3d/bake.mjs <folder with 3dobjs/ rigs/ targets/>
- * A neutral athletic build, mixed from the pack's own shapes. It is nobody's likeness: the face is smoothed away.
+ * A neutral athletic build, mixed from the pack's own shapes. The muscles are drawn on by muscle.mjs. It is nobody's likeness: the face is smoothed.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -15,7 +15,7 @@ const SRC = process.argv[2];
 const OUT = process.argv[3] ?? fileURLToPath(new URL('../../src/lifter3d/body/', import.meta.url));
 const read = (f) => readFileSync(join(SRC, f), 'utf8');
 
-/** The build: [shape file, how much]. Race and look are an even mix; muscle sits between average and full. */
+/** The build: [shape file, how much]. Race and look are an even mix; full muscle, on the lean side: how big he is comes from WANT below. */
 const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?? 0.6), IDEAL = Number(process.env.IDEAL ?? 0.8), SOFT = Number(process.env.SOFT ?? 0);
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
 const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
@@ -98,7 +98,7 @@ show('before'); if (process.env.GIRTHS) console.error('wanted', JSON.stringify(W
 for (let n = 0; n < 3; n++) {
   const g = girths(), r = Object.fromEntries(Object.keys(g).map((k) => [k, (WANT[k] - (DRAWN[k] ?? 0)) / g[k]]));
   letOut(['upperarm01', 'lowerarm01', 'wrist'], ['upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist'], [[0.05, 1], [0.5, r.arm], [0.95, 1 + (r.arm + r.forearm - 2) * 0.12], [1.2, r.forearm], [1.55, (r.forearm + r.wrist) / 2], [1.9, r.wrist], [2, 1 + (r.wrist - 1) * 0.6]]);
-  letOut(['upperleg01', 'lowerleg01', 'foot'], ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'], [[0, 1], [0.24, r.thigh], [0.95, (r.thigh + r.calf) / 2], [1.3, r.calf], [1.86, r.ankle], [2, 1]]);
+  letOut(['upperleg01', 'lowerleg01', 'foot'], ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'], [[0, 1], [0.24, r.thigh], [0.95, 1 + (r.thigh + r.calf - 2) * 0.25], [1.28, r.calf], [1.62, 1 + (r.calf + r.ankle - 2) * 0.2], [1.88, r.ankle], [2, 1]]);
   // the trunk and neck: in and out round the spine, level by level
   const S = spotOf('upperarm01.L')[1], N = spotOf('neck01')[1], waistAt = spotOf('spine04')[1] + 0.03, levels = [[waistAt - 0.13, 1], [waistAt, r.waist], [S - 0.1, r.chest], [S + 0.02, 1], [N - 0.02, 1], [N + 0.035, r.neck], [N + 0.1, 1]], trunk = new Set(Object.keys(at0).filter((b) => /spine|neck|root|pelvis|breast|clavicle/.test(b)).map((b) => at0[b]));
   for (const i of allIds) { const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (trunk.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue; const y = V[i][1], n2 = levels.findIndex(([u]) => u > y); if (n2 <= 0) continue; const [a, b] = [levels[n2 - 1], levels[n2]], f = 1 + (a[1] + (b[1] - a[1]) * step(a[0], b[0], y) - 1) * w; V[i][0] *= f; V[i][2] = 0.01 + (V[i][2] - 0.01) * f; }
@@ -203,8 +203,7 @@ const band = shell(bandAt, (a) => bandAt(a) + 14.5, 4, bump);
 // eyes: plain balls under the lids, so nothing is hollow
 const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 // a plain face still has eyes that look, brows and a mouth: shade only
-for (const s of ['l', 'r']) { const e = [...new Set(groups[`helper-${s}-eye`].flat())], z = Math.max(...e.map((i) => V[i][2])), m = mean(e); for (const i of e) ink.set(i, Math.hypot(V[i][0] - m[0], V[i][1] - m[1]) < 0.0062 && V[i][2] > m[2] ? -4 : 1.2); void z;
-  if (process.env.GIRTHS) console.error('eye', m, z);
+for (const s of ['l', 'r']) { const e = [...new Set(groups[`helper-${s}-eye`].flat())], m = mean(e); for (const i of e) ink.set(i, Math.hypot(V[i][0] - m[0], V[i][1] - m[1]) < 0.0062 && V[i][2] > m[2] ? -4 : 1.2);
   for (const i of bodyIds) { const x = (V[i][0] - m[0]) * (s === 'l' ? 1 : -1), y = V[i][1] - m[1] - 0.021 + ((x - 0.006) / 0.03) ** 2 * 0.006; if (V[i][2] > m[2] - 0.02) { const k = Math.exp(-((y / 0.0045) ** 2)) * (1 - step(0.02, 0.03, Math.abs(x))); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 2.4); } } }
 const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], shorts, hair, band };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));

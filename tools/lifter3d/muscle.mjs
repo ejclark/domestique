@@ -52,11 +52,10 @@ export function sculpt({ V, ids, near, normal, joints, strokes, plates = [], amo
   // a point named on the body, found on its skin
   const find = (on, [a, b, c]) => {
     if (c !== undefined) return [a, b, c];
-    let best = null, far = 9;
-    if (on === 'front' || on === 'back') { const s = on === 'front' ? 1 : -1; for (const p of left) { const e = Math.hypot(p[0] - a, p[1] - b) - (p[2] * s) * 0.04; if (e < far) { far = e; best = p; } } return [a, b, best[2]]; }
-    const [p0, p1, , d, f, side] = limbs[on], mid = add(p0, mul(sub(p1, p0), a)), t = (b * Math.PI) / 180, way = add(mul(f, Math.cos(t)), mul(side, Math.sin(t)));
+    if (on === 'front' || on === 'back') { let best = null, far = 9; const s = on === 'front' ? 1 : -1; for (const p of left) { const e = Math.hypot(p[0] - a, p[1] - b) - (p[2] * s) * 0.04; if (e < far) { far = e; best = p; } } return [a, b, best[2]]; }
+    const [p0, p1, , , f, side] = limbs[on], mid = add(p0, mul(sub(p1, p0), a)), t = (b * Math.PI) / 180, way = add(mul(f, Math.cos(t)), mul(side, Math.sin(t)));
     let r = 0; for (const p of left) { const v = sub(p, mid), h = dot(v, way), e = Math.hypot(len(square(v, way))); if (h > 0 && e < 0.022 && h < 0.13) { const k = h - e * 0.3; if (k > r) r = k; } }
-    void d; void best; return add(mid, mul(way, r || 0.04));
+    return add(mid, mul(way, r || 0.04));
   };
   const lines = strokes.map((s) => ({ ...s, pts: s.line.map((p) => find(s.on, p)) }));
   let lift = new Map(), paint = new Map();
@@ -92,9 +91,9 @@ export const STROKES = [
   // chest and shoulders
   { on: 'front', line: [[0, 1.4], [0, 1.33], [0, 1.25]], w: 0.009, d: -0.0045, ink: -0.5 },
   { on: 'front', line: [[0.02, 1.411], [0.07, 1.413], [0.13, 1.424], [0.185, 1.428]], w: 0.009, d: 0.004, ink: 0.5 },
-  { on: 'front', line: [[0.05, 1.432], [0.09, 1.44], [0.13, 1.446]], w: 0.014, d: -0.007 },
-  { on: 'front', line: [[0.05, 1.394], [0.11, 1.402], [0.155, 1.404]], w: 0.01, d: -0.003 },
-  { on: 'front', line: [[0.15, 1.408], [0.178, 1.375], [0.2, 1.335], [0.212, 1.305]], w: 0.01, d: -0.005 },
+  { on: 'front', line: [[0.05, 1.432], [0.09, 1.44], [0.13, 1.446]], w: 0.015, d: -0.006, ink: -0.4 },
+  { on: 'front', line: [[0.05, 1.394], [0.11, 1.402], [0.155, 1.404]], w: 0.012, d: -0.0025, ink: -0.2 },
+  { on: 'front', line: [[0.15, 1.408], [0.178, 1.375], [0.2, 1.335], [0.212, 1.305]], w: 0.012, d: -0.0045, ink: -0.4 },
   // belly
   { on: 'front', line: [[0, 1.235], [0, 1.16], [0, 1.06], [0, 1.0]], w: 0.01, d: -0.0045 },
   { on: 'front', line: [[0.008, 1.19], [0.035, 1.192], [0.066, 1.2]], w: 0.01, d: -0.004 },
@@ -111,12 +110,12 @@ export const STROKES = [
   { on: 'front', line: [[0.016, 1.42, 0.075], [0.04, 1.475, 0.062], [0.066, 1.535, 0.035], [0.076, 1.57, 0.01]], w: 0.011, d: 0.004, ink: 0.3 },
   { on: 'front', line: [[0, 1.425], [0, 1.41]], w: 0.013, d: -0.006 },
   // back
-  { on: 'back', line: [[0, 1.45], [0, 1.3], [0, 1.15], [0, 1.02]], w: 0.013, d: -0.006 },
+  { on: 'back', line: [[0, 1.45], [0, 1.3], [0, 1.15], [0, 1.02]], w: 0.014, d: -0.005, ink: -0.3 },
   { on: 'back', line: [[0.075, 1.4], [0.085, 1.3], [0.06, 1.24]], w: 0.014, d: -0.004 },
   { on: 'back', line: [[0.035, 1.2], [0.04, 1.12], [0.038, 1.04]], w: 0.024, d: 0.004, ink: 0.2 },
   // shoulder cap, biceps and triceps
   { on: 'arm', line: [[0.08, 80], [0.22, 92]], w: 0.036, d: 0.01, ink: 0.2, ends: false },
-  { on: 'arm', line: [[0.12, 28], [0.3, 50], [0.5, 78]], w: 0.012, d: -0.009, ink: -0.7 },
+  { on: 'arm', line: [[0.12, 28], [0.3, 50], [0.5, 78]], w: 0.013, d: -0.0075, ink: -0.3 },
   { on: 'arm', line: [[0.12, 155], [0.3, 135], [0.5, 105]], w: 0.012, d: -0.0072, ink: -0.7 },
   { on: 'arm', line: [[0.5, 80], [0.7, 72], [0.95, 62]], w: 0.011, d: -0.0072, ink: -0.7 },
   { on: 'arm', line: [[0.35, -78], [0.6, -76], [0.92, -66]], w: 0.012, d: -0.009, ink: -0.7 },

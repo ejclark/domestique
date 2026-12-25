@@ -73,10 +73,11 @@ export function makeBell(r = 0.082) {
 
 /**
  * The muscles that can light up: an outline drawn on the body at rest, seen from its front or back, on the lifter's left
- * (mirrored to the right). [x from the middle, y from the floor], metres. root: where its fibres run to.
+ * (mirrored to the right), 14 mm inside the muscle's edge: the green grows out by that much, which rounds its corners.
+ * [x from the middle, y from the floor], metres. root: where its fibres run to.
  */
 export const MUSCLES = {
-  chest: { view: 'front', edge: [[0.01, 1.385], [0.07, 1.396], [0.145, 1.392], [0.198, 1.364], [0.212, 1.336], [0.192, 1.29], [0.165, 1.257], [0.12, 1.238], [0.06, 1.236], [0.01, 1.25]], root: [0.215, 1.35] },
+  chest: { view: 'front', edge: [[0.02, 1.382], [0.07, 1.389], [0.142, 1.386], [0.186, 1.36], [0.197, 1.334], [0.18, 1.297], [0.156, 1.27], [0.117, 1.252], [0.062, 1.25], [0.02, 1.258]], root: [0.215, 1.35] },
 };
 const EDGE = 10; // the most corners an outline may have
 const WEAR = { skin: () => paint(COLOR.skin, 0.64), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
@@ -105,7 +106,7 @@ export function makeBody(body) {
 varying vec3 vRest; varying vec3 vRestN; varying float vTone; uniform float load; uniform vec3 green; uniform vec2 outline[${EDGE}]; uniform int corners; uniform float front; uniform vec2 root; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 float inside() { vec2 p = vec2(abs(vRest.x), vRest.y); float d = 9.0, s = 1.0; vec2 a = outline[0]; for (int i = 0; i < ${EDGE}; i++) if (i == corners - 1) a = outline[i];
   for (int i = 0; i < ${EDGE}; i++) { if (i >= corners) break; vec2 b = outline[i], e = a - b, w = p - b, q = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0); d = min(d, dot(q, q)); bvec3 c = bvec3(p.y >= b.y, p.y < a.y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; a = b; }
-  return smoothstep(-0.007, 0.003, -s * sqrt(d)) * smoothstep(-0.02, 0.02, vRest.z * front) * smoothstep(-0.05, 0.25, vRestN.z * front); }
+  return smoothstep(-0.019, -0.009, -s * sqrt(d)) * smoothstep(-0.02, 0.02, vRest.z * front) * smoothstep(-0.05, 0.25, vRestN.z * front); }
 float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y, -v.x); return 0.5 + 0.5 * sin(a * 62.0 + sin(length(v) * 30.0) * 0.5); }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 cave = vTone < 0.0 ? mix(vec3(1.0), vec3(0.40, 0.27, 0.25), -vTone) : vec3(1.0 + 0.22 * vTone); float w = load > 0.0 ? inside() : 0.0; float thread = mix(1.0, 0.89 + 0.11 * fibres(), w); diffuseColor.rgb = mix(diffuseColor.rgb, green * mix(0.2, 1.0, load) * thread, w * 0.94); diffuseColor.rgb *= mix(cave, vec3(1.0 + min(vTone, 0.0) * 0.5), w); float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * thread * pow(load, 1.7) * 0.3 + red * s * 0.9;');
