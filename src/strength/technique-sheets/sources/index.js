@@ -60,7 +60,7 @@ const KINDS = {
     'vasconcelos-row-angle', 'bridge-review', 'ez-curl-study', 'handgrip-study', 'reverse-fly-study',
   ],
   coaching: [
-    'oxford-tennis-elbow', 'ace-band-use', 'ace-bent-row', 'ace-bulgarian', 'ace-calf-wall', 'ace-chest-press', 'ace-dead-bug',
+    'achilles-insertion', 'plate-edge-maker', 'oxford-tennis-elbow', 'ace-band-use', 'ace-bent-row', 'ace-bulgarian', 'ace-calf-wall', 'ace-chest-press', 'ace-dead-bug',
     'ace-glute-bridge', 'ace-goblet', 'ace-hammer-curl', 'ace-heel-raise', 'ace-incline-fly', 'ace-incline-press',
     'ace-kickback', 'ace-lateral-raise', 'ace-leg-curl', 'ace-lying-triceps', 'ace-machine-row', 'ace-overhead-triceps',
     'ace-pad-curl', 'ace-raise-pinch', 'ace-rdl', 'ace-reverse-crunch', 'ace-reverse-lunge', 'ace-seated-curl',
