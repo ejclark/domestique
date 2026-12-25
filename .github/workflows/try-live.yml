@@ -1,0 +1,28 @@
+# Temporary: why does the second half of the live-site run fail? Removed in the next commit.
+name: try-live
+on:
+  push:
+    branches: [claude/ride-chaos-yot0yb]
+jobs:
+  whole:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          U=https://ejclark.github.io/domestique/
+          (for i in $(seq 1 45); do echo "$(date +%T) $(curl -s -o /dev/null -w '%{http_code} %{time_total}' ${U}src/ride-keep.js)"; sleep 4; done) > /tmp/probe & 
+          npm run -s e2e -- --url $U | cut -c1-200 || true
+          curl -s -D - -o /dev/null ${U}src/ride-keep.js | head -30
+          cat /tmp/probe
+  few:
+    needs: whole
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          for s in "first run" "today page" "front door" "dinner game" "discard a saved ride" "what the phone already holds" "an open ride waits" "stop, resume, done" "two devices" "newcomer" "laps by voice" "one send"; do npm run -s e2e -- --url https://ejclark.github.io/domestique/ --only "$s" | cut -c1-200 | grep -E "^(pass|FAIL)" || true; done
