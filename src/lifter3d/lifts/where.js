@@ -10,11 +10,11 @@ export function whereIs(g, solved, k) {
   if (g.hand) return { at: solved.grip[g.hand].at, axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
-/** How far a shoe bends at the ball of the foot, degrees: all of the heel's lift while the ball is down on something `height` high, nothing once the foot is in the air. */
+/** How far a shoe bends at the ball of the foot, degrees: just enough that its tip lies on what is `height` high and never goes into it; nothing once the foot is clear in the air. */
 function ballUp(solved, s, height) {
   const q = solved.feet?.[s]; if (!q) return 0;
-  const lift = (Math.asin(Math.min(Math.max(-turn(q, [0, 0, 1])[1], -1), 1)) * 180) / Math.PI, ball = add(solved.joints[s].ankle, turn(q, [0, -0.0715, 0.135]));
-  return Math.max(lift, 0) * Math.min(Math.max((0.03 - Math.abs(ball[1] - height)) / 0.015, 0), 1);
+  const asin = (v) => (Math.asin(Math.min(Math.max(v, -1), 1)) * 180) / Math.PI, lift = asin(-turn(q, [0, 0, 1])[1]), ball = add(solved.joints[s].ankle, turn(q, [0, -0.0715, 0.135]));
+  return Math.max(lift - asin(Math.max(ball[1] - height, 0) / 0.061), 0); // 0.061 from the ball to the tip
 }
 /** Points on the outside of a piece of gear, for filling the picture and for finding what touches what. */
 export function edges(g, w) {

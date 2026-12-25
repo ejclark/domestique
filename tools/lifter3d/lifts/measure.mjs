@@ -107,7 +107,7 @@ export function report(lift) {
     // the thigh and the upper arm: how far a hip or shoulder goes
     const hip = STEPS.map((k) => { const s = S(k).s, p = s.bones[body.rig.at.root].q, th = sub(J(k)[d].knee, J(k)[d].hip), local = [dot(th, turn(p, [1, 0, 0])), dot(th, turn(p, [0, 1, 0])), dot(th, turn(p, [0, 0, 1]))]; return { flex: deg(Math.atan2(local[2], -local[1])), out: deg(Math.asin(clamp(local[0] * sign(d) / len(th), -1, 1))) }; });
     if (Math.max(...hip.map((h) => h.flex)) > 128) bad(`${d} hip folds too far`, r1(Math.max(...hip.map((h) => h.flex))), 'up to 128'); if (Math.min(...hip.map((h) => h.flex)) < -25) bad(`${d} hip opens too far behind`, r1(Math.min(...hip.map((h) => h.flex))), '-25 or more');
-    if ((lift.still ?? ['feet']).includes('feet')) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
+    if ((lift.still ?? ['feet']).some((w) => w === 'feet' || w === `${d} foot`)) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }

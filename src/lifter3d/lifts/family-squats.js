@@ -30,5 +30,7 @@ export { add, mix, clamp, smooth, rad, deg, way, swung, limb, openHand, flat, on
 export const TWO_BELLS = [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }, { kind: 'toes' }];
 /** The back leg: up on its ball, knee hanging down and forward. x is where the ball stands. */
 export const backLeg = (s, x, out, lift, height = 0) => ({ ...onBall(s, x, out, lift, { toes: 3, height }), pole: [-1, -0.6, sign(s) * 0.06] });
+/** Share of the way at u of a move that starts and stops softly, as a swinging foot does. */
+export const glide = (u) => { const x = clamp(u); return x * x * x * (10 - 15 * x + 6 * x * x); };
 /** The front leg: flat foot, knee over the toes. */
-export const frontLeg = (s, x, out) => legTo(s, flat(s, x, out, 6), { apart: 0.05 });
+export const frontLeg = (s, x, out) => legTo(s, flat(s, x, out, 6), { apart: 0.02 });
