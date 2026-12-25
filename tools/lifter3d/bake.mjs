@@ -3,7 +3,7 @@
  * Bakes the lifter's body from the MakeHuman base mesh (CC0, src/lifter3d/body/SOURCE.md)
  * into one small file the page can load: rest-pose points, triangles, which bones move each point, and how hollow the skin is there.
  *   node tools/lifter3d/bake.mjs <folder with 3dobjs/ rigs/ targets/>
- * A neutral athletic build, mixed from the pack's own shapes. The muscles are drawn on by muscle.mjs. It is nobody's likeness: the face is smoothed.
+ * A neutral athletic build, mixed from the pack's own shapes. The muscles are drawn on by muscle.mjs. It is nobody's likeness: the face is our own mix of the pack's shapes (FACE).
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -21,9 +21,15 @@ const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
 const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
-const EYES = Number(process.env.EYES ?? 0.12);
+const EYES = Number(process.env.EYES ?? -0.05);
 const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.3), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
-const BUILD = [...EXTRA, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
+/** His face: our own mix of the pack's plain shapes, picked by eye from renders, never from a picture of anyone: a squarer jaw, clear cheekbones, a heavier brow, fuller eyes. */
+const FACE = process.env.FACE ? JSON.parse(process.env.FACE) : [
+  ['head/head-age-incr', 0.4], ['head/head-rectangular', 0.15], ['head/head-oval', 0.12], ['head/head-square', 0.06], ['head/head-fat-decr', 0.15], ['chin/chin-bones-incr', 0.6], ['chin/chin-width-incr', 0.3], ['chin/chin-prominent-incr', 0.3], ['chin/chin-height-incr', 0.15],
+  ...both('cheek/*-cheek-bones-incr', 0.6), ...both('cheek/*-cheek-volume-decr', 0.08), ['forehead/forehead-scale-vert-decr', 0.6], ['forehead/forehead-temple-incr', 0.15], ['eyebrows/eyebrows-trans-forward', 0.18], ['eyebrows/eyebrows-trans-down', 0.08],
+  ...both('eyes/*-eye-scale-incr', 1), ['nose/nose-scale-horiz-decr', 0.35], ['nose/nose-width1-decr', 0.2], ['nose/nose-point-width-decr', 0.5], ['nose/nose-hump-incr', 0.15], ['nose/nose-trans-forward', 0.1],
+  ['mouth/mouth-lowerlip-volume-decr', 0.5], ['mouth/mouth-upperlip-volume-decr', 0.35], ['mouth/mouth-scale-horiz-incr', 0.25], ['mouth/mouth-angles-up', 0.5], ...both('ears/*-ear-wing-decr', 0.3), ...both('ears/*-ear-scale-decr', 0.15), ...both('ears/*-ear-shape-round', 0.8), ...both('ears/*-ear-lobe-incr', 0.3), ...both('eyes/*-eye-corner2-up', 0.7)];
+const BUILD = [...EXTRA, ...FACE, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
 
 // ---- the mesh -------------------------------------------------------------
 const V = [], groups = {};
@@ -61,6 +67,13 @@ const WEIGHTS = Object.entries(JSON.parse(read('rigs/standard/weights.default.js
   groups.body = refine(V, W, groups.body, fine);
   const S = spot(rig['upperarm01.L'].head), belly = (i) => Math.abs(V[i][0]) < 0.155 && V[i][1] < S[1] - 0.12 && V[i][1] > S[1] - 0.38 && V[i][2] > 0.04; // the belly and the ribs once more
   groups.body = refine(V, W, groups.body, (i) => fine(i) && belly(i)); }
+// ---- the hair: where it starts, and a finer scalp so it has a round outline ------------------------------------------------
+/** The middle of the skull. */
+const eye = [0, spot(rig.head.head)[1] + 0.055, spot(rig.head.head)[2] + 0.012];
+/** Where the hair starts, degrees above level seen from the middle of the skull, by the way round (0 the face, 180 behind). */
+const HAIRLINE = [[0, 33.5], [16, 35.5], [34, 39.5], [50, 32], [62, 17], [73, -3], [83, -6], [92, 7], [112, 3], [126, -14], [150, -31], [180, -34]];
+const crown = (i) => { const [x, y, z] = V[i].map((v, a) => v - eye[a]), a = (Math.atan2(Math.abs(x), z) * 180) / Math.PI, n = Math.max(HAIRLINE.findIndex(([u]) => u >= a), 1), [p, q] = [HAIRLINE[n - 1], HAIRLINE[n]]; return (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI - (p[1] + (q[1] - p[1]) * step(p[0], q[0], a)); };
+groups.body = refine(V, W, groups.body, (i) => V[i][1] > eye[1] - 0.02 && Math.abs(V[i][0]) < 0.082 && V[i][1] - eye[1] > 0.02 - 0.3 * Math.max(0, 0.02 - V[i][2] + eye[2] - 0.0) && crown(i) > -9);
 // ---- sized to a trained man ------------------------------------------------------------------------------------------
 /** A tape round a part: the shortest loop round the skin points near a plane (middle, direction), only those within `r` of the middle. Centimetres. */
 function tape(mid, dir, r) {
@@ -161,7 +174,7 @@ const bodyIds = [...new Set(body.flat())];
 // only what is joined to the outside skin: the mesh also carries the inside of the mouth, dropped with the face
 const face = (i) => { const [x, y, z] = V[i], h = J('head'); return step(h[2] + 0.015, h[2] + 0.055, z) * step(h[1] - 0.055, h[1] - 0.02, y) * (1 - step(0.075, 0.1, Math.abs(x))); };
 const keepFace = new Map(bodyIds.map((i) => [i, face(i)]));
-smooth(bodyIds, (i) => keepFace.get(i) * 0.8, 5, 0.5); // a plain sculpted face: nose, mouth and eyes stay, small detail goes
+smooth(bodyIds, (i) => keepFace.get(i) * 0.5, 1, 0.5); // the pack's fine wrinkles go, the lids and lips stay crisp
 const chestZ = J('spine01');
 // the chest: one flat plate of muscle, no fold under it
 const plate = (i) => { const [x, y, z] = V[i]; return step(0.03, 0.06, z) * step(chestZ[1] - 0.13, chestZ[1] - 0.05, y) * (1 - step(chestZ[1] + 0.07, chestZ[1] + 0.13, y)) * (1 - step(0.15, 0.19, Math.abs(x))); };
@@ -218,14 +231,24 @@ const buried = (() => {
 })();
 const skin = body.filter((f) => !f.every(hidden) && !f.every((i) => buried.has(i)));
 
-for (const i of bodyIds) { const [x, y, z] = V[i], k = Math.exp(-(((y - J('head')[1] + 0.04) / 0.0085) ** 2)) * (1 - step(0.02, 0.028, Math.abs(x))) * step(0.115, 0.125, z); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 1.6); } // lips
 // ---- write --------------------------------------------------------------------------------------------------------
 // ---- a short crop: his own scalp a few millimetres out, colored in lifter.js along the same hairline ---------------------
-const eye = [0, J('head')[1] + 0.055, J('head')[2] + 0.012];
-/** Where the hair starts, degrees above level seen from the middle of the skull, by the way round (0 the face, 180 behind). */
-const HAIRLINE = [[0, 45], [30, 43], [48, 38], [62, 25], [74, -4], [82, -5], [90, 7], [112, 3], [126, -14], [150, -31], [180, -34]];
-const crown = (i) => { const [x, y, z] = less(V[i], eye), a = (Math.atan2(Math.abs(x), z) * 180) / Math.PI, n = Math.max(HAIRLINE.findIndex(([u]) => u >= a), 1), [p, q] = [HAIRLINE[n - 1], HAIRLINE[n]]; return (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI - (p[1] + (q[1] - p[1]) * step(p[0], q[0], a)); };
-{ const top = J('head')[1] - 0.03, scalp = bodyIds.filter((i) => V[i][1] > top && !buried.has(i) && Math.abs(V[i][0]) < 0.079), N = normals(body), out2 = new Map(scalp.map((i) => { const e = crown(i), up = (Math.atan2(V[i][1] - eye[1], Math.hypot(V[i][0], V[i][2] - eye[2])) * 180) / Math.PI; return [i, step(0, 16, e) * (0.0025 + 0.0075 * step(15, 60, up))]; })); for (const i of scalp) { V[i] = V[i].map((v, a) => v + N[i][a] * out2.get(i)); if (crown(i) > 0) ink.set(i, 0); } }
+// ---- where his features are, for the picture face.js paints: seen from straight ahead, his left half (the right is its mirror) ----------------
+{ const wanted = (f) => f.some((i) => V[i][2] > eye[2] + 0.02 && V[i][1] > J('head')[1] - 0.09 && V[i][1] < eye[1] + 0.09), tri = (fs) => fs.filter(wanted).flatMap((f) => [[f[0], f[1], f[2]], ...(f.length === 4 ? [[f[0], f[2], f[3]]] : [])]), front = tri(skin), balls = tri(groups['helper-l-eye']);
+  /** How far forward this mesh reaches at x, y. */
+  const reach = (list, x, y) => { let far = -1; for (const [i, j, k] of list) { const a = V[i], b = V[j], c = V[k], d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-14) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue; far = Math.max(far, u * a[2] + v * b[2] + (1 - u - v) * c[2]); } return far; };
+  const at3 = (x, y) => [x, y, reach(front, x, y)].map((v) => +v.toFixed(4)), pts = (ids) => ids.map((i) => V[i].map((v) => +Math.max(v, 0).toFixed(4)));
+  const E = [0, 1, 2].map((a) => { const b = [...new Set(groups['helper-l-eye'].flat())]; return b.reduce((t, i) => t + V[i][a], 0) / b.length; }), up = [], low = [];
+  for (let x = E[0] - 0.02; x < E[0] + 0.022; x += 0.0012) { const seen = []; for (let y = E[1] - 0.012; y < E[1] + 0.013; y += 0.0002) if (reach(balls, x, y) > reach(front, x, y)) seen.push(y); if (seen.length > 2) { up.push(at3(x, Math.max(...seen) + 0.0003)); low.push(at3(x, Math.min(...seen) - 0.0003)); } }
+  const LIPS = { top: [455, 7214, 7219, 7215, 7169, 11956, 7170, 7171, 7172, 7187], low: [492, 7241, 7235, 7166, 7200, 7201, 7202, 10373] }, corner = V[7187], part = []; // the pack's own edge of the lips
+  for (let x = 0; x < corner[0] - 0.001; x += 0.002) { let best = [9, 0]; const mid = V[537][1] + (corner[1] - V[537][1]) * (x / corner[0]) ** 2; for (let y = mid - 0.005; y < mid + 0.005; y += 0.0002) { const z = reach(front, x, y); if (z < best[0]) best = [z, y]; } part.push([x, best[1], best[0] > 0 ? best[0] : reach(front, x, best[1] - 0.003)].map((v) => +v.toFixed(4))); } part.push(pts([7187])[0]);
+  let tip = [-1, 0], base = [9, 0]; for (let y = V[455][1] + 0.004; y < E[1]; y += 0.0004) { const z = reach(front, 0, y); if (z > tip[0]) tip = [z, y]; } for (let y = V[455][1] + 0.003; y < tip[1]; y += 0.0002) { const z = reach(front, 0, y); if (z < base[0]) base = [z, y]; }
+  let chin = [-1, 0]; for (let y = V[492][1] - 0.012; y > V[492][1] - 0.05; y -= 0.0004) { const z = reach(front, 0, y); if (z > chin[0]) chin = [z, y]; }
+  const brow = [[-0.0165, 0.0142], [-0.011, 0.0158], [-0.004, 0.0173], [0.004, 0.0186], [0.012, 0.0193], [0.018, 0.0191], [0.0245, 0.0176], [0.0285, 0.0157]].map(([x, y]) => at3(E[0] + x, E[1] + y));
+  wear.face = { up, low, lips: { top: pts(LIPS.top), low: pts(LIPS.low), part }, brow, tip: at3(0, tip[1]), base: at3(0, base[1]), chin: at3(0, chin[1]), wing: at3(0.0165, tip[1] - 0.001), cheek: at3(0.05, tip[1] + 0.012), bridge: at3(0, E[1] + 0.003), forehead: at3(0, E[1] + 0.045) };
+  if (process.env.GIRTHS) console.error('face', JSON.stringify(wear.face)); }
+{ const top = J('head')[1] - 0.03, scalp = bodyIds.filter((i) => V[i][1] > top && !buried.has(i) && Math.abs(V[i][0]) < 0.079), N = normals(body), out2 = new Map(scalp.map((i) => { const e = crown(i), up = (Math.atan2(V[i][1] - eye[1], Math.hypot(V[i][0], V[i][2] - eye[2])) * 180) / Math.PI; const [x, , z] = less(V[i], eye), wavy = Math.sin(x * 210 + z * 60) * Math.sin(z * 150 - x * 40); const rise = step(-2, 16, e) * (0.001 + 0.009 * step(18, 46, up) * (1 - 0.6 * step(0.045, 0.078, Math.abs(x))) + 0.0045 * step(40, 75, up) * Math.exp(-((x / 0.05) ** 2)) + 0.0011 * wavy * step(30, 50, up)), n = N[i], back = 1.5 * step(0.01, 0.05, z) * (1 - step(50, 78, up)), d = [n[0], n[1] + back, n[2] - back * 0.75], l = Math.hypot(...d); return [i, d.map((v) => (v / l) * rise)]; })); // at the front it stands up and back, so there is no brim over the forehead
+  for (const i of scalp) { const e = crown(i); V[i] = V[i].map((v, a) => v + out2.get(i)[a]); if (e > 0) ink.set(i, 0); } }
 // ---- the headband (kept, not worn unless asked): a shell just off the hair, so its edges are clean lines ------------------------
 const skullF = body.filter((f) => f.some((i) => V[i][1] > J('head')[1] - 0.03)).flatMap((f) => [[f[0], f[1], f[2]], [f[0], f[2], f[3] ?? f[2]]]);
 /** How far the skin is from the middle of the skull in a direction (the farthest crossing). */
@@ -234,6 +257,7 @@ function out(d) {
   for (const [a, b, c] of skullF) { const A = V[a], e1 = V[b].map((v, k) => v - A[k]), e2 = V[c].map((v, k) => v - A[k]); const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2]; if (Math.abs(det) < 1e-12) continue; const t = eye.map((v, k) => v - A[k]), u = (t[0] * p[0] + t[1] * p[1] + t[2] * p[2]) / det; if (u < -1e-6 || u > 1 + 1e-6) continue; const q = [t[1] * e1[2] - t[2] * e1[1], t[2] * e1[0] - t[0] * e1[2], t[0] * e1[1] - t[1] * e1[0]], v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det; if (v < -1e-6 || u + v > 1 + 1e-6) continue; far = Math.max(far, (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det); }
   return far;
 }
+wear.face.hair = Array.from({ length: 37 }, (_, i) => { const a = i * 5, n = Math.max(HAIRLINE.findIndex(([u]) => u >= a), 1), [p, q] = [HAIRLINE[n - 1], HAIRLINE[n]], e = ((p[1] + (q[1] - p[1]) * step(p[0], q[0], a)) * Math.PI) / 180, t = (a * Math.PI) / 180, d = [Math.sin(t) * Math.cos(e), Math.sin(e), Math.cos(t) * Math.cos(e)]; return [a, +(eye[1] + d[1] * out(d)).toFixed(4)]; }); // the hairline as heights, by the way round
 const RING = 56, head = at.head;
 /** A shell between two edges (degrees above level, by the way round: 0 the face), `rows` deep, standing `off(row 0..1)` off the skin. */
 function shell(low, high, rows, off) {
@@ -253,7 +277,9 @@ const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 // a plain face still has eyes that look and brows: lifter.js colors them from where the eyeball is
 const ball = [...new Set(groups['helper-l-eye'].flat())].map((i) => V[i]), look = [0, 1, 2].map((a) => ball.reduce((t, p) => t + p[a], 0) / ball.length); for (const i of new Set([...groups['helper-l-eye'], ...groups['helper-r-eye']].flat())) ink.set(i, 0);
 wear.eye = { at: look.map((v) => +v.toFixed(5)), r: +Math.max(...ball.map((p) => Math.hypot(...less(p, look)))).toFixed(5) }; if (process.env.GIRTHS) console.error('eye', JSON.stringify(wear.eye), Math.min(...ball.map((p) => Math.hypot(...less(p, look)))));
-const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], band };
+// a small dark curtain just behind the lips: they don't quite touch, and the inside of the mouth is not sent
+const curtain = (() => { const n = 7, row = (up) => Array.from({ length: n }, (_, k) => { const x = -0.021 + (0.042 * k) / (n - 1), [, y, z] = V[537], c = V[7187]; V.push([x, y + (c[1] - y) * (x / c[0]) ** 2 + up, z + (c[2] - z) * (x / c[0]) ** 2 - 0.004]); W.push({ [head]: 1 }); ink.set(V.length - 1, -9); return V.length - 1; }), a = row(-0.005), b = row(0.005); return a.slice(1).map((v, k) => [a[k], v, b[k + 1], b[k]]); })();
+const parts = { skin: [...skin, ...eyes.filter((f) => f.some((i) => V[i][2] > look[2] + 0.004)), ...curtain], band };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
 const lo = [0, 1, 2].map((a) => Math.min(...ids.map((i) => V[i][a]))), hi = [0, 1, 2].map((a) => Math.max(...ids.map((i) => V[i][a])));
@@ -276,7 +302,7 @@ for (const s of ['L', 'R']) { const dot = (a, b) => a.reduce((t, v, k) => t + v 
     b.flesh = [0.2, 0.5, 0.8].map((u) => { const q = mine.filter((x) => Math.abs(x[0] - u) < 0.17).map((x) => x[1]); return +Math.min(q.length ? Math.max(...q) : 0.01, HAND.thick[n][k - 1] * [1, 1.25, 1.65][k - 1]).toFixed(4); }); } }
 const foot = bodyIds.filter((i) => V[i][0] > 0 && V[i][1] < ankle);
 const span = (a) => [Math.min(...foot.map((i) => V[i][a])), Math.max(...foot.map((i) => V[i][a]))].map((v) => +v.toFixed(4));
-const info = { license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, wear: { ...wear, hair: { from: eye.map((v) => +v.toFixed(4)), line: HAIRLINE } }, bones };
+const info = { license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, wear: { ...wear, hair: { from: eye.map((v) => +v.toFixed(4)) } }, bones };
 writeFileSync(join(OUT, 'body.json'), JSON.stringify(info) + '\n');
 writeFileSync(join(OUT, 'body.bin'), gzipSync(pack(info, { pos, index, who, how, tone }), { level: 9 }));
 console.log(JSON.stringify({ points: ids.length, triangles: index.length / 3, bones: bones.length, height: hi[1], foot: [span(0), span(2)], ankle }));

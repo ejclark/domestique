@@ -1,6 +1,7 @@
 /** The lifter himself on screen: his skin with the light in his working muscles, what he wears, hair, headband and shoes. three.js, so only a 3D page loads it. */
 import * as T from './vendor/three.js';
 import { SIDES } from './rig.js';
+import { makeFace } from './face.js';
 import { SHEET, paintMuscles, paintRelief } from './muscles.js';
 import { makeShoe } from './shoes.js';
 import { outfit as dress } from './outfits.js';
@@ -49,20 +50,17 @@ export function makeBody(body, { bend = 'card', band = false, outfit = 'plain' }
   const load = { value: 0 }, green = { value: new T.Color(COLOR.flesh) }, sheet = { value: null }, relief = { value: null }, half = { value: new T.Vector2(1, 1) }; // half: his left and right, 0 or 1
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
-  const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, line = wear.hair.line, trim = { value: new T.Color(COLOR.band) };
+  const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, trim = { value: new T.Color(COLOR.band) }, head = makeFace(wear);
   const worn = { sockColor: { value: new T.Color() }, sockTop: { value: wear.sock }, ringColor: { value: new T.Color() }, ringAt: { value: new T.Vector2() }, ringWide: { value: new T.Vector2() }, stripe: { value: new T.Color() }, striped: { value: 0 } };
   { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { load, green, sheet, relief, half2: half, cloth, hairColor, trim, sore, hurt, red, ...worn });
+    Object.assign(sh.uniforms, { load, green, sheet, relief, half2: half, cloth, hairColor, trim, sore, hurt, red, ...worn, ...head.uniforms });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float tone; ${own ? 'attribute vec3 rest; attribute vec3 restN; ' : ''}varying vec3 vRest; varying vec3 vRestN; varying float vTone;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own ? 'rest' : 'position'}; vRestN = ${own ? 'restN' : 'normal'}; vTone = tone * 2.0 - 1.0;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float load; uniform vec3 green; uniform sampler2D sheet; uniform sampler2D relief; float tall = 0.0; uniform vec2 half2; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 uniform vec3 sockColor; uniform float sockTop; uniform vec3 ringColor; uniform vec2 ringAt; uniform vec2 ringWide; uniform vec3 stripe; uniform float striped;
 float dots(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(dots(i), dots(i + vec3(1, 0, 0)), f.x), mix(dots(i + vec3(0, 1, 0)), dots(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(dots(i + vec3(0, 0, 1)), dots(i + vec3(1, 0, 1)), f.x), mix(dots(i + vec3(0, 1, 1)), dots(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-// how thick the hair is here, 0..1: degrees above the hairline, its edge broken up like real short hair
-float hair(vec3 at) { vec3 d = at - ${f3(wear.hair.from)}; if (d.y < -0.075 || at.x > 0.083) return 0.0; float a = degrees(atan(at.x, d.z)), e = degrees(atan(d.y, length(d.xz))), from = ${line[0][1].toFixed(1)};
-${line.slice(1).map(([a, e], i) => `from = mix(from, ${e.toFixed(1)}, smoothstep(${line[i][0].toFixed(1)}, ${a.toFixed(1)}, a));`).join(' ')}
-return smoothstep(-1.0, 7.0 + 9.0 * smoothstep(60.0, 90.0, a), e - from + (noise(at * 900.0) - 0.5) * 7.0); }
+${head.declare}
 // one picture for the front of him and one for the back, the front's carried round his outside
 vec2 sides() { vec3 n = normalize(vRestN); float wrap = 0.55 * max(vRest.x > 0.0 ? n.x : -n.x, 0.0); return vec2(smoothstep(0.0, 0.3, n.z + wrap), smoothstep(0.0, 0.3, wrap - n.z)); }
 vec2 onSheet() { return vec2(abs(vRest.x) / ${SHEET.wide.toFixed(3)}, vRest.y / ${SHEET.high.toFixed(3)}); }
@@ -78,16 +76,12 @@ diffuseColor.rgb = mix(mix(mix(diffuseColor.rgb, mix(cloth, stripe, seam), short
 diffuseColor.rgb *= cave;
 // the working muscle: one natural green laid thin over him. A hint at rest, deep at the peak: only how much and how deep changes, never the hue, and his own shading stays under it
 float much = smoothstep(0.0, 0.62, w) * mix(0.12, 0.94, load); diffuseColor.rgb = mix(diffuseColor.rgb, green * dot(cave, vec3(0.3, 0.6, 0.1)), much) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - much));
-float crop = at.y > ${(wear.hair.from[1] - 0.08).toFixed(3)} ? hair(at) : 0.0; if (crop > 0.0) { float strand = noise(vec3(at.x * 1500.0, at.y * 500.0, at.z * 700.0)) * 0.6 + noise(at * 260.0) * 0.4; diffuseColor.rgb = mix(diffuseColor.rgb, hairColor * mix(0.55, 1.75, strand), crop * 0.94); worn = max(worn, crop); }
-if (at.y > ${(wear.eye.at[1] - 0.02).toFixed(4)} && at.z > ${(wear.eye.at[2] - 0.004).toFixed(4)} && crop < 0.5) { vec3 e = at - ${f3(wear.eye.at)}; float far = length(e.xy - vec2(0.0, 0.0008)), k = 1.0 - smoothstep(${(wear.eye.r + 0.00025).toFixed(5)}, ${(wear.eye.r + 0.0006).toFixed(5)}, length(e));
-vec3 ball = mix(vec3(0.42, 0.40, 0.385) * (1.0 - 0.5 * smoothstep(0.001, 0.007, abs(e.y))), vec3(0.10, 0.055, 0.03), 1.0 - smoothstep(0.0052, 0.0060, far)); ball = mix(ball, vec3(0.004), 1.0 - smoothstep(0.0021, 0.0027, far)); diffuseColor.rgb = mix(diffuseColor.rgb, ball, k); worn = mix(worn, 0.0, k);
-float up = e.y - 0.0225 + (e.x - 0.004) * (e.x - 0.004) * 7.0, brow = exp(-up * up / 0.000016) * (1.0 - smoothstep(0.017, 0.027, abs(e.x - 0.001))) * (0.55 + 0.45 * noise(vec3(at.x * 900.0, at.y * 1700.0, 0.0))); diffuseColor.rgb = mix(diffuseColor.rgb, hairColor, brow * 0.85); }
-if (at.z > ${wear.eye.at[2].toFixed(4)} && at.y < ${(wear.eye.at[1] - 0.045).toFixed(4)}) { vec2 m = vec2(at.x / 0.029, (at.y - ${(wear.eye.at[1] - 0.0705).toFixed(4)}) / 0.0125); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.72, 0.5, 0.49), 1.0 - smoothstep(0.55, 1.05, length(m))); }
+${head.color.replaceAll('RISE_M', RISE.toFixed(4))}
 float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);' + head.shine)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = tall * ${RISE.toFixed(4)}, det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(up) * a + dFdy(up) * b); normal = normalize(abs(det) * normal - g); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * load * load * 0.16 + red * s * 0.9;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * load * load * 0.16 + red * s * 0.9;' + head.glow);
   }; }
   relief.value = typeof document === 'undefined' ? null : new T.CanvasTexture(paintRelief()); if (relief.value) relief.value.anisotropy = 4;
   /** Which muscles light up: 'quads', ['quads', 'glutes'] or { quads: 1, glutes: 0.6 }. side: 'L' or 'R' when only that side works. */
