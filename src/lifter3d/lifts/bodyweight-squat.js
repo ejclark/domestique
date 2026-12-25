@@ -1,6 +1,6 @@
 /** Bodyweight squat: sits down between the heels to level thighs, arms floating up in front to balance the hips. */
 import { fingers } from './hands.js';
-import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, smooth, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */
@@ -17,10 +17,10 @@ export default {
     const k = gently(at);
     const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms = {}, legs = {};
     for (const s of SIDES) {
-      const uneven = s === 'L' ? 0 : 1.5, ahead = mix(74, 90, Math.sqrt(f) * 0.4 + f * 0.6) - uneven - 5 * push * hump(k) - 4 * (1 - breath), // they dip as he drives and sink as he lets his breath go
+      const uneven = s === 'L' ? 0 : 1.5, ahead = mix(50, 90, smooth(0, 0.7, f)) - uneven - 5 * push * hump(k) - 4 * (1 - breath), // they dip as he drives and sink as he lets his breath go
         soft = 4 + 7 * f, wide = mix(1, 3, f);
       arms[s] = { ...limb(swung(s, ahead - soft, wide + 3), swung(s, ahead + soft + 1, wide - 5)), ...openHand(swung(s, ahead + soft + 2, wide - 3), way(s, -0.1, -0.75, -0.65), -0.16) };
-      legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: mix(0.42, 0.02, wrong * f) });
+      legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: mix(0.42, -0.3, wrong * f) });
     }
     const t = trunk(lean, { ...rounding(f), look: 0.42, breath, push });
     return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: mix(-4, -10, f), up: mix(1, 3.5, f), push: push / 2 }), arms, legs };

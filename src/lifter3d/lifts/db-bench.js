@@ -8,6 +8,7 @@ export default {
   bench: { incline: 0, seat: 0 }, kg: 14, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['chest'],
   rest: lyingOn(), once: true,
   work: (s) => levered(s),
+  cameraWrong: { front: [-0.55, 1.5, 0.0001] }, // where wide elbows show
   wrong: 'His elbows go straight out to the sides, a T.',
   pose: (k, { breath = 1, wrong = 0 }) => ({ ...lying(k, { ...PRESS, open: mix(50, 88, wrong), dip: mix(PRESS.dip, 8, wrong) }, { breath }), legs: footing(-0.33, 0.25) }),
   camera: { three: [-0.74, 0.62, 0.62] },

@@ -30,6 +30,7 @@ export default {
       },
     }, 180);
   },
+  camera: { three: [-0.5, 0.75, 0.8] },
   sourced: [
     'back near level, shoulders a little higher than the hips, and still: nfpt-row, cleveland-row, ace-one-arm-row',
     'elbow close to the ribs, to about level with the back: vasconcelos-row-angle (effort), lifetime-row, gentilcore-row (coaching)',

@@ -11,6 +11,7 @@ export default {
   bench: SET, kg: 14, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['chest'],
   rest: leaning(SET, 0.007),
   work: (s) => levered(s),
+  cameraWrong: { front: [-1, 0.55, 0.0001] }, // where wide elbows show
   wrong: 'His elbows go straight out to the sides, a T.',
   pose(k, { push, wrong = 0 }) {
     const b = breath(k, push);
