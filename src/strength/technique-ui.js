@@ -178,7 +178,7 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
  * with reduced motion, or where frames can't run). id null hides it.
  * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
  * ring: parts to circle }, or { svg } already drawn (film.js), and t, how far along it is in seconds; without it the rep loops at its own pace.
- * solid: what the 3D lifter needs besides (in3d.js): { lb, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
+ * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
  */
 export function showDemo(id, where = null, solid = {}) {
   const host = $('demo-fig');
@@ -207,7 +207,7 @@ export function showDemo(id, where = null, solid = {}) {
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
       host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }
       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;

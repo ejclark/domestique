@@ -3,7 +3,7 @@
  * really is, a mat and a low step. Our own plain shapes: no maker's art, name or mark. Sizes and sources: README.
  */
 import * as T from './vendor/three.js';
-import { makeDialBell } from './dial-bell.js';
+import { makeDialBell, numbers } from './dial-bell.js';
 import { tube, rod, slab, turned, moved, mesh } from './shapes.js';
 
 export { makeBench, prop, rungs, moving, slotSeat } from './bench-frame.js';
@@ -30,9 +30,12 @@ function roundBell(lb, paint) {
   g.userData.lb = lb; return g;
 }
 export { makeStand } from './dial-bell.js';
-export const KINDS = ['round', 'dial'];
-/** A dumbbell of that many pounds, handle along its own z. kind: 'round', or 'dial' for the adjustable one (dial-bell.js). paint: { plate, bright, dark }. */
-export const makeBell = (lb, paint, kind = 'round') => (kind === 'dial' ? makeDialBell : roundBell)(lb, paint);
+/** A fixed one with its weight on both ends, the way the adjustable one shows it. */
+function fixedBell(lb, paint) { const g = roundBell(lb, paint), { r, half } = bellSize(lb), turning = numbers(lb, r * 0.55, half - 0.001, paint); if (turning.length) g.add(...turning); g.userData.turning = turning; return g; }
+const MAKE = { round: roundBell, dial: makeDialBell, fixed: fixedBell };
+export const KINDS = Object.keys(MAKE);
+/** A dumbbell of that many pounds, handle along its own z. kind: 'round', 'fixed' for round heads with the weight on them, or 'dial' for the adjustable one (dial-bell.js). paint: { plate, bright, dark }. */
+export const makeBell = (lb, paint, kind = 'round') => MAKE[kind](lb, paint);
 /** A thin exercise mat, its middle on the floor at the origin, long way along x. */
 export const makeMat = (paint) => { const g = new T.Group(); g.add(mesh(moved(slab(1.83, 0.61, 0.012, { r: 0.03, soft: 0.004, steps: 2 }), 0, 0.012, 0), paint.pad)); return g; };
 export const STEP = { high: 0.15, long: 0.7, deep: 0.32 };

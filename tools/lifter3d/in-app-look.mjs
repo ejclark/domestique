@@ -30,6 +30,7 @@ const at = async () => JSON.parse(await p.run(`(() => { const l = document.getEl
 /** The screens speed through without a picture being drawn: only the moments looked at are. */
 const step = (ms) => p.run(`rehearsal.run(${ms})`);
 const want = ids.flatMap((ex) => ['down', 'far', 'back', 'rest', ...(ex === 'row' ? ['other-side'] : [])].map((m) => `${ex} ${m}`)), got = new Map();
+let since = 0; // steps this rest has gone on: before a lift with gear to set up it waits for "ready"
 for (let i = 0; i < 4000 && got.size < want.length; i++) {
   const v = await at(); if (!v.screen) break;
   const s = await state(), now = s.now;
@@ -43,15 +44,17 @@ for (let i = 0; i < 4000 && got.size < want.length; i++) {
       console.error('seen', key);
     }
   }
+  since = v.screen === 'rest' ? since + 1 : 0;
   if (v.screen === 'ready') { await p.run(`rehearsal.ear.say('ready')`); await step(2500); }
   else if (v.screen === 'set' && ['finished', 'own'].includes(v.count)) { await p.run(`rehearsal.ear.say('done')`); await step(2500); }
   else if (v.screen === 'rest' && ids.includes(now?.ex) && got.has(`${now.ex} rest`)) { await p.run(`rehearsal.ear.say('ready')`); await step(4000); }
+  else if (since > 60 && !ids.includes(now?.ex)) { since = 0; await p.run(`rehearsal.ear.say('ready')`); await step(2500); }
   else await step(ids.includes(now?.ex) && v.box ? 250 : 2000);
 }
 const errors = await p.run('JSON.stringify(rehearsal.errors)'); await p.close(); if (errors !== '[]') console.log('errors in the page:', errors);
 let bad = 0; const lines = [];
 for (const [key, g] of got) {
-  const [ex, m] = key.split(' '), name = join(out, `${ex}-${m}`), q = await open(`${site.url}tools/lifter3d/swing.html?lift=${ex}&words=0&quality=laptop${g.lb ? `&lb=${g.lb}` : ''}`, g.width, g.height);
+  const [ex, m] = key.split(' '), name = join(out, `${ex}-${m}`), q = await open(`${site.url}tools/lifter3d/swing.html?lift=${ex}&words=0&quality=laptop${g.lb ? `&lb=${g.lb}` : ''}${g.fixed ? '&bells=fixed' : ''}`, g.width, g.height);
   await q.run(`plain(${g.sec}, ${JSON.stringify(g.room)})`); writeFileSync(`${name}-scene.png`, await png(q)); await q.close(); writeFileSync(`${name}-app.png`, g.app);
   const r = JSON.parse(execFileSync('python3', ['-c', `
 import sys, json

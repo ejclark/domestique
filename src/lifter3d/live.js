@@ -44,23 +44,23 @@ export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   stage.set({ bells: 'dial' });
   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial'); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
-  let on = null, weight, size = '', fade = 1, was = null, last = null, frame = null;
+  let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
   const home = (id, w, h, room) => { const l = lifts[id], key = [w, h, ...room].join(); if (!l.seats.has(key)) l.seats.set(key, fit(camera({ at: [0, 0.8, 0], tall: 2, ...(SPOTS[id] ?? PLAIN).main }), l.keep(), w / h, room)); return l.seats.get(key); };
-  const turnTo = (ex, lb) => {
+  const turnTo = (ex, lb, fixed) => {
     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
-    if (weight !== lb) stage.set({ lb }); // null: a lift with no weight, or one that keeps its own
-    on = ex; weight = lb;
+    if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
+    on = ex; weight = lb; small = fixed;
   };
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-    stage.draw(l.solved(sec), home(on, width, height, room), { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight };
+    stage.draw(l.solved(sec), home(on, width, height, room), { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small };
   };
   const draw = (want, { width, height, room = [0.04, 0.04, 0.05, 0.04], by = 0, mirrored = false }) => {
     if (!lifts[want.ex]) throw new Error(`${want.ex} is not on the stage`);
-    const lb = want.lb || null, new_ = on !== null && (on !== want.ex || weight !== lb);
+    const lb = want.lb || null, fixed = Boolean(lb && want.fixed), new_ = on !== null && (on !== want.ex || weight !== lb || small !== fixed);
     if (size !== `${width}x${height}`) { size = `${width}x${height}`; stage.size(width, height); }
     if (new_ && by > 0) { fade = Math.max(0, fade - by / FADE.out); if (fade > 0) { canvas.style.opacity = fade; if (was) show(was, { width, height, room }); return; } }
-    if (new_ || on === null) turnTo(want.ex, lb); else fade = Math.min(1, fade + by / FADE.back);
+    if (new_ || on === null) turnTo(want.ex, lb, fixed); else fade = Math.min(1, fade + by / FADE.back);
     canvas.style.opacity = fade; stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
   };
   /** The last picture once more. */
