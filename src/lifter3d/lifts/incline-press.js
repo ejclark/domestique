@@ -3,7 +3,7 @@ import { SIDES } from './kit.js';
 import { pressing, footing, leaning, pinned, breath, levered, facing } from './family-presses.js';
 
 const SET = { incline: 30, seat: 10 }, LEAN = 60;
-const PRESS = { open: 53, dip: 7, turn: 12, lean: LEAN };
+const PRESS = { open: 53, dip: 7, turn: 9, lean: LEAN };
 export default {
   id: 'incline-press', starts: 'top', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.12, up: 1.35, top: 0.5 },
@@ -23,7 +23,7 @@ export default {
     'The weight ends straight above the shoulder joint, not over the face (peloton-incline, jmu-incline).',
   ],
   ours: [
-    '53 degrees at the bottom, the elbow 7 degrees behind the back, palms turned in 12: inside the ranges the sources give in words.',
+    '53 degrees at the bottom, the elbow 7 degrees behind the back, palms turned in 9: inside the ranges the sources give in words.',
     'The elbow leads and the forearm leans in at most 9 degrees from the front, so the dumbbells close in a shallow arc.',
     'The blades stay back and give about 5 degrees at the top; the ribs lift a degree on the way down.',
   ],
