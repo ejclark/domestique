@@ -22,10 +22,14 @@ long to scroll and wordy, at the moment it is needed most.
 - **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
   taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
   saved with no reps left noted, never with a made-up number.
-- **A dozen words at most on a set or rest screen**, numbers and button labels aside; in a rest, three steps of at most five
+- **13 words at most on a set or rest screen**, numbers, button labels and the foot line aside; in a rest, one of three steps of at most five
   words beside the figure while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
   of weight, is drawn as the dumbbells (`load-ui.js`), not told.
-- **A rest has two sides, one tag each: Next and Rest.** Nothing about finished lifts.
+- **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
+  itself, so no lift reaches over a number. Under it one line of text, the thing that matters most just then (`restFoot`): the
+  guideline being shown, how to set up, a question. A question names the last set, says how to answer, and may go unanswered. A
+  new weight is shown alone: beside the old one, with an arrow, nobody knew whose the first was. Unfolded options and the set
+  to put right stand under the clock; other weights stand under Next.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
 - **A lift they know goes at their own pace.** Known after three days of work for a small lift, four for a press or a row, five

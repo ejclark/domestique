@@ -251,7 +251,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
   if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
-  return { say: '', hint: voice && first ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+  return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
 }
 
 /** @param {HTMLElement} host @param {{say: string, hint: string}} line */

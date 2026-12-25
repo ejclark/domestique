@@ -151,7 +151,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   .st-lift #live[data-screen="set"] > #voice-note { grid-area: stage; align-self: end; }
   .st-lift #live[data-screen="set"][data-hands="free"] > .st-stage { grid-row: 3 / -1; }
   /* A rest, upright: the clock and what comes next side by side, the lifter under them, then the line of text and the buttons */
-  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px auto minmax(120px, 1fr) 54px auto auto auto;
+  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; overflow-x: hidden; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px auto minmax(120px, 1fr) 54px auto auto auto;
     grid-template-areas: "bar bar" "track track" "label next" "clock next" "line next" "stage stage" "foot foot" "said said" "pick pick" "act act"; }
   #live[data-screen="rest"] > .st-bar { grid-area: bar; }
   #live[data-screen="rest"] > .st-track { grid-area: track; }

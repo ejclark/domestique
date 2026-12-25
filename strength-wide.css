@@ -87,7 +87,8 @@
   .st-lift #live[data-screen="rest"] > .st-stage { margin: 0; }
   #live[data-screen="rest"] .st-next { margin: 8px 0 0; }
   #live[data-screen="rest"] .st-demo-fig svg { overflow: visible; } /* a foot in the way in reaches past its picture */
-  #live[data-screen="rest"] .st-demo-fig { clip-path: inset(-10px -12px); }
+  #live[data-screen="rest"] .st-demo-fig { clip-path: inset(-10px -12px -10px -28px); }
+  #live[data-screen="rest"][data-buttons="true"] .st-demo-fig { clip-path: inset(-10px 0); }
   #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
   #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
@@ -100,6 +101,7 @@
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row { gap: 4px; }
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; border-radius: 10px; font-size: 22px; }
   #live[data-screen="rest"] > .st-ask .st-q { font-size: 17px; }
+  #live[data-screen="rest"] > .st-ask > #hint { margin: 2px 0 0; line-height: 1.2; }
   #live[data-screen="rest"] > .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
   #live[data-screen="rest"] > .st-ask .st-adj { padding: 1px 0; border: 0; grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .st-lift #live[data-screen="rest"] > .st-ask .st-adj button { min-height: 40px; min-width: 44px; }

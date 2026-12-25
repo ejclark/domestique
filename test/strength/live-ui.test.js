@@ -109,6 +109,7 @@ test('Q: "What is it telling me now?" a rest has one line of text: what matters 
   assert.equal(at({ wait: 'Paused.', answer: 'x' }).say, 'Paused.');
   assert.deepEqual(at({}), { say: '', hint: '' }, 'nothing to say: nothing said');
   assert.match(at({ first: true }).hint, /“coach, ready”.*“coach, options”/, 'the first rests say what can be said');
+  assert.equal(at({ first: true, soon: true }).hint, '', 'not when it is about to go by itself');
 });
 
 test('Q: "Which set does it mean, and do I have to answer?" the question names the last set, says how to answer it, and steps aside', () => {
