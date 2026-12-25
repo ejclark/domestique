@@ -198,7 +198,7 @@ test('every press, row, hinge and split lift says how far the weight may travel'
   // the bench drifted 20 cm toward the feet and passed: each angle was in its range, and nobody had asked about the path (Eric, Dec 24)
   const paths = ['db-bench', 'incline-press', 'close-press', 'row', 'cs-row', 'ez-row', 'rdl', 'ez-rdl', 'sl-rdl', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'reverse-lunge', 'goblet-squat'];
   for (const id of paths) assert.ok(SHEETS[id].checks.some((c) => c.measure === 'travel'), id);
-  const at = (deg) => { const down = 28 * Math.cos((deg * Math.PI) / 180); return missed(bench({ wrist: [126 - down, 106.8], elbow: [126 - down, 133.8] })); };
+  const at = (deg) => { const down = 28 * Math.cos((deg * Math.PI) / 180); return missed(bench({ start: [126, 73.3], wrist: [126 - down, 106.8], elbow: [126 - down, 133.8] })); };
   assert.ok(at(50).has('travel at 1'), 'elbows at 50 degrees push the weights 20 cm down the body');
   assert.ok(!at(60).has('travel at 1'));
 });
