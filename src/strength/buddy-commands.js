@@ -9,8 +9,11 @@ import { warmTo, warmWeight } from './planner.js';
 import { followSet, found, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
-import { isOffDay, parseHeard, startsLight, usualIn, usualNumber } from './heard.js';
+import { isOffDay, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
+
+/** After one usual weight is told, this long with nothing said means that was all of them. */
+const MORE_MS = 5000;
 
 /** Methods of Buddy; `this` is the buddy. */
 export const commands = {
@@ -249,23 +252,24 @@ export const commands = {
     return s.pending !== null && n <= 4 ? { rir: n } : null;
   },
 
-  /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */
-  checked(text) {
+  /**
+   * Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. After one lift the
+   * question stays open for another, until they say that's all or go quiet (noMore).
+   * @param {string} text @param {boolean} [all] by tap: everything they picked is in it @returns {boolean} handled
+   */
+  checked(text, all = false) {
     if (!this.check) return false;
     const n = this.checking ? parseHeard(text) : null;
     if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
     const number = this.checking ? usualNumber(text) : null;
     const said = usualIn(text) ?? (number ? { 'db-bench': number } : null); // a bare number: the one everybody knows
-    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true), this.bench());
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.usual = { ...this.usual, ...told };
       this.usualAt = this.now();
       this.check.onUsual(this.usual);
-      this.checking = false;
-      this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(this.usual)} ${first()}`);
-      this.noKey();
+      if (this.checking && !all) this.reply(`${W.toldLine(told)} ${W.MORE_LINE}`);
+      else this.usualDone(W.toldLine(told));
       return true;
     }
     if (isOffDay(text)) {
@@ -275,13 +279,31 @@ export const commands = {
       this.noKey();
       return true;
     }
+    if (!this.checking) return false;
     const light = startsLight(text);
-    if (!this.checking || !(light || ['ready', 'skip', 'no', 'same'].includes(n?.type))) return false;
-    this.checking = false;
+    const over = light || ['ready', 'skip', 'no', 'same'].includes(n?.type);
+    if ((this.usual || this.check.picking?.()) && (over || thatsAll(text))) return this.usualDone(), true;
+    if (!over) return false;
     if (light) this.check.onUsual({});
-    this.reply(`${W.unsureLine(this.session.steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, this.kit)} ${first()}`);
-    this.noKey();
+    const { steps, step } = this.session;
+    this.usualDone(W.unsureLine(steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, step));
     return true;
+  },
+
+  /** The weights are in, or start light: on to the first lift. @param {string} [line] said before it */
+  usualDone(line = '') {
+    if (this.checking && this.check.picking?.()) this.check.onUsual(this.usual ?? {}); // picked by tap, not said
+    this.checking = false;
+    const { step } = this.session;
+    this.loads[step.ex] = step.weight;
+    this.reply(`${line} ${W.introLine(step, this.kit, '', this.guide(step, true), this.bench())}`.trim());
+    this.noKey();
+  },
+
+  /** One lift is told and then nothing for a while: that was all. Hands full, nobody has to say so. */
+  noMore(t) {
+    if (!this.idle(t) || this.check.picking?.()) this.usualAt = t;
+    else if (t - this.usualAt >= MORE_MS) this.usualDone();
   },
 
   /** It stood still, and here they are: "carry on", or "ready" for a set. Everything else means what it always does. */

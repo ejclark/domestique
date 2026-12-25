@@ -38,7 +38,7 @@ export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
   if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: `Say it, like “${v.named ? 'coach, ' : ''}the rests are too long”` }; // the summary says the rest: this is the one thing it asks
-  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says'}. Not your day? “Go easy”` : '';
+  const learn = v.first && v.state === 'listening' ? (v.named ? 'Say “coach”, then any button. Off day? “Go easy”' : 'Just talk, or say any button. Off day? “Go easy”') : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
@@ -219,7 +219,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** What they usually lift, by tap: the line they could have said ("bench press 40, row 35"), so both ways end the same. @param {string} line */
     usual(line) {
       if (voice.active()) buddy?.cutOff();
-      return buddy?.checked(line) ?? false;
+      return buddy?.checked(line, true) ?? false;
     },
     tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */

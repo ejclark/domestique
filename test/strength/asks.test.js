@@ -1,12 +1,15 @@
 /** The questions before the first set, on the screen as they are asked out loud: what can be said, what was heard, and the same by tap. Made-up lifter. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { gym } from './buddy-gym.js';
 import { questionOf, usualLine } from '../../src/strength/ask-ui.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { ASKED, resolveDay } from '../../src/strength/program.js';
 import { usualIn } from '../../src/strength/heard.js';
+import { commands } from '../../src/strength/buddy-commands.js';
+import { hurt as hurtMethods } from '../../src/strength/buddy-hurt.js';
 import { memoryStorage } from '../../src/strength/store.js';
 
 /** A first workout, asked what they usually lift; what the screen asks, from what the coach shows. */
@@ -20,24 +23,64 @@ test('Q: "I missed what it asked." The question about usual weights stands on th
   const g = first();
   await g.wait(2);
   assert.match(g.last(), /^What do you usually lift for ten reps\?/);
-  assert.deepEqual([g.q().line, g.q().say], ['What do you usually lift for 10 reps?', 'Say “coach, bench press 40” or “coach, start light”']);
-  assert.equal(first({ named: false }).q().say, 'Say “bench press 40” or “start light”');
+  assert.deepEqual([g.q().line, g.q().say], ['What do you usually lift for 10 reps, in each hand?', 'Say “coach, bench press 40” or “coach, not sure”']);
+  assert.equal(first({ named: false }).q().say, 'Say “bench press 40” or “not sure”');
+  assert.match(g.all(), /the pounds in each hand\. Or say “coach, not sure”\.$/, 'the voice asks for one hand, and teaches the words on the screen');
+  assert.match(g.q().buttons[0][1], /^Not sure/, 'and so does the button');
+  assert.equal(g.q().lifts.at(-1).name, 'Dumbbell deadlift', 'not the one with a bar');
   assert.deepEqual(g.q().lifts.map((l) => l.ex), ASKED);
   assert.equal(questionOf({ session: g.session, kit }, { view: g.b.view(), hears: false }).say, 'Tap your answer');
 });
 
-test('Q: "Did it hear me?" The words show as they come in, then the weight as it was taken, then the first lift', async () => {
+test('Q: "Did it hear me?" The words show as they come in, then the weight as it was taken, with room for another and the way on', async () => {
   const g = first();
   await g.wait(12);
   g.b.words('coach bench press 40');
   assert.equal(g.q().hearing, 'bench press 40');
   g.b.heard('coach bench press 40', 0.9);
   await g.wait(0.25);
-  assert.deepEqual([g.q().told, g.q().hearing, g.q().buttons], [{ 'db-bench': 40 }, '', []]);
+  assert.deepEqual([g.q().told, g.q().hearing, g.q().buttons], [{ 'db-bench': 40 }, '', [['usual', 'That’s all, start']]]);
+  assert.equal(g.q().say, 'Got it. Say another lift, or “coach, that’s all”');
   await g.wait(3);
-  assert.equal(g.q(), null, 'and it makes way for the first lift');
+  assert.match(g.last(), /^Bench press 40 each hand\. Another lift\? Or say “coach, that's all”\./);
+  await g.wait(12);
+  assert.deepEqual([g.q(), /First up/.test(g.all())], [null, true], 'and with nothing more said it goes on to the first lift');
   await g.say('coach ready');
   assert.equal(g.session.phase, 'set');
+});
+
+test('Q: "Bench 40, row 35, that\'s it." One after another, then the words it taught, called or not', async () => {
+  for (const [named, end] of [[true, "coach, that's all"], [true, "that's all"], [false, "that's it"], [true, 'coach ready']]) {
+    const g = first({ named });
+    await g.wait(12);
+    await g.say(named ? 'coach bench press 40' : 'bench press 40');
+    await g.wait(5);
+    await g.say('row 35');
+    await g.wait(5.5);
+    assert.deepEqual(g.q().told, { 'db-bench': 40, row: 35 });
+    await g.say(end);
+    await g.wait(1);
+    assert.deepEqual([g.q(), g.seen.at(-1)], [null, { 'db-bench': 40, row: 35 }], end);
+    await g.wait(12);
+    assert.match(g.all(), /First up/);
+    assert.equal(g.session.phase, 'ready', 'it says what to set up, and waits');
+  }
+});
+
+test('by tap, everything picked is in the answer: it does not ask for more', async () => {
+  const g = first();
+  await g.wait(12);
+  g.b.checked(usualLine({ 'db-bench': 40 }), true);
+  await g.wait(1);
+  assert.deepEqual([g.q(), g.seen], [null, [{ 'db-bench': 40 }]]);
+});
+
+test('Q: "Where does my speech go?" While the microphone hears, the note says who turns it into words', () => {
+  const hurt = new HurtAsk({ storage: memoryStorage(), workout: resolveDay('u4a', { kit }), kit, now: 1_000_000 });
+  hurt.tap('yes');
+  const sub = (hears) => questionOf({ hurt }, { view: { named: true, hearing: '' }, hears }).sub;
+  assert.deepEqual([sub(false), sub(true)], ['Kept on this device only.', 'Your answers stay on this device. Google turns your speech into words.']);
+  assert.equal(questionOf({ hurt }).main, null, '"Just tired" takes the answer back: never the bright one');
 });
 
 test('a weight told keeps the rest of the coach whole: a trouble is still said, once', async () => {
@@ -54,7 +97,7 @@ test('picked by tap, the coach is told the line they could have said: every lift
   const picks = Object.fromEntries(ASKED.map((ex, k) => [ex, [40, 22.5, 35, 17.5, 5, 45][k]]));
   assert.deepEqual(usualIn(usualLine(picks)), picks);
   for (const ex of ASKED) assert.deepEqual(usualIn(usualLine({ [ex]: 12.5 })), { [ex]: 12.5 });
-  assert.equal(usualLine({}), 'start light');
+  assert.equal(usualLine({}), 'not sure');
 });
 
 test('Q: "I said ready and nothing happened." Said over its own "say ready", it can\'t be told apart: the screen asks once more', async () => {
@@ -79,10 +122,17 @@ test('what hurts: the body and the buttons light what was said, and an answered 
   assert.equal(g.spoken[0].cut, true);
   assert.deepEqual([q().on, q().point], ['arms', false]);
   await g.wait(1);
-  assert.equal(g.last(), 'Does it hurt to move your arms?');
+  assert.equal(g.last(), 'When do your arms hurt?');
   g.b.words('coach only with');
   assert.equal(q().hearing, 'only with');
   assert.doesNotMatch(JSON.stringify(g.log.workouts), /only with/, 'on the screen alone, never in the report');
   g.b.ownWords(hurt.tap('no'));
   assert.deepEqual([q().sore, q().on, q().hearing], [['arms'], null, '']);
+});
+
+test('the coach is put together from three files: no two of them name a method the same, or one would silently take the other\'s place', () => {
+  const own = [...readFileSync(new URL('../../src/strength/buddy.js', import.meta.url), 'utf8').matchAll(/^ {2}(?:async |get )?(\w+)\(.*\{$/gm)].map((m) => m[1]);
+  assert.ok(own.length > 30);
+  const all = [...own, ...Object.keys(commands), ...Object.keys(hurtMethods)];
+  assert.deepEqual(all.filter((name, i) => all.indexOf(name) !== i), []);
 });

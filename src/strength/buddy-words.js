@@ -71,13 +71,15 @@ const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ')
 /** The one word it waits for. */
 export const READY = 'Say ready.';
 
-/** Asked once, before the first workout. No lift with a number in it: heard back from the speakers it would be an answer. */
-export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say not sure.';
-/** They don't know: the plan's own starts stand, said as what they are. @param {object|null} step the first guessed set */
-export const unsureLine = (step, kit) => (step ? `${upper(lower(liftName(step)))} starts at ${loadSay(step, kit)}, a guess. Its first set settles it.` : 'The first sets settle the weights.');
+/** Asked once, before the first workout. A pair of dumbbells has two numbers, and this is over somebody's chest: it asks for the one in each hand. No lift with a number in it: heard back from the speakers it would be an answer. */
+export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.';
+/** They don't know: the plan's own starts stand. No other lift is named than the one that comes first, or they would walk to the wrong place. @param {object|null} step the first guessed set @param {object} first the set that comes first */
+export const unsureLine = (step, first) => (step && step.ex === first?.ex ? 'The weight is a light guess. Its first set settles it.' : 'The weights start light. The first set of each lift settles its own.');
+/** One is in: another, or on to the first lift. */
+export const MORE_LINE = 'Another lift? Or say that\'s all.';
 export const EASY_LINE = `A set less of each today, and one more rep left. ${READY}`;
-/** What they usually lift, said back. @param {Record<string, number>} told lb by lift, as the gear sets it */
-export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName(EXERCISES[ex])))} ${w}`).join(', ')}.`;
+/** What they usually lift, said back, a pair as what each hand holds. @param {Record<string, number>} told lb by lift, as the gear sets it */
+export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName({ ex, name: EXERCISES[ex].name })))} ${w}${EXERCISES[ex].load === 'each' ? ' each hand' : ''}`).join(', ')}.`;
 /** How close every set goes from here on. */
 export const effortSay = ([low, high]) => `${low} or ${high} left from here on.`;
 

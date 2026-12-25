@@ -111,7 +111,7 @@ export const WALKS = [
     await snap('hurt-ask', 'You just pressed Start.');
     await h.say('yes');
     await snap('hurt-where', 'You said something hurts.');
-    await h.press('#ask-box .st-ask-part:nth-of-type(5)'); // arms
+    await h.press('#ask-box .st-ask-part:nth-of-type(4)'); // arms
     await snap('hurt-move', 'You said which part.');
     await h.press('#ask-box .st-ask-ways button:nth-of-type(2)');
     await h.run(2);
@@ -233,9 +233,9 @@ export const WALKS = [
     const line = 'bench press, 40';
     await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)}), rehearsal.run(1200)`);
     await snap('usual-hearing', 'The coach asked what you usually lift. You just said your bench press.');
-    await h.until(`document.querySelector('.st-ask-board')?.dataset.got === 'true'`, 8);
+    await h.until(`document.querySelector('.st-ask-tile')?.dataset.on === 'true' && /another lift/.test(document.querySelector('.st-ask-say').textContent)`, 8);
     await snap('usual-told', 'You told the coach your bench press, 40 pounds.');
-    await h.until(`document.getElementById('ask-box').hidden`, 8);
+    await h.until(`document.getElementById('ask-box').hidden`, 20); // nothing more said: it goes on by itself
     await h.until('!speechSynthesis.speaking', 30);
     await p.evaluate(`rehearsal.ear.say('ready'), rehearsal.run(1500)`);
     await snap('ready-again', 'You said "ready", without the word "coach" before it.');
@@ -283,6 +283,7 @@ export const WALKS = [
       const at = await h.until(`['set','checkin'].includes(${screen}) || ${shown('summary')} || document.getElementById('live').dataset.held === 'true'`, 200);
       if (!at || await h.up('summary')) break;
       if (await h.up('skip')) { await h.tap('skip'); continue; }
+      if (await h.is(`document.getElementById('live').dataset.held === 'true'`)) { await h.say('ready'); continue; } // a phone hides the button while the microphone hears
       const last = !(await h.up('done'));
       if (last) { await h.run(3); await snap('last-question', 'You just did the very last set of the workout.'); await h.say('two left'); await h.run(5); if (!(await h.up('summary'))) { await h.press('#rir-row button:nth-of-type(3)'); } break; }
       await h.run(14); await h.tap('done');

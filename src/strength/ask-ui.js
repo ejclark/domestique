@@ -10,6 +10,7 @@ import { BOX, areaAt, bodySvg } from './body-map.js';
 import { cardSvg, repBox } from './card.js';
 import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
+import { HEARD_NOTE, JOINTS, NOTE } from './hurt-ask.js';
 import { usualRows } from './usual-ui.js';
 
 const SURE = 'Tap again to delete';
@@ -54,9 +55,11 @@ function newsBox({ title, lifts }) {
     p.append(make('span', '', label), make('b', '', names.join(', ')));
     return names.length ? [p] : [];
   };
+  const same = lifts.filter((l) => l.same).map((l) => l.name);
   box.append(make('p', '', title),
-    ...row('A step lighter', lifts.filter((l) => !l.out).map((l) => (l.to ? `${l.name} ${l.from}\u00a0→\u00a0${l.to}\u00a0lb` : l.name))),
-    ...row('Not today', lifts.filter((l) => l.out).map((l) => l.name)));
+    ...row('Lighter', lifts.filter((l) => l.to).map((l) => `${l.name} ${l.from}\u00a0→\u00a0${l.to.replaceAll(' ', '\u00a0')}`)),
+    ...row('Not today', lifts.filter((l) => l.out).map((l) => l.name)),
+    ...row('Same', same.length ? [...same.slice(0, -1), `${same.at(-1)}. Skip one if it hurts`] : []));
   return box;
 }
 
@@ -73,7 +76,7 @@ function liftTile(r, onPick) {
   pick.append(...['', ...r.weights].map((w) => Object.assign(make('option', '', w === '' ? 'Not sure' : `${w} lb`), { value: String(w) })));
   pick.addEventListener('change', () => onPick(`usual:${r.ex}:${pick.value}`));
   const words = make('span', 'st-ask-name', r.name);
-  const each = make('small', '', r.counted.replace(' in', '').replace(/^lb,? /, 'lb\n'));
+  const each = make('small', '', r.counted.replace(' in', '').replace('one dumbbell', 'one hand').replace(/^lb,? /, 'lb\n'));
   const weight = make('span', 'st-ask-lb');
   weight.append(lb, each);
   tile.append(pic, words, weight, pick);
@@ -104,6 +107,7 @@ export function askBox(host, { onPick, onWipe }) {
     const ways = make('div', 'st-ask-ways');
     ways.append(...q.buttons.map(([id, label]) => {
       const b = button(label, id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id));
+      if (JOINTS[id]) b.append(make('small', '', JOINTS[id]));
       b.dataset.sore = String(Boolean(q.sore?.includes(id)));
       return b;
     }));
@@ -117,7 +121,6 @@ export function askBox(host, { onPick, onWipe }) {
     }
     const tiles = (q.lifts ?? []).map((r) => liftTile(r, onPick));
     const board = make('div', 'st-ask-board');
-    board.dataset.got = String(Boolean(q.got));
     board.append(...tiles.map((t) => t.tile));
     hear = ({ hearing, told }) => {
       const now = { ...told, ...(tiles.length && hearing ? usualIn(hearing) : null) };
@@ -152,10 +155,12 @@ export function askBox(host, { onPick, onWipe }) {
   };
 }
 
-/** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. */
-const HEARD = { 'db-bench': 'Bench press', 'incline-press': 'Incline press', row: 'Row', curl: 'Curl', 'split-squat': 'Split squat', rdl: 'Deadlift' };
+/** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. The deadlift says it is the one with dumbbells: a bar's number is a great deal more. */
+const HEARD = { 'db-bench': 'Bench press', 'incline-press': 'Incline press', row: 'Row', curl: 'Curl', 'split-squat': 'Split squat', rdl: 'Dumbbell deadlift' };
 /** The weights picked by tap, as the line that says the same out loud. @param {Record<string, number>} picks */
-export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${HEARD[ex]} ${w}`).join(', ') || 'start light';
+export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${HEARD[ex]} ${w}`).join(', ') || 'not sure';
+/** The question itself, on the screen: a pair of dumbbells has two numbers, and it wants the one in each hand. */
+const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
 
 /**
  * What the screen asks now, if anything.
@@ -168,15 +173,15 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
   const say = (words) => (!view ? '' : hears ? sayThis(words, name) : 'Tap your answer');
   if (h) {
     const point = h.options.some(([id]) => AREAS[id]);
-    return { first: true, kind: 'hurt', line: h.title, say: h.say.length ? say(h.say) : '', sub: h.sub, buttons: h.options, main: hurt.step === 'move' ? null : h.options[0][0], back: h.back, wipe: h.wipe, news: h.news,
+    return { first: true, kind: 'hurt', line: h.title, say: h.say.length ? say(h.say) : '', sub: hears ? h.sub.replace(NOTE, HEARD_NOTE) : h.sub, buttons: h.options, main: ['move', 'where'].includes(hurt.step) ? null : h.options[0][0], back: h.back, wipe: h.wipe, news: h.news,
       sore: hurt.sore, on: hurt.step === 'move' ? hurt.area : null, point, hearing: view?.hearing ?? '' };
   }
   if (view?.usual && session?.phase === 'ready') {
-    const { open, told } = view.usual;
-    const picked = Object.keys(picks).length > 0;
-    return { first: true, kind: 'usual', line: 'What do you usually lift for 10 reps?', say: open ? say(['bench press 40', 'start light']) : 'Got it. Similar lifts start from there', got: !open,
-      lifts: usualRows(kit).map((r) => ({ ...r, name: HEARD[r.ex], on: null })), buttons: open ? [['usual', picked ? 'Start with these' : 'Not sure? Start light']] : [], main: picked ? 'usual' : null,
-      hearing: view.hearing, told: { ...told, ...picks } };
+    const told = { ...view.usual.told, ...picks };
+    const any = Object.keys(told).length > 0; // one is in: another, or on to the first lift
+    return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “${name}that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
+      lifts: usualRows(kit).map((r) => ({ ...r, name: HEARD[r.ex], on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
+      hearing: view.hearing, told };
   }
   return limits?.view() ?? null;
 }

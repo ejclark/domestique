@@ -14,7 +14,9 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-export const USUAL_SUB = 'The weight you can lift 10 times with 1 or 2 more left in you. Everything else starts from these.';
+export const USUAL_SUB = 'The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. Everything else starts from these.';
+/** In Plan settings, where some weights have been worked up to (build-up.js toldBy). */
+export const LATER_SUB = 'The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now.';
 /** How a lift's weight is counted, beside its name. */
 const COUNTED = { each: 'lb in each hand', one: 'lb, one dumbbell' };
 
@@ -30,7 +32,7 @@ export const usualRows = (kit, told = {}) => ASKED.map((ex) => EXERCISES[ex]).fi
 
 /** The way in and the ways out, in words. first: asked at Start, so every way out says what becomes of the workout. any: a weight is picked. */
 export const usualWays = (first, any) => (first
-  ? { close: 'Not now, go back', go: 'Start with these', light: any ? 'Start light instead' : "I don't know: start me light" }
+  ? { close: 'Not now, go back', go: 'Start with these', light: any ? 'Start light instead' : 'Not sure, start light' }
   : { close: 'Back', go: 'Keep these', light: 'Clear them all' });
 
 /** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o */
@@ -71,7 +73,7 @@ export function setupUsual({ store, onChange }) {
   function open(go = null) {
     then = go;
     from = go || $('settings-panel').hidden ? 'pick' : 'settings-panel';
-    $('usual-sub').textContent = USUAL_SUB;
+    $('usual-sub').textContent = go ? USUAL_SUB : LATER_SUB;
     picks = [];
     chose = false;
     $('usual-lifts').replaceChildren(...usualRows(store.kit, store.data.usual?.weights).map((r) => {
