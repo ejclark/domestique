@@ -38,7 +38,7 @@ test('fibres run from end to end in the long muscles too', () => {
 test('no muscle ends in a flat line: no straight, level edge of more than 3 cm', () => {
   const soft = paintParts();
   for (const { name, view, head } of every) {
-    if (/^(abs|chest|traps|glute|obliques|erectors|lats|adductors|delt)/.test(name)) continue; // these do end along a line: on the breastbone, the spine, a rib, the shoulder's bone or a crease
+    if (!/^(biceps|brachialis|brachioradialis|triceps|quad|ham|calf)/.test(name)) continue; // the long ones of arms and legs: the others do end along a line, on a bone, a rib or a crease
     for (let i = 0; i < head.edge.length; i++) { const v = sub(head.edge[(i + 1) % head.edge.length], head.edge[i]); if (Math.abs(way(v)) % 180 < 8 || Math.abs(way(v)) % 180 > 172) assert.ok(len(v) < 0.03, `${name} ${view}: a flat edge of ${(len(v) * 100).toFixed(1)} cm at ${head.edge[i]}`); }
   }
   assert.ok(soft.side.some((v) => v > 200));

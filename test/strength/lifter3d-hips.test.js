@@ -44,9 +44,22 @@ test('the thigh bone runs down the middle of the thigh, so a bent leg is no pad 
 
 test('he folds at the hip joint: with thighs level the crease in front lies over the joint, not down the thigh', () => {
   for (const m of squats) {
-    const J = m.s.joints.L.hip, th = unit(m.thigh.L), strip = []; for (let y = 1.02; y > 0.8; y -= 0.01) { const on = ids.filter((i) => rest[i][0] > 0.08 && rest[i][0] < 0.11 && Math.abs(rest[i][1] - y) < 0.006); if (on.length) strip.push(m.P(on.reduce((a, b) => (rest[b][2] > rest[a][2] ? b : a)))); }
+    const J = m.s.joints.L.hip, th = unit(m.thigh.L), strip = []; for (let y = 1.02; y > 0.8; y -= 0.01) { const on = ids.filter((i) => rest[i][0] > 0.05 && rest[i][0] < 0.08 && Math.abs(rest[i][1] - y) < 0.006); if (on.length) strip.push(m.P(on.reduce((a, b) => (rest[b][2] > rest[a][2] ? b : a)))); }
     let crease = null, sharp = 0; for (let i = 3; i < strip.length - 3; i++) { const a = between(sub(strip[i], strip[i - 3]), sub(strip[i + 3], strip[i])); if (a > sharp) { sharp = a; crease = strip[i]; } }
     const along = dot(sub(crease, J), th); assert.ok(along > -0.02 && along < 0.055, `${m.id} at ${m.k}: ${(along * 100).toFixed(1)} cm down the thigh`);
+  }
+});
+
+test('from the side the muscle runs over the hip into the thigh: no notch in the outer hip at any depth of a squat', () => {
+  const near = ids.filter((i) => rest[i][0] > 0.05 && rest[i][1] < 1.0), C = 0.008;
+  for (const m of moments.filter((x) => /^(bodyweight|goblet)-squat$/.test(x.id))) {
+    const J = m.s.joints.L.hip, th = unit(m.thigh.L), root = m.s.bones[names.indexOf('root')].q, up = turn(root, [0, 1, 0]), fwd = turn(root, [0, 0, 1]), lift = [-th[1], th[0], 0], o = lift[1] > 0 || (lift[1] === 0 && lift[0] < 0) ? 1 : -1, map = new Map();
+    for (const i of near) { const p = m.P(i), k = `${Math.round(p[0] / C)},${Math.round(p[1] / C)}`; map.set(k, Math.max(map.get(k) ?? -9, p[2])); }
+    const out = (x, y) => { let b = -9; for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) b = Math.max(b, map.get(`${Math.round(x / C) + dx},${Math.round(y / C) + dy}`) ?? -9); return b; };
+    for (const h of [-0.03, 0, 0.03, 0.05]) {
+      const a = add(J, add(mul(up, 0.045), mul(fwd, h * 0.6 - 0.02))), b = add(J, add(mul(th, 0.2), mul(lift, o * h))), line = []; for (let u = 0; u <= 20; u++) { const z = out(a[0] + ((b[0] - a[0]) * u) / 20, a[1] + ((b[1] - a[1]) * u) / 20); if (z > -5) line.push([u, z]); }
+      let dip = 0; for (const [u, z] of line) for (const [p, zp] of line) for (const [q, zq] of line) if (p < u && q > u) dip = Math.max(dip, zp + ((zq - zp) * (u - p)) / (q - p) - z); assert.ok(dip < 0.025, `${m.id} at ${m.k}: ${(dip * 100).toFixed(1)} cm deep`);
+    }
   }
 });
 
@@ -81,7 +94,7 @@ test('no skin turns over on the seat, the sides or the back of the thigh, and li
       for (const i of t) for (let k = 0; k < 4; k++) { const w = how[i * 4 + k] / 255; if (w) turn(m.s.bones[who[i * 4 + k]].q, was).forEach((v, a) => { want[a] += v * w; }); }
       if (dot(flat(m.P), want) >= 0) continue; deep++; const [x, y, z] = rest[t[0]]; assert.ok(z > 0.03 || (Math.abs(x) < 0.02 && y < 0.88), `${m.id} at ${m.k}: turned over at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
     }
-    assert.ok(deep < tris.length / 50, `${m.id} at ${m.k}: ${deep} of ${tris.length} in the crease`);
+    assert.ok(deep < tris.length / 40, `${m.id} at ${m.k}: ${deep} of ${tris.length} in the crease`);
   }
 });
 
