@@ -214,10 +214,10 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
   for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
   assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
-  assert.ok(glows[30] < 0.55 && glows[30] >= 0.45, 'pale at the top, still plainly there');
-  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
+  assert.ok(glows[30] < 0.3 && angledView(m, 0).some((p) => p.c === 'idle'), 'calm at the top, still plainly there');
+  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.24), 'and it never jumps');
   // no flash: a thirtieth of a second never changes it by much
-  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
+  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.09, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
   // the shorts have one straight waistband, never two humps
   const band = angledView(m, 0).filter((p) => p.c === 'kit' && p.k === 'poly' && Math.max(...p.pts.map(([x]) => x)) - Math.min(...p.pts.map(([x]) => x)) > 24).at(-1);

@@ -46,9 +46,9 @@ const SHAPES = {
 /** Muscles on the near arm: drawn over it, where the rest go under. */
 export const ON_ARM = new Set(['delts', 'side-delts', 'rear-delts', 'biceps', 'triceps']);
 
-/** A muscle's outline as paint: its green straight on the body, so a little is a pale wash of the body's own light and all of it is full and deep (never toward black). Tagged so the scene can set how strong. */
+/** A muscle's outline as paint: the calm green that says which muscle, and the full green over it, tagged so the scene can lay on as much as it works (never toward black). */
 export const lit = (name, pts, c = 'work') => (c === 'lime' || c === 'work'
-  ? [path(pts, 'work', { works: name })]
+  ? [path(pts, 'idle', { works: name }), path(pts, 'work', { works: name })]
   : [path(pts, c, { works: name })]);
 
 /** One muscle on a figure seen from the side, or null for one this view has no shape for. */

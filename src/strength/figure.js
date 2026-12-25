@@ -49,7 +49,8 @@ export const PALETTE = {
   amber: ['--warn', '#e09a1c'],
   ink: ['--on-bright', '#0b0f1a'],
   mood: ['--muted', '#6f81a3'], // the ink figure's headband: the color of the shorts, so it never reads as hair and never as a warning
-  work: ['--fig-work', '#16bd49'], // the muscle doing the work, a pale wash to a deep full green as the load builds: green is good work, red (risk) is back off
+  idle: ['--fig-idle', '#459c68'], // the target muscle at rest: there from the first frame
+  work: ['--fig-work', '#14e04c'], // and at full work, laid over idle as strongly as the load (the same two greens as the 3D figure): green is good work, red (risk) is back off
   risk: ['--bad', '#f0524a'], // the joint a mistake puts at risk, and nothing else
 };
 
