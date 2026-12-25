@@ -25,6 +25,7 @@ export const FIXED = [
   ride('the strap goes quiet but stays linked', { mode: 'hr', sec: 110, trouble: [{ at: 30, kind: 'quiet', of: 'hr', sec: 40 }] }),
   ride('the page is closed and comes back mid-interval', { trouble: [{ at: 80, kind: 'reload', of: 'closed', sec: 10 }] }),
   ride('the phone runs out of room for a while', { trouble: [{ at: 30, kind: 'full', of: 'small', sec: 70 }] }),
+  ride('the pedals send impossible numbers', { sec: 90, trouble: [{ at: 30, kind: 'spikes', of: 'power', sec: 12 }] }),
   ride('the voice never starts, and he asks something', { trouble: [{ at: 60, kind: 'voice', of: 'drops', sec: 60 }], says: [{ at: 68, ...POWER }] }),
 ];
 
@@ -34,7 +35,8 @@ export const PLANTS = [
   { bug: 'an answer the coach talks over is gone (Dec 24)', file: 'src/talk-session.js', fix: /this\.guard\(line\);/, was: '', ride: 1, rule: 'unheard-claude' },
   { bug: 'Resume starts the workout over (Dec 22)', file: 'src/app.js', fix: /place: placeOf\(workout\), /, was: '', ride: 3, rule: 'step-wrong' },
   { bug: 'a ride that is not written down, and no word of it (Dec 24)', file: 'src/app.js', fix: /health\.set\('room', [^;]*;/, was: ';', ride: 4, rule: 'unsaved' },
-  { bug: 'an answer the voice never got out is gone (Dec 24)', file: 'src/talk-ui.js', fix: /talk\.voiceless\(e\.text\)/, was: 'void 0', ride: 5, rule: 'unheard' },
+  { bug: 'an answer the voice never got out is gone (Dec 24)', file: 'src/talk-ui.js', fix: /talk\.voiceless\(e\.text\)/, was: 'void 0', ride: 6, rule: 'unheard' },
+  { bug: 'an impossible reading is shown as his (Dec 24)', file: 'src/sensor-ui.js', fix: /if \(impossible\(kind, d\)\)/, was: 'if (false)', ride: 5, rule: 'absurd' },
 ];
 
 /** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */
