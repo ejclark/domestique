@@ -188,14 +188,15 @@ const goblet = lift([
   near('adductors', 'helps', 'kubo-depth', { grew: 6.2 }),
 ], { whole: { glutes: { src: 'kubo-depth', says: 'Full squats grew the glutes 6.7 percent, half squats 2.2.' } },
   note: 'Growth numbers are from barbell squats. The middle of the front thigh and the hamstrings did not grow, so they get their own lifts.' });
-const dbSquat = like(goblet, [...does('braces', 'core')]);
-for (const p of ['delt-front', 'biceps-long', 'brachialis']) delete dbSquat.parts[p];
+const dbSquat = like(goblet);
+for (const p of ['biceps-long', 'brachialis']) delete dbSquat.parts[p];
 const bodySquat = like(dbSquat, [
+  ...does('braces', 'core'),
   near('quad-outer', 'main', 'football-quads', { effort: 0.41 }), near('quad-inner', 'main', 'football-quads', { effort: 0.48 }), near('quad-front', 'helps', 'football-quads', { effort: 0.27 }),
   ...dark('main', 'quad-deep'),
   near('adductors', 'main', 'kubo-depth'),
 ], { whole: undefined, note: 'With no weight it works the same parts, just less hard.' });
-delete bodySquat.parts.grip;
+delete bodySquat.parts.grip; delete bodySquat.parts['delt-front'];
 const LUNGE_HOLD = [...does('braces', 'core', 'erectors', 'grip', 'calves')];
 const LUNGE_REST = [
   ...does('helps', 'adductors'),
