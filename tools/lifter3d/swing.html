@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>swing</title><style>html,body{margin:0;background:#04070e;height:100%}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
-// The rest lesson: reps in the main view, and the camera swinging round to a spot. ?lift=goblet-squat&only=1&look=studio&words=0 &bells=round|fixed|dial&lb=30 (only: which of its spots)
+// The rest lesson: reps in the main view, and the camera swinging round to a spot. ?lift=goblet-squat&only=1&look=studio&words=0 &bells=round|fixed|dial&lb=30&even (the rep as the running workout counts it) (only: which of its spots)
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, FOV } from '/src/lifter3d/swing.js';
@@ -10,7 +10,7 @@ import { EXERCISES } from '/src/strength/library.js';
 import { drawMark, drawName } from '/src/lifter3d/marks.js';
 import { liftFor } from './lift-source.mjs';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift') ?? 'db-bench', gl = document.createElement('canvas'), body = await loadBody();
-const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), bells = q.get('bells') ?? 'dial', _ = stage.set({ bells, lb: q.has('lb') ? +q.get('lb') : undefined }), lift = await liftFor(id, body, stage, bells), { main, spots: every } = SPOTS[id] ?? PLAIN, only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
+const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), bells = q.get('bells') ?? 'dial', _ = stage.set({ bells, lb: q.has('lb') ? +q.get('lb') : undefined }), lift = await liftFor(id, body, stage, bells, { even: q.has('even') }), { main, spots: every } = SPOTS[id] ?? PLAIN, only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
 const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');
 const pts = lift.keep(), home = seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...main }), pts, W / H, [0.04, 0.04, 0.05, 0.04]));
 const rest = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [rest[0] - 0.012, rest[1] - 0.005, rest[2] + 0.062]; // the front of his shoulder, on the body at rest

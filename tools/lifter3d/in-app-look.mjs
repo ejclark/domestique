@@ -2,7 +2,7 @@
 /**
  * Does the running workout show the very lift that was looked at on the TV? For each moment: a picture of the app as it runs, the scene
  * (swing.html) at the same second of the rep, the same size and weight, and how far apart the two are, dot by dot, where nothing of the app
- * lies over him. Writes <out>/<lift>-<moment>-app.png, -scene.png and -both.png (side by side, for a judge) and prints one line each.
+ * lies over him. Any lift will do: lifts that aren't in the easy day are put into a day of their own. Writes <out>/<lift>-<moment>-app.png, -scene.png and -both.png (side by side, for a judge) and prints one line each.
  *   node tools/lifter3d/in-app-look.mjs <out dir> bodyweight-squat[,curl,..] [1512x860] [--json]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -24,12 +24,22 @@ const site = await serve();
 const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
 const png = async (tab, clip) => Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).result.data, 'base64');
-for (let i = 0; i < 480; i++) { const s = await state(); if (s.ready) break; if (s.why) throw new Error(s.why); await new Promise((ok) => setTimeout(ok, 250)); }
+const loaded = async (what) => { for (let i = 0; i < 480; i++) { const s = await state(); if (s.why) throw new Error(s.why); if (s.ready && (await p.run(`import('/src/strength/in3d.js').then((m) => ${JSON.stringify(what)}.every(m.has))`))) return; await new Promise((ok) => setTimeout(ok, 250)); } throw new Error('the 3D lifter never got ready'); };
+await loaded([]);
+/** Lifts that are not in the easy day: the day becomes a squat to come from, and one set of each. */
+if (!(await p.run(`import('/src/strength/program.js').then((m) => ${JSON.stringify(ids)}.every((id) => m.DAYS.easy.items.some((x) => x.ex === id)))`))) {
+  await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {
+    const some = { each: 10, one: 10, ez: 30, plates: 10, band: 1, body: 0 };
+    DAYS.easy.items.splice(0, 99, ...['bodyweight-squat', ...${JSON.stringify(ids)}].map((ex) => ({ ex, sets: 1, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].start ?? some[EXERCISES[ex].load], guess: true, light: true })));
+    window.dispatchEvent(new Event('domestique:came')); })`);
+  await loaded(ids);
+}
 await p.run(`window.noDrawing = true; document.getElementById('start').click()`);
 const at = async () => JSON.parse(await p.run(`(() => { const l = document.getElementById('live'), c = document.querySelector('#demo-fig canvas'), b = c?.getBoundingClientRect(); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count, side: l.dataset.side, dim: c ? +getComputedStyle(c.parentNode).opacity * +(c.style.opacity || 1) : 0, box: b && [b.x, b.y, b.width, b.height] }); })()`));
 /** The screens speed through without a picture being drawn: only the moments looked at are. */
 const step = (ms) => p.run(`rehearsal.run(${ms})`);
-const want = ids.flatMap((ex) => ['down', 'far', 'back', 'rest', ...(ex === 'row' ? ['other-side'] : [])].map((m) => `${ex} ${m}`)), got = new Map();
+const sided = JSON.parse(await p.run(`import('/src/strength/library.js').then((m) => JSON.stringify(Object.values(m.EXERCISES).filter((x) => x.side).map((x) => x.id)))`));
+const want = ids.flatMap((ex) => ['down', 'far', 'back', 'rest', ...(sided.includes(ex) ? ['other-side'] : [])].map((m) => `${ex} ${m}`)), got = new Map();
 let since = 0; // steps this rest has gone on: before a lift with gear to set up it waits for "ready"
 for (let i = 0; i < 4000 && got.size < want.length; i++) {
   const v = await at(); if (!v.screen) break;
@@ -54,7 +64,7 @@ for (let i = 0; i < 4000 && got.size < want.length; i++) {
 const errors = await p.run('JSON.stringify(rehearsal.errors)'); await p.close(); if (errors !== '[]') console.log('errors in the page:', errors);
 let bad = 0; const lines = [];
 for (const [key, g] of got) {
-  const [ex, m] = key.split(' '), name = join(out, `${ex}-${m}`), q = await open(`${site.url}tools/lifter3d/swing.html?lift=${ex}&words=0&quality=laptop${g.lb ? `&lb=${g.lb}` : ''}${g.fixed ? '&bells=fixed' : ''}`, g.width, g.height);
+  const [ex, m] = key.split(' '), name = join(out, `${ex}-${m}`), q = await open(`${site.url}tools/lifter3d/swing.html?lift=${ex}&words=0&even&quality=laptop${g.lb ? `&lb=${g.lb}` : ''}${g.fixed ? '&bells=fixed' : ''}`, g.width, g.height);
   await q.run(`plain(${g.sec}, ${JSON.stringify(g.room)})`); writeFileSync(`${name}-scene.png`, await png(q)); await q.close(); writeFileSync(`${name}-app.png`, g.app);
   const r = JSON.parse(execFileSync('python3', ['-c', `
 import sys, json
