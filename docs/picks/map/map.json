@@ -1,5 +1,5 @@
 {
- "asOf": "11:46 PM",
+ "asOf": "11:54 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -203,22 +203,33 @@
   "lines": [
    {
     "id": "screens",
-    "name": "More of the app to see",
+    "name": "Every screen judged and fixed",
     "stops": [
      {
       "text": "Making six screens",
       "state": "building",
       "before": "lift"
      }
-    ]
+    ],
+    "hours": "~7 h",
+    "detail": "Six different ones being made",
+    "since": "2026-12-25T05:45Z"
    },
    {
     "id": "body",
-    "name": "A real 3D lifter",
+    "name": "Every lift in 3D",
+    "detail": "Body being rebuilt to real proportions",
+    "since": "2026-12-25T05:53Z",
+    "hours": "<1 h",
     "stops": [
      {
-      "text": "Making it bigger",
+      "text": "Rebuilding the body",
       "state": "building",
+      "before": "lift"
+     },
+     {
+      "text": "The other lifts",
+      "state": "next",
       "before": "lift"
      }
     ]
@@ -232,7 +243,10 @@
       "state": "building",
       "before": "lift"
      }
-    ]
+    ],
+    "detail": "Getting the new arms and legs into the workout",
+    "since": "2026-12-25T05:44Z",
+    "hours": "~11 h"
    },
    {
     "id": "rules",
@@ -253,7 +267,11 @@
       "state": "next",
       "before": "lift"
      }
-    ]
+    ],
+    "detail": "5 of 50 test workouts still save the wrong reps",
+    "since": "2026-12-25T05:40Z",
+    "hours": "~13 h",
+    "must": "needed to lift"
    },
    {
     "id": "ride",
@@ -269,10 +287,16 @@
       "state": "built",
       "before": "release"
      }
-    ]
+    ],
+    "detail": "Built and checked, waiting for the release",
+    "hours": "~6 h"
    }
   ],
-  "settled": [],
-  "goal": "Building a strength coach that keeps you on task, start to finish"
+  "settled": [
+   "lifter3d"
+  ],
+  "goal": "Building a strength coach that keeps you on task, start to finish",
+  "judge": "AI judge: going in front of every line",
+  "judgeHours": "~3 h"
  }
 }
