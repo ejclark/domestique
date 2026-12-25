@@ -88,7 +88,12 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     await p.waitFor(`location.pathname === '/strength.html' && window.rehearsal && document.readyState === 'complete' && document.getElementById('start')`, 'the lifting page');
     await p.evaluate('rehearsal.run(1500)');
   };
-  const begin = async () => { await p.evaluate(`document.getElementById('start').click()`); await p.evaluate('rehearsal.run(2500)'); };
+  const begin = async () => {
+    await p.evaluate(`document.getElementById('start').click()`);
+    await p.evaluate('rehearsal.run(1000)');
+    await p.evaluate(`(() => { const b = document.querySelector('#ask-box button'); if (b?.checkVisibility()) b.click(); })()`); // "Anything hurting?", since the limits: no
+    await p.evaluate('rehearsal.run(2500)');
+  };
   const walk = (n) => p.evaluate(`(${byButtons})(${n})`);
   const HOUR = 3600000;
   const day = new Date(2026, 11, 21, 7).getTime();
