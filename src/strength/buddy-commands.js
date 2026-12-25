@@ -12,6 +12,9 @@ import { teachingFor } from './teaching/index.js';
 import { isOffDay, parseHeard, startsLight, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 
+/** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
+const NUMBER_MS = 12000;
+
 /** Methods of Buddy; `this` is the buddy. */
 export const commands = {
   /** @returns {boolean} false: it isn't a command at this moment, so it is talk */
@@ -29,6 +32,7 @@ export const commands = {
       if (cmd.type === 'yes') yes();
       else if (this.wantReps) {
         this.fewer = true;
+        this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
       else this.reply('Okay.');
@@ -313,6 +317,7 @@ export const commands = {
     const i = this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
+    if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
     this.lastSaid = reps != null ? 'reps' : 'rir';
     const limit = this.limits.follow(this.session.log[i]);

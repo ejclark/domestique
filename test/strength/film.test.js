@@ -158,7 +158,7 @@ test('Q: "It might as well count along." The clean reps in a rest are counted, a
 
 test('Q: "How far do my elbows open?" On the way down a press is seen from the feet, and the camera goes there and back without a jump', () => {
   for (const ex of ['db-bench', 'incline-press', 'close-press']) {
-    const film = filmFor(ex, { level: 1, room: Infinity });
+    const film = filmOf(ex, { lead: true, teach: 'all', swing: true });
     let was = null;
     const from = [];
     for (let t = 0; t < film.sec; t += 1 / FPS) {
@@ -171,6 +171,13 @@ test('Q: "How far do my elbows open?" On the way down a press is seen from the f
     }
     assert.deepEqual([...new Set(from)], [1, 2], `${ex}: going down, and back on the way up`);
     assert.doesNotMatch(film.svg(film.sec + 1), /st-turned/, 'the clean reps are seen from the side, as in the set');
+  }
+});
+
+test('Q: How deep do my elbows go? On the page a press is seen from the side the whole way, where the depth can be read', () => {
+  for (const ex of ['db-bench', 'incline-press', 'close-press']) {
+    const film = filmFor(ex, { level: 1, room: Infinity });
+    for (let t = 0; t < film.sec + film.rep; t += 0.1) assert.doesNotMatch(film.svg(t), /st-turned/, `${ex} at ${t.toFixed(1)} s`);
   }
 });
 
