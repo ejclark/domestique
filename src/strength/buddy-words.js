@@ -4,7 +4,7 @@
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
 import { BANDS, platesText, hornText } from './library.js';
-import { moveFor } from './technique.js';
+import { benchLine, moveFor, sidesLine } from './technique.js';
 import { gearStep, liftChange } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
@@ -46,7 +46,7 @@ export function loadSay(step, kit) {
 }
 
 /** How to hold it, said once, before the lift's first set. */
-export const gripSay = (step) => say(moveFor(step.ex)?.grip ?? '');
+export const gripSay = (step) => say([sidesLine(step), moveFor(step.ex)?.grip].filter(Boolean).join(' '));
 
 const reps = (step) => `${plural(step.reps, 'rep')}${step.side ? ' each side' : ''}`;
 const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`;
@@ -61,8 +61,6 @@ export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, form
 /** How far to go, in the program's numbers. */
 export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
-/** What to do to the bench before a lift that needs it changed: the gear waits on this, so it is said as the rest starts. */
-const BENCH = { 'incline-press': 'Raise the bench back.' };
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.
@@ -72,7 +70,7 @@ export function restLine({ sec, from = null, next, kit, move, gate, changed }) {
   const name = lower(liftName(next));
   const gear = say(gearStep(from, next, kit));
   if (sec <= 20) return gate ? sentence(`Now ${name}, ${loadSay(next, kit)}.`, gear, gripSay(next), "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
-  const bench = move && next.set === 1 ? BENCH[next.ex] ?? '' : '';
+  const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
   return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench, gear, gripSay(next)) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
 }
 

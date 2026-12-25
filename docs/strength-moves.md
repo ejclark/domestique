@@ -26,7 +26,7 @@ export default {
   id: 'rfe-split-squat', short: 'Split squat',   // name comes from library.js
   muscles: ['quads', 'glutes'],                    // lime; must be in the library's muscles/also
   tempo: { down: 2, up: 1 },                       // seconds; arrows and the loop use it
-  grip: 'One dumbbell in each hand, palms facing in.', // what the hands hold and which way the palms face; must match hold()
+  grip: 'One dumbbell in each hand, palms facing in.', // what the hands hold and which way the palms face; must match hold(). Optional beside it: bench, way (how the weights get up), sides, fixedKit: technique.js
   setup: 'Stand a long stride ... laces on the bench.', // 0 Set up caption
   depth: 'back knee just above the floor',         // 2 Bottom caption: "How deep: ..."
   up: 'push the floor away through the front heel and stand tall.', // 3 Up caption

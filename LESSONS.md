@@ -26,18 +26,18 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why [68]
+- Why a source leads [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
-- Test the shortest real case, both modes live [4, 10]
-- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
+- Test the shortest real case, both modes live, his window, cold reader [4, 10, 156]
+- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
 - Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
-- Teardown waits; fails no pass [35]
+- Teardown waits [35]
 ### Screens and copy
 - Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -644,3 +644,9 @@ Rule: when he names one impossible thing, write down everything that kind of pic
 Every lifting screen was walked upright only. On the wall TV he turned the phone and Done fell off the screen, with most of the TV black.
 Fresh readers of the first wide layout then took a huge "Done" for "you have finished", because no word said go.
 Rule: walk a screen the ways it is really held and shown, sideways and mirrored too, and let the word for now lead, not the button.
+
+## 156. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
+The laptop coach passed every check, and he hit ten things in twenty minutes: a 560 px column, a coach that wasn't signed in, an answer gone
+before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
+sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
+Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.

@@ -16,7 +16,7 @@
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
-import { moveFor } from './technique.js';
+import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, cardSvg, repPhase, steps, title, tempoLine } from './card.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
 
@@ -118,9 +118,10 @@ export function tapWay(node, move, card, dir, start = null) {
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
-/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card). */
-export function openSheet(id, { start = null, live = false } = {}) {
-  const move = moveFor(id);
+/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). */
+export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
+  const drawn = moveFor(id);
+  const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
   if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();

@@ -16,7 +16,7 @@ import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, targetParts, startText, minLeft } from './words.js';
+import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft } from './words.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads, takeLoad, followSet } from './next-load.js';
@@ -485,7 +485,7 @@ function drawLiftCtl(v) {
 function wireLiftCtl() {
   const how = () => {
     const step = run && !run.demo && liftNow(run.session.view(Date.now()));
-    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true });
+    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true, fixed: fixedLine(step, run.kit) });
   };
   $('how').addEventListener('click', how);
   $('demo-fig').addEventListener('click', how);
