@@ -5,6 +5,8 @@
  */
 
 import { PAIR_MOVE } from './planner.js';
+import { clockLabel } from '../format.js';
+import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
@@ -147,6 +149,7 @@ export function restWhy(sec, { warm = false, pair = false } = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
   if (sec < PAIR_MOVE) return '';
   if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.js DIAL)
+  if (sec < 75 && !pair) return ''; // a short one after a set with no weight on it, or by their own choice
   if (pair) return 'Enough: this muscle also rested while you did the other lift.';
   if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
   return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';
@@ -154,6 +157,16 @@ export function restWhy(sec, { warm = false, pair = false } = {}) {
 
 /** Minutes left as the screen says them: rounded up, never "0 min". */
 export const minLeft = (sec) => `${Math.max(1, Math.ceil(sec / 60))} min left`;
+
+/** A clock time as said: "7:28". @param {number} ms */
+export const clockAt = (ms) => clockLabel(ms).replace(/\s?[AP]M$/i, '');
+
+/** On the promise, or how far from it, in a few words. @param {number} min behind it; below 0: early */
+export const paceWord = (min) => (min >= ON_PACE_MIN ? `${min} min behind` : min <= -ON_PACE_MIN ? `${-min} min early` : 'on pace');
+
+/** The ways to get time back, as buttons and as the coach says them. @param {{id: string, lift?: object}} c */
+export const choiceText = (c) => ({ rests: 'Shorter rests', last: `Drop ${c.lift?.name.toLowerCase()}`, keep: 'Keep going' })[c.id];
+export const offerSay = (o) => `About ${o.behindMin} minutes behind. Say ${o.choices.map((c) => ({ rests: 'shorter rests', last: 'drop the last lift', keep: 'keep going' })[c.id]).join(', or ')}.`;
 
 /** Spoken rest length: "90 seconds", "2 minutes". */
 const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes` : `${sec} seconds`);

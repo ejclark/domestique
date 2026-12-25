@@ -50,10 +50,11 @@ export const commands = {
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
         if (s.phase === 'set' && cmd.reps > 2 && t - this.setAt > 8000 && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
-        if (s.phase === 'set') return cmd.type === 'number';
+        if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
         if (s.phase === 'ready') this.onStart();
+        else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
         else if (this.paused) return false;
         else if (this.setUp()) return true;
         else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
@@ -74,8 +75,30 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
-        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit));
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false)));
         return true;
+      case 'recount':
+        return this.count('again');
+      case 'countoff':
+        return this.count('off');
+      case 'slower':
+      case 'faster':
+        return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'show':
+        return this.teach('show');
+      case 'known':
+        if (!this.teach('known')) return false;
+        this.reply("Okay. Say show me if you want it back.");
+        return true;
+      case 'shortrests':
+      case 'droplast': {
+        const last = s.steps.at(-1);
+        if (!this.pace(cmd.type === 'droplast' ? 'last' : 'rests')) return false;
+        this.reply(cmd.type === 'droplast' ? `Dropping the ${W.liftName(last).toLowerCase()}.` : 'A minute between sets from here.');
+        return true;
+      }
+      case 'resume':
+        return this.pace('keep');
       case 'lighter':
       case 'heavier': {
         if (s.phase === 'ready') return false;
@@ -137,7 +160,7 @@ export const commands = {
         this.reply("I'm here.");
         return true;
       default:
-        return false; // yes, no, resume with nothing to answer
+        return false; // yes, no with nothing to answer
     }
   },
 
@@ -146,7 +169,7 @@ export const commands = {
     if (!this.check) return false;
     const n = this.checking ? parseHeard(text) : null;
     const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
-    const first = () => W.introLine(this.session.step, this.kit);
+    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.check.onUsual(told);
@@ -179,7 +202,7 @@ export const commands = {
     }
     if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
     this.play(s.carryOn(this.now()));
-    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit)} Say ready when you're set.`);
+    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit, this.guide(s.next, false))} Say ready when you're set.`);
     return true;
   },
 

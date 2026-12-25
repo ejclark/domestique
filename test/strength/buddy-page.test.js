@@ -62,7 +62,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready when you're set\. Not your day\? Say go easy\./);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Keep feet hip width apart\. Knee just above the floor\. Push through your front heel\. Say ready when you're set\. Not your day\? Say go easy\./);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Just talk', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
@@ -70,8 +70,8 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('done'), "I'm ready");
   await say('ready');
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
-  assert.equal(text('done'), 'Done');
+  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.equal(text('done'), 'Set done');
 });
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
@@ -134,7 +134,7 @@ test('switched off, Start behaves as before: no microphone, no waiting', async (
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
+  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
   $('finish').click(); $('finish').click();
 });
 

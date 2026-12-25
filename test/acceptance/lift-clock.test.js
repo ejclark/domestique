@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { DAYS, EASY, resolveDay, nextDay, dayFromQuery, longAway, AWAY_DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
 import { buildSteps, estimates, leftSec, workSets } from '../../src/strength/planner.js';
-import { Session, LONG_SET } from '../../src/strength/session.js';
+import { Session, LONG_SET, longSetSec } from '../../src/strength/session.js';
 import { liveView, programView, toText } from '../../src/strength/render.js';
 import { repsAt, nextLoads, takeLoad, followSet } from '../../src/strength/next-load.js';
 import { nextForWorkout } from '../../src/strength/progression.js';
@@ -96,7 +96,9 @@ test('Q: "Why am I standing around after squats with no weight?" 45 s between th
 
 test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, once, and minutes later it stands still', () => {
   const g = under();
-  assert.deepEqual(g.wait(LONG_SET.sec - 0.1), []);
+  const long = longSetSec(g.s.step);
+  assert.ok(long >= LONG_SET.sec, 'and later for more reps than fit in it');
+  assert.deepEqual(g.wait(long - 0.1), []);
   assert.equal(liveView(g.s.view(g.now())).long, '');
   assert.equal(g.wait(0.1)[0].type, 'set-long');
   assert.equal(liveView(g.s.view(g.now())).long, 'Still going?');
@@ -107,7 +109,7 @@ test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one sid
   assert.deepEqual([g.wait(0), g.wait(89)], [[], []], 'the next set starts its own clock');
   g.to('row');
   g.wait(0);
-  assert.deepEqual(g.wait(LONG_SET.sideSec - 0.1), []);
+  assert.deepEqual(g.wait(longSetSec(g.s.step) - 0.1), []);
   assert.equal(g.wait(0.1).length, 1);
 });
 
@@ -117,7 +119,9 @@ test('Q: "Am I resting too long, or not enough?" The rest says why it is this lo
   assert.match(restWhy(60, { warm: true }), /light/);
   assert.match(restWhy(75, { pair: true }), /other lift/);
   assert.equal(restWhy(15, { pair: true }), '');
+  assert.equal(restWhy(45), '', 'a short one after a set with no weight on it needs no reason');
   const g = under();
+  g.to('row');
   g.set();
   assert.match(toText(liveView(g.s.view(g.now()))), /1:30 is enough/);
 });

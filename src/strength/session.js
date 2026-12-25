@@ -26,6 +26,9 @@ export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
  */
 export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
 
+/** For this set: a long one at the figure's pace (count.js: 4 s a rep) is not a set left open. */
+export const longSetSec = (step) => Math.max(step.side ? LONG_SET.sideSec : LONG_SET.sec, step.reps * 4 * (step.side ? 2 : 1) + 45);
+
 /**
  * Nobody has finished the set, or come back from the rest, for this long beyond the time it takes: the workout stands still
  * (view().still) until they do anything. Our own number: longer than a phone call answered on the bench, far shorter than
@@ -155,7 +158,7 @@ export class Session {
   /** The set on screen has been open too long. */
   callBack(now) {
     this.setAt ??= now;
-    const first = this.step.side ? LONG_SET.sideSec : LONG_SET.sec;
+    const first = longSetSec(this.step);
     if (this.calledBack >= LONG_SET.times || now - this.setAt < (first + this.calledBack * LONG_SET.againSec) * 1000) return [];
     if (this.calledBack && now - this.calledAt < LONG_SET.againSec * 1000) return []; // the phone slept through some: one call, not all of them
     this.calledBack += 1;
@@ -259,7 +262,7 @@ export class Session {
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go(now);
+      return this.go(now, true);
     }
     let latest = null;
     for (const [k, sec] of marks) {
@@ -274,14 +277,14 @@ export class Session {
     return [{ type: 'tick', n: latest.sec }];
   }
 
-  /** Rest is over: the next set is on. */
-  go(now = null) {
+  /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. */
+  go(now = null, ranOut = false) {
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
     this.phase = 'set';
     this.begun(now);
-    return [{ type: 'go', step: this.step }];
+    return [{ type: 'go', step: this.step, from: this.steps[this.i - 1], ranOut }];
   }
 
   /** Add time to the rest. */

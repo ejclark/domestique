@@ -12,8 +12,11 @@ import { legParts, armParts, trunk, headParts, gripEnd } from '../../src/strengt
 import { inkSkin } from '../../src/strength/figure-ink.js';
 import { wake, headband } from '../../src/strength/ink-cloth.js';
 import { GRIPS, gripOf } from '../../src/strength/grips.js';
-import { closeup, wordsFor } from '../../src/strength/ink-closeups.js';
+import { closeup, shows } from '../../src/strength/ink-closeups.js';
+import { palmWords, feetWords } from '../../src/strength/ink-words.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
+import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
 
@@ -92,14 +95,52 @@ test('every lift says how it is held, in its own words, and its close-up shows t
     if (/palms? (forward|up)\b/i.test(own)) assert.ok(grip === 'up' || gripOf(m.id).press === 'front', `${m.id}: ${grip}`);
     if (/palms? (down|facing you)\b/i.test(own)) assert.equal(grip, 'down', m.id);
     if (/palms? (in|facing in|face in|facing each other)\b/i.test(own)) assert.equal(grip, 'in', m.id);
-    assert.equal(closeup(gripOf(m.id), [100, 100]).length > 0, wordsFor(gripOf(m.id)) !== '', m.id);
+    assert.equal(closeup(gripOf(m.id), [100, 100]).length > 0, shows(gripOf(m.id)), m.id);
   }
+});
+
+test('the words beside the ink pictures are the teaching’s own, and the hand drawn agrees with them', () => {
+  for (const m of all) {
+    const told = gripOf(m.id);
+    const words = palmWords(m.id);
+    if (shows(told)) assert.ok(words && teachingFor(m.id).grip.toLowerCase().includes(words.toLowerCase()), `${m.id}: "${words}"`);
+    if (!shows(told)) continue;
+    if (/each other/i.test(words)) assert.equal(told.grip, 'in', m.id);
+    if (/floor/i.test(words)) assert.equal(told.grip, 'down', m.id);
+    if (/feet/i.test(words)) assert.equal(told.press, 'feet', m.id);
+    if (/forward|away/i.test(words)) assert.ok(told.grip === 'up' || told.press === 'front', m.id);
+  }
+  for (const id of ['bodyweight-squat', 'goblet-squat']) assert.equal(feetWords(id), teachingFor(id).cues[0].say, id);
+});
+
+test('an arrow’s words step off what is drawn, and hardly move where there is room', () => {
+  const shaft = [{ k: 'line', pts: [[100, 60], [100, 100]], w: 6 }];
+  const box = [110, 70, 30, 27];
+  assert.ok(Math.hypot(...placeWords(box, shaft, []).map((v, i) => v - box[i])) < 5, 'room enough: it hardly moves');
+  const wall = [{ k: 'line', pts: [[125, 20], [125, 170]], w: 8 }];
+  const [x] = placeWords(box, shaft, wall);
+  assert.ok(x >= 125 + 4 || x + 30 <= 125 - 4, `still on the wall, at ${x}`);
+});
+
+test('on a still, an arrow’s words are inside the frame, every lift', () => {
+  for (const look of ['flat', 'ink']) {
+    setLook(look);
+    for (const m of all) for (const card of cardsOf(m)) {
+      const P = scene(m, card, { mode: 'thumb' });
+      for (const w of P.filter((p) => p.k === 'text' && p.c === 'cyan' && p.size === 15)) {
+        const [x, y] = w.at;
+        const wide = w.s.length * 15 * 0.62;
+        assert.ok(x >= 5 && x + wide <= 195 && y <= 180, `${m.id} ${card}: "${w.s}" runs off the picture`);
+      }
+    }
+  }
+  setLook('flat');
 });
 
 test('the close-up shows only when asked for: before the set, never over a rep', () => inInk(() => {
   const words = (opts) => scene(MOVES.curl, 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
-  assert.ok(words({ grip: true }).includes('Palms forward'));
-  assert.ok(!words({}).includes('Palms forward'));
+  assert.ok(words({ grip: true }).includes('Palms face'));
+  assert.ok(!words({}).includes('Palms face'));
 }));
 
 test('the stroke is where the weight just was: below it going up, above it coming down, gone at a hold', () => {
@@ -121,20 +162,34 @@ test('headband tails follow the head: up as a squat drops, down as it rises, the
   assert.ok(Math.abs(tip(curl, 0.5) - tip(() => curl(0), 0.5)) < 0.01, 'a curl keeps the head still, so the tails claim nothing');
 });
 
+test('a set draws its rep once: the second time round is the same frames, and a change of lift or look is not mistaken for them', () => {
+  const m = MOVES.curl; // 4 s a rep
+  const frame = (move, sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', sec });
+  const one = inInk(() => {
+    const first = frame(m, 0.7);
+    assert.equal(first, frame(m, 4.7), 'the same moment, a rep later');
+    assert.notEqual(first, frame(m, 0.9), 'and the rep still moves');
+    assert.notEqual(first, frame(MOVES.row, 0.7));
+    return first;
+  });
+  assert.notEqual(frame(m, 0.7), one, 'the plain look draws its own');
+});
+
 test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {
   const m = MOVES['bodyweight-squat'];
   assert.equal(cardSvg(m, 0, { mode: 'demo' }), cardSvg(m, 0, { mode: 'demo' }));
   assert.equal(headband(() => jointsOf(MOVES['db-bench'], 0), 0).over.length, 1, 'on the bench: the band and nothing behind it');
 }));
 
-test('a squat’s stance from the front: feet past the shoulders, each knee out over its toes, before the set only', () => inInk(() => {
+test('a squat’s stance from the front: feet about shoulder width, each knee out over its toes, before the set only', () => inInk(() => {
   const j = stanceJoints('bodyweight-squat');
-  assert.ok(j.near.ankle[0] - j.far.ankle[0] > j.near.shoulder[0] - j.far.shoulder[0], 'feet wider than the shoulders');
+  const [feet, shoulders] = [j.near.ankle[0] - j.far.ankle[0], j.near.shoulder[0] - j.far.shoulder[0] + 12]; // the joint sits 6 in from the shoulder's edge
+  assert.ok(Math.abs(feet - shoulders) < 6, 'feet about as wide as the shoulders');
   assert.ok(j.near.knee[0] >= j.near.ankle[0] && j.near.knee[0] <= j.near.toe[0], 'the knee is between ankle and toes, not caving in');
   assert.ok(Math.abs(j.near.hip[1] - j.near.knee[1]) < 6, 'hips about level with the knees');
   const h = stanceJoints('rdl');
   assert.ok(Math.abs(h.near.ankle[0] - h.near.hip[0]) < 2, 'a hinge: feet under the hips');
   const words = (id, opts) => scene(MOVES[id], 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
-  for (const id of ['bodyweight-squat', 'goblet-squat']) assert.ok(words(id, { grip: true }).includes('knees over toes') && !words(id).includes('knees over toes'), id);
-  assert.ok(words('rdl', { grip: true }).includes('Feet under hips') && words('rdl', { grip: true }).includes('Knuckles forward'));
+  for (const id of ['bodyweight-squat', 'goblet-squat']) assert.ok(words(id, { grip: true }).includes('Feet about') && !words(id).includes('Feet about'), id);
+  assert.ok(words('rdl', { grip: true }).includes('Palms face you'));
 }));
