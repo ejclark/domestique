@@ -41,8 +41,9 @@ import * as hinges from './hinges.js';
 import * as presses from './presses.js';
 import * as pulls from './pulls.js';
 import * as arms from './arms.js';
+import * as core from './core.js';
 
-const FILES = [squats, hinges, presses, pulls, arms];
+const FILES = [squats, hinges, presses, pulls, arms, core];
 const all = (k) => Object.assign({}, ...FILES.map((f) => f[k]));
 
 /** Lifts that move alike, by key: { cues }. */

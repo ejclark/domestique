@@ -107,3 +107,5 @@ What gets easier, what gets harder, what to watch.
 | [0074](0074-four-short-days-on-a-calendar.md) | Four short lifting days on a calendar that slides after a missed one; phones on the old three days move to it, one tap back | accepted |
 | [0075](0075-one-plug-for-the-coachs-mind.md) | One plug for the coach's thinking: the API, or Claude Code on the owner's laptop, which serves the lifting page to itself | proposed |
 | [0076](0076-progress-lives-in-past-lifts-and-stays-on-the-phone.md) | Your progress is the first page of Lifting’s Past room; tape and energy never leave the phone; a judgment waits for enough data | accepted |
+| [0078](0078-what-the-coach-teaches-is-data-in-three-layers.md) | What the coach teaches is data in three layers (every lift, a family that moves alike, the lift); a still says the spoken words, and each line names a source or is marked common practice | proposed |
+| [0079](0079-the-lifter-is-drawn-in-ink-behind-one-switch.md) | The lifter is drawn in ink on the same solved joints, behind one switch; a look only paints | accepted, in draft |

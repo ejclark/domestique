@@ -109,3 +109,7 @@ test('a moment of the rep is a picture to draw and a place to pause', () => {
     ['setup', 'setup', null], ['start', 'start', { t: 0, way: 'out' }],
     ['far', 'top', { t: 1, way: 'out' }], ['back', 'down', { t: 0.45, way: 'back' }]]);
 });
+
+test('a lift nobody has taught gives null, not half an answer', () => {
+  assert.equal(teachingFor('no-such-lift'), null);
+});

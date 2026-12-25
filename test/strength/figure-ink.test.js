@@ -128,11 +128,11 @@ test('a lifter at rest is still: the same picture every time, tails tucked when 
 }));
 
 test('a squat’s stance from the front: feet past the shoulders, each knee out over its toes, before the set only', () => inInk(() => {
-  const j = stanceJoints('squat');
+  const j = stanceJoints('bodyweight-squat');
   assert.ok(j.near.ankle[0] - j.far.ankle[0] > j.near.shoulder[0] - j.far.shoulder[0], 'feet wider than the shoulders');
   assert.ok(j.near.knee[0] >= j.near.ankle[0] && j.near.knee[0] <= j.near.toe[0], 'the knee is between ankle and toes, not caving in');
   assert.ok(Math.abs(j.near.hip[1] - j.near.knee[1]) < 6, 'hips about level with the knees');
-  const h = stanceJoints('hinge');
+  const h = stanceJoints('rdl');
   assert.ok(Math.abs(h.near.ankle[0] - h.near.hip[0]) < 2, 'a hinge: feet under the hips');
   const words = (id, opts) => scene(MOVES[id], 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.ok(words(id, { grip: true }).includes('knees over toes') && !words(id).includes('knees over toes'), id);
