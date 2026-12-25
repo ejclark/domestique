@@ -25,8 +25,8 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 154]
-- A default says it's a guess, and the fix; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why [68]
+- A default says it's a guess and the fix; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- A source leads: why [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
