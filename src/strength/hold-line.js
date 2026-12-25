@@ -6,4 +6,4 @@ import { moveFor } from './technique.js';
 import { teachingFor } from './teaching/index.js';
 
 /** @param {string} id a lift @returns {string} '' when nobody has written it */
-export const gripOf = (id) => teachingFor(id)?.grip ?? moveFor(id)?.grip ?? '';
+export const holdLine = (id) => teachingFor(id)?.grip ?? moveFor(id)?.grip ?? '';

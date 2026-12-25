@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { DAYS } from '../../src/strength/program.js';
 import { EXERCISES } from '../../src/strength/library.js';
 import { benchLine, moveFor, sidesLine, withFixed } from '../../src/strength/technique.js';
-import { gripOf } from '../../src/strength/hold-line.js';
+import { holdLine } from '../../src/strength/hold-line.js';
 import { steps, cardSvg, cardsOf } from '../../src/strength/card.js';
 
 test('Q: "How am I supposed to hold it?" Every easy-day lift says what is in the hands and which way the palms face', () => {
   for (const { ex } of DAYS.easy.items) {
-    const grip = gripOf(ex);
+    const grip = holdLine(ex);
     const { load } = EXERCISES[ex];
     assert.ok(grip && grip.length <= 80, ex);
     if (load === 'body') assert.doesNotMatch(grip, /dumbbell/, ex);

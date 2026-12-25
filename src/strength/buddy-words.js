@@ -6,7 +6,7 @@
 import { PAIR_MOVE } from './planner.js';
 import { BANDS, platesText, hornText } from './library.js';
 import { benchLine, moveFor, sidesLine } from './technique.js';
-import { gripOf } from './hold-line.js';
+import { holdLine } from './hold-line.js';
 import { gearStep, liftChange } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
@@ -48,7 +48,7 @@ export function loadSay(step, kit) {
 }
 
 /** How to hold it, said once, before the lift's first set. */
-export const gripSay = (step) => say([sidesLine(step), gripOf(step.ex)].filter(Boolean).join(' '));
+export const gripSay = (step) => say([sidesLine(step), holdLine(step.ex)].filter(Boolean).join(' '));
 
 const reps = (step) => `${plural(step.reps, 'rep')}${step.side ? ' each side' : ''}`;
 const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`;
