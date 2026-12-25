@@ -4,25 +4,15 @@ on:
   push:
     branches: [claude/ride-chaos-yot0yb]
 jobs:
-  whole:
+  as-at-night:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: npm run -s e2e -- --device all | cut -c1-120 | grep -cE "^pass" || true
       - run: |
           U=https://ejclark.github.io/domestique/
-          (for i in $(seq 1 45); do echo "$(date +%T) $(curl -s -o /dev/null -w '%{http_code} %{time_total}' ${U}src/ride-keep.js)"; sleep 4; done) > /tmp/probe & 
-          npm run -s e2e -- --url $U | cut -c1-200 || true
-          curl -s -D - -o /dev/null ${U}src/ride-keep.js | head -30
+          (for i in $(seq 1 40); do echo "PROBE $(date +%T) $(curl -s -D /tmp/h -o /tmp/b -w '%{http_code} %{time_total} %{errormsg}' ${U}src/ride-keep.js)"; grep -q ' 200' /tmp/h || { sed 's/^/HEAD /' /tmp/h; head -c 300 /tmp/b; echo; }; sleep 4; done) > /tmp/probe 2>&1 &
+          npm run -s e2e -- --url $U | cut -c1-200 | grep -E "^(pass|FAIL)" || true
           cat /tmp/probe
-  few:
-    needs: whole
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          for s in "first run" "today page" "front door" "dinner game" "discard a saved ride" "what the phone already holds" "an open ride waits" "stop, resume, done" "two devices" "newcomer" "laps by voice" "one send"; do npm run -s e2e -- --url https://ejclark.github.io/domestique/ --only "$s" | cut -c1-200 | grep -E "^(pass|FAIL)" || true; done
