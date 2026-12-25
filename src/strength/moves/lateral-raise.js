@@ -8,7 +8,7 @@
  * (fix list r4: a way in and a way out, drawn). The rep starts at the
  * bottom, dumbbells at the sides of the thighs (no weight number in the
  * words: the start line under the Set up picture owns it). The arms rise a
- * little in front of straight out (about 30 degrees forward, the scapular
+ * little in front of straight out (about 20 degrees forward, the scapular
  * plane), shown in an inset from above, and stop with the elbows at
  * shoulder height, a touch higher than the hands (r4: "lead with the
  * elbows" drawn, not only said). Move file format: docs/strength-moves.md.
@@ -31,7 +31,9 @@ const both = (p, b = 1) => stand(p, mirror(p), b);
 const R = 53; // a touch short of the full 55: elbows soft
 const at = (deg) => [115 + R * Math.sin((deg * Math.PI) / 180), 52 + R * Math.cos((deg * Math.PI) / 180)];
 const sides = both(at(10), 0); // dumbbells at the sides of the thighs; a slight elbow bend doesn't show from the front
-const top = both(at(80)); // elbows at shoulder height, the hands a little below them (r4)
+const HANDS = [166.6, 54];
+const AHEAD = Math.round((Math.acos(Math.hypot(HANDS[0] - 115, HANDS[1] - 52) / 55) * 180) / Math.PI); // what shortens the arm from the front is how far forward it points
+const top = both(HANDS, 0); // arms level, hands about 20° in front (bend 0 draws them shortened), a little below the elbows (r4)
 const pick = dbFloorPick(); // r7: off the floor beside your feet, squatting, as its own step
 const F = 'front';
 // light fixed dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
@@ -57,6 +59,7 @@ export default {
   // r5: the fix is the body cue; the Too heavy line names the lighter pair from the 5 lb first-session start
   mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop at shoulder height', parts: ['shoulder'] },
   tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the fixed 3 lb dumbbells.',
+  ahead: AHEAD, // the small view from above (planeInset) is drawn from this
   supports: [],
   sources: [],
   kit: () => [],
@@ -100,7 +103,7 @@ export default {
         { word: 'Lead with\nthe elbows', part: 'elbow', at: [128, 86] },
       ],
       arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
-      extra: (j) => [...plates(j), ...planeInset(126, 106, 30)],
+      extra: (j) => [...plates(j), ...planeInset(126, 106, AHEAD)],
     },
     down: {
       view: F,

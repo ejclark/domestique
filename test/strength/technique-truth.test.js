@@ -62,7 +62,7 @@ test('every source a sheet or an answer names says who, where, what, and what ki
 
 test('no answer or check claims a better kind of proof than its sources hold', () => {
   for (const s of Object.values(SHEETS)) {
-    for (const x of [...s.checks.map((c) => ({ what: c.fault, sure: c.backing, src: c.src })), ...s.ask.map((a) => ({ what: a.ask, sure: a.sure, src: a.src }))]) {
+    for (const x of [...s.checks.map((c) => ({ what: c.fault, sure: c.backing, src: c.src })), ...s.own.map((a) => ({ what: a.ask, sure: a.sure, src: a.src }))]) {
       if (['ours', 'none'].includes(x.sure)) continue;
       assert.ok(x.src.some((id) => SOURCES[id].kind === x.sure), `${s.id}: "${x.what}" says ${x.sure}, its sources are ${x.src.map((id) => SOURCES[id].kind)}`);
     }
@@ -72,7 +72,7 @@ test('no answer or check claims a better kind of proof than its sources hold', (
 test('an answered question says what moves, what it did to the sheet, and points at a check or a view that is there', () => {
   for (const s of Object.values(SHEETS)) {
     assert.ok(s.ask.length >= 6, `${s.id}: ${s.ask.length} questions`);
-    for (const a of s.ask) {
+    for (const a of s.own) {
       const who = `${s.id}: ${a.ask}`;
       assert.match(a.ask, /^What if .+\?$/, who);
       assert.ok(['better', 'same', 'worse'].includes(a.job) && a.answer.length > 30, who);
@@ -185,4 +185,11 @@ test('planted on the other four: tipping back, heels up, a half squat, a heaved 
   assert.ok(spoiled('curl', (p, k) => { if (far(k)) p.lean = -12; return p; }).has('torsoSway at 0 to 1'));
   assert.ok(spoiled('curl', (p, k) => { if (k === 'start') arms(p, (a) => by(a.wrist, [14, -6])); return p; }).has('elbowBend at 0'));
   assert.ok(spoiled('incline-press', (p, k) => (k === 'bottom' ? arms(p, (a) => { by(a.wrist, [-13, 1]); by(a.elbow, [-13, 1]); }) : p)).has('handDownTorso at 1'));
+});
+
+test('planted on the hinge and the split squat: a rounded back, a hinge that turns into a squat, weight left on the back leg', () => {
+  assert.ok(spoiled('rdl', (p, k) => { if (k === 'bottom') p.upper = p.lean + 25; return p; }).has('backBend at 0 to 1'));
+  assert.ok([...spoiled('rdl', (p, k) => { if (k === 'bottom') by(p.hip, [4, 22]); return p; })].some((c) => c.startsWith('kneeBend')));
+  assert.ok([...spoiled('split-squat', (p, k) => { if (k === 'bottom') { by(p.hip, [-14, 2]); p.lean = 2; } return p; })].some((c) => c.startsWith('balance')));
+  assert.ok([...spoiled('goblet-squat', (p, k) => { if (k === 'bottom') by(p.hip, [-7, 0]); return p; })].some((c) => c.startsWith('balance')));
 });

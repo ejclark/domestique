@@ -15,16 +15,6 @@ export default {
     url: 'https://health.clevelandclinic.org/dumbbell-rows',
     says: 'Hand braced on a bench, body on a diagonal with shoulders slightly higher than hips. Spine neutral, only the arm and shoulder move, elbow close; flaring it a little moves work to the shoulders and between the shoulder blades. Look at the floor about 3 feet ahead. See a professional first if you have an injury or a health concern.',
   },
-  'lifetime-row': {
-    who: 'Experience Life (Life Time), Lauren Bedosky with Tony Gentilcore, CSCS: refine your row', kind: 'coaching',
-    url: 'https://experiencelife.lifetime.life/article/fitness-fix-refine-your-row/',
-    says: 'Magazine. Pull the elbow back toward the hip as the weight comes toward the rib cage, stop when the back of the upper arm is level with the floor, arm straight with a slight stretch at the bottom, shoulder blade free to move. An elbow far past the ribs rolls the shoulder forward.',
-  },
-  'gentilcore-row': {
-    who: 'Tony Gentilcore, CSCS, strength coach: one-arm dumbbell row faults', kind: 'coaching',
-    url: 'https://tonygentilcore.com/tag/db-row-mistakes/',
-    says: 'A coach\'s blog. Elbow toward the hip or back pocket in an arc, not straight up. Not past the body, which he says pushes the shoulder forward. Let the shoulder blade move instead of pinning it. Push away through the support arm. Lower the weight if the torso moves much. Same coach as in lifetime-row, so the two count as one voice.',
-  },
   'noregrets-row': {
     who: 'Nick Jack, No Regrets Personal Training, Melbourne: rowing and shoulder function', kind: 'coaching',
     url: 'https://noregretspt.com.au/how-to-correctly-execute-rowing-exercises-in-the-gym-for-optimal-shoulder-strength-function/',
@@ -34,11 +24,6 @@ export default {
     who: 'Stronger By Science: rowing variations', kind: 'coaching',
     url: 'https://www.strongerbyscience.com/rowing/',
     says: 'A blog that argues from published anatomy studies. Elbows close is the job of the lats, elbows wide the job of the rear shoulder. The more upright the trunk with a free weight, the more the pull goes into lifting the shoulder blade. Does not discuss the one-arm dumbbell row.',
-  },
-  'vasconcelos-row-angle': {
-    who: 'Vasconcelos et al. 2023, International Journal of Strength and Conditioning', kind: 'activity',
-    url: 'https://journal.iusca.org/index.php/Journal/article/download/190/271/1652',
-    says: '21 trained adults, seated cable row, one test, 5 reps a condition. Lat activity was higher with the elbows close, under any of three grips, than at 60 or 90 degrees out (upper lat about 61 against 30 percent of maximum, close against 90). Trapezius and rear shoulder were higher at 60 and 90. Peak force was higher with elbows close. Effort, not growth.',
   },
   'youdas-strap-rows': {
     who: 'Youdas et al. 2020, Sports Health', kind: 'activity',

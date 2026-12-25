@@ -47,7 +47,7 @@ test('the map can be drawn from what is there, and data it could not draw is ref
   const map = JSON.parse(readFileSync(join(dir, 'map/map.json'), 'utf8'));
   assert.equal(wrongMap(map), null);
   assert.equal(wrong({ map: true }), null);
-  for (const bad of [{ ...map, asOf: '' }, { ...map, goals: map.goals.slice(1) }, { ...map, lanes: [{ name: 'x', items: [{ at: 9, text: 'x', state: 'live' }] }] }, { ...map, lanes: [{ name: 'x', items: [{ at: 0, text: 'x', state: 'nearly' }] }] }]) assert.ok(wrongMap(bad));
+  for (const bad of [{ ...map, asOf: '' }, { ...map, goals: ['x'] }, { ...map, night: { ...map.night, you: [] } }, { ...map, stops: ['Tonight', 'Mon 4', 'Later'] }, { ...map, lanes: [{ name: 'x', items: [{ at: 9, text: 'x', state: 'live' }] }] }, { ...map, lanes: [{ name: 'x', items: [{ at: 0, text: 'x', state: 'nearly' }] }] }]) assert.ok(wrongMap(bad));
 });
 
 test('no page here puts another inside it by its address: the laptop would leave that blank', () => {
