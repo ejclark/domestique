@@ -90,6 +90,7 @@
   .st-turned { overflow: visible; } /* from the feet the shins come toward you and out of the picture: they leave by the window's edge */
   #live[data-screen="rest"] > .st-shown { grid-area: count; align-self: start; justify-self: end; margin: 16px 0 0; }
   #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
+  #live[data-screen="rest"] > #voice-note { grid-area: 7 / 3 / 8 / -1; align-self: center; text-align: right; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }
   .st-lift #live[data-screen="rest"] > #rest-ctl { grid-area: 7 / 4 / -1 / -1; align-self: end; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .st-lift #live[data-screen="rest"] #rest-ctl button { min-height: 50px; }
