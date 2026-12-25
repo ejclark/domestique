@@ -63,7 +63,7 @@ const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: fa
 async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
-  const seen = (id) => $(id).checkVisibility();
+  const seen = (id) => Boolean($(id)?.checkVisibility()); // last week's page lacks some
   const bad = new Set();
   const where = () => `${$('exercise').textContent || $('next').textContent} ${$('label').textContent}`.trim();
   /** The button is on the screen, nothing covers it, and the page doesn't scroll. */
@@ -235,7 +235,7 @@ const scenarios = [
     return week(l, { shots: 'sideways' });
   }),
   scenario('a day by voice', page, async (l) => {
-    await l.open(at(0), held({ buddy: true }));
+    await l.open(at(0), held({ buddy: true, usual: { at: at(0), weights: {} } })); // "not sure", said this morning
     await l.p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
     await l.open(at(0, 8));
     await l.p.tap('#start');

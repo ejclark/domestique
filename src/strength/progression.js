@@ -5,6 +5,13 @@
  * next weight the kit can actually set (2.5 lb dumbbell steps to 25, then
  * 5; the EZ bar by plate pairs) and drop to the bottom of the range.
  * Otherwise keep the weight and aim for one more rep, up to the top.
+ * The last set of a lift is open (build-up.js): as many as they can, leaving their usual one or two. Two over the top there takes
+ * the next step, whatever the first sets were asked for (the owner, Dec 24: "the natural organic point to get that feedback").
+ * Every set under the bottom of the range starts one step lighter next time: with silence as the normal answer, nothing else would.
+ * But a new weight that comes within two reps of it gets a second go. And where one step is a lot for a small muscle (a curl from 15
+ * to 17.5 is a sixth more), the top has to be reached in two workouts running. Of a made-up season's raises one in seven came back
+ * down, one in three on such lifts; with both it is one in twenty, and nobody ends lighter (tools/season).
+ * A step up needs at least half the lift's sets done.
  *
  * Reps in reserve (RIR) are a noisy guess (rir-accuracy: off by about one,
  * usually stopping early), so a missing answer doesn't block a raise; only
@@ -24,18 +31,25 @@
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
  * Bands climb medium band → heavy → both before the ladder.
  */
-import { EXERCISES, RIR_FLOOR, nextWeight, startFor } from './library.js';
+import { EXERCISES, RIR_FLOOR, nextWeight, prevWeight, startFor } from './library.js';
 import { areasOf, hardAreas } from './limits.js';
 
 /** The top of a widened rep range, and the most sets the ladder adds to. */
 export const CEILING = { high: 20, maxSets: 5 };
+/** This many reps past the top of the range in an open last set, and the weight goes up. */
+export const OVER = 2;
+
+/** A new weight that ends this near the bottom of the range stays for one more workout. */
+export const NEAR = 2;
+/** Is one step up a lot here: an eighth or more, on a small muscle by itself, or the triceps? */
+const bigStep = (ex, from, up) => ex.load !== 'band' && up / from >= 1.125 && (ex.kind === 'isolation' || ex.muscles[0] === 'triceps');
 
 /** Which rung comes next for a lift that has topped out. */
 export function ceilingStage(item, ex) {
   if (item.high < CEILING.high) return 'reps';
   if (!item.tempo) return 'tempo';
   if (ex.harder) return 'harder';
-  return item.sets < CEILING.maxSets ? 'set' : 'done';
+  return item.sets < CEILING.maxSets && !item.fixedSets ? 'set' : 'done';
 }
 
 /**
@@ -43,7 +57,7 @@ export function ceilingStage(item, ex) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -56,10 +70,20 @@ export function nextTime(item, sets, kit) {
   const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
-  // a starting guess that left 4 or more in the tank on every set was too light: that is what the guess is for
-  if (item.guess && !item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
+  const half = sets.length * 2 >= (item.sets ?? sets.length);
+  if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
+    if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
+    return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
+  }
+  if (!half) return hold;
+  /** The top was reached: a step up, or first once more. */
+  const raise = () => (bigStep(ex, from, up) && item.last !== 'again' ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
+  if (up != null && !tooClose && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return raise();
+  // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
+  if (!item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
   if (!topAll || tooClose) return hold;
-  if (up != null) return { action: 'up', weight: up, reps: item.low, from };
+  if (up != null) return raise();
   const stage = ceilingStage({ tempo: false, ...item, sets: item.sets ?? 3 }, ex);
   const max = { action: 'max', weight: from, from, stage };
   if (stage === 'reps') return { ...max, reps: item.high + 1, high: CEILING.high };
@@ -100,7 +124,7 @@ export function liftUpdates(workout, next) {
   workout.items.forEach((it, k) => {
     const n = next[k];
     if (!n || n.action === 'none') return;
-    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.action };
+    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.action };
     if (it.high > (it.slotHigh ?? it.high) || n.high) keep.high = n.high ?? it.high;
     if (it.addSets) keep.addSets = it.addSets;
     if (n.stage === 'tempo') keep.tempo = true;

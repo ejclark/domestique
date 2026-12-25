@@ -49,10 +49,14 @@ export function placeWords([x0, y0, w, h], shaft, drawn) {
   let best = null;
   const look = (x, y) => {
     const box = [x, y, w, h];
-    const near = Math.min(...own.map((q) => off(q, box) - q[2]));
+    let near = Infinity;
+    for (const q of own) near = Math.min(near, off(q, box) - q[2]);
     if (near > 60) return; // farther off, they belong to nothing
-    const hits = others.filter((q) => off(q, box) < q[2] + GAP).length + own.filter((q) => off(q, box) < q[2] + GAP).length * 3;
-    const cost = hits * 60 + near * 2 + Math.hypot(x - x0, y - y0);
+    // most places are out on distance alone, so what they would cover is counted only while they can still win
+    let cost = near * 2 + Math.hypot(x - x0, y - y0);
+    const count = (list, each) => { for (const q of list) { if (best && cost >= best.cost) return; if (off(q, box) < q[2] + GAP) cost += each; } };
+    count(own, 180);
+    count(others, 60);
     if (!best || cost < best.cost) best = { cost, at: [x, y] };
   };
   const inside = (v, lo, hi) => Math.min(Math.max(v, lo), hi);

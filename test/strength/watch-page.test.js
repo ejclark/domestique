@@ -40,12 +40,12 @@ test('the workout ends, the card waits, then fills itself; an odd set is fixed i
   for (let k = 0; k < 200 && $('summary').hidden; k++) {
     if (!$('done').hidden) { await advance(30000); ends.push(Date.now()); $('done').click(); }
     await advance(1000);
-    if (!$('rest-ctl').hidden) $('skip').click();
+    if ($('live').dataset.screen === 'rest') $('skip').click();
     else if (!$('ask').hidden) $('rir-row').children[2].click();
     await advance(1000);
   }
   assert.equal($('summary').hidden, false);
-  assert.match(said.at(-1), /^Stop and save on your watch\. .*Workout done\./);
+  assert.match(said.at(-1), /^Stop and save on your watch\. \d+ sets in /);
   assert.match($('watch-sum').textContent, /Its reps show up here by themselves/);
   const { log } = kept().watched;
   const work = log.findIndex((r) => r.kind === 'work');

@@ -22,18 +22,20 @@ export function pickLine({ on, key, ears }) {
   return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
 }
 
-const TROUBLE = {
-  blocked: 'Mic blocked. Allow it for this page in Chrome. The buttons still work.',
-  'no-mic': "Chrome can't get the mic. A call or another app may have it. The buttons still work.",
-  offline: 'No signal to turn speech into words. Still trying.',
-  unsupported: "This browser can't turn speech into words. Use the buttons.",
+/** What is wrong with the microphone, in the two short lines beside it (46 letters at most): the buttons are up by then, so no word about them where they work. */
+export const TROUBLE = {
+  blocked: 'Mic blocked. Allow it for this page in Chrome.',
+  'no-mic': "Chrome can't get the mic. Is a call using it?",
+  offline: "No internet: I can't hear you. Still trying.",
+  quiet: "Can't hear you. Check Chrome's microphone.",
+  unsupported: "This browser can't hear you. Use the buttons.",
 };
 
 /** The line beside the microphone: words only when something is wrong, being written down or still to be learned; then the last thing heard or said. */
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  const learn = v.first && v.state === 'listening' ? (v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says') : '';
+  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says'}. Not your day? “Go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
@@ -103,7 +105,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     if (!bar) return;
     bar.hidden = !buddy;
     if (!buddy) return;
-    const l = liveLine(buddy.view(), mic);
+    const now = buddy.view().deaf ?? mic;
+    const l = liveLine(buddy.view(), now);
     bar.dataset.state = l.state;
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     $('buddy-state').textContent = l.title;
@@ -112,7 +115,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
     b.textContent = wrap ? 'Stop' : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
-    const m = micSwitch(buddy.view(), mic);
+    const m = micSwitch(buddy.view(), now);
     b.dataset.state = m.state;
     b.dataset.sign = m.sign;
     b.title = wrap ? '' : m.label;
@@ -183,6 +186,10 @@ export function setupBuddy({ storage, voice, wanted }) {
     word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
     key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
+    /** On, and hearing nothing (deaf.js)? */
+    deaf: () => Boolean(buddy?.deaf.why),
+    /** Is the microphone open and turning speech into words? */
+    hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
@@ -216,6 +223,12 @@ export function setupBuddy({ storage, voice, wanted }) {
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
+    /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
+    beat: (word) => buddy?.beat(word),
+    countedOut: () => buddy?.countedOut(),
+    after: (lines) => buddy?.after(lines),
+    /** "Not sure", by tap, to what they usually lift. */
+    unsure: () => buddy?.checked('not sure'),
     view: () => buddy?.view() ?? null,
     /** Paused because something hurt, and which lift; kept with an open workout. */
     paused: () => buddy?.paused ?? null,

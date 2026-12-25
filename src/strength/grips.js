@@ -15,6 +15,7 @@
  *   your 'feet' lying down, or the 'front' overhead.
  * tuck: the head rests on a pad, so the headband's ends are tucked in.
  * facing: a side-on lift drawn turned toward you (lean-lateral-raise.js).
+ * one: palm in, but only one hand holds a weight: the close-up shows it beside the leg.
  * bar: the hand is on a bar, not a dumbbell; band: on a band's handle.
  */
 const of = (grip, ids, more = {}) => Object.fromEntries(ids.map((id) => [id, { grip, ...more }]));
@@ -23,7 +24,7 @@ export const GRIPS = {
   ...of('up', ['curl', 'incline-curl']),
   ...of('up', ['ez-curl', 'preacher-curl'], { bar: true }),
   ...of('up', ['band-curl'], { band: true }),
-  ...of('down', ['rdl']),
+  ...of('down', ['rdl', 'sl-rdl']),
   ...of('down', ['db-bench', 'floor-press', 'incline-press'], { press: 'feet' }),
   ...of('down', ['ohp'], { press: 'front' }),
   ...of('down', ['seated-ohp'], { press: 'front', tuck: true }),
@@ -31,7 +32,8 @@ export const GRIPS = {
   ...of('down', ['ez-floor-press', 'skull-crusher'], { bar: true, press: 'feet' }),
   ...of('down', ['ez-ohp'], { bar: true, press: 'front' }),
   ...of('down', ['band-pull-apart', 'face-pull'], { band: true }),
-  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'sl-rdl', 'calf-raise', 'lateral-raise', 'rear-delt-fly']),
+  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
+  ...of('in', ['calf-raise'], { one: true }),
   ...of('in', ['close-press'], { press: 'feet' }),
   ...of('in', ['lean-lateral-raise'], { facing: true }),
   ...of('in', ['band-row', 'band-lateral-raise'], { band: true }),

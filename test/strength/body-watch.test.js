@@ -21,7 +21,7 @@ test('an extra lift is saved, and the day\'s reps are still waited for', () => {
   for (let k = 0; k < 300 && $('summary').hidden; k++) {
     for (let t = 0; t < 1000; t += 250) mock.timers.tick(250);
     if (!$('done').hidden) $('done').click();
-    else if (!$('rest-ctl').hidden) $('skip').click();
+    else if ($('live').dataset.screen === 'rest') $('skip').click();
     else if (!$('ask').hidden) $('rir-row').children[2].click();
   }
   assert.equal(kept().sessions[0].name, 'Arms');

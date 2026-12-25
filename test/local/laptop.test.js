@@ -12,7 +12,7 @@ import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/str
 import { gym, says } from '../strength/buddy-gym.js';
 import { afterName } from '../../src/strength/buddy-name.js';
 import { LONG_SET_MS } from '../../src/strength/buddy.js';
-import { micSwitch, liveLine } from '../../src/strength/buddy-ui.js';
+import { micSwitch, liveLine, TROUBLE } from '../../src/strength/buddy-ui.js';
 import { createMind, laptopMark } from '../../src/strength/mind.js';
 import { Session } from '../../src/strength/session.js';
 import { briefly } from '../../src/strength/open-lift.js';
@@ -296,7 +296,7 @@ test('Q: I couldn’t hear it, and I was still talking. Can I read the answer la
   const words = 'Five squats are left. They wake the legs up before the bench.';
   const g = gym({ named: true, reply: () => says(words) });
   await g.say('coach ready');
-  await g.wait(2);
+  await g.wait(60); // a set hardly begun is asked about first
   await g.say('coach done');
   await g.say('coach what comes after this one and why is it there');
   await g.wait(6);
@@ -350,8 +350,9 @@ test('Q: Is the mic on? One icon says so, and there are words only when somethin
   assert.deepEqual([micSwitch(v, 'listening').state, liveLine(v, 'listening').title], ['on', '']);
   assert.deepEqual([micSwitch(v, 'off').state, liveLine(v, 'off').title], ['off', '']);
   assert.equal(micSwitch(v, 'blocked').state, 'lost');
+  for (const words of Object.values(TROUBLE)) assert.ok(words.length <= 46, `"${words}" is cut off beside the microphone`);
   assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
   assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
   assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
-  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach”, then what any button says');
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach”, then what any button says. Not your day? “Go easy”');
 });

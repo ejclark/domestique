@@ -36,7 +36,7 @@ test('Q: "My last set went as far as it should, 1 left. Am I held back for it?" 
   const sets = (ex, weight, left, reps = 12) => left.map((rir, k) => ({ kind: 'work', ex, set: k + 1, weight, reps: k === 2 ? reps : 12, rir }));
   const items = [item('db-bench', 20), item('close-press', 12.5)]; // two lifts for the same part, each to 1 left at the end
   const next = (left, reps) => nextForWorkout({ items }, items.flatMap((it) => sets(it.ex, it.weight, left, reps)), kit).map((n) => n.why ?? n.action);
-  assert.deepEqual(next([3, 2, 1]), ['up', 'up']);
+  assert.deepEqual(next([3, 2, 1]), ['up', 'again'], 'the small lift reaches the top once more first');
   assert.deepEqual(next([2, 1, 1]), ['too-close', 'too-close'], 'an earlier set');
   assert.deepEqual(next([2, 2, 0]), ['too-close', 'too-close'], 'nothing left');
   assert.deepEqual(next([3, 2, 1], 7), ['short', 'short'], 'missed the range');

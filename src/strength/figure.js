@@ -48,7 +48,9 @@ export const PALETTE = {
   cyan: ['--mark-cyan', '#22d3ee'],
   amber: ['--warn', '#e09a1c'],
   ink: ['--on-bright', '#0b0f1a'],
-  mood: ['--mood-strength', '#e155a1'], // identity only: the ink figure's headband, never a state
+  mood: ['--muted', '#6f81a3'], // the ink figure's headband: the color of the shorts, so it never reads as hair and never as a warning
+  work: ['--fig-work', '#3ddc5a'], // the muscle doing the work, dim to bright as the load builds: green is good work, red (risk) is back off
+  risk: ['--bad', '#f0524a'], // the joint a mistake puts at risk, and nothing else
 };
 
 /** Body parts a cue may point at. */

@@ -15,4 +15,14 @@ export default {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8136577/',
     says: 'Fifteen trained men, each at the heaviest weight they could do 8 times: 63 kg on one leg, 113 kg on two. On one leg the side glute and biceps femoris worked harder and the left low back less (67 against 83 percent). The back leg was off the floor, and joint angles were not measured.',
   },
+  'peloton-single-leg': {
+    who: 'Peloton, instructor guide: single-leg deadlift', kind: 'coaching',
+    url: 'https://www.onepeloton.com/blog/single-leg-deadlift/',
+    says: 'With one dumbbell: in the hand opposite the standing leg, in front of the pelvis, palm facing the body, lowered along the standing leg and kept close. The kickstand version, with two, is held the same way.',
+  },
+  'ace-single-arm-rdl': {
+    who: 'American Council on Exercise, exercise library: single arm, single-leg Romanian deadlift', kind: 'coaching',
+    url: 'https://www.acefitness.org/resources/everyone/exercise-library/127/single-arm-single-leg-romanian-dead-lift/',
+    says: 'Dumbbell in the hand opposite the standing leg, arm straight, lowered directly in front of the standing leg. Does not say which way the palm faces.',
+  },
 };

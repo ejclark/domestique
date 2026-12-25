@@ -8,7 +8,8 @@
  * the load (legs) or a lever is (the leg attachment): there the plan's reps stand.
  * Which weights are offered is the program's rule, not this file's (buddy-plan.js). Pure.
  */
-import { EXERCISES, RIR } from './library.js';
+import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.js';
+import { MOST as FAR } from './program.js';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 
 /** Nobody is sent past the top of the program's widened range (progression.js CEILING). */
@@ -67,6 +68,28 @@ export function takeLoad(session, row, weight) {
   if (weight > row.weight) session.raised.add(row.ex);
   else if (plan.weight > row.weight) session.raised.delete(row.ex); // the step up was tapped, then taken back
   session.setLoad(row.ex, weight, aimAt(row, plan, weight));
+}
+
+/** A first set that finds the weight: nobody has told us one, so it goes on until they are where they always stop, and the count says the rest. */
+export const finds = (step) => Boolean(step?.assume && step.guess && !step.told && step.kind === 'work' && step.set === 1 && step.load !== 'body' && step.load !== 'band');
+
+/** Does this set go on past its number: the last one of a lift some days (build-up.js), and one that finds the weight. The count goes on with them. */
+export const goesOn = (step) => Boolean(step?.open) || finds(step);
+
+/**
+ * What that count makes the next sets, the same day: the weight the planned reps would have ended at the same place with
+ * (reps-at-weight), never past FAR times the guess; a step up where the reps can't say (legs, the attachment).
+ * @param {import('./session.js').Session} session @param {object} row the set, its reps told @returns {number|null} null: it stays
+ */
+export function found(session, row, kit) {
+  const plan = later(session, row.ex);
+  const ex = EXERCISES[row.ex];
+  if (!plan || !plan.guess || plan.told || row.set !== 1 || !row.toldReps || !row.aim || row.reps <= plan.high) return null;
+  if (mayGoUp(session, row, kit, session.raised, true).to == null) return null; // light today, or another lift for the same arms went up
+  if (!fits(ex)) return nextWeight(ex, kit, row.weight);
+  const most = Math.min(row.reps + (row.rir ?? row.aim[0]), 30);
+  const to = atOrBelow(ex, kit, row.weight * Math.min(FAR, (37 - plan.reps - row.aim[0]) / (37 - most)));
+  return to > row.weight ? to : null;
 }
 
 /**

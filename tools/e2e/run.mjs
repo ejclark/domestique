@@ -29,6 +29,7 @@
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
@@ -51,7 +52,9 @@ import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario } from './laptop.mjs';
-import { liftScreensScenario, liftScreensKnownScenario } from './lift-screens.mjs';
+import { bigScreenScenario } from './big-screen.mjs';
+import { liftMotionScenario } from './lift-motion.mjs';
+import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -946,6 +949,10 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  bigScreenScenario,
+  liftMotionScenario,
+  liftHandsScenario,
+  liftReloadScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
