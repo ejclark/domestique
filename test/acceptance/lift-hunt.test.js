@@ -144,6 +144,21 @@ test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?
   }
 });
 
+test('Q: I am on a call and rushed a "done". Can a number from the call change my reps?', async () => {
+  const quick = async () => { const g = await started({ named: true }); await did(g, 11); await g.wait(4); assert.match(g.all(), /That was quick/); return g; };
+  const g = await quick();
+  await g.say('two');
+  await g.wait(1);
+  assert.deepEqual([g.session.log.at(-1).reps, g.session.next.weight], [10, 20], 'a stray number changes nothing');
+  const h = await quick();
+  await h.say('no');
+  await h.wait(3);
+  assert.equal(h.last(), 'How many did you get?');
+  await h.say('eight');
+  await h.wait(1);
+  assert.equal(h.session.log.at(-1).reps, 8, 'after "no", mine counts');
+});
+
 test('Q: I said "done" and forgot the name. Do I find out, and how soon does it speak up?', async () => {
   const g = await started({ named: true });
   await g.wait(40);

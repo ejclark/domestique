@@ -20,7 +20,8 @@ export const commands = {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
-      else this.reply(this.wantReps ? 'How many did you get?' : 'Okay, carrying on.');
+      else if (this.wantReps) this.reply('How many did you get?', { asks: true });
+      else this.reply('Okay, carrying on.');
       return true;
     }
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
