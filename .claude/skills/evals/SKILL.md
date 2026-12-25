@@ -20,6 +20,7 @@ and how often: put a job's screens in one agent, and cut tasks only to remove an
 - **Case**: Given / When / Then, from a real failure (an F-n, a sha, a ride).
 - **Key**: what passes, pass or fail, one question per criterion, written
   before anyone sees an answer.
+  Then beat it: what wrong answer would also pass, and what right one would fail?
 - **Proof**: it fails on the bug it is for. Run it on the commit that had the
   bug, or plant the bug (`tools/evals/plants.json`). A check nobody has seen fail is decoration.
 - **Name**: the test names its finding as F-n (the bug museum skips P-n), so deleting it fails the push.
