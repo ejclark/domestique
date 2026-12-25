@@ -164,11 +164,13 @@ const mixed = (p, q, u) => Object.fromEntries(Object.entries(p).map(([k, v]) => 
 const map1 = (w) => (p) => [w.dx + p[0] * w.k, FLOOR + (p[1] - FLOOR) * w.k];
 const deep = (j, f) => Object.fromEntries(Object.entries(j).map(([k, v]) => [k, Array.isArray(v) && typeof v[0] === 'number' ? f(v) : v && typeof v === 'object' && !Array.isArray(v) ? deep(v, f) : v]));
 
-export function passage(from, to) {
+/** @param {string} from @param {string} to @param {number|null} [way] the weights are on their way down already, this far along the lift's own way in (put-down.js) */
+export function passage(from, to, way = null) {
   const [a, b] = [moveFor(from), moveFor(to)];
   const [A, B] = [a && placeOf(a), b && placeOf(b)];
   if (!A || !B || from === to) return null;
-  const up = Math.min(A.n * UP_STEP, UP_MOST);
+  const first = way !== null && A.lead ? A.n - (wayIn(a).length - 1) + way : A.n;
+  const up = Math.min(first * UP_STEP, UP_MOST);
   const turn = A.face === B.face ? 0 : TURN_SEC;
   const inSec = B.lead ? 0 : B.n * UP_STEP;
   const [from0, to0] = [A.pose(0), B.pose(0)];
@@ -179,12 +181,12 @@ export function passage(from, to) {
   const spot = (move, pose) => toCard(move, [pose.legs.near.ankle[0], 177])[0];
   const [xa, xb] = [spot(a, A.pose(0)), spot(b, B.pose(0))];
   const off = xb - A.face * FAR - xa;
-  const [boxA, boxB, rep] = [boxOf(a, A), boxOf(b, B), repBox(a).split(' ').map(Number)];
+  const [boxA, boxB, rep] = [boxOf(a, A), boxOf(b, B), (way === null ? repBox(a) : `0 0 ${PIC} ${PIC}`).split(' ').map(Number)];
   const shifted = ([x, ...r]) => [x + off, ...r];
   const repB = B.lead ? boxB : repBox(b).split(' ').map(Number);
   const mix = (p, q, u) => p.map((v, k) => lerp(v, q[k], u));
   const box = (t) => (t < t2 ? shifted(mix(rep, boxA, ease((t - t1 * 0.5) / (t2 - t1 * 0.5)))) : t < t3 ? mix(shifted(boxA), boxB, ease((t - t2) / WALK_SEC)) : mix(boxB, repB, ease((t - t4) / (inSec || 1))));
-  const upAt = (t) => A.n * (1 - glide(clamp((t - t1) / up), A.n));
+  const upAt = (t) => first * (1 - glide(clamp((t - t1) / up), Math.max(1, Math.round(first))));
   const inAt = (t) => glide(clamp((t - t4) / (inSec || 1)), B.n) * B.n;
   /** Everyone's place in the next picture. @returns {{move: object, pose: object, dx: number, k: number, wide: number, c: number}} */
   const who = (t) => {
