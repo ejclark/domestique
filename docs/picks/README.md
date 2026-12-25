@@ -74,7 +74,8 @@ node tools/local/tv.mjs keep lines.jsonl        # into the private log; then run
 node tools/local/tv.mjs catch <id> "<his words>" --critics first --proof "<their words>"    # or --critics missed; none looked: leave it out
 node tools/local/tv.mjs trend                   # of what he catches, the share our critics caught first
 ```
-A catch is something he would change or couldn't read, in his own words. "First" needs the critics' own words from before he looked. Never in this repo: the tool refuses.
+A catch is something he would change or couldn't read, in his own words. "First" needs the critics' own words from before he first
+spoke of that screen; kept in a file of their own, name it with `--from` and `--at`. Never in this repo: the tool refuses.
 
 ## Show the map
 

@@ -11,7 +11,7 @@
  * One file, nothing to install, and it runs from anywhere: it reads nothing else in the repo. What he says is his: it never
  * writes inside a git checkout.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -59,7 +59,8 @@ export function fresh(had, got) {
 
 /**
  * One thing he caught, tied to his own words, and whether the critics had said it before he saw the screen.
- * "First" needs their words, found where they are said to be, with a time before his look. Nobody asked them: that is what it says.
+ * "First" needs their words, found where they are said to be, from before he had said anything about that screen: after that they could
+ * have heard it from him. Nobody asked them: that is what it says.
  * @returns {object} the line
  */
 export function caught({ all, of, words, critics, proof, from, at, read = (f) => readFileSync(f, 'utf8') }) {
@@ -69,7 +70,8 @@ export function caught({ all, of, words, critics, proof, from, at, read = (f) =>
   if (all.some((l) => l.type === 'catch' && l.of === of && l.words === words)) throw new Error('that one is written down already');
   const looked = r.critics ? { text: JSON.stringify(r.critics), at: r.critics.at, where: 'the screen' } : from ? { text: read(from), at, where: from } : null;
   if (!looked) { if (critics) throw new Error('nothing shows that a critic looked at it: give --from and --at, or leave --critics out'); return { type: 'catch', id: `c-${of}-${all.filter((l) => l.of === of).length + 1}`, of, at: r.at, words, critics: 'not asked' }; }
-  if (!isTime(looked.at) || Date.parse(looked.at) > Date.parse(r.on.since)) throw new Error('the critics have to have said it before he saw it: --at is when');
+  const spoke = Math.min(...all.filter((l) => l.type === 'reaction' && l.on.id === r.on.id && l.on.version === r.on.version).map((l) => Date.parse(l.at)));
+  if (!isTime(looked.at) || Date.parse(looked.at) > spoke) throw new Error('the critics have to have said it before he first spoke of that screen: --at is when');
   if (!['first', 'missed'].includes(critics)) throw new Error('did the critics say it first? --critics first, or missed');
   if (critics === 'first' && !(proof?.trim() && (looked.text.includes(proof) || looked.text.includes(JSON.stringify(proof).slice(1, -1))))) throw new Error(`"first" needs their own words, as they stand in ${looked.where}: --proof`);
   return { type: 'catch', id: `c-${of}-${all.filter((l) => l.of === of).length + 1}`, of, at: r.at, words, critics, ...(critics === 'first' && { proof }), from: looked.where };
@@ -136,6 +138,6 @@ function main(argv) {
   throw new Error('pack, keep, catch or trend: docs/picks/README.md says how');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) { // the shared folder is a link to another place
   try { console.log(main(process.argv.slice(2))); } catch (err) { console.error(err.message); process.exit(1); }
 }

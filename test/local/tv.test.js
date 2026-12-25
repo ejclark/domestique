@@ -117,7 +117,7 @@ test('a catch is his own words, and "first" needs the critics\' own words from b
   assert.throws(() => caught({ all, of: 'r2', words: 'What is that mark?', critics: 'missed' }), /looked at it/);
   const read = () => 'the mark says nothing';
   assert.equal(caught({ all, of: 'r2', words: 'What is that mark?', critics: 'first', proof: 'says nothing', from: 'x.md', at: at(1), read }).from, 'x.md');
-  assert.throws(() => caught({ all, of: 'r2', words: 'What is that mark?', critics: 'first', proof: 'says nothing', from: 'x.md', at: at(35), read }), /before he saw it/);
+  assert.throws(() => caught({ all, of: 'r2', words: 'What is that mark?', critics: 'first', proof: 'says nothing', from: 'x.md', at: at(41), read }), /before he first spoke/, 'he had already spoken of that screen, in another line');
 });
 
 test('the share counts only what a critic had looked at, and says when it is too few to call', () => {
