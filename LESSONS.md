@@ -23,11 +23,11 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
+- Quote what a source says a number means, in its scope; values from its table; non-writers check; thresholds tested on the owner's rides [1, 2, 12, 157]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Respected source leads: why [68]
-- Defensible answers differ: settle the key first [89]
+- Answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
@@ -649,3 +649,8 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
+
+## 157. The source was real and said less (Dec 24, the lift cues)
+Five writers opened a page for every cue on 45 lifts. Two checkers who hadn't written them reopened all 83: every page was real, and about
+a third of the lines leaned on something it didn't say (a wall, a finish, a depth, "go lighter"). A few said something different.
+Rule: whoever writes a sourced line reads the page looking for it; someone who didn't reopens it with a neutral question ("what does it say about the elbows?") before the line ships, and what isn't there is marked common practice.
