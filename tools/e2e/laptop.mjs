@@ -1,6 +1,5 @@
 /** Lifting from the owner's laptop (ADR 0075): a change comes in at a rest, the workout goes on where it was, and the lift is on the disk. Claude is made up. */
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createKeeper } from '../local/keep.mjs';
@@ -10,16 +9,16 @@ const text = (id) => `document.getElementById('${id}').textContent`;
 const screen = (is) => `!document.getElementById('live').hidden && document.getElementById('live').dataset.screen === '${is}'`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
-/** A port nobody has: a random one was taken now and then, and turned a green build red. */
-export const freePort = () => new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
-
 export const laptopScenario = {
   name: 'lifting from the laptop',
   async run(p) {
     const dir = mkdtempSync(join(tmpdir(), 'e2e-lifts-'));
-    const port = await freePort();
-    const local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
-    await local.listen();
+    let port, local;
+    for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
+      port = 20000 + Math.floor(Math.random() * 10000);
+      local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
+      try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
+    }
     try {
       await p.go(`http://localhost:${port}/strength.html?day=easy`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
@@ -42,7 +41,7 @@ export const laptopScenario = {
       must(await p.evaluate('globalThis.before === true'), 'the page went away in the middle of a set');
       await p.tap('#done');
       await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
-      must(/\b1 of \d+ sets/.test(await p.evaluate(text('progress'))), 'the set just done is gone');
+      must(await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`) === 1, 'the set just done is gone');
       must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
       await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
       await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');

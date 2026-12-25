@@ -128,9 +128,10 @@ export const commands = {
         const k = s.log.findLastIndex((r) => r.kind === 'work');
         if (s.phase === 'set' || s.phase === 'ready' || k < 0) return false;
         s.fix(k, { rir: 4 });
-        followSet(s, s.log[k], this.kit);
+        const limit = this.limits.follow(s.log[k]);
         this.wantReps = false;
-        this.reply(this.changeWeight('heavier', '', { theirs: true }) ?? W.ackLine({ rir: 4 }));
+        if (limit) this.limitSays(limit);
+        else this.reply(this.changeWeight('heavier', '', { theirs: true }) ?? W.ackLine({ rir: 4 }));
         return true;
       }
       case 'closer':
@@ -197,6 +198,7 @@ export const commands = {
   checked(text) {
     if (!this.check) return false;
     const n = this.checking ? parseHeard(text) : null;
+    if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
     const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
@@ -206,12 +208,14 @@ export const commands = {
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
       this.reply(`${W.toldLine(this.told)} ${first()}`);
+      this.noKey();
       return true;
     }
     if (isOffDay(text)) {
       this.checking = false;
       this.check.onEasy();
       this.reply(W.EASY_LINE);
+      this.noKey();
       return true;
     }
     const light = startsLight(text);
@@ -219,6 +223,7 @@ export const commands = {
     this.checking = false;
     if (light) this.check.onUsual({});
     this.reply(`Starting light. ${first()}`);
+    this.noKey();
     return true;
   },
 
@@ -354,6 +359,7 @@ export const commands = {
     const set = (lb) => {
       if (lb > step.weight) this.raised.add(ex);
       s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
+      s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, told: true } : x)); // their number from here on (limits.js cameFrom)
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
       if (fits && lb < just.weight) takeLoad(s, just, lb);

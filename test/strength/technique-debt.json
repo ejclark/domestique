@@ -1,0 +1,4 @@
+[
+  {"lift":"incline-press","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
+  {"lift":"row","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"}
+]

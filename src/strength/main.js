@@ -26,7 +26,7 @@ import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads } from './next-load.js';
-import { aheadOf, historyOf } from './limits.js';
+import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight } from './ask-ui.js';
@@ -482,10 +482,10 @@ function checkFor(session) {
   const again = () => {
     vm = view();
     if (session.phase !== 'ready' || run?.session !== session) return;
-    const day = easy ? goEasy(vm.workout) : vm.workout;
-    run.hurt.day = day;
-    if (run.hurt.sore.length) run.hurt.apply(); // what hurts still fits the new day
-    else fitDay(day, buildSteps(day, { superset: store.data.superset, kit: run.kit }));
+    const day = run.hurt ? run.hurt.fit(vm.workout) : vm.workout; // what hurts still counts
+    run.workout = easy ? goEasy(day) : day;
+    run.limits.plan(run.workout);
+    session.steps = buildSteps(run.workout, { superset: store.data.superset, kit: run.kit });
     draw();
   };
   return {
@@ -554,7 +554,7 @@ function begin(demo, picked = null, open = null) {
 }
 
 /** What is a lot today, for this workout; two easy sets taken at the end go into the workout too, so they are saved with it. */
-const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: { ...historyOf(store.sessions, Date.now()), next: aheadOf({ days: store.data.days, sessions: store.sessions, planAt: store.data.planAt, now: Date.now() }) }, sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
+const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: historyOf(store.sessions, Date.now()), sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
 
 /** Something hurts: the day changes before its first set (hurt.js). */
 function fitDay(workout, steps) {
@@ -776,8 +776,8 @@ function draw() {
     $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
     $('skip').classList.toggle('st-go', waiting);
   }
-  $('set-was').hidden = run.demo || Boolean(ask) || Boolean(b?.waiting) || !canFix(v);
-  $('ask').hidden = !ask;
+  $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
+  $('ask').hidden = !ask || Boolean(question); // one question at a time
   if (ask) {
     $('question').textContent = ask.question;
     $('hint').textContent = ask.hint;

@@ -191,7 +191,10 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
         if (j.view === 'front') assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${at} leg length`);
         else assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
         // from the front an arm pointing partly at you foreshortens (figure-views.js), so only the side view pins arm length
-        if (j.view !== 'front' && pose.arms[side].elbow) assert.ok(dist(j.shoulder, s.elbow) <= SEG.upper + 0.05 && dist(s.elbow, s.wrist) <= SEG.fore + 0.05, `${at} arm length, swinging toward you`);
+        // a press opens its elbows toward you: the same lengths, counted in depth (figure.js openArm)
+        const [dx, dy] = pose.arms[side].press?.nudge ?? [0, 0];
+        if (s.z) assert.ok(Math.abs(Math.hypot(s.elbow[0] - dx - j.shoulder[0], s.elbow[1] - dy - j.shoulder[1], s.z.elbow) - SEG.upper) < 0.05 && Math.abs(Math.hypot(dist(s.elbow, s.wrist), s.z.wrist - s.z.elbow) - SEG.fore) < 0.05, `${at} arm length, in depth`);
+        else if (j.view !== 'front' && pose.arms[side].elbow) assert.ok(dist(j.shoulder, s.elbow) <= SEG.upper + 0.05 && dist(s.elbow, s.wrist) <= SEG.fore + 0.05, `${at} arm length, swinging toward you`);
         else if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
         assert.ok(dist(s.ankle, pose.legs[side].ankle) < 0.3, `${at}: the foot reaches its spot (no stretched leg)`);
         // cards: the hand is where the pose says; mid-rep

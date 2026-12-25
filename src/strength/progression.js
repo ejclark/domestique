@@ -6,7 +6,8 @@
  * 5; the EZ bar by plate pairs) and drop to the bottom of the range.
  * Otherwise keep the weight and aim for one more rep, up to the top.
  * The last set of a lift is open (build-up.js): as many as they can, leaving their usual one or two. Two over the top there takes
- * the next step, whatever the first sets were asked for (the owner, Dec 24: "the natural organic point to get that feedback").
+ * the next step, whatever the first sets were asked for, where the next weight still
+ * leaves them in the range (the owner, Dec 24: "the natural organic point to get that feedback").
  * Every set under the bottom of the range starts one step lighter next time: with silence as the normal answer, nothing else would.
  * A step up needs at least half the lift's sets done.
  *
@@ -30,6 +31,7 @@
  */
 import { EXERCISES, RIR_FLOOR, nextWeight, prevWeight, startFor } from './library.js';
 import { areasOf, hardAreas } from './limits.js';
+import { repsAt } from './next-load.js';
 
 /** The top of a widened rep range, and the most sets the ladder adds to. */
 export const CEILING = { high: 20, maxSets: 5 };
@@ -43,6 +45,9 @@ export function ceilingStage(item, ex) {
   if (ex.harder) return 'harder';
   return item.sets < CEILING.maxSets && !item.fixedSets ? 'set' : 'done';
 }
+
+/** Would the next weight still leave them in the range, by that set? A step from 5 to 7.5 lb is half as much again; where it can't be said (legs, bands), yes. */
+const within = (row, up, item) => (repsAt({ ...row, rir: row.rir ?? item.rir?.[0] ?? RIR_FLOOR[EXERCISES[item.ex].kind][0], aim: item.rir }, up) ?? item.low) >= item.low;
 
 /**
  * What to do next time with one lift.
@@ -65,7 +70,7 @@ export function nextTime(item, sets, kit) {
   const half = sets.length * 2 >= (item.sets ?? sets.length);
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
   if (!half) return hold;
-  if (up != null && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  if (up != null && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low) && within(sets.at(-1), up, item)) return { action: 'up', weight: up, reps: item.low, from };
   // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
   if (!item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
   if (!topAll || tooClose) return hold;

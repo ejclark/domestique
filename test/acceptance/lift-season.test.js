@@ -58,7 +58,7 @@ test('Q: Does it ask only there, once, and take my number, or the count on the s
     assert.match(g.all(), /Last set\. As many as you can, leave 1 or 2\. Then say how many\./);
     const at = g.now();
     await g.wait(40);
-    for (const w of words) { await g.say(w); await g.wait(9); }
+    for (const w of words) { await g.say(w); await g.wait(w === 'coach done' && words[1]?.startsWith('coach') ? 3 : 11); }
     return { reps: g.session.log.at(-1).reps, asked: g.since(at).filter((l) => /How many did you get/.test(l)).length };
   };
   assert.deepEqual(await go(['coach done fourteen']), { reps: 14, asked: 0 });

@@ -256,10 +256,10 @@ test('r4 hammer curl and curl: the words stop where the picture stops (forearms 
   for (const id of ['hammer-curl', 'curl']) {
     const m = MOVES[id];
     assert.doesNotMatch(`${m.depth} ${m.up}`, /to your shoulders|reach your shoulders/, id);
-    assert.match(m.depth, /forearms are nearly upright, elbows at your sides/, id);
+    assert.match(m.depth, id === 'curl' ? /dumbbells are near the front of your shoulders, elbows at your sides/ : /forearms are nearly upright, elbows at your sides/, id);
     const t = jointsOf(m, 'top');
     const a = deg(t.near.elbow, t.near.wrist);
-    assert.ok(a < -58 && a > -80, `${id}: forearm nearly upright (${a.toFixed(0)}°)`);
+    assert.ok(a < (id === 'curl' ? -45 : -58) && a > -80, `${id}: forearm up, no further than an elbow folds (${a.toFixed(0)}°)`);
     assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 1, `${id}: elbow at the side`);
   }
 });

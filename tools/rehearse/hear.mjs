@@ -12,7 +12,6 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { freePort } from '../e2e/laptop.mjs';
 import { e2e, serve } from '../e2e/run.mjs';
 import { worldSource } from './world.js';
 
@@ -109,7 +108,7 @@ async function onward({ plan: first, name }) {
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if (/ready/i.test(`${$('clock').textContent} ${$('wait').textContent}`) && !talking) once('ready', o.away ?? 40, () => say('ready'));
+    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) once('ready', o.away ?? 40, () => say('ready'));
   }
   return { over: true, end: true, timedOut: true };
 }
@@ -125,7 +124,7 @@ const scenario = {
     let url;
     if (has('--laptop')) {
       const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')));
-      const port = await freePort();
+      const port = 20000 + Math.floor(Math.random() * 10000);
       const reply = JSON.stringify({ say: PRETEND, sets: [], weight: 'same', act: 'none', feedback: false });
       const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({}) }, ask: async () => ({ text: reply, parts: { allMs: 2500 } }) });
       await local.listen();

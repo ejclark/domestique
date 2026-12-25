@@ -203,7 +203,8 @@ export function parseHeard(text) {
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
-  const reps = words <= 12 ? repsIn(t) : null;
+  const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left
+  const reps = flat && Number(flat[1]) > 4 ? Number(flat[1]) : words <= 12 ? repsIn(t) : null;
   const more = { ...(reps !== null && { reps }), ...(rir !== null && { rir }) };
   // "eight nine ten done", "ok I'm done, got nine"; not "I'm not done", "when I'm done"
   if (t === 'next' || (words <= 12 && /^(ok |okay |alright |and |that |thats |set |im |i am |all )*(done|finished)\b|\b(done|finished|racked it)$/.test(t) && !NOT.test(t) && !(rir !== null && /\bdone\b/.test(t) && !/^(ok |okay |im |all )*done\b/.test(t)))) return { type: 'done', ...more };
@@ -226,14 +227,14 @@ const CALLED = [
   ['rdl', '(?:dumbbell )?(?:rdls?|r d ls?|romanian deadlifts?|deadlifts?)'], ['split-squat', '(?:split squats?|lunges?)'],
   ['row', '(?:one arm |dumbbell )*rows?'], ['db-bench', '(?:flat |dumbbell |straight up )*(?:bench(?: press(?:es)?)?|chest press(?:es)?|dumbbell press(?:es)?)'],
 ];
-const SAID_LIFTS = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
+const USUAL = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
 /**
  * What they usually lift, said in one breath: "bench 30, rows 25", or "30 on bench and 25 on rows".
  * @param {string} text @returns {Record<string, number>|null} lb by lift, null: no lift with a weight in it
  */
 export function usualIn(text) {
   const t = digits(normal(text).replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1y')).replace(/\b\d+ (?:reps?|sets?)\b/g, '');
-  const found = [...t.matchAll(SAID_LIFTS)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
+  const found = [...t.matchAll(USUAL)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
   const after = found[0]?.ex !== undefined; // "bench 30", not "30 on bench"
   const out = {};
   found.forEach((f, k) => {

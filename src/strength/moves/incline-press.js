@@ -15,21 +15,21 @@
  * The Don't card is the common movement fault, elbows flared out to a T,
  * which only shows from above.
  */
-import { dumbbell, leg, arm, blend, add } from '../figure.js';
-import { overShoulder, flareFromAbove, kneesUp, kneeDrive, mini, benchSeat, feetUp, inFront } from '../figure-presses.js';
+import { dumbbell, leg, arm, blend } from '../figure.js';
+import { pressed, across, flareFromAbove, kneesUp, kneeDrive, mini, benchSeat, feetUp, inFront } from '../figure-presses.js';
 
 const BENCH = { x0: 34, x1: 176, y: 140, incline: 30, hinge: 92, seat: 10 };
 const SEAT = { x0: 34, x1: 92, y: 140 };
 const FEET = { near: leg([44, 177], 0, 1), far: leg([50, 177], 0, 1) };
-const DEPTH = [5, -2];
-const reclined = (near, far = add(near, DEPTH), more = {}) => ({ face: -1, hip: [84, 127], lean: 60, upper: 60, head: 2, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
+/** The numbers the press is drawn from (the technique sheet): upper arms about 50° from the torso at the bottom, the handle across the body. */
+export const PRESS = { open: 51, dip: 6, turn: 10 };
+const reclined = (near, far = [near[0] + 5, near[1] - 2], more = {}) => ({ face: -1, hip: [84, 127], lean: 60, upper: 60, head: 2, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
 const pair = (j) => ({
-  near: dumbbell(j.near.wrist, { deg: -28, scale: 0.8 }),
-  far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }),
+  near: across(j.near.wrist, PRESS),
+  far: across(j.far.wrist, { ...PRESS, faint: true }),
 });
-const top = overShoulder(reclined([0, 0]));
-const start = reclined(top, add(top, [4, 0]));
-const bottom = reclined([100, 88]);
+const start = pressed(reclined([0, 0]), 0, PRESS, [2, -1]);
+const bottom = pressed(reclined([0, 0]), 1, PRESS, [2, -1]);
 // Get in 1: sitting back, hips against the 30° pad and leaning on it (not upright on the seat edge),
 // the dumbbells standing on end on the thighs, hands on them
 const seated = {
@@ -40,7 +40,7 @@ const seated = {
 const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) });
 // Get in 2: lying back on the pad, the right (near) knee kicked up under its dumbbell, which rides up to the
 // chest; the left one is already there (kicked first is fine too: one knee, then the other)
-const kick = kneeDrive(reclined([0, 0]), [96, 92], { ankle: [40, 104], foot: 160, far: [5, -2] });
+const kick = kneeDrive(reclined([0, 0]), [105, 88], { ankle: [40, 104], foot: 160, far: [5, -2] });
 // Get in 3: both at the chest, feet flat: press up to straight arms (the Start pose, drawn as a ghost)
 const atChest = bottom;
 // the way out: lying back on the pad with them: thighs pulled up (knee above the hip), the dumbbells standing
@@ -55,7 +55,7 @@ export default {
   short: 'Incline press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  grip: 'One dumbbell in each hand. Palms face forward, turned in a little.',
+  grip: 'One dumbbell in each hand. Palms face your feet, turned in a little.',
   bench: 'Bench: back pad to the 2nd notch up from flat, seat up one notch.',
   way: 'Dumbbells on your thighs, lie back, kick each knee to bring them up.',
   setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Shake-test each dial: plates must not move. Then put them by the bench.',
@@ -82,7 +82,7 @@ export default {
         { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit back against the pad, dumbbells on your thighs',
           cues: [{ word: 'Hips back\nto the pad', part: 'hips', at: [124, 156] }, { word: 'Dumbbells\non thighs', part: 'hands', at: [6, 50] }] },
         { pose: kick, say: 'Hold both tight. Lie back and kick the right knee up so that dumbbell rides to your chest, then the left',
-          hold: (j) => ({ near: [], far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }) }),
+          hold: (j) => ({ near: [], far: across(j.far.wrist, { ...PRESS, faint: true }) }),
           extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }),
           cues: [{ word: 'Knee kicks it\nto chest', part: 'knee', at: [4, 46] }, { word: 'Then the\nleft knee', part: 'knee', side: 'far', at: [74, 156] }],
           arrows: [{ a: [64, 128], b: [70, 104], bow: -3, label: '', at: [0, 0] }] },
@@ -99,8 +99,8 @@ export default {
     },
     bottom: {
       pose: bottom,
-      depthAt: { x0: 82, x1: 122, y: 88 },
-      inset: { above: 45, wrong: 90, at: [124, 34], label: '✓ elbows 45°' },
+      depthAt: { x0: bottom.arms.near.wrist[0] - 18, x1: bottom.arms.near.wrist[0] + 22, y: bottom.arms.near.wrist[1] },
+      inset: { above: 50, wrong: 90, at: [124, 34], label: '✓ elbows 50°' },
       cues: [{ word: 'Wrist over\nelbow', part: 'hands', at: [6, 52] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 130] }],
     },
     up: {

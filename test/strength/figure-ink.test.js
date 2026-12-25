@@ -16,6 +16,8 @@ import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
+import { angledView, angledSvg, ANGLED_H, STAND } from '../../src/strength/angled.js';
+import { camera } from '../../src/strength/solid.js';
 import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
@@ -173,6 +175,51 @@ test('a set draws its rep once: the second time round is the same frames, and a 
     return first;
   });
   assert.notEqual(frame(m, 0.7), one, 'the plain look draws its own');
+});
+
+test('the bench press opens its elbows: the technique sheet’s points, both views from the same arm', () => {
+  const m = MOVES['db-bench'];
+  // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 24)
+  const sheet = [[1, [108, 106.8], [108, 133.8], 20.6, 20.6, 50], [0.75, [112.5, 98.4], [112.5, 124.1], 24.2, 16, 61], [0.5, [117, 90], [117, 114.5], 22.8, 11.3, 71], [0.25, [121.5, 81.7], [121.5, 106.5], 17.3, 6.7, 81], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
+  for (const [t, wrist, elbow, eOut, hOut, deg] of sheet) {
+    const j = jointsOf(m, t);
+    assert.ok(len(sub(j.near.wrist, wrist)) < 0.3 && len(sub(j.near.elbow, elbow)) < 0.3, `${t}: ${j.near.wrist} ${j.near.elbow}`);
+    assert.ok(Math.abs(j.near.z.elbow - eOut) < 0.3 && Math.abs(j.near.z.wrist - hOut) < 0.3, `${t}: how far out`);
+    assert.ok(Math.abs((Math.acos((j.shoulder[0] - j.near.elbow[0]) / 28) * 180) / Math.PI - deg) < 1.5, `${t}: the angle to the torso`);
+  }
+});
+
+test('from the feet: the same arm as the side view, arms and weights whole in the frame, and only the push lights the chest', () => {
+  const m = MOVES['db-bench'];
+  const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
+  const lit = (sec, more = {}) => angledView(m, phase(sec), { sec, phase, ...more }).filter((p) => p.c === 'lime' && p.k === 'poly').map((p) => p.o);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const prims = inInk(() => angledView(m, t, { sec: 0.5, phase }));
+    // only the legs and the bench run out of the picture, at the bottom
+    for (const p of prims.filter((q) => q.c !== 'rule')) for (const [x, y] of p.pts ?? []) assert.ok(x > 1 && x < 199 && y > 1 && (y < ANGLED_H - 1 || ['body', 'far', 'bg', 'panel'].includes(p.c)), `${t}: ${p.k} ${p.c} at ${x},${y}`);
+    assert.doesNotMatch(angledSvg(m, t), /NaN|undefined/);
+  }
+  // the shoulders and arms stay off the chest: nothing drawn later covers the middle of either chest muscle
+  const inside = ([x, y], P) => { let hit = false; P.forEach(([x1, y1], i) => { const [x2, y2] = P.at(i - 1); if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) hit = !hit; }); return hit; };
+  for (let t = 0; t <= 1; t += 0.1) {
+    const prims = angledView(m, t);
+    for (const chest of prims.filter((p) => p.k === 'poly' && p.c === 'lime')) {
+      const mid = [0, 1].map((k) => chest.pts.reduce((a, p) => a + p[k], 0) / chest.pts.length);
+      assert.ok(!prims.slice(prims.indexOf(chest) + 1).some((p) => p.k === 'poly' && p.c !== 'lime' && inside(mid, p.pts)), `${t.toFixed(1)}: the chest is covered`);
+    }
+  }
+  // the marks turn lime where the weight has arrived, and nowhere else
+  const marks = (t) => angledView(m, t).filter((p) => p.k === 'line' && p.c !== 'rule').map((p) => p.c);
+  assert.deepEqual([marks(0), marks(1)], [['cyan', 'cyan'], ['lime', 'lime']]);
+  assert.ok(Math.max(...lit(0.5)) > 0.9 && Math.max(...lit(3)) < 0.7, 'brighter while pushing, quiet again at the top');
+  assert.ok(Math.max(...lit(0.5)) > Math.max(...lit(0.95)) + 0.05, 'brightest low down, where the push is hardest');
+  assert.ok(Math.max(...lit(0.6, { glow: false })) < 0.7, 'one switch turns the glow off');
+  // no flash: a thirtieth of a second never changes it by much
+  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
+  assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
+  // the camera: nearer is bigger, higher is higher, the lifter's left is on your right
+  const cam = camera(STAND);
+  assert.ok(cam.size([39, 137, 0]) > cam.size([140, 126, 0]) && cam.at([100, 80, 0])[1] < cam.at([100, 130, 0])[1] && cam.at([100, 100, 20])[0] > cam.at([100, 100, -20])[0]);
 });
 
 test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {

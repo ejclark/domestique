@@ -80,9 +80,9 @@ export class Buddy {
    */
   constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, named = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, counting = () => false, guide = () => null, check = null }) {
     Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now, count, pace, teach, counting, guide, check });
+    this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
     this.hurt = hurt;
-    this.checking = false; // the one question before a first workout is up
     this.calledAt = -Infinity; // by name alone: what comes next is for the coach
     this.canHear = false;
     this.wasDeaf = false;
@@ -129,7 +129,14 @@ export class Buddy {
     this.loads[first.ex] = first.weight;
     if (this.hurt?.open) return this.ownWords(this.hurt.line()); // a question, and then quiet: anything after it would talk over the answer
     this.opening();
-    if (!this.getKey()) this.cue(() => W.NO_KEY_LINE);
+    this.noKey();
+  }
+
+  /** Said once, and never over a question. */
+  noKey() {
+    if (this.getKey() || this.toldKey || this.checking) return;
+    this.toldKey = true;
+    this.cue(() => W.NO_KEY_LINE);
   }
 
   /** What they usually lift, once, before a first workout; else the first lift. */
@@ -152,9 +159,9 @@ export class Buddy {
     this.queue = this.queue.filter((q) => !q.own);
     const first = this.session.step;
     this.loads = { [first.ex]: first.weight };
-    if (go) return void this.onStart();
+    if (go && !this.check?.asks) return void this.onStart();
     this.opening();
-    if (!this.getKey()) this.cue(() => W.NO_KEY_LINE);
+    this.noKey();
   }
 
   /**
@@ -722,7 +729,7 @@ export class Buddy {
     }
     if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
     if (this.session.phase === 'set' && this.answer && this.answer.set !== this.session.i) this.answer = null; // the next set began
-    if (this.answer && this.answer.set !== null && this.session.phase !== 'set') this.answer = null; // said during a set, and that set is over
+    if (this.answer && this.answer.set !== null && this.session.phase !== 'set' && !this.limits.open) this.answer = null; // said during a set, and that set is over
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
