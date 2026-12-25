@@ -110,7 +110,7 @@ export function report(lift) {
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
     const el = most((k) => S(k).s.off[d].elbowBend), kn = most((k) => S(k).s.off[d].kneeBend), wr = most((k) => S(k).s.off[d].wristBend); if (el > 148) bad(`${d} elbow folds too far`, r1(el), 'up to 148'); if (kn > 146) bad(`${d} knee folds too far`, r1(kn), 'up to 146');
-    if (wr > (lift.wristMost ?? 32) && lift.gear?.some((g) => g.hand)) bad(`${d} wrist bends`, r1(wr), `up to ${lift.wristMost ?? 32}`);
+    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? 32 : 80; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
     // the ankle: shin against the sole, 90 standing
     const ank = STEPS.map((k) => { const b = S(k).s.bones[body.rig.at[`foot.${d}`]].q, toe = turn(b, [0, 0, 1]), j = J(k)[d]; return between(sub(j.knee, j.ankle), toe); }); if (Math.min(...ank) < 48) bad(`${d} ankle folds past a person's`, r1(Math.min(...ank)), '48 or more (90 = shin square to sole)'); if (Math.max(...ank) > 160) bad(`${d} toes point past a person's`, r1(Math.max(...ank)), 'up to 160');
     // the thigh and the upper arm: how far a hip or shoulder goes
@@ -130,7 +130,7 @@ export function report(lift) {
     pts.forEach((p, n) => {
       const b = bones[n], foot = /foot|toe/.test(b), hand = /wrist|finger|metacarpal/.test(b);
       if (!foot) note(`${part(b)} through the floor`, -p[1] - 0.004, k, b);
-      if (P) for (const [name, pad] of Object.entries(P)) { const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0.02 && a < pad.long - 0.02 && Math.abs(p[2]) < BENCH.wide / 2 - 0.02 && h < 0 && h > -BENCH.thick - 0.05) note(`${part(b)} into the ${name} pad`, -h - 0.012, k, b); }
+      if (P) for (const [name, pad] of Object.entries(P)) { const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0.02 && a < pad.long - 0.02 && Math.abs(p[2]) < BENCH.wide / 2 - 0.02 && h < 0 && h > -BENCH.thick - (hand ? 0 : 0.05)) note(`${part(b)} into the ${name} pad`, hand ? Math.min(-h, h + BENCH.thick, BENCH.wide / 2 - Math.abs(p[2])) : -h - 0.012, k, b); } // a hand may hold the pad's edge from under
       if (!hand) for (const { w, g } of gear) { const v = sub(p, w.at), a = dot(v, unit(w.axis)), r = len(sub(v, mul(unit(w.axis), a))); if (Math.abs(a) > 0.066 && Math.abs(a) < 0.145) note(`${part(b)} inside a dumbbell`, (g.r ?? 0.082) - r, k, b); }
     });
     const [a, b] = gear; if (a && b) { const d = len(sub(a.w.at, b.w.at)); if (d < 0.15 && Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.8) { const along = Math.abs(dot(sub(a.w.at, b.w.at), unit(a.w.axis))), across = Math.sqrt(Math.max(d * d - along * along, 0)); if (along < 0.29 && across < 0.16) note('the two dumbbells into each other', 0.164 - across, k, ''); } else if (Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.9) { const v = sub(a.w.at, b.w.at), along = Math.abs(dot(v, unit(a.w.axis))), across = Math.sqrt(Math.max(len(v) ** 2 - along * along, 0)); if (along < 0.29 && across < 0.15) note('the two dumbbells into each other', 0.164 - across, k, ''); } }

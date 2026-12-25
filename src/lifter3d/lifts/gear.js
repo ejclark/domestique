@@ -7,7 +7,7 @@
  *   bar     { hand: 'both' }                                     an EZ bar through both hands
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
- *   lever   at -> { pivot: [x, y], roller: [x, y], weight? }     the leg attachment, across the bench at z 0
+ *   lever   at -> { pivot: [x, y], roller: [x, y], plates?, gap? }  the leg attachment, across the bench at z 0; gap: how far each plate is off the middle
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
@@ -27,7 +27,7 @@ export const MORE_MUSCLES = {
   core: [{ at: [0.045, 1.1, 0.12], r: [0.055, 0.13, 0.07] }],
   glutes: [{ at: [0.09, 0.89, -0.12], r: [0.1, 0.1, 0.08] }],
   quads: [{ at: [0.13, 0.72, 0.085], r: [0.075, 0.17, 0.07] }, { at: [0.135, 0.59, 0.075], r: [0.06, 0.075, 0.05] }],
-  hamstrings: [{ at: [0.125, 0.72, -0.07], r: [0.075, 0.17, 0.06] }],
+  hamstrings: [{ at: [0.125, 0.72, -0.07], r: [0.075, 0.17, 0.06] }, { at: [0.128, 0.595, -0.035], r: [0.058, 0.085, 0.04] }],
   calves: [{ at: [0.165, 0.38, -0.05], r: [0.06, 0.11, 0.055] }],
 };
 Object.assign(MUSCLES, MORE_MUSCLES);
@@ -61,13 +61,13 @@ const MAKE = {
   lever: () => {
     const g = new T.Group(), steel = paint(COLOR.steel, 0.38, 0.75), foam = paint(0x10151f, 0.85), plate = paint(COLOR.plate, 0.42, 0.35), pin = paint(COLOR.grip, 0.3, 0.85);
     const beam = rod(steel, 4), post = rod(steel, 4), axle = rod(pin), roller = rod(foam, 24), peg = rod(pin), hub = rod(pin, 20), weights = [-1, 1].map(() => rod(plate, 40)); g.add(beam, post, axle, roller, peg, hub, ...weights);
-    return { g, put: ({ pivot: [x, y], roller: [rx, ry], peg: at = 0.62, plates = 0.03, from = [-0.33, 0.33] }) => {
+    return { g, put: ({ pivot: [x, y], roller: [rx, ry], peg: at = 0.62, plates = 0.03, gap = 0.045, from = [-0.33, 0.33] }) => {
       const P = [x, y, 0], R = [rx, ry, 0], q = [mix(x, rx, at), mix(y, ry, at), 0];
       post.userData.set([from[0], from[1], 0], P, 0.026); beam.userData.set(P, R, 0.024); axle.userData.set([rx, ry, -0.2], [rx, ry, 0.2], 0.011); roller.userData.set([rx, ry, -0.19], [rx, ry, 0.19], 0.048); hub.userData.set([x, y, -0.045], [x, y, 0.045], 0.032);
-      peg.userData.set([q[0], q[1], -0.13], [q[0], q[1], 0.13], 0.012); weights.forEach((w, i) => { const o = i ? 1 : -1; w.userData.set([q[0], q[1], o * 0.045], [q[0], q[1], o * (0.045 + plates)], 0.1); });
+      peg.userData.set([q[0], q[1], -0.13], [q[0], q[1], 0.13], 0.012); weights.forEach((w, i) => { const o = i ? 1 : -1; w.userData.set([q[0], q[1], o * gap], [q[0], q[1], o * (gap + plates)], 0.1); });
     } };
   },
-  wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x18223c, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
+  wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
   toes: ({ height = 0 }, stage) => {
     const shoes = stage.lifter.group.children.filter((c) => c.isGroup), at = 0.15, soft = 0.03; // the ball of the foot, along the foot at rest
     const parts = shoes.map((h) => { const l = []; h.traverse((m) => { if (m.isMesh) l.push({ m, was: m.geometry.attributes.position.array.slice() }); }); return l; }), last = [0, 0];
