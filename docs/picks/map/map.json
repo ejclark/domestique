@@ -1,5 +1,5 @@
 {
- "asOf": "12:08 AM",
+ "asOf": "12:23 AM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -220,8 +220,8 @@
       "state": "judge"
      },
      {
-      "text": "Other lifts, later",
-      "after": "release"
+      "text": "Other lifts",
+      "after": "lift"
      }
     ],
     "later": true
@@ -231,14 +231,14 @@
     "name": "Every screen judged and fixed",
     "stops": [
      {
-      "text": "Filming the rest screen",
+      "text": "Rest screen fixes",
       "state": "building",
       "before": "lift"
      }
     ],
     "hours": "~7 h",
-    "detail": "New rest screen",
-    "since": "2026-12-25T05:45Z",
+    "detail": "Rest screen fixes going in",
+    "since": "2026-12-25T06:07Z",
     "steps": [],
     "into": "rehearse"
    },
@@ -252,8 +252,8 @@
       "before": "lift"
      }
     ],
-    "detail": "New arms and legs going in",
-    "since": "2026-12-25T05:44Z",
+    "detail": "All 47 drawn, fixing the hands",
+    "since": "2026-12-25T06:16Z",
     "hours": "~11 h",
     "steps": [
      {
@@ -309,7 +309,7 @@
     "hours": "~6 h",
     "steps": [
      {
-      "text": "Backup, then ride fixes",
+      "text": "Backup, ride fixes",
       "state": "built",
       "after": "release"
      }
@@ -317,7 +317,8 @@
    }
   ],
   "settled": [
-   "lifter3d"
+   "lifter3d",
+   "rest"
   ],
   "goal": "Building a strength coach that keeps you on task, start to finish",
   "judge": "AI judge: learning on every line",
@@ -326,6 +327,13 @@
   "join": {
    "id": "rehearse",
    "text": "Rehearse|the workout"
-  }
+  },
+  "path": [
+   {
+    "text": "Moving the 3D lifter",
+    "state": "building",
+    "before": "lift"
+   }
+  ]
  }
 }

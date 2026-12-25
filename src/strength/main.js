@@ -24,6 +24,7 @@ import { putDown, putsDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
+import { prepare as prepare3d } from './in3d.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -151,6 +152,7 @@ function drawPick() {
   $('bonus-sub').textContent = vm.bonus.sub;
   drawWeekStrip();
   drawNote();
+  prepare3d(vm.workout.items.map((it) => it.ex)); // the 3D lifter, when he is switched on: ready before the workout, or not at all
   $('week').replaceChildren(...[...vm.week, ...[vm.easy, vm.bonus].map((x) => ({ ...x.tile, id: x.id, on: x.on }))].map((d) => {
     const b = el('button', { type: 'button' },
       el('span', { className: 'st-when', textContent: d.when }),
@@ -607,6 +609,7 @@ function begin(demo, picked = null, open = null) {
       if (!hurt.open) setTimeout(go, 1800);
     }
   }
+  prepare3d(run.session.steps.map((x) => x.ex));
   isHere(!demo);
   $('pick').hidden = true;
   $('summary').hidden = true;
@@ -801,13 +804,14 @@ function draw() {
     $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
     $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+      const was = v.step; // the lift this rest walks away from
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, lb: was.weight, k: 0, back: false } : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, { lb: lift.weight });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
       if (out) return out;
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
-    } : null);
+    } : null, { lb: v.step.weight, mirrored: figureSide(c) === 2 });
   };
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
