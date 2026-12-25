@@ -1,5 +1,5 @@
 /** Words the rows and pulls share: an arm that hangs like a rope from its elbow, a shoulder blade that glides, a tube with loose ends. */
-import { limb, swung, way, mix, rad, clamp, add, mul } from './kit.js';
+import { limb, swung, way, mix, rad, clamp, add, mul, unit } from './kit.js';
 import { pads } from '../bench.js';
 
 /** Shares of the rep for parts that don't move as one: the blade starts first, the elbow follows, the last of the squeeze comes late. */
@@ -21,3 +21,10 @@ export function rowArm(s, k, { back = 88, out = [3, 14], soft = 8, tip = 3, fore
 
 /** Lying chest down on the back pad at its notch: the front of his trunk touches it, wherever along it he lies. For a pose turned to face the head end. */
 export const lieOn = (bench, sunk = 0.016) => { const pad = pads(bench).back; return [{ bones: /^(spine0[1-5]|root)$/, keep: (x, y, z) => z > 0.02 && Math.abs(x) < 0.12 && y > 1.0, from: pad.from, up: pad.up, sunk, inside: (p) => { const a = (p[0] - pad.from[0]) * pad.along[0] + (p[1] - pad.from[1]) * pad.along[1]; return a > 0 && a < pad.long && Math.abs(p[2]) < 0.14; } }]; };
+/** The loose end of a tube held in the fist: it leaves by the little finger, bends over and hangs. As a band's `at`. */
+export const tail = (s, long = 0.2) => (solved) => {
+  const { at, axis } = solved.grip[s], out = unit([axis[0], Math.min(axis[1], 0), axis[2]]), points = [at, add(at, mul(out, 0.04))];
+  // a quarter turn from the fist to straight down, then a short straight end
+  let p = points[1]; for (const d of [12, 38, 62, 80, 88]) { p = add(p, add(mul(out, Math.cos(rad(d)) * 0.026), [0, -Math.sin(rad(d)) * 0.026, 0])); points.push(p); }
+  return { points: [...points, add(p, add(mul(out, 0.003), [0, -long * 0.55, 0])), add(p, add(mul(out, -0.012), [0, -long, 0]))], slack: 0.16 };
+};
