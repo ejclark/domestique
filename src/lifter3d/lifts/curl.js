@@ -13,7 +13,7 @@ export default {
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 6, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
-  camera: { three: [-0.88, 0.18, 0.5] },
+  camera: { three: [-0.58, 0.2, 0.8] },
   sourced: [
     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',
     'elbow 125 to 145 at the top, near the front of the shoulders (ace-hammer-curl, ace-seated-curl, cdc-elbow-range)',

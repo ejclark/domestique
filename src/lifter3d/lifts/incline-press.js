@@ -6,6 +6,7 @@ const SET = { incline: 30, seat: 10 }, LEAN = 60;
 const PRESS = { open: 53, dip: 7, turn: 9, lean: LEAN };
 export default {
   id: 'incline-press', starts: 'top', still: ['feet', 'hips'],
+  camera: { three: [-0.5, 0.3, 0.84] },
   beat: { down: 2.1, turn: 0.12, up: 1.35, top: 0.5 },
   bench: SET, kg: 14, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['chest'],
   rest: leaning(SET),
