@@ -12,7 +12,7 @@ export function whereIs(g, solved, k) {
 }
 /** Points on the outside of a piece of gear, for filling the picture and for finding what touches what. */
 export function edges(g, w) {
-  if (g.kind === 'bell') { const r = g.r ?? 0.082, a = unit(w.axis), n = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => { const d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return sub(v, mul(a, d)); }); return [-0.15, 0.15].flatMap((e) => n.flatMap((v) => [-r, r].map((h) => add(add(w.at, mul(a, e)), mul(v, h))))); }
+  if (g.kind === 'bell') { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), n = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => { const d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return sub(v, mul(a, d)); }); return [-0.15 * z, 0.15 * z].flatMap((e) => n.flatMap((v) => [-r, r].map((h) => add(add(w.at, mul(a, e)), mul(v, h))))); }
   if (g.kind === 'bar') return [-0.6, 0.6].map((e) => add(w.at, mul(w.axis, e)));
   if (g.kind === 'band') return w.points;
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];

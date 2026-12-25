@@ -120,10 +120,12 @@ export function report(lift) {
       const b = bones[n], foot = /foot|toe/.test(b), hand = /wrist|finger|metacarpal/.test(b);
       if (!foot) note(`${part(b)} through the floor`, -p[1] - 0.004, k, b);
       if (P) for (const [name, pad] of Object.entries(P)) { const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0.02 && a < pad.long - 0.02 && Math.abs(p[2]) < BENCH.wide / 2 - 0.02 && h < 0 && h > -BENCH.thick - 0.05) note(`${part(b)} into the ${name} pad`, -h - 0.012, k, b); }
-      if (!hand) for (const { w, g } of gear) { const v = sub(p, w.at), a = dot(v, unit(w.axis)), r = len(sub(v, mul(unit(w.axis), a))); if (Math.abs(a) > 0.066 && Math.abs(a) < 0.145) note(`${part(b)} inside a dumbbell`, (g.r ?? 0.082) - r, k, b); }
+      if (!hand) for (const { w, g } of gear) { const v = sub(p, w.at), a = dot(v, unit(w.axis)), r = len(sub(v, mul(unit(w.axis), a))); const z = g.size ?? 1; if (Math.abs(a) > 0.066 * z && Math.abs(a) < 0.145 * z) note(`${part(b)} inside a dumbbell`, (g.r ?? 0.082) * z - r, k, b); }
     });
     const [a, b] = gear; if (a && b) { const d = len(sub(a.w.at, b.w.at)); if (d < 0.15 && Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.8) { const along = Math.abs(dot(sub(a.w.at, b.w.at), unit(a.w.axis))), across = Math.sqrt(Math.max(d * d - along * along, 0)); if (along < 0.29 && across < 0.16) note('the two dumbbells into each other', 0.164 - across, k, ''); } else if (Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.9) { const v = sub(a.w.at, b.w.at), along = Math.abs(dot(v, unit(a.w.axis))), across = Math.sqrt(Math.max(len(v) ** 2 - along * along, 0)); if (along < 0.29 && across < 0.15) note('the two dumbbells into each other', 0.164 - across, k, ''); } }
     for (const { w, g } of gear) { const low = w.at[1] - (g.r ?? 0.082) * Math.sqrt(1 - unit(w.axis)[1] ** 2) - 0.146 * Math.abs(unit(w.axis)[1]); note('a dumbbell through the floor', -low, k, ''); }
+    // a dumbbell against the pads: points round its plates, inside a pad's slab
+    if (P) for (const { w, g } of gear) for (const e of rim(w, g)) for (const [name, pad] of Object.entries(P)) { const v = sub(e, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0 && a < pad.long && Math.abs(e[2]) < BENCH.wide / 2 && h < 0 && h > -BENCH.thick) note(`a dumbbell into the ${name} pad`, Math.min(-h, h + BENCH.thick, pad.long - a), k, ''); }
   }
   for (const [what, { d, k }] of Object.entries(deepest)) bad(what, `${r1(d * 100)} cm at k ${k}`, 'touching at most');
   // ---- the weight's way: slower down than up, no jerk, no kink
@@ -135,6 +137,8 @@ export function report(lift) {
   out.track = w.map((x, i) => ({ ...x, speed: speed[i] }));
   return out;
 }
+/** Points all over a dumbbell's plates. */
+const rim = (w, g) => { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), x = unit(Math.abs(a[1]) < 0.9 ? [a[2], 0, -a[0]] : [1, 0, 0]), y = [a[1] * x[2] - a[2] * x[1], a[2] * x[0] - a[0] * x[2], a[0] * x[1] - a[1] * x[0]]; return [-0.14, -0.1, -0.07, 0.07, 0.1, 0.14].flatMap((e) => [0.5, 1].flatMap((q) => Array.from({ length: 16 }, (_, i) => add(add(w.at, mul(a, e * z)), add(mul(x, q * r * Math.cos((i * Math.PI) / 8)), mul(y, q * r * Math.sin((i * Math.PI) / 8))))))); };
 const part = (b) => (/upperleg/.test(b) ? 'thigh' : /lowerleg/.test(b) ? 'shin' : /upperarm|shoulder|clavicle/.test(b) ? 'upper arm' : /lowerarm/.test(b) ? 'forearm' : /wrist|finger|metacarpal/.test(b) ? 'hand' : /neck|head/.test(b) ? 'head' : /foot|toe/.test(b) ? 'foot' : /pelvis|root|spine05/.test(b) ? 'hips' : 'trunk');
 void SOLE; void FILES;
 

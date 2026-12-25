@@ -3,7 +3,7 @@
  * lever, a wall, a towel; and the muscles that light up for the other lifts. three.js, so only a page loads it.
  *
  * A lift's gear list: { kind, hand } rides in that hand; { kind, at(solved, k) } goes where it says.
- *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are
+ *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are, size: the whole of it, 1 or smaller
  *   bar     { hand: 'both' }                                     an EZ bar through both hands
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
@@ -43,7 +43,7 @@ function rod(mat, sides = 14) {
 const along = (g, at, axis, side) => { const z = unit(axis), y = unit(cross(z, side ?? (Math.abs(z[1]) < 0.9 ? [1, 0.02, 0.01] : [1, 0, 0]))), x = cross(y, z); g.quaternion.set(...fromAxes(x, y, z)); g.position.set(...at); };
 
 const MAKE = {
-  bell: ({ r }) => { const g = makeBell(r ?? 0.082); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
+  bell: ({ r, size = 1 }) => { const g = makeBell(r ?? 0.082); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
   bar: () => {
     // an EZ bar: two gentle bends on each side of the middle, plates at the ends; its line runs along the row of knuckles
     const g = new T.Group(), steel = paint(COLOR.grip, 0.3, 0.85), plate = paint(COLOR.plate, 0.42, 0.35);
