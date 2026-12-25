@@ -12,7 +12,7 @@ import { REPO, copyAt, copyWith, loadRules } from './rules.js';
 import { season } from './season.js';
 import { TRIES } from './tries.js';
 
-const { says, ...ORDINARY } = PEOPLE.ordinary;
+const { says, ...ORDINARY } = PEOPLE['knows the weights'];
 /** The three seasons: the same lifter each time, only the weeks differ. */
 const SEASONS = {
   Good: { says: 'every workout, sleeps well', set: { ...ORDINARY, misses: 'none', badNights: 0 } },

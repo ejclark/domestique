@@ -23,11 +23,18 @@ import { REPO, copyAt, copyWith, loadRules } from './rules.js';
 import { season } from './season.js';
 import { TRIES } from './tries.js';
 
-/** A list of lifters through one copy of the rules. @param {{seed: string|number, set?: object, change?: object}[]} list */
+/**
+ * A list of lifters through one copy of the rules.
+ * @param {{seed: string|number, set?: object, change?: object, asked?: string}[]} list asked: what those who do the reps on screen do, when the screen asks for something else
+ */
 export async function through(list, dir = REPO) {
   const R = await loadRules(dir);
   const out = [];
-  for (const { seed, set, change, tag } of list) out.push({ tag, ...judge(await season(R, draw(seed, set, change)), R) });
+  for (const { seed, set, change, tag, asked } of list) {
+    const who = draw(seed, set, change);
+    if (asked && who.does === 'asked') who.does = asked;
+    out.push({ tag, ...judge(await season(R, who), R) });
+  }
   return out;
 }
 
@@ -123,8 +130,9 @@ if (process.argv.includes('--worker')) {
     print(opt('--at') ?? 'The rules as they are', now);
     const out = { now };
     for (const name of (opt('--try') ?? '').split(',').filter(Boolean)) {
-      const edits = name.split('+').flatMap((x) => { if (!TRIES[x]) throw new Error(`no try called ${x}: ${Object.keys(TRIES).join(', ')}`); return TRIES[x].edits; });
-      out[name] = await everyone(list, copyWith(edits, dir));
+      const tries = name.split('+').map((x) => TRIES[x] ?? (() => { throw new Error(`no try called ${x}: ${Object.keys(TRIES).join(', ')}`); })());
+      const asked = tries.find((x) => x.does)?.does;
+      out[name] = await everyone(list.map((x) => ({ ...x, asked })), copyWith(tries.flatMap((x) => x.edits), dir));
       print(`With "${name}"`, out[name]);
     }
     if (opt('--json')) writeFileSync(opt('--json'), JSON.stringify(out));

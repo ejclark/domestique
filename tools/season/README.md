@@ -20,7 +20,9 @@ node tools/season/picture.mjs out.svg           # a good, an average and a messy
 | `checks.js` | what counts as a fault. `app: true` needs only what the app was told; the rest lean on the made-up body, and the output says so |
 | `tries.js` | small changes of rules to try on a whole season. A try is a question, not a decision |
 
-After a change to `progression`, `next-load`, `program`, `week-plan`, `build-up` or `finish-line`: run it with `--at` the commit
+Why it is built this way: ADR 0086.
+
+After a change to `progression`, `next-load`, `limits`, `program`, `week-plan`, `build-up` or `finish-line`: run it with `--at` the commit
 before and once without, and read the two lists side by side.
 
 Trust it because: `test/season/page.test.js` runs two weeks through the real page and through here and gets the same thing
@@ -28,4 +30,5 @@ saved; `season.test.js` has lifters whose answer is known by hand, fatigue held 
 on purpose, each caught.
 
 What it leaves out: food, form, pain, voice, the clock of a real person, and anything they change by hand on the plan. Minutes
-rest on a guess of 3 seconds a rep.
+rest on a guess of 3 seconds a rep, or on the app's own count where it has one. Where the app asks before a big raise, they take
+what it suggests.

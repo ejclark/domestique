@@ -1,12 +1,15 @@
 /**
  * Changes of rules, tried in a copy: [file, what is there, what it becomes]. A try is a question asked of a whole season, not a
  * decision: the files belong to the app, and a try that no longer fits its file says so and stops. Join two with a plus:
- * --try room+swap.
+ * --try room+swap. `does`: what those who do the reps on screen do instead, where the screen asks for something else.
  */
 const P = 'src/strength/progression.js';
 export const TRIES = {
   room: { says: '"4 or more left" on every set takes the next step, whether or not the weight is still a guess',
     edits: [[P, 'if (item.guess && !item.light && up', 'if (!item.light && up']] },
+  open: { says: 'the last set of a lift is asked as "as many as you can, keep the usual few back"; two or more over the top of the range takes the next step, with nothing to answer', does: 'last',
+    edits: [[P, '  // a starting guess that left 4', `  if (up != null && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + 2 && sets.every((s) => s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  // a starting guess that left 4`]] },
   down: { says: 'a workout where every set missed the range, and no lighter weight was taken, starts one step lighter next time',
     edits: [[P, 'if (!sets.length) return { action', `const missed = sets.length > 0 && ex.load !== 'body' && sets.every((s) => s.reps < item.low);
   if (missed && sets.every((s) => s.weight === from)) return { action: 'hold', weight: prevWeight(ex, kit, from), reps: item.low, from, why: 'short' };
