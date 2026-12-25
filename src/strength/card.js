@@ -486,7 +486,8 @@ export function toSvg(p) {
   switch (p.k) {
     case 'cap': return `<line x1="${r1(p.a[0])}" y1="${r1(p.a[1])}" x2="${r1(p.b[0])}" y2="${r1(p.b[1])}" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="round"/>`;
     case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}${st}/>`;
-    case 'poly': return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
+    case 'poly': if (p.disc) return `<circle cx="${r1((p.pts[0][0] + p.pts[2][0]) / 2)}" cy="${r1((p.pts[0][1] + p.pts[2][1]) / 2)}" r="${p.disc}" fill="${col(p.c)}"${st}/>`;
+      return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
     case 'circle': return `<circle cx="${r1(p.at[0])}" cy="${r1(p.at[1])}" r="${p.r}" fill="${col(p.c)}"${st}/>`;
     case 'rect': return `<rect x="${r1(p.x)}" y="${r1(p.y)}" width="${r1(p.w)}" height="${r1(p.h)}" rx="${p.rx ?? 0}" fill="${col(p.c)}"${st}/>`;
     case 'text': {

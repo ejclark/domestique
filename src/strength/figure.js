@@ -351,10 +351,11 @@ export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw
   const [side, face] = [Math.cos(rad(yaw)), 7.5 * Math.sin(rad(yaw))];
   const thick = Math.max(2.6, 4 * scale) * side;
   const half = 10 * scale * side;
+  const disc = Math.abs(yaw) >= 60; // seen on its end: round plates, not a block (card.js toSvg)
   const head = (o, w) => {
     const ctr = add(at, mul(d, o));
     const pts = [[-w, -8.5], [w, -8.5], [w, 8.5], [-w, 8.5]].map(([a, b]) => add(ctr, add(mul(d, a), mul(n, b))));
-    return { k: 'poly', pts, c: 'panel', stroke: c, sw: KIT_W };
+    return { k: 'poly', pts, c: 'panel', stroke: c, sw: KIT_W, ...(disc ? { disc: 9 } : {}) };
   };
   const hw = thick + face;
   const out = half + thick;
