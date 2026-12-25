@@ -13,6 +13,9 @@ import * as getin from '../../src/strength/getin.js';
 import { joints } from '../../src/strength/figure.js';
 import { tween } from '../../src/strength/tween.js';
 import { faults, judge, clips, ankleOf } from './realism.js';
+import { setLook } from '../../src/strength/look.js';
+
+setLook('flat'); // this file judges how joints and gear move, read off the plain drawing, whichever look the page wears
 
 const engine = { card, getin };
 
