@@ -137,6 +137,7 @@ test('what the owner settled about words, days and steps is plain code, and a cl
   assert.deepEqual(rule({ says: 'One lift at a time' }), ['no filler words']);
   assert.deepEqual(rule({ says: 'As on Strava' }), ['no other app on it']);
   assert.deepEqual(rule({ steps: [['a', 'b', 'c', 'd']] }), ['three short steps']);
+  assert.deepEqual(rule({ mic: false }), ['it shows that it listens']);
   assert.deepEqual(rule({ scrolls: ['Leg day'] }), ['nothing to scroll']);
   assert.deepEqual(rule({ over: ['"Rep 8" and "30 lb"'] }), ['words never overlap']);
 });

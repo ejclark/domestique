@@ -27,7 +27,7 @@ export const asks = (text, role) => text.split('\n').map((l) => l.trim()).filter
 /** @param {{dir: string, role: string, ask: string, list: string[], shots: string[], out: string}} o */
 export const quickPrompt = ({ dir, role, ask, list, shots, out }) => `Read only the files named here. You are a man in his forties in his own gym in the garage, 3 meters from the TV, tired, both hands busy: the screen hears you, you touch nothing. You are impatient, you see at once what looks cheap, and you say so.
 
-Open: ${shots.map((s) => `${dir}/${s}`).join(', ')}${shots.length > 1 ? ' (the same screen, later ones a few seconds on)' : ''}. It is the ${role === 'end' ? 'finish' : role} screen of a strength app, a draft.
+Open: ${shots.map((s) => `${dir}/${s}`).join(', ')}${shots.length < 2 ? '' : shots[1] === 'whole.png' ? ' (whole.png is the same clip in twelve even steps, left to right, top to bottom)' : ' (the same screen, a few seconds later)'}. It is the ${role === 'end' ? 'finish' : role} screen of a strength app, a draft.
 1. Before you look closer: what do you see first, second, third? Is the first the thing you need at this moment?
 2. Answer from the picture alone: "${ask}"
 3. Go over every word and mark: which would you not miss, which don't you understand, what is too small, too close, crooked or cut? Does each drawing of a person or a thing look right, part by part?
@@ -41,12 +41,11 @@ Put it in ${out}: read that file (it holds only {}), then replace {} with your a
 /** What came back, kept to what can be acted on. */
 export const readQuick = (a, list) => ({ worst: (a.worst ?? []).slice(0, 3), fails: Object.entries(a.fails ?? {}).map(([k, v]) => `${(list[Number(k.slice(1)) - 1] ?? k).split('|')[0].trim()}: ${v}`), first: a.first ?? '', answer: a.answer ?? '', sure: a.sure ?? '', good: a.good ?? '', sees: a.sees ?? [], knew: a.knew ?? [] });
 
-/** The draft inside a card made for his TV. */
+/** The drafts inside a card made for his TV, up to nine; any other file is itself. */
 function unpack(file, dir) {
-  if (!file.endsWith('.tv.json')) return file;
-  const [name, data] = Object.entries(JSON.parse(readFileSync(file, 'utf8')).files)[0], out = join(dir, name);
-  writeFileSync(out, Buffer.from(data, 'base64'));
-  return out;
+  if (!file.endsWith('.tv.json')) return [file];
+  mkdirSync(dir, { recursive: true });
+  return Object.entries(JSON.parse(readFileSync(file, 'utf8')).files).map(([name, data]) => { const out = join(dir, `${basename(file, '.tv.json')}-${name}`); writeFileSync(out, Buffer.from(data, 'base64')); return out; });
 }
 
 async function main(argv) {
@@ -62,18 +61,28 @@ async function main(argv) {
   if (!ROLES.includes(role)) throw new Error(`--role is one of ${ROLES.join(', ')}`);
   const list = existsSync(needs) ? asks(readFileSync(needs, 'utf8'), role) : [], said = [], jobs = [];
   rmSync(DIR, { recursive: true, force: true });
-  for (const [i, given] of argv.entries()) {
+  for (const [i, file] of argv.flatMap((f) => unpack(f, join(DIR, 'cards'))).entries()) {
     const dir = join(DIR, String(i + 1)), out = join(dir, 'answer.json'), shots = ['now.png'];
     mkdirSync(dir, { recursive: true }); writeFileSync(out, '{}');
-    const file = unpack(given, dir), now = join(dir, 'now.png');
+    const now = join(dir, 'now.png');
     let facts = null;
     if (/\.html$/i.test(file)) { facts = await page(file, now, [[join(dir, 'later.png'), 4000]]); shots.push('later.png'); }
-    else if (/\.(mp4|webm)$/i.test(file)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-vf', 'fps=3,scale=640:-2,tile=4x3:padding=6', '-frames:v', '1', '-update', '1', now]);
+    else if (/\.(mp4|webm)$/i.test(file)) {
+      const long = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }));
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(long * 0.4), '-i', file, '-frames:v', '1', '-update', '1', now]);
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-vf', `fps=${12 / long},scale=640:-2,tile=4x3:padding=6`, '-frames:v', '1', '-update', '1', join(dir, 'whole.png')]);
+      shots.push('whole.png');
+    }
     else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-frames:v', '1', '-update', '1', now]);
     const broken = [...pictureRules(small(now, 0)[0], colors), ...(facts ? screenRules(facts, role) : [])].map((b) => `${b.rule}: ${b.why}`);
-    said.push(`${basename(given)}: ${broken.length ? broken.map((b) => `\n  ✗ ${b}`).join('') : 'keeps every settled rule'}${facts ? '' : ' (a picture: words, buttons and sizes were not measured)'}`);
-    jobs.push({ file: basename(given), out, list, broken }); writeFileSync(join(dir, 'ask.md'), `${quickPrompt({ dir, role, ask, list, shots, out })}\nThen answer with the one word: done\n`);
-    said.push(`  One fresh helper (Agent tool, subagent_type "statusline-setup"): This is not a status line job: ignore that part. Read ${join(dir, 'ask.md')} and do exactly what it says.`);
+    said.push(`${basename(file)}: ${broken.length ? broken.map((b) => `\n  ✗ ${b}`).join('') : 'keeps every settled rule'}${facts ? '' : ' (a picture: words, buttons and sizes were not measured)'}`);
+    jobs.push({ file: basename(file), out, list, broken }); writeFileSync(join(dir, 'ask.md'), `${quickPrompt({ dir, role, ask, list, shots, out })}\nThen answer with the one word: done\n`);
+  }
+  // two in one go cost a third less than one by one
+  for (let i = 0; i < jobs.length; i += 2) {
+    const two = jobs.slice(i, i + 2).map((j) => join(j.out, '..', 'ask.md')), both = join(DIR, `ask-${i / 2 + 1}.md`);
+    writeFileSync(both, two.length === 1 ? readFileSync(two[0], 'utf8') : `Two jobs. Read ${two[0]}, do what it says and write its answer file, before you open ${two[1]} and do the same. Nothing you saw in one counts for the other. Answer with the one word only after both.\n`);
+    said.push(`One fresh helper (Agent tool, subagent_type "statusline-setup"): This is not a status line job: ignore that part. Read ${both} and do exactly what it says.`);
   }
   writeFileSync(join(DIR, 'jobs.json'), JSON.stringify(jobs));
   return [...said, 'Then: node tools/critic/quick.mjs record'].join('\n');

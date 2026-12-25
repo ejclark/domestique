@@ -92,6 +92,7 @@ export function facts() {
   const part = (r) => Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) * Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / (innerWidth * innerHeight);
   const linesOf = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((r) => r.width > 2).map((r) => Math.round(r.top / 8))).size; };
   const buttons = [...document.querySelectorAll('button,[role="button"],a.button,summary')].filter((e) => seen(e) && !/mic/i.test(`${e.id} ${e.className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''}`)).map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' ').trim() || e.getAttribute('aria-label') || '', lines: linesOf(e), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }; });
+  const letters = (e) => { const size = parseFloat(getComputedStyle(e).fontSize); return e.offsetHeight ? size * (e.getBoundingClientRect().height / e.offsetHeight) : size; }; // as drawn: a zoomed page's own sizes are smaller
   const ink = (e) => { try { if (e.tagName !== 'svg') return e.getBoundingClientRect(); const b = e.getBBox(), m = e.getScreenCTM(); return new DOMRect(m.e + b.x * m.a, m.f + b.y * m.d, b.width * m.a, b.height * m.d); } catch { return e.getBoundingClientRect(); } };
   const drawings = [...document.querySelectorAll('svg,canvas,video,img')].filter((e) => seen(e) && !e.closest('button')).map((e) => Math.round(part(ink(e)) * 1000) / 1000).sort((a, b) => b - a);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -103,18 +104,19 @@ export function facts() {
     const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
     if (!r.width || r.top >= innerHeight || r.bottom <= 0) continue;
     if (!e.closest('button')) { words.push(...t.split(/\s+/)); beside += part(r); }
-    const size = e.closest('svg') ? r.height / 1.2 : parseFloat(getComputedStyle(e).fontSize);
+    const size = e.closest('svg') ? r.height / 1.2 : letters(e);
     small.push([Math.round(size * (1080 / innerHeight) * 10) / 10, t.slice(0, 40)]);
   }
-  const cut = [...document.querySelectorAll('button,p,h1,h2,h3,li,svg')].filter((e) => seen(e) && !e.parentElement.closest('svg')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 2 || r.left < -2 || (r.bottom > innerHeight + 2 && r.top < innerHeight - 4); }).map((e) => (e.innerText ?? 'a drawing').replace(/\s+/g, ' ').trim().slice(0, 40) || 'a drawing');
-  const lines = [...document.querySelectorAll('body *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), mid = (b.top + b.bottom) / 2, half = 0.36 * parseFloat(getComputedStyle(e).fontSize) + (b.height - Math.min(b.height, 1.3 * parseFloat(getComputedStyle(e).fontSize))) / 2, r = { left: b.left, right: b.right, top: mid - half, bottom: mid + half, height: 2 * half }; return { e, r, text: e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40) }; });
+  const cut = [...document.querySelectorAll('button,p,h1,h2,h3,li,svg')].filter((e) => seen(e) && !e.parentElement.closest('svg')).filter((e) => { const b = e.getBoundingClientRect(), k = ink(e), r = { left: Math.max(b.left, k.left), right: Math.min(b.right, k.right), top: Math.max(b.top, k.top), bottom: Math.min(b.bottom, k.bottom) }, slack = e.tagName === 'svg' ? 12 : 2; return r.right > innerWidth + slack || r.left < -slack || (r.bottom > innerHeight + slack && r.top < innerHeight - 4); }).map((e) => (e.innerText ?? 'a drawing').replace(/\s+/g, ' ').trim().slice(0, 40) || 'a drawing');
+  const lines = [...document.querySelectorAll('body *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), mid = (b.top + b.bottom) / 2, tall = letters(e), half = 0.36 * tall + (b.height - Math.min(b.height, 1.3 * tall)) / 2, r = { left: b.left, right: b.right, top: mid - half, bottom: mid + half, height: 2 * half }; return { e, r, text: e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40) }; });
   const over = [];
   for (const [i, a] of lines.entries()) for (const b of lines.slice(i + 1)) if (!a.e.contains(b.e) && !b.e.contains(a.e)) { const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top); if (w > 6 && h > 0.25 * Math.min(a.r.height, b.r.height)) over.push(`"${a.text}" and "${b.text}"`); }
   const scrolls = [document.scrollingElement, ...document.querySelectorAll('body *')].filter((e) => (e === document.scrollingElement || (seen(e) && /auto|scroll/.test(getComputedStyle(e).overflowY))) && e.scrollHeight > (e === document.scrollingElement ? innerHeight : e.clientHeight) + 4 && e.clientHeight > 40 && !(e === document.scrollingElement && getComputedStyle(document.body).overflow === 'hidden')).map((e) => (e === document.scrollingElement ? 'the page' : e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)));
   const steps = [...document.querySelectorAll('ol')].filter(seen).map((o) => [...o.children].filter(seen).map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   const loud = [...document.querySelectorAll('audio[autoplay],video[autoplay]')].filter((e) => !e.muted).length;
   const says = lines.map((x) => x.text), week = says.map((t) => /^(?:today|(sun|mon|tue|wed|thu|fri|sat)[a-z]*)$/i.exec(t)?.[0].slice(0, 5).toLowerCase()).filter(Boolean);
-  return { over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
+  const mic = [...document.querySelectorAll('button,[role="button"],svg,img,i,span')].some((e) => seen(e) && /\bmic|microphone|listen/i.test(`${e.id} ${e.className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('alt') ?? ''}`));
+  return { mic, over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
 }
 
 /** A screen's rules. @param {ReturnType<typeof facts>} f @param {string} role */
@@ -136,6 +138,7 @@ export function screenRules(f, role) {
     const long = list.filter((t) => t.replace(/^\d+\.?\s*/, '').split(/\s+/).length > LIMITS.stepWords);
     if (long.length) out.push({ rule: 'three short steps', why: `more than ${LIMITS.stepWords} words: ${long.map((t) => `"${t}"`).join(', ')}` });
   }
+  if (f.mic === false && ['start', 'rest', 'set', 'end'].includes(role)) out.push({ rule: 'it shows that it listens', why: 'no microphone on it: his hands are full, so he thinks he has to press' });
   if (f.loud) out.push({ rule: 'quiet when a screen changes', why: `${f.loud} thing on it starts playing with its sound on` });
   const [filler, other] = [FILLER, OTHERS].map((r) => r.exec(f.says ?? '')?.[0]);
   if (filler) out.push({ rule: 'no filler words', why: `"${filler}" tells him nothing` });
