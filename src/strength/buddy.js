@@ -26,6 +26,7 @@ import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { benchChange } from './bench-set.js';
 import { finds } from './next-load.js';
+import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 
@@ -123,6 +124,8 @@ export class Buddy {
     this.lastFeedback = null;
     this.spend = { calls: 0, usd: 0 };
     this.taughtAt = Infinity;
+    this.cutShort = false; // the set just done was over long before its reps could be
+    this.doubt = null; // the set whose "done" came before its first rep, asked about once
     this.backIn = null; // the set they said wasn't done after all
     this.told = new Set(); // troubles said aloud once
   }
@@ -237,6 +240,7 @@ export class Buddy {
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
       this.over();
+      this.cutShort = this.wasShort(ev.step);
       const { next, step, sec } = ev;
       const first = this.canHear && !this.seen.has(next.ex);
       const dial = this.redial(next); // hands on the dials: nothing starts over that either
@@ -262,6 +266,7 @@ export class Buddy {
       if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: known, gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })));
     } else if (ev.type === 'ask-last') {
       this.over();
+      this.cutShort = this.wasShort(ev.step);
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.fewer = false;
@@ -528,6 +533,20 @@ export class Buddy {
   /** Is a set on that they can have finished? One they went back to may be nearly over. */
   setCanEnd(t = this.now()) {
     return this.session.phase === 'set' && (this.backIn === this.session.i || t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS);
+  }
+
+  /** Not even two thirds of the time those reps take: "one" to "how many did you get" is then one rep, not one left. */
+  wasShort(step) {
+    const { setAt, clocked, getIn } = this.session;
+    return Boolean(clocked && setAt) && this.now() - setAt < getIn(step) * 1000 + (setMs(step) * 2) / 3;
+  }
+
+  /** No time yet for one rep by the count: whoever started ahead of it says so once more (chaos seed 20068, "done" over our own "Go"). */
+  hardlyBegun(t = this.now()) {
+    const { phase, i, step, setAt } = this.session;
+    if (phase !== 'set' || [this.doubt, this.backIn].includes(i) || !this.counting()) return false;
+    const { rep, getIn } = paceOf(step);
+    return t - (setAt ?? this.setAt) < (getIn + rep) * 1000;
   }
 
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */

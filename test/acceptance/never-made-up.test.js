@@ -33,3 +33,28 @@ test('Q: "I told it what I usually lift, then its line dropped. Is it still ther
     assert.ok(g.since(at).length > 0, `asked ${n} times`);
   }
 });
+
+test('Q: "I called ready early, then said done over its Go. Did it save that?" It asks first; done again, and it does', async () => {
+  const g = gym({ named: true });
+  g.b.counting = () => true;
+  await g.say('coach ready');
+  await g.wait(12);
+  await g.say('coach done');
+  assert.equal(g.session.log.length, 0);
+  await g.wait(1);
+  assert.match(g.all(), /Tell me again/);
+  await g.say('coach done');
+  assert.equal(g.session.log.length, 1, 'whoever began ahead of the count was right');
+});
+
+test('Q: "One rep, too heavy, down it went. It asked how many and I said one." It writes one rep, not ten with one left', async () => {
+  const g = gym({ named: true });
+  await g.say('coach ready');
+  await g.wait(11);
+  await g.say('coach done');
+  assert.equal(g.session.log.length, 1);
+  g.b.askedCount = true;
+  g.b.wantReps = true;
+  await g.say('coach one');
+  assert.equal(g.session.log[0].reps, 1);
+});

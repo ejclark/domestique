@@ -189,12 +189,12 @@ function benchKid(bench) {
 
 /** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. over: first that the lift they leave is done. */
 export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null }) {
-  if (over) return show(words, `over|${from.name}`, () => [el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), el('b', 'st-next-name', ...named(from.name)), el('span', 'st-off', `. Next: ${step.name}`)]); // the tag says it (strength.css)
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const first = change === 'New lift'; // its pictures say it is the first
   const gear = gearStep(from, step, kit);
-  show(words, `${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), el('b', '', ...named(from.name)))] : []; // first that it is done, alone on the screen (strength.css); what is next is there for a screen reader
+  show(words, `${over}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [...was, el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**

@@ -43,7 +43,12 @@ export const commands = {
     switch (cmd.type) {
       case 'done':
         if (s.phase === 'ready') return false;
-        if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started. Say done when it ends.'), true;
+        if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started.'), true;
+        if (cmd.reps == null && this.hardlyBegun(t)) {
+          this.doubt = s.i;
+          // not its own "done" in the line: theirs would be taken for the echo
+          return this.reply('Over so soon? Tell me again.'), true;
+        }
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
@@ -198,6 +203,7 @@ export const commands = {
     const s = this.session;
     if (s.phase === 'set') return null;
     const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
+    if (this.askedCount && this.cutShort) return { reps: n }; // over far too soon, and asked how many: one is one
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
