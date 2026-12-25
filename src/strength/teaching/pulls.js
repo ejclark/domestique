@@ -10,13 +10,13 @@ export const families = {
   'side-raise': {
     cues: {
       feel: { at: 'far', say: 'Stop at shoulder height', src: ['ace-lateral-raise', 'hk-band-raise', 'scj-shoulder-mods'] },
-      avoid: { at: 0.5, say: 'Shoulders away from your ears', src: ['hk-band-raise', 'ace-lateral-raise'] },
+      avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['hk-band-raise', 'ace-lateral-raise'] },
     },
   },
   // the upper arms open out level with the chest
   'rear-delt': {
     cues: {
-      avoid: { at: 0.5, say: 'Shoulders away from your ears', src: ['nasm-face-pull'] },
+      avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['nasm-face-pull'] },
     },
   },
 };
@@ -30,7 +30,7 @@ export const lifts = {
       feel: { at: 'far', say: 'Pull to your hip pocket', src: ['common'] },
       avoid: { at: 'back', say: 'Chest faces the floor', src: ['ace-one-arm-row'], safety: true },
     },
-    also: { at: 'setup', say: 'Bend the standing knee', src: ['common'] },
+    also: { at: 'setup', say: 'Pick it up, knee bent', src: ['common'] },
     first: 'avoid',
     more: 'You should feel it down the side of your back, more than in your arm. If your body turns, you have pulled far enough.',
     moreSrc: ['common', 'ace-one-arm-row'],
@@ -68,11 +68,11 @@ export const lifts = {
     family: 'row',
     grip: 'A handle in each hand. Palms face each other.',
     cues: {
-      in: { at: 'start', say: 'Band across your shoe arches', src: ['mayo-band-row', 'band-eye-injuries'], safety: true },
+      in: { at: 'start', say: 'Band across your shoe arches', src: ['mayo-band-row', 'band-eye-injuries', 'common'], safety: true },
       avoid: { at: 'back', say: 'Stay sitting tall', src: ['ace-machine-row', 'mayo-band-row'] },
     },
     first: 'in',
-    more: 'You should feel it between your shoulder blades, with your knees a little bent. Let it go slack before you take it off.',
+    more: 'You should feel it between your shoulder blades, with your knees a little bent. Keep your face out of line with the band, and let it go slack before you take it off.',
     moreSrc: ['mayo-band-row', 'ace-band-use'],
   },
 
@@ -84,7 +84,7 @@ export const lifts = {
       feel: { at: 'far', say: 'Arms out in a T', src: ['ace-incline-fly', 'reverse-fly-study'] },
       avoid: { at: 'back', say: 'Chest stays on the pad', src: ['ace-incline-fly'] },
     },
-    also: { at: 'setup', say: 'Lie face down', src: ['ace-incline-fly'] },
+    also: { at: 'setup', say: 'Lie face down', src: ['reverse-fly-study', 'ace-incline-fly'] },
     first: 'feel',
     more: 'You should feel it behind your shoulders, not in your neck. If your elbows bend more as you lift, it has turned into a row: go lighter.',
     moreSrc: ['common', 'reverse-fly-study'],
@@ -105,10 +105,10 @@ export const lifts = {
 
   'face-pull': {
     family: 'rear-delt',
-    grip: 'A handle in each hand. Palms face the floor.',
+    grip: 'A handle in each hand. Palms face the floor to start.',
     cues: {
       in: { at: 'start', say: 'Band round a solid post', src: ['ace-band-use', 'band-eye-injuries'], safety: true },
-      feel: { at: 'far', say: 'Hands up beside your ears', src: ['hk-face-pull'] },
+      feel: { at: 'far', say: 'Hands up beside your ears', src: ['hk-face-pull', 'common'] },
       avoid: { at: 0.5, say: 'Elbows stay at shoulder height', src: ['hk-face-pull', 'nsca-face-pull'] },
     },
     first: 'in',
@@ -125,7 +125,7 @@ export const lifts = {
     },
     first: 'feel',
     more: 'Reach a little in front of you, not straight out to the sides. If your shoulder pinches, turn your thumbs up a little, go lighter, or stop lower.',
-    moreSrc: ['scj-shoulder-mods', 'ace-raise-pinch'],
+    moreSrc: ['scj-shoulder-mods', 'ace-raise-pinch', 'common'],
     differ: 'Stopping at shoulder height is a caution, not proof: 77 men who raised higher more often had signs of impingement, but nothing shows the height caused it. Ludewig and Braman 2011 (PMC3010321) put the tendons closest to the bone near 45 degrees, not 90. We stop there because every source we use does.',
   },
 
@@ -161,7 +161,7 @@ export const sources = {
   'ptq-rows': {
     who: 'Linkul, NSCA Personal Training Quarterly 9.4: pulls and rows for the older adult',
     url: 'https://www.nsca.com/contentassets/1cf6f81b246549cfa07473dbd8516ff1/ptq-9.4.3-resistance-training-progressions-for-the-older-adult-pulls-and-rows.pdf',
-    says: 'For a bent-over dumbbell or kettlebell row and a seated cable row (close siblings): the elbow travels close to the ribs and back past them, without rounding or twisting the back.',
+    says: 'For a bent-over dumbbell or kettlebell row and a seated cable row (close siblings): the elbow travels close to the ribs (and, on the cable row, back past them), without rounding or twisting the back.',
   },
   'ace-machine-row': {
     who: 'American Council on Exercise, exercise library: seated row (machine with a chest pad)',

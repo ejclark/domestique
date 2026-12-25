@@ -7,11 +7,11 @@ import { cardsOf, scene } from '../../src/strength/card.js';
 
 const words = (s) => s.trim().split(/\s+/).length;
 const sentences = (s) => s.split(/(?<=[.!?])\s+/).filter(Boolean).length;
-const own = (lift) => [...Object.values(lift.cues), ...(lift.also ? [lift.also] : [])];
+const own = (lift) => [...Object.values(lift.cues), ...(lift.also?.say ? [lift.also] : [])];
 const everyLine = [
   ...Object.entries(EVERY.gear).map(([k, l]) => [k, l]),
   ...EVERY.lines.map((l) => ['every lift', l]),
-  ...Object.entries(FAMILIES).flatMap(([k, f]) => Object.values(f.cues).map((c) => [k, c])),
+  ...Object.entries(FAMILIES).flatMap(([k, f]) => [...Object.values(f.cues), ...(f.also ? [f.also] : [])].map((c) => [k, c])),
   ...Object.entries(LIFTS).flatMap(([k, l]) => own(l).map((c) => [k, c])),
 ];
 
@@ -23,7 +23,7 @@ test('a line is three to five words a voice can say', () => {
   for (const [who, { say }] of everyLine) {
     assert.ok(words(say) >= 3 && words(say) <= 5, `${who}: "${say}" is ${words(say)} words`);
     assert.ok(say.length <= 32, `${who}: "${say}" won't fit under a still`);
-    assert.match(say, /^[A-Z][A-Za-z' -]+$/, `${who}: "${say}" has something a voice stumbles on`);
+    assert.match(say, /^[A-Z][A-Za-z', -]+$/, `${who}: "${say}" has something a voice stumbles on`);
   }
 });
 
@@ -69,6 +69,8 @@ for (const id of Object.keys(LIFTS)) {
     assert.ok(t.first, 'no first cue');
     if (t.cues.some((c) => c.safety)) assert.ok(t.first.safety, 'a safety cue comes first');
     assert.ok(words(lift.grip) <= 12, `grip is ${words(lift.grip)} words`);
+    if (moveFor(id).bail) assert.ok(lift.down, 'a lift with a way to get stuck says how the weight gets down');
+    if (lift.down) assert.ok(words(lift.down) <= 12, `down is ${words(lift.down)} words`);
     assert.ok(sentences(lift.more) <= 2 && words(lift.more) <= 40, `more: ${sentences(lift.more)} sentences, ${words(lift.more)} words`);
     for (const s of t.stills) assert.ok(!lift.grip.toLowerCase().includes(s.say.toLowerCase()), `the grip already says "${s.say}"`);
     for (const c of t.cues) assert.ok(!lift.more.toLowerCase().includes(c.say.toLowerCase()), `more repeats "${c.say}"`);

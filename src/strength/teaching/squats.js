@@ -9,9 +9,9 @@ export const families = {
   // one foot in front, one behind: the front leg does the work
   split: {
     cues: {
-      in: { at: 'start', say: 'Feet on train tracks', src: ['lunge-width', 'nsca-lunge', 'ace-bulgarian'] },
+      in: { at: 'start', say: 'Keep feet hip width apart', src: ['lunge-width', 'nsca-lunge', 'ace-bulgarian'] },
       feel: { at: 'far', say: 'Knee just above the floor', src: ['hk-rfe', 'hk-split-squat', 'ace-bulgarian', 'ace-reverse-lunge'] },
-      avoid: { at: 'back', say: 'Push through your front heel', src: ['hk-rfe', 'nsca-lunge', 'hk-reverse-lunge'] },
+      avoid: { at: 'back', say: 'Push through your front heel', src: ['hk-rfe', 'nsca-lunge'] },
     },
   },
   calf: {
@@ -52,7 +52,7 @@ export const lifts = {
     cues: {},
     also: { at: 'setup', say: 'One long step forward', src: ['step-length', 'nsca-lunge', 'hk-split-squat'] },
     first: 'in',
-    more: 'Feet hip width side to side, about three feet from front heel to back toes, back heel up. If you wobble, do the first set with no weights.',
+    more: 'Step about three feet from front heel to back toes, and keep the back heel up. If you wobble, do the first set with no weights.',
     moreSrc: ['nsca-lunge', 'hk-split-squat', 'common'],
     differ: 'Width: NSCA and ACE say hip width, Human Kinetics shoulder width; hip width fits the picture. NSCA keeps the front knee over the ankle; Human Kinetics lets it travel forward, so we leave the knee out.',
   },
@@ -70,7 +70,7 @@ export const lifts = {
     family: 'split',
     grip: 'A dumbbell in each hand, arms hanging. Palms face your legs.',
     cues: {
-      avoid: { at: 'back', say: 'Half up then down again', src: ['common'] },
+      avoid: { at: 'back', say: 'Halfway up then down again', src: ['common'] },
     },
     also: { at: 'setup', say: 'Laces down on the bench', src: ['ace-bulgarian', 'hk-rfe', 'nasm-bulgarian'] },
     first: 'avoid',
@@ -84,7 +84,7 @@ export const lifts = {
     also: { at: 0.5, say: 'One long step back', src: ['hk-split-squat', 'step-length'] },
     first: 'avoid',
     more: 'Keep most of your weight on the front foot; the back toes are only there for balance. If the back leg tires first, shift more weight forward.',
-    moreSrc: ['hk-reverse-lunge'],
+    moreSrc: ['hk-reverse-lunge', 'common'],
     differ: 'Two ACE articles push off the back foot to stand; Human Kinetics and the ACE exercise library press through the front foot. We use the front, the leg being trained.',
   },
   'calf-raise': {
