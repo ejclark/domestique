@@ -18,7 +18,7 @@ export const commands = {
     const t = this.now();
     const s = this.session;
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
-    const numbers = cmd.type === 'number' ? (s.phase === 'set' ? null : this.wantReps ? { reps: cmd.n } : s.pending !== null && cmd.n <= 4 ? { rir: cmd.n } : null) : { reps: cmd.reps, rir: cmd.rir };
+    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       this.confirm = null;
@@ -67,7 +67,7 @@ export const commands = {
         return true;
       case 'more':
         if (s.phase === 'rest') this.play(s.addRest(30, t));
-        else this.reply('Take your time.');
+        else this.reply('Okay.');
         return true;
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
@@ -172,6 +172,17 @@ export const commands = {
     }
   },
 
+  /**
+   * A bare number after a set. It is how many they did only once that was asked ("How many did you get?"): the screen asks how
+   * many were left all the while, so a small one is that, and anything over 4 can only be the count.
+   */
+  meant(n) {
+    const s = this.session;
+    if (s.phase === 'set') return null;
+    if (this.wantReps && (this.askedCount || n > 4)) return { reps: n };
+    return s.pending !== null && n <= 4 ? { rir: n } : null;
+  },
+
   /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */
   checked(text) {
     if (!this.check) return false;
@@ -231,7 +242,7 @@ export const commands = {
     if (reps == null && rir == null) return false;
     this.session.fix(i, { reps, rir });
     const limit = this.limits.follow(this.session.log[i]);
-    this.wantReps = false;
+    this.wantReps = this.hurried && this.session.quick; // how hard it was is another question than "did you get them all?"
     this.log.sets(this.session.log);
     const row = this.session.log[i];
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
