@@ -12,7 +12,7 @@ const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
 /** The rider's own settings before the first tap; the key is a stand-in and reaches nobody. */
-const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: 1, weights: {} } }))`; // asked before what they usually lift
+const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: {} } }))`; // asked before what they usually lift
 const open = async (p, url, ready) => {
   await p.go(url);
   await p.waitFor(`location.href === ${JSON.stringify(url)} && window.rehearsal && ${ready}`, 'the page');

@@ -16,7 +16,7 @@ export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 /** Said once a workout, before the first of them. */
 export const FOLLOW_LINE = 'Follow my count.';
 /** The set is counted through and nobody has said done for this long: asked once (six seconds put the weight down). */
-export const DONE_SEC = 12;
+export const DONE_SEC = 20;
 
 /**
  * What the count says out loud as it moves on, '' for nothing. The 3, 2, 1 before it are ticks.
