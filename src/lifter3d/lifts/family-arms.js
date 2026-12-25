@@ -43,3 +43,19 @@ export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
 /** The forearm's own weight arm on the solved body, 0..1: the green of every curl. */
 export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
 export { mix, clamp, rad, SIDES, about, turn };
+/**
+ * An arm raised out to the side on nearly one line, the way every lateral raise goes.
+ * @param {string} s side
+ * @param {{ up: number, ahead?: number, bend?: number, droop?: number, thumb?: number }} o up: degrees off hanging, ahead: how far in front of
+ *   straight sideways its plane is, bend: the soft elbow, droop: how far the socket turns the forearm below the elbow, thumb: degrees the thumb side is up
+ * @param {object} more passed to the rig (cock, curl, blade); even: as in hinged()
+ */
+export function raised(s, { up, ahead = 20, bend = 14, droop = 20, thumb = 6 }, { even = 0, ...more } = {}) {
+  const e = rad(up), a = rad(ahead), b = rad(bend), d = rad(droop), t = rad(thumb);
+  const line = way(s, Math.sin(a), 0, Math.cos(a)), front = way(s, Math.cos(a), 0, -Math.sin(a)); // the plane's own outward and forward
+  const u = add(mul(line, Math.sin(e)), [0, -Math.cos(e), 0]), low = add(mul(line, -Math.cos(e)), [0, -Math.sin(e), 0]);
+  const toward = add(mul(front, Math.cos(d)), mul(low, Math.sin(d))), fore = add(mul(u, Math.cos(b)), mul(toward, Math.sin(b)));
+  // the thumb leads to the front, a little up; the little finger is the other end of the handle
+  const hold = square(add(mul(front, -Math.cos(t)), mul(low, Math.sin(t))), unit(fore));
+  return limb(u, fore, { handle: [hold[0], hold[1] * (1 - even), hold[2]], cock: 6, ...more });
+}
