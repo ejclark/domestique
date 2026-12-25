@@ -3,8 +3,10 @@ import * as T from './vendor/three.js';
 import { SIDES, sign } from './rig.js';
 import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
 import { BENCH, pads } from './bench.js';
+import { MUSCLES, SHEET, paintMuscles } from './muscles.js';
+export { MUSCLES };
 
-const BASE = { night: 0x02050b, skin: 0xb4bfd0, cloth: 0x2f4371, band: 0x7189b8, hair: 0x141b2e, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
+const BASE = { night: 0x02050b, skin: 0xad988c, cloth: 0x2f4371, band: 0x7189b8, hair: 0x141b2e, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
 
 export const COLOR = BASE;
 
@@ -71,50 +73,69 @@ export function makeBell(r = 0.082) {
   return g;
 }
 
-/**
- * The muscles that can light up: an outline drawn on the body at rest, seen from its front or back, on the lifter's left
- * (mirrored to the right). [x from the middle, y from the floor], metres. root: where its fibres run to.
- */
-export const MUSCLES = {
-  chest: { view: 'front', edge: [[0.01, 1.358], [0.075, 1.376], [0.142, 1.37], [0.192, 1.332], [0.174, 1.276], [0.128, 1.236], [0.066, 1.222], [0.012, 1.238]], root: [0.215, 1.35] },
-};
-const EDGE = 10; // the most corners an outline may have
-const WEAR = { skin: () => paint(COLOR.skin, 0.58), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
+const WEAR = { skin: () => paint(COLOR.skin, 0.64), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
 export function makeBody(body) {
   const { info, pos, index, who, how } = body, n = info.points, group = new T.Group();
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
+  const tone = new T.BufferAttribute(new Uint8Array(who.buffer, who.byteOffset + n * 8, n), 1, true); // how hollow each point is: last in body.bin
   const meshes = {}; let from = 0;
   for (const [name, count] of Object.entries(info.parts)) {
     const m = new T.SkinnedMesh(geo(from, count), WEAR[name]());
     from += count; m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; meshes[name] = m; group.add(m);
   }
-  // the working muscle: green over the skin and lit a little from inside, as much as the load (0..1). Worked out for
-  // every dot on screen from where that skin is at rest, so its edge is a clean line however few points the body has.
-  const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, outline = { value: Array.from({ length: EDGE }, () => new T.Vector2(9, 9)) }, corners = { value: 0 }, front = { value: 1 }, root = { value: new T.Vector2() };
+  // the working muscle: light inside the muscle's own edges, on the skin and through the cloth over it, dim at rest to
+  // bright at the hardest part. It is a picture (muscles.js) laid on the body as it stands at rest, so it moves with the skin.
+  const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, sheet = { value: null }, half = { value: new T.Vector2(1, 1) }; // half: his left and right, 0 or 1
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
-  meshes.skin.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { load, green, outline, corners, front, root, sore, hurt, red });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
+  const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, trim = { value: new T.Color(COLOR.band) };
+  { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { load, green, sheet, half2: half, cloth, trim, sore, hurt, red });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float tone; varying vec3 vRest; varying vec3 vRestN; varying float vTone;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal; vTone = tone * 2.0 - 1.0;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest; varying vec3 vRestN; uniform float load; uniform vec3 green; uniform vec2 outline[${EDGE}]; uniform int corners; uniform float front; uniform vec2 root; uniform vec3 sore; uniform float hurt; uniform vec3 red;
-float inside() { vec2 p = vec2(abs(vRest.x), vRest.y); float d = 9.0, s = 1.0; vec2 a = outline[0]; for (int i = 0; i < ${EDGE}; i++) if (i == corners - 1) a = outline[i];
-  for (int i = 0; i < ${EDGE}; i++) { if (i >= corners) break; vec2 b = outline[i], e = a - b, w = p - b, q = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0); d = min(d, dot(q, q)); bvec3 c = bvec3(p.y >= b.y, p.y < a.y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s; a = b; }
-  return smoothstep(-0.007, 0.003, -s * sqrt(d)) * smoothstep(-0.02, 0.02, vRest.z * front) * smoothstep(-0.05, 0.25, vRestN.z * front); }
-float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y, -v.x); return 0.5 + 0.5 * sin(a * 62.0 + sin(length(v) * 30.0) * 0.5); }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat w = load > 0.0 ? inside() : 0.0; float thread = mix(1.0, 0.89 + 0.11 * fibres(), w); diffuseColor.rgb = mix(diffuseColor.rgb, green * mix(0.2, 1.0, load) * thread, w * 0.94); float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * thread * pow(load, 1.7) * 0.3 + red * s * 0.9;');
-  };
-  const work = (name) => { const m = MUSCLES[name] ?? { edge: [], root: [0, 0] }; outline.value.forEach((v, i) => v.set(...(m.edge[i] ?? [9, 9]))); corners.value = m.edge.length; front.value = m.view === 'back' ? -1 : 1; root.value.set(...m.root); };
-  // shoes: rings from heel to toe round the foot, on the foot's own bone
-  const { foot } = info, ankle = info.bones.find((b) => b.name === 'foot.L').head, long = foot.z[1] - foot.z[0], mid = (foot.x[0] + foot.x[1]) / 2;
+varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float load; uniform vec3 green; uniform sampler2D sheet; uniform vec2 half2; uniform vec3 cloth; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
+float muscle() { vec2 at = vec2(abs(vRest.x) / ${SHEET.wide.toFixed(3)}, vRest.y / ${SHEET.high.toFixed(3)}); vec4 m = texture2D(sheet, at); float n = normalize(vRestN).z; return max(m.r * smoothstep(-0.45, -0.15, n), m.g * smoothstep(-0.45, -0.15, -n)) * (vRest.x > 0.0 ? half2.x : half2.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+// what he wears is a color on his skin: how far inside the shorts' waist and leg edges, and the socks', in metres
+vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = dot(at - ${f3(wear.hem.at)}, ${f3(wear.hem.up)}), near = at.x < 0.26 ? 1.0 : 0.0;
+float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, over) * near, edge = (1.0 - smoothstep(0.0, 0.0045, min(abs(over), abs(low)))) * near, belt = shorts * (1.0 - smoothstep(0.029, 0.031, low)), sock = 1.0 - smoothstep(${(wear.sock - 0.001).toFixed(4)}, ${(wear.sock + 0.001).toFixed(4)}, at.y); worn = max(shorts, sock);
+vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.40, 0.27, 0.25), vec3(0.42, 0.45, 0.55), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); float w = muscle() * (1.0 - belt);
+diffuseColor.rgb = mix(mix(diffuseColor.rgb, cloth, shorts), trim, max(belt, sock));
+diffuseColor.rgb = mix(diffuseColor.rgb * cave, green * mix(0.26, 1.0, load) * mix(vec3(1.0), cave, 0.6), smoothstep(0.0, 0.55, w) * mix(0.86, 0.95, load) * mix(1.0, 0.9, shorts)) * (1.0 - 0.45 * edge * step(0.0, max(shorts, 0.5 * edge)));
+float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * pow(load, 1.7) * 0.42 + red * s * 0.9;');
+  }; }
+  /** Which muscles light up: 'quads', ['quads', 'glutes'] or { quads: 1, glutes: 0.6 }. side: 'L' or 'R' when only that side works. */
+  const work = (want = [], side = null) => { const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}; sheet.value?.dispose(); sheet.value = new T.CanvasTexture(paintMuscles(named)); sheet.value.anisotropy = 4; half.value.set(side === 'R' ? 0 : 1, side === 'L' ? 0 : 1); };
+
+  // shoes: a flat trainer, built in metres round the foot's own bone: a sole of one height all round, an upper lofted heel to toe, a padded collar, a tongue and laces
+  const { foot } = info, ankle = info.bones.find((b) => b.name === 'foot.L').head, mid = (foot.x[0] + foot.x[1]) / 2, heel = foot.z[0] - 0.009, long = foot.z[1] + 0.012 - heel;
   const shoe = (o) => {
-    const g = new T.Group(), RN = 28, rows = [[-0.06, 0.012, 0.03], [-0.045, 0.034, 0.075], [0.08, 0.043, 0.098], [0.24, 0.044, 0.1], [0.4, 0.045, 0.084], [0.6, 0.051, 0.066], [0.8, 0.052, 0.054], [0.95, 0.042, 0.043], [1.03, 0.024, 0.034], [1.05, 0.004, 0.02]];
-    const skinOf = (a, b, m) => { const v = [], t = []; rows.forEach(([u, w, h]) => { for (let k = 0; k <= RN; k++) { const th = (k / RN) * Math.PI * 2, cx = Math.cos(th), sy = Math.sin(th), e = 0.62; v.push(Math.sign(cx) * Math.abs(cx) ** e * w * (b === 1 ? 1 : 1.05) - 0.006 * Math.sin(u * 3), a + (b * h - a) * (0.5 + 0.5 * Math.sign(sy) * Math.abs(sy) ** e), foot.z[0] + u * long); } }); for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < RN; k++) { const p = r * (RN + 1) + k, q = p + RN + 1; t.push(p, p + 1, q, p + 1, q + 1, q); } const s = new T.BufferGeometry(); s.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); s.setIndex(t); s.computeVertexNormals(); const x = new T.Mesh(s, m); x.castShadow = x.receiveShadow = true; return x; };
-    g.add(skinOf(0.012, 1, paint(COLOR.cloth, 0.6)), skinOf(0, 0.34, paint(COLOR.shoe, 0.5)));
+    const g = new T.Group(), SOLE = 0.024, line = (list) => (u) => { const n = Math.max(list.findIndex(([x]) => x >= u), 1), [p, q] = [list[n - 1], list[n]], k = Math.min(Math.max((u - p[0]) / (q[0] - p[0]), 0), 1); return p[1] + (q[1] - p[1]) * k * k * (3 - 2 * k); };
+    // half-widths to the big-toe side and the little-toe side, and the height of the ridge, from heel (0) to toe (1)
+    const inner = line([[0, 0.036], [0.18, 0.041], [0.42, 0.042], [0.68, 0.05], [1, 0.049]]), outer = line([[0, 0.034], [0.18, 0.037], [0.45, 0.044], [0.68, 0.05], [1, 0.04]]), high = line([[0, 0.086], [0.1, 0.089], [0.3, 0.09], [0.42, 0.087], [0.62, 0.062], [0.78, 0.053], [0.92, 0.048], [1, 0.038]]);
+    const round = (u) => (u < 0.16 ? Math.sqrt(Math.max(1 - (1 - u / 0.16) ** 2, 0)) : u > 0.7 ? Math.max(1 - ((u - 0.7) / 0.3) ** 2.7, 0) ** 0.5 : 1);
+    const mesh = (pts, t2, m) => { const mean = pts.reduce((c, p) => add(c, p), [0, 0, 0]).map((x) => x / pts.length); let way = 0; /* turned so its faces look out */ for (let i = 0; i < t2.length; i += 3) { const [a, b, c] = [pts[t2[i]], pts[t2[i + 1]], pts[t2[i + 2]]], n = cross(sub(b, a), sub(c, a)), m2 = sub(a, mean); way += n[0] * m2[0] + n[1] * m2[1] + n[2] * m2[2]; }
+      if (way < 0) t2.reverse(); const v = pts, s = new T.BufferGeometry(); s.setAttribute('position', new T.BufferAttribute(new Float32Array(v.flat()), 3)); s.setIndex(t2); s.computeVertexNormals(); const x = new T.Mesh(s, m); x.castShadow = x.receiveShadow = true; g.add(x); return x; };
+    const grid = (rows, m, ring = false) => { const w = rows[0].length, t2 = []; for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + (ring ? 0 : 1) < w; k++) { const p = r * w + k, q = r * w + ((k + 1) % w); t2.push(p, p + w, q, q, p + w, q + w); } return mesh(rows.flat(), t2, m); };
+    const N = 44, at = (i) => (1 - Math.cos((Math.PI * i) / N)) / 2; // stations, closer at the ends where it turns
+    /** A point of the upper: u heel to toe, a 0 (little-toe edge of the sole) to 1 (big-toe edge), out: how far off it. */
+    const upper = (u, a, off = 0) => { const th = a * Math.PI, c = Math.cos(th), w = (c > 0 ? outer(u) : inner(u)) * round(u) + off, e = 0.5 + 0.3 * Math.min(Math.max((u - 0.2) / 0.25, 0), 1) * (1 - Math.min(Math.max((u - 0.6) / 0.25, 0), 1)), h = (high(u) - SOLE) * (0.5 + 0.5 * round(u) ** 0.8) + off; return [Math.sign(c) * Math.abs(c) ** e * w, SOLE - 0.003 + h * Math.sin(th) ** e, heel + u * long + (u < 0.16 ? 0.004 * Math.sin(th) ** 2 * (1 - u / 0.16) ** 2 : 0)]; };
+    const cloth = paint(COLOR.cloth, 0.72), white = paint(COLOR.shoe, 0.55), trim = paint(COLOR.band, 0.8), dark = paint(0x111a30, 0.8);
+    grid(Array.from({ length: N + 1 }, (_, i) => Array.from({ length: 29 }, (_, k) => upper(at(i), k / 28))), cloth);
+    // the sole: the same outline a little larger, its side one even band with soft edges, a dark tread under it
+    const loop = (off, y) => [...Array.from({ length: N + 1 }, (_, i) => [outer, i]), ...Array.from({ length: N - 1 }, (_, i) => [inner, N - 1 - i])].map(([side, i]) => { const u = at(i), s = side === outer ? 1 : -1, w = side(u) * round(u), n = 0.004 + off; return [s * (w + n * Math.min(round(u) * 1.6, 1)), y, heel + u * long + (u < 0.16 ? -n * (1 - u / 0.16) : u > 0.7 ? n * ((u - 0.7) / 0.3) ** 2 : 0)]; });
+    grid([loop(-0.012, SOLE - 0.001), loop(-0.003, SOLE), loop(-0.0008, SOLE - 0.0012), loop(0, SOLE - 0.004), loop(0.0006, 0.013), loop(0, 0.0055)], white, true); grid([loop(0, 0.0055), loop(-0.0006, 0.001), loop(-0.004, 0), loop(-0.03, 0)], dark, true);
+    // the collar: a padded roll round the back and sides of the ankle, its two ends going down beside the tongue
+    const RIM = 40, roll = Array.from({ length: RIM + 1 }, (_, i) => { const a = (0.13 + (0.74 * i) / RIM) * Math.PI * 2, tip = Math.min(1, 0.25 + Math.min(i, RIM - i) / 6), c = Math.cos(a), s = Math.sin(a), at2 = [ankle[0] + 0.004 - mid + s * 0.0338, 0.0785 + (c > 0 ? 0.003 * c : 0.006 * -c), 0.012 + c * (c > 0 ? 0.051 : 0.0475)], out = unit([s / 0.0355, 0, c / 0.053]); return Array.from({ length: 11 }, (_, k) => { const b = (k / 10) * Math.PI * 2; return [at2[0] + out[0] * Math.cos(b) * 0.0068 * tip, at2[1] + Math.sin(b) * 0.0125 * tip, at2[2] + out[2] * Math.cos(b) * 0.0068 * tip]; }); });
+    grid(roll, cloth);
+    // the tongue stands up in front of the ankle; the laces cross it
+    const tongue = Array.from({ length: 12 }, (_, i) => { const u = 0.63 - (0.25 * i) / 11, rise = Math.max((i - 7) / 4, 0); return Array.from({ length: 9 }, (_, k) => { const p = upper(u, 0.34 + (0.32 * k) / 8, 0.0016 + 0.004 * rise); return [p[0] * (1 - 0.1 * rise), p[1] + 0.01 * rise, p[2] + 0.013 * rise]; }); }); grid(tongue, trim).material.side = T.DoubleSide;
+    for (let i = 0; i < 5; i++) { const u = 0.605 - i * 0.045, rows = Array.from({ length: 13 }, (_, k) => { const a = 0.31 + (0.38 * k) / 12, p = upper(u + (k % 12 ? 0 : 0.002), a, 0.0022), end = Math.min(k, 12 - k) ? 1 : 0.4; return Array.from({ length: 7 }, (_, j) => { const b = (j / 6) * Math.PI * 2; return [p[0], p[1] + Math.sin(b) * 0.0022 * end, p[2] + Math.cos(b) * 0.0034 * end]; }); }); grid(rows, white); }
     const h = new T.Group(); g.position.set(mid - ankle[0], -ankle[1], -ankle[2]); if (o < 0) g.scale.x = -1, g.position.x *= -1; h.add(g); return h;
   };
   const shoes = { L: shoe(1), R: shoe(-1) }, idx = Object.fromEntries(info.bones.map((b, i) => [b.name, i])); group.add(shoes.L, shoes.R);
