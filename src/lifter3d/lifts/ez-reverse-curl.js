@@ -8,7 +8,7 @@ export default {
   work: curlWork,
   pose(k, { push, body }) {
     const bend = mix(6, 131, k);
-    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(14, 9, k), bend, wide: 4, over: true, cock: 4 });
+    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(17, 10, k), bend, wide: 4, over: true, cock: 4 });
   },
   camera: { three: [-0.58, 0.2, 0.8] },
   sourced: [

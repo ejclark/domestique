@@ -12,7 +12,7 @@ export { SIDES, sign, facing, mix, clamp, smooth, rad, add, sub, mul, unit, legT
 
 /** Joint angles of a hinge k of the way down, degrees. The knees unlock and the hips go back first, the trunk tips after; on the way up that same order has the chest leading and the hips coming through last. */
 export function fold(k, { top = {}, low = {}, late = 1.12 } = {}) {
-  const a = { shin: 5, knee: 14, lean: 2, ...top }, b = { shin: -6, knee: 25, lean: 82, ...low }, h = clamp(k), hips = h + 0.07 * Math.sin(Math.PI * h), knees = mix(h, Math.sin((Math.PI / 2) * h), 0.8);
+  const a = { shin: 5, knee: 14, lean: 2, ...top }, b = { shin: -6, knee: 25, lean: 80, ...low }, h = clamp(k), hips = h + 0.07 * Math.sin(Math.PI * h), knees = mix(h, Math.sin((Math.PI / 2) * h), 0.8);
   const shin = mix(a.shin, b.shin, hips), knee = mix(a.knee, b.knee, knees), lean = mix(a.lean, b.lean, h ** late);
   return { shin, knee, thigh: knee - shin, lean };
 }

@@ -11,6 +11,13 @@ export function whereIs(g, solved, k) {
   if (g.hand) return { at: add(solved.grip[g.hand].at, mul(unit(solved.grip[g.hand].axis), 0.011)), axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
+/** Where a handle's two straps meet the band, `reach` metres from the fist toward the band's next point: a band never goes through a palm. */
+export const meets = (grip, to, reach = 0.115) => add(grip.at, mul(unit(sub(to, grip.at)), reach));
+/** A band's handle in a fist: the tube he holds and the strap from its two ends round the hand. to: where the band goes next, a point or a function of the solved body. */
+export const handle = (s, to) => { const next = (v) => (typeof to === 'function' ? to(v) : to); return [
+  { kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) },
+  { kind: 'strap', at: (v) => { const g = v.grip[s], a = mul(unit(g.axis), 0.056); return { points: [add(g.at, a), meets(g, next(v)), sub(g.at, a)] }; } },
+]; };
 /** From a wrist to its fingertips at rest, metres. */
 const HAND = { L: [0.064, -0.141, 0.161], R: [-0.064, -0.141, 0.161] };
 /** How far a shoe bends at the ball of the foot, degrees: with the heel up, just enough that its tip lies on what is `height` high; with the heel sunk off an edge, back again; nothing once the foot is clear in the air. */

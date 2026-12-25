@@ -1,4 +1,5 @@
 /** Words the rows and pulls share: an arm that hangs like a rope from its elbow, a shoulder blade that glides, a tube with loose ends. */
+import { handle, meets } from './where.js';
 import { limb, swung, way, mix, rad, clamp, add, mul, unit } from './kit.js';
 import { pads } from '../bench.js';
 
@@ -29,7 +30,7 @@ export const tail = (s, long = 0.2) => (solved) => {
   return { points: [...points, add(p, add(mul(out, 0.003), [0, -long * 0.55, 0])), add(p, add(mul(out, -0.012), [0, -long, 0]))], slack: 0.16 };
 };
 /** A band's handle in the fist, and the band from it to a point (or a list of them). As two gear lines. */
-export const handled = (s, to) => [{ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) }, { kind: 'band', at: ({ grip }) => ({ points: [grip[s].at, ...to] }) }];
+export const handled = (s, to) => [...handle(s, to[0]), { kind: 'band', at: ({ grip }) => ({ points: [meets(grip[s], to[0]), ...to] }) }];
 /** A direction that goes a, b (half way or at `mid`), c without a corner. */
 export const through = (a, b, c, k, mid = 0.5) => unit(add(mul(a, ((k - mid) * (k - 1)) / mid), add(mul(b, (k * (k - 1)) / (mid * (mid - 1))), mul(c, (k * (k - mid)) / (1 - mid)))));
 /** An empty hand lying on a pad or a floor: heel of the hand and fingertips down, the knuckles a little arched, the thumb along the pad. For a wrist 3.4 cm over it. */

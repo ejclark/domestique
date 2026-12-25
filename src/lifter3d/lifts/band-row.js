@@ -1,8 +1,9 @@
 /** Seated band row: sitting tall on the floor, band round the middle of both shoes; elbows go back past the ribs, forearms in line with the band. */
+import { handle, meets } from './where.js';
 import { facing, limb, swung, planted, mix, clamp, SIDES, sign, add, mul, dot, way } from './kit.js';
 import { glide, early, braced } from './family-pulls.js';
 
-const HEEL = -0.835, OUT = 0.105; // the ankles, along the floor and out from the middle
+const HEEL = -0.842, OUT = 0.105; // the ankles, along the floor and out from the middle
 const FLOOR = { bones: /root|pelvis|upperleg|fold/, from: [0, 0, 0], up: [0, 1, 0], sunk: 0.004 };
 /** Where the band crosses each sole: outside edge, then inside edge. */
 const sole = (s) => [0.052, -0.045].map((o) => [HEEL - 0.088, 0.162, sign(s) * (OUT + o)]);
@@ -11,8 +12,8 @@ export default {
   beat: { down: 2.2, turn: 0.2, up: 1.25, top: 0.4 },
   bench: null, rest: [FLOOR], kg: 0, muscles: ['back'],
   gear: [
-    ...SIDES.map((s) => ({ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) })),
-    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...sole('L'), ...sole('R').reverse(), R.at], slack: 0.9 }) },
+    ...SIDES.flatMap((s) => handle(s, sole(s)[0])),
+    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [meets(L, sole('L')[0]), ...sole('L'), ...sole('R').reverse(), meets(R, sole('R')[0])], slack: 0.9 }) },
   ],
   work: (s, k) => clamp(0.35 + 0.65 * k),
   pose(k, { push, breath }) {

@@ -9,6 +9,9 @@ import { PLANTS, plant } from '../../tools/lifter3d/lifts/plants.js';
 import { draw, trouble } from '../../tools/lifter3d/lifts/chaos.mjs';
 import { LIFTS, FILES, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
+import { turn } from '../../src/lifter3d/maths.js';
+import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
+import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -77,4 +80,20 @@ test('in every lift the light follows how hard the muscle works, and is there fr
     if (!(show.at(0).load > 0)) wrong.push(`${id} starts dark`); const r = like(w.map((x) => x.load), w.map((x) => x.work)); if (!(r >= FOLLOWS) && !(r >= LOOSE[id] - 0.005)) wrong.push(`${id} follows only ${r.toFixed(3)}`); if (r >= FOLLOWS && LOOSE[id]) wrong.push(`${id} follows now, take it off LOOSE`);
   }
   assert.deepEqual(wrong, []);
+});
+
+test('a lifter who lies down is never shown upside down: from every camera his head stands no lower than his hips', () => {
+  const bad = []; for (const id of ids) for (const wrong of [false, true]) for (const [name, way] of Object.entries(waysOf(LIFTS[id], { wrong }))) for (const k of [0, 1]) {
+    const show = perform(LIFTS[id], body, { wrong }), s = show.by(k), lies = turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6 && s.joints.head[1] > s.joints.hips[1] - 0.05; // face up, and his hips not lifted over his head by the lift itself
+    if (lies && !(headUp(way, s) > -0.12)) bad.push(`${id} from ${name}${wrong ? ', the mistake' : ''}: ${headUp(way, s).toFixed(2)}`);
+  }
+  assert.deepEqual([...new Set(bad)], []); assert.ok(headUp([0.5, 0.866, 0.0001], perform(LIFTS['db-bench'], body).by(0)) < -0.5, 'from behind his head he is upside down');
+});
+
+test('flat on his back, his seat rests as well as his upper back: neither hangs a centimetre in the air', () => {
+  const low = (bones, s, wide) => Math.min(...skinOf(body, bones).at(s).filter((p) => Math.abs(p[2]) < wide).map((p) => p[1]));
+  for (const id of ['db-bench', 'close-press', 'skull-crusher', 'floor-press', 'ez-floor-press']) for (const k of [0, 1]) {
+    const lift = LIFTS[id], s = perform(lift, body).by(k), on = lift.rest[0].from[1];
+    for (const [part, bones] of [['seat', /root|pelvis|upperleg01/], ['upper back', /spine0[12]/]]) assert.ok(low(bones, s, 0.13) - on < 0.01, `${id} at ${k}: his ${part} is ${((low(bones, s, 0.13) - on) * 100).toFixed(1)} cm up`);
+  }
 });

@@ -3,7 +3,7 @@ import { through, hump, gently, folded, trunk, riding, hangs, backLeg, frontLeg,
 
 const WIDE = 0.108, BACK = 0.786; // how far each foot is off the middle line; where the ball of the back foot stands
 /** The front hip joint against the front ankle: how far behind it, how high. */
-const HIP = through([[0, [0.342, 0.8685]], [0.5, [0.325, 0.691]], [1, [0.305, 0.522]]]);
+const HIP = through([[0, [0.342, 0.871]], [0.5, [0.325, 0.691]], [1, [0.305, 0.522]]]);
 export default {
   id: 'split-squat', starts: 'top', stands: true, still: ['feet'], near: 'L', lights: 'L',
   beat: { down: 2.1, turn: 0.15, up: 1.3, top: 0.45 },

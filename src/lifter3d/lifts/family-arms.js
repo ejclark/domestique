@@ -3,6 +3,7 @@
  * An elbow only opens and shuts, so the forearm's way comes from the upper arm's: how far it hangs ahead and wide, and how it is
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
+import { handle, meets } from './where.js';
 import { add, sub, mul, dot, mix, rad, clamp, smooth, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
 import { pads, BENCH } from '../bench.js';
 import { solve } from '../rig.js';
@@ -42,11 +43,13 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
 }
 /** How far ahead of the elbow the hand is, 0..1, for a forearm `bend` off a plumb upper arm. */
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
+/** The forearm's own weight arm on the solved body, 0..1. */
+export const forearmOut = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
 /**
  * How hard the biceps works in a curl, 0..1: the forearm's own weight arm on the solved body, and near the top, where that arm gets
  * short, no less than three quarters: a muscle bunched up all the way is at its weakest, so it stays hard at it (our judgment, no number for it).
  */
-export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.max(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268, 0.78 * smooth(70, 120, s.off.L.elbowBend))); };
+export const curlWork = (s) => Math.max(forearmOut(s), 0.78 * smooth(70, 120, s.off.L.elbowBend));
 export { mix, clamp, smooth, rad, SIDES, sign, facing, way, swung, legTo, flat };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
@@ -116,7 +119,7 @@ export function barCurl(rig, pose, { ahead, bend, wide = 5, over = false, ...mor
 export function underfoot({ x = -0.075, out = 0.115 } = {}) {
   const shoe = (s) => [out + 0.062, out - 0.045].map((z) => [x, 0.007, sign(s) * z]);
   return [
-    ...SIDES.map((s) => ({ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) })),
-    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...shoe('L'), ...shoe('R').reverse(), R.at], slack: 1.6 }) },
+    ...SIDES.flatMap((s) => handle(s, shoe(s)[0])),
+    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [meets(L, shoe('L')[0]), ...shoe('L'), ...shoe('R').reverse(), meets(R, shoe('R')[0])], slack: 1.6 }) },
   ];
 }
