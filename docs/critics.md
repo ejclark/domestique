@@ -1,0 +1,66 @@
+# The critics: what they catch, and how we know
+
+Two fresh readers live through a lifting workout before it ships (`tools/critic`, skill `critic`, ADR 0083). This page says how
+that pair was chosen on Dec 24, so the next change to it is measured the same way.
+
+## The exam
+The owner used the lifting page for real for one evening and found 33 things. A script set 11 aside (fixed seed, balanced by
+kind) before any prompt was tuned, and they were scored once, at the end. The page was rebuilt as he saw it, from the commits he saw. Every
+critic was a fresh helper with only screens, words and a persona. Another helper matched findings to finds, with four made-up
+finds mixed in as bait: none was ever taken. Two matchers agreed on 94 to 98% of findings.
+
+| Of 33 (two runs) | missing | words | layout | timing | flow | teaching | ideas | all |
+|---|---|---|---|---|---|---|---|---|
+| has | 5 | 6 | 6 | 4 | 4 | 4 | 4 | 33 |
+| the plain question (ADR 0069), as we had it | 0, 0 | 1, 1 | 3, 3 | 0, 0 | 1, 1 | 1, 1 | 0, 0 | 6, 6 |
+| one reader, seven looks | 1, 0 | 4, 4 | 5, 3 | 3, 3 | 2, 2 | 4, 2 | 1, 1 | 20, 15 |
+| with the glance reader: what we run | 2, 2 | 4, 4 | 5, 3 | 3, 3 | 2, 3 | 4, 2 | 1, 1 | 21, 18 |
+
+On the 11 hidden ones alone: 5 and 5 before, 8 and 8 now. The hidden ones happened to be easier for the old question, so trust the 33 more
+than either part. Our scripts (audit, screen checks) found none.
+
+## What was tried (22 open finds)
+| Same spend, five readers | found | |
+|---|---|---|
+| one reader per quality, pooled | 6 | hardly any overlap |
+| five personas, pooled | 5 | |
+| five times the same plain question, pooled | 2 | they repeat each other |
+
+| One reader | found | |
+|---|---|---|
+| seven looks, one after the other, whole walk in time order | 12, 8 | kept |
+| single pictures at a glance, told nothing | 3, 5 | kept: sees missing facts nobody else does |
+| the seven looks split over two readers | 7 | dropped |
+| a second "look again" pass | 9 | dropped |
+| look at the bones before the skin | 8, 7 | dropped |
+| read 109 of his past corrections on the ride page first | 8, 9 | dropped |
+| a vivid, sarcastic voice | 2 | dropped: same as plain |
+
+Three rounds in a row then added nothing, so it stopped there. What mattered was time (a walk in order, not loose pictures) and
+asking one question after another, not who the reader pretends to be. On a ride page with 16 known corrections it holds: 5 and 5, against 1.
+
+**Can past corrections stand in for him on a new page?** Half of what bothered him (16 of 33) was already said about the ride page. But so
+was a third (10 of 33) of what critics said and he never mentioned. That's a lead, not a stand-in.
+
+## Does it stop a bad screen?
+A fault was planted: while lifting, the reps and the weight are gone from the screen. All 2,713 other tests passed it. The first recheck reader saw
+it and called it "slows", one line among 33, so it would have shipped. Now code lists every line and size that went or came since the version
+before, the reader settles for each whether the person is worse off, and anything worse has to be answered. The second reader put the missing reps and
+weight at the top, and the pull request went red (PR 74). One plant and one reader each: it shows the wire works, not how often it does.
+
+A false alarm the same night: on a newer version the readers said the workout vanished after the help page. They were right about the pictures; our walk had
+pressed a button no person could see. The walk now taps only what shows. So look at the picture before you act on a "stops".
+
+## Limits
+- All readers are one family of models, so they share blind spots; a second family needs another account.
+- One evening, one person. Two runs of the same prompt differ by up to 5 finds: a change that gains less proves nothing.
+- Helpers carry the project's notes; two finds had leaked that way and nobody gets credit for them.
+- Whoever tuned the prompts had read all 33 finds. The hidden ones were kept from the critics, not from the tuner.
+- Never caught: sound that comes out of another speaker, a TV that is off, a coach that isn't signed in, letters far too big, lines too
+  long for his patience, and what would make it his: a figure with a life of its own, some character.
+- Each reading writes 30 to 50 findings and most are true. Only "stops" block; ranking the rest is still a person's job.
+
+## Where the method comes from
+Anthropic's guides on evals and agents (one judge per quality, a held-out set, people check the judge, noise before gains; `node tools/kit/docs.mjs find evals`),
+heuristic evaluation (several evaluators find more than one, less each time), and *Replacing Judges with Juries* (arXiv 2404.18796: a panel works when it mixes
+model families, which ours can't). Our own numbers overrule the panel here: one reader taking the looks in turn matched it at a fifth of the cost.

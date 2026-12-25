@@ -29,7 +29,8 @@ test('a question and its pictures from the command line make a card', () => {
   assert.deepEqual(cardsFrom(['More or less?', '/x/a.png', '/y/a.png']), [{ ask: 'More or less?', pair: ['/x/a.png', '/y/a.png'] }]);
   assert.deepEqual(cardsFrom(['What was it for?', '/x/a.png', '--seconds', '5', '--dry']), [{ ask: 'What was it for?', picture: '/x/a.png', seconds: 5 }]);
   assert.deepEqual(cardsFrom(['Start an easy day', '--open', '/strength.html?day=easy']), [{ ask: 'Start an easy day', open: '/strength.html?day=easy' }]);
-  assert.deepEqual(cardsFrom(['Later?', '/x/a.png', '--quiet']), [{ ask: 'Later?', picture: '/x/a.png', quiet: true }]);
+  assert.deepEqual(cardsFrom(['Later?', '/x/a.png', '--quiet']), [{ ask: 'Later?', picture: '/x/a.png' }], 'waiting in line is the rule, so --quiet is only a word');
+  assert.deepEqual(cardsFrom(['See it?', '/x/a.png', '--now']), [{ ask: 'See it?', picture: '/x/a.png', now: true }]);
   assert.deepEqual(cardsFrom(['--round', '/r/c.json'], () => [{ ask: 'x', both: 'p.png' }]), [{ ask: 'x', both: '/r/p.png' }]);
 });
 
