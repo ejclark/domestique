@@ -463,7 +463,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
 // ---- as big as it gets -------------------------------------------------------
 
 /** How far a primitive reaches: [x0, y0, x1, y1]. */
-function reach(p) {
+export function reach(p) {
   const r = p.k === 'circle' ? p.r + (p.sw ?? 0) / 2 : (p.w ?? 0) / 2;
   if (p.k === 'rect') return [p.x, p.y, p.x + p.w, p.y + p.h];
   const pts = p.pts ?? (p.a ? [p.a, p.b] : p.at ? [p.at] : []);
