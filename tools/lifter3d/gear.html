@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>gear</title><style>html,body{margin:0;background:#04070e}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// The adjustable dumbbell on its own: shot(lb, view). view: 'stand' lifted out of its stand, 'end' the dial, 'row' every setting side by side
+import * as T from '/src/lifter3d/vendor/three.js';
+import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
+import { backdrop, makeFloor, makeLights } from '/src/lifter3d/light.js';
+import { makeDialBell, makeStand, STAND } from '/src/lifter3d/dial-bell.js';
+import { makeBell, makeBench } from '/src/lifter3d/gear.js';
+import { makeLegPiece, LEG_BENCH } from '/src/lifter3d/leg-piece.js';
+import { slotSeat } from '/src/lifter3d/bench-frame.js';
+import { camera } from '/src/lifter3d/swing.js';
+import { DIAL, SETTINGS } from '/src/lifter3d/dial-stack.js';
+import { paint } from '/src/lifter3d/lifter.js';
+const L = LOOKS[LOOK], W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
+const scene = new T.Scene(); scene.background = backdrop(L.back); const { reflect, front } = makeLights(r, scene, L, { shadow: 2048 }); scene.add(makeFloor(L));
+const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [c, a, m = 0]]) => [k, paint(c, a, m, { envMap: reflect, envMapIntensity: L.room.power })])), cam = new T.PerspectiveCamera(24, W / H, 0.05, 40), all = new T.Group(); scene.add(all);
+const up = STAND.floor + DIAL.r; const add = (g, x, y, z, flat = true) => { if (flat) g.rotation.z = -Math.PI / 2; g.position.set(x, y, z); all.add(g); };
+const look = (from, to, fov = 24) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...from); cam.lookAt(...to); front?.position.set(...from); front?.target.position.set(...to); };
+const kept = new Map(), one = (name, make) => { if (!kept.has(name)) kept.set(name, make()); return kept.get(name); }; // built once: a film asks for hundreds of pictures
+const dial = (lb) => one(`d${lb}`, () => makeDialBell(lb, wear)), stand = (lb) => one(`s${lb}`, () => makeStand(lb, wear));
+window.shot = (lb, view = 'stand') => {
+  all.clear();
+  if (view === 'row') { SETTINGS.forEach((v, i) => add(dial(v), (i % 5) * 0.36 - 0.72, up, Math.floor(i / 5) * 0.55 - 0.55)); look([1.2, 2.3, 2.6], [0, 0, 0]); }
+  else if (view === 'end') { add(dial(lb), 0, up, 0); look([0.5, 0.35, 0.95], [0, 0.11, 0.05]); }
+  else if (view === 'both') { add(dial(lb), -0.2, up, 0); add(makeBell(lb, wear), 0.2, 0.07, 0); look([0.9, 0.6, 1.3], [0, 0.1, 0]); }
+  else { add(stand(lb), 0, 0, 0, false); add(dial(lb), 0, up + 0.27, 0); look([1.05, 0.75, 1.15], [0, 0.23, 0]); }
+  r.render(scene, cam);
+};
+// the bench on its own, and stepping through its slots: bench({ incline, seat }, 'front' | 'side' | 'end' | 'under')
+const FROM = { front: [[-2.1, 0.95, 2.1], [0.2, 0.33, 0]], side: [[0.25, 0.5, 3.3], [0.28, 0.42, 0]], end: [[-1.25, 0.42, 0.85], [-0.16, 0.26, 0]], under: [[1.5, 0.42, 1.7], [0.42, 0.22, 0]] };
+window.bench = (set, view = 'front') => { all.clear(); const b = one('bench', () => makeBench(wear)); b.userData.set(set); all.add(b); look(...FROM[view]); r.render(scene, cam); };
+// the bench with the leg attachment on: legs({ swing, side, ext, curl }, round, up, tall)
+window.legs = (want = {}, round = 35, up = 14, tall = 1.5, at = [0.72, 0.5, 0]) => { all.clear(); const b = one('bench', () => makeBench(wear)), l = one('legs', () => makeLegPiece(wear)); b.userData.set(LEG_BENCH); l.userData.set({ swing: 0, side: 25, ...want }); all.add(b, l); const s = camera({ at, round, up, tall }); look(s.from, s.to, s.fov); r.render(scene, cam); };
+// a ladder of slots up close, one number lit: slots('back' | 'seat', degrees)
+window.slots = (name, deg, set = { [name === 'back' ? 'incline' : 'seat']: deg }) => { all.clear(); const b = one('bench', () => makeBench(wear)); b.userData.set(set); b.userData.light(name, deg); all.add(b); const s = camera(slotSeat(name)); look(s.from, s.to, s.fov); r.render(scene, cam); };
+// both ladders, one after the other: the number to find lights up, the pin goes there, the camera moves on to the back
+window.ladders = (sec) => {
+  const soft = (u) => { const x = Math.min(Math.max(u, 0), 1); return x * x * (3 - 2 * x); }, b = one('bench', () => makeBench(wear)), [a, z] = [slotSeat('seat'), slotSeat('back')], go = soft((sec - 4.4) / 1.8), mix = (p, q) => p + (q - p) * go; all.clear(); all.add(b);
+  b.userData.set({}); if (sec < 6.4) b.userData.move('seat', 0, 10, (sec - 1.3) / 1.4); else { b.userData.set({ seat: 10 }); b.userData.move('back', 0, 30, (sec - 7.4) / 1.6); }
+  b.userData.light('seat', 10, soft((sec - 0.4) / 0.4) * (1 - soft((sec - 4) / 0.4))); b.userData.light('back', 30, soft((sec - 6.4) / 0.4));
+  const s = camera({ at: a.at.map((v, i) => mix(v, z.at[i])), round: mix(a.round, z.round), up: 8, tall: mix(a.tall, z.tall) + 0.35 * Math.sin(Math.PI * go), slide: 0 }); look(s.from, s.to, s.fov); r.render(scene, cam);
+};
+// setting it: the seat up a slot at a time, then the back. Each step moves, then waits.
+const SETS = [['seat', 0, 10], ['seat', 10, 20], ['seat', 20, 0], ['back', 0, 30], ['back', 30, 45], ['back', 45, 0]], STEP = 1.9, WAIT = 0.6;
+window.adjust = (sec) => {
+  const i = Math.min(Math.floor(sec / STEP), SETS.length - 1), t = Math.min((sec - i * STEP) / (STEP - WAIT), 1), b = one('bench', () => makeBench(wear)), u = Math.min(Math.max((sec - 2.7 * STEP) / 1.2, 0), 1), k = u * u * (3 - 2 * u); all.clear(); all.add(b); b.userData.set({}); b.userData.move(...SETS[i], t);
+  const mixed = (p, q) => p.map((v, j) => v + (q[j] - v) * k); look(mixed([-1.55, 0.6, 1.35], [0.35, 0.8, 3.7]), mixed([-0.12, 0.27, 0], [0.3, 0.55, 0])); r.render(scene, cam);
+};
+// the plates change: down into the stand, the dial turns, up with the plates that weight needs. One number after another.
+const STOPS = [10, 25, 40, 52.5], DOWN = 0.8, DIALS = 0.9, UP = 0.9, HOLD = 1.1, ONE = DOWN + DIALS + UP + HOLD, soft = (u) => { const x = Math.min(Math.max(u, 0), 1); return x * x * (3 - 2 * x); };
+window.play = (sec) => {
+  const i = Math.min(Math.floor(sec / ONE), STOPS.length - 1), t = sec - i * ONE, was = i ? STOPS[i - 1] : 5, now = STOPS[i], a = SETTINGS.indexOf(was), b = SETTINGS.indexOf(now), lb = SETTINGS[Math.round(a + (b - a) * soft((t - DOWN) / DIALS))];
+  const high = t < DOWN ? 1 - soft(t / DOWN) : soft((t - DOWN - DIALS) / UP); all.clear(); add(stand(lb), 0, 0, 0, false); add(dial(lb), 0, up + 0.001 + 0.27 * high, 0); look([0.78, 0.62, 1.32], [0, 0.23, 0]); r.render(scene, cam);
+};
+window.nameOf = (sec) => { const i = Math.min(Math.floor(sec / ONE), STOPS.length - 1), t = sec - i * ONE; return t > DOWN + DIALS + UP ? `hold${i}` : sec.toFixed(4); };
+window.length = STOPS.length * ONE; window.adjustLength = SETS.length * STEP; window.ready = true; shot(25);
+</script>
