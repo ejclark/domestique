@@ -118,6 +118,14 @@ test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
   assert.equal((await off.ask('m', TURN)).error, 'offline');
 });
 
+test('Q: Claude Code isn’t on this machine. Does stopping it stop something else? No: what never started is never signalled', () => {
+  const sent = [];
+  const pipe = { setEncoding() { return this; }, on() { return this; }, end() {} };
+  const child = (pid) => ({ pid, stdin: pipe, stdout: pipe, stderr: pipe, on() { return this; }, kill() { sent.push(pid); } });
+  for (const pid of [undefined, 4242]) createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, spawnImpl: () => child(pid) }).close();
+  assert.deepEqual(sent, [4242]);
+});
+
 test('Q: Who can ask the helper anything? Only the page it served', async () => {
   const s = await serve();
   assert.equal(s.local.server.address().address, '127.0.0.1', 'nothing else on the network can connect');
