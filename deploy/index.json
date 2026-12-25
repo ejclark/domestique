@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c0d6b34",
+    "at": "2026-12-25T01:08:32.567Z",
+    "run": "51699005379",
+    "note": "Add the lift coach that keeps you to a clock; Stop drawing the plan strip in replayed rides. Look at screens: strength, lift-today, lift-ready, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-last, lift-done, lift-watch."
+  },
+  {
     "sha": "00a47c3",
     "at": "2026-12-24T20:13:40.444Z",
     "run": "51659368455",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T03:44:13.588Z",
     "run": "51240184360",
     "note": "Send feedback from a pause, so a fix can start mid-ride. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "69edc7c",
-    "at": "2026-12-23T01:23:58.227Z",
-    "run": "51217745265",
-    "note": "Give Today its own tile on the front door; Log the reviews of the Today tile. Look at screens: apps."
   }
 ]
