@@ -303,6 +303,11 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
    A set left open too long says so in the caution colour, by the button it is about */
 body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; position: fixed; inset: 0; z-index: 15; border: 7px solid var(--mark-cyan); pointer-events: none; }
 #live[data-screen="set"] > :is(.st-tank, .st-plates:empty) { display: none; }
+/* From a set to a rest and back the lifter has another place on the screen: they come in softly, never with a bang */
+@keyframes st-arrive-set { from { opacity: 0; } }
+@keyframes st-arrive-rest { from { opacity: 0; } }
+#live[data-screen="set"] .st-stage { animation: st-arrive-set 0.6s ease-out; }
+#live:is([data-screen="rest"], [data-screen="ready"]) .st-stage { animation: st-arrive-rest 0.6s ease-out; }
 /* The three stretches of a set, told apart from the bench: watching (cyan, the number is the target), counting (the number is
    lime and climbs), finished (the figure steps back, the button lights up) */
 #live:is([data-screen="ready"], [data-count="watch"], [data-count="switch"], [data-count="lead"]) > .st-label { color: var(--mark-cyan) !important; }
