@@ -20,7 +20,9 @@ export const WAYS = {
   'at load, file missing': { mode: '3d-any', before: `const f0 = window.fetch; window.fetch = (u, o) => (/lifter3d\\/body/.test(String(u)) ? Promise.reject(new Error('no such file')) : f0(u, o));`, why: /no such file/ },
   'at load, never answers': { mode: '3d-any', before: `const f0 = window.fetch; window.fetch = (u, o) => (/lifter3d\\/body/.test(String(u)) ? new Promise(() => {}) : f0(u, o));`, never: true },
   'no 3D in this browser': { mode: '3d-any', before: `const g0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g0.call(this, k, o); };`, why: /./ },
-  'too slow': { mode: '3d', why: /pictures a second/ },
+  // told apart at once by the name of the card; and one that says it is a card, and then draws too slowly on the page
+  'no graphics card': { mode: '3d', why: /processor|no graphics card/ },
+  'too slow': { mode: '3d', before: `{ const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); }; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return g.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false }); }; }`, why: /pictures a second/ },
 };
 const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: { 'db-bench': 35, row: 40 } } }));`;
 /** What was saved, without the times of day. */
