@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.js';
-import { gym } from '../strength/buddy-gym.js';
+import { gym, says } from '../strength/buddy-gym.js';
 import { afterName } from '../../src/strength/buddy-name.js';
 import { createMind, laptopMark } from '../../src/strength/mind.js';
 import { Session } from '../../src/strength/session.js';
@@ -244,7 +244,7 @@ test('Q: A change came in while I rested. Is my rest still where it was? After a
   assert.ok(Math.abs(Session.restore(kept, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec - (left - 1)) <= 1);
   assert.equal(Session.restore(kept, { now: at + 60000, savedAt: at }).view(at + 60000).restLeftSec, 30);
   assert.equal(Session.restore({ ...kept, restEnd: at + 2000 }, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec, 10, 'room for the call before the set');
-  assert.deepEqual(briefly({ savedAt: at, gate: true, session: kept }, at + 900), { gate: true }, 'a new lift still waits for me');
+  assert.deepEqual(briefly({ savedAt: at, gate: true, session: kept }, at + 900), { gate: true, answer: '' }, 'a new lift still waits for me');
   assert.equal(briefly({ savedAt: at, session: kept }, at + 60000), null);
 });
 
@@ -289,4 +289,38 @@ test('Q: I ask again and it still can’t. Does it say so again, or go silent on
   const g = gym({ named: true, reply: () => ({ error: 'key', why: 'Not signed in.' }) });
   for (let i = 0; i < 2; i += 1) { await g.say('coach what comes next and why is that'); await g.wait(12); }
   assert.equal(g.spoken.filter((s) => /Not signed in/.test(s.text)).length, 2);
+});
+
+test('Q: I couldn’t hear it, and I was still talking. Can I read the answer later, and have it said again?', async () => {
+  const words = 'Five squats are left. They wake the legs up before the bench.';
+  const g = gym({ named: true, reply: () => says(words) });
+  await g.say('coach ready');
+  await g.wait(2);
+  await g.say('coach done');
+  await g.say('coach what comes after this one and why is it there');
+  await g.wait(6);
+  assert.equal(g.buddy.view().answer, words);
+  await g.wait(25);
+  assert.equal(g.session.phase, 'rest');
+  assert.equal(g.buddy.view().answer, words, 'no timer takes it down, and neither do the clock’s own lines');
+  const times = () => g.spoken.filter((s) => s.text === words).length;
+  for (const w of ['coach say that again', "coach I didn't catch that"]) {
+    const before = times();
+    await g.say(w);
+    await g.wait(6);
+    assert.equal(times(), before + 1, w);
+  }
+  g.buddy.repeat(); // the tap
+  await g.wait(6);
+  assert.equal(times(), 4);
+  await g.say('coach skip');
+  await g.say('coach ready');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'set');
+  assert.equal(g.buddy.view().answer, '', 'the next set takes the screen back');
+});
+
+test('Q: The page loads a change while I’m reading the answer. Is it still there?', () => {
+  const open = { savedAt: 1000, answer: 'Two left is the plan.', session: { phase: 'rest', restEnd: 9000 } };
+  assert.equal(briefly(open, 2000).answer, 'Two left is the plan.');
 });

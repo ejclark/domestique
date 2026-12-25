@@ -65,7 +65,10 @@ export const commands = {
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
         return true;
-      case 'again':
+      case 'repeat':
+        if (this.repeat()) return true;
+      // falls through
+      case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
         this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit));
         return true;

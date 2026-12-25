@@ -92,7 +92,8 @@ export class Buddy {
     this.mode = 'lift'; // then 'wrap', then 'off'
     this.asked = 0;
     this.openers = 0;
-    this.last = { heard: '', said: '' };
+    this.last = { heard: '', said: '', saidIsNewer: false };
+    this.answer = null; // { text, set }: the coach's last answer, up to be read until the next answer or the next set (view)
     this.lastFeedback = null;
     this.spend = { calls: 0, usd: 0 };
     this.told = new Set(); // troubles said aloud once
@@ -112,7 +113,7 @@ export class Buddy {
    * Back in a workout the page closed on: where it stands, and nothing starts before they say ready.
    * @param {{why: string, ex: string}|null} [paused] it was paused because something hurt: it still is
    * @param {boolean} [calm] something hurt earlier: still no push
-   * @param {{gate: boolean}|null} [brief] the page only loaded again: the rest goes on as it was
+   * @param {{gate: boolean, answer?: string}|null} [brief] the page only loaded again: the rest goes on as it was, the coach's last answer still up
    */
   again(paused = null, calm = false, brief = null) {
     this.calm = calm || Boolean(paused);
@@ -131,6 +132,7 @@ export class Buddy {
     for (const r of s.log) this.seen.add(r.ex); // set up already
     if (brief) {
       this.rest.gate = brief.gate;
+      if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? "That's in. Say ready when you're set." : "That's in. Your rest is still running."));
     }
     this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true })} Say ready when you're set.`);
@@ -274,7 +276,7 @@ export class Buddy {
     }
     if (!isDialogue(mine, confidence)) return keep('noise');
     this.wordsAt = t;
-    this.last.heard = mine;
+    this.last = { ...this.last, heard: mine, saidIsNewer: false };
     if (this.paused && this.pausedAnswer(mine)) return keep('answer');
 
     if (this.turn?.kind === 'feedback') {
@@ -454,6 +456,12 @@ export class Buddy {
     this.queue = [...this.queue.filter((q) => q.kind !== 'reply'), { line: () => text, kind: 'reply', ok: () => true }];
   }
 
+  /** The last answer once more, by tap or by voice: they didn't catch it. @returns {boolean} false: nothing to say again */
+  repeat() {
+    if (this.answer) this.reply(this.answer.text);
+    return Boolean(this.answer);
+  }
+
   once(id, text) {
     if (this.told.has(id)) return;
     this.told.add(id);
@@ -470,7 +478,8 @@ export class Buddy {
   speak(item, urgent = false) {
     if (this.named) item = { ...item, text: sayName(item.text) };
     this.saying = item;
-    this.last.said = item.text;
+    this.last = { ...this.last, said: item.text, saidIsNewer: true };
+    if (item.kind === 'reply' || item.kind === 'safety') this.answer = { text: item.text, set: this.session.phase === 'set' ? this.session.i : null };
     this.echo.said(item.text);
     this.log.add('spoke', { kind: item.kind, text: item.text });
     this.voice.say(item.text, urgent);
@@ -510,6 +519,7 @@ export class Buddy {
       this.rescued = { text, at: t };
     }
     if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
+    if (this.session.phase === 'set' && this.answer && this.answer.set !== this.session.i) this.answer = null; // the next set began
     this.start(t);
     this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && t - this.setAt > LONG_SET_MS && t - this.wordsAt > 10000) {
@@ -616,6 +626,8 @@ export class Buddy {
       words: f ? wordsIn([this.turn.before, ...this.turn.texts].filter(Boolean).join(' ')) : 0,
       heard: f ? this.turn.texts.at(-1) : this.last.heard,
       said: this.last.said,
+      saidIsNewer: this.last.saidIsNewer,
+      answer: this.answer?.text ?? '',
       calm: this.calm,
       named: this.named,
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',

@@ -36,7 +36,7 @@ export function liveLine(v, mic) {
   if (mic === 'opening') return { state: 'opening', title: 'Mic starting…', sub: '' };
   const idle = v.named ? 'Say “coach” first · M key: mic off' : 'Mic on: just talk';
   const title = { feedback: `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}`, hearing: 'Listening to you…', thinking: 'Thinking…', talking: 'Buddy', listening: idle }[v.state] ?? idle;
-  const sub = v.state === 'talking' ? v.said : v.heard ? `“${v.heard}”` : '';
+  const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
 }
 
@@ -72,13 +72,25 @@ export function setupBuddy({ storage, voice, wanted }) {
   let mic = 'off';
   let micOff = false; // turned off by a tap, for this workout
 
+  /** The coach's last answer, as big as its length allows (strength-wide.css). */
+  const drawAnswer = () => {
+    const text = buddy?.view().answer ?? '';
+    const box = $('coach-said');
+    if (!box || (box.hidden === !text && $('coach-said-text').textContent === text)) return;
+    box.hidden = !text;
+    $('coach-said-text').textContent = text;
+    box.dataset.size = text.length <= 70 ? 'l' : text.length <= 150 ? 'm' : 's';
+  };
+
   const drawBar = () => {
+    drawAnswer();
     const bar = $('buddy-bar');
     if (!bar) return;
     bar.hidden = !buddy;
     if (!buddy) return;
     const l = liveLine(buddy.view(), mic);
     bar.dataset.state = l.state;
+    bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
     $('buddy-mic').textContent = buddy.mode === 'wrap' ? 'Stop' : micOff ? 'Mic on' : 'Mic off';
@@ -124,6 +136,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
+  $('coach-said')?.addEventListener('click', () => buddy?.repeat());
   $('buddy-mic')?.addEventListener('click', () => {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();
