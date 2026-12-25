@@ -64,7 +64,7 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
   const dayId = vm.today.id;
   const session = new R.Session(R.buildSteps(workout, { superset: store.data.superset, kit }));
   const { data } = store;
-  const limits = R.Limits && new R.Limits({ session, workout, kit, ears: false, history: { ...R.historyOf(store.sessions, now), next: R.aheadOf({ days: data.days, sessions: store.sessions, planAt: data.planAt, now }) } });
+  const limits = R.Limits && new R.Limits({ session, workout, kit, ears: false, history: { ...R.historyOf(store.sessions, now), ...(R.aheadOf && { next: R.aheadOf({ days: data.days, sessions: store.sessions, planAt: data.planAt, now }) }) } });
   let t = now;
   const sec = () => (t - now) / 1000;
   const wait = (s) => { t += Math.round(s * 1000); };
