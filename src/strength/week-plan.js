@@ -111,7 +111,9 @@ export function missedDay(s) {
 /** What a missed day is put down to, one tap. */
 export const REASONS = [['tired', 'Slept badly'], ['time', 'No time'], ['sore', 'Sore or hurt'], ['start', "Couldn't get going"]];
 /** The fifth answer: it did happen, away from the page. The workout is marked done on its own day. */
-export const DID = ['did', 'I did it anyway'];
+export const DID = ['did', 'I did it, mark it done'];
+/** The sixth: no reason. Kept like one, so the question goes and stays gone; it has no answer and is never counted as a cause. */
+export const SKIP = ['skip', 'Skip the question'];
 /** The same reason twice inside this long means work on the cause (our own rule, not a sourced one). */
 const TWICE_WITHIN = 28 * 86400000;
 
@@ -127,14 +129,15 @@ const ANSWERS = {
 export function missAnswer(misses, now) {
   const last = misses.at(-1);
   if (!last || dayAt(last.at) !== dayAt(now)) return '';
+  if (!ANSWERS[last.why]) return '';
   const again = misses.some((m) => m !== last && m.why === last.why && Date.parse(last.day) - Date.parse(m.day) < TWICE_WITHIN);
-  return ANSWERS[last.why]?.[again ? 1 : 0] ?? '';
+  return ANSWERS[last.why][again ? 1 : 0];
 }
 
 /** The question, and where the workout goes. */
 export function missWords(miss, now) {
   const name = DAYS[miss.id].name;
   const to = miss.to === null ? 'No open day left this week, so on to the next workout.'
-    : `${name} moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}. The rest of the week makes room.`;
-  return { title: `${longDay(miss.day)}'s ${name} didn't happen. What got in the way?`, sub: to };
+    : `It moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}, and the week follows.`;
+  return { title: `${longDay(miss.day)}'s ${name} didn't happen.`, sub: `${to} What got in the way?` };
 }

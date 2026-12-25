@@ -20,20 +20,20 @@ const has = (screen, ...res) => res.forEach((re) => assert.match(screens[screen]
 const today = (screen) => screens[screen].split(/^# Today|^# Viewing/m)[1].split('## How it moves up')[0];
 const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[AB]? /.test(l));
 
-test('the first screen is today: header, Start, two compact rows, the first lift\'s pictures with its numbers, then the rest', () => {
+test('the first screen is today: header, Start, every lift with its numbers, then the rows for the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  const order = [/^# Today · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^ {2}1A Split squat: /m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m, /^\[Row ›\] Your progress$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
-  assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[4], 'the gear row sits above the first lift');
+  assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[2], 'the gear row sits above the first lift');
   assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
   has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 51 min · supersets on/);
 });
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /^# Today · Day A · about 51 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
+  has('pick', /^# Today · Day A · about 51 min$/m, /^Split squat, bench, row · 22 sets$/m, /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses: change them after set 1\./m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
@@ -97,7 +97,6 @@ test('Q9 "What changes when I lean out later?" Same lifts and sets; one line why
   const build = programView({ ...base, phase: 'build' });
   const lean = programView({ ...base, phase: 'lean' });
   assert.deepEqual(lean.today.groups, build.today.groups);
-  assert.deepEqual(lean.today.lead, build.today.lead);
   assert.match(toText(lean, { open: ['settings'] }), /Lean out: same lifts, same sets and reps, keep pushing the weights/);
   assert.doesNotMatch(toText(lean), /calorie|kcal|protein/i);
 });
@@ -140,7 +139,7 @@ test('Q13 "Phone on the floor: will it tell me the next set before rest ends?" A
 });
 
 test('Q14 "Can I see it work without lifting?" Show me runs a made-up workout to its summary in under a minute', () => {
-  assert.match(html, /<button id="show"[^>]*>Show me: a 1-minute made-up workout, no input<\/button>/);
+  assert.match(html, /<button id="show"[^>]*>Watch a 1-minute made-up workout<\/button>/);
   const d = new DemoDriver(0);
   let t = 0;
   while (!d.done && t < 60000) { d.tick(t); t += 250; }
@@ -155,4 +154,36 @@ test('the repo copy stays generic: the home kit, no owner name', () => {
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {
   assert.doesNotMatch(readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'), /strength\.html/);
   assert.match(readFileSync(new URL('../../.github/workflows/build-site.sh', import.meta.url), 'utf8'), /for f in [^;]*strength\.html/);
+});
+
+test('Q17 "I just did my first workout. Now what?" On every split the screen says done, what was done and what is next, and Start steps back', () => {
+  const easy = { dayId: 'easy', name: 'Easy day', at: BATCH_NOW - 3600000, coached: true, setsDone: 13, setsPlanned: 13, minutes: 36, lifts: [] };
+  const see = (o) => programView({ phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, startAt: BATCH_NOW - 7 * 86400000, now: BATCH_NOW, sessions: [easy], ...o });
+  for (const days of [2, 3, 4]) {
+    const vm = see({ days });
+    assert.deepEqual([vm.today.rest?.word, vm.today.rest?.did], ['Done', 'Easy day: 13 sets in 36 min.'], `${days} days`);
+    assert.match(vm.today.rest.next, new RegExp(`^Next: ${vm.today.name}`));
+    assert.match(vm.today.how, /^Next time: /);
+    assert.match(vm.start, / early$/);
+    assert.match(toText(vm), /^# Today · Done$/m);
+  }
+  assert.match(see({ days: 3 }).weekSub, /^0 of 3 done, plus the easy day · Day A next$/);
+  assert.equal(see({ days: 3, sessions: [{ ...easy, setsDone: 4 }] }).today.rest, null, 'stopped before half its sets: the day is still to do');
+  assert.equal(see({ days: 3, pick: 'f3b', pickAt: BATCH_NOW }).today.rest, null, 'a day they picked themselves is shown as a workout');
+  const marked = { ...easy, name: 'Day A', dayId: 'f3a', coached: false, setsDone: 0, minutes: 0, setsPlanned: undefined };
+  assert.equal(see({ days: 3, sessions: [marked] }).today.rest.did, 'Day A, marked done.');
+});
+
+test('Q18 "What do I set up before I start?" One line names what to fetch, the bench first, and the light pair by its weight', () => {
+  has('pick', /^Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, light dumbbells \(5 lb\), band\.$/m);
+  const at = (pick) => programView({ days: 3, phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW, now: BATCH_NOW, pick, pickAt: BATCH_NOW }).today.gear;
+  assert.equal(at('easy'), 'Get out: bench, adjustable dumbbells, light dumbbells (8 lb).');
+  assert.equal(at('bonus'), 'Get out: light dumbbells (5 lb).');
+});
+
+test('Q19 "It says easy day, but today is empty?" The strip shows what is picked for today', () => {
+  const strip = (o) => programView({ days: 4, phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW - 14 * 86400000, planAt: BATCH_NOW - 14 * 86400000, now: BATCH_NOW + 2 * 86400000, pickAt: BATCH_NOW + 2 * 86400000, ...o }).strip.find((c) => c.today);
+  assert.equal(strip({ pick: 'easy' }).half, 'Easy');
+  const sessions = ['l4a', 'u4a'].map((dayId, k) => ({ dayId, name: dayId, at: BATCH_NOW + (1 - k) * 86400000, lifts: [] }));
+  assert.deepEqual([strip({ sessions, pick: null }).half, strip({ sessions, pick: 'bonus' }).half], ['', 'Bonus']);
 });

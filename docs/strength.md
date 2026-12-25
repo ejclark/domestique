@@ -9,13 +9,12 @@ S4 short day).
 
 The need it answers: "structure in what lifts to do, how many reps". The
 start screen is today first (the owner: a wall of text doesn't help, visuals
-first): a header with the minutes ("Today · Day A · about 36 min"), Start right under
-it, whether the gym buddy will listen, the first lift as a big picture card with sets x reps x weight, then one
-"How heavy / How hard" note (weights are guesses, said once, with the
-program's own rule for adjusting after set 1) and the rest of today as
-picture cards you can follow without the coach. The week and the plan
-settings (days, phase, short day, supersets, hands-free, equipment) sit
-behind two compact rows that open in place.
+first), and on a laptop (1512 by 860, cast to a TV) it needs no scrolling (`lift-start.css`): what today is, how long and
+when it would be over, what to get out (`gearOut`), Start, whether the gym buddy will listen; beside it every lift of the
+day as a tile: the lifter, sets x reps, the weight as a picture. One line over them says how a pair runs. Until the first
+workout two rows by Start show the gear and a workout that plays by itself. With nothing left to do today it says "Done"
+or "Rest day", what was done, and what comes next, on every split. Under it rows: progress, the week, the plan settings
+and the body map; below those what is read once. A phone held upright has the same order in one column.
 
 ## The kit it is built for
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb

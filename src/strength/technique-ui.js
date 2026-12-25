@@ -1,9 +1,8 @@
 /**
  * Technique pictures on the strength page (picture first, text second):
- *  - liftCard(): a lift in today's list as a card: its Start and Bottom
- *    (or Top, for a rep that starts at the bottom) pictures big, then name and sets x reps x weight. Tap opens the sheet.
- *    A lift with no move file yet gets a plain "picture coming" card, never
- *    a broken image.
+ *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
+ *    sets x reps and the weight. Tap opens the sheet. A lift with no move
+ *    file yet gets a plain "picture coming" tile, never a broken image.
  *  - the technique sheet (#tech): every card left to right (card.js
  *    cardsOf: 0 Set up (one card a step when it has steps), 1 Start,
  *    2 Bottom or Top, 3 Up or Down, Don't),
@@ -19,6 +18,7 @@
 import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
 import { FigureClock } from './figure-clock.js';
+import { loadSvg } from './load-ui.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,31 +36,31 @@ const FPS_MS = 33;
 const DRY_MS = 700;
 
 /**
- * A lift of today's list ({id, tag, name, line, note}) as a picture card.
- * lead: the first lift, drawn bigger above the Start button.
+ * A lift of today's list (render.js liftLine) as a tile: the lifter at the far end of the rep, with none of the words the
+ * teaching cards carry, the name, sets x reps, and the weight as the thing it is (load-ui.js). Tap opens the sheet.
  */
-export function liftCard(l, { lead = false } = {}) {
+export function liftCard(l, kit) {
   const move = moveFor(l.id);
-  const pics = move
-    ? el('span', { className: 'st-thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' }) })
-    : el('span', { className: 'st-thumbs st-ph', textContent: 'Picture coming' });
-  const words = el('span', { className: 'st-lift-row' },
-    el('span', { className: 'st-ptag', textContent: l.tag }),
-    el('span', { className: 'st-lift-words' },
-      el('b', { textContent: l.name }),
-      el('span', { className: 'st-line', textContent: l.line }),
-      l.note ? el('span', { className: 'st-note', textContent: l.note }) : null,
-      move ? el('span', { className: 'st-how', textContent: 'Tap: how to do it' }) : null));
-  const card = (tag, props) => {
-    const n = el(tag, { className: 'st-lift-card', ...props }, pics, words);
-    if (lead) n.classList.add('st-lead');
-    return n;
-  };
-  if (!move) return card('div', {});
-  const b = card('button', { type: 'button' });
-  b.dataset.lift = l.id;
-  b.addEventListener('click', () => openSheet(l.id, { start: l.start }));
-  return b;
+  const pic = move
+    ? el('span', { className: 'st-tile-pic', innerHTML: cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) })
+    : el('span', { className: 'st-tile-pic st-ph', textContent: 'Picture coming' });
+  const bare = l.load.load === 'body';
+  const dose = el('span', { className: 'st-tile-dose' }, el('b', { textContent: l.sets }), l.each ? el('span', { textContent: l.each }) : null);
+  const load = el('span', { className: 'st-tile-load', ...(bare ? { textContent: 'no weight' } : { innerHTML: loadSvg(l.load, kit) }) });
+  dose.setAttribute('aria-hidden', 'true');
+  load.setAttribute('aria-hidden', 'true');
+  const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
+  const card = el(move ? 'button' : 'div', { className: 'st-lift-card' }, pic,
+    el('span', { className: 'st-tile-words' },
+      el('span', { className: 'st-tile-name' }, l.tag ? el('span', { className: 'st-ptag', textContent: l.tag }) : null, el('b', { textContent: name }), where ? el('span', { className: 'st-off', textContent: ` (${where})` }) : null),
+      el('span', { className: 'st-off', textContent: `: ${l.line}${l.note ? `. ${l.note}` : ''}` }),
+      dose, load,
+      l.note ? el('span', { className: `st-note${l.up ? ' st-went-up' : ''}`, textContent: l.note.replace(/, from your .*/, '') }) : null)); // whose number it was guessed from: a line too many here
+  if (!move) return card;
+  card.type = 'button';
+  card.dataset.lift = l.id;
+  card.addEventListener('click', () => openSheet(l.id, { start: l.start }));
+  return card;
 }
 
 let playing = null; // { node, move, card, start, raf, t0 }

@@ -1,7 +1,7 @@
 /**
  * The strength page. Thin DOM over the pure modules: the program screen
- * (render.programView: today first, the first lift as a big picture card
- * and Start, the week and plan settings behind two rows), the live
+ * (render.programView: today and Start beside every lift of the day,
+ * the week and plan settings behind rows), the live
  * loop (session.js on the real clock, words.js for what is said), the
  * summary (summary.js), saved with store.js. Voice and chimes reuse the
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
@@ -120,7 +120,7 @@ const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: sto
 function drawDoneBy() {
   if (run || $('pick').hidden || !vm) return;
   const steps = stepsFor(vm.workout, store.kit);
-  $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
+  $('done-by').textContent = vm.today.rest ? '' : `About ${vm.today.minutes} min. Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
 
@@ -128,10 +128,14 @@ function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
-  dotted($('today-title'), vm.today.header);
+  const { rest } = vm.today;
+  dotted($('today-title'), rest ? `Today · ${rest.word}` : vm.today.header);
+  $('pick').dataset.rest = rest ? rest.word.toLowerCase() : '';
+  $('today-did').textContent = rest?.did ?? '';
+  $('today-next').textContent = rest?.next ?? '';
   $('today-meta').textContent = vm.today.meta;
-  $('today-none').textContent = vm.today.none;
-  $('start').classList.toggle('st-early', Boolean(vm.today.none));
+  $('today-gear').textContent = vm.today.gear;
+  $('start').classList.toggle('st-early', Boolean(rest));
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
@@ -164,11 +168,15 @@ function drawPick() {
   $('gear-row-title').textContent = `${vm.gear.row} ›`;
   $('gear-row-sub').textContent = vm.gear.sub;
   $('gear-later').textContent = vm.gear.later;
-  $('lead-group').textContent = vm.today.lead.label;
-  $('lead').replaceChildren(liftCard(vm.today.lead.lift, { lead: true }));
+  $('show-row').hidden = !vm.fresh;
+  $('show-row-title').textContent = `${vm.show} ›`;
+  $('show-row-sub').textContent = vm.showSub;
+  $('show').hidden = vm.fresh; // the same button, up by Start
+  $('show').textContent = vm.show;
+  $('plan-how').replaceChildren(el('b', { textContent: vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
-    el('div', { className: 'st-group', textContent: `${g.label} · ${g.rest}` }),
-    ...g.lifts.map((l) => liftCard(l)))));
+    el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
+    ...g.lifts.map((l) => liftCard(l, store.kit)))));
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
@@ -290,6 +298,7 @@ function wireRow(rowId, panelId) {
     const open = $(panelId).hidden;
     $(panelId).hidden = !open;
     $(rowId).setAttribute('aria-expanded', String(open));
+    if (open) $(rowId).scrollIntoView?.({ block: 'start', behavior: 'smooth' }); // it opens under the first screen, out of sight
   });
 }
 
@@ -359,7 +368,7 @@ function wirePick() {
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
   $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
   $('mark').addEventListener('click', () => markDone());
-  $('show').addEventListener('click', () => begin(true));
+  for (const id of ['show', 'show-row']) $(id).addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
     const used = Object.entries(STRENGTH_CUES).filter(([, v]) => v === id).map(([c]) => c.replace(/-/g, ' ')).join(', ');
     return el('li', {}, el('b', { textContent: used }), ': ', s.note, ' ', el('a', { href: s.url, textContent: 'Source', target: '_blank', rel: 'noopener' }));
