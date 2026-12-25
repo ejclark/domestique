@@ -89,9 +89,10 @@ export const rideBarScenario = {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
       await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
       const s = await at('start');
-      await touch('touchStart', [s]); await wait(50); // a brush, kept short: a slow machine stretches it toward the hold that ends the ride
-      await touch('touchStart', [s, { x: s.x + 40, y: s.y }]); await wait(50);
-      await touch('touchEnd', []); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
+      // a brush, sent without waiting for the page's word on each touch: on a slow machine that wait made it a real hold
+      const brush = [touch('touchStart', [s])]; await wait(50);
+      brush.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }])); await wait(50);
+      brush.push(touch('touchEnd', [])); await Promise.all(brush); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
       await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
     } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');

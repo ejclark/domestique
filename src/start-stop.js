@@ -23,6 +23,8 @@ export const PAUSE_HELD_MS = 500;
 export const SLIP_PX = 40;
 /** How long Finish waits for the second press of a rider who can't hold it. */
 export const ASK_MS = 6000;
+/** A hold's timer this late means the page was busy, and a lift may still be waiting to be heard. */
+export const LATE_MS = 100;
 /** A lifting finger's own click comes within this of the lift. */
 const CLICK_MS = 1000;
 
@@ -89,11 +91,17 @@ function press(btn, { ms, live, onHeld, onTap = () => {}, onPress }) {
   const begin = (who) => {
     finger = who;
     btn.dataset.holding = true;
-    timer = setTimeout(() => {
-      letGo();
-      endedAt = Date.now();
-      onHeld();
-    }, ms);
+    const due = (wait) => {
+      const at = Date.now() + wait;
+      timer = setTimeout(() => {
+        // A busy page runs this late, before it hears that the finger lifted long ago: hear that first, or a brush ends the ride
+        if (Date.now() - at > LATE_MS) return due(LATE_MS);
+        letGo();
+        endedAt = Date.now();
+        onHeld();
+      }, wait);
+    };
+    due(ms);
   };
   const mine = (e) => finger === e.pointerId;
 
