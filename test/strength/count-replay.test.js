@@ -11,7 +11,7 @@ const draw = (w) => cardSvg(move, w.at, { mode: 'demo', ring: w.ring, box: repBo
 
 test('Q: Is every rep of a set the same picture at the same moment? Counted reps are played back, rings and all', () => {
   const c = new RepCount({ ex: move.id, reps: 5 }, { now: 0, lead: 3 });
-  const look = (t) => figureNow(move, c.view(t), { level: 1 });
+  const look = (t) => figureNow(move, c.view(t));
   const rep = c.rep * 1000;
   for (const into of [0.1, 0.4, 0.5, 0.9]) {
     const [a, b] = [look(3000 + into * rep), look(3000 + (2 + into) * rep)];
@@ -20,12 +20,14 @@ test('Q: Is every rep of a set the same picture at the same moment? Counted reps
   }
 });
 
-test('Q: While I watch first, slowly, is it drawn for that moment? A stop at an end is not mistaken for the loop', () => {
+test('Q: Is a set just the lift? Nothing is ringed, slowed or stopped in it, from the first look to the last rep', () => {
   const c = new RepCount({ ex: move.id, reps: 5 }, { now: 0, lead: 12 });
-  const w = figureNow(move, c.view(1000), { level: 1 });
-  assert.equal(w.phase(w.sec), w.at, 'the slow rep has a pace of its own');
-  const plain = cardSvg(move, 0, { mode: 'demo', ring: [], box: repBox(move), sec: 0 });
-  assert.notEqual(cardSvg(move, 0, { mode: 'demo', ring: ['foot'], box: repBox(move), sec: 0 }), plain, 'a ringed start is not the plain one');
+  for (let t = 0; t < 30000; t += 250) {
+    const v = c.view(t);
+    const w = figureNow(move, v);
+    assert.deepEqual(w.ring, []);
+    assert.equal(w.at, v.moving ? repPhase(move.tempo, v.at, move.starts) : 0, 'the lift at its own pace');
+  }
 });
 
 test('Q: Which part of the rep am I in? One mark draws itself as the body moves, whole as the number goes up, at any number of reps', () => {
