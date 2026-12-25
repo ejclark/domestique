@@ -25,7 +25,7 @@ test('a set keeps when GO was called; the first of a lift when it began to be se
   assert.deepEqual(changeTimes({ log: s.log }), [{ ex: c.ex, name: c.name, min: 2, setupMin: 2 }]);
 });
 
-test('by buttons there is no ready; Undo and a page closed in between keep the times; an old workout has none', () => {
+test('by buttons there is no ready; Undo keeps the times, a page closed in between is left out; an old workout has none', () => {
   let s = new Session(buildSteps(two, { kit }));
   s.start(T);
   s.done(T + 1e3); s.skipRest(T + 2e3);
@@ -36,9 +36,10 @@ test('by buttons there is no ready; Undo and a page closed in between keep the t
   s.undo(T + 101e3);
   s.done(T + 110e3);
   const row = s.log.at(-1);
-  assert.deepEqual([row.wait, row.ready, row.go, row.t], [T + 3e3, undefined, T + 93e3, T + 110e3]);
+  assert.deepEqual([row.wait, row.ready, row.go, row.t], [T + 59e3, undefined, T + 93e3, T + 110e3]);
   assert.deepEqual(changeTimes({ log: [{ ex: 'row', t: T }] }), []);
   assert.deepEqual(changeTimes({}), []);
+  assert.equal(row.away, 56);
   const old = s.snapshot(); delete old.times;
   assert.deepEqual(Session.restore(old, { now: T, savedAt: T }).times, {}, 'a workout left open by the page before this one');
 });

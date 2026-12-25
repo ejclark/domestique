@@ -65,7 +65,7 @@ with `ghost: 'start'`; never with a front-view step. `setup.loop: false` turns
 it off; a step only about gear says `still: true`. Poses blend as a body moves
 (`tween.js`). Gear drawn by a shared helper is a
 marked thing (`rig.js`): it is held or it rests, for the whole loop. A new kind
-of gear wraps its lines in `gear(prims, { kind, at })` (ADR 0073; checked by realism.js, lift-rules.js).
+of gear wraps its lines in `gear(prims, { kind, at })` (ADR 0073; checked by realism.js, lift-rules.js). The way in from standing: `leadin.js` (steps in `leads/`, checked by lead-rules.js; ADR 0080).
 
 Views (`src/strength/figure-views.js`): a card with `view: 'front'` reads its
 pose from the front (hip = mid-pelvis, lean = bend toward you, `near` = the

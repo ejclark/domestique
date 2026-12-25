@@ -32,7 +32,7 @@ test('rest clock', () => {
 test('every session event the page plays has a line or a sound', () => {
   const next = { ...step, set: 3, name: 'Curl' };
   assert.equal(speechFor({ type: 'heads-up', sec: 10, next }).say, '10 seconds. Next: Curl, Set 3 of 3, 8 reps at 25 pounds.');
-  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many reps were left in the tank?');
+  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds.');
   assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
   assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');

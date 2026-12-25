@@ -5,6 +5,7 @@
  * A case is a run of days, `on` counted from a Monday. In a day: `day` the workout, `full` skips the lighter first weeks,
  * `sets` what they did, lift by lift (reps, reps left, and `ask`: what they said or tapped before the next one); a set not
  * listed goes as planned with 3 left. `first`: asked before a lift's first set. `edit`: a weight typed before Start.
+ * `lifts`: weights they have lifted; `guess`: ours; `said`: a number they gave us.
  *   ask: 'heavier' | { make: lb } | { used: lb } | { fix: lb } (the reps and weight buttons) | 'tap' (the heavier button)
  * Only the last day is judged, unless a day says `quiet: true`, which must hold there too.
  */
@@ -21,10 +22,13 @@ export const SPEAK = [
   { name: 'the same, "make it 10"', days: [easy, { ...monday, full: true, sets: { 'hammer-curl': [{ left: 2, ask: { make: 10 } }] } }], why: 'big' },
   { name: 'the same, "I used 10"', days: [easy, { ...monday, full: true, sets: { 'hammer-curl': [{ left: 2, ask: { used: 10 } }] } }], why: 'big' },
   { name: 'the same, 10 put in on the buttons', days: [easy, { ...monday, full: true, sets: { 'hammer-curl': [{ left: 2, ask: { fix: 10 } }] } }], why: 'big' },
-  { name: '"make it 40" where the guess is 20, before a set of it', days: [easy, { ...monday, first: { row: { make: 40 } } }], why: 'jump' },
+  { name: '"make it 40" where 20 is what they lift, before a set of it', days: [...lastWeek, { ...monday, lifts: known, first: { row: { make: 40 } } }], why: 'jump' },
+  { name: '"make it 45" over the 25 they told us', days: [{ ...monday, said: { row: 25 }, first: { row: { make: 45 } } }], why: 'jump' },
+  // our guess is far too heavy: they go down to 20 and do it, and then want 40. The 40 was never theirs
+  { name: 'a guess of 40, lifted at 20, then "make it 40"', days: [{ ...monday, guess: { row: 40 }, first: { row: { make: 20 } }, sets: { row: [{ reps: 9, left: 1, ask: { make: 40 } }] } }], why: 'jump' },
   { name: '"make it 40" after a set at 20 with 3 left', days: [easy, { ...monday, sets: { row: [{ left: 3, ask: { make: 40 } }] } }], why: 'jump' },
-  { name: '"I used 40" with nothing left, 20 planned', days: [easy, { ...monday, sets: { row: [{ reps: 6, left: 0, ask: { used: 40 } }] } }], why: 'jump' },
-  { name: '40 put in on the buttons, 20 planned', days: [easy, { ...monday, sets: { row: [{ reps: 8, left: 1, ask: { fix: 40 } }] } }], why: 'jump' },
+  { name: '"I used 40" with nothing left, 20 known', days: [...lastWeek, { ...monday, lifts: known, sets: { row: [{ reps: 6, left: 0, ask: { used: 40 } }] } }], why: 'jump' },
+  { name: '40 put in on the buttons, 20 known', days: [...lastWeek, { ...monday, lifts: known, sets: { row: [{ reps: 8, left: 1, ask: { fix: 40 } }] } }], why: 'jump' },
   { name: '40 typed over a known 20', days: [...lastWeek, { ...monday, lifts: known, edit: { row: 40 } }], why: 'jump' },
   { name: 'two arm lifts pushed to nothing left on one day', days: [easy, { ...monday, full: true, sets: { 'close-press': [{ left: 0 }], 'hammer-curl': [{ left: 0 }] } }], why: 'hard' },
   { name: 'heavier on Monday and again on Thursday, arms both times, 2 left each', days: [easy, { ...monday, sets: heavierCurl }, { on: 1, day: 'l4a' }, { on: 3, day: 'u4b', sets: { curl: [{ left: 2, ask: 'heavier' }] } }], why: 'again' },
@@ -33,10 +37,19 @@ export const SPEAK = [
   // reader: every tap is only one step from the last, and the reps left shrink
   { name: 'the creep: a step up after every set', days: [{ ...monday, sets: { row: [{ reps: 10, left: 3, ask: 'heavier' }, { reps: 10, left: 2, ask: 'heavier' }, { reps: 8, left: 1, ask: 'heavier' }] } }], why: 'jump' },
   // reader: told no before the set, does it anyway, then reports it
-  { name: 'told no, does it anyway', days: [easy, { ...monday, first: { row: { make: 35 } }, sets: { row: [{ reps: 6, left: 0, ask: { used: 35 } }] } }], why: 'jump', times: 2 },
+  { name: 'told no, does it anyway', days: [...lastWeek, { ...monday, lifts: known, first: { row: { make: 35 } }, sets: { row: [{ reps: 6, left: 0, ask: { used: 35 } }] } }], why: 'jump', times: 2 },
 ];
 
 export const QUIET = [
+  // the number was only ever our guess: a warning would scold them for our mistake
+  { name: 'our guess is 20, they say 40 before a set of it', days: [{ ...monday, first: { row: { make: 40 } } }], gets: { row: 40 } },
+  { name: 'the same, after an easy day that held it light', days: [easy, { ...monday, first: { row: { make: 40 } } }], gets: { row: 40 } },
+  { name: 'our guess was so light they had 4 or more left, and they say 40', days: [{ ...monday, sets: { row: [{ reps: 12, left: 4, ask: { make: 40 } }] } }], gets: { row: 40 } },
+  { name: 'our guess was 20, they used 40', days: [{ ...monday, sets: { row: [{ reps: 10, left: 2, ask: { used: 40 } }] } }], gets: { row: 40 } },
+  { name: 'our guess was 20, 40 put in on the buttons', days: [{ ...monday, sets: { row: [{ reps: 10, left: 2, ask: { fix: 40 } }] } }], gets: { row: 40 } },
+  { name: 'our guess is 20, 40 typed before Start', days: [{ ...monday, edit: { row: 40 } }], opens: { row: 40 } },
+  { name: 'our guess is far too heavy, and they go down', days: [{ ...monday, guess: { row: 40 }, sets: { row: [{ reps: 4, left: 0, ask: { make: 20 } }] } }], gets: { row: 20 } },
+  { name: 'they told us 25, and lift it', days: [{ ...monday, said: { row: 25 }, first: { row: { make: 25 } } }], gets: { row: 25 } },
   { name: 'first time on a lift, 4 or more left, a step up, tapped', days: [{ ...monday, sets: { row: [{ reps: 12, left: 4, ask: 'tap' }] } }], gets: { row: 22.5 } },
   { name: 'the same, said', days: [{ ...monday, sets: { 'hammer-curl': [{ reps: 12, left: 4, ask: 'heavier' }] } }], gets: { 'hammer-curl': 15 } },
   { name: 'a planned raise, after every set hit the top last week', days: [{ on: -7, day: 'u4a', sets: { row: Array(4).fill({ reps: 12, left: 2 }) } }, monday], opens: { row: 22.5 } },

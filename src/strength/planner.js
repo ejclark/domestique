@@ -28,8 +28,10 @@ function workStep(it, set, kit) {
   return {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
-    rir: RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
-    ...(it.light && { light: true }), ...(it.asIs && { asIs: true }),
+    rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
+    ...(it.light && { light: true }), ...(it.told && { told: true }), ...(it.asIs && { asIs: true }),
+    ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing
+    ...(it.assume && { assume: true }), // no word after a set means it ended where they always stop
   };
 }
 
@@ -49,9 +51,15 @@ function warmups(it, kit) {
   ];
 }
 
+/** The one set whose effort is asked for: a lift's first with a weight that is still a guess. After any other, silence means it went to plan (ADR 0077). */
+export const checksGuess = (s) => s.kind === 'work' && Boolean(s.guess) && !s.told && !s.quiet && s.set === 1 && !['body', 'band'].includes(s.load);
+
+/** One light set is enough up to this many times its weight (our own number). */
+const ONE_WARM = 3;
 /** The one light set a day can name for a lift (program.js warm), with the fixed dumbbells, so the dials are set once. */
 const oneWarm = (it, kit) => {
   const ex = EXERCISES[it.ex];
+  if (it.warm && it.weight > it.warm * ONE_WARM) return warmups(it, kit); // too far to go in one: half, then three quarters
   return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
 };
 

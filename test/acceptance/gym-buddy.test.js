@@ -41,7 +41,7 @@ test('Q: What am I lifting, how much, how many, and what do I watch? One cue, th
   const at = g.now();
   await g.wait(60);
   const said = g.since(at);
-  assert.deepEqual(said, ['Set 1 of 2, 10 reps. As deep as you can with heels down. Stop with 2 or 3 left. Say done when you finish.']);
+  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Stop with 2 or 3 left. Say done when you finish.']);
 });
 
 test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', async () => {
@@ -62,20 +62,31 @@ test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', 
   assert.match(g.calls[0].body.messages.at(-1).content, /Said during the set, not answered: "come on" "this is heavy"/, 'what I muttered is not lost');
 });
 
-test('Q: Does it let me breathe before it asks how that went?', async () => {
-  const g = gym();
+/** One set and it is over: the only time it asks how that went. */
+const ONE = { name: 'One', items: [{ ex: 'goblet-squat', sets: 1, low: 8, high: 12, reps: 10, weight: 25 }] };
+
+test('Q: Do I have to report after every set? No: silence means it went to plan, and it asks once, at the end, when I have my breath', async () => {
+  const g = gym({ workout: { ...ONE, items: [{ ...ONE.items[0], sets: 2, guess: false }] } });
   await toFirstRest(g);
   const at = g.now();
-  await g.wait(10);
-  assert.deepEqual(g.since(at).filter((s) => s.includes('?')), []);
-  await g.wait(5);
-  assert.equal(g.since(at).filter((s) => s.includes('?')).length, 1);
+  await g.wait(60);
+  assert.deepEqual(g.since(at).filter((s) => /could you have done|left/.test(s)), []);
+  assert.equal(g.session.log.at(-1).rir, null, 'nothing made up');
+  await g.say('I had four left');
+  assert.equal(g.session.log.at(-1).rir, 4, 'and it hears me when it was off');
+  const h = gym({ workout: ONE });
+  await toFirstRest(h);
+  const over = h.now();
+  await h.wait(6);
+  assert.deepEqual(h.since(over).filter((s) => s.includes('?')), []);
+  await h.wait(8);
+  assert.equal(h.since(over).filter((s) => s.includes('?')).length, 1);
 });
 
 test('Q: I talk over it. Does it stop, and does it keep every word?', async () => {
-  const g = gym();
+  const g = gym({ workout: ONE });
   await toFirstRest(g);
-  await g.wait(12.5);
+  await g.wait(8.5);
   assert.equal(g.voice.active(), true, 'it is asking');
   await g.say('that was heavier than I thought it would be');
   assert.equal(g.spoken.at(-1).cut, true, 'it stopped');
@@ -84,9 +95,9 @@ test('Q: I talk over it. Does it stop, and does it keep every word?', async () =
 });
 
 test('Q: Its own voice comes back through the mic mixed with mine. Mine survives', async () => {
-  const g = gym();
+  const g = gym({ workout: ONE });
   await toFirstRest(g);
-  await g.wait(12.5);
+  await g.wait(8.5);
   const own = g.last();
   g.b.heard(`${own} my grip went before my legs did`, 0.9, true);
   await g.wait(3);

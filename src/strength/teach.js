@@ -1,19 +1,18 @@
 /**
  * How much a lift is taught, and with what (ADR 0077). Two to four stills at the points that decide the lift, a guideline of
- * three to five words on each: shown side by side while the lift is set up, said by the coach in the same words, and marked on
+ * three to five words on each (the words are teaching/'s): shown side by side while the lift is set up, said by the coach one a set in the same words, and marked on
  * the moving figure when it passes the same points. All of it leaves as the lift is learnt:
  *
- *   1 new       the stills, and the coach says them once
- *   2 learning  the figure, and one guideline: the next in turn
+ *   1 new       the stills while it is set up; in the set, the figure and one guideline, another each set
+ *   2 learning  the figure and one guideline: the next in turn, each day
  *   3 known     weight, reps and pace; "How to do it" brings the stills back
  *
  * The level comes from the lifts already saved: up after a few sessions on different days, back one after a long gap, and at
  * once either way when they say so ("I know this one", "show me"). Everything else a lift's file says stays in its sheet.
  */
-import { kneeInset } from './figure-legs.js';
-import { farCard, repPhase } from './card.js';
-import { figureAt } from './count.js';
+import { repPhase } from './card.js';
 import { teachingFor } from './teaching/index.js';
+import { figureAt } from './count.js';
 
 const DAY_MS = 86400000;
 
@@ -23,32 +22,22 @@ export const KNOWN = 6;
 /** Away from it for longer than this, a level back. */
 export const LONG_GAP_DAYS = 28;
 
+/** What a guideline is about, by the first of these it names: that part gets a ring, on its still and on the figure as it passes. */
+const PARTS = [[/\bheels?\b/, 'heel'], [/\bfeet|\bfoot|\btoes?\b/, 'foot'], [/\bknees?\b/, 'knee'], [/\belbows?\b/, 'elbow'], [/\bshoulders?\b/, 'shoulder'], [/\bhands?|\bpalms?|\bwrists?|\bdumbbells?|\bweights?|\bbar\b|\barms? hang/, 'hands']];
+export const partIn = (say) => PARTS.map(([re, part]) => ({ part, at: say.toLowerCase().search(re) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0]?.part ?? null;
+
+const made = new Map();
 /**
- * What a still of a lift needs beside its words (the words are teaching/'s alone): the body part it is about, ringed (on), and
- * something only it shows (more; knees are seen from the front). By the picture it goes with; none is fine.
- */
-const knees = () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: '' });
-const PRESS = { 'setup-2': [['knee']], start: [['shoulder']], bottom: [['hands']], up: [['hands']] };
-const MARKS = {
-  'bodyweight-squat': { start: [['foot']], 0.5: [[], knees], up: [['heel']] },
-  'db-bench': PRESS,
-  'incline-press': PRESS,
-  row: { setup: [['knee']], start: [['back'], 'extra'], top: [['elbow']], down: [['chest']] },
-  curl: { start: [['hands']], top: [['hands']], down: [['elbow']] },
-};
-/**
- * A lift's stills, or null while it has none (its sheet of cards still stands). at: the picture drawn (card.js); say: the
- * guideline on it; aloud: the coach says it too (at most three of them).
+ * A lift's stills as the screens use them, or null while it has none (its sheet of cards still stands). The words and the
+ * moments are teaching/'s, never written here. @returns {{at: number|string, say: string, on: string[], hold: object|null}[]|null}
  */
 export function stillsOf(ex) {
-  const stills = teachingFor(ex)?.stills;
-  return stills?.map(({ picture, say, role }) => {
-    const [on = [], more = null] = MARKS[ex]?.[picture] ?? [];
-    return { at: picture, say, on, more, aloud: role !== null };
-  }) ?? null;
+  if (!made.has(ex)) made.set(ex, teachingFor(ex)?.stills.map(({ picture, say, hold, role }) => ({ at: picture, say, role, hold, on: [partIn(say)].filter(Boolean) })) ?? null);
+  return made.get(ex);
 }
-/** The ones the coach also says. @returns {string[]|null} */
-export const spokenOf = (ex) => stillsOf(ex)?.filter((s) => s.aloud).map((s) => s.say) ?? null;
+
+/** The lift in three short steps, in the order they come: the stills the coach also says, without the set-up. @returns {string[]} */
+export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
 
 /** Its days: when each session that did at least one set of it was, one a day, newest first. */
 function daysOf(ex, sessions) {
@@ -71,29 +60,56 @@ export function teachLevel(ex, sessions, now, { said = null } = {}) {
   return { level, turn: days.length };
 }
 
-/** The guidelines to show and say while a lift is set up. @returns {string[]} */
-export function guidelines(ex, { level, turn }) {
-  const all = spokenOf(ex) ?? [];
-  if (!all.length || level === 3) return [];
-  return level === 1 ? all : [all[turn % all.length]];
+/**
+ * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then a
+ * different one each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
+ * @param {{ex: string, set: number}} step @param {{level: number, turn: number}} t @returns {string|null}
+ */
+export function cueFor({ ex, set }, { level, turn }) {
+  const t = teachingFor(ex);
+  if (!t) return null;
+  const all = [t.first, ...t.cues.filter((c) => c !== t.first)];
+  return level === 3 ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
 }
 
-/** Slow enough to look at: the way there and back this much longer, and this long a stop at each end, seconds. */
+/** Slow enough to look at: the way there and back this much longer, and this long a stop at each point there is a still of, seconds. */
 const SLOW = 1.6;
 const STOP = 1.2;
-/** At the ends of the rep the figure stands still, near enough. */
-const END = 0.02;
+/** Passing a still's moment this closely lights its ring. */
+const NEAR = 0.04;
+const ease = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
+const unease = (y) => Math.acos(1 - 2 * y) / Math.PI;
+
+/** One slow rep: where the figure is after so many seconds, stopping at each hold on its way. @returns {(sec: number) => number} */
+function slowRep(move, holds) {
+  const [out, back] = move.starts === 'bottom' ? [move.tempo.up, move.tempo.down] : [move.tempo.down, move.tempo.up];
+  const stops = (way) => [...new Set([...holds.filter((h) => h.way === way && h.t > 0 && h.t < 1).map((h) => h.t)])];
+  const legs = [];
+  const leg = (from, to, whole) => { legs.push({ from, to, sec: Math.abs(unease(to) - unease(from)) * whole * SLOW }, { from: to, to, sec: STOP }); return to; };
+  [...stops('out').sort((a, b) => a - b), 1].reduce((from, to) => leg(from, to, out), 0);
+  [...stops('back').sort((a, b) => b - a), 0].reduce((from, to) => leg(from, to, back), 1);
+  const total = legs.reduce((n, l) => n + l.sec, 0);
+  return (sec) => {
+    let s = ((sec % total) + total) % total;
+    const l = legs.find((x) => { if (s < x.sec) return true; s -= x.sec; return false; }) ?? legs.at(-1);
+    if (l.from === l.to) return l.to;
+    const [a, b] = [unease(l.from), unease(l.to)];
+    return ease(a + (b - a) * (s / l.sec));
+  };
+}
 
 /**
- * What the figure does for a count's view (count.js): slow and stopping at the ends while they watch, then in step with the
- * count; at each end, a ring round what that still is about. Nothing is ringed on a lift they know.
+ * What the figure does for a count's view (count.js): slow and stopping at the lift's points while they watch, then in step
+ * with the count; as it passes each, a ring round what that still is about. Nothing is ringed on a lift they know.
  * @param {object} move @param {ReturnType<import('./count.js').RepCount['view']>} v @param {{level: number}} o
+ * @returns {{at: number, ring: string[], sec?: number, phase?: (sec: number) => number}} sec and phase: for a look that shows which way it moves (card.js)
  */
 export function figureNow(move, v, { level }) {
   const watching = ['watch', 'switch'].includes(v.state) && level < 3;
-  const tempo = watching ? { down: move.tempo.down * SLOW, up: move.tempo.up * SLOW } : move.tempo;
-  const at = watching ? repPhase(tempo, v.at, move.starts, STOP) : figureAt(move, v);
-  const card = at > 1 - END ? farCard(move) : at < END ? 'start' : null;
-  const ring = level < 3 && v.moving && card ? stillsOf(move.id)?.find((s) => s.at === card)?.on ?? [] : [];
-  return { at, ring, ...(!watching && v.moving && { sec: v.at }) }; // sec: in step with the plain loop, so a frame drawn once is played back (card.js)
+  const holds = watching || level < 3 ? (stillsOf(move.id) ?? []).filter((s) => s.hold) : [];
+  const phase = watching ? slowRep(move, holds.map((s) => s.hold)) : (sec) => repPhase(move.tempo, sec, move.starts);
+  const at = v.moving ? phase(v.at) : 0;
+  const going = v.moving && phase(v.at + 0.05) - at;
+  const here = v.moving && holds.find(({ hold }) => Math.abs(hold.t - at) < NEAR && (hold.t === 0 || hold.t === 1 || !going || (hold.way === 'out') === going > 0));
+  return { at, ring: here ? here.on : [], ...(v.moving && { sec: v.at }), ...(watching && { phase }) }; // in step with the plain loop, a frame drawn once is played back (card.js); a slow rep has a pace of its own
 }

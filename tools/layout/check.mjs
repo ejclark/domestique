@@ -81,8 +81,19 @@ export async function layout({ chrome = findChrome(), pages } = {}) {
       while (next < paths.length) {
         const i = next++;
         const path = paths[i];
-        const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'layout-check', platform: 'Linux' });
-        if (typeof path === 'object') { results[i] = { page: `app ${path.view} (${path.mode}${path.at === AT.rest ? ', rest' : path.at ? ', start' : ''})`, problems: await appView(p, local.url, path) }; await p.close(); continue; }
+        const open = () => cdp.page({ metrics: ROOM, touch: true, userAgent: 'layout-check', platform: 'Linux' });
+        let p = await open();
+        if (typeof path === 'object') {
+          let problems;
+          try { problems = await appView(p, local.url, path); } catch (e) {
+            if (!/NetworkError/.test(e.message)) throw e; // the web font didn't arrive (Dec 25, one run in five): once more on a new page, or the text would be measured in another font
+            await p.close();
+            problems = await appView((p = await open()), local.url, path);
+          }
+          results[i] = { page: `app ${path.view} (${path.mode}${path.at === AT.rest ? ', rest' : path.at ? ', start' : ''})`, problems };
+          await p.close();
+          continue;
+        }
         await p.go(`${local.url}${path}`);
         await p.waitFor(`document.querySelector('svg.cl') !== null && document.fonts.status === 'loaded'`, `${path} drawn`);
         await p.evaluate(`Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready).then(() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important;animation:none!important}'; document.head.append(s); window.__proto?.draw?.(); return true; })`);

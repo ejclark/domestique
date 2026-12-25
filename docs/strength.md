@@ -127,6 +127,7 @@ rest once there's breath. Talk over it any time.
 
 ### Knowing the limits (ADR 0081)
 - **A big step is named before it is taken**, whichever way the weight comes in: "40 is a big jump from 20. Take 22.5, or say 40 anyway."
+  It is measured from what they have lifted or told us, never from our own starting guess: then their word is the start.
   The rule is `limits.js`, the question `limits-live.js`, its box `ask-ui.js`. `THEIR_CALL` is the one switch between warning and holding.
 - **Two easy sets** of calves or core, offered once a workout after the weight is settled, are the only sets the app adds.
 - **"Anything hurting?"** after Start (`hurt-ask.js`, `hurt.js`): the day changes to fit. The answer stays on the phone.
