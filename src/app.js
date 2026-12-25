@@ -716,7 +716,6 @@ async function keepRide() {
   if (Date.parse(log.data.startedAt) === ride.startedAt && ahead(phone, log.data)) saveLog(); // the last seconds, if there is room again
   const how = await fileRide({ storage: phone, history: pastRides, ride, today: todayIso(), note, report: talk?.report });
   unkept = how === 'unkept' ? ride : null;
-  if (how === 'saved') navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear rides to make room; it decides by itself
   if (!riding) finish.say(how, ride.sum.moving);
   kept = ride.startedAt;
   await renderHistory();

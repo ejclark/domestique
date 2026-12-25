@@ -64,7 +64,7 @@ const nothingHappened = (a, b, what) => {
 /**
  * The ride's clock against the time that really went by, never a number of seconds: a slow machine takes longer to load, and the clock
  * runs on meanwhile, for 5 seconds of it at most: the app counts no longer gap (metrics.js), the same rule that leaves a sleeping screen out of
- * the clock (ADR 0085, KNOWN clock-wrong). Loading is all but the 2 seconds ridden since, so more than that may never be missing.
+ * the clock (ADR 0098, KNOWN clock-wrong). Loading is all but the 2 seconds ridden since, so more than that may never be missing.
  */
 const clockRan = (a, b, what) => {
   const [gone, passed] = [b.sec - a.sec, b.now - a.now];

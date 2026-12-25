@@ -1,5 +1,5 @@
 /**
- * The rules every ride has to keep, whatever goes wrong (ADR 0085), in plain words, and the breaks we know of and live with
+ * The rules every ride has to keep, whatever goes wrong (ADR 0098), in plain words, and the breaks we know of and live with
  * for now. The checks themselves are in drive.js (each second), finish.js (stopping) and run.mjs (is the ride kept).
  */
 

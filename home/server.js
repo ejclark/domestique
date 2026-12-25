@@ -70,7 +70,7 @@ async function signIn(req, env, now) {
   return say({ token, person: id, who: (await hash(`who:${c.sub}`)).slice(0, 16) });
 }
 
-/** @param {number} me the person asking */
+/** One that was still on its way when its person deleted everything isn't kept: they were told it is gone. @param {number} me the person asking */
 async function keepRow(req, env, me, kind, id) {
   const changed = Number(req.headers.get('x-changed'));
   const gone = Number(req.headers.get('x-gone')) || null;
@@ -81,7 +81,7 @@ async function keepRow(req, env, me, kind, id) {
   if (!body.byteLength) return say({ error: 'empty' }, 400);
   const kept = gone ? null : body; // discarded: nothing it held stays here, whatever an older page sends along
   const { meta } = await env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
-    SELECT ?1, ?2, ?3, ?4, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), ?5, ?6 WHERE true
+    SELECT ?1, ?2, ?3, ?4, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), ?5, ?6 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?1)
     ON CONFLICT (person, kind, id) DO UPDATE SET changed = excluded.changed, seq = excluded.seq, gone = excluded.gone, body = excluded.body
     WHERE excluded.changed > rows.changed`).bind(me, kind, id, changed, gone, kept).run();
   return say({ kept: meta.changes > 0 });
@@ -95,7 +95,8 @@ async function answer(req, env, now) {
   const token = /^Bearer (\w+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
   const mine = token && (await hash(token));
   const who = mine && (await env.DB.prepare('SELECT people.id, people.email FROM devices JOIN people ON people.id = devices.person WHERE devices.token = ?1').bind(mine).first());
-  if (!who || !invited(who.email, env)) return say({ error: 'sign in' }, 401);
+  const leaving = req.method === 'DELETE' && ['me', 'signin'].includes(what); // off the list, a person may still take out what is theirs
+  if (!who || !(leaving || invited(who.email, env))) return say({ error: 'sign in' }, 401);
   const me = who.id;
 
   if (what === 'signin' && req.method === 'DELETE') {
