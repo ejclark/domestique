@@ -69,6 +69,11 @@ paused in its own tab; if Chrome drops that tab it comes back with Resume (ADR 0
 
 ## Consequences
 - A key phrase filter can't recognise every hostile text. It saves spend; the safety is what a build can reach, the file list, and the owner's merge.
+- Dec 25: the scope check moved from a `pull_request_target` job to `feedback-scope.yml`, which starts when a feedback pull request's tests end.
+  GitHub blocks `pull_request_target` on public repositories since Dec 2, 2026, so the job never ran once: 243 runs failed at startup, before builds
+  were ever on. A ride's feedback was never held up; `ride-note.yml` carries that, and ran for both rides sent. The new one also runs main's copy of
+  the rule, and puts a commit status named `scope`. Weighed: allowing the old event for this repository (a setting of the owner's, for the event GitHub
+  now warns about), or `pull_request` (runs the change's own copy of the rule). A `workflow_run` only starts from main, so its first real run is still to come.
 - `scope.mjs` catches a build that wandered, not code written to hide: the owner looks at every change from feedback before it merges, so these pull requests never get auto-merge.
 - A note held over the cap doesn't restart by itself: the owner labels it `feedback: ready`, so nothing runs while he isn't looking. A lap shows him how many wait.
 - Anyone holding the invite can send up to the day's cap; `newInvite` in the relay ends every old link.
