@@ -1,5 +1,5 @@
 /** Squats and lunges for the 3D lifter: words and shapes they share. Angles in degrees, metres on the floor, k 0 standing and 1 at the bottom. */
-import { add, mix, clamp, smooth, rad, deg, way, swung, limb, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES } from './kit.js';
+import { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES } from './kit.js';
 
 /** A line drawn smoothly through [k, value] points: slopes shared between neighbours, never past the points at a peak. Values may be numbers or lists. */
 export function through(points) {
@@ -24,7 +24,7 @@ export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0
 
 /** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
 export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
-export { add, mix, clamp, smooth, rad, deg, way, swung, limb, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
+export { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
 
 /** Two dumbbells and shoes that bend at the ball. */
 export const TWO_BELLS = [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }, { kind: 'toes' }];
