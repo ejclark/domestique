@@ -7,13 +7,16 @@
  *   first, second: { round, up, near, side, high }  the same for the places the camera swings to
  *   pace: 0.8    hold, go, back: seconds at a place, getting there, coming home    swing: false   the reps alone     words: false
  *   freeze: 'top' | 'bottom' | 'first' | 'second' | a second in the clip, or false: run on
+ *   lines: false | true | 'stay'   the line or angle to hold: none, each in its turn, or all of them all the time in the main view
  *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
  *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'square'
  */
 import { makeStage, fit } from 'app/src/lifter3d/stage.js';
 import { unpack } from 'app/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, PACE } from 'app/src/lifter3d/swing.js';
-import { SPOTS } from 'app/src/lifter3d/spots.js';
+import { SPOTS, PLAIN } from 'app/src/lifter3d/spots.js';
+import { HOLD, holdTime } from 'app/src/lifter3d/hold.js';
+import { LIFTS } from 'app/src/lifter3d/lifts/index.js';
 import { drawMark } from 'app/src/lifter3d/marks.js';
 import { LOOKS, LOOK } from 'app/src/lifter3d/looks.js';
 import * as T from 'app/src/lifter3d/vendor/three.js';
@@ -22,7 +25,7 @@ import { liftFor } from 'app/tools/lifter3d/lift-source.mjs';
 const spec = window.liveSpec;
 const born = performance.now();
 const PLACES = ['first', 'second'];
-const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string' };
+const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, lines: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string' };
 const INSIDE = { camera: ['round', 'up', 'near', 'side', 'high', 'turn'], first: ['round', 'up', 'near', 'side', 'high'], second: ['round', 'up', 'near', 'side', 'high'], light: ['all', 'key', 'edge', 'fill'], line: ['text'], colors: ['skin', 'cloth', 'shoe', 'band', 'hair'] };
 const number = (c) => Number.parseInt(c.slice(1), 16);
 
@@ -30,7 +33,7 @@ const c = document.querySelector('canvas');
 const x = c.getContext('2d');
 const gl = document.createElement('canvas');
 const body = unpack(spec.body.info, Uint8Array.from(atob(spec.body.bin), (b) => b.charCodeAt(0)).buffer);
-let stage, lift, spots, base, clock, was; // was: the lamps as the look has them
+let stage, lift, spots, base, clock, was, holds, goes; // was: the lamps as the look has them
 let W = 0, H = 0, sec = 0, turned = 0, now = {};
 
 async function build() {
@@ -40,8 +43,11 @@ async function build() {
   stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
   if (now.bells) stage.set({ bells: now.bells });
   lift = await liftFor(spec.at.lift, body, stage);
-  spots = SPOTS[spec.at.lift]?.spots ?? [];
-  base = SPOTS[spec.at.lift]?.main ?? { round: 20, up: 6 };
+  ({ spots, main: base } = SPOTS[spec.at.lift] ?? PLAIN);
+  holds = HOLD[spec.at.lift]?.show ?? [];
+  const end = (t) => { const s = lift.solved(t); return [s, lift.gear(s, t)]; };
+  const [[start, g0], [far, g1]] = [end(0), end(lift.when.far)];
+  goes = { start, far, gear: { start: g0, far: g1 } };
   was = { all: stage.renderer.toneMappingExposure, lamps: stage.lights.map((l) => l.intensity) };
 }
 
@@ -62,7 +68,7 @@ const places = () => spots.map((s, i) => { const o = now[PLACES[i]]; return o ? 
 function wear(v) {
   now = v;
   const say = (s) => s.say.map((l, i) => ({ ...l, line: i === 0 && v.line?.text ? v.line.text : l.line }));
-  clock = swingClock({ rep: lift.rep, before: 1, after: 1, pace: { ...PACE, ...Object.fromEntries(['hold', 'go', 'back'].filter((k) => v[k]).map((k) => [k, v[k]])) }, spots: v.swing === false ? [] : spots.map((s) => ({ ...s, say: say(s), when: lift.when[s.when] })) });
+  clock = swingClock({ rep: lift.rep, holds: (reps) => holds.map((h) => holdTime(h, { rep: lift.rep, far: lift.when.far, reps })), before: 1, after: 1, pace: { ...PACE, ...Object.fromEntries(['hold', 'go', 'back'].filter((k) => v[k]).map((k) => [k, v[k]])), ...(v.hold && { each: v.hold }) }, spots: v.swing === false ? [] : spots.map((s) => ({ ...s, say: say(s), when: lift.when[s.when] })) });
   const l = { all: 1, key: 1, edge: 1, fill: 1, ...v.light };
   stage.renderer.toneMappingExposure = was.all * l.all;
   stage.lights.forEach((lamp, i) => { lamp.intensity = was.lamps[i] * (i === 0 ? l.key : lamp.isHemisphereLight ? l.fill : l.edge); });
@@ -73,12 +79,13 @@ function stopAt() {
   const f = now.freeze;
   if (f === undefined || f === false) return null;
   if (typeof f === 'number') return f;
-  if (f in lift.when) return { rep: lift.when[f] };
+  const ends = LIFTS[spec.at.lift]?.starts === 'bottom' ? { bottom: 0, top: lift.when.far } : { top: 0, bottom: lift.when.far };
+  if (f in ends) return { rep: ends[f] };
   const i = PLACES.indexOf(f);
   const look = clock.beats.find((b) => b.kind === 'look' && b.spot === i);
   return look ? look.from + (now.go ?? PACE.go) + 1 : null;
 }
-const momentAt = (s) => (typeof s === 'object' ? { rep: s.rep, go: 0, spot: null, said: null, line: null, show: 0 } : clock.at(s % clock.length));
+const momentAt = (s) => (typeof s === 'object' ? { rep: s.rep, go: 0, spot: null, said: null, line: null, hold: null, show: 0 } : clock.at(s % clock.length));
 
 function draw() {
   const m = momentAt(stopAt() ?? sec);
@@ -87,6 +94,10 @@ function draw() {
   stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), held: lift.held });
   x.drawImage(gl, 0, 0, W, H);
   if (m.said != null && now.words !== false) drawMark(x, W, H, stage.project, spots[m.spot].say[m.said].mark?.(solved, lift.gear(solved, m.rep)), m.line, m.show, lift.outline(solved, m.rep));
+  if (now.lines === false || m.go > 0) return;
+  const round = home().round;
+  if (now.lines === 'stay') for (const h of holds) drawMark(x, W, H, stage.project, { ...h.mark(goes, round), label: null, words: null }, null, 1);
+  else if (m.hold != null) drawMark(x, W, H, stage.project, holds[m.hold].mark(goes, round), now.words === false ? null : holds[m.hold].line, m.show);
 }
 
 /** The rules a 3D picture can be asked in numbers: he is whole and big in the main view, the edge is dark, one line at a time. */

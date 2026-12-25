@@ -57,7 +57,8 @@ export function moduleText(path, text) {
   const uses = [];
   const body = text.split('\n').map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? l : l.replace(IMPORT, (all, before, q, spec) => { const p = normalize(join(dirname(path), spec)); uses.push(p); return `${before}${q}app/${p}${q}`; }))).join('\n');
   const paced = body.replace('const by = figureClock.frame(Date.now());', 'const by = figureClock.frame(Date.now()) * (globalThis.livePace ?? 1);'); // the lifter's own speed, the clock's left alone
-  const switched = SWITCHED.reduce((t, [name, part, none]) => t.replace(new RegExp(`^(export function ${name}\\([^\\n]*\\) \\{)$`, 'm'), `$1 if (globalThis.liveOff?.${part}) return ${none};`), paced);
+  const lined = paced.replace(/^( *)if \(guide !== null\) P\.push\(\.\.\.guideLines\(move, j, guide, guideO\)\);/m, (all, pad) => `${all}\n${pad}else if (mode === 'demo' && t !== null && globalThis.liveLines) for (const [i, o] of globalThis.liveLines(t)) P.push(...guideLines(move, j, i, o));`); // the lines to hold (guides.js) while it moves
+  const switched = SWITCHED.reduce((t, [name, part, none]) => t.replace(new RegExp(`^(export function ${name}\\([^\\n]*\\) \\{)$`, 'm'), `$1 if (globalThis.liveOff?.${part}) return ${none};`), lined);
   const file = path.replace(/^.*\//, '').replace(/\.js$/, '');
   const names = [];
   const loose = switched.replace(NUMBER, (all, out = '', name, n) => { names.push(name); return `${out ?? ''}let ${name} = ${n};`; });
@@ -115,7 +116,7 @@ const unpacked = (modules) => `const all = await new Response(new Blob([Uint8Arr
   map.textContent = JSON.stringify({ imports: Object.fromEntries(Object.entries(all).map(([p, t]) => ['app/' + p, URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))])) });
   document.head.append(map);`;
 const FAILED = "document.documentElement.classList.remove('live-wait'); console.error(e); parent.postMessage({ tv: 'mock', state: { failed: String(e?.message ?? e) } }, '*');";
-const WAIT = 'html.live-wait { background: #040a16 } html.live-wait body { visibility: hidden } @keyframes live-in { from { opacity: 0 } } html:not(.live-wait) body { animation: live-in 0.6s ease-out }';
+const WAIT = 'html.live-wait { background: #040a16 } html.live-wait body { visibility: hidden } @keyframes live-in { from { opacity: 0.02 } } html:not(.live-wait) body { animation: live-in 0.6s ease-out }';
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const own = (f) => safe(readFileSync(join(HERE, f), 'utf8'));
 

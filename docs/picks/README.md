@@ -53,11 +53,11 @@ await tv.do({ flip: true })      // the version before, and again: back.  undo: 
 ```
 The answer has the whole list so far (`tweaks`), what the screen still breaks (`rules`), and `refused`: a change that newly breaks a settled rule (`tools/local/settled.mjs`) is
 taken back before a picture of it is drawn. `anyway: true` shows it all the same. About a second to the first picture, under a tenth of a second for a change.
-It makes no sound. `trail` (the stroke behind the weight, off) and `headband` are switches: `{ tweak: { headband: false } }`. Every answer says how much rest is `left`; `tv.do({ left: 41 })`
+It makes no sound. `trail` (the stroke behind the weight, off) and `headband` are switches, `lines: true` or `'stay'` draws the dotted lines to hold where the drawing has them: `{ tweak: { headband: false } }`. Every answer says how much rest is `left`; `tv.do({ left: 41 })`
 takes the next scene on to there.
 
 **The 3D lifter, the same way:** `--at "gym, goblet squat, 3"` (second 3 of his clip) with `--root` a checkout that has `src/lifter3d`. There a change is
-`camera: { round, up, near, side, high, turn }`, `first`/`second` (the places the camera swings to), `freeze: 'bottom'`, `pace`, `hold`, `green: 1.5`, `light: { all, key, edge, fill }`, `look`.
+`camera: { round, up, near, side, high, turn }`, `first`/`second` (the places the camera swings to), `freeze: 'bottom'`, `lines`, `pace`, `hold`, `green: 1.5`, `light: { all, key, edge, fill }`, `look`.
 
 Afterwards `--code list.json` says which file, number, color or words to change, and `--tweaks list.json --shot picture.png` gives a judge the picture.
 

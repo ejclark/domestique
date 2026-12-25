@@ -96,7 +96,9 @@ test('running in a closed frame: a change shows at once, one step back restores 
     assert.deepEqual((await say({ flip: true })).tweaks, worded.tweaks);
     assert.equal((await say({ undo: true })).version, 1);
     assert.equal((await say({ left: 30 })).left, 30, 'on to where the scene before it was');
+    assert.ok(first.rules.length > 0, 'asked once the screen shows, not while it is still dark');
     assert.equal((await say({ tweak: { headband: false } })).refused, undefined);
+    assert.match((await say({ tweak: { lines: 'sideways' } })).refused[0], /nothing here is called lines/);
     assert.equal(await p.evaluate('window.heard ?? null'), null, 'not a sound from it');
   } finally { await browser.stop(); server.close(); server.closeAllConnections(); }
 });

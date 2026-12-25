@@ -4,6 +4,7 @@
  * and says what a change is there (live-versions.js has the calls). Text, put into the page; it imports nothing.
  *
  *   { clock: { size: 0.8 }, line: { only: 3 }, name: { text: 'Squat' }, colors: { green: '#…' }, pace: 0.8, step: 3 }
+ *   lines: true  the dotted lines to hold, each in its turn; 'stay': all the time; false
  *   a part takes text color size scale x y fade hide gone css; line: { only: 3 } shows the third line alone
  */
 (() => {
@@ -68,6 +69,9 @@
   const TIMES = { step: 'film.LOOK_SEC', slow: 'film.SLOW_SEC', stand: 'film.STAND_SEC', wayin: 'getin.STEP_S' };
   /** Parts of the drawing that can be left out: what live.mjs put a switch in for. The stroke behind the weight is off unless asked for. */
   const SWITCHES = { trail: false, headband: true };
+  /** The two lines to hold: each in its turn as the rep goes (the weight's path on the way, the level line near the bottom), or both all the time. */
+  const TURN = (t) => (t < 0.7 ? [[0, Math.min((0.7 - t) / 0.15, 1)]] : [[1, Math.min((t - 0.7) / 0.15, 1)]]);
+  const LINES = { true: TURN, stay: () => [[0, 1], [1, 1]] };
   const timeOf = (k) => TIMES[k] ?? k;
   const px = (n) => (typeof n === 'number' ? `${n}%` : String(n));
   const rule = (o) => [
@@ -110,6 +114,7 @@
     sheet.textContent = Object.entries(now).filter(([, o]) => o && typeof o === 'object').map(([n, o]) => (n === 'colors' ? `:root, :root[data-theme] { ${Object.entries(o).flatMap(([k, c]) => colorsOf(k).map((x) => `--${x}: ${c} !important`)).join('; ')} }` : `${PARTS[n] ?? n} { ${rule(o)} }`)).join('\n') + one.join('\n');
     const set = Object.fromEntries(Object.entries(now).filter(([, x]) => typeof x === 'number').map(([k, x]) => [timeOf(k), x]));
     window.livePace = set.pace ?? 1;
+    window.liveLines = LINES[now.lines] ?? null;
     window.liveOff = Object.fromEntries(Object.entries(SWITCHES).map(([k, on]) => [k, !(now[k] ?? on)]));
     for (const [k, n] of Object.entries(NUM())) { n.first ??= n.get(); n.set(set[k] ?? n.first); }
     words(now);
@@ -129,14 +134,14 @@
   function unknown(o) {
     const none = (k) => { try { return !document.querySelector(PARTS[k] ?? k); } catch { return true; } };
     return [
-      ...Object.keys(o).filter((k) => (typeof o[k] === 'boolean' ? !(k in SWITCHES) : typeof o[k] === 'number' ? k !== 'pace' && !(timeOf(k) in NUM()) : o[k] && k !== 'colors' && none(k))),
+      ...Object.keys(o).filter((k) => k !== 'lines' || !(String(o[k]) in { ...LINES, false: 1 })).filter((k) => (k === 'lines' ? true : typeof o[k] === 'boolean' ? !(k in SWITCHES) : typeof o[k] === 'number' ? k !== 'pace' && !(timeOf(k) in NUM()) : o[k] && k !== 'colors' && none(k))),
       ...Object.keys(o.colors ?? {}).filter((k) => !getComputedStyle(document.documentElement).getPropertyValue(`--${colorsOf(k)[0]}`)),
     ];
   }
   const versions = () => window.liveVersions({
     first: spec.tweaks ?? {}, unknown, wear, look: () => look(),
     fromStart: (now) => JSON.stringify(Object.entries(now).filter(([k, x]) => typeof x === 'number' && k !== 'pace')), // these numbers change what the film was made from
-    names: () => ({ names: Object.keys(PARTS), colors: Object.keys(COLORS), switches: Object.keys(SWITCHES), times: { pace: window.livePace, ...Object.fromEntries(Object.entries(TIMES).filter(([, n]) => n in NUM()).map(([k, n]) => [k, NUM()[n].get()])) } }),
+    names: () => ({ names: Object.keys(PARTS), colors: Object.keys(COLORS), switches: [...Object.keys(SWITCHES), "lines: true false 'stay'"], times: { pace: window.livePace, ...Object.fromEntries(Object.entries(TIMES).filter(([, n]) => n in NUM()).map(([k, n]) => [k, NUM()[n].get()])) } }),
     more: () => ({ screen: $('live')?.dataset.screen, left: $('live')?.dataset.screen === 'rest' ? seconds(text('clock')) : null }),
     move: async ({ left }) => { const n = seconds(text('clock')); if (n !== null && n > left) { busy = true; await window.rehearsal.run((n - left) * 1000); busy = false; last = null; } },
   });

@@ -37,7 +37,7 @@ export const MEASURE = `(() => {
   const faint = [], told = new Set(); const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
     const p = n.parentElement; if (!/[A-Za-z0-9]/.test(n.textContent) || p.closest('[hidden], script, style, svg, [aria-hidden=true]') || !shown(p)) continue;
-    const st = getComputedStyle(p), part = '#' + (p.closest('[id]')?.id ?? 'page') + (p.id || !p.classList[0] ? '' : ' .' + p.classList[0]); let see = 1; for (let q = p; q; q = q.parentElement) see *= Number(getComputedStyle(q).opacity);
+    const st = getComputedStyle(p), part = '#' + (p.closest('[id]')?.id ?? 'page') + (p.id || !p.classList[0] ? '' : ' .' + p.classList[0]); let see = 1; for (let q = p; q && q !== document.body; q = q.parentElement) see *= Number(getComputedStyle(q).opacity);
     const back = behind(p), ink = rgb(st.webkitTextFillColor || st.color), a = (ink[3] ?? 1) * see, l = [lum(ink.slice(0, 3).map((x, i) => x * a + back[i] * (1 - a))), lum(back)].sort((x, y) => y - x);
     const ratio = Math.round(10 * (l[0] + 0.05) / (l[1] + 0.05)) / 10; if (a > 0.05 && !told.has(part) && ratio < (parseFloat(st.fontSize) >= 24 ? 3 : 4.5)) { told.add(part); faint.push([part, ratio]); }
   }
