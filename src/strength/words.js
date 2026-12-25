@@ -4,6 +4,9 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
+import { PAIR_MOVE } from './planner.js';
+import { clockLabel } from '../format.js';
+import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
@@ -91,6 +94,36 @@ export function loadHow(step, kit = DEFAULT_KIT) {
   return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
 }
 
+/** Is a weight one of the fixed pair, with no dial to turn? */
+const fixed = (step, kit) => Boolean(kit.lightdb) && LIGHT_DB.includes(step.weight);
+const get = (step) => (step.load === 'each' ? `Get the fixed pair of ${step.weight}s.` : `Get one fixed ${step.weight}.`);
+/** The words for a set done with a fixed weight, for the How to do it sheet; '' for any other. */
+export const fixedLine = (step, kit = DEFAULT_KIT) => (inHands(step) && fixed(step, kit) ? get(step) : '');
+const inHands = (step) => ['each', 'one'].includes(step?.load);
+
+/**
+ * What to do with the gear before the next set, as a step for the hands: "Put the 8s down. Dial both dumbbells to 20 lb."
+ * A number that changes on a screen is easy to miss (first dry run, Dec 24). '' when nothing changes hands.
+ * @param {object|null} from the set just done, or null before the first @param {object} next
+ */
+export function gearStep(from, next, kit = DEFAULT_KIT) {
+  if (from && from.load === next.load && from.weight === next.weight) return '';
+  const down = !from || from.load === 'body' ? '' : inHands(from) ? (fixed(from, kit) ? `Put the ${from.load === 'each' ? `${from.weight}s` : from.weight} down.` : from.load === 'each' ? 'Put both back in their cradles.' : 'Put it back in its cradle.') : from.load === next.load ? '' : from.load === 'band' ? 'Put the band down.' : 'Put the bar down.';
+  if (next.load === 'body') return down;
+  if (inHands(next)) {
+    if (inHands(from) && from.weight === next.weight) return next.load === 'one' ? 'Put one down. You need just one now.' : (fixed(next, kit) ? `Get the other fixed ${next.weight} too.` : `Get the second dumbbell and dial it to ${next.weight} lb too.`);
+    const up = fixed(next, kit) ? get(next) : next.load === 'each' ? `Dial both dumbbells to ${next.weight} lb.` : `Dial one dumbbell to ${next.weight} lb.`;
+    return `${down} ${up}`.trim();
+  }
+  if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();
+  if (next.load === 'ez') return `${down} Load the bar: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
+  const how = loadHow(next, kit);
+  return `${down} ${how ? `Load ${how}.` : ''}`.trim();
+}
+
+/** Is the next set the same lift, one half of a pair they go back and forth between, or something new to set up? */
+export const liftChange = (from, next) => (from?.ex === next.ex ? 'Same lift' : next.set > 1 ? 'Switch lift' : 'New lift');
+
 /** The next set as the screen shows it: "Goblet squat, set 2 of 3: 10 reps × 35 lb dumbbell". */
 export function nextSetText(step) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
@@ -99,7 +132,7 @@ export function nextSetText(step) {
 
 /** The reps-in-reserve aim in the picture cards' words: "Stop while you could still do 2 to 3 more good reps". */
 export function rirText(step) {
-  if (step.kind === 'warmup') return 'Easy: stop well short';
+  if (step.kind === 'warmup') return `All ${step.reps ?? 'reps'}, and they should feel easy`;
   const [a, b] = step.rir;
   if (a === 0) return `Go close: 0 to ${b} reps left in the tank`;
   return `Stop while you could still do ${a} to ${b} more good reps`;
@@ -114,7 +147,9 @@ export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec)
  */
 export function restWhy(sec, { warm = false, pair = false } = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
-  if (sec <= 20) return '';
+  if (sec < PAIR_MOVE) return '';
+  if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.js DIAL)
+  if (sec < 75 && !pair) return ''; // a short one after a set with no weight on it, or by their own choice
   if (pair) return 'Enough: this muscle also rested while you did the other lift.';
   if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
   return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';
@@ -122,6 +157,16 @@ export function restWhy(sec, { warm = false, pair = false } = {}) {
 
 /** Minutes left as the screen says them: rounded up, never "0 min". */
 export const minLeft = (sec) => `${Math.max(1, Math.ceil(sec / 60))} min left`;
+
+/** A clock time as said: "7:28". @param {number} ms */
+export const clockAt = (ms) => clockLabel(ms).replace(/\s?[AP]M$/i, '');
+
+/** On the promise, or how far from it, in a few words. @param {number} min behind it; below 0: early */
+export const paceWord = (min) => (min >= ON_PACE_MIN ? `${min} min behind` : min <= -ON_PACE_MIN ? `${-min} min early` : 'on pace');
+
+/** The ways to get time back, as buttons and as the coach says them. @param {{id: string, lift?: object}} c */
+export const choiceText = (c) => ({ rests: 'Shorter rests', last: `Drop ${c.lift?.name.toLowerCase()}`, keep: 'Keep going' })[c.id];
+export const offerSay = (o) => `About ${o.behindMin} minutes behind. Say ${o.choices.map((c) => ({ rests: 'shorter rests', last: 'drop the last lift', keep: 'keep going' })[c.id]).join(', or ')}.`;
 
 /** Spoken rest length: "90 seconds", "2 minutes". */
 const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes` : `${sec} seconds`);
@@ -135,7 +180,7 @@ export function speechFor(ev) {
     case 'set-start':
       return { say: `${ev.step.name}. ${setLine(ev.step)}. ${rirText(ev.step)}.`, p: 'step', chime: 'go', buzz: 'work' };
     case 'rest-start':
-      if (ev.move && ev.sec <= 20) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.${ev.ask ? ' Tap how many were left.' : ''}`, p: 'step', buzz: 'rest' };
+      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.${ev.ask ? ' Tap how many were left.' : ''}`, p: 'step', buzz: 'rest' };
       return { say: `Rest ${restWords(ev.sec)}.${ev.ask ? ' How many reps were left in the tank?' : ''}`, p: 'step', buzz: 'rest' };
     case 'rest-call':
       return { say: `${ev.sec} seconds.`, p: 'info' };
@@ -149,7 +194,7 @@ export function speechFor(ev) {
     case 'ask-last':
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
     case 'set-long':
-      return { say: 'Still with me? Finish the set, then tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
+      return { say: 'Still going? Tap Done when you finish.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'lift-back':

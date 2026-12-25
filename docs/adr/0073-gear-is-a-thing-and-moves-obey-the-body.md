@@ -32,14 +32,6 @@ feet drawn backward on every bench lift, curls whose elbows swung out and back, 
   lands first, a rising heel turns on its toes, long arms stay long, a press goes up past the face), `dumbbell()`'s `yaw` (a palms-up
   curl shows the end of the dumbbell, so it no longer looks like a hammer curl), `onLegs()` (a hinge's weight rests against the legs).
 
-- **`leadin.js`** (added Dec 25): the way in starts where a person does, standing with empty hands. `fromStart(move)` returns a move with the
-  missing steps in front, as data (`leads/*.js`, one file a family) with a line of words a step; the lift, its cards and its short loop don't
-  change. `test/strength/lead-rules.js` adds what getting set needs: the hand (or both) on the handle before a weight moves, the body's
-  weight over its feet until something carries it, a flat back at the pick-up, a bar round the knees, and an end that is the rep's first
-  frame. Eight blind reads in three rounds, two readers a clip: none of six short loops could be copied from standing; of the 32 new
-  ones both readers could copy 28, one of two could copy 3 (both hip thrusts, the floor press), and neither the bar floor press without
-  a hard moment: that bar must come over bent knees, which is true of the lift, not the picture. Readers caught 24 of 28 planted faults.
-
 ## Consequences
 - A new lift gets the rules for free, and fails the push if it breaks one. One rule needs a line from you: `STILL` in `lift-rules.js` names
   the joint a lift keeps still.

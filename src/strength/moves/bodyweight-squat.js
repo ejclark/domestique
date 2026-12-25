@@ -10,14 +10,15 @@ import { ghostPose, kneeInset } from '../figure-legs.js';
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, legs: FEET, ...more, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -2]), 1) } });
 
-const start = pose([101, 99], 2, [154, 60]);
-const bottom = pose([80, 140], 30, [156, 106], { head: -22 });
+const start = pose([101, 99], 2, [156.6, 60.4]);
+const bottom = pose([80, 140], 30, [158.2, 106.3], { head: -22 });
 
 export default {
   id: 'bodyweight-squat',
   short: 'Squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
+  grip: 'Arms straight out in front of you.',
   setup: 'Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance.',
   depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall.',
@@ -52,7 +53,7 @@ export default {
     },
     mistake: {
       behind: () => ghostPose(bottom),
-      pose: { ...pose([92, 140], 18, [154, 112], { head: -14 }), legs: { near: leg([112, 168], 40, -1), far: leg([108, 168], 40, -1) } },
+      pose: { ...pose([92, 140], 18, [158, 113.4], { head: -14 }), legs: { near: leg([112, 168], 40, -1), far: leg([108, 168], 40, -1) } },
     },
   },
 };

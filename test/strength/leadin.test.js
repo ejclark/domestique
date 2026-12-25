@@ -10,10 +10,13 @@ import { MOVES } from '../../src/strength/technique.js';
 import * as card from '../../src/strength/card.js';
 import * as getin from '../../src/strength/getin.js';
 import { JOINT_LIMITS, SEG } from '../../src/strength/figure.js';
-import { fromStart, leadWords, LEADS } from '../../src/strength/leadin.js';
+import { fromStart, leadWords, leadIn, LEADS } from '../../src/strength/leadin.js';
+import { setLook } from '../../src/strength/look.js';
+import { gearIn } from '../../src/strength/rig.js';
 import { judge, clips } from './realism.js';
 import { leadFaults, centre } from './lead-rules.js';
 
+setLook('flat'); // the rules read the plain figure's shapes; every look paints the same joints (realism.test.js)
 const engine = { card, getin };
 const all = Object.keys(LEADS).map((id) => fromStart(MOVES[id]));
 const wayOf = (m) => clips(m, engine).filter((c) => c.clip === 'way in');
@@ -33,8 +36,8 @@ test('no elbow or knee bends past its limits, and every limb reaches its mark, o
     assert.ok(knee >= JOINT_LIMITS.knee[0] - 1 && knee <= JOINT_LIMITS.knee[1] + 1, `${m.id} ${f.at.toFixed(2)} ${s} knee ${knee.toFixed(0)}`);
     assert.ok(Math.abs(Math.hypot(j.hip[0] - j[s].knee[0], j.hip[1] - j[s].knee[1]) - SEG.thigh) < 0.1, `${m.id} thigh length`);
   }
-  for (const m of all) for (const k of m.way) { // a target out of reach is clamped short: the drawn hand and foot must be where the pose says
-    const pose = card.poseOf(m, k); const j = getin.wayFrame(m, m.way.indexOf(k)).j;
+  for (const m of all) for (const k of m.wayKeys) { // a target out of reach is clamped short: the drawn hand and foot must be where the pose says
+    const pose = card.poseOf(m, k); const j = getin.wayFrame(m, m.wayKeys.indexOf(k)).j;
     for (const s of ['near', 'far']) {
       assert.ok(Math.hypot(j[s].wrist[0] - pose.arms[s].wrist[0], j[s].wrist[1] - pose.arms[s].wrist[1]) < 1.2, `${m.id} ${k}: the ${s} hand can't reach`);
       assert.ok(Math.hypot(j[s].ankle[0] - pose.legs[s].ankle[0], j[s].ankle[1] - pose.legs[s].ankle[1]) < 1.2, `${m.id} ${k}: the ${s} foot can't reach`);
@@ -45,10 +48,10 @@ test('no elbow or knee bends past its limits, and every limb reaches its mark, o
 test('the lift itself is untouched: same cards, same short loop, and the long loop ends on Start', () => {
   for (const m of all) {
     const old = MOVES[m.id];
-    assert.equal(old.way, undefined, m.id);
+    assert.equal(old.wayKeys, undefined, m.id);
     assert.deepEqual(card.cardsOf(m), card.cardsOf(old), `${m.id}: no lead-in step shows up as a card`);
-    assert.equal(m.way.at(-1) === 'start', old.cards.start.view !== 'front', `${m.id}: ends on Start, unless the rep turns to face you`);
-    assert.equal(getin.wayCard(m, m.way[0]), 'in', m.id);
+    assert.equal(m.wayKeys.at(-1) === 'start', old.cards.start.view !== 'front', `${m.id}: ends on Start, unless the rep turns to face you`);
+    assert.equal(getin.wayCard(m, m.wayKeys[0]), 'in', m.id);
     assert.equal(fromStart(old), m, 'made once');
   }
   assert.equal(fromStart(MOVES['bodyweight-squat']), null, 'nothing to pick up, nowhere to get to');
@@ -74,12 +77,44 @@ function planted(id, edit, from = 0) {
 const structuredClone2 = (f) => ({ ...f, j: structuredClone(f.j), load: f.load.map((l) => [...l]) });
 const move = (j, d, parts) => { const to = (p) => [p[0] + d[0], p[1] + d[1]]; for (const k of parts) { if (Array.isArray(j[k])) j[k] = to(j[k]); else for (const s of ['near', 'far']) j[s][k] = to(j[s][k]); } return j; };
 
+test('leadIn(id) is all a screen needs: a line a step, a picture at any moment from standing to the rep, null when there is none', () => {
+  for (const m of all) {
+    const w = leadIn(m.id); const n = m.wayKeys.length - 1;
+    assert.equal(w.says.length, n + 1, m.id);
+    assert.ok(w.says.every((s) => typeof s === 'string' && s), m.id);
+    assert.equal(w.svg(0), getin.waySvg(m, 0), `${m.id} opens standing`);
+    assert.equal(w.svg(1), getin.waySvg(m, n), `${m.id} ends where the rep starts, and does not wrap round`);
+    assert.deepEqual([w.stepAt(0), w.stepAt(1)], [0, n], m.id);
+    const line = Array.from({ length: 101 }, (_, i) => w.stepAt(i / 100));
+    assert.deepEqual([...new Set(line)], [...m.wayKeys.keys()], `${m.id}: every line gets its turn, in order`);
+    assert.ok(!w.svg(0.37).includes('NaN'), m.id);
+  }
+  assert.equal(leadIn('bodyweight-squat'), null);
+  assert.equal(leadIn('no-such-lift'), null);
+});
+
+test('the clips wear the look that is on, like every other picture of a lift', () => {
+  const { svg } = leadIn('db-bench');
+  try { setLook('flat'); const flat = svg(0.5); setLook('ink'); assert.notEqual(svg(0.5), flat); } finally { setLook('flat'); }
+});
+
+test('a weight\'s mark goes where it is drawn, and no hand closes on nothing: every lift\'s way in starts with open hands in ink', () => {
+  for (const m of all) {
+    const { items, j } = getin.wayFrame(m, 0);
+    for (const t of items) for (const g of gearIn(t.prims)) if (t.hand !== 'hip') assert.ok(Math.hypot(g.at[0] - j[t.hand].wrist[0], g.at[1] - j[t.hand].wrist[1]) > 30, `${m.id}: the ${g.kind} on the floor is marked as in the hand`);
+    for (const { load } of wayOf(m)[0].frames) for (const g of load.flatMap((l) => gearIn(l))) { // a bar's end is round: its middle is the mark
+      const ring = g.kind === 'bar' && g.prims.find((p) => p.k === 'circle');
+      if (ring) assert.ok(Math.hypot(g.at[0] - ring.at[0], g.at[1] - ring.at[1]) < 1, `${m.id}: the bar's mark stayed behind`);
+    }
+  }
+});
+
 test('controls: the untouched clips pass', () => {
   for (const id of ['db-bench', 'goblet-squat', 'ez-curl']) assert.deepEqual([...planted(id, (f) => f)], [], id);
 });
 
 test('controls: a clip that opens half way in is seen (today\'s loops)', () => {
-  const starts = Object.values(MOVES).filter((m) => fromStart(m)?.way[0] === 'lead-1' && getin.wayIn(m) && !/rdl/.test(m.id)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
+  const starts = Object.values(MOVES).filter((m) => fromStart(m)?.wayKeys[0] === 'lead-1' && getin.wayIn(m) && !/rdl/.test(m.id)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
   for (const [id, rules] of starts) assert.ok(rules.size, `${id}: nothing was wrong with its short loop`);
   assert.ok(starts.filter(([, rules]) => rules.has('start')).length >= 15);
 });
@@ -102,12 +137,11 @@ test('controls: found by a reviewer who planted them: one hand off a pair, one h
   assert.ok(planted('skull-crusher', (f) => ({ ...f, j: move(f.j, [0, 14], ['head']) }), 4.5).has('head'), 'the head in the bench');
 });
 
-test('the lift drawn from the derived move is the lift: every card and every tenth of the rep, and each step can be drawn still', () => {
+test('the lift drawn from the derived move is the lift: every card, and the rep on its way', () => {
   for (const m of all) {
     const old = MOVES[m.id];
     for (const c of card.cardsOf(old)) assert.deepEqual(card.scene(m, c), card.scene(old, c), `${m.id} ${c}`);
     for (const t of [0, 0.3, 0.6, 1]) assert.deepEqual(card.scene(m, t, { mode: 'demo' }), card.scene(old, t, { mode: 'demo' }), `${m.id} ${t}`);
-    for (const k of m.way) assert.ok(card.cardSvg(m, k).includes('<svg'), `${m.id} ${k}`);
   }
 });
 

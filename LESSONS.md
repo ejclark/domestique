@@ -24,20 +24,20 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 159]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why [68]
-- Defensible answers differ: settle the key first [89]
+- Why a source leads [68]
+- Answers differ: settle the key first [89]
 ### Tests and checks
-- Test the shortest real case, both modes live [4, 10]
-- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
+- Test the shortest real case, both modes live, his window, cold, done wrong [4, 10, 157, 160]
+- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
 - Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
-- Teardown waits; fails no pass [35]
+- Teardown waits [35]
 ### Screens and copy
 - Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
+- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 158]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
@@ -68,8 +68,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
-- Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts + words; shoot states [49, 64, 69, 70, 105, 154, 156, 157]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states [49, 64, 69, 70, 105, 154, 156]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -649,7 +649,27 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
-## 157. The picture passed, its words didn't (Dec 25)
-Readers shown only the frames could copy nearly every new way into a lift; one shown the words under them found 36 misses, three that could
-hurt someone (a bar gripped palms up, then pressed overhead), because a side view can't show a grip.
-Rule: a picture with words gets two readers, one a half, and the words say what the picture can't (grip, which way to face, what to hold on to).
+
+## 157. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
+The laptop coach passed every check, and he hit ten things in twenty minutes: a 560 px column, a coach that wasn't signed in, an answer gone
+before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
+sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
+Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
+## 158. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
+Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
+page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
+from another device lost its count of planned sets, and a 25-second move lost the words that belonged to a 15-second one. Rule: when a
+screen starts to depend on the date, list who else reads or keeps "today" (other pages, open tabs, links, other devices) and test each one.
+Hours later a walk from the live version's own data found an eleventh: set up on a Thursday, the week began that night and Monday asked about
+a weekend nobody had planned. Walk it from the day it will really be opened.
+
+## 159. The progress screen gave bad news too early (Dec 24, before it went live)
+Its own tests passed, and an outside read still found one missed workout in the first week called "not on track" beside "you can miss 5
+more", and a lift called stalled after one session because three of another lift had stood in for it. The tests held each rule at its own
+numbers, never the first day it could fire. Rule: try a judgment with the least data that can set it off, and read it beside everything
+else on the screen: if two lines disagree, one is wrong.
+
+## 160. Every screen right, the minutes between them wrong (Dec 24, the first whole-workout read)
+Written down as one script, screen by screen and line by line, the workout had what no check had seen: a lift that promised to wait and
+began after four minutes, "Go" while he was still turning dials, "done" after four seconds saved as ten reps, a question only its own name could answer.
+Rule: before a lifting release, walk the whole workout with a lifter who does it wrong (`tools/rehearse/hear.mjs`), and read it in order: what now, what next, waiting for what.

@@ -29,8 +29,9 @@
  * Finish: the same loop backwards (Start -> ... -> step 1), the way out.
  * Pure: primitives as card.js draws them; technique-ui.js plays it.
  */
-import { add, sub, len, lerp, lerp2, joints, body, FLOOR, THICK } from './figure.js';
-import { gearIn } from './rig.js';
+import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './figure.js';
+import { gripOf } from './grips.js';
+import { gearIn, GEAR } from './rig.js';
 import { tween } from './tween.js';
 import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, esc, tempoLine, PIC } from './card.js';
 
@@ -51,7 +52,7 @@ const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * the next key's is dropped (no still second in the loop).
  */
 export function wayIn(move) {
-  if (move.way) return move.way; // the whole way in, from standing with empty hands (leadin.js)
+  if (move.wayKeys) return move.wayKeys; // the whole way in, from standing with empty hands (leadin.js)
   const set = move.cards.setup;
   if (!set || set.loop === false) return null;
   const steps = setupCards(move);
@@ -150,7 +151,8 @@ export function placed(g, at, { deg = g.deg, scale = g.scale, yaw = g.yaw } = {}
   if (g.make) return g.make(at, { deg, scale, yaw, faint: g.faint, cup: g.cup });
   const th = ((deg - g.deg) * Math.PI) / 180;
   const T = (p) => { const [x, y] = sub(p, g.at); return add(at, [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]); };
-  return g.prims.map((p) => ({ ...p, ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}) }));
+  const mark = { ...g.prims[0]?.[GEAR], at, deg }; // its mark goes along: a look asks the mark whether a hand has it (ink-hands.js)
+  return g.prims.map((p) => ({ ...p, [GEAR]: mark, ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}) }));
 }
 
 const lowest = (g) => Math.max(...g.prims.flatMap((p) => pointsOf([p]).map((q) => q[1] + (p.r ?? 0))));
@@ -170,7 +172,7 @@ export function tracks(move) {
   const seen = keys.map((k, i) => {
     const all = drawnAt(move, k, js[i]);
     // (from standing on, leadin.js, the weights are out of their cradles: an empty one reads as a step to use)
-    for (const g of all.filter((x) => x.still && !(move.way && x.kind === 'cradle'))) still.set(JSON.stringify(g.prims), g.prims);
+    for (const g of all.filter((x) => x.still && !(move.wayKeys && x.kind === 'cradle'))) still.set(JSON.stringify(g.prims), g.prims);
     return all.filter((x) => !x.still);
   });
   // a pair: the dim one is the far hand's. A thing on its own is one thing, however it is drawn.
@@ -239,20 +241,22 @@ function thingAt(t, i, u, j) {
  */
 export function wayScene(move, at, { start = null } = {}) {
   const { j, items, still, key } = wayFrame(move, at);
-  const f = body(j);
+  const held = (side) => items.filter((t) => t.hand === side).flatMap((t) => t.prims);
+  const f = body(j, { load: { near: held('near'), far: held('far') }, ...gripOf(move.id) });
   const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
   const P = [
     ...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
     ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];
-  const out = [...cardFrame(PIC), ...scaled(move, P)];
+  const out = [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
   if (start) out.push(startLine(start));
   return out;
 }
 
 /** A thing drawn over the arm that holds it: a navy edge so it parts from the light body, and the fist back round its handle. */
 function onTop(t, j) {
+  if (worn()) return [...t.prims, ...worn().hand(j, t.hand, t.prims)];
   const fist = { k: 'circle', at: j[t.hand].wrist, r: THICK.fist, c: t.far ? 'far' : 'body' };
   const edge = t.prims.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: (p.sw ?? 0) + 3.5 }));
   return [...edge, ...t.prims, { ...fist, r: fist.r + 1.75, c: 'bg' }, fist];

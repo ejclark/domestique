@@ -81,7 +81,7 @@ export function leadFaults(m, way, rep) {
     if (on.length < t.need.length) say('carry', f.at, on.length ? `one hand lets go of the ${g.kind}` : `no hand on the ${g.kind}`);
   }
   // ---- ends
-  if (rep && (m.way?.at(-1) ?? 'start') === 'start') { // (a rep drawn from the front can't be compared point by point)
+  if (rep && (m.wayKeys?.at(-1) ?? 'start') === 'start') { // (a rep drawn from the front can't be compared point by point)
     const start = rep[0];
     for (const k of ['hip', 'shoulder', 'head']) if (len(sub(last.j[k], start.j[k])) > 0.5) say('ends', last.at, `the ${k} ends somewhere else than the rep starts`);
     for (const s of ['near', 'far']) for (const k of ['wrist', 'ankle', 'toe']) if (len(sub(last.j[s][k], start.j[s][k])) > 0.5) say('ends', last.at, `the ${s} ${k} ends somewhere else than the rep starts`);
