@@ -120,6 +120,7 @@ export class Buddy {
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
     this.askedCount = false; // and it was for a count of reps
+    this.inAll = false; // asked a second time, in words with one meaning (twoWays)
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
     this.hush = false;
     this.wantUnit = null; // a number that could be pounds or reps, asked about
@@ -260,7 +261,7 @@ export class Buddy {
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
       this.saidDone = true;
-      this.fewer = false;
+      this.fewer = this.inAll = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench() }));
       this.rushed();
@@ -279,7 +280,7 @@ export class Buddy {
       this.cutShort = this.wasShort(ev.step);
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
-      this.fewer = false;
+      this.fewer = this.inAll = false;
       this.wantReps = Boolean(ev.step.open);
       this.cue(() => W.LAST_LINE);
       this.rushed();
@@ -1000,6 +1001,7 @@ export class Buddy {
       calm: this.calm,
       named: this.named,
       checking: Boolean(this.checking) && this.session.phase === 'ready', // "What do you usually lift?" is open: on the screen too
+      inAll: this.inAll && this.wantReps && this.session.phase !== 'set',
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       all: this.hurried && !this.fewer && this.session.phase === 'rest', // "Did you get them all?": the screen asks that, not the next question too
       over: this.nudged && this.canHear && !this.deaf.why && !this.paused && this.session.stillFrom === null && this.session.phase === 'set', // counted through and no word yet: the word that ends it is on the screen

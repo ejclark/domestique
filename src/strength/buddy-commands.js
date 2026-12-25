@@ -24,6 +24,11 @@ export const commands = {
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
     else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
+    if (cmd.type === 'number' && this.twoWays(cmd.n)) {
+      this.inAll = true;
+      this.reply(W.IN_ALL_LINE, { asks: true });
+      return true;
+    }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
@@ -248,10 +253,20 @@ export const commands = {
     const s = this.session;
     if (s.phase === 'set') return null;
     const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
-    if (this.askedCount && this.cutShort) return { reps: n }; // over far too soon, and asked how many: one is one
+    if (this.inAll) return { reps: n }; // asked a second time, in all: that is what it is
+    if (this.wantReps && this.askedCount && this.cutShort) return { reps: n }; // over far too soon, and asked how many: one is one. Answered once, the next number is what was left (chaos seed 130098)
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || this.fewer || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
+  },
+
+  /**
+   * "I wasn't done", a rep or two more, and to "How many did you get?" a small number: one more, one in all, or one left? Only
+   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left).
+   */
+  twoWays(n) {
+    const s = this.session;
+    return Boolean(!this.inAll && s.phase !== 'set' && this.wantReps && this.askedCount && this.backIn === s.i && n * 2 < (this.lastWork()?.reps ?? 0));
   },
 
   /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */

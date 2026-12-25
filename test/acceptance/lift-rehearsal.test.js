@@ -313,3 +313,70 @@ test('Q: The coach asks "Did you get them all?" Does the screen ask me something
   await g.wait(1);
   assert.equal(g.b.view().all, false, 'then how many more');
 });
+
+/** A guessed 10 on the easy day: done after `lifts` seconds, the count at `got`. */
+async function stoppedShort({ lifts, got }) {
+  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess: true }] }, named: true, key: null });
+  Object.assign(g.session, { getIn: () => 10, reached: () => got });
+  Object.assign(g.session.steps[0], { assume: true, guess: true });
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(lifts);
+  await g.say('coach done');
+  return g;
+}
+const until = async (g, line, n = 30) => { for (let k = 0; k < n && !line.test(g.all()); k += 1) await g.wait(1); assert.match(g.all(), line); };
+
+test('Q: "How many did you get?" Seven. And then I say three: I had three left. Are my seven still seven?', async () => {
+  for (const [did, sec, got] of [['seven', 34, 5], ['one', 16, 1]]) { // stopped at seven, and at one (chaos 130098, 140018)
+    const g = await stoppedShort({ lifts: sec, got });
+    await until(g, /Did you get them all/);
+    await g.wait(2);
+    await g.say('coach, no');
+    await until(g, /How many did you get/);
+    await g.wait(3);
+    await g.say(`coach, ${did}`, { settle: 0 }); // before the coach has said a word to it
+    await g.say('coach, three');
+    await g.wait(8);
+    const { reps, rir } = g.session.log[0];
+    assert.deepEqual([reps, rir], [{ seven: 7, one: 1 }[did], 3], did);
+  }
+});
+
+test('Q: I said seven, but it was six. Can I still put it right?', async () => {
+  const g = await stoppedShort({ lifts: 34, got: 5 });
+  await until(g, /Did you get them all/);
+  await g.wait(2);
+  await g.say('coach, no');
+  await until(g, /How many did you get/);
+  await g.wait(3);
+  await g.say('coach, seven');
+  await g.wait(1);
+  await g.say('coach, no, six');
+  await g.wait(8);
+  assert.equal(g.session.log[0].reps, 6);
+});
+
+test("Q: I said done, then I wasn't done, did one more, and it asks how many I got. I say one. Does it guess what I mean?", async () => {
+  const again = async (...lines) => {
+    const g = await stoppedShort({ lifts: 60, got: 10 });
+    await g.wait(1);
+    await g.say("coach, I wasn't done");
+    await g.wait(8);
+    await g.say('okay coach, done');
+    await until(g, /How many did you get/);
+    await g.wait(3);
+    for (const l of lines) { await g.say(l); await g.wait(6); }
+    return g;
+  };
+  const g = await again('coach, one');
+  assert.match(g.all(), /How many in all\?/, 'one more, or one? It asks');
+  assert.equal(g.session.log[0].rir, null, 'and never takes it for one left');
+  const more = await again('coach, one', 'eleven');
+  assert.equal(more.session.log[0].reps, 11);
+  const one = await again('coach, one', 'coach, one');
+  assert.equal(one.session.log[0].reps, 1, 'asked twice, one is one');
+  const quiet = await again('coach, eleven');
+  assert.equal(quiet.session.log[0].reps, 11);
+  assert.doesNotMatch(quiet.all(), /in all/, 'a number that can only be the count is not asked about');
+});

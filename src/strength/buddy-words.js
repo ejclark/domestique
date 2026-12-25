@@ -125,6 +125,8 @@ export const LAST_LINE = 'Last set done.';
 
 /** Done came far too soon for that many reps (buddy.js, rushed). No number in it, or its own echo would answer it. */
 export const QUICK_LINE = 'Did you get them all?';
+/** When a set was taken up again, and a small number came: it could be what came on top. */
+export const IN_ALL_LINE = 'How many in all?';
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
 const HOW = ['How many more could you have done?'];
