@@ -45,7 +45,7 @@ const tip = (deg, r, side) => [HINGE[0] + side * Math.cos((deg * Math.PI) / 180)
 /** The bench as it should stand, its number at the back pad; where the pad was, faint. Decoration: the line under it says the same. */
 export function benchSvg({ back, seat, was }) {
   const pad = (deg, r, side, c, w = 9) => ({ k: 'line', pts: [tip(deg, 6, side), tip(deg, r, side)], w, c });
-  const at = tip(back, 62, 1);
+  const at = tip(back, back > 70 ? 34 : 44, 1); // the number over the pad, on the side with room
   const prims = [
     { k: 'line', pts: [[4, FLOOR_Y], [116, FLOOR_Y]], w: 1.5, c: 'rule' },
     { k: 'line', pts: [[26, FLOOR_Y - 3], [92, FLOOR_Y - 3]], w: 4, c: 'kit' }, { k: 'line', pts: [HINGE, [HINGE[0], FLOOR_Y - 3]], w: 4, c: 'kit' },
@@ -53,7 +53,8 @@ export function benchSvg({ back, seat, was }) {
     ...(was && was.back !== back ? [{ ...pad(was.back, 52, 1, 'rule', 2), dash: [4, 4] }] : []),
     pad(SEAT_DEG[seat], 34, -1, was && was.seat === seat ? 'kit' : 'cyan'),
     pad(back, 54, 1, was && was.back === back ? 'kit' : 'cyan'),
-    { k: 'text', at: [at[0] + (back > 70 ? 4 : back ? 5 : -8), back ? at[1] + 4 : HINGE[1] - 10], s: back ? `${back}°` : 'flat', size: 20, c: 'cyan', anchor: back ? 'start' : 'end', weight: 700 },
+    { k: 'text', at: [at[0] - 8, at[1] - (back ? 5 : 10)], s: back ? `${back}°` : 'flat', size: 21, c: 'cyan', anchor: 'end', weight: 700 },
   ];
-  return `<svg class="st-bench-pic" viewBox="0 0 120 90" aria-hidden="true">${prims.map(toSvg).join('')}</svg>`;
+  const top = back ? Math.min(tip(back, 60, 1)[1], 26) : 24;
+  return `<svg class="st-bench-pic" viewBox="0 ${top.toFixed(0)} 120 ${(90 - top).toFixed(0)}" aria-hidden="true">${prims.map(toSvg).join('')}</svg>`;
 }

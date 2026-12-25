@@ -196,6 +196,10 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* The bench for the lift that comes, only when it has to move: what moves is in the plan's color, its number at the pad */
 .st-bench { display: grid; justify-items: start; gap: 2px; margin: 10px 0 0; }
 .st-bench-pic { display: block; width: 132px; height: auto; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-bench { grid-auto-flow: column; align-items: center; gap: 10px; margin: 4px 0 0; } /* one low row: the lifter's head is right under it */
+  .st-bench-pic { width: auto; height: 44px; }
+}
 .st-bench b { font: 700 18px/1.2 var(--font-text); color: var(--ink); }
 .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
 /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */

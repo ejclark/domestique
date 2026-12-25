@@ -81,7 +81,7 @@ test('the taps still work beside the voice, and the clock stands still for a lif
   await on(); // warm-up 1
   await advance(9000);
   await on(); // warm-up 2
-  await advance(12000);
+  await advance(20000);
   await say('done');
   await advance(40000);
   assert.deepEqual([text('clock'), text('wait')], ['Say “ready”', '']);

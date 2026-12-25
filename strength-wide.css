@@ -197,6 +197,9 @@
   #live[data-screen="rest"] > .st-label { margin-top: 2px; }
   #live[data-screen="rest"] .st-next { margin: 2px 0; }
   #live[data-screen="rest"] :is(.st-next > .st-next-name, .st-over b) { font-size: 19px; }
+  .st-bench { grid-auto-flow: column; align-items: center; gap: 8px; margin: 4px 0 0; }
+  .st-bench-pic { width: auto; height: 44px; }
+  .st-bench b { font-size: 16px; }
   #live[data-screen="rest"] .st-next > .st-next-target { --tall: 34px; gap: 3px; margin-top: 3px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 34px; }
   #live[data-screen="rest"] .st-next-target .st-none { font-size: 21px; }
