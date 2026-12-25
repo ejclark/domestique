@@ -187,14 +187,14 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
   assert.ok(sit.hip[0] > 84, 'incline Get in 1: hips back by the hinge');
   const pad = MOVES['incline-press'].kit().find((p) => p.k === 'cap');
   assert.ok(Math.abs((Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI - 30) < 3, 'the back pad is drawn at about 30°');
-  assert.match(MOVES['incline-press'].setup, /^Back pad 2nd notch up from flat \(30°\), seat one notch up \(10°\)/, 'bench settings as notches: 15° is the 1st (r6)');
+  assert.match(MOVES['incline-press'].setup, /^Back to 30, seat to 10\./, 'the numbers on the bench, so nobody counts notches');
   const seat = MOVES['incline-press'].kit().find((p) => p.k === 'poly');
   assert.ok(seat && seat.pts[0][1] < seat.pts[1][1] - 8, 'the seat is drawn tilted up at the front (10°)');
 });
 
 test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Shake-test each dial: plates must not move\. Then set them by the seat\.$/);
+  assert.match(m.setup, /^Back to 85, seat to 10\. Shake-test each dial: plates must not move\. Then set them by the seat\.$/);
   assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
   // r7: three full-size steps, and BOTH dumbbells come up: the right knee kicks one, then the left knee the other
   assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2', 'Get in 3']);
@@ -260,7 +260,7 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
 test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75°), in and out straight up and down in front', () => {
   const m = MOVES.triceps;
   assert.doesNotMatch(m.setup + m.finish, /SelectTech|adjustable|dial/, 'fixed dumbbells only');
-  assert.match(m.setup, /^Back pad one notch below the top \(75°\), seat one notch up \(10°\)\. Use a fixed dumbbell: its ends can't slide\.$/);
+  assert.match(m.setup, /^Back to 75, seat to 10\. Use a fixed dumbbell: its ends can't slide\.$/);
   assert.doesNotMatch(m.setup, /\d+ lb/, 'r8: the start line owns the weight');
   // r8: one grip phrase on every card that names the grip; the Up card: forearms move, elbows stay up
   assert.match(m.cards.start.say, /both hands cup the top plate, thumbs around the handle/i);

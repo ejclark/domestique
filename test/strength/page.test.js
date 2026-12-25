@@ -165,6 +165,8 @@ test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () =>
   assert.equal($('week').childElementCount, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
   assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day.*Spare day.*Bonus/);
+  assert.match(text('today-title'), /^Today, \w+ · Easy day/, 'nothing lifted yet and the plan starts Monday');
+  find($('week'), 'Upper 1').click();
   assert.match(text('today-title'), /Upper 1/);
   find($('days'), '3 days').click();
 });
