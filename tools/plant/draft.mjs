@@ -5,10 +5,12 @@
  * meaning that only a color carries.
  *
  *   node tools/plant/draft.mjs --out <folder> page.html [...]          the page at five sizes and for eyes that can't tell colors apart
+ *   … --3d page.html      with 3D drawn by the processor: about 30 s a picture, so one size. Without it a 3D page shows what is left when 3D can't draw
  *   node tools/plant/draft.mjs --out <folder> --lifts page.mjs [--fn A] [--t 12]     the drawing (export: a function of time; its list
  *                                                                                     must be `export const LIFTS = [ … ];`), with eight kinds of workout
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
@@ -94,9 +96,17 @@ const moments = (html) => {
     .map(([id, what, more]) => ({ id, what, screen: spec.at.screen, html: at(more) }));
 };
 
+/** Chrome with 3D by the processor: launch() turns the graphics card off, and takes one path, so the switches go into a small script. */
+function withDepth(chrome) {
+  const file = join(tmpdir(), `chrome-3d-${process.pid}.sh`);
+  writeFileSync(file, `#!/bin/sh\nexec "${chrome}" --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "$@"\n`, { mode: 0o755 });
+  return file;
+}
+
 async function main(argv) {
   const opt = (f, d) => { const i = argv.indexOf(f); return i < 0 ? d : argv.splice(i, 2)[1]; };
   const out = resolve(opt('--out', '/tmp/draft')), lifts = opt('--lifts'), fn = opt('--fn', 'A'), t = Number(opt('--t', 12));
+  const deep = argv.includes('--3d') && argv.splice(argv.indexOf('--3d'), 1).length > 0;
   mkdirSync(out, { recursive: true });
   const jobs = []; // {name, what, html, size, eyes}
   if (lifts) {
@@ -107,11 +117,11 @@ async function main(argv) {
   }
   for (const f of argv) {
     const html = readFileSync(resolve(f), 'utf8'), name = basename(f, '.html');
-    for (const size of SIZES) jobs.push({ name: `${name}-${size.join('x')}`, what: `${size.join(' by ')}`, html, size });
-    for (const m of moments(html)) jobs.push({ name: `${name}-${m.id}`, what: m.what, html: m.html, screen: m.screen, size: SIZES[0] });
-    for (const eyes of ['deuteranopia', 'achromatopsia']) jobs.push({ name: `${name}-${eyes}`, what: eyes === 'deuteranopia' ? 'can\'t tell red from green (look at it)' : 'no color (look at it)', html, size: SIZES[0], eyes });
+    for (const size of deep ? SIZES.slice(0, 1) : SIZES) jobs.push({ name: `${name}-${size.join('x')}`, what: `${size.join(' by ')}`, html, size });
+    if (!deep) for (const m of moments(html)) jobs.push({ name: `${name}-${m.id}`, what: m.what, html: m.html, screen: m.screen, size: SIZES[0] });
+    if (!deep) for (const eyes of ['deuteranopia', 'achromatopsia']) jobs.push({ name: `${name}-${eyes}`, what: eyes === 'deuteranopia' ? 'can\'t tell red from green (look at it)' : 'no color (look at it)', html, size: SIZES[0], eyes });
   }
-  const browser = await launch(findChrome());
+  const browser = await launch(deep ? withDepth(findChrome()) : findChrome());
   const c = await Cdp.open(browser.ws);
   let bad = 0;
   try {
@@ -123,7 +133,7 @@ async function main(argv) {
         if (j.eyes) await p.send('Emulation.setEmulatedVisionDeficiency', { type: j.eyes });
         const { frameTree } = await p.send('Page.getFrameTree');
         await p.send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: j.html });
-        found = await drawn(p, argv.length ? 20000 : 3000) ? await p.evaluate(TEXTS) : ['nothing to read on the screen, even after waiting'];
+        found = await drawn(p, deep ? 90000 : argv.length ? 20000 : 3000) ? await p.evaluate(TEXTS) : ['nothing to read on the screen, even after waiting'];
         if (j.screen && await p.evaluate(`document.getElementById('summary')?.checkVisibility() === true`)) found = ['never got to this moment: it ran on to the end']; // the page's own words for it are not faults
         writeFileSync(join(out, `${j.name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       }
