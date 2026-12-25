@@ -1,6 +1,6 @@
 /**
  * Gear the bench press doesn't need: one dumbbell anywhere, an EZ bar, a band, a plate to stand on, the bench's leg
- * lever, a wall, a towel; and the muscles that light up for the other lifts. three.js, so only a page loads it.
+ * lever, a wall, a towel; and the green on the working muscles. three.js, so only a page loads it.
  *
  * A lift's gear list: { kind, hand } rides in that hand; { kind, at(solved, k) } goes where it says.
  *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are, size: the whole of it, 1 or smaller
@@ -13,27 +13,10 @@
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
 import * as T from '../vendor/three.js';
-import { COLOR, MUSCLES, makeBell } from '../stage.js';
+import { COLOR, makeBell } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { BENCH } from '../bench.js';
 import { greenAt } from './green.js';
-
-/** Soft balls round the body at rest (arms hanging out about 40 degrees), on the lifter's left; at most four a lift. */
-export const MORE_MUSCLES = {
-  biceps: [{ at: [0.315, 1.272, 0.052], r: [0.068, 0.072, 0.045] }, { at: [0.29, 1.3, 0.05], r: [0.05, 0.055, 0.045] }],
-  triceps: [{ at: [0.292, 1.283, -0.03], r: [0.07, 0.08, 0.044] }, { at: [0.33, 1.235, -0.03], r: [0.055, 0.055, 0.04] }],
-  forearms: [{ at: [0.405, 1.165, 0.06], r: [0.05, 0.06, 0.07] }],
-  shoulders: [{ at: [0.235, 1.39, 0.026], r: [0.062, 0.06, 0.082] }, { at: [0.285, 1.36, 0.024], r: [0.056, 0.06, 0.066] }, { at: [0.312, 1.325, 0.022], r: [0.034, 0.04, 0.036] }], // the front and side of it, down to where it ties into the arm
-  // the side of the shoulder down to where it ties into the arm, so a raised arm still shows it
-  'side-delts': [{ at: [0.268, 1.408, 0.008], r: [0.058, 0.06, 0.082] }, { at: [0.298, 1.365, 0.01], r: [0.046, 0.055, 0.06] }, { at: [0.318, 1.33, 0.012], r: [0.03, 0.036, 0.032] }],
-  'rear-delts': [{ at: [0.215, 1.375, -0.05], r: [0.06, 0.055, 0.045] }, { at: [0.09, 1.37, -0.09], r: [0.075, 0.06, 0.05] }],
-  back: [{ at: [0.11, 1.22, -0.085], r: [0.085, 0.13, 0.07] }, { at: [0.085, 1.35, -0.09], r: [0.09, 0.07, 0.055] }],
-  core: [{ at: [0.045, 1.1, 0.12], r: [0.055, 0.13, 0.07] }],
-  glutes: [{ at: [0.09, 0.89, -0.12], r: [0.1, 0.1, 0.08] }],
-  quads: [{ at: [0.128, 0.72, 0.085], r: [0.082, 0.2, 0.078] }, { at: [0.137, 0.59, 0.08], r: [0.066, 0.075, 0.06] }],
-  hamstrings: [{ at: [0.125, 0.72, -0.07], r: [0.075, 0.17, 0.06] }, { at: [0.128, 0.595, -0.035], r: [0.058, 0.085, 0.04] }],
-  calves: [{ at: [0.165, 0.38, -0.05], r: [0.06, 0.11, 0.055] }],
-};
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
 const solid = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
@@ -87,29 +70,22 @@ const MAKE = {
 };
 void BENCH; void turn;
 
-const SPOTS = 6; // the most balls one lift's muscles may use
 /**
- * The working muscles in green (green.js has the color), through the shorts too, on the lifter's own materials; answers a function of the load, 0..1.
- * A muscle the scene draws itself (MUSCLES in ../stage.js) is left to it. lift.lights 'L' or 'R': only that side works and lights.
+ * The working muscles in green, the body's own whole muscles (../muscles.js) in the colors of green.js; answers a function of
+ * the load, 0..1. lift.lights 'L' or 'R': only that side works and lights. The body's shader mixes its own green; until it reads
+ * green.js itself, its two lines are swapped here, and swapping() says whether both were found, so a test fails if they move.
  */
+const SWAP = [['green * mix(0.26, 1.0, load) * mix(vec3(1.0), cave, 0.6), smoothstep(0.0, 0.55, w) * mix(0.86, 0.95, load) * mix(1.0, 0.9, shorts)', 'shineTone * mix(vec3(1.0), cave, 0.35), smoothstep(0.0, 0.55, w) * shineLook.x'], ['green * w * w * pow(load, 1.7) * 0.42', 'shineTone * smoothstep(0.0, 0.8, w) * shineLook.y']];
+export const swapping = (code) => SWAP.every(([was]) => code.includes(was));
 function shine(stage, lift) {
-  const names = lift.muscles ?? [], own = names.filter((n) => !MUSCLES[n]), theirs = names.find((n) => MUSCLES[n]); stage.lifter.work(theirs);
-  const list = own.flatMap((n) => MORE_MUSCLES[n] ?? []).slice(0, SPOTS), tone = { value: new T.Vector3() }, look = { value: new T.Vector2() }, side = { value: lift.lights === 'L' ? 1 : lift.lights === 'R' ? -1 : 0 };
-  const at = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.at ?? [0, -9, 0]))) }, size = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.r ?? [1, 1, 1]))) };
-  for (const part of ['skin', 'shorts']) {
-    const m = stage.lifter.meshes[part].material, was = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => {
-      was?.call(m, sh, r); Object.assign(sh.uniforms, { shineTone: tone, shineLook: look, shineAt: at, shineSize: size, shineSide: side });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 atRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\natRest = position;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 atRest; uniform vec3 shineTone; uniform vec2 shineLook; uniform vec3 shineAt[${SPOTS}]; uniform vec3 shineSize[${SPOTS}]; uniform float shineSide;
-float shining() { vec3 p = vec3(shineSide == 0.0 ? abs(atRest.x) : atRest.x * shineSide, atRest.yz); float d = 9.0; for (int i = 0; i < ${SPOTS}; i++) { float e = length((p - shineAt[i]) / shineSize[i]); float h = clamp(0.5 + 0.5 * (d - e) / 0.25, 0.0, 1.0); d = mix(d, e, h) - 0.25 * h * (1.0 - h); } return (1.0 - smoothstep(0.9, 1.02, d)) * smoothstep(0.004, 0.012, p.x); }`)
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lit = shining(); diffuseColor.rgb = mix(diffuseColor.rgb, shineTone, lit * shineLook.x);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shineTone * lit * shineLook.y;');
-    };
-    m.customProgramCacheKey = () => `shine-${part}`; m.needsUpdate = true;
-  }
-  return (load) => { const g = greenAt(load); tone.value.set(...g.tone); look.value.set(list.length ? g.cover : 0, list.length ? g.glow : 0); };
+  stage.lifter.work(lift.muscles ?? [], lift.lights ?? null);
+  const tone = { value: new T.Vector3() }, look = { value: new T.Vector2() }, m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    was?.call(m, sh, r); Object.assign(sh.uniforms, { shineTone: tone, shineLook: look });
+    sh.fragmentShader = SWAP.reduce((c, [from, to]) => c.replace(from, to), sh.fragmentShader).replace('#include <common>', '#include <common>\nuniform vec3 shineTone; uniform vec2 shineLook;');
+  };
+  m.customProgramCacheKey = () => 'shine'; m.needsUpdate = true;
+  return (load) => { const g = greenAt(load); tone.value.set(...g.tone); look.value.set(g.cover, g.glow); };
 }
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
