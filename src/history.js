@@ -22,8 +22,10 @@ export class History {
     this.db = backend;
   }
 
-  /** Keep a ride. @param {{startedAt: number, sum: object, samples: object[], extra?: object}} r */
+  /** Keep a ride, unless it is here already with more of it: an old page can still hold it as it was. @param {{startedAt: number, sum: object, samples: object[], extra?: object}} r */
   async save({ startedAt, sum, samples, extra = {} }) {
+    const had = await this.db.get(startedAt);
+    if (had && !had.discarded && (had.samples?.length ?? 0) > samples.length) return;
     await this.db.put({ id: startedAt, sum, samples, ...extra });
   }
 

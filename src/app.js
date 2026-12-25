@@ -77,7 +77,7 @@ import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { goesOn } from './form.js';
 import { History, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
-import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf, withTalk } from './ride-keep.js';
+import { discardPast, fileLeftovers, keepRide as fileRide, putBack, rideFromLog, spanOf } from './ride-keep.js';
 import { setupFinish } from './finish.js';
 import { Sensed } from './sensed.js';
 import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
@@ -712,22 +712,16 @@ function comeBack() {
 async function keepRide() {
   const { ride } = open;
   open = null;
-  RideLog.mark(phone, { open: false }); // first, so a page closed right here still files it
-  if (!shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return;
-  countRide(phone, ride.sum, todayIso());
-  try {
-    if (!pastRides) throw new Error('this browser keeps no rides');
-    await pastRides.save(withTalk(ride, talk?.report));
-    RideLog.filed(phone, RideLog.KEY, new Date(ride.startedAt).toISOString());
-    if (!riding) finish.say('saved', ride.sum.moving);
-  } catch (err) {
-    note('history-error', { error: String(err) });
-    if (!riding) finish.say('failed', ride.sum.moving);
-  }
+  if (!shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return void RideLog.mark(phone, { open: false });
+  if (log.data.startedAt && Date.parse(log.data.startedAt) === ride.startedAt) saveLog(); // the last seconds, if there is room again
+  const how = await fileRide({ storage: phone, history: pastRides, ride, today: todayIso(), note, report: talk?.report });
+  unkept = how === 'unkept';
+  if (!riding) finish.say(how, ride.sum.moving);
   kept = ride.startedAt;
   await renderHistory();
   updates?.look();
 }
+let unkept = false; // the last ride is only in this page: no room for it on the phone
 let kept = null; // the last ride kept, for See it
 let thrown = null; // the last ride discarded, for Undo
 let filing = null; // it being filed as discarded: Undo waits for it
@@ -807,6 +801,7 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   records = new RecordWatch(demo ? SIM_BESTS : loadBests(phone));
   laps.start(resumeData?.laps);
   open = null;
+  unkept = false;
   missed = 0;
   warned = false;
   health.set('room', null);
@@ -1086,8 +1081,8 @@ async function main() {
     startDemo(new LogReplay(saved.samples));
   });
   window.addEventListener('beforeunload', (e) => {
-    if (!riding || leaving) return;
-    saveLog();
+    if ((!riding && !unkept) || leaving) return;
+    if (riding) saveLog();
     e.preventDefault(); // Chrome asks before leaving mid-ride
   });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1127,7 +1122,7 @@ async function main() {
     },
     onTake: takeUpdate,
   };
-  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('send-text')?.value || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   if (returned) updates.tell(!returned.changed ? FAILED_SHOWN : returned.free ? CHANGED_SHOWN : BACK_SHOWN);
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down
