@@ -6,7 +6,7 @@
  *            (1.2: a fifth nearer), metres sideways and up, and degrees a second to go on turning
  *   first, second: { round, up, near, side, high }  the same for the places the camera swings to
  *   pace: 0.8    hold, go, back: seconds at a place, getting there, coming home    swing: false   the reps alone     words: false     name: false
- *   freeze: 'top' | 'bottom' | 'first' | 'second' | a second in the clip, or false: run on
+ *   freeze: 'top' | 'bottom' | 'first' | 'second' | 'wide' (elbows too far out) | a second in the clip, or false: run on
  *   lines: false | true | 'stay'   the line or angle to hold: none, each in its turn, or all of them all the time in the main view
  *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
  *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'dial' (its plates and its number are the weight's) or 'round', lb: 30
@@ -36,6 +36,8 @@ const x = c.getContext('2d');
 const gl = document.createElement('canvas');
 const bytes = Uint8Array.from(atob(spec.body.bin), (b) => b.charCodeAt(0)).buffer;
 const body = Body.unpack(spec.body.info, Body.opened ? await Body.opened(bytes) : bytes); // squeezed since Dec 25
+const arm = body.info.bones?.find((b) => b.name === 'upperarm01.L')?.head;
+const shoulder = arm && [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of it, as swing.html has it: a red spot when too wide
 let stage, lift, spots, base, clock, was, holds, goes; // was: the lamps as the look has them
 let W = 0, H = 0, sec = 0, turned = 0, now = {};
 
@@ -86,6 +88,10 @@ function stopAt() {
   if (typeof f === 'number') return f;
   const ends = LIFTS[spec.at.lift]?.starts === 'bottom' ? { bottom: 0, top: lift.when.far } : { top: 0, bottom: lift.when.far };
   if (f in ends) return { rep: ends[f] };
+  if (f === 'wide') { // the elbows out too far, where a lift shows that
+    for (let s = 0; s < clock.length; s += 0.1) if (clock.at(s).drift > 0.99) return s + 0.4;
+    return null;
+  }
   const i = PLACES.indexOf(f);
   const look = clock.beats.find((b) => b.kind === 'look' && b.spot === i);
   return look ? look.from + (now.go ?? PACE.go) + 1 : null;
@@ -94,12 +100,16 @@ const momentAt = (s) => (typeof s === 'object' ? { rep: s.rep, go: 0, spot: null
 
 function draw() {
   const m = momentAt(stopAt() ?? sec);
-  const solved = lift.solved(m.rep);
+  const drift = m.drift ?? 0; // 0 right, 1 the elbows too wide
+  const solved = lift.solved(m.rep, drift);
+  const said = m.said == null ? null : spots[m.spot].say[m.said];
+  const mark = said?.mark?.(solved, lift.gear(solved, m.rep));
+  if (shoulder && stage.mark) stage.mark(mark?.sore ? { sore: { at: shoulder, show: Math.min(1, drift * 1.5 - 0.4) } } : {});
   const cam = swingAt(m, home(), places(), solved);
   stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), held: lift.held });
   x.drawImage(gl, 0, 0, W, H);
   if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name);
-  if (m.said != null && now.words !== false) drawMark(x, W, H, stage.project, spots[m.spot].say[m.said].mark?.(solved, lift.gear(solved, m.rep)), m.line, m.show, lift.outline(solved, m.rep));
+  if (said && now.words !== false) drawMark(x, W, H, stage.project, mark, m.line, m.show, lift.outline(solved, m.rep), { stay: m.stay, bad: said.bad });
   if (now.lines === false || m.go > 0) return;
   const round = home().round;
   if (now.lines === 'stay') for (const h of holds) drawMark(x, W, H, stage.project, { ...h.mark(goes, round), label: null, words: null }, null, 1);
