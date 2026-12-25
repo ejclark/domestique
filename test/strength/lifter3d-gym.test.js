@@ -51,3 +51,22 @@ test('the film tool draws a frame that comes back only once', () => {
   const f = frames(0, 2, 30, 0.5); assert.equal(f.n, 60); assert.equal(f.draw.length, 15); assert.equal(f.uses[20], 5); assert.equal(frames(0, 2, 30).draw.length, 60);
   assert.deepEqual(options(['a.mp4', '--draft', 'p', '--loop', '4.3']), { rest: ['a.mp4', 'p'], flags: { draft: true, loop: 4.3 } });
 });
+
+test('the weight is said in plain words under the name, the one it can really be set to', async () => {
+  const { weightWords } = await import('../../src/lifter3d/dial-stack.js'), L = { kind: 'bell', hand: 'L' }, R = { kind: 'bell', hand: 'R' };
+  assert.equal(weightWords([L, R]), '25 lb each hand'); assert.equal(weightWords([{ ...L, lb: 10 }, { ...R, lb: 10 }]), '10 lb each hand'); assert.equal(weightWords([R], 52), '52.5 lb, one hand');
+  assert.equal(weightWords([{ kind: 'bell', at: () => null }]), '25 lb'); assert.equal(weightWords([{ kind: 'bar' }]), ''); assert.equal(weightWords(undefined), '');
+});
+/** Lifts whose dumbbell stands on end or hangs so that no level view shows its number: there the words under the name carry it. */
+const WORDS_ONLY = ['goblet-squat', 'triceps', 'kickback'];
+test('in the main view of every dumbbell lift the number on at least one weight can be read at some moment of the rep', async () => {
+  const [{ loadLifts }, { perform }, { whereIs }, { readBody }, { camera }, { SPOTS, PLAIN }, { readdirSync }] = await Promise.all([import('../../src/lifter3d/lifts/index.js'), import('../../src/lifter3d/lifts/move.js'), import('../../src/lifter3d/lifts/where.js'), import('../../tools/lifter3d/body.mjs'), import('../../src/lifter3d/swing.js'), import('../../src/lifter3d/spots.js'), import('node:fs')]);
+  const body = await readBody(), bad = [];
+  for (const f of readdirSync(new URL('../../src/lifter3d/lifts/', import.meta.url))) {
+    if (/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f)) continue; const id = f.slice(0, -3), lift = (await loadLifts([id]).catch(() => ({})))[id], bells = (lift?.gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length) continue;
+    const show = perform(lift, body), c = camera({ at: [0, 0.8, 0], tall: 2, ...(SPOTS[id] ?? PLAIN).main }), v = c.from.map((x, i) => x - c.to[i]);
+    const best = Math.min(...[0, 0.5, 1].flatMap((k) => bells.map((g) => { const a = whereIs(g, show.by(k), k).axis; return (Math.acos(Math.abs(a.reduce((t, x, i) => t + x * v[i], 0)) / Math.hypot(...a) / Math.hypot(...v)) * 180) / Math.PI; })));
+    if (best > 57 !== WORDS_ONLY.includes(id)) bad.push(`${id} ${best.toFixed(0)}`); // past 57 degrees the number is squeezed to less than about half its width
+  }
+  assert.deepEqual(bad, []);
+});

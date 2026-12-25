@@ -4,6 +4,7 @@ import { SIDES, sign } from './rig.js';
 import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
 import { BENCH } from './bench.js';
 import { slab } from './shapes.js';
+import { upright } from './dial-bell.js';
 import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
 import { backdrop, makeFloor, makeLights } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
@@ -65,7 +66,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
   const touching = (solved, held) => [...still, ...SIDES.map((s) => { const b = solved.bones[foot[s]], w = turn(b.q, [0, 0, 1]), lift = Math.max(b.p[1] - 0.085, 0); return { at: [b.p[0] + w[0] * 0.05, b.p[2] + w[2] * 0.05], half: 0.17 + lift, thin: 0.42, way: [w[0], w[2]], dark: 0.85 * Math.max(1 - lift * 5, 0) }; }),
     ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = solved.grip[s], up = Math.max(g.at[1] - bellSize(lb).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
-  const bell = (pounds) => makeBell(pounds, wear, kind);
+  const loose = [], bell = (pounds) => { const b = makeBell(pounds, wear, kind); loose.push(b); return b; };
   const foot = Object.fromEntries(SIDES.map((s) => [s, body.info.bones.findIndex((b) => b.name === `foot.${s}`)]));
   /**
    * Lesson marks for the next picture. seat: { x, tone, show }, touch: 0..1 the green where head, hips and feet are held,
@@ -88,6 +89,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
+    cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of [...loose, ...SIDES.map((s) => bells[s].children[0])]) if (b) upright(b, high);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */

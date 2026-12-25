@@ -17,15 +17,15 @@ function plate({ at, thick, r: whole }) {
   p.quadraticCurveTo(-r + 0.011, s, -r + 0.028, s); p.lineTo(0, s); p.absarc(0, 0, s, Math.PI / 2, -Math.PI / 2, true); p.lineTo(-r + 0.028, -s); p.quadraticCurveTo(-r + 0.011, -s, -r * Math.cos(open), -r * Math.sin(open));
   const g = new T.ExtrudeGeometry(p, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 64 }); g.translate(0, 0, at + e); return g;
 }
-/** The face of the dial: every weight round the edge, the one it is set to big in the middle. */
-function face(lb) {
-  if (typeof document === 'undefined') return null; const n = 256, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), x = c.getContext('2d'); x.translate(n / 2, n / 2); x.rotate(Math.PI); // up is the open side of the plates
-  
-  x.fillStyle = '#0e131d'; x.fillRect(-n / 2, -n / 2, n, n); x.textAlign = 'center'; x.textBaseline = 'middle'; const turn = (2 * Math.PI) / SETTINGS.length, now = SETTINGS.indexOf(lb);
-  SETTINGS.forEach((v, i) => { x.save(); x.rotate((i - now) * turn); x.fillStyle = i === now ? '#5fd4ff' : '#8d99b0'; x.font = `700 ${i === now ? 22 : 17}px system-ui, "Liberation Sans", sans-serif`; x.fillText(String(v), 0, -104); x.restore(); });
-  x.fillStyle = '#f2f7ff'; x.font = `800 ${String(lb).length > 2 ? 70 : 92}px system-ui, "Liberation Sans", sans-serif`; x.fillText(String(lb), 0, 6);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+/** A round picture for an end of the dumbbell, drawn by paint(x, size) round its own middle. */
+function round(paint) {
+  if (typeof document === 'undefined') return null; const n = 256, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), x = c.getContext('2d'); x.translate(n / 2, n / 2); paint(x, n);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+/** The rim of the dial, fixed to the knob: a tick for every weight it can be set to, the one it stands at lit. */
+const rim = (lb) => round((x, n) => { x.fillStyle = '#0e131d'; x.fillRect(-n / 2, -n / 2, n, n); SETTINGS.forEach((v, i) => { const on = v === lb; x.save(); x.rotate(Math.PI + ((i - SETTINGS.indexOf(lb)) * 2 * Math.PI) / SETTINGS.length); x.fillStyle = on ? '#5fd4ff' : '#8d99b0'; x.fillRect(on ? -6 : -3, -124, on ? 12 : 6, 17); x.restore(); }); });
+/** The weight, as big as the end of the dumbbell lets it be. Not a real one's way: the number stays upright in the picture (`upright`), so it can be read all through a rep. */
+const number = (lb) => round((x, n) => { x.fillStyle = '#0e131d'; x.fillRect(-n / 2, -n / 2, n, n); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; const t = String(lb), big = [0, 200, 186, 0, 104][t.length]; x.font = `800 ${big}px system-ui, "Liberation Sans", sans-serif`; x.fillText(t, 0, big * 0.05); });
 /** The dumbbell set to a weight. */
 export function makeDialBell(want, paint) {
   const g = new T.Group(), { on, lb } = stackFor(want), { clear, half, knob } = DIAL, end = half - knob, cores = [];
@@ -36,8 +36,15 @@ export function makeDialBell(want, paint) {
   // a ridged knob, and the handle: a little fuller in the middle, with a soft grip
   g.add(mesh(twice([turned([[0.0001, end - 0.002], [0.05, end - 0.002], [0.052, end + 0.001], [0.052, half - 0.004], [0.049, half - 0.001], [0.043, half - 0.001], [0.043, half - 0.003], [0.0001, half - 0.003]], 48), ...Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * 2 * Math.PI, [c, s] = [Math.cos(a), Math.sin(a)]; return rod([c * 0.051, s * 0.051, end + 0.002], [c * 0.051, s * 0.051, half - 0.005], 0.0034, 8); })]), paint.steel));
   g.add(mesh([turned([[0.015, -clear], [0.0155, -clear * 0.8], [0.0165, -clear * 0.35], [0.0168, 0], [0.0165, clear * 0.35], [0.0155, clear * 0.8], [0.015, clear]], 28)], paint.grip ?? paint.bright));
-  const map = face(lb); if (map) for (const way of [1, -1]) { const m = new T.Mesh(new T.CylinderGeometry(0.0425, 0.0425, 0.0008, 48), [paint.dark, new T.MeshStandardMaterial({ map, roughness: 0.5 }), paint.dark]); m.rotation.x = (way * Math.PI) / 2; m.position.z = way * (half - 0.0024); g.add(m); }
-  g.userData = { lb, on }; return g;
+  const turning = [], disc = (r, map, way, out) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, 0.0008, 48), [paint.dark, new T.MeshStandardMaterial({ map, roughness: 0.5 }), paint.dark]), spin = new T.Group(); m.rotation.x = (way * Math.PI) / 2; m.position.z = way * (half - 0.0024 + out); spin.add(m); g.add(spin); return spin; };
+  const marks = rim(lb), big = number(lb); if (big) for (const way of [1, -1]) { disc(0.0425, marks, way, 0); turning.push(disc(0.0345, big, way, 0.0006)); }
+  g.userData = { lb, on, turning }; return g;
+}
+const Q = new T.Quaternion(), V = new T.Vector3();
+/** Turn the number on each end so its top points up in the picture. up: the picture's own up, in the room. Seen dead on from above or below the handle's line it keeps the way it had. */
+export function upright(bell, up) {
+  const { turning } = bell.userData; if (!turning?.length) return; bell.updateWorldMatrix(true, false); V.set(...up).applyQuaternion(bell.getWorldQuaternion(Q).invert()); if (Math.hypot(V.x, V.y) < 0.05) return;
+  for (const spin of turning) spin.rotation.z = Math.atan2(V.y, V.x);
 }
 /**
  * The stand, its middle on the floor at the origin, with the plates that stayed behind: one molded piece, a solid middle and at each

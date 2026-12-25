@@ -57,3 +57,9 @@ Copy `tools/lifter3d/page.html` for a new lift and swap the pose. No page is nee
 
 ## From the leg job's angles.json
 It fits. Map: `pelvisLean`/`chestLean`/`headLean` are forward-positive, so `facing(-lean)`; a standing lifter faces −x here, so forward cm become −x; hip, ankle and hand cm scale by this body's leg over the drawing's; `sole` is the heel lift. **Missing for 3D:** how far out each knee, foot, elbow and hand is (its `across` note has the general widths), and which way the palm faces.
+
+## Reading the weight
+Every dumbbell lift's main view stands where the number on at least one weight can be read; a test measures it. The number turns to stay
+upright in the picture through the rep (`dial-bell.js` `upright`, called by `stage.draw`), which a real one doesn't do. The weight is also
+said in words under the lift's name: `drawName(x, W, H, name, weightWords(lift.gear, lb))`, "25 lb each hand". Three lifts hold the
+dumbbell on end, so there only the words carry it.

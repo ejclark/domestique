@@ -99,7 +99,7 @@ const front = (more = {}) => (s) => ({ ...whole(s), round: facingOf(s).front - 1
 const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02, 0]), ...HEAD_END, tall: 1.24, slide: 0.32, ...more });
 /** From straight above a lifter on his back, all of him from the knees and shoes to the top of the head. */
 const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 0.08, s.joints[d].ankle[0] - 0.24]), lo = Math.min(...x), hi = s.joints.crown[0] + 0.05; return { at: [(lo + hi) / 2, both(s, 'shoulder')[1], 0], ...HEAD_END, tall: hi - lo + 0.12, slide: 0.52 }; };
-const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
+const lunge = (id) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
   // high enough to see the chest work, not so high that up stops reading as up
@@ -114,7 +114,7 @@ export const SPOTS = {
       { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
     ],
   },
-  'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
+  'cs-row': { main: { round: -42, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
   // low and nearly square on, so level thighs look level
   'goblet-squat': {
     main: { round: 10, up: 2 },
@@ -125,10 +125,10 @@ export const SPOTS = {
   },
   'bodyweight-squat': { main: { round: 10, up: 2 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
   'split-squat': lunge(), 'reverse-lunge': lunge(),
-  'rfe-split-squat': { ...lunge(), main: { round: -90, up: 6 } }, 'rfe-1half': { ...lunge(), main: { round: -90, up: 6 } },
-  'calf-raise': { main: { round: 0, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
+  'rfe-split-squat': { ...lunge(), main: { round: -48, up: 6 } }, 'rfe-1half': { ...lunge(), main: { round: -48, up: 6 } },
+  'calf-raise': { main: { round: -40, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
   'sl-rdl': { main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front({ up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03, (s) => facingOf(s).front - 12) }] }] },
-  row: { main: { round: -14, up: 7 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
+  row: { main: { round: -38, up: 7 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
   triceps: { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.12, 0]), round: 80, up: 6, tall: 1.15, slide: 0.33 }), say: [{ line: 'Elbows point forward', mark: elbowsIn }] }] },
   'face-pull': { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   'band-pull-apart': { main: { round: 72, up: 8 }, spots: [{ when: 'far', seat: above({ round: 90 }), say: [{ line: 'Arms straight out to a T', mark: armsWide }] }] },
@@ -136,8 +136,10 @@ export const SPOTS = {
   'seated-ohp': { main: { round: 52, up: 10 }, ours: 'no sheet yet: from the side a hand that drifts in or out over the elbow does not show', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
   ohp: { main: { round: 52, up: 8 }, ours: 'as the seated one', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
 };
-/** From nearly in front, so both biceps show at the top and the plates pass under his chin, not over his face. */
+/** Halfway round to the front, so both arms and the number on the end of a weight show (Eric could not read it from straight on). */
 for (const id of ['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl'])
-  SPOTS[id] = { main: { round: 80, up: 5 }, spots: [] };
+  SPOTS[id] = { main: { round: 45, up: 20 }, spots: [] };
+for (const id of ['db-hip-thrust', 'rear-delt-fly']) SPOTS[id] = { main: { round: 40, up: 5 }, spots: [] };
+SPOTS['lean-lateral-raise'] = { main: { round: 64, up: 5 }, spots: [] };
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };
