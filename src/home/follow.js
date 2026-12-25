@@ -64,19 +64,23 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const rows = { ride: records('ride'), lift: records('lift') };
     const { rideCame, liftCame } = await import('./arrive.js');
     const run = async () => {
-      const came = [];
+      let some = false;
+      const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
         busy: () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token,
-        came: (kind, row, had) => came.push([kind, row, had]),
+        // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
+        came: (kind, row, had) => {
+          some = true;
+          if (kind === 'lift') liftCame(storage, row);
+          else if (row.discarded) gone.push([row, had]);
+          else rideCame(storage, row, had);
+        },
       });
-      const kept = came.some(([k]) => k === 'ride') ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
-      for (const [kind, row, had] of came) {
-        if (kind === 'lift') liftCame(storage, row);
-        else rideCame(storage, row, had, kept.filter((x) => x.id !== row.id).map((x) => x.sum ?? {}));
-      }
+      const kept = gone.length ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
+      for (const [row, had] of gone) rideCame(storage, row, had, kept.map((x) => x.sum ?? {}));
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
-      if (came.length) dispatchEvent(new CustomEvent('domestique:came'));
+      if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
     };
     return navigator.locks ? navigator.locks.request('domestique-home', run) : run();

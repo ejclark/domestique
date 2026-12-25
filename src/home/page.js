@@ -115,7 +115,7 @@ export async function leave(how, { home, storage, get, tried = false }) {
       await ask('/me', { method: 'DELETE' });
     } catch (err) {
       if (!(err instanceof SignedOut)) return 'No answer, so it may not be deleted. Try again in a minute.';
-      if (!tried) { // signed out elsewhere or off the list: this phone can't delete it
+      if (!tried) { // this phone's sign-in is gone: it can't delete anything
         storage.removeItem(K.homeSignIn);
         return NOT_IN;
       }
