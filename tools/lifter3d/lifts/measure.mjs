@@ -136,6 +136,11 @@ export function report(lift) {
     const [a, b] = gear; if (a && b) { const d = len(sub(a.w.at, b.w.at)); if (d < 0.15 && Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.8) { const along = Math.abs(dot(sub(a.w.at, b.w.at), unit(a.w.axis))), across = Math.sqrt(Math.max(d * d - along * along, 0)); if (along < 0.29 && across < 0.16) note('the two dumbbells into each other', 0.164 - across, k, ''); } else if (Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.9) { const v = sub(a.w.at, b.w.at), along = Math.abs(dot(v, unit(a.w.axis))), across = Math.sqrt(Math.max(len(v) ** 2 - along * along, 0)); if (along < 0.29 && across < 0.15) note('the two dumbbells into each other', 0.164 - across, k, ''); } }
     for (const { w, g } of gear) { const low = w.at[1] - (g.r ?? 0.082) * Math.sqrt(1 - unit(w.axis)[1] ** 2) - 0.146 * Math.abs(unit(w.axis)[1]); note('a dumbbell through the floor', -low, k, ''); }
   }
+  // a bar across the body: at every place along it, is it between the front and the back of him?
+  if (!lift.bench && lift.gear?.some((g) => g.kind === 'bar')) for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+    const s = S(k).s, w = whereIs(lift.gear.find((g) => g.kind === 'bar'), s, k), near = allSkin.at(s).map((p, n) => [p, bones[n]]).filter(([p, b]) => Math.abs(p[1] - w.at[1]) < 0.02 && !/wrist|finger|metacarpal|lowerarm/.test(b));
+    for (let z = -0.3; z <= 0.3; z += 0.04) { const x = near.filter(([p]) => Math.abs(p[2] - z) < 0.025).map(([p]) => p[0]); if (x.length > 3) note('the bar through him', Math.min(Math.max(...x) - w.at[0], w.at[0] - Math.min(...x)) + 0.0135, k, ''); }
+  }
   for (const [what, { d, k }] of Object.entries(deepest)) bad(what, `${r1(d * 100)} cm at k ${k}`, 'touching at most');
   // ---- the weight's way: slower down than up, no jerk, no kink
   const N = 200, dt = show.total / N, hand = lift.near ?? S(0).names.near, w = Array.from({ length: N }, (_, i) => { const m = show.at(i * dt); m.solved = unturned(m.solved, lift); const g = (lift.gear ?? []).find((x) => ['bell', 'bar'].includes(x.kind)), G = g && whereIs(g, m.solved, m.k); return { t: i * dt, k: m.k, push: m.push, load: m.load, p: G ? G.at : lift.track ? lift.track(m.solved) : m.solved.grip[hand].at }; });
