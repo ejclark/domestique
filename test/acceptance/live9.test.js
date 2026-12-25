@@ -102,7 +102,9 @@ test('F-46: plannedLine only under a near-max ease on a plan step, never in a re
 // F-47 (held-out v2) "Coached by heart rate: how long have I been in my band?" Key: the minutes the voice
 // says ("8 minutes in band so far"), on screen and named as the band's, not the zone minutes.
 test('F-47: a heart-rate ride shows time in your band, the same minutes the voice says', () => {
-  const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', persona: 'steady', at: 660 });
+  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', persona: 'steady', at: 660 });
+  // said aloud only by a rider's own choice of status cue; a rider on target is left alone (critics, ADR 0088)
+  const heard = replay({ plan: 'steady', mode: 'hr', persona: 'steady', seconds: 661, cueSec: 60 }).lines.filter((l) => l.spoken && l.t > 640000).map((l) => l.text);
   const shown = /Time in your band: (\d+) min/.exec(screen);
   assert.ok(shown, screen);
   const spoken = heard.map((h) => /(\d+) minutes in band so far/.exec(h)).find(Boolean);

@@ -45,7 +45,8 @@ export const DEAF_MS = 10000;
 /** After the start line, so the two don't run together. */
 export const OFF_MS = 6000;
 /** Android gives a page silence, not an error, while a call has the microphone (developer.android.com, Sharing audio
- * input), so a mic that is on and has not heard one word by now, with a question asked, is worth a line. */
+ * input), so a mic that is on and has not heard one word by now, with a question gone unanswered, is worth a line. A rider who was
+ * asked nothing may just be quiet: the same line then is a fault alarm with no fault (critics, ADR 0088). */
 export const NOTHING_MS = 60000;
 /** Trouble is said this many times a ride at most, so a flaky signal doesn't turn the coach into an alarm. */
 const MOST = 2;
@@ -53,7 +54,7 @@ export const OFF_SAID = "My microphone is off, so I can't hear you. Tap the micr
 /** A practice ride leaves the microphone off, because that is where the app is shown to other people. */
 export const PRACTICE_SAID = 'This is a practice ride, so my microphone is off. Tap the microphone at the top to talk.';
 export const HEAR_AGAIN = 'I can hear you now.';
-export const NOTHING_SAID = "I haven't heard anything yet. If you're talking, a call may have the microphone.";
+export const NOTHING_SAID = "I haven't heard you. If you answered, a call may have the microphone.";
 
 /** What the ride says about its own microphone, each line at most once or twice. */
 export class RideMic {
@@ -77,7 +78,7 @@ export class RideMic {
   /**
    * A line to say now, or null. Called every couple of seconds.
    * @param {number} now @param {{on: boolean, wordsAt: number, asked: boolean}} o on: the mic is meant to be on;
-   *   wordsAt: when any words last came in; asked: the coach has asked its first question
+   *   wordsAt: when any words last came in; asked: a question of the coach's got no answer
    */
   next(now, { on, wordsAt, asked }) {
     if (!on) return this.offLine && now - this.began >= OFF_MS ? this.offLine : null;

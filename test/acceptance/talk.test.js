@@ -78,8 +78,8 @@ test('a missing sensor is said as missing, never as zero', () => {
 test('time left comes from the workout; a free ride says it has no end', () => {
   const plan = new Plan([{ kind: 'warmup', sec: 300 }, { kind: 'work', sec: 180, rep: 1 }, { kind: 'cooldown', sec: 120 }]);
   plan.tick(120000, true);
-  assert.equal(answer('left', steady({ plan })), '3 minutes left in this step, 8 minutes in the workout.');
-  assert.equal(answer('next', steady({ plan })), 'Next: Interval 1 of 1, 3 minutes, 212 to 240 watts.');
+  assert.equal(answer('left', steady({ plan })), '3 minutes left, 8 minutes in the workout.');
+  assert.equal(answer('next', steady({ plan })), 'Next: Interval, 3 minutes, 212 to 240 watts.');
   assert.equal(answer('left', steady()), 'No workout is set, so nothing is counting down. You have ridden 12 minutes.');
   assert.match(answer('next', steady()), /No workout is set/);
 });

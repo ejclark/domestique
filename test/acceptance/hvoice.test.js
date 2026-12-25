@@ -156,13 +156,13 @@ test('Q (held-out): My power meter goes silent mid-interval, coached by power. W
 });
 
 test('Q (held-out): ...and what do I hear, and what does the coach fall back to?', () => {
-  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).say, 'Keep riding, power signal lost. Keep the effort by feel now: the same effort as the last few minutes. Steps still change on time.');
-  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: false }).say, 'Keep riding, power signal lost. Keep the effort by feel now: the same effort as the last few minutes.');
+  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).say, 'Keep riding, power lost. Go by feel: the same effort as the last few minutes.');
+  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: false }).say, 'Keep riding, power lost. Go by feel: the same effort as the last few minutes.');
   assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).kind, 'step', 'never dropped behind a routine line');
-  assert.equal(lossLine('power', 'lost', { mode: 'hr', planned: true }).say, 'Power signal lost. Heart rate still leads; ride on.');
-  assert.equal(lossLine('hr', 'lost', { mode: 'power', planned: true }).say, 'Heart rate signal lost. Power still leads; ride on.');
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true }).say, 'Keep riding, heart rate signal lost. Ride by feel now: the same effort as the last few minutes. Steps still change on time.');
-  assert.equal(lossLine('power', 'back', { mode: 'power', planned: true }).say, 'Power back. Coaching resumes.');
+  assert.equal(lossLine('power', 'lost', { mode: 'hr', planned: true }).say, 'Power lost. Keep riding.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'power', planned: true }).say, 'Heart rate lost. Keep riding.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true }).say, 'Keep riding, heart rate lost. Go by feel: the same effort as the last few minutes.');
+  assert.equal(lossLine('power', 'back', { mode: 'power', planned: true }).say, 'Power back.');
   assert.equal(lossLine('hr', 'back', { mode: 'power', planned: true }).say, 'Heart rate back.');
 });
 

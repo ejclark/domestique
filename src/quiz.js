@@ -17,8 +17,8 @@
 import { gradeTime, timeSaid, effortSaid, placeSaid, timeChoices, verdictSaid } from './quiz-words.js';
 import { K } from './saved.js';
 
-/** Asked first, in place of the opening question. Said twice at most. */
-export const PLACE = 'Quick question to get us going. Are you on the trainer, or out on the road?';
+/** Asked first, in place of the opening question. Once: a second time was nagging in the warm-up (critics, ADR 0088). */
+export const PLACE = 'Are you on the trainer, or out on the road?';
 export const ON_TRAINER = "Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.";
 export const ON_ROAD = 'Eyes on the road, then. No questions from me.';
 export const NO_MORE = 'Okay, no more questions this ride.';
@@ -29,11 +29,14 @@ export const ASKS = {
   effort: 'How hard is this, one to ten?',
   open: 'What do you feel most right now?',
 };
+/** The question beside its answers, where they are tapped. */
+export const SHORT = { place: 'Where are you riding?', left: 'Time left in this one?', ridden: 'Ridden so far?', effort: 'How hard, 1 to 10?', open: 'What do you feel most?' };
 /** Tapped in one go, each a finger wide. */
 const EFFORTS = ['2', '4', '6', '8', '10'];
 
 export const START_MS = 15000;
-const PLACE_AGAIN_MS = 75000;
+/** Asked this often, a time it was cut off aside. */
+const PLACES = 1;
 /** Between two questions in the warm-up, and before the first. */
 const FRESH_GAP_MS = 60000;
 /** On a ride with no workout: fresh until here, unless it gets hard sooner; from there a steady ride is asked too. */
@@ -105,7 +108,7 @@ export class Quiz {
 
   /** Should the coach's other opening lines give way? While a hard part still has a question to come, and in a rest being written down. @param {number} now */
   holds(now) {
-    if (this.open || (this.state === 'ask' && this.places < CUTS)) return true;
+    if (this.open || (this.state === 'ask' && this.places < PLACES)) return true;
     return this.state === 'on' && ((this.stretch?.phase === 'work' && this.queue.work.length > 0) || Boolean(this.rest && now - this.rest.at <= REST_KEEP_MS));
   }
 
@@ -189,9 +192,9 @@ export class Quiz {
   next(f, now, o = {}) {
     if (this.state === 'off' || this.open || f.paused || f.hot || f.choice) return null;
     if (this.state === 'ask') {
-      if (this.places >= CUTS) return null;
-      if (now - (this.places ? this.askedAt : this.began) < (this.places ? PLACE_AGAIN_MS : START_MS) || !this.room(f)) return null;
-      return { id: 'place', text: PLACE, answers: [{ text: 'Trainer' }, { text: 'Road' }, { text: 'Not now' }] };
+      if (this.places >= PLACES) return null;
+      if (now - this.began < START_MS || !this.room(f)) return null;
+      return { id: 'place', text: PLACE, short: SHORT.place, answers: [{ text: 'Trainer' }, { text: 'Road' }, { text: 'Not now' }] };
     }
     if (!this.room(f)) return null;
     return this.effortAsk(f, now) ?? this.checkAsk(f, now, { ...o, elapsedMs: f.elapsedMs });
@@ -205,7 +208,7 @@ export class Quiz {
     if (!id) return null;
     const ask = id === 'left' && !f.step ? 'ridden' : id;
     const answers = ask === 'effort' ? EFFORTS.map((text) => ({ text })) : ask === 'open' ? [{ text: 'Not now' }] : timeChoices(this.clock(ask, f), (this.n + this.turn) % 3);
-    return { id: ask, text: ASKS[ask], answers };
+    return { id: ask, text: ASKS[ask], short: SHORT[ask], answers };
   }
 
   /** One about a new feature, only where it can't touch what the others measure. */

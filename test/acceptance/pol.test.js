@@ -35,7 +35,7 @@ test('Q (live-04): what happens next? The next line names the step once, not "Ne
 
 test('Q (live-07): a rest says one target everywhere in the workout panel and voice: under 110 W', () => {
   const four = liveScreen(task('live-04').state);
-  assert.match(four.heard.join(' '), /then ease under 110 watts/, 'the heads-up says the same ceiling as the panel');
+  assert.match(four.heard.join(' '), /Rest in 10 seconds\./, 'the heads-up says a rest is near, and leaves its ceiling to the rest');
   const seven = liveScreen(task('live-07').state).screen;
   assert.match(seven, /Rest {3}Under 110 W/);
   const panel = seven.slice(seven.indexOf('[Workout panel]'), seven.indexOf('[Main panel]'));

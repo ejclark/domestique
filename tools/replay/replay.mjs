@@ -45,7 +45,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  *   (near max then sits past it, heart-guard.js); default the owner's ratio to max (173 of 190), null for a
  *   rider who never set one (the coach then has none; the rider's heart still uses the ratio)
  * @property {{driftPct?: number, hrShift?: number}} [heart] a rider whose heart runs hotter than their line (riders.mjs)
- * @property {number} [cueSec] status cue spacing on a steady ride, 0 for off
+ * @property {number} [cueSec] status cue spacing on a steady ride; 0, off, as the app starts
  * @property {number} [seconds] how long to ride; defaults to the plan plus a minute
  * @property {number} [seed]
  */
@@ -57,7 +57,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  *   ridden: the reading of each second, for a group replay (group.mjs) to share between riders
  */
 export function replay(o = {}) {
-  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 60, seed = 7 } = o;
+  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 0, seed = 7 } = o;
   const lthr = o.lthr === undefined ? Math.round((maxHr * 173) / 190) : o.lthr; // the owner's ratio when unset
   const restoreDom = installFakeDom();
   const realNow = Date.now;

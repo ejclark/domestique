@@ -1,3 +1,4 @@
 {
-  "_about": "Key-lock findings accepted on purpose: finding id (as check.mjs prints it) -> why a reader can still get there, or which stream owns the fix. An entry that no longer occurs fails the test, so remove it when the key or screen changes. See docs/key-lock.md."
+  "_about": "Key-lock findings accepted on purpose: finding id (as check.mjs prints it) -> why a reader can still get there, or which stream owns the fix. An entry that no longer occurs fails the test, so remove it when the key or screen changes. See docs/key-lock.md.",
+  "set-03 must[0] 60 min": "The hint says \"about an hour\"; a rider who answers in minutes says the same thing. It was on the screen only by chance, from the status cue box that started at 60."
 }

@@ -34,22 +34,23 @@ test('F-1: strap silent on a heart-rate workout: ride by power, the step\'s watt
   assert.match(screen, /\[Effort control\] −1% {3}no signal/);
   assert.doesNotMatch(screen, /\d+–\d+ bpm|under \d+ bpm/, 'no heart-rate target while the strap is gone');
   assert.doesNotMatch(screen, /All clear|follow HR|follow power|Drink: heart rate/);
-  assert.match(said(heard), /Keep riding, heart rate signal lost\. Ride by power now: 212 to 240 watts\. Steps still change on time\./);
+  assert.match(said(heard), /Keep riding, heart rate lost\. Go by power: 212 to 240 watts\./);
 });
 
 // F-1 "Steady heart-rate ride, the strap went quiet. What now?" Key: the power that held heart rate there, about N W.
 // And with no power either: by feel, the same effort as before; in an interval, its feel out of 10.
 test('F-1: strap silent on a steady ride: the minute-before power, else by feel with a feel cue', () => {
-  const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 1500, drop: { hr: 1440 } });
+  const { heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 1465, drop: { hr: 1440 } });
+  assert.match(said(heard), /Keep riding, heart rate lost\. Go by power: about \d+ watts\./);
+  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 1500, drop: { hr: 1440 } });
   assert.match(screen, /Check: No heart rate signal: ride by power, about \d+ W/);
   assert.match(screen, /Steady ride {3}By power: about \d+ W/);
   assert.doesNotMatch(screen, /145–160 bpm|All clear|in your band/i);
-  assert.match(said(heard), /No heart rate signal\. Ride by power now: about \d+ watts\./, 'the minute status line says it too');
   const both = liveScreen({ plan: 'steady', mode: 'hr', at: 1500, drop: { hr: 1440, power: 1400 } }).screen;
   assert.match(both, /Check: No heart rate signal: ride by feel, same effort as before/);
   const feel = fallbackTarget({ mode: 'hr', kind: 'hr', step: stepAt('vo2', 600000), ftp: 200, powerOk: false });
   assert.equal(feel.screen, 'ride by feel, 6–7 of 10 (10 = all out)');
-  assert.equal(feel.say, 'Ride by feel now: 6 to 7 out of 10, where 10 is all out');
+  assert.equal(feel.say, 'Go by feel: 6 to 7 out of 10');
 });
 
 // F-2 "Coached by power, the pedals went quiet mid-interval. What do I do?"
@@ -60,7 +61,7 @@ test('F-2: power silent mid-interval: keep the effort by feel, and nothing says 
   assert.match(screen, /Interval 1 of 5 {3}By feel: 6–7 of 10/);
   assert.match(main(screen), /POWER no power signal\n6–7 of 10 \(10 = all out\)\n-- W keep it by feel/);
   assert.doesNotMatch(screen, /follow power|All clear|212–240 W|▲|✓ on target/);
-  assert.match(said(heard), /Keep riding, power signal lost\. Keep the effort by feel now: 6 to 7 out of 10, where 10 is all out\. Steps still change on time\./);
+  assert.match(said(heard), /Keep riding, power lost\. Go by feel: 6 to 7 out of 10\./);
 });
 
 // F-2 "...and on a long steady block?" Key: by heart rate, the heart rate of the minute before (it settles in
@@ -70,7 +71,7 @@ test('F-2: power silent on a steady block: by heart rate when it can steer, neve
   const anchors = { hr: 190, lthr: 173, power: 200 };
   const hr = fallbackTarget({ mode: 'power', kind: 'power', step: block, ftp: 200, hrOk: true, recentHr: 164.6, anchors });
   assert.equal(hr.screen, 'keep the effort by heart rate, about 165 bpm');
-  assert.equal(hr.say, 'Keep the effort by heart rate now: about 165 beats');
+  assert.equal(hr.say, 'Go by heart rate: about 165 beats');
   assert.equal(fallbackTarget({ mode: 'power', kind: 'power', step: block, ftp: 200, hrOk: true, recentHr: 186, anchors }).by, 'feel');
   assert.equal(fallbackTarget({ mode: 'power', kind: 'power', step: stepAt('vo2', 600000), ftp: 200, hrOk: true, recentHr: 160, anchors }).by, 'feel', 'a 3 min effort is too short for heart rate');
   assert.equal(fallbackTarget({ mode: 'power', kind: 'power', step: stepAt('vo2', 600000, 200000), ftp: 200, anchors }).screen, 'keep the effort by feel, spin easy');
@@ -83,7 +84,7 @@ test('F-29: strap lost on a power ride: one plain line that power still leads', 
   assert.match(main(screen), /HEART RATE no heart rate signal/);
   assert.match(screen, /Hold 212–240 W/, 'the power coaching is untouched');
   assert.doesNotMatch(screen, /All clear/);
-  assert.match(said(heard), /Heart rate signal lost\. Power still leads; ride on\./);
+  assert.match(said(heard), /Heart rate lost\. Keep riding\./);
 });
 
 // F-21 (live-06) "Fading in a threshold interval, heart rate 189 of 190: am I where I should be?"

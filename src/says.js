@@ -3,7 +3,8 @@
  * next, push or ease, a heart rate near its max and a lost sensor are always said, so they have no switch here.
  *
  * "How you're doing" is the status cue, which already has its seconds in Coaching and a row in Adjust: its switch reads and
- * writes that one number (0 is off), so the three always agree.
+ * writes that one number (0 is off), so the three always agree. Off until it is asked for: on target the coach is quiet, and a rider in
+ * the band heard their numbers read out twenty times in twenty minutes (critics, ADR 0088).
  */
 import { K, phone } from './saved.js';
 import { savedPicks } from './lab-state.js';
@@ -12,7 +13,7 @@ export const SAYS = [
   { id: 'records', name: 'New bests', line: 'You beat your best power for 1 minute or longer' },
   { id: 'laps', name: 'Laps', line: 'Each lap\u2019s time, power and heart rate as it ends', on: true },
   { id: 'mid', name: 'Halfway and last minute', line: 'During an interval', on: true },
-  { id: 'minute', name: 'How you\u2019re doing', line: 'Every minute, on a ride with no workout', on: true },
+  { id: 'minute', name: 'How you\u2019re doing', line: 'Every minute, on a ride with no workout' },
   { id: 'facts', name: 'Zone facts', line: 'What your effort level means, on an easy stretch', on: true },
 ];
 

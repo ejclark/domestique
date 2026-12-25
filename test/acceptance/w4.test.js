@@ -31,10 +31,13 @@ test('Q: While my heart rate is already coming down (screen in blue), does the v
 });
 
 test('Q: If I ride a rest too hard right after the coach finishes a long line, do I still hear about it?', () => {
-  // the ignorer rides rests hot; the warning came 8 s in, while the rest's own line still played, and was lost
-  const r = replay({ persona: 'ignorer', plan: 'vo2', mode: 'power', seconds: 800 });
+  // the ignorer rides rests hot; the warning came 8 s in, while the rest's own line still played, and was lost. It waits for
+  // that line to end and to work: a second later it only repeated it to a rider already easing (critics, ADR 0088)
+  const r = replay({ persona: 'ignorer', plan: 'vo2', mode: 'power', seconds: 900 });
   assert.equal(r.score.droppedUrgent, 0, JSON.stringify(r.lines.filter((l) => !l.spoken)));
-  assert.ok(r.lines.some((l) => l.spoken && /^It's a rest\. Ease/.test(l.text)));
+  const rest = r.lines.find((l) => /^Rest\. Ease/.test(l.text));
+  const again = r.lines.find((l) => l.spoken && l.t > rest.t && /^(It's a rest\. )?Ease under/.test(l.text));
+  assert.ok(again && again.t - rest.t >= 15000 && again.t - rest.t <= 60000, `${(again?.t - rest.t) / 1000} s after it`);
 });
 
 test('Q: On a short interval coached by heart rate, does the voice ever push me harder? (severity 4, Dec 19)', () => {
@@ -53,9 +56,8 @@ test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call m
   const said = r.lines.filter((l) => l.spoken).map((l) => l.text);
   assert.deepEqual(said.filter((t) => /watts, (under|over|on) target|(Easing|Bumping) the rest of the ride/.test(t)), []);
   assert.deepEqual(disagreeing(r), []);
-  // the VO2 credit still comes when earned (time over 106% of FTP with a power meter); a miss is told in beats,
-  // the peak against the ceiling the screen showed, never "stayed under 212 watts" (arc eval W-2, Dec 20)
-  assert.ok(said.some((t) => /That one (added \d+ seconds of VO2 work|peaked at \d+ beats)|Peaked at \d+, still under \d+/.test(t)));
+  // room to go harder is told as the next one starts, never "stayed under 212 watts" (arc eval W-2, Dec 20; critics, ADR 0088)
+  assert.ok(said.some((t) => /^Go\. A bit harder than the last one\. Stay under \d+ beats\./.test(t)));
   assert.deepEqual(r.lines.filter((l) => l.spoken && l.kind === 'step' && /\bwatts\b/.test(l.text)).map((l) => l.text), []);
   // by power the verdict stays, as TrainerRoad shows after each interval
   const p = replay({ persona: 'steady', plan: 'vo2', mode: 'power', seconds: 800 });

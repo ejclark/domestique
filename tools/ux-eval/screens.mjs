@@ -26,7 +26,6 @@ import { Director } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
 import { PLANS, planSec } from '../../src/plan.js';
 import { closingLine } from '../../src/bookends.js';
-import { minuteCue } from '../../src/cue.js';
 import { RideStats } from '../../src/metrics.js';
 import { renderInstructions } from '../../src/instructions.js';
 import { watchItems, watchText, lossLine, fallbackTarget, recentAvg, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
@@ -191,7 +190,6 @@ export function liveScreen(o) {
       phase = u.phase;
       workout.tick({ now: vt, live, phase });
       if (u.cue) say(u.cue, 'nudge');
-      if ((!workout.plan || workout.plan.done) && sec % 60 === 0) { const line = minuteCue(live, coach, fallback); if (say(line, 'info')) coach.told(line); }
       // the spotlight speaks as the app's does (spotlight.js showSpotlight): a near-max line, drift, balance
       const vNow = mode === 'hr' ? live.hr : live.watts;
       const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked });

@@ -17,7 +17,9 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-said { box-sizing: border-box; height: var(--strip); margin: 0; padding: 0 12px; align-content: center; overflow: hidden; font-size: 16px; line-height: 1.2; font-weight: 700;
   color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
 .talk-said[data-long='true'] { font-size: 14px; line-height: 1.15; }
-.talk-canned { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.talk-canned { display: grid; grid-auto-flow: column; grid-template-columns: 72px; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+/* what the answers answer, in the same row, so the strip is no taller and nothing above it moves */
+.talk-of { align-self: center; max-height: var(--strip); overflow: hidden; font-size: 14px; line-height: 1.15; font-weight: 700; color: var(--text); }
 .talk-bar .talk-canned button { font-size: 19px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 .talk-bar .talk-answer { background: var(--mark-cyan); color: var(--panel-solid); border: 0; font-weight: 800; }
 /* one thing at a time: a line, a question with its answer button, or the answers */

@@ -12,7 +12,7 @@ import { traceSvg } from '../../src/trace.js';
 
 test('Q: I stopped at a red light. Does the workout keep going without me? A: it is on hold until I roll (live-11)', () => {
   const { screen, heard } = liveScreen({ plan: 'steady', mode: 'power', at: 290, persona: 'stopper', profile: 'new' });
-  assert.ok(heard.some((h) => /on hold/.test(h)), 'the voice says on hold');
+  assert.ok(heard.some((h) => /on hold/i.test(h)), 'the voice says on hold');
   const main = screen.slice(screen.indexOf('[Main panel]'), screen.indexOf('[Effort control]'));
   assert.match(main, /on hold/i, 'the screen says so too');
   assert.match(main, /roll to resume/i, 'and how it resumes');

@@ -8,15 +8,15 @@
  */
 export const SOURCE = 'power-levels';
 
-/** One fact per power zone, Z1 to Z7. */
+/** One fact per power zone, Z1 to Z7: one breath, no percentages. The numbers are on the screen and in Why (critics, ADR 0088). */
 export const FACTS = [
-  'Zone 1 is active recovery, under 55 percent of FTP: easy spinning between harder days.',
-  'Zone 2 is endurance, 56 to 75 percent of FTP: a pace you could hold all day.',
-  'Zone 3 is tempo, 76 to 90 percent of FTP: steady, with more leg effort than endurance pace.',
-  'Zone 4 is threshold, 91 to 105 percent of FTP. Coggan puts these efforts in blocks of 10 to 30 minutes.',
-  'Zone 5 is VO2 max, 106 to 120 percent of FTP. Coggan sets these efforts at 3 to 8 minutes, and more than 30 to 40 minutes of it in one session is hard to manage.',
-  'Zone 6 is anaerobic capacity, over 121 percent of FTP: efforts of 30 seconds to 3 minutes. Heart rate lags too much to guide them, so go by power.',
-  'Zone 7 is sprint power: very short, all-out efforts, judged by power alone.',
+  'Zone 1: recovery. Easy spinning between harder days.',
+  'Zone 2: endurance. A pace you could hold all day.',
+  'Zone 3: tempo. Steady, with more leg effort than endurance.',
+  'Zone 4: threshold. Efforts of 10 to 30 minutes.',
+  'Zone 5: VO2 max. Hard efforts of 3 to 8 minutes.',
+  'Zone 6: anaerobic. 30 seconds to 3 minutes. Go by power, heart rate lags too much.',
+  'Zone 7: sprint. Very short, all out, judged by power alone.',
 ];
 
 /** Seconds into an easy step before a fact, so it doesn't talk over the step's own call. */

@@ -277,7 +277,7 @@ export class Coach {
     this.outSince = null;
     this.corrected = false;
     this.lastCueAt = now;
-    return 'Paused. Tap Resume when you\u2019re back.';
+    return 'Paused.';
   }
 
   /**
@@ -294,7 +294,16 @@ export class Coach {
     this.lowSince = null;
     this.outSince = null;
     this.lastCueAt = now;
-    return since === null ? 'Resuming. Ease back in over the next half minute.' : 'You\u2019re pedaling, so the ride is back on. Nothing was lost.';
+    return since === null ? this.backOn() : 'You\u2019re pedaling. The ride is back on.';
+  }
+
+  /**
+   * Back after a pause or a stop: where to go, the number the screen asks for. "Ease back in" over a screen saying "Push
+   * +195 W" was two orders at once, and "ease" elsewhere means less power (critics, ADR 0088).
+   */
+  backOn() {
+    if (this.ceilingOnly) return 'Back on. Keep it easy.';
+    return this.mode === 'power' && this.low > 0 ? `Back on. Build to ${this.low} watts.` : 'Back on. Build up again.';
   }
 
   /** A held second that turns out to have been ridden (auto-resume.js). @param {{hr?: number|null, watts?: number|null}} s @param {number} dt */
@@ -320,7 +329,7 @@ export class Coach {
         this.rampUntil = now + o.rampMs;
         this.lowSince = null;
         this.outSince = null;
-        return 'Rolling again. Ease back in over the next half minute.';
+        return this.backOn();
       }
       return undefined;
     }
@@ -330,7 +339,7 @@ export class Coach {
         this.phase = 'stopped';
         this.totals.stops += 1;
         this.corrected = false;
-        return "Stopped. The workout's on hold until you roll.";
+        return 'Stopped. On hold until you pedal.';
       }
     } else this.lowSince = null;
     if (this.phase === 'ramping' && now >= this.rampUntil) this.phase = 'rolling';
@@ -499,19 +508,20 @@ export class Coach {
 }
 
 /**
- * fix.js's fix said as a cadence to spin at, not a change: "Spin about 82
- * rpm, or ease resistance." A change ("10 rpm slower") goes stale like a
- * watts gap does. '' when on target or no cadence is reading.
+ * How to close a push, in one act: the cadence to spin at, or the resistance to add (fix.js). A cadence, not a change: "10 rpm
+ * faster" goes stale like a watts gap does. Asked to ease, nothing: easing says how, and "Ease under 240 watts. Spin about 77
+ * rpm, or ease resistance" was three numbers and a choice, with a "spin" that sounds like more (critics, ADR 0088).
  * @param {number|null} watts
  * @param {number|null} rpm
  * @param {number} low
  * @param {number} high
+ * @returns {string} "Spin about 88 rpm." or "Add resistance."; '' when easing, on target or with no cadence reading
  */
 export function cadenceTarget(watts, rpm, low, high) {
+  if (watts > high) return '';
   const h = fixHint(watts, rpm && Math.round(rpm), low, high); // whole rpm, so the change and the target are whole
-  const m = /^(\d+) rpm (faster|slower)(.*)$/.exec(h);
-  if (!m) return h ? `${h}.` : '';
-  return `Spin about ${Math.round(rpm) + (m[2] === 'faster' ? 1 : -1) * Number(m[1])} rpm${m[3]}.`;
+  const m = /^(\d+) rpm faster/.exec(h);
+  return m ? `Spin about ${Math.round(rpm) + Number(m[1])} rpm.` : h && `${h}.`;
 }
 
 /**
