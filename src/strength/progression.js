@@ -10,7 +10,7 @@
  * usually stopping early), so a missing answer doesn't block a raise; only
  * where the lifter chose how close they go, no word means they stopped there: `aim` on the set, never an answer they gave;
  * a set reported below the planned RIR (closer to failure than planned)
- * holds the weight. Never more than one step at a time.
+ * holds the weight, except a last set that ended with 1 left. Never more than one step at a time.
  *
  * The ceiling, never silent: at the heaviest weight (52.5 lb dumbbells, a
  * full EZ bar) or on a bodyweight or band lift, the lift climbs a ladder,
@@ -51,7 +51,8 @@ export function nextTime(item, sets, kit) {
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
   const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
-  const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
+  // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others
+  const tooClose = sets.some((s, k) => s.rir != null && s.rir < (k === sets.length - 1 ? Math.min(1, rirLow) : rirLow));
   const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
