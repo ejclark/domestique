@@ -9,6 +9,7 @@
  * end pick-up (figure-arms.js dbPickPose) gives way to the floor here.
  * Side view; the figure faces right.
  */
+import { gear } from './rig.js';
 import { leg, arm, add, arrow, dumbbell, FLOOR } from './figure.js';
 
 /** A dumbbell's handle lying on the floor, level, just in front of the feet (its heads rest on the floor). */
@@ -42,8 +43,9 @@ export function cradlesToFeet(x = 146, at = DB_FLOOR) {
   for (const [dx, dy, c] of [[7, -5, 'far'], [0, 0, 'kit']]) {
     const x0 = x + dx;
     const y0 = y + dy;
-    P.push({ k: 'rect', x: x0, y: y0, w: 44, h: 20, rx: 4, c: 'panel', stroke: c, sw: 2.2 });
-    P.push({ k: 'line', pts: [[x0 + 6, y0 + 1], [x0 + 12, y0 + 9], [x0 + 32, y0 + 9], [x0 + 38, y0 + 1]], w: 1.8, c }); // the dip
+    P.push(...gear([{ k: 'rect', x: x0, y: y0, w: 44, h: 20, rx: 4, c: 'panel', stroke: c, sw: 2.2 },
+      { k: 'line', pts: [[x0 + 6, y0 + 1], [x0 + 12, y0 + 9], [x0 + 32, y0 + 9], [x0 + 38, y0 + 1]], w: 1.8, c }, // the dip
+    ], { kind: 'cradle', still: true }));
   }
   P.push({ k: 'text', at: [x + 26, y - 14], s: 'cradles', size: 10, c: 'cyan', anchor: 'middle', weight: 800 });
   P.push(...arrow([x + 14, y - 26], add(at, [6, -14]), { bow: 18, w: 3 }));

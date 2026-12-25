@@ -35,6 +35,7 @@
  * frame of the rep, start (0) to bottom (1), for the looping demo.
  */
 import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
+import { tween } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
 
 /** The default order (the rep starts at the top: squats, presses, hinges). */
@@ -194,7 +195,10 @@ export function caption(move, id) {
 
 /** The pose a card (or a rep frame t in 0..1) draws. */
 export function poseOf(move, id) {
-  if (typeof id === 'number') return blend(move.cards.start.pose, move.cards[farCard(move)].pose, id);
+  if (typeof id === 'number') {
+    const [a, b] = [move.cards.start, move.cards[farCard(move)]];
+    return (a.view === 'front' ? blend : tween)(a.pose, b.pose, id);
+  }
   return cardOf(move, id).pose; // a Set up step: its frame's pose
 }
 
@@ -360,7 +364,7 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   const front = viewOf(move, id) === 'front';
   const j = jointsOf(move, id);
   const f = front ? frontBody(j) : body(j);
-  const hold = (card.hold ?? move.hold)(j, kk); // a Set up step may hold the load its own way
+  const hold = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = cardFrame(H, mist);
   const P = []; // drawn in pose units: scaled below

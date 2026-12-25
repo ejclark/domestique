@@ -13,6 +13,7 @@
  *   with palms up and raises seen from the front), a band from under the
  *   foot to the hand, a door frame to lean away from, a preacher pad.
  */
+import { gear, unmarked } from './rig.js';
 import { body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
 
 const KIT_W = 2.6;
@@ -165,7 +166,7 @@ export function gripInset(x, y, grip, label) {
     const at = [cx + s * 20, cy];
     if (grip === 'in') P.push(...dbEnd(at, { size: 0.9 }), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
     else {
-      P.push(...dumbbell(at, { scale: 0.75 }));
+      P.push(...unmarked(dumbbell(at, { scale: 0.75 })));
       P.push({ k: 'rect', x: at[0] - 4.5, y: at[1] - 5, w: 9, h: 10, rx: 3.5, c: 'body' });
       // knuckles: a thin line on the side you see (palms forward shows fingers, palms back shows knuckles)
       P.push({ k: 'line', pts: [[at[0] - 3.5, at[1] + (grip === 'down' ? -2 : 2)], [at[0] + 3.5, at[1] + (grip === 'down' ? -2 : 2)]], w: 1.2, c: 'bg' });
@@ -240,11 +241,11 @@ export function planeInset(x, y, deg = 30, { label = 'from above' } = {}) {
  */
 export function ezLight(at, { faint = false } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  return gear([
     { k: 'circle', at, r: 10.5, c: 'none', stroke: c, sw: KIT_W + 0.6 },
     { k: 'circle', at, r: 6.5, c: 'none', stroke: 'far', sw: 1.1 },
     { k: 'circle', at, r: 3.2, c },
-  ];
+  ], { kind: 'bar', at, faint });
 }
 
 /**

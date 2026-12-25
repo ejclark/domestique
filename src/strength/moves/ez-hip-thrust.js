@@ -91,7 +91,7 @@ export default {
       pose: low,
       frames: [
         // round 7: in order, one step a card: the bench to the wall first, then the bar on, then the back
-        { pose: standing(92), say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
+        { pose: standing(92), still: true, say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
         { pose: sitThighs, say: 'Clips on. Sit, bar on thighs, slide to hips', arrows: [{ a: [108, 128], b: [104, 158], bow: 0 }] },
         { pose: low, say: 'Shoulder blades on the pad edge' },
       ],

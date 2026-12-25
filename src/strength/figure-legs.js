@@ -6,7 +6,9 @@
  * purpose (leg extension, leg curl, the tucked foot of a one-leg calf
  * raise). Same primitives and color roles as figure.js.
  */
-import { FLOOR, THICK, joints, blend, body, front, add, sub, mul, unit, lerp2, rad } from './figure.js';
+import { gear } from './rig.js';
+import { tween } from './tween.js';
+import { FLOOR, THICK, joints, body, front, add, sub, mul, unit, lerp2, rad } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -90,10 +92,10 @@ export function step({ x0, x1, y }) {
 /** A dumbbell seen end-on (handle pointing at you): the near head as a ring. */
 export function dbEnd(at, { faint = false, r = 9.5 } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  return gear([
     { k: 'circle', at, r, c: 'panel', stroke: c, sw: KIT_W + 0.4 },
     { k: 'circle', at, r: 3, c },
-  ];
+  ], { kind: 'db', at, faint });
 }
 
 /**
@@ -106,7 +108,7 @@ export function dbEnd(at, { faint = false, r = 9.5 } = {}) {
 export function hangs(cards, side) {
   const poses = [...Object.values(cards).map((c) => c.pose)];
   const far = (cards.top ?? cards.bottom).pose; // the far end of the rep (Top when the rep starts at the bottom)
-  for (let i = 0; i <= 40; i++) poses.push(blend(cards.start.pose, far, i / 40));
+  for (let i = 0; i <= 40; i++) poses.push(tween(cards.start.pose, far, i / 40));
   return poses.map((pose) => {
     const s = joints(pose)[side];
     const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
@@ -193,6 +195,9 @@ export function tracksInset(x, y, { label = 'hip-width', w = 72, k = 1 } = {}) {
   return P;
 }
 
+/** The angle a direction points, in degrees on screen. */
+const degOf = (d) => (Math.atan2(d[1], d[0]) * 180) / Math.PI;
+
 /**
  * A folded towel on the hips under a hip-thrust bar or dumbbell: a short
  * padded strip lying on the belly side of the hips (r out from the hip
@@ -204,8 +209,8 @@ export function towel(j, r = 13) {
   const c = add(j.hip, mul(f, r));
   const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
   // on the belly side of the hips, longer than the bar end is wide so it shows past it
-  return [{ k: 'poly', pts: [corner(-12, -3.5), corner(22, -3.5), corner(22, 3.5), corner(-12, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
-    { k: 'line', pts: [corner(-12, 0), corner(22, 0)], w: 1, c: 'kit' }];
+  return gear([{ k: 'poly', pts: [corner(-12, -3.5), corner(22, -3.5), corner(22, 3.5), corner(-12, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-12, 0), corner(22, 0)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(5, 0), deg: degOf(along) });
 }
 
 /** A cyan ring on the attachment's pivot, with its name: "line your knee up with this". */
@@ -265,8 +270,8 @@ export function thickPad(j, r = 17, thick = 9) {
   const c = add(j.hip, mul(f, r));
   const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
   const h = thick / 2;
-  return [{ k: 'poly', pts: [corner(-13, -h), corner(20, -h), corner(20, h), corner(-13, h)], c: 'panel', stroke: 'kit', sw: 1.8 },
-    { k: 'line', pts: [corner(-13, -h / 3), corner(20, -h / 3)], w: 1, c: 'kit' }, { k: 'line', pts: [corner(-13, h / 3), corner(20, h / 3)], w: 1, c: 'kit' }];
+  return gear([{ k: 'poly', pts: [corner(-13, -h), corner(20, -h), corner(20, h), corner(-13, h)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-13, -h / 3), corner(20, -h / 3)], w: 1, c: 'kit' }, { k: 'line', pts: [corner(-13, h / 3), corner(20, h / 3)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(3.5, 0), deg: degOf(along) });
 }
 
 /** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */
@@ -279,7 +284,7 @@ export function ezEndSmall(at, { faint = false, r = 11, clip = false } = {}) {
   ];
   // clip: the spring clip on the sleeve outside the plate, a ring with its two squeeze handles sticking up
   if (clip) P.push({ k: 'circle', at, r: 4.8, c: 'none', stroke: 'cyan', sw: 1.8 }, { k: 'line', pts: [add(at, [-2, -4]), add(at, [-5, -12])], w: 2, c: 'cyan' }, { k: 'line', pts: [add(at, [2, -4]), add(at, [5, -12])], w: 2, c: 'cyan' });
-  return P;
+  return gear(P, { kind: 'bar', at, faint });
 }
 
 /**
@@ -350,7 +355,7 @@ function arrowHead(a, b) {
  */
 export function cradleTo(x0, to, { w = 40, label = 'cradles', bow = -14, labelAt = null } = {}) {
   const top = FLOOR - 12;
-  const P = [{ k: 'rect', x: x0, y: top, w, h: 12, rx: 2, c: 'panel', stroke: 'far', sw: KIT_W }];
+  const P = gear([{ k: 'rect', x: x0, y: top, w, h: 12, rx: 2, c: 'panel', stroke: 'far', sw: KIT_W }], { kind: 'cradle', still: true });
   const mid = [x0 + w / 2, top - 4];
   const half = Math.min(10, w / 2 - 6);
   P.push({ k: 'line', pts: [[mid[0] - half, mid[1]], [mid[0] + half, mid[1]]], w: 3.5, c: 'ghost' });
