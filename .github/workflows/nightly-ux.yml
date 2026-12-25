@@ -6,6 +6,8 @@
 # demo ride, intervals.icu in mock mode, diagnostics) against a local server
 # and the live site. The gate runs the Pixel 6 on every change (ADR 0049); the
 # Mac laptop (tools/e2e/devices.mjs) and the live site are only here.
+# A third job breaks the lifting coach on purpose for 20 minutes (docs/chaos.md,
+# ADR 0088): red only for a break that is not on file (tools/chaos/known.json).
 name: nightly-ux
 
 on:
@@ -47,4 +49,15 @@ jobs:
       - name: End to end, the live site
         if: always()
         run: npm run e2e -- --url https://ejclark.github.io/domestique/ | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+
+  chaos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Break the lifting coach on purpose, 20 minutes, new seeds each day (docs/chaos.md)
+        run: node tools/chaos/run.mjs --minutes 20 --gate | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
