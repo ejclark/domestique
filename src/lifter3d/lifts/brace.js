@@ -8,7 +8,7 @@ import { add, mul, mix, clamp, qmul, qinv } from '../maths.js';
 import { SIDES, sign, facing } from '../rig.js';
 
 /** The most each part may give, degrees or metres. lean: the trunk against the weight; sway: the hips over the feet; low: the knees softening; drive: how far the knees press out in a lying lift; stir: the hips of someone on one knee giving; late: how far one hand trails the other. */
-export const MOST = { lean: 1.2, sway: 0.02, ribs: 2, breath: 1.7, nod: 2.4, hang: 5, set: 2.4, low: 0.007, late: 0.03, drive: 0.09, stir: 0.006 };
+export const MOST = { lean: 1.4, sway: 0.014, ribs: 2.4, breath: 1.7, nod: 2.4, hang: 5, set: 2.4, low: 0.007, late: 0.03, drive: 0.09, stir: 0.006 };
 /** Share of the body's weight in each part and where along it (Winter's table). */
 const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }, HIM = 75;
 
@@ -43,7 +43,7 @@ export function bracing({ clock, total, drift = null }) {
 export function braced(pose, b, { stands, lies, how = {} } = {}) {
   const { lean: L = 1, breath: B = 1, arms: A = 1 } = how, e = clamp(b.effort, 0, 1.3), full = b.breath - 0.5;
   // against the weight: his hips go back over his heels first, then the trunk, then the head, never as one plate
-  const lean = (d) => (stands ? clamp((0.36 * d) / 0.0045, -MOST.lean, MOST.lean) * L : 0), back = lean(b.drift), first = lean(b.hips), sway = stands ? clamp(0.6 * b.hips, -MOST.sway, MOST.sway) * L : 0;
+  const lean = (d) => (stands ? clamp((0.36 * d) / 0.0045, -MOST.lean, MOST.lean) * L : 0), back = lean(b.drift), first = lean(b.hips), sway = stands ? clamp(0.42 * b.hips, -MOST.sway, MOST.sway) * L : 0;
   // breath in lifts the ribs, bracing draws them down over the pelvis
   const ribs = MOST.breath * full * 2 * 0.5 * B - MOST.ribs * (e - 0.4) * B, hips = pose.hips, blades = { back: 0, up: 0, ...pose.blades };
   return {

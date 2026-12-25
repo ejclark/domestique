@@ -7,8 +7,8 @@ import { mix, clamp } from '../maths.js';
 
 /** At rest and at full work: the color itself, how much of the skin or cloth it covers, how much it glows by itself. */
 export const GREEN = { rest: [0x45, 0x9c, 0x68], full: [0x14, 0xe0, 0x4c], cover: [0.9, 0.98], glow: [0.02, 0.4] };
-/** What the rule comes to in numbers: chroma is how full a color is (Lab), stand is how far it is from what is round it (Lab distance), hue in degrees (yellow is about 100, green about 145). */
-export const RULE = { restStand: 25, twice: 2, hue: [135, 165], follows: 0.95 };
+/** What the rule comes to in numbers: chroma is how full a color is (Lab), stand is how far it is from what is round it (Lab distance), hue in degrees (yellow is about 100, green about 145); follows: how closely the color keeps to the work through the rep, not 1 because the same place in the rep lights up more while he lifts than while he lowers. */
+export const RULE = { restStand: 25, twice: 2, hue: [135, 165], follows: 0.91 };
 
 const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 /** The color for a load 0..1: { tone: linear r, g, b, cover, glow }. */
