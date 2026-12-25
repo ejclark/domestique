@@ -61,6 +61,8 @@ test('close appends one fixed row per finding, rerun-safe, plus the stream line 
     assert.deepEqual(rv.map((r) => r.raised), [['F-1'], [], []]);
     assert.throws(() => close({ ...f, read: 'architect' }, now), /architect:pass or architect:changes/, 'a reader who wanted changes is never logged as a pass by default');
     assert.ok(out.some((l) => /appended 2 fixed row/.test(l)));
+    close({ ...f, walked: undefined }, now);
+    assert.equal(readFileSync(f.reviews, 'utf8').trim().split('\n').length, 3, 'the same read closed out twice is one row');
     close({ ...f, read: undefined, walked: undefined }, now);
     assert.equal(readFileSync(ledger, 'utf8').trim().split('\n').length, 3, 'a rerun adds no duplicate rows');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -90,12 +92,14 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
     const dry = run('--dry');
     assert.match(dry, /would append 1 fixed row\(s\): F-9/);
     assert.match(dry, /stream log not written/);
-    assert.match(dry, /One fresh reader needed.*tools\/ci\/push\.mjs/);
+    assert.match(dry, /One fresh reader needed/);
+    assert.match(dry, /^- systems: .*tools\/ci\//m);
     assert.match(dry, /no fresh read logged here for: .*systems/);
     assert.equal(readFileSync(ledger, 'utf8'), '', 'dry run wrote no row');
     const wet = run('--read', 'systems:pass', '--phase', 'explore');
     assert.match(wet, /appended 1 fixed row/);
     assert.doesNotMatch(wet, /no fresh read logged here for: [^\n]*systems/, 'the lens just read is not');
+    assert.doesNotMatch(run('--dry'), /no fresh read logged here for: [^\n]*systems/, 'nor is one the ledger already holds, however it got there');
     assert.match(readFileSync(join(dir, 'kit.log'), 'utf8'), / phase=explore skills=none F-9 fixed\n$/);
     assert.match(run(), /stream kit already has/, 'a rerun adds no second stream line');
   } finally { rmSync(dir, { recursive: true, force: true }); }

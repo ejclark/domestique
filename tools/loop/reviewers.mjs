@@ -8,7 +8,7 @@
  *
  *   node tools/loop/reviewers.mjs                  lenses for this branch vs origin/main, plus uncommitted work
  *   node tools/loop/reviewers.mjs --base HEAD~1    against another base
- *   node tools/loop/reviewers.mjs --files a,b [--created b]  for named files (no diff content); --created marks new ones
+ *   node tools/loop/reviewers.mjs --files a,b [--created b]  for named files (no diff content); --created marks new ones, a new folder as `name/`
  *   node tools/loop/reviewers.mjs --show           also print the needed checklists
  *   node tools/loop/reviewers.mjs --json           the routing as JSON
  *   node tools/loop/reviewers.mjs --log architect --sha abc1234 --verdict pass|changes [--raised F-60,F-61] [--independent]
@@ -84,13 +84,19 @@ export function text(routed) {
   const by = callsFor(routed);
   const some = (l, n) => `${l.slice(0, n).join(', ')}${l.length > n ? ', ...' : ''}`;
   if (!by.length) return `No fresh reader needed by rule. Checklists that fit, if you want one (--show): ${routed.map((r) => r.id).join(', ')}`;
+  const page = routed.some((r) => r.id === 'information-architecture' && r.independent.length);
   return [`One fresh reader needed, who didn't build this (skill review), called for by ${some(by, 4)}. Lenses, all for that one reader (--show; then --log each with --independent):`,
-    ...routed.map((r) => `- ${r.id}: ${r.why}; ${[some(r.files, 4), ...r.content.map((c) => `adds /${c}/`)].filter(Boolean).join(', ')}`)].join('\n');
+    ...routed.map((r) => `- ${r.id}: ${r.why}; ${[some(r.files, 4), ...r.content.map((c) => `adds /${c}/`)].filter(Boolean).join(', ')}`),
+    ...(page ? ['A new page also gets the plain question under information-architecture, from a second reader who sees only its pictures (ADR 0069).'] : [])].join('\n');
 }
 
 function git(args) {
   try { return execFileSync('git', args, { cwd: new URL(ROOT).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return ''; }
 }
+
+/** Top-level folders these new files start (`fuel/`), so that a new one can call a reader. @param {string[]} created @param {string} base */
+export const newFolders = (created, base) => [...new Set(created.filter((f) => f.includes('/')).map((f) => `${f.split('/')[0]}/`))]
+  .filter((d) => git(['rev-parse', '--verify', base]) && !git(['ls-tree', '-d', '--name-only', base, d.slice(0, -1)]).trim());
 
 /** Changed files and added lines on this branch since base, plus uncommitted and untracked work. */
 export function diffOf(base = 'origin/main') {
@@ -105,7 +111,7 @@ export function diffOf(base = 'origin/main') {
     const p = new URL(f, ROOT);
     try { if (statSync(p).size < 200_000) added.push(...readFileSync(p, 'utf8').split('\n')); } catch { /* unreadable: paths still route */ }
   }
-  return { files, added, created };
+  return { files, added, created: [...created, ...newFolders(created, base)] };
 }
 
 function main(argv) {
@@ -122,7 +128,7 @@ function main(argv) {
     ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }
     : diffOf(typeof f.base === 'string' ? f.base : 'origin/main');
   const routed = route(files, added, registry, created);
-  if (f.json) return console.log(JSON.stringify({ files, reviewers: routed }, null, 2));
+  if (f.json) return console.log(JSON.stringify({ files, readerNeeded: callsFor(routed).length > 0, calledForBy: callsFor(routed), lenses: routed }, null, 2));
   console.log(text(routed));
   if (f.show) {
     const md = readFileSync(new URL('lenses.md', DIR), 'utf8');

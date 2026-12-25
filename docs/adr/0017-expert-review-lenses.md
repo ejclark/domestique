@@ -63,7 +63,7 @@ keys in `test/acceptance/` routed nowhere. After: 2.1 lenses and 26% of
 commits needing an independent reviewer, all on ADRs, the task bank and
 scoring, key-handling code and workflows, on a measurement-heavy day. Watch
 that share in `metrics/reviews.jsonl`; if it stays above a quarter on
-ordinary days, narrow `independent` further.
+ordinary days, narrow `independent` further (until Dec 25: the yield below decides now, not the share).
 
 ## Narrow triggers for four quiet lenses (Dec 20)
 A same-day process audit of 57 logged reviews found dual-audience (9),
@@ -99,9 +99,19 @@ back 24 of 24 with and without the skill (every fault was found, so the test can
 - **The log tells the truth**: `close.mjs --read` wants each lens's verdict, never a pass by default; `--walked` still works
   for older briefs, logged as a self-walk; `skills=` is `none` unless a skill was opened (it said `review` every time).
 
-**Cost.** A reader is about 200k tokens in our setup, nearly all start-up, not the 5-10k above. Replayed over the 68 pushes since
-Dec 22: the old rule asked for 95 helpers on 54 of them, and 12 changes were read; this asks for 41, one each. Followed to the letter
-it is less than the old rule and more than what we did.
+**Cost.** Replayed over the 68 pushes since Dec 22: the old rule asked for 95 helpers on 54 of them, and 12 changes were read;
+this asks for 43 readers, one each. Followed to the letter it is less than the old rule and more than what we did. What one costs, one try
+each on two past changes with 16 known faults, the diff, checklists and callers handed over in one file:
 
-Harder: a fault in a file that calls nobody has only the tests in its way. Watch the share of changes sent back
-(`research.mjs`, lap card) over the next 20 read: under about a third, narrow `independent`; a fault that got past, widen it.
+| Reader | Tokens | Known faults found |
+|---|---|---|
+| General helper (138k is start-up) | about 200k | the first change's 12 are its own finds |
+| Two-tool helper (73k is start-up), reads what it likes | 308k, 232k | about 9 of 12, 2 of 4 |
+| The same, at most six looks past the hand-over | 149k, 150k | about 7 of 12, 1 of 4 |
+
+So the start-up is not the whole price: a reader that can't search opens whole files and costs more. Capping it saves a quarter and loses finds, so
+it isn't the default. Every one of them also found real faults nobody had listed (three in the live app), so one read never proves a change clean.
+
+Harder: a fault in a file that calls nobody has only the tests in its way, and the push tool prints the router's answer without checking it was
+followed (P-459). Watch the share of changes sent back over the last 20 read (`research.mjs`, lap card): under about a third, narrow
+`independent`; a fault that got past, widen it.

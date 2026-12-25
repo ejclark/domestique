@@ -22,7 +22,7 @@ the `loop` skill; the decide step is `npm run loop`.
 | 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
 | 4 | Build | One slice per stream (by files); open design questions get competing variants | agent `builder`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
 | 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, replay, expert friction (which run and which are parked: the skill `evals` registry); a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
-| 6 | Ship | Expert lenses the diff needs (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
+| 6 | Ship | One fresh reader where the diff calls for one (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
 | 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, the retro (`docs/agent-kit.md`) | history the next lap reads |
 | 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, the retro | `metrics/bar.json` |
 

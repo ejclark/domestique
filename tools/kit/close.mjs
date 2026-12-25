@@ -19,7 +19,7 @@ import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { callsFor, loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
+import { callsFor, loadLenses, newFolders, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
 import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
@@ -59,7 +59,7 @@ function lensesFor(sha, base) {
     const files = git(['diff', '--name-only', base, sha]).split('\n').filter(Boolean);
     const created = git(['diff', '--name-only', '--diff-filter=A', base, sha]).split('\n').filter(Boolean);
     const added = git(['diff', '-U0', base, sha]).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
-    return route(files, added, loadLenses(), created);
+    return route(files, added, loadLenses(), [...created, ...newFolders(created, base)]);
   } catch { return null; }
 }
 
@@ -100,9 +100,12 @@ export function close(f, now = new Date()) {
     }),
     ...list(f.walked).map((log) => reviewRow({ log, sha, verdict: typeof f.verdict === 'string' ? f.verdict : 'pass' }, registry, now)),
   ];
+  // Read already, and logged here or by reviewers.mjs --log: not asked for again, and a rerun adds no second row.
+  const before = jsonl(existsSync(reviews) ? readFileSync(reviews, 'utf8') : '').filter((r) => r.sha && r.independent && (sha.startsWith(r.sha) || r.sha.startsWith(sha)));
+  const fresh = walked.filter((r) => !(r.independent && before.some((b) => b.lens === r.lens && b.verdict === r.verdict)));
   if (!f.dry) {
     if (rows.length) appendFileSync(ledger, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
-    if (walked.length) appendFileSync(reviews, walked.map((r) => JSON.stringify(r)).join('\n') + '\n');
+    if (fresh.length) appendFileSync(reviews, fresh.map((r) => JSON.stringify(r)).join('\n') + '\n');
   }
   const logFile = join(logDir, `${stream}.log`);
   const already = existsSync(logFile) && readFileSync(logFile, 'utf8').includes(` ${sha} phase=`);
@@ -114,8 +117,8 @@ export function close(f, now = new Date()) {
   const routed = lensesFor(sha, base);
   if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
   else {
-    out.push(text(routed));
-    const unread = callsFor(routed).length ? routed.filter((r) => !walked.some((w) => w.lens === r.id && w.independent)).map((r) => r.id) : [];
+    const unread = callsFor(routed).length ? routed.filter((r) => ![...walked, ...before].some((w) => w.lens === r.id && w.independent)).map((r) => r.id) : [];
+    out.push(callsFor(routed).length && !unread.length ? 'read by a fresh reader, under every lens that fired' : text(routed));
     if (unread.length) out.push(`no fresh read logged here for: ${unread.join(', ')} (skill review; log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes --independent)`);
   }
   if (stop) out.push(stop);

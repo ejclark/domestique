@@ -194,8 +194,10 @@ test('router: a reader is called for where a fault costs most, and an old record
 
 test('the review line counts changes sent back, not lenses: one reader logs every lens, clean ones too', () => {
   const s = secondReads([{ lens: 'a', sha: '1', independent: true, verdict: 'changes' }, { lens: 'b', sha: '1', independent: true, verdict: 'pass' }, { lens: 'c', sha: '1', independent: true, verdict: 'pass' }, { lens: 'a', sha: '2', independent: true, verdict: 'pass' }, { lens: 'a', sha: '3', independent: false, verdict: 'pass' }, { verdict: 'changes', independent: true }]);
-  assert.deepEqual(s, { fresh: { n: 2, changes: 1 }, self: { n: 1, changes: 0 } });
-  assert.match(researchText(trace([]), reviewerStats([], [{ lens: 'a', verdict: 'pass' }]), s), /changes sent back: 1 of 2 by a fresh reader, 0 of 1 by their own builder/);
+  assert.deepEqual(s, { fresh: { n: 2, changes: 1 }, self: { n: 1, changes: 0 }, recent: { n: 2, changes: 1 } });
+  assert.match(researchText(trace([]), reviewerStats([], [{ lens: 'a', verdict: 'pass' }]), s), /changes sent back: 1 of 2 by a fresh reader \(last 20 read: 1;.*0 of 1 by their own builder/);
+  const long = [...Array(9).keys()].map((i) => ({ lens: 'a', sha: `old${i}`, independent: true, verdict: 'changes' })).concat([...Array(20).keys()].map((i) => ({ lens: 'a', sha: `new${i}`, independent: true, verdict: 'pass' })));
+  assert.deepEqual(secondReads(long).recent, { n: 20, changes: 0 }, 'twenty clean reads show, whatever came before');
 });
 
 test('router: the four quiet lenses fire only on their own files (Dec 20 audit)', () => {
@@ -242,4 +244,16 @@ test("router: an untracked new file's content reaches the lenses, not only its p
   } finally {
     rmSync(path, { force: true });
   }
+});
+
+test('router: a new top-level folder calls a reader, an old one does not', async () => {
+  const { newFolders } = await import('../tools/loop/reviewers.mjs');
+  assert.deepEqual(newFolders(['zz-new/a.js', 'zz-new/b.js', 'src/zz.js', 'zz.md'], 'HEAD'), ['zz-new/']);
+  assert.deepEqual(callsFor(route(['zz-new/a.js'], [], registry, ['zz-new/a.js', 'zz-new/'])), ['zz-new/']);
+});
+
+test('router: where his words and keys go calls a reader, and a new page says it gets a second one', () => {
+  for (const f of ['src/note-filing.js', 'src/talk-log.js', 'src/key-kind.js', 'tools/feedback/gate.mjs', 'tools/rollback.sh']) assert.deepEqual(callsFor(route([f], [], registry)), [f]);
+  assert.match(routeText(route(['fuel.html'], [], registry, ['fuel.html'])), /second reader who sees only its pictures/);
+  assert.doesNotMatch(routeText(route(['sw.js'], [], registry)), /second reader/);
 });
