@@ -6,7 +6,7 @@
  *   glance  one reader gets single pictures, shuffled, with nothing told: what can't be told in two seconds?
  */
 export const ABOUT = {
-  lift: 'The app runs a weight-lifting workout at home. It is opened on a laptop and shown on a TV in the home gym by casting the browser tab. A coach in the app talks and listens. The person uses it for the first time, on an easy full-body day, standing about 3 metres from the TV.',
+  lift: 'The app runs a weight-lifting workout at home. It is opened on a laptop and shown on a TV in the home gym by casting the browser tab. A coach in the app talks and listens. The person uses it for the first time, on an easy full-body day, standing about 3 metres from the TV. Where the coach really would think for itself, this walk has a stand-in: "Here I answer you in my own words." Judge when it comes and what the screen does with it, never those words.',
   ride: 'The app coaches an indoor bike ride. The phone sits on the handlebar; the rider wears a heart rate strap and has power pedals, on a hard workout. A coach in the app talks and listens. It is one of this person\'s first rides with it.',
 };
 
