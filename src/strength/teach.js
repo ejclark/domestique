@@ -10,6 +10,7 @@
  * The level comes from the lifts already saved: up after a few sessions on different days, back one after a long gap, and at
  * once either way when they say so ("I know this one", "show me"). Everything else a lift's file says stays in its sheet.
  */
+import { OUT_OF_SIGHT } from './out-of-sight.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
@@ -80,11 +81,12 @@ export const stepsNow = (ex, { level, hidden }) => (!hidden && level < 3 ? steps
 export const weightOf = (steps, ex) => Math.max(0, ...steps.filter((s) => s.ex === ex).map((s) => s.weight ?? 0));
 
 /**
- * A workout's steps, with the lifts done often enough marked to go at their own pace (count.js, pace.js).
+ * A workout's steps, with the lifts done often enough marked to go at their own pace (count.js, pace.js). Not the ones done face
+ * up or face down: there the spoken count is all they have of the screen, however well they know the lift (out-of-sight.js).
  * @param {object[]} steps @param {object[]} sessions @param {number} now
  */
 export const atOwnPace = (steps, sessions, now) => {
-  const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => teachLevel(ex, sessions, now, { weight: weightOf(steps, ex) }).level === 3));
+  const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => !OUT_OF_SIGHT.has(ex) && teachLevel(ex, sessions, now, { weight: weightOf(steps, ex) }).level === 3));
   return own.size ? steps.map((s) => (own.has(s.ex) ? { ...s, own: true } : s)) : steps;
 };
 

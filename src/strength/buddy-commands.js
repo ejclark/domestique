@@ -24,7 +24,10 @@ export const commands = {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
-      else if (this.wantReps) this.reply('How many did you get?', { asks: true });
+      else if (this.wantReps) {
+        this.fewer = true;
+        this.reply(W.FIND_LINE, { asks: true });
+      }
       else this.reply('Okay.');
       return true;
     }
@@ -187,11 +190,14 @@ export const commands = {
 
   /**
    * A bare number after a set. It is how many they did only once that was asked ("How many did you get?"): the screen asks how
-   * many were left all the while, so a small one is that, and anything over 4 can only be the count.
+   * many were left all the while, so a small one is that, and anything over 4 can only be the count. After a whole set "two"
+   * is what was left even then: nobody who did a set of 12 did two, and a set cut short was asked about first (fewer).
    */
   meant(n) {
     const s = this.session;
     if (s.phase === 'set') return null;
+    const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
+    if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
   },
@@ -224,7 +230,7 @@ export const commands = {
     if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
     this.checking = false;
     if (light) this.check.onUsual({});
-    this.reply(`Starting light. ${first()}`);
+    this.reply(`${W.unsureLine(this.session.steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, this.kit)} ${first()}`);
     this.noKey();
     return true;
   },
@@ -259,7 +265,7 @@ export const commands = {
     if (reps == null && rir == null) return false;
     this.session.fix(i, { reps, rir });
     const limit = this.limits.follow(this.session.log[i]);
-    this.wantReps = this.hurried && this.session.quick; // how hard it was is another question than "did you get them all?"
+    this.wantReps = (this.hurried && this.session.quick) || (reps == null && this.wantReps && !this.hurried); // how hard it was is another question than how many
     this.log.sets(this.session.log);
     const row = this.session.log[i];
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];

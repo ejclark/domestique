@@ -309,7 +309,7 @@ test('Q: "When does it stop teaching me?" By workouts, lift by lift: a curl afte
   const days = [2, 5, 8].map((d) => did(d, 'db-bench', 'curl'));
   const own = (sessions) => [...new Set(atOwnPace(steps, sessions, T0).filter((s) => s.own).map((s) => s.ex))];
   assert.deepEqual(own(days), ['curl']);
-  assert.deepEqual(own([...days, did(11, 'db-bench', 'curl')]), ['db-bench', 'curl']);
+  assert.deepEqual(own([...days, did(11, 'db-bench', 'curl'), did(14, 'db-bench', 'curl')]), ['curl'], 'on the bench the count is heard, not seen: it stays');
   assert.deepEqual(own(days.map((s) => ({ ...s, at: s.at - 40 * 86400000 }))), [], 'five weeks away: the help is back');
   assert.ok(planSec(atOwnPace(steps, days, T0)) < planSec(steps), 'and the finish time knows it');
 });
