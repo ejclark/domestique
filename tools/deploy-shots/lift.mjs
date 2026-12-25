@@ -48,12 +48,13 @@ const LABEL = "$('label').textContent";
 /** The second lift of day A's first pair. */
 const ROW = "/row/.test($('exercise').textContent)";
 
-/** The lift is drawn at least this tall, CSS px. */
+/** The lift is drawn at least this tall, CSS px: to follow in a set; in a rest it only says which lift comes next. */
 const MIN_FIG = 130;
+const MIN_REST_FIG = 60;
 /** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0040) promises to. */
 const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
-  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
+  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
     (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, picture ' + fig + ' px)'); }`;
 
 /** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */

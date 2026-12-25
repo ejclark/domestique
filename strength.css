@@ -143,7 +143,17 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   .st-still { grid-template-rows: auto auto; gap: 6px; }
   .st-still-pic { contain: none; }
   .st-still-pic svg { height: auto; }
-  .st-still figcaption { font-size: 17px; }
+  .st-still figcaption { font-size: 16px; }
+  .st-lift #live[data-screen="rest"] > .st-stills:not([hidden]) { flex: 1 0 auto; min-height: 0; }
+  #live[data-screen="rest"][data-stills="false"]:has(> .st-ask:not([hidden])) .st-clock { font-size: 72px; }
+  #live[data-screen="rest"] > .st-ask > #hint { display: none; }
+  /* Setting up a new lift leaves room for nothing that can wait: the clock steps back, and what its buttons say isn't said again */
+  #live[data-screen="rest"][data-stills="true"] .st-clock { font-size: 48px; }
+  #live[data-screen="rest"][data-stills="true"] :is(.st-why-rest, .st-wait, .st-answered) { display: none; }
+  #live[data-screen="rest"][data-stills="true"]:has(> .st-ask:not([hidden])) :is(.st-lift-ctl, .st-next > .st-grip), #live[data-screen="rest"][data-stills="true"] > .st-ask > :is(.st-sub, .st-logged, .st-set-check) { display: none; }
+  #live[data-screen="rest"][data-stills="true"] > .st-label { display: none; }
+  #live[data-screen="rest"][data-stills="true"] > .st-ask { padding-top: 4px; }
+  .st-lift #live[data-screen="rest"][data-stills="true"] :is(.st-rir-row, #rest-ctl) button { min-height: 50px; }
 }
 /* In a rest: the clock, what is next, and under it that lift moving */
 #live[data-screen="rest"] > :is(.st-stage, .st-stills) { order: 1; }
@@ -195,6 +205,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* Rest: the clock, and a line of chalk that wears away with it */
 .st-clock { font: 700 clamp(88px, 24.5vw, 128px)/0.95 var(--font-num); color: var(--strong); letter-spacing: -0.05em; margin: 2px 0 4px -4px; }
 .st-clock.st-soon { color: var(--ok); }
+#live[data-held="true"] .st-clock { font-size: 56px; color: var(--mark-cyan); }
+#live[data-held="true"] .st-rest-line { visibility: hidden; }
 .st-rest-line { position: relative; height: 15px; }
 .st-rest-line::before, .st-rest-line::after { content: ''; position: absolute; inset: 0; background: var(--track); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-rest-line::after { background: var(--strong); clip-path: inset(0 calc(100% - var(--left, 0%)) 0 0); transition: clip-path 0.25s linear; }

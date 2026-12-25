@@ -556,17 +556,18 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  const ahead = vm.screen === 'rest' && (!vm.ask || wide() || v.step.ex !== v.next.ex); // a lift to set up is in the picture from the first second
+  const ahead = vm.screen === 'rest' && (!vm.ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
   figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen === 'rest') {
-    $('clock').textContent = vm.clock;
+    const b = run.buddy ? buddy.view() : null;
+    $('clock').textContent = b?.paused ? 'Paused' : b?.waiting ? (b.gate ? 'Ready?' : 'Waiting') : vm.clock; // a clock that stands still at 0:10 reads as one that runs
+    $('live').dataset.held = String(Boolean(b?.paused || b?.waiting));
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
     $('why-rest').textContent = vm.ask ? '' : vm.why;
     drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: stills ? [] : v.step.ex === v.next.ex ? sayFor(v.next) : hooks.guide(v.next, true) });
-    const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = b?.answer ?? '';
@@ -653,7 +654,7 @@ function wireLiftCtl() {
     if (step && stillsOf(step.ex) && $('stills').hidden) return void teachDo('show');
     how();
   });
-  $('stills').addEventListener('click', () => { if (run?.look) teachDo('show'); });
+  $('stills').addEventListener('click', () => (run?.look ? teachDo('show') : how()));
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
   $('drop').addEventListener('click', () => {

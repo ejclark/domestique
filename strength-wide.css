@@ -209,12 +209,24 @@
   .st-lift #live[data-screen="rest"] #rest-ctl { padding-top: 4px; }
   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-loads) button { min-height: 46px; }
   .st-lift #live[data-screen="rest"] > .st-lift-ctl { padding-top: 4px; }
-  .st-lift .st-rir-row button { min-height: 44px; font-size: 22px; }
+  .st-lift .st-rir-row button { min-height: 40px; font-size: 21px; }
+  #live[data-screen="rest"] .st-ask .st-fix:has(> [hidden]) { grid-template-columns: 1fr; }
+  #live[data-screen="rest"][data-stills="true"]:has(> .st-ask:not([hidden])) > .st-label { display: none; }
+  #live[data-screen="rest"][data-stills="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: var(--head) 0 50px auto auto minmax(0, 1fr) auto auto; }
   #live[data-screen="rest"] .st-ask .st-q { font-size: 14px; margin: 0 0 2px; }
   #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: 1fr 1fr; }
   .st-lift #live[data-screen="rest"] .st-ask .st-adj { grid-template-columns: 38px 1fr 38px; }
   .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-width: 38px; }
   .st-still figcaption { font-size: 15px; }
+  .st-lift #live[data-screen="rest"] > :is(.st-stage, .st-stills):not([hidden]) { min-height: 0; }
+  #live[data-screen="rest"][data-wait="true"] > .st-lift-ctl { display: none; } /* set up first: the gear and the picture need the room */
+  #live[data-screen="rest"] > .st-load-pick { grid-column: 2; grid-row: 6 / 8; align-self: end; padding: 0; }
+  #live[data-screen="rest"]:has(#talk:not([hidden])) > .st-load-pick { display: none; }
+  #live[data-screen="rest"] > .st-load-pick .st-q { display: none; }
+  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 44px; }
+  /* Setting up a new lift: its pictures have the whole left side (a tap on them opens the long version), and one thing at a time has the right */
+  #live[data-screen="rest"][data-stills="true"] > .st-lift-ctl, #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-wait { display: none; }
+  #live[data-screen="rest"][data-stills="true"] > .st-stills { grid-row: mid / ctl; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming
