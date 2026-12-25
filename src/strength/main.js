@@ -349,8 +349,8 @@ function loop() {
 /** The clock ran out by itself: GO over the whole screen, since nobody is standing at it. A tap, or two and a half seconds, and it is gone. */
 const GO_MS = 2500;
 let goAt = 0;
-/** The phone on its side, filling a TV (strength-wide.css): the next lift already moves on the left while the clock runs. */
-const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape)').matches);
+/** Anything but a phone held upright (strength-wide.css): the next lift already moves on the left while the clock runs. */
+const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape), (min-width: 600px)').matches);
 function flashGo(now) {
   goAt = now;
   $('go-lift').textContent = `${liftName(run.session.step)} · ${run.session.step.reps} reps`;

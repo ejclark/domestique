@@ -306,5 +306,6 @@ test('Q: "Does it fill my laptop and the TV without zooming?" the window decides
   assert.doesNotMatch(raw, /\d(vw|dvh)\b/, 'inside the scaled page a bare vw or dvh is scaled twice: use var(--vw), var(--dvh)');
   assert.doesNotMatch(css, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'a tall window gets the wide layout too');
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
-  assert.match(main, /matchMedia\?\.\('\(orientation: landscape\)'\)/, 'the page and its sheet agree on what wide means');
+  assert.match(css, /@media \(orientation: landscape\), \(min-width: 600px\) \{/);
+  assert.match(main, /matchMedia\?\.\('\(orientation: landscape\), \(min-width: 600px\)'\)/, 'the page and its sheet agree on what wide means');
 });
