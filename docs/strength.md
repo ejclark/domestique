@@ -94,10 +94,21 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 (`store.lifts`), so they carry to every day the lift appears.
 
 ## The coach
-One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
-one big number each, one Done button), rest (the clock over a chalk line that wears away on the left, the next set on the
+One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (`strength-set.css`: which set it is, the one
+big number and its bar top left, the lifter on the floor line, one line of words under it only when it is needed, `captionFor`), rest (the clock over a bar
+that wears away on the left, the next set on the
 right, the next lift moving between them with its guidelines at a ring on the body, `cue-tag.js`, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
+
+### The set, moment by moment
+- **One place for the number**: the seconds to the first rep, "Go", then the reps. The bar under it says the same, in whole seconds and whole reps.
+  The lifter gets in as they do and never lifts before them. The set about to start is an outline at the top, filled once it is done.
+- **The words under the floor**: which arm first and which is next; how to end the set, two reps from the target of the first two sets; "That's it" at
+  the last rep, and the words to go on where the set is still open five seconds later.
+- **Last time's numbers to beat** (`last-time.js`, from the saved rows, nothing stored for it): in a rest "last time 20 lb × 10" under the next weight;
+  in a set at the same weight a notch in the bar, gone once it is passed; from the coach one dry line a lift, "One more than last time.", only for
+  reps that were told or counted to the end. Easy days, slow lowering, and counted reps against own-pace reps are never compared; a first time,
+  or lighter on purpose, says nothing. The finish screen can use `againstLast`.
 
 ### Kept to the clock
 - **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a
@@ -161,7 +172,7 @@ Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
 next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
-`next-load.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may

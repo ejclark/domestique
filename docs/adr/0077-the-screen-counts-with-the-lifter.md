@@ -43,6 +43,11 @@ long to scroll and wordy, at the moment it is needed most.
   nothing is lit but what to say. The clock never turns green: green and red are for form.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
+- **Changed Dec 25, the set the owner picked on his TV:** numbers top left with a clean bar under them, the lifter alone on the floor line, one line of
+  words under it. The seconds to the first rep, "Go" and the reps share one place and one size (no 3, 2, 1 over the figure, no "Set 2" over the whole
+  screen before a counted set). The bar fills whole reps, so it always agrees with the number; bars have a clean edge, and the brush stays under titles.
+  The figure gets in as they do and stands still from a second before the 3, 2, 1. Set, rest and what stands before the first set share their columns
+  and floor (`strength-set.css`). In a set last time's reps are the only other mark, a notch in the bar until they are passed (`last-time.js`).
 - **A lift they know goes at their own pace.** Known after three days of work for a small lift, four for a press or a row, five
   for a squat or a hinge (`teach.js`; our own numbers), or on their word. Then nothing counts: the target is on the screen and
   the mark draws only each way down, a beat to lower to, never a verdict. The plan expects 2 seconds down and 1 up; the way down

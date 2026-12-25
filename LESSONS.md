@@ -43,7 +43,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149]
+- One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 162]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
@@ -678,3 +678,8 @@ Rule: before a lifting release, walk the whole workout with a lifter who does it
 The words of a guideline were set clear of the lifter's body, looked right on the squat, and lay over the bench on every press. All 135 of them drawn on
 one sheet showed it in a glance, and three lifts whose words named no part of the body.
 Rule: when code places something on every lift's picture, draw every lift on one sheet and look, before looking at the one screen.
+
+## 162. "Options shows no options" (Dec 25, a reader of the rest screen's pictures)
+With the microphone on, a touch in a rest brought three things to one place: the last set, a question about it, and the options, drawn over each other;
+with two weights to pick from, the options landed on the clock. Each had been photographed alone, by touch or by voice, never a touch while the voice was on.
+Rule: parts that share a place are photographed in pairs, each with each, in both ways of using the screen (walk `rest-touched`).

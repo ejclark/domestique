@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
-import { madeUpLifter } from '../../test/strength/made-up-lifter.js';
+import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
 import { looker } from './look.js';
 import { laptop } from './walk.mjs';
 
@@ -37,6 +37,14 @@ function lifterSaved(now, o = {}) {
     [KEY]: { days: 4, planAt: Date.UTC(2026, 11, 28), startAt: start, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, sessions: rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) })), lifts: { 'db-bench': { weight: 30, reps: 10, guess: false }, row: { weight: 35, reps: 10, guess: false } } },
     body,
   };
+}
+
+/** Somebody who did today's workout once before, a week ago: the bench at today's weight for two reps fewer, the row 5 lb lighter. */
+function beforeSaved(now) {
+  const did = { 'db-bench': { weight: 20, reps: 9 }, row: { weight: 20, reps: 10 } };
+  const last = madeUpRow('u4a', now - 7 * 86400000, (it) => did[it.ex] ?? { weight: it.weight, reps: it.low });
+  const kept = lifterSaved(now);
+  return { ...kept, [KEY]: { ...kept[KEY], buddy: true, superset: false, ease: false, sessions: [{ ...last, lifts: last.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }], lifts: { 'db-bench': { weight: 20, reps: 11, guess: false }, row: { weight: 25, reps: 9, guess: false } } } };
 }
 
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
@@ -240,7 +248,78 @@ export const WALKS = [
     await p.evaluate(`rehearsal.ear.say('ready'), rehearsal.run(1500)`);
     await snap('ready-again', 'You said "ready", without the word "coach" before it.');
   } },
-  { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
+  { name: 'set-moments', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+    const rep = (n) => `document.querySelector('#target .st-n').textContent === '${n}'`;
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.until('!speechSynthesis.speaking', 30);
+    await h.say('ready');
+    await h.until(counts('lead'), 60); await h.run(1);
+    await snap('moment-last-seconds', 'The first set of the workout is about to begin. You are in place and look up.');
+    await h.until(counts('follow'), 10);
+    await snap('moment-go', 'The first set, the moment it begins.');
+    await h.until(rep(11), 90);
+    await snap('moment-nearly', 'You are two reps from the end of your first set and wonder how to stop it.');
+    await h.until(counts('finished'), 60); await h.run(1);
+    await snap('moment-reached', 'You just did the last rep of the set.');
+    await h.run(6);
+    await snap('moment-still-there', 'You did the last rep a while ago and the set is still on the screen.');
+    await h.tap('options');
+    await snap('moment-options', 'You are in a set, the microphone works, and you pressed Options.');
+    await h.tap('options'); await h.run(8);
+    await h.toLift(/bench press/i);
+    await h.until(counts('watch'), 20);
+    await h.until(`Number(document.getElementById('count-in').textContent) <= 6`, 30);
+    await snap('moment-lying-down', 'You are lying down on the bench with the weights and look at the screen from there.');
+    await h.until(`${counts('follow')} && ${rep(3)}`, 60);
+    await snap('moment-warm-up', 'You lie on the bench and press a lighter weight first.');
+    await h.toLift(/row/i);
+    await h.run(3);
+    await snap('moment-one-side', 'A lift that is done one arm at a time is about to begin.');
+    await h.until(counts('switch'), 120); await h.run(3);
+    await snap('moment-switch', 'You finished one arm. The other one is still to do.');
+  } },
+  { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
+    const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
+    await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done');
+    await h.run(6); await touch();
+    await snap('touched-asked', 'You rest after the first set with a weight that was a guess, and touched the screen.');
+    await h.tap('options');
+    await snap('touched-options', 'You are resting and pressed Options.');
+    await h.tap('options'); await h.say('fix last set'); await touch();
+    await snap('touched-fix', 'You are resting and want to put the number of the last set right.');
+    await h.tap('options'); await h.say('two left'); await touch();
+    await snap('touched-weights', 'You said two were left, and touched the screen. The set you did felt heavy.');
+    await h.tap('options');
+    await snap('touched-weights-options', 'You are resting and pressed Options.');
+  } },
+  { name: 'with-history', voice: true, now: LATER, path: 'strength.html?day=u4a', saved: beforeSaved(LATER), async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(8);
+    await snap('ready-last-time', 'You are back for a lift you did a week ago. It is about to begin.');
+    await h.toLift(/bench press/i);
+    const reps = "Number(document.querySelector('#target .st-n').textContent)";
+    const work = `/^Set/.test(document.getElementById('label').textContent)`;
+    for (let n = 0; n < 5 && !(await h.is(work)); n += 1) { await h.until(counts('finished'), 90); await h.say('done'); await h.until(`${screen} === 'set' || document.getElementById('live').dataset.held === 'true'`, 200); if (!(await h.is(`${screen} === 'set'`))) { await h.say('ready'); await h.until(`${screen} === 'set'`, 30); } }
+    await h.until(`${counts('follow')} && ${reps} >= 5`, 90);
+    await snap('set-to-beat', 'You did this lift a week ago. You are in the middle of the set now.');
+    await h.until(`${reps} >= 10`, 90);
+    await snap('set-beaten', 'You did this lift a week ago. You are near the end of the set now.');
+    await h.until(counts('finished'), 60); await h.run(1); await h.say('done');
+    await h.run(5);
+    await snap('rest-last-time', 'You just did a set of a lift you did a week ago, and rest.');
+    await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.soon === 'true'`, 200);
+    await snap('rest-last-time-soon', 'Your rest is nearly over.');
+  } },
+ { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
     await snap('start-first-deaf', 'You have never used this. You just opened it, in a browser that cannot listen.');
     await h.tap('start');
     await snap('usual-touch', 'You just pressed Start for the first time.');

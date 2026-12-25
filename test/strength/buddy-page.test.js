@@ -64,7 +64,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(said[0], 'Day A.');
   assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Just talk, or say what any button says. Not your day? “Go easy”', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');

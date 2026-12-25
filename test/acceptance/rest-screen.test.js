@@ -74,7 +74,7 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal($('ask').hidden, false);
   assert.equal(text('question'), 'How many more could you have done?');
   assert.equal($('fix-weight').hidden, true);
-  assert.match(html, /id="log-reps"[^>]*><\/b><span class="st-u">reps done</);
+  assert.match(html, /Last set<\/b> <span class="st-you">you did<[^]*id="log-reps"[^>]*><\/b><span class="st-u">reps</);
   assert.equal($('set-was').hidden, true, 'once');
 });
 

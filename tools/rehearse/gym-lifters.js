@@ -226,7 +226,7 @@ export async function live(o) {
         note('LIFTER', `first rep${/start in|get ready/i.test(v) ? `, while the screen says “${v}”` : ''}`);
       }
       const need = did.did * did.sides;
-      const counted = Number($('target').querySelector('.st-n')?.textContent ?? 0);
+      const counted = (Number($('target').querySelector('.st-n')?.textContent) || 0);
       const t = (r.now() - g.first) / 1000;
       const doneReps = g.pace ? t / g.pace - (did.sides > 1 && t / g.pace > did.did ? p.getIn / g.pace : 0) : null;
       if (did.sides > 1 && /now the/i.test(v)) g.secondSide = true;

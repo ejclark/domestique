@@ -9,7 +9,7 @@ import { Session } from '../../src/strength/session.js';
 import { RepCount, getInSec, switchSec } from '../../src/strength/count.js';
 import { Pace, planSec } from '../../src/strength/pace.js';
 import { liveView } from '../../src/strength/render.js';
-import { countLabel } from '../../src/strength/live-ui.js';
+import { countWords } from '../../src/strength/live-ui.js';
 import { sayAfter } from '../../src/strength/out-of-sight.js';
 import { putDown, outBox } from '../../src/strength/put-down.js';
 import { moveFor } from '../../src/strength/technique.js';
@@ -28,7 +28,7 @@ test('Q: My last rep is up and I’m on my back with a weight in each hand. How 
     const say = sayAfter(v, { state: 'follow', n: 2 }, step({ ex }));
     assert.match(say, /chest.*knees.*sit/i, ex);
     assert.ok(say.split(' ').length <= 14, `short enough to do while it is said: ${say}`);
-    assert.match(countLabel(v, step({ ex, reps: 2 })), /chest.*knees.*sit/i, 'and on the screen');
+    assert.match(countWords(v, step({ ex, reps: 2 })).join(''), /chest.*knees.*sit/i, 'and for a screen reader; the figure does it');
   }
   assert.equal(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step({ ex: 'curl' })), '', 'standing up there is nothing to say');
   assert.equal(sayAfter({ state: 'finished', n: 10 }, { state: 'finished', n: 10 }, step()), '', 'said once a set');
