@@ -1,5 +1,5 @@
 {
- "asOf": "12:19 AM",
+ "asOf": "12:23 AM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -220,8 +220,8 @@
       "state": "judge"
      },
      {
-      "text": "Other lifts, later",
-      "after": "release"
+      "text": "Other lifts",
+      "after": "lift"
      }
     ],
     "later": true
@@ -309,7 +309,7 @@
     "hours": "~6 h",
     "steps": [
      {
-      "text": "Backup, then ride fixes",
+      "text": "Backup, ride fixes",
       "state": "built",
       "after": "release"
      }
