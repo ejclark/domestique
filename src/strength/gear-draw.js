@@ -84,7 +84,7 @@ export function dumbbellCard() {
   for (const x of [40, 160]) P.push({ k: 'line', pts: [[x, 174], [x, FLOOR - 1]], w: 4, c: 'kit' });
   // lift straight up (and set it back straight down)
   P.push(...arrow([100, 112], [100, 62], { w: 5 }));
-  P.push(txt([107, 74], 'lift', { size: 11, c: 'cyan', anchor: 'start' }), txt([107, 87], 'straight up', { size: 11, c: 'cyan', anchor: 'start' }));
+  P.push(txt([112, 74], 'lift', { size: 11, c: 'cyan', anchor: 'start' }), txt([112, 87], 'up', { size: 11, c: 'cyan', anchor: 'start' }));
   // the dial's face, end on, in a small panel, with a dashed line to the right-hand dial
   const o = [168, 58];
   P.push({ k: 'line', pts: [[159, 100], [163, 82]], w: 1.4, c: 'sub', dash: [3, 2] });
@@ -153,12 +153,12 @@ export function benchCard() {
   for (const d of BACK_NOTCHES) {
     if (d === 0 || d === 85) continue;
     const [x, y] = backTip(d, BACK_LEN + 10);
-    P.push(txt([x + (d === 75 ? 4 : 0), y + 3.5], `${d}°`, { size: 9, c: 'cyan' }));
+    P.push(txt([x + (d === 75 ? 4 : 0), y + (d === 75 ? 0 : 3.5)], `${d}°`, { size: 9, c: 'cyan' }));
   }
   const up = backTip(85, BACK_LEN + 6);
-  P.push(txt([up[0] - 6, up[1] - 4], 'all the way up 85°', { size: 9, c: 'cyan', anchor: 'middle' }));
+  P.push(txt([up[0] - 3, up[1] - 3], 'all the way up 85°', { size: 9, c: 'cyan', anchor: 'end' }));
   const flat = backTip(0, BACK_LEN + 4);
-  P.push(txt([flat[0] - 2, flat[1] - 6], 'flat 0°', { size: 9, c: 'cyan', anchor: 'end' }));
+  P.push(txt([Math.max(flat[0], 196), flat[1] - 5], 'flat 0°', { size: 9, c: 'cyan', anchor: 'end' })); // past the ends of the lines, so none runs through it
   for (const d of SEAT_NOTCHES) {
     const [x, y] = seatTip(d, SEAT_LEN + 4);
     P.push(txt([x, y + 3.5], `${d}°`, { size: 9, c: 'cyan', anchor: 'end' }));
@@ -172,7 +172,7 @@ const LEG_SEAT = { x0: 40, x1: 100, y: 130 };
 const LEG = { pivot: [107, 123], pad: [112, 158], side: -1 };
 const LEG_K = 1.45;
 const LEG_FROM = [100, FLOOR];
-const LEG_TO = [100, FLOOR];
+const LEG_TO = [104, FLOOR]; // the back pad stands clear of the card's edge
 const legPt = (p) => [LEG_TO[0] + (p[0] - LEG_FROM[0]) * LEG_K, LEG_TO[1] + (p[1] - LEG_FROM[1]) * LEG_K];
 /** The peg the plate hangs on (lever(): the lever's middle, offset to one side). */
 const pegOf = ({ pivot, pad, side }) => {

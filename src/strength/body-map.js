@@ -57,8 +57,23 @@ export function workoutSvg(sets) {
   return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}</svg>`;
 }
 
-/** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. */
-export function bodySvg(view, { side = 'front', picked = null } = {}) {
+/** The six names' heights beside the figure (body.css stands them there), and the spot each one's line runs to on the sides that show it. */
+const NAMES = {
+  shoulders: { from: [10, 62], to: { front: [52, 88], behind: [52, 88] } },
+  arms: { from: [10, 130], to: { front: [47, 122], behind: [47, 122] } },
+  core: { from: [10, 200], to: { front: [86, 142] } },
+  chest: { from: [190, 62], to: { front: [122, 92] } },
+  back: { from: [190, 130], to: { behind: [120, 116] } },
+  legs: { from: [190, 215], to: { front: [122, 220], behind: [122, 220] } },
+};
+/** Can this side of the body show the area? */
+export const showsOn = (area, side) => Boolean(NAMES[area].to[side]);
+/** A line from each name to its part, a dot at the part. */
+const leads = (side, picked) => Object.entries(NAMES).filter(([a]) => showsOn(a, side)).map(([a, { from, to }]) =>
+  `<g class="st-bm-lead"${a === picked ? ' data-on="true"' : ''}><path d="M${from.join(' ')}L${to[side].join(' ')}"/><circle cx="${to[side][0]}" cy="${to[side][1]}" r="2.6"/></g>`).join('');
+
+/** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. named: a line from each name beside it to its part. */
+export function bodySvg(view, { side = 'front', picked = null, named = false } = {}) {
   const lit = picked ?? view.nudge;
   const tone = (a) => (a === lit ? 'aim' : a === 'rest' || !view.areas[a].done ? 'none' : view.areas[a].share >= 0.67 ? 'full' : 'some');
   let parts = '';
@@ -69,5 +84,17 @@ export function bodySvg(view, { side = 'front', picked = null } = {}) {
     if (a === picked) ring += shapes;
   }
   const words = `Your body ${side === 'behind' ? 'from behind' : 'from the front'}. ${lit && AREAS[lit] ? `Lit: ${AREAS[lit].name.toLowerCase()}. ` : ''}${Object.keys(AREAS).map((a) => `${AREAS[a].name} ${Math.round(view.areas[a].share * 100)}% of its week`).join(', ')}.`;
-  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}</svg>`;
+  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}${named ? leads(side, picked) : ''}</svg>`;
+}
+
+/** Where the tape goes, on the same mannequin: close up on the part, a cyan band round it, its end hanging. The lifter's right is on the left, as in a mirror turned round. */
+const TAPES = {
+  arm: { box: '18 66 100 72', lit: 'arms', band: 'M38 118 Q48 125 58.5 119', end: 'M56 121 L62 131' },
+  chest: { box: '38 58 124 89', lit: 'chest', band: 'M62 95 Q100 108 138 95', end: 'M118 101 L124 113' },
+};
+/** @param {'arm'|'chest'} part */
+export function tapeSvg(part) {
+  const t = TAPES[part];
+  const parts = [PARTS.front, PARTS.both].flatMap((set) => Object.entries(set)).map(([a, ds]) => `<g data-tone="${a === t.lit ? 'some' : 'none'}">${ds.map(twice).join('')}</g>`).join('');
+  return `<svg class="st-bm" viewBox="${t.box}" role="img" aria-label="${part === 'arm' ? 'The tape round the right upper arm, halfway down, the arm hanging' : 'The tape level round the chest, under the arms'}">${HEAD}${parts}<g class="st-bm-tape"><path d="${t.end}"/><path d="${t.band}"/><path class="st-bm-ticks" d="${t.band}"/></g></svg>`;
 }

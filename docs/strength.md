@@ -66,7 +66,8 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
 - **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
   the plan (`LINE`), each main lift's first best set against its latest, tape typed in, energy, and hard sets for chest and
-  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules.
+  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules. A workout
+  can only be missed after the lifter's first one. Adding a reading has the sheet to itself (`#measure`).
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
@@ -134,8 +135,8 @@ rest once there's breath. Talk over it any time.
 - The days it must speak up on, and the ordinary ones it must stay quiet on: `test/strength/limits-cases.js`.
 
 ### The body map (ADR 0045)
-A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
-from the program (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
+A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start either of two
+lifts from the program, or both (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
 the week's plan. The area at 60% or less of the best-served area's share is lit first; an even week lights nothing. A
 picked area is not a program day, so "next up" stays. One area at a time, six areas (the core says "extra" where the week gives it nothing), rides not counted.
 

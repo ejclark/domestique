@@ -44,17 +44,17 @@ test('a week is judged once it is over: moving a workout inside its week costs n
   assert.equal(workoutsView(week1, noon('2027-01-03')).state, 'early');
   const monday = workoutsView(week1, noon('2027-01-04'));
   assert.deepEqual([monday.state, monday.text], ['yes', '1 missed. You can miss 5 more and still reach 30.'], 'one is inside what the goal can take');
-  assert.equal(workoutsView(week1.slice(1), noon('2027-01-04')).state, 'no', 'two in the first week is not');
-  assert.equal(workoutsView([], dayStart('2027-01-03')).text, 'You can miss 3 more and still reach 30.', 'one day left can’t hold four');
-  assert.equal(workoutsView([did('2027-01-03')], noon('2027-01-03')).text, 'You can miss 3 more and still reach 30.', 'nor once today’s is done');
+  assert.equal(workoutsView([did('2026-12-25'), ...week1.slice(1)], noon('2027-01-04')).state, 'no', 'two in the first week is not');
+  assert.equal(workoutsView([], dayStart('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'one day left can’t hold four');
+  assert.equal(workoutsView([did('2027-01-03')], noon('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'nor once today’s is done');
   assert.equal(workoutsView([...week1, did('2027-01-03')], noon('2027-01-04')).state, 'yes');
   assert.match(workoutsView([], noon('2026-12-27')).text, /starts Dec 28/);
-  assert.equal(workoutsView([], noon('2026-12-28')).text, 'You can miss 6 more and still reach 30.');
+  assert.equal(workoutsView([], noon('2026-12-28')).text, 'You can miss 6 and still reach 30.');
 });
 
 test('behind, out of reach, the last one that counts, reached, and over with too few', () => {
-  const days = madeUpLifter(noon('2027-03-02')).rows.filter((r) => r.at >= dayStart(LINE.from));
-  const after = (miss, day) => workoutsView(days.filter((r, i) => !miss.includes(i) && r.at < noon(day)), noon(day));
+  const { rows: days } = madeUpLifter(noon('2027-03-02'));
+  const after = (miss, day) => workoutsView(days.filter((r, i) => !miss.includes(i - 1) && r.at < noon(day)), noon(day));
   assert.match(after([0, 1, 2, 3, 4, 5], '2027-01-11').text, /^6 missed\. Every one left counts/);
   const gone = after([0, 1, 2, 3, 4, 5, 6], '2027-01-11');
   assert.deepEqual([gone.state, gone.text], ['no', '7 missed. At 4 a week the most you can end on is 29.']);
@@ -118,7 +118,7 @@ test('the arm counts once it moves further than a tape can be off, by the source
 test('energy compares the first three ratings with the last three, and waits until none is in both', () => {
   const e = (...n) => energyView(n.map((x, i) => ({ at: i, n: x })));
   assert.match(e().text, /Not rated yet/);
-  assert.match(e(2, 2, 2, 5, 5).text, /5 rated\. 1 more/);
+  assert.match(e(2, 2, 2, 5, 5).text, /5 rated\. After 1 more/);
   const v = e(2, 2, 3, 1, 4, 4, 5);
   assert.deepEqual([v.first, v.last], [2.3, 4.3]);
 });
@@ -135,14 +135,14 @@ test('hard sets: the last seven days, half for a muscle a lift works indirectly,
 test('the one line: too soon, on track, not on track with the reason, and how it ended', () => {
   const said = (day, o) => { const v = see(day, o).verdict; return `${v.tone}: ${v.title}. ${v.text}`; };
   assert.equal(said('2026-12-24', { before: false }), 'early: Too soon to tell. The nine weeks start Dec 28.');
-  assert.equal(said('2026-12-28'), 'early: Too soon to tell. The first full week and a second go at each lift will tell.');
+  assert.equal(said('2026-12-28'), 'early: Too soon to tell. Look again after your first full week.');
   assert.equal(said('2027-01-04', { before: false }), 'yes: On track so far. On workouts. Too soon to tell on the lifts.');
-  assert.match(said('2027-01-17', { miss: [5] }), /^yes: On track\. 11 of 36 workouts, \d+ of \d+ lifts up\.$/);
+  assert.match(said('2027-01-17', { miss: [5] }), /^yes: On track\. 1 workout missed, \d+ of \d+ lifts up\.$/);
   assert.equal(said('2027-02-07', { miss: [2, 5, 8, 9, 13, 15, 18], stall: ['db-bench'] }), 'no: Not on track. Workouts are behind and one lift has stalled.');
   assert.equal(said('2027-02-07', { stall: ['db-bench', 'incline-press'] }), 'no: Not on track. 2 lifts have stalled.');
-  assert.match(said('2027-03-05', { miss: [1] }), /^yes: You reached it\. 35 of 36/);
+  assert.match(said('2027-03-05', { miss: [1] }), /^yes: You reached it\. 35 workouts, the goal was 30/);
   assert.match(said('2027-03-05', { stall: ['db-bench'] }), /^no: Not all the way\./);
-  assert.match(said('2027-03-05', { miss: [0, 1, 2, 3, 4, 5, 6] }), /^no: Not all the way\. 29 of 36/);
+  assert.match(said('2027-03-05', { miss: [0, 1, 2, 3, 4, 5, 6] }), /^no: Not all the way\. 29 workouts, the goal was 30/);
 });
 
 test('a browser that keeps no rows still counts workouts from the page’s own list, and none twice', () => {
@@ -153,7 +153,7 @@ test('a browser that keeps no rows still counts workouts from the page’s own l
   const none = progressView({ rows: rows.slice(-3), sessions: rows, days: 4, body, now: noon('2027-01-10'), keeps: false });
   assert.deepEqual([none.workouts.done, none.lifts.lifts.length, none.sets], [8, 0, null], 'three lifts waiting for a row are not his first three');
   assert.match(none.lifts.text, /doesn’t keep your sets/);
-  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 36 workouts · lifts, tape, energy');
+  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 30 workouts · lifts, tape, energy');
   assert.match(progressRow([], noon('2026-12-24')), /^Starts Dec 28/);
   assert.equal(dayOf(dayStart('2027-01-09')), '2027-01-09');
 });
@@ -163,7 +163,7 @@ test('the edges: days in words under two weeks, half the lifts up is enough, a d
   assert.equal(see('2027-02-14').when, '2 weeks left, to Feb 28');
   assert.equal(see('2027-02-07').when, '3 weeks left, to Feb 28', 'to the nearest week');
   assert.match(see('2027-02-07').workouts.plan ?? '', /^$/);
-  assert.match(progressView({ rows: [], sessions: [], days: 3, body: { tape: [], energy: [] }, now: noon('2027-01-10') }).workouts.plan, /set to 3 days a week\. 30 takes 4/);
+  assert.equal(progressView({ rows: [], sessions: [], days: 3, body: { tape: [], energy: [] }, now: noon('2026-12-28') }).workouts.plan, 'At 3 days a week you end on 27. 30 takes 4 days.');
   const of = mainLifts(4).length;
   const pair = (n) => [0, 7].map((d) => madeUpRow('u4a', noon('2026-12-28') + d * 86400000, (it) => ({ weight: 20, reps: d && mainLifts(4).indexOf(it.ex) < n && mainLifts(4).includes(it.ex) ? 11 : 10 })));
   assert.ok(liftsView(pair(3), 4).up === 3 && 3 * 2 < of);
@@ -179,4 +179,49 @@ test('two sets at the same weight: the one with more reps is the best', () => {
   const row = madeUpRow('u4a', noon('2026-12-28'), () => ({ weight: 20, reps: 9 }));
   row.log.push({ kind: 'work', ex: 'db-bench', weight: 20, reps: 12 });
   assert.equal(liftsView([row], 4).lifts[0].best.reps, 12);
+});
+
+test('nobody misses a workout from before their first one, and the goal stays what it is', () => {
+  const first = workoutsView([did('2027-01-04')], noon('2027-01-04')); // the second week's Monday
+  assert.deepEqual([first.state, first.missed, first.goal, first.text], ['early', 0, 30, 'You can miss 2 and still reach 30.']);
+  assert.deepEqual(first.owed.slice(0, 3), [0, 4, 4]);
+  const thursday = (now) => workoutsView([did('2027-01-07'), did('2027-01-08')], noon(now));
+  assert.equal(thursday('2027-01-11').owed[1], 2, 'joined on Thursday: Thursday and Friday were still to come');
+  assert.deepEqual([thursday('2027-01-11').missed, thursday('2027-01-11').state], [0, 'yes']);
+  assert.equal(workoutsView([did('2027-01-07')], noon('2027-01-11')).missed, 1, 'a planned day after it can be missed');
+  assert.equal(workoutsView([did('2027-01-09')], noon('2027-01-11')).missed, 0, 'a Saturday start owes no more than it did');
+  assert.equal(workoutsView([did('2027-01-04', { dayId: 'bonus' })], noon('2027-01-18')).missed, 0, 'the bonus doesn’t start the count');
+  const none = progressView({ rows: [], sessions: [], days: 4, body: { tape: [], energy: [] }, now: noon('2027-01-18') });
+  assert.equal(`${none.verdict.tone}: ${none.verdict.title}`, 'early: Not started yet');
+});
+
+test('begun too late for the goal, and none missed: said as it is, not as falling behind', () => {
+  const at = ['2027-01-18', '2027-01-19', '2027-01-21', '2027-01-22'].map((d) => did(d));
+  const v = progressView({ rows: [], sessions: at, days: 4, body: { tape: [], energy: [] }, now: noon('2027-01-25') });
+  assert.deepEqual([v.workouts.state, v.workouts.text], ['late', 'You began in week 4. At 4 a week the most you can end on is 24.']);
+  assert.match(`${v.verdict.tone}: ${v.verdict.title}. ${v.verdict.text}`, /^yes: None missed so far\. You began too late to reach 30\./);
+  assert.equal(progressView({ rows: [], sessions: at.slice(1), days: 4, body: { tape: [], energy: [] }, now: noon('2027-02-01') }).verdict.title, 'Not on track', 'then four are missed');
+});
+
+test('a lift done is never called not done: light on purpose, or in another lift’s place', () => {
+  const row = madeUpRow('easy', noon('2027-01-04'), (it) => ({ weight: it.weight, reps: it.reps }));
+  const { lifts, text } = liftsView([row], 3);
+  const arm = lifts.find((l) => l.slot === 'row');
+  assert.deepEqual([arm.state, arm.best.weight, arm.n], ['light', 15, 0]);
+  assert.match(text, /^The first weights are in/);
+  const other = madeUpRow('u4a', noon('2027-01-04'), () => ({ weight: 20, reps: 10 }));
+  other.items.find((it) => it.ex === 'row').slot = 'cs-row';
+  assert.equal(liftsView([other], 4).lifts.find((l) => l.slot === 'row').state, 'first');
+});
+
+test('a lift’s line is its weights, or its reps while the weight has not changed', () => {
+  assert.deepEqual(bench([20, 10], [22.5, 9], [25, 8]).line, [20, 22.5, 25]);
+  assert.deepEqual(bench([20, 10], [20, 11]).line, [10, 11]);
+});
+
+test('a tape reading two weeks old asks for another, not a day sooner', () => {
+  const tape = [{ day: '2027-01-01', arm: 11 }];
+  assert.equal(tapeView(tape, noon('2027-01-14')).again, '');
+  assert.equal(tapeView(tape, noon('2027-01-15')).again, 'Last measured 14 days ago.');
+  assert.equal(tapeView([], noon('2027-01-15')).again, '');
 });

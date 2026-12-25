@@ -34,7 +34,7 @@ function lifterSaved(now, o = {}) {
   const { rows, body } = madeUpLifter(now, o);
   const start = Date.UTC(2026, 11, 26);
   return {
-    [KEY]: { days: 4, planAt: Date.UTC(2026, 11, 28), startAt: start, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, sessions: rows.toReversed(), lifts: { 'db-bench': { weight: 30, reps: 10, guess: false }, row: { weight: 35, reps: 10, guess: false } } },
+    [KEY]: { days: 4, planAt: Date.UTC(2026, 11, 28), startAt: start, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, sessions: rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) })), lifts: { 'db-bench': { weight: 30, reps: 10, guess: false }, row: { weight: 35, reps: 10, guess: false } } },
     body,
   };
 }
@@ -210,11 +210,11 @@ export const WALKS = [
     await h.tap('settings-row');
     await h.tap('progress-row'); await h.run(1);
     await snap('progress', 'You have trained for five weeks and want to know if it is working.');
-    await h.press('#tape-add summary');
-    await h.press('#tape-add');
-    await snap('measuring', 'You hold a tape measure and want to write down your arm and chest.', { at: '#tape-add' });
-    await h.tap('progress-close');
-    await new Promise((r) => setTimeout(r, 300));
+    await h.tap('tape-open');
+    await new Promise((r) => setTimeout(r, 300)); // the address changes
+    await h.run(1);
+    await snap('measuring', 'You hold a tape measure and want to write down your arm and chest.');
+    for (let n = 0; n < 2; n += 1) { await h.tap('progress-close'); await new Promise((r) => setTimeout(r, 300)); } // Back, then Close
     await h.tap('body-row'); await h.run(1);
     await snap('body', 'You want to train one part of the body only.');
     await h.tap('body-chest');

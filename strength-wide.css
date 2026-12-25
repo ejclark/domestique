@@ -178,12 +178,8 @@
   .st-lift #pick > #lead { grid-area: 2 / 2 / 15 / 3; }
   .st-lift #pick > .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 36px; align-items: start; }
 
-  /* What opens over the start and the workout goes to both edges too; the body stands on the left, what it brings on the right */
+  /* What opens over the start and the workout goes to both edges too (each sheet's own places: body.css, progress.css) */
   .st-lift main:has(> .st-sheet:not([hidden])) { max-width: none; }
-  .st-lift main > #body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto repeat(3, auto) minmax(0, 1fr); column-gap: 28px; align-content: start; }
-  .st-lift #body > * { grid-column: 2; }
-  .st-lift #body > .st-sheet-bar { grid-column: 1 / -1; }
-  .st-lift #body > .st-bm-map { grid-area: 2 / 1 / 6 / 2; --bm-h: clamp(220px, calc(100 * var(--dvh) - 104px), 440px); }
 
   /* "How to do it": every card whole, side by side */
   .st-lift .st-sheet-bar h1 { font-size: 20px; }

@@ -28,13 +28,14 @@ const settle = async () => { for (let i = 0; i < 200; i++) await Promise.resolve
 const type = (day, arm, chest) => { $('tape-day').value = day; $('tape-arm').value = arm; $('tape-chest').value = chest; $('tape-save').click(); };
 
 test('the start screen has the row with the count, and it opens the screen alone', async () => {
-  assert.equal(text('progress-sub'), '11 of 36 workouts · lifts, tape, energy');
+  assert.equal(text('progress-sub'), '11 of 30 workouts · lifts, tape, energy');
   $('progress-row').click();
   await settle();
   assert.equal($('progress-sheet').hidden, false);
   assert.equal($('pick').hidden, true);
-  assert.match(text('progress-body'), /Workouts11 of 36 · goal 301 missed\. You can miss 5 more and still reach 30\./);
-  assert.match(text('progress-body'), /Dumbbell bench press[^]*20 lb × 10 → 22\.5 lb × 9/, 'from the saved rows');
+  assert.match(text('progress-body'), /^On track1 workout missed/);
+  assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
+  assert.match(text('progress-lifts'), /Dumbbell bench press[^]*20 → 22\.5 lb/, 'from the saved rows');
   assert.equal($('tape-day').value, '2027-01-17', 'today is filled in');
 });
 
@@ -45,12 +46,12 @@ test('a reading typed in is kept for its day, a slip is caught in words, and wha
   assert.deepEqual(readBody(globalThis.localStorage).tape, []);
   type('2026-12-24', '11', '33');
   await settle();
-  assert.match(text('tape-said'), /Saved for Dec 24, on this phone only/);
+  assert.match(text('tape-said'), /Saved for Dec 24, on this device only/);
   assert.equal($('tape-arm').value, '');
   type('2027-01-17', '11.5', '');
   await settle();
   assert.deepEqual(readBody(globalThis.localStorage).tape, [{ day: '2026-12-24', arm: 11, chest: 33 }, { day: '2027-01-17', arm: 11.5 }]);
-  assert.match(text('progress-tape'), /Right arm\+0\.5 in11 in, Dec 24 → 11\.5 in, Jan 17ChestStart33 in, Dec 24/);
+  assert.match(text('progress-tape'), /Right armDec 24 to Jan 1711 → 11\.5 inChestDec 24start, 33 in/);
   assert.equal(readBody(globalThis.localStorage).energy.length, body.energy.length, 'the ratings beside them stay');
 });
 
@@ -59,6 +60,15 @@ test('Save says when it would write over a reading', () => {
   assert.equal(text('tape-save'), 'Replace Dec 24’s reading');
   $('tape-day').value = '2027-01-02'; $('tape-day').change();
   assert.equal(text('tape-save'), 'Save reading');
+});
+
+test('measuring has the sheet to itself, the last reading by each box; Back goes to progress, not out of it', () => {
+  $('tape-open').click();
+  assert.deepEqual([$('tape-form').hidden, $('progress-lifts').hidden, text('progress-close')], [false, true, 'Back']);
+  assert.equal(text('tape-arm-last'), 'Last: 11.5 in, Jan 17');
+  assert.match($('tape-chest-pic').innerHTML, /tape level round the chest/);
+  $('progress-close').click();
+  assert.deepEqual([$('tape-form').hidden, $('progress-lifts').hidden, $('progress-sheet').hidden, text('progress-close')], [true, false, false, 'Close']);
 });
 
 test('Close goes back to the start screen; the button after a workout opens it too; it never opens over a workout', async () => {

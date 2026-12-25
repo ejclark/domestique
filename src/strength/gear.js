@@ -159,7 +159,7 @@ export function gearSvg(g) {
 export const GEAR_ROW = 'New to this gear? 30-second look';
 export const GEAR_ROW_SUB = 'dials, notches, pegs, clips, bands';
 export const GEAR_LATER = 'Your gear: what the cards call each part';
-export const GEAR_META = `${GEAR.length} cards, one a piece of your kit, naming the parts the lift cards talk about. Swipe left to right.`;
+export const GEAR_META = `What each part is called, on ${GEAR.length} cards.`;
 
 /** The gear sheet as a view model (the page draws it; toText reads it for blind lifters). */
 export function gearView() {
