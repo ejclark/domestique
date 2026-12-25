@@ -74,7 +74,7 @@ export function checkWalk(beats) {
       // the lifter who lies on a bench hears where he is
       if (b.secs > 20 && !b.says.length) silent.push(b);
       if (/great|well done|nice work/i.test(said)) add('praise for what is done', b, `praise in ${b.lift} before the set is over`);
-      const talk = b.says.filter(([s]) => s > 12).length;
+      const talk = b.says.filter(([s, t]) => s > 12 && !/^(\d+|that's \d+)\W*$/i.test(t)).length; // counting is help, not talk
       if (talk > 3) add('let him lift', b, `${talk} lines in the middle of a set of ${b.lift}`);
       set = { lift: b.lift, n, w };
     }
