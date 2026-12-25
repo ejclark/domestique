@@ -11,7 +11,7 @@ import { cardSvg, cropBox } from './card.js';
 import { loadSvg } from './load-ui.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
-import { putsDown, DOWN_LABEL } from './put-down.js';
+import { putsDown, downStep } from './put-down.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest), 'todo'.
@@ -79,14 +79,14 @@ function targetKids(step, count = null, { kit, from = null, both = false } = {})
 export const countCell = (v, step) => (v && ['follow', 'finished', 'switch'].includes(v.state) ? { n: v.state === 'switch' ? 0 : v.n, of: step.open ? `${v.of}+` : v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' } : null);
 const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side === 1 ? 'first side' : 'other side');
 
-/** The line over the lift's name during a set. Colour does the rest: cyan while nothing counts, lime when it does (strength-wide.css). */
-export function countLabel(v, step) {
+/** The line over the lift's name during a set. Colour does the rest: cyan while nothing counts, lime when it does (strength-wide.css). since: seconds since the last rep, once the count is through. */
+export function countLabel(v, step, since = 0) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
   if (!v || ['off', 'own'].includes(v.state)) return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
-  if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
+  if (v.state === 'switch') return `Now the ${sideName(step, 2)}, start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
-  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // on the screen where every other word of a set is not (strength.css)
+  if (v.state === 'finished' && putsDown(step.ex)) return downStep(since); // on the screen where every other word of a set is not (strength.css)
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 

@@ -72,8 +72,8 @@ export function changeovers(log) {
     if (l.who === 'SCREEN' && l.is === 'rest' && !rest) rest = { at: l.s, sec: 0 };
     const told = rest && l.who === 'COACH' && /\bRest (\d+)\./.exec(l.what);
     if (told) rest.sec = Number(told[1]);
-    if (came(l, /that's \d+/i) && /press/i.test(set?.lift ?? '') && !says(l.s, 6, /chest.*sit/i)) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
-    const other = came(l, /now the (.*?) · start in (\d+)/i);
+    if (came(l, /that's \d+|weights to your chest/i) && /press/i.test(set?.lift ?? '') && !(says(l.s, 6, /chest/i) && says(l.s, 6, /sit up/i))) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
+    const other = came(l, /now the (.*?)(?:,| ·) start in (\d+)/i);
     if (other && !says(l.s, 4, new RegExp(other[1], 'i'))) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: over to the ${other[1]}, and nobody says so` });
     if (other && Number(other[2]) < 18) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to put it down, walk round and kneel` });
   }

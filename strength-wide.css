@@ -31,6 +31,10 @@
   .st-lift #live[data-screen="set"][data-options="true"] > .st-stage { grid-row: 2 / 3; }
   #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: 2 / 1; align-self: start; justify-self: start; white-space: nowrap; z-index: 1; }
   #live[data-screen="set"][data-side="2"] { --aside: 5%; } /* the head is on the words' side now */
+  /* read from the bench or the floor, one short line at a time */
+  #live[data-screen="set"]:is([data-count="switch"], [data-down="true"]) > .st-label { font-size: 30px; line-height: 1.15; letter-spacing: 0; text-transform: none; white-space: normal; width: max-content; max-width: 270px; }
+  #live[data-screen="set"][data-down="true"] > .st-label { max-width: none; } /* the bench leaves that corner empty */
+  #live .st-next-set { white-space: nowrap; }
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; z-index: 1; }
   .st-lift #live[data-screen="set"] > .st-done { align-self: end; margin: 0; min-height: 58px; font-size: 22px; border-radius: 16px; z-index: 1; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { margin: 0 0 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -67,10 +71,12 @@
   #live[data-screen="rest"]:not([hidden]) { --side: 160px; display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr) 84px 160px; /* arms held out wide pass between the two sides */
     grid-template-rows: var(--head) auto auto auto auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "bar bar bar bar" "next . label label" "next . clock clock" "next . line line" "next . wait wait" "next . step step" ". . talk talk" "slot slot slot act" "ctl ctl ctl act"; }
+    grid-template-areas: "bar bar bar bar" "next . label label" "next . clock clock" "next . line line" "next . wait wait" "next . count count" "step . talk talk" "slot slot slot act" "ctl ctl ctl act"; }
   #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
   #live[data-screen="rest"] > :not(.st-stage, .st-bar, .st-track), #live[data-screen="rest"] > #rest > * { z-index: 1; }
   .st-lift #live[data-screen="rest"] > .st-stage { grid-area: 2 / 1 / -1 / -1; }
+  #live:is([data-screen="set"], [data-screen="rest"]):not([data-side="2"]) .st-demo-fig { transform: translateX(5%); } /* the words are all on the left: the lifter stands a little off them, in the set as in the rest */
+  #live[data-screen="rest"] .st-next > .st-next-name { width: max-content; max-width: 206px; }
   .st-lift #live[data-screen="rest"][data-options="true"]:not([data-buttons="false"]) > .st-stage { grid-row: 2 / 8; }
   #live[data-screen="rest"] > .st-label:not(:empty) { margin-top: 8px; justify-self: end; }
   .st-mark { height: 11px; border-radius: 4px; }
@@ -80,8 +86,9 @@
   #live[data-screen="rest"] .st-rest-line { grid-area: line; justify-self: end; width: 116px; height: 11px; }
   #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
   #live[data-screen="rest"] .st-wait { grid-area: wait; font-size: 16px; line-height: 1.25; margin: 10px 0 0; text-align: right; text-wrap: balance; }
-  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 56px 0 0; text-align: right; } /* under the hands, however wide the arms */
-  #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: start; justify-self: end; margin: 56px 0 0; }
+  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 10px 0 0; } /* under what is next, beside the lifter's legs */
+  .st-turned { overflow: visible; } /* from the feet the shins come toward you and out of the picture: they leave by the window's edge */
+  #live[data-screen="rest"] > .st-shown { grid-area: count; align-self: start; justify-self: end; margin: 16px 0 0; }
   #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }
   .st-lift #live[data-screen="rest"] > #rest-ctl { grid-area: 7 / 4 / -1 / -1; align-self: end; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -193,23 +200,25 @@
   .st-lift #live[data-screen="ready"] > .st-done { min-height: 48px; font-size: 20px; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 40px; }
   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: var(--side) minmax(0, 1fr) 66px 160px; }
-  .st-steps-3 li { font-size: 19px; }
+  .st-steps-3 { gap: 4px; }
+  .st-steps-3 li { font-size: 14px; }
   #live[data-screen="rest"] .st-clock { font-size: 46px; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 22px; }
   #live[data-screen="rest"] > .st-label { margin-top: 2px; }
   #live[data-screen="rest"] .st-next { margin: 2px 0; }
   #live[data-screen="rest"] :is(.st-next > .st-next-name, .st-over b) { font-size: 19px; }
   #live:has(> .st-can-say:not([hidden])) :is(#label, #rest-line, #clock) { visibility: hidden; } /* the list of words needs their room */
-  .st-bench { grid-auto-flow: column; align-items: center; gap: 8px; margin: 4px 0 0; }
-  .st-bench-pic { width: auto; height: 44px; }
-  .st-bench b { font-size: 16px; }
+  .st-bench { grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px; margin: 4px 0 0; }
+  .st-bench-pic { width: auto; height: 30px; }
+  .st-bench b { font-size: 15px; }
   #live[data-screen="rest"] .st-next > .st-next-target { --tall: 34px; gap: 3px; margin-top: 3px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 34px; }
   #live[data-screen="rest"] .st-next-target .st-none { font-size: 21px; }
   #live[data-screen="rest"] .st-next > .st-gear { font-size: 16px; margin: 0; }
   #live[data-screen="rest"] .st-next > .st-grip { font-size: 13px; }
   #live[data-screen="rest"] .st-wait { font-size: 14px; margin: 4px 0 0; }
-  #live[data-screen="rest"] > .st-steps-3 { margin-top: 16px; }
+  #live[data-screen="rest"] > .st-steps-3 { margin-top: 8px; }
+  #live[data-screen="rest"] > .st-shown { margin-top: 12px; font-size: 32px; }
   .st-talk b { font-size: 14px; line-height: 1.2; }
   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-loads) button { min-height: 44px; }
   .st-lift .st-rir-row button { min-height: 40px; font-size: 21px; }
