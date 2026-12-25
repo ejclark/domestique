@@ -1,0 +1,35 @@
+/** The line or angle to hold is where he really is, is up one at a time, and only the sheet gives it a number. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { HOLD, holdTime, sourcedRange } from '../../src/lifter3d/hold.js';
+import { SPOTS } from '../../src/lifter3d/spots.js';
+import { swingClock } from '../../src/lifter3d/swing.js';
+import { unpack } from '../../src/lifter3d/body.js';
+import { loadLifts } from '../../src/lifter3d/lifts/index.js';
+import { perform } from '../../src/lifter3d/lifts/move.js';
+import { whereIs } from '../../src/lifter3d/lifts/where.js';
+import { sub, unit, dot, deg } from '../../src/lifter3d/maths.js';
+
+const at = (p) => new URL(`../../src/${p}`, import.meta.url), raw = readFileSync(at('lifter3d/body/body.bin')), body = unpack(JSON.parse(readFileSync(at('lifter3d/body/body.json'), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+const goes = async (id) => { const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = (k) => { const s = show.by(k); return Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, k)])); }; return { show, gear, all: { start: show.by(0), far: show.by(1), gear: { start: gear(0), far: gear(1) } } }; };
+
+test('every lift says what to hold, and a number comes only from a sheet with a source', async () => {
+  for (const f of readdirSync(at('lifter3d/lifts/'))) { const id = f.slice(0, -3); if (/^(family|index|kit|move|gear|where|skin|hands|README|green|strip)/.test(f) || !f.endsWith('.js')) continue; assert.ok(HOLD[id]?.keep, `${id} has nothing to hold`); }
+  assert.deepEqual(sourcedRange('floor-press', null), null);
+  const bench = (await import(at('strength/technique-sheets/db-bench.js'))).default, r = sourcedRange('db-bench', bench); assert.deepEqual([r.min, r.max], [45, 70]);
+  assert.equal(sourcedRange('db-bench', { checks: [{ at: 1, measure: 'armToTorso', min: 1, max: 2, backing: 'ours', src: [] }] }), null);
+});
+test('the squat line is the path the weight really takes, and the thighs really end on the level line', async () => {
+  const { gear, all } = await goes('goblet-squat'), [path, thighs] = HOLD['goblet-squat'].show, [[hi, lo]] = path.mark(all).holds;
+  assert.ok(Math.abs(hi[0] - lo[0]) < 1e-9 && hi[1] > lo[1]); for (let k = 0; k <= 1; k += 0.05) { const p = gear(k).bell.at; assert.ok(Math.abs(p[0] - hi[0]) < 0.02, `the weight is off its line at ${k}`); assert.ok(p[1] < hi[1] + 0.001 && p[1] > lo[1]); }
+  const [[a, b]] = thighs.mark(all, 10).holds, { hip, knee } = all.far.joints.L; assert.equal(a[1], b[1]); assert.ok(Math.abs(hip[1] - a[1]) < 0.02 && Math.abs(knee[1] - a[1]) < 0.02, 'his thighs are not level at the bottom');
+});
+test('the bench angle drawn is the angle he holds', async () => {
+  const { all } = await goes('incline-press'), s = all.far, m = SPOTS['incline-press'].spots[0].say[0].mark(s), [a, b] = m.holds.map(([p, q]) => unit(sub(q, p))), want = deg(Math.acos(dot(unit(sub(s.joints.hips, s.joints.neck)), unit(sub(s.joints.L.elbow, s.joints.L.shoulder)))));
+  assert.ok(Math.abs(deg(Math.acos(dot(a, b))) - want) < 0.01);
+});
+test('one line at a time, never while the camera is away, never in the clean end of the rep', () => {
+  const rep = 4.2, far = 2.2, shows = HOLD['goblet-squat'].show, c = swingClock({ rep, before: 0, spots: [{ when: 0, say: [{ line: 'a' }] }, { when: far, say: [{ line: 'b' }] }], holds: (reps) => shows.map((h) => holdTime(h, { rep, far, reps })) }), seen = new Set();
+  for (let t = 0; t < c.length; t += 1 / 30) { const m = c.at(t); if (m.show > 0) { assert.ok((m.line == null) !== (m.hold == null)); if (m.hold != null) { seen.add(m.hold); assert.equal(m.go, 0); } } } assert.equal(seen.size, 2); assert.equal(c.at(c.length - 0.5).show, 0);
+});

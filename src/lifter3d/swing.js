@@ -36,10 +36,12 @@ export function between(a, b, u) {
  *   rep     seconds of one rep
  *   spots   [{ when: seconds into the rep, say: [{ line, secs }] }], in the order they come up; one or two. One thing a line.
  *   before  whole reps first; after: whole reps at the end
+ *   holds   (whole reps in all) => [{ from, to }]: when a line or angle to hold is up in the main view, in seconds of the lift
  * at(sec) answers { rep: seconds into the lift since the start (whole reps go on counting), go: 0..1 how far the camera
- * is from home, spot: which, said: which of its lines or null, line, show: 0..1 how much of the line and its mark is there }.
+ * is from home, spot: which, said: which of its lines or null, line, show: 0..1 how much of the line and its mark is there,
+ * hold: which of the holds is up or null; its show is the same number }.
  */
-export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
+export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE, holds = () => [] }) {
   const beats = []; let clock = 0, lift = 0;
   const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
   spots.forEach((s, i) => {
@@ -47,18 +49,19 @@ export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
     const says = s.say.map((x) => ({ ...x, secs: x.secs ?? (s.say.length > 1 ? pace.each : pace.hold) })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
   });
   run((Math.ceil(lift / rep - 1e-6) + after) * rep);
-  const length = clock;
+  const length = clock, lines = holds(Math.round(lift / rep));
   const at = (sec) => {
     const t = clamp(sec, 0, length), b = beats.find((x) => t < x.to) ?? beats[beats.length - 1];
     if (b.kind === 'move') { // he eases out of a stop and into the next one, and the clock makes up for it in between
       const T = b.to - b.from, u = t - b.from, i = beats.indexOf(b), e0 = beats[i - 1] ? Math.min(pace.ease, T / 3) : 0, e1 = beats[i + 1] ? Math.min(pace.ease, T / 3) : 0, top = T / (T - e0 / 2 - e1 / 2);
       const gone = u < e0 ? (u * u) / (2 * e0) : u > T - e1 ? T - e0 / 2 - e1 / 2 - (T - u) ** 2 / (2 * e1) : u - e0 / 2;
-      return { rep: b.lift + gone * top, go: 0, spot: null, said: null, line: null, show: 0 };
+      const now = b.lift + gone * top, i0 = lines.findIndex((h) => now >= h.from && now < h.to), h = lines[i0];
+      return { rep: now, go: 0, spot: null, said: null, line: null, hold: h ? i0 : null, show: h ? clamp((now - h.from) / 0.35) * clamp((h.to - now) / 0.25) : 0 };
     }
     const u = t - b.from, there = pace.go + b.hold, go = u < pace.go ? u / pace.go : u > there ? 1 - (u - there) / pace.back : 1;
     let start = pace.go, said = 0; while (said < b.says.length - 1 && u >= start + b.says[said].secs) start += b.says[said++].secs;
     const lead = said ? 0 : pace.go * 0.2, show = clamp((u - start + lead) / 0.35) * (1 - clamp((u - start - b.says[said].secs + 0.25) / 0.25));
-    return { rep: b.lift, go: clamp(go), spot: b.spot, said: show > 0 ? said : null, line: show > 0 ? b.says[said].line : null, show };
+    return { rep: b.lift, go: clamp(go), spot: b.spot, said: show > 0 ? said : null, line: show > 0 ? b.says[said].line : null, hold: null, show };
   };
   return { length, at, beats };
 }
