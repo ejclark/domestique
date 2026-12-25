@@ -284,15 +284,18 @@ export const WALKS = [
   } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
-    await h.tap('week-row');
-    await snap('week', 'You want to see this week and maybe pick another day.', { at: '#week-row' });
-    await h.tap('week-row');
-    await h.tap('settings-row');
-    await snap('settings', 'You want to change how the plan is set up.', { at: '#settings-row' });
+    const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
+    await h.tap('week-row'); await h.run(1);
+    await snap('week', 'You want to see this week and maybe pick another day.');
+    await h.tap('week-close');
+    await back();
+    await h.tap('settings-row'); await h.run(1);
+    await snap('settings', 'You want to change how the plan is set up.');
     await h.tap('usual-row');
     await snap('usual-later', 'You want to change what you usually lift.');
     await h.tap('usual-close');
-    await h.tap('settings-row');
+    await h.tap('settings-close');
+    await back();
     await h.tap('progress-row'); await h.run(1);
     await snap('progress', 'You have trained for five weeks and want to know if it is working.');
     await h.tap('tape-open');
@@ -310,6 +313,8 @@ export const WALKS = [
   } },
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
+    await h.tap('week-row'); await h.run(1);
+    await snap('week-missed', 'You missed one day this week and want to see what became of it.');
   } },
   { name: 'left-open', now: LATER, saved: lifterSaved(LATER), async go(h, snap, p) {
     await h.tap('start'); await h.run(2);

@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
+  <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
@@ -50,7 +51,7 @@
         <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-drop" type="button"></button></div>
       </div>
       <!-- Today first (picture first, text second): header, two compact
-           Start under it, rows (the week, plan settings) that open in place, the
+           Start under it, rows (the week, plan settings) that open screens of their own, the
            first lift as a big picture card, then the rest of today. -->
       <h1 id="today-title" class="st-today"></h1>
       <p id="today-meta" class="st-meta-line"></p>
@@ -62,43 +63,15 @@
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
       <!-- The four-day week at a glance, and the one note it can carry: the plan changed, or a day was missed (week-plan.js) -->
-      <div id="strip" class="st-strip" role="img" hidden></div>
+      <button id="strip" class="st-strip" type="button" hidden></button>
       <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
       <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
       <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
       <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
       <div class="st-rows">
-        <button id="week-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
-        <button id="settings-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
+        <button id="week-row" class="st-row-btn" type="button" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
+        <button id="settings-row" class="st-row-btn" type="button" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
       </div>
-      <div id="week-panel" class="st-panel" hidden>
-        <p id="week-line" class="st-sub"></p>
-        <div id="week" class="st-week" role="radiogroup" aria-label="Day"></div>
-        <p id="suggest" class="st-sub"></p>
-      </div><!-- /week-panel -->
-      <div id="settings-panel" class="st-panel" hidden>
-        <h2>Days a week</h2>
-        <div id="days" class="st-seg" role="radiogroup" aria-label="Days a week"></div>
-        <h2>Phase</h2>
-        <div id="phase" class="st-seg" role="radiogroup" aria-label="Phase"></div>
-        <p id="phase-line" class="st-sub"></p>
-        <label class="st-switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
-        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"> <span id="ease-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="count"> <span>Count my reps with the moving figure</span></label>
-        <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
-        <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
-        <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
-        <button id="usual-row" class="st-ghost st-wide" type="button">What you usually lift ›</button>
-        <p id="kit-line" class="st-sub"></p>
-        <details id="kit"><summary>Equipment</summary>
-          <div class="st-kit">
-            <div id="kit-boxes" class="st-kit"></div>
-            <label>EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
-            <p class="st-sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
-          </div>
-        </details>
-      </div><!-- /settings-panel -->
       <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->
       <button id="progress-row" class="st-row-btn" type="button" aria-controls="progress-sheet"><b>Your progress ›</b><span id="progress-sub"></span></button>
       <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
@@ -207,12 +180,52 @@
       <p id="voice-note" class="st-sub" hidden></p>
     </section>
 
+    <!-- The week, a card a day (week-ui.js): also at strength.html#week. A tap on one puts it behind Start -->
+    <section id="week-panel" class="st-sheet st-wks" role="dialog" aria-labelledby="week-title" hidden>
+      <div class="st-sheet-bar"><h1 id="week-title">This week</h1><p id="week-line"></p><button id="week-close" class="st-ghost" type="button">Close</button></div>
+      <div id="week" class="st-week"></div>
+      <div class="st-wk-foot"><p id="week-rule" class="st-sub"></p><p id="week-change" class="st-sub"></p></div>
+    </section><!-- /week-panel -->
+
+    <!-- Plan settings (settings-ui.js): also at strength.html#settings. The next workout stands on top and changes with every choice -->
+    <section id="settings-panel" class="st-sheet st-set" role="dialog" aria-labelledby="settings-title" hidden>
+      <div class="st-sheet-bar"><h1 id="settings-title">Plan settings</h1><p class="st-set-next" role="status"><span class="st-key">Your next workout</span><b id="settings-next"></b><span id="settings-counts"></span></p><button id="settings-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-set-part">
+        <h2 id="days-title">Days a week</h2>
+        <div id="days" class="st-seg" role="radiogroup" aria-labelledby="days-title"></div>
+        <h2 id="phase-title">Goal</h2>
+        <div id="phase" class="st-seg" role="radiogroup" aria-labelledby="phase-title"></div>
+        <p id="phase-line" class="st-sub"></p>
+        <h2>Your weights</h2>
+        <button id="usual-row" class="st-row-btn" type="button"><b>What you usually lift ›</b><span id="usual-row-sub"></span></button>
+      </div>
+      <div class="st-set-part">
+        <h2>Shorter or lighter</h2>
+        <label class="st-switch"><input type="checkbox" id="short"><span id="short-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="superset"><span id="superset-line"></span></label>
+        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"><span id="ease-line"></span></label>
+      </div>
+      <div class="st-set-part">
+        <h2>During a workout</h2>
+        <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
+        <p class="st-sub st-set-under">Chrome sends the sound to Google to turn it into words. What you say between sets goes to Claude with your own key. The full record stays on this device.</p>
+        <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
+      </div>
+      <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
+        <p class="st-sub">Untick what you don't have. Its lifts swap to ones you can do.</p>
+        <div id="kit-boxes" class="st-kit"></div>
+        <label class="st-kit-bar">EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
+        <p class="st-sub">An estimate: EZ bars run from 16 to 35 lb. Weigh yours on a bathroom scale.</p>
+      </details>
+    </section><!-- /settings-panel -->
+
     <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
     <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
       <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
       <p id="usual-sub"></p>
       <div id="usual-lifts"></div>
-      <div class="st-sheet-foot"><button id="usual-go" class="st-primary st-wide" type="button"></button><button id="usual-light" class="st-ghost st-wide" type="button">I don't know yet: start me light</button></div>
+      <div class="st-sheet-foot"><button id="usual-light" type="button"></button><button id="usual-go" class="st-primary" type="button"></button></div>
     </section>
 
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>

@@ -157,8 +157,8 @@ const PREACHER = ['preacher-curl', 40];
 
 /** Build now, Lean out later: same lifts, same sets; one line says why (lean-phase). */
 export const PHASES = {
-  build: { id: 'build', name: 'Build', line: 'Build: push every lift up by the rule below.' },
-  lean: { id: 'lean', name: 'Lean out', line: 'Lean out: same lifts, same sets and reps, keep pushing the weights. Keeping the training is what holds the muscle while food does the leaning.' },
+  build: { id: 'build', name: 'Build', line: 'Build: the weight goes up each time you get all the reps.' },
+  lean: { id: 'lean', name: 'Lean out', line: 'Lean out: same lifts, same sets and reps, keep pushing the weights. The training is what holds the muscle while you eat less.' },
 };
 
 /** Program week (1 on the start day) and where it sits in the 5-week block. */

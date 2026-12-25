@@ -1,0 +1,53 @@
+/**
+ * Plan settings on their own screen (strength.html#settings). On top stands the next workout as the settings make it, so every
+ * choice shows what it did the moment it is made. Words: week-view.js and render.js.
+ */
+import { SWITCHES } from './render.js';
+import { el } from './week-ui.js';
+
+const $ = (id) => document.getElementById(id);
+
+/** A few choices side by side, one of them on: a word, and under it what it means. */
+function choices(host, items, onPick) {
+  host.replaceChildren(...items.map((it) => {
+    const b = el('button', { type: 'button' }, el('b', { textContent: it.label }), ...it.notes.map((t) => el('span', { textContent: t })));
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(it.on));
+    b.addEventListener('click', () => onPick(it.value));
+    return b;
+  }));
+}
+
+const GOAL = { build: 'gain muscle', lean: 'lose fat' };
+
+/** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */
+export function wireSettings({ store, onChange }) {
+  const say = (id, name, line) => $(`${id}-line`).replaceChildren(el('b', { textContent: name }), el('span', { textContent: line }));
+  for (const [id, [name, line]] of Object.entries(SWITCHES)) say(id, name, line);
+  let was = null; // the plan as the screen was opened on it
+  /** Back to the number they had: their week goes on where it was. A look at another number is not a new plan. */
+  function setDays(n) {
+    store.setPrefs({ days: n });
+    if (was?.days === n) store.edit((d) => { d.planAt = was.planAt; });
+    onChange();
+  }
+  function draw(vm) {
+    const s = vm.settings;
+    $('settings-next').textContent = s.next;
+    $('settings-counts').textContent = s.counts;
+    choices($('days'), s.days.map((d) => ({ label: d.label, notes: [d.note, d.minutes], on: d.on, value: d.n })), setDays);
+    choices($('phase'), vm.phases.map((p) => ({ label: p.name, notes: [GOAL[p.id]], on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); onChange(); });
+    $('phase-line').textContent = vm.phaseLine;
+    say('short', 'Short day', s.short);
+    say('superset', 'Supersets', s.superset);
+    say('ease', 'Lighter start', s.ease);
+    $('short').checked = vm.short;
+    $('superset').checked = vm.superset;
+    $('ease-row').hidden = vm.ease === null;
+    $('ease').checked = Boolean(vm.ease);
+    $('count').checked = store.data.count !== false;
+    $('usual-row-sub').textContent = s.usual;
+    $('kit-line').textContent = s.kit;
+  }
+  return { draw, opened: () => { was = { days: store.data.days, planAt: store.data.planAt }; } };
+}

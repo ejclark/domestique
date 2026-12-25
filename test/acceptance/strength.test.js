@@ -28,7 +28,7 @@ test('the first screen is today: header, Start, two compact rows, the first lift
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
   assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[4], 'the gear row sits above the first lift');
-  assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
+  assert.doesNotMatch(p, /Days a week:|Goal:|Do them in this order/, 'settings and the week wait behind their rows');
   has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 51 min · supersets on/);
 });
 
@@ -55,7 +55,7 @@ test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and 
 });
 
 test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and the switch and plan show the same minutes', () => {
-  has('pick-short', /\[Switch on\] Short day: about 24 min, main lifts only/, /# Today · Day B · about 24 min/, /12 sets/);
+  has('pick-short', /\[Switch on\] Short day: Main lifts only, about 24 min\./, /# Today · Day B · about 24 min/, /12 sets/);
   has('pick-short', /skipped Goblet squat, Seated dumbbell shoulder press, Dumbbell kickback, Rear-delt fly \(light dumbbells\)/, /They come back next time/);
   assert.equal(liftLines('pick-short').length, 4);
   const base = { days: 3, phase: 'build', kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW, now: BATCH_NOW };
@@ -63,8 +63,8 @@ test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts
     const off = programView({ ...base, superset, short: false });
     const on = programView({ ...base, superset, short: true });
     const min = (t) => Number(t.match(/about (\d+) min/)[1]);
-    assert.equal(min(off.shortLine), min(on.today.header), `switch says the minutes the plan shows (supersets ${superset})`);
-    assert.equal(min(on.shortLine), min(on.today.header));
+    assert.equal(min(off.settings.short), min(on.today.header), `switch says the minutes the plan shows (supersets ${superset})`);
+    assert.equal(min(on.settings.short), min(on.today.header));
   }
 });
 
@@ -79,13 +79,13 @@ test('Q6 "When do I go up in weight, and by how much?" Top of the range at the p
 });
 
 test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setting for 2, 3 or 4 days', () => {
-  has('pick-short', /Days a week: \[ \] 2 days, full body \[x\] 3 days, full body \[ \] 4 days, upper and lower/, /Suggested week: Mon Day A, Wed Day B, Fri Day C/);
-  has('pick-4day', /\[x\] 4 days, upper and lower/, /Mon · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
+  has('pick-short', /Days a week: \[ \] 2 days, full body, \d+ min \[x\] 3 days, full body, \d+ min \[ \] 4 days, upper, lower, \d+ min/, /Do them in this order, with a day off after each: Mon, Wed, Fri works well/);
+  has('pick-4day', /\[x\] 4 days, upper, lower/, /Mon · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
 });
 
 test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', () => {
   for (const [name, text] of Object.entries(screens)) assert.doesNotMatch(text, /\bhinge|(?<!EZ-)bar row\b|\bRIR\b|AMRAP/i, name);
-  has('pick-4day', /Tue · Lower 1 · Split squat, leg curl and extension/);
+  has('pick-4day', /Tue · Lower 1 · \d+ min · Split squat, Leg curl, /);
 });
 
 test('Q8 "Am I doing enough for each muscle?" Hard sets per muscle a week against about 10', () => {
@@ -104,7 +104,7 @@ test('Q9 "What changes when I lean out later?" Same lifts and sets; one line why
 
 test('Q10 "Did Day A Monday without the coach. What now?" It marks Day A done and Day B is next', () => {
   has('pick-short', /\[Row ⌄ open\] This week: Mon Day A \(done ✓\) · Wed Day B \(next up\) · Fri Day C/);
-  has('pick-short', /\[ \] Mon · Day A · Split squat, bench, row · done ✓/, /\[x\] Wed · Day B .* · next up/);
+  has('pick-short', /\[ \] Mon · Day A · done ✓ · Split squat, /, /\[x\] Workout 2 · Day B · next up · /);
   has('pick', /\[Button\] I did Day A without the coach/);
 });
 

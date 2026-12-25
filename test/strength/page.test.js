@@ -14,16 +14,17 @@ storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usu
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;
+const cards = () => $('week').children.filter((e) => e.tagName === 'BUTTON');
 const advance = (ms) => { for (let t = 0; t < ms; t += 250) mock.timers.tick(250); };
 const find = (root, label) => root.all().find((e) => e.tagName === 'BUTTON' && e.textContent.includes(label));
 
-test('the first screen is today: header, Start, This week and Plan settings rows, the first lift card, then the rest (strength.html order)', () => {
+test('the first screen is today: header, Start, This week and Plan settings rows, the first lift card, then the rest (strength.html order); the two rows open screens of their own', () => {
   const pos = (id) => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
   const order = ['today-title', 'start', 'buddy-row', 'easy-row', 'week-row', 'settings-row', 'gear-row', 'lead', 'guess', 'plan', 'gear-later', 'mark'].map(pos);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  const panel = (id) => html.slice(html.indexOf(`<div id="${id}"`), html.indexOf('</div><!-- /' + id + ' -->'));
-  for (const id of ['days', 'phase', 'short', 'superset', 'listen', 'kit']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
-  for (const id of ['week', 'week-line', 'suggest']) assert.match(panel('week-panel'), new RegExp(`id="${id}"`), `${id} sits in This week`);
+  const panel = (id) => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section><!-- /' + id + ' -->'));
+  for (const id of ['days', 'phase', 'short', 'superset', 'count', 'listen', 'watch', 'usual-row', 'kit']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
+  for (const id of ['week', 'week-line', 'week-rule', 'week-change']) assert.match(panel('week-panel'), new RegExp(`id="${id}"`), `${id} sits in This week`);
   assert.equal($('settings-panel').hidden, true, 'closed until tapped');
   assert.equal($('week-panel').hidden, true);
 });
@@ -45,8 +46,8 @@ test('the program screen: Day A today, header with minutes, first lift then Star
   assert.match(text('settings-sub'), /3 days · Build · supersets/);
   assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
-  assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent, '3 days, full body');
-  assert.equal($('week').childElementCount, 5, 'three days, the easy one and the bonus');
+  assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
+  assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
   assert.equal($('strip').hidden, true, 'no calendar on three days');
   assert.equal($('week-note').hidden, true);
   assert.equal($('superset').checked, true);
@@ -54,17 +55,39 @@ test('the program screen: Day A today, header with minutes, first lift then Star
   assert.match(text('weekly'), /quads 14/);
 });
 
-test('the This week and Plan settings rows open and close their panels in place', () => {
+test('This week and Plan settings open alone on the page; Close comes back, and a day picked is behind Start', () => {
   $('settings-row').click();
-  assert.equal($('settings-panel').hidden, false);
-  assert.equal($('settings-row').attrs['aria-expanded'], 'true');
+  assert.deepEqual(['settings-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
+  assert.match(text('settings-next'), /^Day A, today, about 51 min, 22 sets$/);
+  $('settings-close').click();
+  assert.deepEqual(['settings-panel', 'pick'].map((id) => $(id).hidden), [true, false]);
   $('week-row').click();
-  assert.equal($('week-panel').hidden, false);
+  assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
+  assert.match(text('week-line'), /^0 of 3 done\. Next: Day A\.$/);
+  assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*Do it today ›/);
+  assert.ok(cards().every((c) => c.all().some((e) => /<svg/.test(e.innerHTML ?? ''))), 'each with a picture');
+  cards()[1].click();
+  assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [true, false], 'back where Start is');
+  assert.equal(text('start'), 'Start Day B');
+  cards()[0].click();
+  assert.equal(text('start'), 'Start Day A');
+});
+
+test('"What does this change?" The next workout on top of Plan settings follows every choice', () => {
   $('settings-row').click();
-  $('week-row').click();
-  assert.equal($('settings-panel').hidden, true);
-  assert.equal($('week-panel').hidden, true);
-  assert.equal($('week-row').attrs['aria-expanded'], 'false');
+  $('short').checked = true;
+  $('short').change();
+  assert.match(text('settings-next'), /about 2\d min|about 3\d min/);
+  $('short').checked = false;
+  $('short').change();
+  find($('days'), '2 days').click();
+  assert.match(text('settings-next'), /^Day A, today, about \d+ min, 2\d sets$/);
+  find($('days'), '3 days').click();
+  $('usual-row').click();
+  assert.deepEqual(['usual', 'settings-panel', 'pick'].map((id) => $(id).hidden), [false, true, true]);
+  $('usual-close').click();
+  assert.deepEqual(['usual', 'settings-panel', 'pick'].map((id) => $(id).hidden), [true, false, true], 'back to the settings it was opened from');
+  $('settings-close').click();
 });
 
 test('the short-day switch and the plan show the same minutes', () => {
@@ -162,7 +185,7 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
 
 test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () => {
   find($('days'), '4 days').click();
-  assert.equal($('week').childElementCount, 6, 'the four, then the easy day and the bonus');
+  assert.equal(cards().length, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
   assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day.*Spare day.*Bonus/);
   assert.match(text('today-title'), /Upper 1/);
