@@ -506,15 +506,16 @@ function loopFrame(move, opts) {
   const { up, down } = move.tempo;
   const count = Math.round((up + down + 1) * REEL_FPS); // repPhase's loop, its two half-second holds included
   const n = ((Math.round(opts.sec * REEL_FPS) % count) + count) % count;
-  const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0].join('|');
+  const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0, opts.box ?? ''].join('|');
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
-  if (!reel.frames.has(n)) reel.frames.set(n, drawSvg(move, repPhase(move.tempo, n / REEL_FPS, move.starts), { ...opts, sec: n / REEL_FPS }));
-  return reel.frames.get(n);
+  const key = `${n}|${opts.ring ?? ''}`; // a part ringed at one end of the rep, while the lift is still taught
+  if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, repPhase(move.tempo, n / REEL_FPS, move.starts), { ...opts, sec: n / REEL_FPS }));
+  return reel.frames.get(key);
 }
 
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
-  const looping = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && Math.abs(id - repPhase(move.tempo, opts.sec, move.starts)) < 1e-9;
+  const looping = opts.mode === 'demo' && opts.sec != null && !opts.phase && typeof id === 'number' && Math.abs(id - repPhase(move.tempo, opts.sec, move.starts)) < 1e-9;
   return looping ? loopFrame(move, opts) : drawSvg(move, id, opts);
 }
 
