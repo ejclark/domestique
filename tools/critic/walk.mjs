@@ -39,7 +39,7 @@ const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[
 export const codeHash = (picture, code) => createHash('sha256').update(`${picture}:${String(code).toUpperCase()}`).digest('hex').slice(0, 16);
 
 /** The lifting page as the owner's laptop serves it, with somebody made up to think for the coach. */
-async function laptop(root) {
+export async function laptop(root) {
   const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')).href);
   const port = 30000 + Math.floor(Math.random() * 20000);
   const say = "Here I answer you in my own words.";
