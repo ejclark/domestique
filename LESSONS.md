@@ -69,7 +69,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
+- Fit-test strings, cards, largest type; limbs reach marks; every frame obeys body and gear rules; shoot each state [49, 64, 69, 70, 105, 154]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -633,3 +633,9 @@ The gate gives the tests 300 s beside the browser run. The release before had pa
 and nothing went live an hour before it was needed. Nobody had looked at how close it was. A profile showed 85% of every replayed ride was
 the plan strip drawing into a pretend screen; giving that screen no size took three rides from 11.5 s to 0.25 s, word for word the same.
 Rule: when a check is slow, profile it before giving it more time, and read a limit's headroom on every green run, not on the first red one.
+
+## 154. Fixed what he named, not its kind (Dec 24, the lift animations)
+Eric named elbows bending both ways; the fix and its test covered knees and elbows only. Two days later he found weights changing
+shape and things teleporting, and rules for what a real body and real gear can't do then found faults in 31 of 46 lifts, among them feet
+drawn backward on every bench lift.
+Rule: when he names one impossible thing, write down everything that kind of picture must obey, run it over all of them, then fix the shared cause.

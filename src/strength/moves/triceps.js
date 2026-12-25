@@ -75,7 +75,8 @@ export default {
   sources: [],
   kit: () => benchSeat(BENCH),
   // behind the head it shows dim, the way far-side things do, so it stays in sight
-  hold: (j, card) => ({ near: cupped(j.near.wrist, { faint: card === 'bottom' || card === 'mistake' }), far: [] }),
+  // (the loop keeps one color all the way: a dumbbell that dims halfway reads as a flash)
+  hold: (j, card, { loop = false } = {}) => ({ near: cupped(j.near.wrist, { faint: !loop && (card === 'bottom' || card === 'mistake') }), far: [] }),
   cards: {
     setup: {
       // three full-size steps (fix list r7): riders couldn't see how the dumbbell got to the chest. Each step is

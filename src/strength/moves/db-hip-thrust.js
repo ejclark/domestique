@@ -11,6 +11,7 @@
  * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { leg, add, dumbbell } from '../figure.js';
+import { gear } from '../rig.js';
 import { dbEnd, ghostPose, towel, kitNote } from '../figure-legs.js';
 import { thrust, onHips, top, low, repCards, benchKit, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
 
@@ -28,13 +29,14 @@ const byBench = standing(92);
 // step 2: the dumbbell held level in front of the hips, shaken to test the dial
 const SHAKE = [128, 88];
 const shaking = standing(92, SHAKE);
-// step 3: sitting on the floor, back to the bench, hands on the floor, the dumbbell beside you
-const sitFloor = thrust([62, 168], -10, [76, 165], { head: 5 });
+// step 3: sitting on the floor, back to the bench, a hand on the dumbbell beside you
+const BESIDE = [96, 171];
+const sitFloor = thrust([62, 168], -10, [90, 161], { head: 5 });
 // step 4: a folded towel on the hip crease, the dumbbell rolled onto it, hands on its ends
 const LAP = [75, 143];
 const sitLap = thrust([62, 168], -10, LAP, { head: 5 });
 /** The towel folded on the thigh's top by the hip crease, under the dumbbell in the lap. */
-const lapTowel = () => [{ k: 'poly', pts: [[60, 157], [92, 146], [94, 152], [62, 163]], c: 'panel', stroke: 'kit', sw: 1.8 }];
+const lapTowel = () => gear([{ k: 'poly', pts: [[60, 157], [92, 146], [94, 152], [62, 163]], c: 'panel', stroke: 'kit', sw: 1.8 }], { kind: 'towel', onHips: true, at: [77, 154.5], deg: -19 });
 /** Two short cyan shake marks either side of the dumbbell (step 2). */
 const shakeMarks = (at) => [...[0, 5].map((o) => ({ k: 'line', pts: [[at[0] + 23 + o, at[1] - 7], [at[0] + 23 + o, at[1] + 7]], w: 1.8, c: 'cyan' })),
   { k: 'text', at: [at[0], at[1] - 16], s: 'shake', size: 10, c: 'cyan', anchor: 'middle', weight: 800 }];
@@ -68,9 +70,9 @@ export default {
     setup: {
       pose: low,
       frames: [
-        { pose: byBench, say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
-        { pose: shaking, say: 'Shake-test the dial: plates must not move', hold: (j) => ({ near: dumbbell(add(j.near.wrist, [0, 3])), far: [] }), extra: () => shakeMarks(add(SHAKE, [0, 3])) },
-        { pose: sitFloor, say: 'Sit, back to the bench, dumbbell beside you', hold: () => ({ near: dbEnd(FLOOR_SPOT, { r: 11, faint: true }), far: [] }) },
+        { pose: byBench, still: true, say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
+        { pose: shaking, still: true, say: 'Shake-test the dial: plates must not move', hold: (j) => ({ near: dumbbell(add(j.near.wrist, [0, 3])), far: [] }), extra: () => shakeMarks(add(SHAKE, [0, 3])) },
+        { pose: sitFloor, say: 'Sit, back to the bench, dumbbell beside you', hold: () => ({ near: dbEnd(BESIDE, { r: 11, faint: true }), far: [] }) },
         { pose: sitLap, say: 'Folded towel on your hips, roll it on', hold: () => ({ near: [...lapTowel(), ...dbEnd(LAP, { r: 11 })], far: [] }), behind: () => onFloor(FLOOR_SPOT), extra: () => kitNote([110, 104], ['folded', 'towel'], [93, 148]), arrows: [{ a: [118, 170], b: [96, 152], bow: 8 }] },
         { pose: low, say: 'Pad edge just under your shoulder blades' },
       ],
