@@ -109,21 +109,25 @@ async function copy() {
   const rows = saved.records('lift');
   let had = '';
   let last = '';
+  let said = '';
   let all = true;
   addEventListener('domestique:kept', () => { all = true; });
   for (;;) {
+    const whole = all; // a lift saved while this copy is on its way sets it again, for the next one
+    all = false;
     try {
-      const lifts = all && rows ? await rows.all() : [];
+      const lifts = whole && rows ? await rows.all() : [];
       const now = saved.phone.getItem(saved.K.liftOpen) ?? '';
       const send = JSON.stringify(lifts);
-      if ((all && send !== had) || (now && now !== last)) {
-        const res = await ask('/local/keep', { lifts, open: now ? JSON.parse(now) : null });
+      const words = saved.phone.getItem(saved.K.buddyLog) ?? '';
+      if ((whole && send !== had) || (now && now !== last) || words !== said) {
+        const res = await ask('/local/keep', { lifts, open: now ? JSON.parse(now) : null, notes: words && words !== said ? JSON.parse(words).slice(-1) : [] });
         if (!res.ok) throw new Error(String(res.status));
-        if (all) had = send;
+        if (whole) had = send;
         last = now;
+        said = words;
       }
-      all = false;
-    } catch { /* tried again */ }
+    } catch { all ||= whole; /* tried again */ }
     await pause(5000);
   }
 }
