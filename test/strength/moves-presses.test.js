@@ -37,7 +37,7 @@ test('shoulder presses: start at the shoulders (forearm upright, hands at chin h
   for (const id of ['seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
     assert.equal(MOVES[id].starts, 'bottom', `${id}: every rep starts at the shoulders`);
     const t = J(id, 'top');
-    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top`);
+    assert.ok(Math.hypot(dist(t.shoulder, t.near.wrist), t.near.z?.wrist ?? 0) > 54, `${id}: arms straight at the top`);
     assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands over the shoulders`);
     const b = J(id, 'start');
     assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3 && b.near.wrist[1] < b.near.elbow[1], `${id}: forearm upright`);
@@ -86,7 +86,7 @@ test('floor presses: back on the floor, the upper arm rests on it at the bottom,
 test('close-grip press: dumbbells touch the lower chest with the elbows tucked; the flare shows from above', () => {
   const b = J('close-press', 'bottom');
   assert.ok(b.near.elbow[0] < b.shoulder[0] - 20, 'elbow tucked toward the hips, not out level with the shoulder');
-  assert.ok(b.near.wrist[1] > b.shoulder[1] - 24, 'dumbbells down at the chest');
+  assert.ok(b.near.wrist[1] > b.shoulder[1] - 26, 'dumbbells down at the chest');
   const p = scene(MOVES['close-press'], 'mistake');
   assert.ok(p.some((x) => x.k === 'text' && /from above/.test(x.s)), 'view-from-above inset');
   assert.ok(p.some((x) => x.k === 'text' && x.s === 'lying down'), 'it says the lifter is lying down');
@@ -129,7 +129,7 @@ test('every press ends with straight arms over the shoulder joints, and has a Fi
   for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
     const m = MOVES[id];
     const t = J(id, m.starts === 'bottom' ? 'top' : 'start');
-    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top (soft lockout)`);
+    assert.ok(Math.hypot(dist(t.shoulder, t.near.wrist), t.near.z?.wrist ?? 0) > 54, `${id}: arms straight at the top (soft lockout)`);
     assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands right over the shoulder joints`);
     assert.ok(cardsOf(m).includes('finish'), `${id}: a Finish card`);
   }

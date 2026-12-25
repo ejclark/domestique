@@ -1,5 +1,5 @@
 /**
- * The bench press seen the way a spotter sees it: standing at the lifter's
+ * A lying press seen the way a spotter sees it: standing at the lifter's
  * feet, looking down the bench from a little above. One picture shows both
  * things to get right: the elbows open out, and the weights go up over the
  * shoulders. The side view can only show the second.
@@ -8,7 +8,7 @@
  * decides how the lift is done. A lift asks for this view with `angled` in its
  * move file. Original art: no face, no brand's dumbbell.
  */
-import { rad } from './figure.js';
+import { rad, SEG } from './figure.js';
 import { jointsOf, repPhase, toSvg, esc, PIC } from './card.js';
 import { smooth } from './anatomy.js';
 import { brush, press, path } from './ink-brush.js';
@@ -26,7 +26,7 @@ const HALF = 20; // middle of the body to a shoulder
 const FLOOR = 179;
 const PAD = 17; // half the bench's width
 
-/** Trunk slices, hip to collar: [x, half width, half thickness, y of the middle]. */
+/** Trunk slices, hip to collar, for a lifter flat on a bench: [x, half width, half thickness, y of the middle]. onBody() turns them to the pad's angle. */
 const TRUNK = [[70, 12.5, 8.5, 130], [78, 13.6, 10, 129.5], [90, 12.6, 9, 130], [100, 13.4, 9.6, 129.6], [110, 16, 11, 128.6], [118, 17.4, 11.2, 128.4], [126, 16, 9.6, 129], [132, 10, 6.5, 129.5]];
 /** The trunk at x: its row, filled in between slices. */
 function slice(x) {
@@ -37,10 +37,27 @@ function slice(x) {
 /** A point on the front of the trunk (it faces up): x along the body, side -1..1 across it. */
 const skin = (x, side) => { const [, w, h, y] = slice(x); return [x, y - h * Math.sqrt(Math.max(1 - side * side, 0)), side * w]; };
 
+/** The lifter's own directions: along the trunk to the head, and out of the chest. A point of the flat body, put where this body lies. */
+function onBody(j) {
+  const L = Math.hypot(j.shoulder[0] - j.hip[0], j.shoulder[1] - j.hip[1]);
+  const t = [(j.shoulder[0] - j.hip[0]) / L, (j.shoulder[1] - j.hip[1]) / L];
+  const n = [t[1], -t[0]];
+  return {
+    at: ([x, y, z]) => [j.hip[0] + t[0] * (x - 78) + n[0] * (128 - y), j.hip[1] + t[1] * (x - 78) + n[1] * (128 - y), z],
+    thick: (h) => [n[0] * h, n[1] * h, 0],
+  };
+}
+
 /** Both arms' joints in space. o: +1 the lifter's left, -1 the right (the same arm, mirrored). */
 const armOf = (j, o) => {
   const out = (p, z) => [p[0], p[1], o * (HALF + z)];
-  return { shoulder: out(j.shoulder, 0), elbow: out(j.near.elbow, j.near.z.elbow), wrist: out(j.near.wrist, j.near.z.wrist) };
+  const [shoulder, elbow, wrist] = [out(j.shoulder, 0), out(j.near.elbow, j.near.z.elbow), out(j.near.wrist, j.near.z.wrist)];
+  // a locked-out arm keeps a few degrees of bend. Looked at along its length those few degrees read as a bent arm, so the
+  // last of the bend is drawn out straight; past 40 degrees the elbow is exactly where the side view has it
+  const reach = Math.hypot(...shoulder.map((v, k) => wrist[k] - v));
+  const bend = 180 - (Math.acos(Math.min(Math.max((SEG.upper ** 2 + SEG.fore ** 2 - reach ** 2) / (2 * SEG.upper * SEG.fore), -1), 1)) * 180) / Math.PI;
+  const u = Math.min(Math.max((40 - bend) / 25, 0), 1);
+  return { shoulder, elbow: between(elbow, between(shoulder, wrist, SEG.upper / (SEG.upper + SEG.fore)), u * u * (3 - 2 * u)), wrist };
 };
 
 /** An adjustable dumbbell, round: plates in a stack on each side of a handle, a dial on each end. */
@@ -80,29 +97,40 @@ function fist(cam, at, o) {
 }
 
 /** The bench: a padded board and its two feet, long way on. */
-function benchOf(cam, { x0, x1, y }) {
+function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
   const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
-  const post = (x) => [box(x - 1.6, x + 1.6, 1.8, y + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
+  const post = (x, top = y) => [box(x - 1.6, x + 1.6, 1.8, top + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
   // the floor in square mats, lines running the same way as the bench: both are level, so the bench reads as level too
   const tile = (a, b) => ({ k: 'line', pts: [cam.at([a[0], FLOOR, a[1]]), cam.at([b[0], FLOOR, b[1]])], w: 1, c: 'rule', o: 0.45 });
   const floor = [...[-90, -54, -18, 18, 54, 90].map((z) => tile([40, z], [260, z])), ...[60, 96, 132, 168, 204, 240].map((x) => tile([x, -110], [x, 110]))];
+  // one padded board from a point, tipped up toward the head
+  const board = ([bx, by], tip, long) => {
+    const [d, n] = [[Math.cos(rad(tip)), -Math.sin(rad(tip))], [Math.sin(rad(tip)), Math.cos(rad(tip))]];
+    const P = (u, down, z) => cam.at([bx + d[0] * u + n[0] * down, by + d[1] * u + n[1] * down, z]);
+    return [
+      path(hull([0, long].flatMap((u) => [-PAD, PAD].flatMap((z) => [P(u, 0, z), P(u, 8, z)]))), 'far', { stroke: 'bg', sw: 2, under: true }),
+      path(hull([2, long - 2].flatMap((u) => [2 - PAD, PAD - 2].map((z) => P(u, 0, z)))), 'panel', { stroke: 'kit', sw: 1.6 }),
+    ];
+  };
   const shade = path(hull([[x0 - 2, -PAD], [x0 - 2, PAD], [x1 + 4, -PAD], [x1 + 4, PAD]].map(([x, z]) => cam.at([x, FLOOR, z * 1.25]))), 'panel');
   return [
-    ...floor, shade,
-    ...post(x1 - 16), ...post(x0 + 22),
-    box(x0, x1, PAD, y, y + 8, 'far', { stroke: 'bg', sw: 2, under: true }),
-    path(hull([[x0 + 2, -1], [x0 + 2, 1], [x1 - 2, -1], [x1 - 2, 1]].map(([x, o]) => cam.at([x, y, o * (PAD - 2)]))), 'panel', { stroke: 'kit', sw: 1.6 }),
+    ...floor, shade, ...onFloor,
+    ...post(x1 - 16, incline ? y - 40 : y), ...post(x0 + 22),
+    ...(incline ? [...board([hinge, y], incline, x1 - hinge), ...board([x0, y], 0, hinge - x0)] : board([x0, y], 0, x1 - x0)),
   ];
 }
 
 /** Head, from the feet: the jaw toward you, the headband across the forehead beyond it. */
 function headOf(cam, j) {
-  const c = [j.head[0] + 1, j.head[1], 0];
-  const on = (x, side) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0)); return [c[0] + x, c[1] - 7.9 * r * Math.sqrt(Math.max(1 - side * side, 0)), side * 7 * r]; };
+  const B = onBody(j);
+  const [t, n] = [B.at([79, 128, 0]), B.thick(1)].map((v, i) => (i ? v : [v[0] - j.hip[0], v[1] - j.hip[1]]));
+  const c = [j.head[0] + t[0], j.head[1] + t[1], 0];
+  const along = (x, up, z) => [c[0] + t[0] * x + n[0] * up, c[1] + t[1] * x + n[1] * up, z];
+  const on = (x, side) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0)); return along(x, 7.9 * r * Math.sqrt(Math.max(1 - side * side, 0)), side * 7 * r); };
   const band = (x, w) => path(brush(smooth([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((s) => cam.at(on(x + 1.2 * (1 - s * s), s))), 4), () => w * cam.size(c)), 'mood');
-  const slices = [-9.2, -7, -3, 2, 6, 9.2].map((x) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0.02)); return ring(cam, [c[0] + x, c[1], 0], [0, 0, 7 * r], [0, 7.9 * r, 0]); });
+  const slices = [-9.2, -7, -3, 2, 6, 9.2].map((x) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0.02)); return ring(cam, along(x, 0, 0), [0, 0, 7 * r], B.thick(7.9 * r)); });
   return [
-    ...solid(tube(cam, [j.shoulder[0], j.shoulder[1], 0], [c[0] - 5, c[1], 0], [[0, 6], [1, 5.2]]), 'body'),
+    ...solid(tube(cam, [j.shoulder[0], j.shoulder[1], 0], along(-5, 0, 0), [[0, 6], [1, 5.2]]), 'body'),
     ...solid(joined(slices), 'body'),
     path(brush(smooth([[-6.4, -0.95], [-7.2, -0.5], [-7.4, 0], [-7.2, 0.5], [-6.4, 0.95]].map(([x, s]) => cam.at(on(x, s))), 4), press(1.5, 0.5)), 'bg'), // under the jaw
     band(4.4, 3.5),
@@ -110,24 +138,26 @@ function headOf(cam, j) {
 }
 
 /** One chest muscle as an outline on the trunk; grow spreads it for the glow. */
-function chest(cam, o, grow = 0) {
+function chest(cam, B, o, grow = 0) {
   const p = [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
   const m = [115.4, 0.48];
-  return smooth(p.map(([x, s]) => cam.at(skin(m[0] + (x - m[0]) * (1 + grow), o * Math.min(m[1] + (s - m[1]) * (1 + grow), 0.99)))), 4, true);
+  return smooth(p.map(([x, s]) => cam.at(B.at(skin(m[0] + (x - m[0]) * (1 + grow), o * Math.min(m[1] + (s - m[1]) * (1 + grow), 0.99))))), 4, true);
 }
 
-function trunkOf(cam, muscles, glow) {
-  const slices = TRUNK.map(([x, w, h, y]) => ring(cam, [x, y, 0], [0, 0, w], [0, h, 0]));
-  const line = (pts, w, peak = 0.4) => path(brush(smooth(pts.map(([x, s]) => cam.at(skin(x, s))), 5), press(w, peak)), 'bg');
-  const both = (f) => [-1, 1].flatMap(f);
+function trunkOf(cam, j, muscles, glow) {
+  const B = onBody(j);
+  const slices = TRUNK.map(([x, w, h, y]) => ring(cam, B.at([x, y, 0]), [0, 0, w], B.thick(h)));
+  const line = (pts, w, peak = 0.4) => path(brush(smooth(pts.map(([x, s]) => cam.at(B.at(skin(x, s)))), 5), press(w, peak)), 'bg');
+  // only what faces you: from the side the far half of the chest is out of sight
+  const both = (f) => [-1, 1].filter((o) => cam.depth(B.at(skin(110, o * 0.55))) < cam.depth(B.at([110, 128.6, 0]))).flatMap(f);
   const works = muscles.includes('chest');
   return [
     ...solid(joined(slices), 'body'),
-    ...joined([slices[0], slices[1], ring(cam, [83, 129.8, 0], [0, 0, 13.4], [0, 9.8, 0])]).map((p) => path(p, 'far')), // shorts
+    ...joined([slices[0], slices[1], ring(cam, B.at([83, 129.8, 0]), [0, 0, 13.4], B.thick(9.8))]).map((p) => path(p, 'far')), // shorts
     ...(works ? both((o) => [
-      ...(glow > 0.02 ? [path(chest(cam, o, 0.16), 'lime', { o: 0.32 * glow })] : []),
-      path(chest(cam, o), 'bg'),
-      path(chest(cam, o), 'lime', { o: 0.62 + 0.38 * glow }),
+      ...(glow > 0.02 ? [path(chest(cam, B, o, 0.16), 'lime', { o: 0.32 * glow })] : []),
+      path(chest(cam, B, o), 'bg'),
+      path(chest(cam, B, o), 'lime', { o: 0.62 + 0.38 * glow }),
     ]) : []),
     ...both((o) => [
       line([[107.4, o * 0.1], [105.6, o * 0.45], [109, o * 0.86]], 2),
@@ -158,7 +188,7 @@ function legOf(cam, j, o) {
 /** The upper arm, forearm and shoulder cap of one arm. */
 function armInk(cam, A) {
   const upper = tube(cam, A.shoulder, A.elbow, [[-0.04, 5.6], [0.12, 6.3], [0.4, 5.8], [0.8, 4.6], [1, 4.3]]);
-  const fore = tube(cam, A.elbow, A.wrist, [[0, 4.3], [0.22, 4.8], [0.5, 4.1], [0.85, 2.9], [0.97, 2.9]]);
+  const fore = tube(cam, A.elbow, A.wrist, [[0, 4.3], [0.22, 4.6], [0.5, 3.9], [0.85, 2.9], [0.97, 2.9]]);
   // the shoulder grows out of the trunk: no edge where they meet, only a stroke under the round of the muscle
   const o = Math.sign(A.shoulder[2]);
   const root = hull([...ball(cam, [A.shoulder[0], A.shoulder[1], A.shoulder[2] - o * 0.6], 5.2), ...ball(cam, [A.shoulder[0] + 3, A.shoulder[1], A.shoulder[2] - o * 5], 2.6)]);
@@ -167,8 +197,11 @@ function armInk(cam, A) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const [d, n] = [[(b[0] - a[0]) / L, (b[1] - a[1]) / L], [-(b[1] - a[1]) / L * o, (b[0] - a[0]) / L * o]];
   const on = (u, v) => [a[0] + d[0] * L * u + n[0] * v * s, a[1] + d[1] * L * u + n[1] * v * s];
-  const round = path(brush(smooth([on(0.16, 4.8), on(0.4, 2.6), on(0.5, -0.6), on(0.42, -3.6)], 4), press(1.5, 0.4)), 'bg');
-  return [...solid([...upper, ...fore], 'body'), path(root, 'body'), round];
+  const w = cam.at(A.wrist);
+  const fold = 1 - (d[0] * (w[0] - b[0]) + d[1] * (w[1] - b[1])) / (Math.hypot(w[0] - b[0], w[1] - b[1]) || 1); // 0 on a straight arm, where that stroke would look like a fold
+  const deep = 1.5 * Math.min(Math.max((fold - 0.02) / 0.1, 0), 1);
+  const round = deep > 0.1 ? [path(brush(smooth([on(0.16, 4.8), on(0.4, 2.6), on(0.5, -0.6), on(0.42, -3.6)], 4), press(deep, 0.4)), 'bg')] : [];
+  return [...solid([...upper, ...fore], 'body'), path(root, 'body'), ...round];
 }
 
 /**
@@ -180,13 +213,16 @@ const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
  * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
- * @param {{sec?:number, phase?:(s:number)=>number, glow?:boolean}} when for a moving picture: the second, and where the rep is at a second
+ * @param {{sec?:number, phase?:(s:number)=>number, glow?:boolean, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
+ *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; tint: { c, o } a wash over the upper arms; gate: the marks at the height to reach
  */
-export function angledView(move, at, { sec = null, phase = null, glow = GLOW, stand = {} } = {}) {
+export function angledView(move, at, { sec = null, phase = null, glow = GLOW, stand = {}, marks = null, beside = null, under = null, tint = null, gate = true } = {}) {
   const told = move.angled;
   const j = jointsOf(move, at);
   if (!told || !j.near.z) return null;
-  const cam = camera({ ...STAND, ...stand });
+  const from = { ...STAND, ...told.stand, ...stand };
+  const cam = camera(from);
+  const aside = from.round > 40; // seen more from the side than from the feet: the far arm and leg go behind the body
   const when = phase ?? ((s) => repPhase(move.tempo, s, move.starts));
   const low = jointsOf(move, 'bottom');
   const there = Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
@@ -198,15 +234,17 @@ export function angledView(move, at, { sec = null, phase = null, glow = GLOW, st
     const trail = sec === null ? [] : [-9.7, 9.7].flatMap((d) => wake((s) => { const w = armOf(jointsOf(move, when(s)), o).wrist; return cam.at([w[0] - 2.4, w[1] - 2.6, w[2] + d]); }, sec, 'body', { span: 0.8, reach: 9, wide: 11 }));
     const W = armOf(low, o).wrist; // where the weight comes down to: a mark each side of it, lime when it is there
     const mark = (a, b) => ({ k: 'line', pts: [cam.at([W[0], W[1], o * (Math.abs(W[2]) + a)]), cam.at([W[0], W[1], o * (Math.abs(W[2]) + b)])], w: 3, c: there ? 'lime' : 'cyan' });
-    return [mark(17.5, 25), ...trail, ...armInk(cam, A), ...B.behind, ...B.front, ...fist(cam, hold, o)];
+    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
   };
   return [
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'bg', stroke: 'rule', sw: 1 },
-    ...benchOf(cam, told.pad),
+    ...benchOf(cam, told.pad, under ? under({ cam, armOf: (o) => armOf(j, o) }) : []),
+    ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
     ...headOf(cam, j),
-    ...trunkOf(cam, move.muscles, glow && sec !== null ? effort(when, sec) : 0),
-    ...side(-1), ...side(1),
-    ...legOf(cam, j, -1), ...legOf(cam, j, 1),
+    ...trunkOf(cam, j, move.muscles, glow && sec !== null ? effort(when, sec) : 0),
+    ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
+    ...(aside ? [...legOf(cam, j, 1), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1)]),
+    ...(marks ? marks({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'none', stroke: 'rule', sw: 1 }, // the frame, over the legs it cuts off
   ];
 }

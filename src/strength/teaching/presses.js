@@ -34,8 +34,8 @@ export const lifts = {
     },
     also: { at: 'setup-2' },
     first: 'avoid',
-    more: 'Let your elbows point halfway between your ribs and straight out. Keep your head, hips and feet planted the whole set.',
-    moreSrc: ['nasm-bench-elbow', 'ace-chest-press'],
+    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
+    moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
   },
   'incline-press': {
@@ -47,9 +47,9 @@ export const lifts = {
     },
     also: { at: 'setup-2' },
     first: 'avoid',
-    more: 'Let your elbows point halfway between your ribs and straight out. Keep the pad low, about 30 degrees: steeper moves the work from your chest to your shoulders.',
-    moreSrc: ['nasm-incline', 'incline-angle'], // the angle rests on the study alone
-    differ: 'ACE sets the pad at 45 to 60 degrees and NASM at 45; in the EMG study the upper chest worked most at 30, so we use 30. ACE and NSCA finish over the eyes or face; alone, we finish over the shoulders.',
+    more: 'Let your elbows point halfway between your ribs and straight out. Set the pad at 30 to 45 degrees: steeper moves the work to your shoulders.',
+    moreSrc: ['nasm-incline', 'incline-angle', 'incline-growth'],
+    differ: 'ACE sets the pad at 45 to 60 degrees and NASM at 45; in the EMG study the upper chest worked most at 30, by a little; the one growth trial used 44. Both are fine; we draw 30. ACE and NSCA finish over the eyes or face; alone, we finish over the shoulders.',
   },
   'floor-press': {
     family: 'chest-press',
@@ -78,10 +78,10 @@ export const lifts = {
   },
   'close-press': {
     family: 'chest-press',
-    grip: 'One dumbbell in each hand, touching. Palms face each other.',
+    grip: 'One dumbbell in each hand, close together. Palms face each other.',
     down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {
-      in: { at: 'start', say: 'Keep the dumbbells touching', src: ['common'] },
+      in: { at: 'start', say: 'Keep your hands close', src: ['nasm-close-grip'] },
       feel: { at: 'far', say: 'Tuck elbows and touch chest', src: ['ace-incline-press'] },
     },
     also: { at: 'setup' },
@@ -138,6 +138,11 @@ export const lifts = {
 };
 
 export const sources = {
+  'incline-growth': {
+    who: 'Chaves et al. 2020, International Journal of Exercise Science', kind: 'growth',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336',
+    says: '47 untrained young men, 8 weeks, one session a week: flat, 44 degree incline, or half of each. Muscle thickness was measured in 10 per group. The upper chest grew more with incline than with flat or with the mix; the middle and lower chest did not differ clearly; the mix did not beat flat. Small, and its gains are very large for so little training.',
+  },
   'ace-incline-press': {
     who: 'American Council on Exercise, exercise library: incline chest press (dumbbells)',
     url: 'https://www.acefitness.org/resources/everyone/exercise-library/25/incline-chest-press/',

@@ -11,7 +11,7 @@
  * Directions, seen from the lifter's place: f = the way the picture runs (screen right, or the body's own front from
  * the front view), u = up, o = out to that arm's own side. Angles in degrees; distances in figure.js units (about 1.1 cm).
  */
-import { SEG, FLOOR, worn } from '../../src/strength/figure.js';
+import { SEG, worn } from '../../src/strength/figure.js';
 import { FRONT } from '../../src/strength/figure-views.js';
 import { STANCES, stanceJoints } from '../../src/strength/ink-stance.js';
 import { gripOf } from '../../src/strength/grips.js';
@@ -95,11 +95,12 @@ export function balance(j, loads = 0) {
   let sum = MASS.trunk * mix(j.hip, j.shoulder, 0.5) + MASS.head * j.head[0];
   let all = MASS.trunk + MASS.head;
   const feet = [];
+  const ground = Math.max(...['near', 'far'].flatMap((side) => [j[side].toe[1], j[side].heel[1]])); // the floor, or the step he stands on
   for (const side of ['near', 'far']) {
     const s = j[side];
     const parts = [[MASS.upper, mix(j.shoulder, s.elbow, 0.44)], [MASS.fore, mix(s.elbow, s.wrist, 0.68)], [MASS.thigh, mix(j.hip, s.knee, 0.43)], [MASS.shank, mix(s.knee, s.ankle, 0.43)], [MASS.foot, mix(s.heel, s.toe, 0.5)], [loads / 2, s.wrist[0]]];
     for (const [m, x] of parts) { sum += m * x; all += m; }
-    if (Math.max(s.toe[1], s.heel[1]) > FLOOR - 9) feet.push(s.heel[0], s.toe[0]);
+    if (Math.max(s.toe[1], s.heel[1]) > ground - 9) feet.push(s.heel[0], s.toe[0]);
   }
   if (!feet.length) return NaN;
   const [lo, hi] = [Math.min(...feet), Math.max(...feet)];
@@ -171,5 +172,5 @@ export function picture(move, id, { loads = 0 } = {}) {
   const drawn = (cardOf(move, key).hold ?? move.hold)(j, isSetup(key) ? 'setup' : key, { loop: t !== null });
   const load = { ...HELD, ...(worn() && j.view !== 'front' ? worn().gear(drawn, j, gripOf(move.id)) : drawn) };
   if (load.over) load.near = [...load.near, ...load.over];
-  return { S: solid(j), first: solid(jointsOf(move, 0)), front: STANCES[move.id] ? stanceJoints(move.id) : null, load, loads };
+  return { S: solid(j), first: solid(jointsOf(move, 0)), front: STANCES[move.id]?.stance ? stanceJoints(move.id) : null, load, loads };
 }

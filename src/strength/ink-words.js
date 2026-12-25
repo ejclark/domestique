@@ -13,5 +13,7 @@ export function palmWords(id) {
   return part.charAt(0).toUpperCase() + part.slice(1);
 }
 
+/** What the row's front view shows, in the teaching's words ("Chest faces the floor"), or ''. */
+export const levelWords = (id) => teachingFor(id)?.stills.find((s) => /chest|shoulders/i.test(s.say) && s.at !== 'start')?.say ?? '';
 /** What the lift's start still says of the feet ("Feet about shoulder width"), or ''. */
 export const feetWords = (id) => teachingFor(id)?.stills.find((s) => s.at === 'start' && /\b(feet|foot)\b/i.test(s.say))?.say ?? '';
