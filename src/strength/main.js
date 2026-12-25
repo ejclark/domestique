@@ -350,7 +350,7 @@ function loop() {
 const GO_MS = 2500;
 let goAt = 0;
 /** The phone on its side, filling a TV (strength-wide.css): the next lift already moves on the left while the clock runs. */
-const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches);
+const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape)').matches);
 function flashGo(now) {
   goAt = now;
   $('go-lift').textContent = `${liftName(run.session.step)} · ${run.session.step.reps} reps`;

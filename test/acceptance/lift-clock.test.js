@@ -296,3 +296,15 @@ test('Q: "Does it fit the TV with my phone on its side?" its own sheet, sized by
   assert.doesNotMatch(css, /\d(?!d)vh/, "vh counts the room under Chrome's address bar; dvh does not");
   assert.equal(css.replace(/\/\*[\s\S]*?\*\//g, '').split('@media')[0].trim(), '', 'nothing here touches the phone held upright');
 });
+
+test('Q: "Does it fill my laptop and the TV without zooming?" the window decides the size, never the browser\'s zoom', () => {
+  const css = readFileSync(new URL('../../strength-wide.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const [, k] = css.match(/--k: (min\(tan\(atan2\(100vw, 864px\)\), tan\(atan2\(100dvh, 491px\)\)\))/) ?? [];
+  assert.ok(k, 'one drawing, as many times bigger as it fits both ways');
+  assert.match(css, /zoom: var\(--k\)/);
+  const raw = css.replace(/@media[^{]*/g, '').replace(/--(k|vw|dvh): [^;]+;/g, '');
+  assert.doesNotMatch(raw, /\d(vw|dvh)\b/, 'inside the scaled page a bare vw or dvh is scaled twice: use var(--vw), var(--dvh)');
+  assert.doesNotMatch(css, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'a tall window gets the wide layout too');
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(main, /matchMedia\?\.\('\(orientation: landscape\)'\)/, 'the page and its sheet agree on what wide means');
+});
