@@ -89,9 +89,9 @@
 
   .st-how-line { margin: 0 0 6px; font-size: 13px; }
   .st-how-line b { font-size: 16px; }
-  .st-lift .st-today-lifts > .st-plan { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; grid-auto-rows: var(--tile, minmax(80px, 1fr)); max-height: 368px; }
+  .st-lift .st-today-lifts > .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; grid-auto-rows: auto; align-content: stretch; min-height: 368px; }
   .st-plan > li:has(> .st-lift-card ~ .st-lift-card) { grid-column: 1 / -1; grid-template-columns: subgrid; }
-  .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 0; padding: var(--pad, 4px) 0; }
+  .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 80px; padding: var(--pad, 4px) 0; }
   .st-tile-words { gap: calc(var(--pad, 3px) - 1px); }
   .st-tile-name { font-size: var(--name, 14.5px); }
   .st-tile-dose b { font-size: var(--dose, 23px); }
@@ -99,7 +99,7 @@
   .st-tile-load { --tall: var(--pic, 24px); font-size: 14px; line-height: 1.15; }
   .st-lift-card .st-note { font-size: 12.5px; line-height: 1.15; }
   /* Four pairs still stand on one screen */
-  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --tile: minmax(91px, 1fr); --pad: 1px; --name: 13.5px; --dose: 20px; --pic: 22px; }
+  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 13.5px; --dose: 20px; --pic: 22px; }
 
   /* Side by side, three or four of them (progress.css may leave one out), a line between */
   .st-rows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; overflow: hidden; }
@@ -108,4 +108,11 @@
   .st-rows .st-row-btn b { white-space: nowrap; }
   .st-rows > .st-row-btn > span:last-child:not(.st-bm-row-words), .st-rows .st-bm-row-words > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .st-below-go { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* A phone on its side: the same places, and the lifts take the room they need */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-lift #pick:not([hidden], [data-open="true"]) { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); column-gap: 22px; }
+  .st-lift .st-today-lifts > .st-plan { min-height: 0; column-gap: 12px; }
+  .st-lift .st-lift-card { grid-template-columns: 76px minmax(0, 1fr); }
+  .st-done-by { font-size: 14px; }
 }

@@ -160,7 +160,7 @@ function drawPick() {
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(d.on));
     if (d.done) b.classList.add('st-is-done');
-    b.addEventListener('click', () => { store.setPrefs({ pick: d.id }); drawPick(); });
+    b.addEventListener('click', () => { store.setPrefs({ pick: d.id }); drawPick(); globalThis.scrollTo?.({ top: 0, behavior: 'smooth' }); }); // what it changed is up there
     return b;
   }));
   $('suggest').textContent = vm.suggest;

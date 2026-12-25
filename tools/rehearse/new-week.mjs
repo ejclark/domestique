@@ -194,7 +194,7 @@ const scenarios = [
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
     check(/^Next: Upper 1 on Monday/.test(await l.text('today-next')), `on Thursday night the first workout is Monday’s: ${await l.text('today-next')}`);
-    check(await l.text('today-none') === 'Done for today. This one is for Monday.' && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
+    check(await l.text('today-title') === 'Today · Done' && /^Next: Upper 1 on Monday/.test(await l.text('today-next')) && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
     // Monday starts from what was lifted
