@@ -16,6 +16,7 @@ import * as T from '../vendor/three.js';
 import { COLOR, MUSCLES, makeBell } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { BENCH } from '../bench.js';
+import { greenAt } from './green.js';
 
 /** Soft balls round the body at rest (arms hanging out about 40 degrees), on the lifter's left; at most four a lift. */
 export const MORE_MUSCLES = {
@@ -88,27 +89,27 @@ void BENCH; void turn;
 
 const SPOTS = 6; // the most balls one lift's muscles may use
 /**
- * The working muscles in green, through the shorts too, on the lifter's own materials; answers a function of the load, 0..1.
+ * The working muscles in green (green.js has the color), through the shorts too, on the lifter's own materials; answers a function of the load, 0..1.
  * A muscle the scene draws itself (MUSCLES in ../stage.js) is left to it. lift.lights 'L' or 'R': only that side works and lights.
  */
 function shine(stage, lift) {
   const names = lift.muscles ?? [], own = names.filter((n) => !MUSCLES[n]), theirs = names.find((n) => MUSCLES[n]); stage.lifter.work(theirs);
-  const list = own.flatMap((n) => MORE_MUSCLES[n] ?? []).slice(0, SPOTS), now = { value: 0 }, green = { value: new T.Color(COLOR.work) }, side = { value: lift.lights === 'L' ? 1 : lift.lights === 'R' ? -1 : 0 };
+  const list = own.flatMap((n) => MORE_MUSCLES[n] ?? []).slice(0, SPOTS), tone = { value: new T.Vector3() }, look = { value: new T.Vector2() }, side = { value: lift.lights === 'L' ? 1 : lift.lights === 'R' ? -1 : 0 };
   const at = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.at ?? [0, -9, 0]))) }, size = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.r ?? [1, 1, 1]))) };
   for (const part of ['skin', 'shorts']) {
     const m = stage.lifter.meshes[part].material, was = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
-      was?.call(m, sh, r); Object.assign(sh.uniforms, { shineNow: now, shineGreen: green, shineAt: at, shineSize: size, shineSide: side });
+      was?.call(m, sh, r); Object.assign(sh.uniforms, { shineTone: tone, shineLook: look, shineAt: at, shineSize: size, shineSide: side });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 atRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\natRest = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 atRest; uniform float shineNow; uniform vec3 shineGreen; uniform vec3 shineAt[${SPOTS}]; uniform vec3 shineSize[${SPOTS}]; uniform float shineSide;
+varying vec3 atRest; uniform vec3 shineTone; uniform vec2 shineLook; uniform vec3 shineAt[${SPOTS}]; uniform vec3 shineSize[${SPOTS}]; uniform float shineSide;
 float shining() { vec3 p = vec3(shineSide == 0.0 ? abs(atRest.x) : atRest.x * shineSide, atRest.yz); float d = 9.0; for (int i = 0; i < ${SPOTS}; i++) { float e = length((p - shineAt[i]) / shineSize[i]); float h = clamp(0.5 + 0.5 * (d - e) / 0.25, 0.0, 1.0); d = mix(d, e, h) - 0.25 * h * (1.0 - h); } return (1.0 - smoothstep(0.9, 1.02, d)) * smoothstep(0.004, 0.012, p.x); }`)
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lit = shineNow > 0.0 ? shining() : 0.0; diffuseColor.rgb = mix(diffuseColor.rgb, shineGreen * mix(0.2, 1.0, shineNow), lit * 0.94);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shineGreen * lit * pow(shineNow, 1.7) * 0.32;');
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lit = shining(); diffuseColor.rgb = mix(diffuseColor.rgb, shineTone, lit * shineLook.x);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shineTone * lit * shineLook.y;');
     };
     m.customProgramCacheKey = () => `shine-${part}`; m.needsUpdate = true;
   }
-  return (load) => { now.value = list.length ? load : 0; };
+  return (load) => { const g = greenAt(load); tone.value.set(...g.tone); look.value.set(list.length ? g.cover : 0, list.length ? g.glow : 0); };
 }
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
