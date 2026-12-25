@@ -4,11 +4,13 @@
  *    (or Top, for a rep that starts at the bottom) pictures big, then name and sets x reps x weight. Tap opens the sheet.
  *    A lift with no move file yet gets a plain "picture coming" card, never
  *    a broken image.
- *  - the technique sheet (#tech): every card left to right (card.js
- *    cardsOf: 0 Set up (one card a step when it has steps), 1 Start,
- *    2 Bottom or Top, 3 Up or Down, Don't),
- *    then the same steps in words. Tap a 1-3 card to loop the rep at its
- *    tempo; with reduced motion a tap flips between the still 1 and 2.
+ *  - the technique sheet (#tech): every step in order, numbered from the
+ *    way in to the way out, then the Don't (card.js cardsOf). A step is
+ *    its picture and, once, its words. All of them fit a wide window
+ *    whole (asks.css); upright they stack like directions. Over a workout
+ *    its bar shows the rest left, and it closes itself as the set starts.
+ *    Tap a rep step to loop the rep at its tempo; with reduced motion a
+ *    tap flips between the still Start and Bottom.
  *    Tap a Set up step to loop the way in (getin.js: step 1 through each
  *    step to Start, about 1.5 s a step), the Finish card to loop it
  *    backwards (the way out); with reduced motion a tap shows the next
@@ -17,9 +19,9 @@
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor, withFixed } from './technique.js';
-import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
+import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, cardSvg, caption, cropBox, esc, repBox, repPhase, safety, title, tempoLine } from './card.js';
 import { FigureClock } from './figure-clock.js';
-import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
+import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -64,12 +66,33 @@ export function liftCard(l, { lead = false } = {}) {
 }
 
 let playing = null; // { node, move, card, start, raf, t0 }
-const TAG = '<span class="st-play-tag">Tap to play</span>';
+const tag = (words, on = false) => `<span class="st-play-tag${on ? ' st-on' : ''}">${words}</span>`;
+const TAG = tag('▶');
+
+/** The part of the picture every step of a lift needs, the same for all, so the lifter keeps one size and one place. */
+const sheetBox = (move) => cropBox(move, 'sheet', cardsOf(move).map((c) => [c, { mode: 'still' }]));
+/** A step's words, each said once: what to do, then the way out when it goes wrong. The first carries the weight to set. */
+function wordsOf(move, card, start) {
+  const says = [caption(move, card), firstSay(move, card)].filter(Boolean).join(' ').replace(/^How (deep|far): (.)/, (_, _d, c) => c.toUpperCase());
+  const [, lead, rest] = /^([A-Z][^:.]{0,15}:) ?(.*)$/s.exec(says) ?? [null, '', says];
+  const line = (b, text, more = '') => `<p${more}>${b ? `<b>${esc(b)}</b> ` : ''}${esc(text)}</p>`;
+  const bad = safety(move, card).match(/^(.+?\?) (.*)$/s);
+  return line(lead, rest) + (start && card === firstSetup(move) ? line('Start:', start.replace(/^Start: /, ''), ' class="st-tech-load"') : '') + (bad ? line(bad[1], bad[2]) : '');
+}
+/** One step of the sheet: its number and name, its picture, its words. */
+function face(p, pic, on = '') {
+  const n = cardsOf(p.move).indexOf(p.card) + 1;
+  const wrong = p.card === 'mistake';
+  const name = wrong ? `Don't: ${title(p.move, p.card).toLowerCase()}` : title(p.move, p.card).replace(/ \d$/, '');
+  const fitted = pic.replace(/viewBox="[^"]*"/, `viewBox="${sheetBox(p.move)}"`);
+  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}</span><span class="st-tech-pic">${fitted}${on}</span><span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
+}
+const stillOf = (move, card) => cardSvg(move, card, { mode: 'still' });
 
 function stopCard() {
   if (!playing) return;
   unraf(playing.raf);
-  playing.node.innerHTML = cardSvg(playing.move, playing.card, { start: playing.start }) + TAG;
+  playing.node.innerHTML = face(playing, stillOf(playing.move, playing.card), TAG);
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
 }
@@ -85,7 +108,7 @@ function play(node, move, card, start, lead, draw) {
     if (!playing || playing.node !== node) return;
     if (now - playing.last >= FPS_MS) {
       playing.last = now;
-      node.innerHTML = draw((now - playing.t0) / 1000) + '<span class="st-play-tag st-on">Playing · tap to stop</span>';
+      node.innerHTML = face(playing, draw((now - playing.t0) / 1000), tag('❚❚', true));
     }
     playing.raf = raf(frame);
   };
@@ -96,11 +119,11 @@ function tapCard(node, move, card, start) {
   if (still()) {
     const next = node.dataset.shown === farCard(move) ? 'start' : farCard(move);
     node.dataset.shown = next;
-    node.innerHTML = cardSvg(move, next) + '<span class="st-play-tag">Tap to flip</span>';
+    node.innerHTML = face({ move, card, start }, stillOf(move, next), tag('Tap to flip'));
     return;
   }
   const lead = card === farCard(move) ? firstHalf(move) : card === 'start' ? 0 : firstHalf(move) + 0.5;
-  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', sec }));
+  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', clean: true, sec }));
 }
 
 /**
@@ -115,11 +138,27 @@ export function tapWay(node, move, card, dir, start = null) {
     const order = back ? [...keys].reverse() : keys;
     const next = order[(order.indexOf(node.dataset.shown ?? card) + 1) % order.length];
     node.dataset.shown = next;
-    node.innerHTML = cardSvg(move, next, { start }) + '<span class="st-play-tag">Tap: next step</span>';
+    node.innerHTML = face({ move, card, start }, stillOf(move, next), tag('Tap: next step'));
     return;
   }
   const n = keys.length - 1;
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
+}
+
+let clock = null;
+/** The workout goes on under the sheet: its rest stays in sight, and the set it leads to brings the workout back. */
+function watchRest() {
+  const { screen } = $('live').dataset;
+  const now = () => {
+    const rest = $('live').dataset.screen === 'rest';
+    $('tech-clock').hidden = !rest;
+    $('tech-left').textContent = rest ? $('clock').textContent : '';
+    $('tech-clock').dataset.held = $('live').dataset.held ?? 'false'; // words in the clock's place: it waits for them
+    $('tech-clock').dataset.soon = String($('clock').classList.contains('st-soon'));
+    if (screen === 'rest' && !rest) closeSheet();
+  };
+  clock = setInterval(now, 250);
+  now();
 }
 
 /** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). */
@@ -130,13 +169,13 @@ export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
   if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();
   $('tech-title').textContent = move.name;
-  $('tech-meta').textContent = sheetMeta(move);
+  $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
     const dir = wayCard(move, card); // 'in' (a Set up step), 'out' (Finish) or null
     const plays = reps.includes(card) || Boolean(dir);
-    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card, { start }) + (plays ? TAG : '') });
+    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: face({ move, card, start }, stillOf(move, card), plays ? TAG : '') });
     node.dataset.card = card;
     if (plays) {
       node.type = 'button';
@@ -146,8 +185,12 @@ export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
     }
     return node;
   }));
-  $('tech-steps').replaceChildren(...steps(move).map((s) => el('li', {}, el('b', { textContent: s.label }), el('span', { textContent: ` ${s.text}` }))));
+  $('tech-cards').dataset.n = String(cardsOf(move).length);
+  $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
+  clearInterval(clock);
+  $('tech-clock').hidden = true;
+  if (live) watchRest();
   if (!live) $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
 }
@@ -155,6 +198,7 @@ export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
 /** Close the sheet, back to the program. */
 export function closeSheet() {
   stopCard();
+  clearInterval(clock);
   $('tech').hidden = true;
   if (document.body.dataset.sheet) delete document.body.dataset.sheet;
   else $('pick').hidden = false;

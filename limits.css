@@ -1,19 +1,10 @@
-/* One question on the workout's screen (src/strength/ask-ui.js): what hurts, or a raise that is a lot. Plain on purpose: the
-   set screen is being redrawn elsewhere, and this only needs a place for a line and two buttons. */
+/* One question over a rest or a set (src/strength/ask-ui.js): a raise that is a lot. Plain on purpose: a line and two buttons.
+   The questions before the first set, which have the whole screen, are in asks.css. */
 .st-ask-box { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .st-ask-line { margin: 0 0 10px; color: var(--strong); font: 700 20px/1.3 var(--font-text); }
-.st-lift .st-ask-box > .st-sub { margin: -4px 0 10px; font-size: 15px; }
 .st-ask-ways { display: grid; gap: 8px; }
 #live:has(> .st-ask-box:not([hidden])) .st-talk { display: none; } /* the same words, twice */
-.st-ask-ways[data-n="many"] { grid-template-columns: 1fr 1fr 1fr; }
-.st-ask-ways[data-n="many"] > button:last-child { grid-column: 1 / -1; }
 .st-lift .st-ask-ways button { min-height: 60px; font-size: 18px; line-height: 1.2; padding: 8px 12px; }
-.st-lift .st-ask-ways[data-n="many"] button { background: transparent; color: var(--strong); border-color: var(--rule); }
-.st-lift button.st-ask-wipe { width: 100%; margin-top: 14px; min-height: 48px; font-size: 15px; color: var(--muted); }
-/* Before the first lift it is the whole screen */
-.st-lift #live > .st-ask-box[data-first="true"] { margin: auto 0; padding: 0; border: 0; }
-.st-ask-box[data-first="true"] .st-ask-line { font: 700 30px/1.15 var(--font-num); letter-spacing: -0.02em; margin-bottom: 18px; }
-.st-lift .st-ask-box[data-first="true"] .st-ask-ways button { min-height: 76px; font-size: 22px; }
 .st-typed { grid-column: 1 / -1; flex: 1 0 100%; }
 .st-typed > p { margin: 8px 0; color: var(--strong); font: 700 16px/1.3 var(--font-text); }
 .st-typed .st-ask-ways { grid-template-columns: 1fr 1fr; }
@@ -24,11 +15,8 @@
   #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-column: 3; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
   #live:is([data-screen="ready"], [data-screen="set"]) > .st-ask-box:not([hidden]) { grid-area: 2 / 1 / -1 / -1; align-self: center; margin: 0; padding: 0; border: 0; background: var(--bg); z-index: 1; }
   .st-ask-box:not([data-first="true"]) .st-ask-line { font-size: 17px; line-height: 1.25; margin-bottom: 8px; }
-  .st-ask-box:not([data-first="true"]) .st-ask-ways[data-n="2"], .st-ask-box[data-first="true"] .st-ask-ways:is([data-n="2"], [data-n="3"]) { grid-template-columns: 1fr 1fr; }
+  .st-ask-box:not([data-first="true"]) .st-ask-ways[data-n="2"] { grid-template-columns: 1fr 1fr; }
   .st-lift .st-ask-box:not([data-first="true"]) .st-ask-ways button { min-height: 52px; font-size: 16px; padding: 4px 6px; }
-  .st-ask-box[data-first="true"] .st-ask-ways[data-n="3"] { grid-template-columns: 1fr 1fr 1fr; }
-  .st-ask-box[data-first="true"] .st-ask-ways[data-n="many"] { grid-template-columns: 1fr 1fr 1fr 1fr; }
-  .st-ask-box[data-first="true"] .st-ask-ways[data-n="many"] > button:last-child { grid-column: span 2; }
 }
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   #live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) .st-clock { font-size: 46px; }
@@ -36,6 +24,4 @@
   #live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) { grid-template-rows: var(--head) 0 50px auto auto minmax(0, 1fr) auto auto; }
   .st-ask-box:not([data-first="true"]) .st-ask-line { font-size: 15px; margin-bottom: 5px; }
   .st-lift .st-ask-box:not([data-first="true"]) .st-ask-ways button { min-height: 46px; font-size: 15px; }
-  .st-lift .st-ask-box[data-first="true"] .st-ask-ways[data-n="many"] button { min-height: 62px; }
-  .st-ask-box[data-first="true"] .st-ask-line { font-size: 26px; margin-bottom: 12px; }
 }

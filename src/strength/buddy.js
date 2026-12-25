@@ -47,6 +47,9 @@ export const LONG_SET_MS = 180000;
 export const SHORT_NUDGE_MS = 75000;
 /** After the coach's own question, a bare answer needs no name for this long: a phone call can hold a stray "two", so not longer. */
 export const ANSWER_MS = 8000;
+/** What they usually lift stays up this long once it is said, to be checked; and so does "once more" after a "ready" that wasn't taken. */
+export const TOLD_MS = 2500;
+const AGAIN_MS = 6000;
 /** After the workout, quiet for this long closes the microphone. */
 export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
@@ -83,6 +86,8 @@ export class Buddy {
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
     this.hurt = hurt;
+    this.hearing = null; // { text, at }: words of an answer to a question before the first set, as they come in; for the screen alone
+    this.missedAt = -Infinity; // "ready" was heard, and not taken for theirs
     this.calledAt = -Infinity; // by name alone: what comes next is for the coach
     this.canHear = false;
     this.wasDeaf = false;
@@ -150,13 +155,22 @@ export class Buddy {
 
   /** The next line of the question about what hurts: said, and never written down. */
   ownWords(text) {
-    this.queue = this.queue.filter((q) => !q.own);
+    this.unask();
     if (text) this.queue.push({ line: () => text, kind: 'reply', own: true, ok: () => Boolean(this.hurt?.open) });
+  }
+
+  /** Its question is answered: it isn't asked any further. */
+  unask() {
+    this.queue = this.queue.filter((q) => !q.own);
+    this.hearing = null;
+    if (!this.saying?.own || !this.voice.active()) return;
+    this.saying = null;
+    this.voice.cut();
   }
 
   /** That question is answered, by voice or by tap: on with the first lift, as the day now has it. @param {boolean} go they also said they are ready */
   hurtDone(go = false) {
-    this.queue = this.queue.filter((q) => !q.own);
+    this.unask();
     const first = this.session.step;
     this.loads = { [first.ex]: first.weight };
     if (go && !this.check?.asks) return void this.onStart();
@@ -346,6 +360,7 @@ export class Buddy {
     const over = this.voice.active();
     const mine = this.echo.strip(text, { over });
     if (!mine || !isDialogue(mine)) return;
+    if ((this.hurt?.open || this.checking) && (this.forMe(mine) || this.answering(mine, this.now()))) this.hearing = { text: this.named ? afterName(mine) ?? mine : mine, at: this.now() };
     if (!this.forMe(mine)) {
       if (this.session.phase === 'set' && alarm(mine, { lifting: true }) === 'unwell') this.heard(text, null, over); // "it got stuck" may go on "when it loaded": that waits for the whole line
       return;
@@ -401,11 +416,15 @@ export class Buddy {
     if (this.mode === 'off') return;
     const t = this.now();
     this.partial = null;
+    this.hearing = null;
     let mine = this.unheard(this.echo.strip(text, { over }) || ((over && (this.answers(text) || this.early(text, t))) || (this.limits.open && plainAnswer(text, this.limits.open)) || (this.hint && normal(text) === normal(this.hint)) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const own = this.ownPiece(text, over);
     const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
-    if (this.named && this.echo.lately(text) && (this.offered(normal(afterName(text) ?? '')) ? over && t >= this.taughtAt : wordsIn(text) > 2 || (over && t >= this.taughtAt))) return keep('echo'); // its own “coach, ready” from the speakers; theirs comes after it, and is just what it taught them
+    if (this.named && this.echo.lately(text) && (this.offered(normal(afterName(text) ?? '')) ? over && t >= this.taughtAt : wordsIn(text) > 2 || (over && t >= this.taughtAt))) {
+      this.missed(text, t);
+      return keep('echo');
+    } // its own “coach, ready” from the speakers; theirs comes after it, and is just what it taught them
     if (own) return keep('echo');
     if (!mine && this.named && afterName(text) !== null) mine = text;
     if (!mine) return keep('echo');
@@ -505,8 +524,14 @@ export class Buddy {
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */
   uncalled(text, t) {
     const word = { done: 'done', ready: 'ready' }[parseHeard(text)?.type];
+    if (word === 'ready' && wordsIn(text) <= 3) this.missedAt = t;
     const due = word === 'done' ? this.session.phase === 'set' && t - this.setAt > 8000 : word === 'ready' && (this.session.phase === 'ready' || this.rest?.gate);
     if (due && wordsIn(text) <= 3) this.answer = { text: sayName(`Say ${word}.`), set: this.session.phase === 'set' ? this.session.i : null, nudge: true };
+  }
+
+  /** "Ready", said over its own "say ready": it may have been either, so nothing starts, and the screen says to say it once more. */
+  missed(text, t) {
+    if (parseHeard(afterName(text) ?? text)?.type === 'ready') this.missedAt = t;
   }
 
   /** Our own "say ready" and their "ready" look the same; on its own, while a command is due, it is theirs. */
@@ -839,7 +864,11 @@ export class Buddy {
   view() {
     const t = this.now();
     const f = this.turn?.kind === 'feedback';
+    const told = this.usual && t - this.usualAt < TOLD_MS;
     return {
+      usual: this.checking || told ? { open: this.checking, told: this.usual ?? {} } : null, // "What do you usually lift?": asked, or just answered
+      hearing: this.hearing && t - this.hearing.at < PARTIAL_MS ? this.hearing.text : '',
+      again: t - this.missedAt < AGAIN_MS,
       state: this.mode === 'off' ? 'off' : f ? 'feedback' : this.voice.active() ? 'talking' : this.talking(t) ? 'hearing' : this.asking ? 'thinking' : 'listening',
       words: f ? wordsIn([this.turn.before, ...this.turn.texts].filter(Boolean).join(' ')) : 0,
       heard: f ? this.turn.texts.at(-1) : this.last.heard,

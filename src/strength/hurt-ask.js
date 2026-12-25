@@ -1,8 +1,8 @@
 /**
  * "Anything hurting, not just tired?", asked at Start and answered by tap or by voice, in the same words. No is one tap.
- * Yes asks where, then whether it hurts to move it, and the day changes to fit (hurt.js).
+ * A part of the body asks whether it hurts to move it, and the day changes to fit (hurt.js).
  *
- * The answers are kept on this phone and nowhere else (body-log.js): never in the workout's row, never in the report of
+ * The answers are kept on this device and nowhere else (body-log.js): never in the workout's row, never in the report of
  * what was said, never on the way to Claude. test/strength/hurt-private.test.js holds all three to it. They can be deleted
  * right where they show.
  */
@@ -12,6 +12,8 @@ import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
 import { isJustTired } from './buddy-safety.js';
 import { areaIn, dayWith, sayGreat, sayHurt } from './hurt.js';
+import { liftName } from './buddy-words.js';
+import { EXERCISES } from './library.js';
 
 const HOUR = 3600000;
 /** An answer this fresh still holds: the page was closed, or a second workout follows the first (our own rule). */
@@ -24,7 +26,9 @@ const many = (a) => /s$/.test(part(a));
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export const NOTE = 'Kept on this phone only.';
+export const NOTE = 'Kept on this device only.';
+/** The parts as answers, less the ones already told. @param {string[]} [told] @returns {[string, string][]} */
+const parts = (told = []) => Object.keys(AREAS).filter((a) => !told.includes(a)).map((a) => [a, AREAS[a].name]);
 const YES = /^(yes|yeah|yep|yup|a bit|a little|kind of|kinda|sort of|it does|sure)\b/;
 const NO = /^(no|nope|nah|nothing|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
 
@@ -70,18 +74,34 @@ export class HurtAsk {
     return this.before().some((h) => h.where[a] && dayAt(h.at) < dayAt(this.now) && this.now - h.at < ROW_DAYS * 24 * HOUR && this.sessions.filter((s) => s.at >= h.at).length <= 1);
   }
 
-  /** What is on the screen now, the same words the voice says. @returns {{title: string, sub: string, options: [string, string][], wipe: string}|null} */
+  /**
+   * What is on the screen now, the same words the voice says. say: answers that work out loud, as examples; back: the way back when
+   * the part was misheard; news: what the last answer did to the day.
+   * @returns {{title: string, sub: string, options: [string, string][], wipe: string, say: string[], back?: [string, string], news?: {title: string, lifts: object[]}}|null}
+   */
   view() {
     const saved = readBody(this.storage).hurt;
     const last = this.before().at(-1);
     const was = last && Object.keys(last.where);
     const wipe = saved.length ? `Delete ${saved.length === 1 ? 'this answer' : `all ${saved.length} answers`}` : '';
     const sub = was?.length ? `${longDay(last.at)} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
-    if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ['yes', 'Yes']], wipe };
-    if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [...Object.keys(AREAS).map((a) => [a, AREAS[a].name]), ['no', this.sore.length ? 'Nowhere else' : 'Just tired']], wipe: '' };
-    if (this.step === 'move') return { title: `Does it hurt to move your ${part(this.area)}?`, sub: '', options: [['yes', 'Yes'], ['no', 'Only with weight'], ['not', "It doesn't hurt"]], wipe: '' };
-    if (this.step === 'more') return { title: this.said, sub: NOTE, options: this.workout.items.length ? [['no', "Let's go"], ['yes', 'Somewhere else too']] : [['leave', 'Back']], wipe: '' };
+    if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ...parts()], wipe, say: ['no', 'my shoulder'] };
+    if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [['no', this.sore.length ? 'Nowhere else' : 'Just tired'], ...parts(this.sore)], wipe: '', say: [this.sore.length ? 'no' : 'just tired', 'my shoulder'] };
+    if (this.step === 'move') return { title: `Does it hurt to move your ${part(this.area)}?`, sub: '', options: [['yes', 'Yes'], ['no', 'Only with weight'], ['not', "It doesn't hurt"]], wipe: '', back: ['where', `Not my ${part(this.area)}`], say: ['yes', 'only with weight'] };
+    if (this.step === 'more' && !this.workout.items.length) return { title: this.said, sub: NOTE, options: [['leave', 'Back']], wipe: '', say: [] };
+    if (this.step === 'more') return { title: 'Anywhere else?', sub: NOTE, options: [['no', 'No'], ...parts(this.sore)], wipe: '', say: ['no', 'my shoulder'], news: this.news() };
     return null;
+  }
+
+  /** What the answers did to the day, lift by lift: out of it, or from one weight to another. A weight nobody has told yet is only "a step lighter". */
+  news() {
+    const lifts = this.day.items.flatMap((was) => {
+      const now = this.workout.items.find((it) => it.ex === was.ex);
+      const name = upper(liftName({ ex: was.ex }));
+      if (!now) return [{ name, out: true }];
+      return now.weight === was.weight ? [] : [{ name, ...(!was.guess && EXERCISES[was.ex].load !== 'band' && { from: was.weight, to: now.weight }) }];
+    });
+    return { title: this.ruled || (lifts.length ? `Easier on your ${list(this.sore.map(part))} today` : `Nothing today loads your ${list(this.sore.map(part))}`), lifts };
   }
 
   /** The question out loud. */
@@ -89,7 +109,7 @@ export class HurtAsk {
     const v = this.view();
     if (!v) return '';
     if (this.step === 'ask') return `${v.title} Say no, or say where.`;
-    if (this.step === 'more') return this.workout.items.length ? `${v.title} Anywhere else?` : v.title;
+    if (this.step === 'more') return this.workout.items.length ? `${this.said} ${v.title}` : v.title;
     return v.title;
   }
 
@@ -97,6 +117,8 @@ export class HurtAsk {
   tap(id) {
     this.asked = 0;
     if (id === 'leave') return this.close(false, true);
+    if (id === 'where' || AREAS[id]) this.step = 'where'; // a part can be named on any of these screens, and a wrong one taken back
+    if (id === 'where') return this.line();
     if (this.step === 'ask' || this.step === 'more') {
       if (id === 'no') return this.close();
       this.step = 'where';
@@ -118,9 +140,10 @@ export class HurtAsk {
     this.save();
     const { out, less } = this.apply();
     const a = part(this.area);
+    this.ruled = how === 'rest' ? `Your ${a} hurt two workouts running, so ${many(this.area) ? 'they rest' : 'it rests'} today. Get ${many(this.area) ? 'them' : 'it'} looked at.` : '';
     const bits = [
-      how === 'rest' ? `Your ${a} hurt two workouts running, so ${many(this.area) ? 'they rest' : 'it rests'} today. Get ${many(this.area) ? 'them' : 'it'} looked at.` : '',
-      !this.workout.items.length ? this.nothingLeft() : [out.length && `${upper(list(out))}: out today.`, less.length && `Lighter: ${list(less)}.`, !out.length && !less.length && `Nothing today loads your ${a}.`].filter(Boolean).join(' '),
+      this.ruled,
+      !this.workout.items.length ? this.nothingLeft() : [out.length && `${upper(list(out))}: out today.`, less.length && `Lighter${out.length ? '' : ` for your ${a}`}: ${list(less)}.`, !out.length && !less.length && `Nothing today loads your ${a}.`].filter(Boolean).join(' '),
     ];
     this.said = bits.filter(Boolean).join(' ');
     this.step = 'more';

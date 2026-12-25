@@ -211,6 +211,11 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The question about what hurts, tapped along: its next line, and then the first lift. */
     ownWords: (line) => buddy?.ownWords(line),
     hurtDone: (go) => buddy?.hurtDone(go),
+    /** What they usually lift, by tap: the line they could have said ("bench press 40, row 35"), so both ways end the same. @param {string} line */
+    usual(line) {
+      if (voice.active()) buddy?.cutOff();
+      return buddy?.checked(line) ?? false;
+    },
     tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),

@@ -1,56 +1,173 @@
 /**
- * One question at a time on the workout's screen, over whatever the moment shows: what hurts before the first lift
- * (hurt-ask.js), or a raise that is a lot (limits-live.js). A line, its buttons, and under it a way to delete what is kept.
- * And the same check beside a weight typed before Start. The words come from the two rule files; this only draws them.
+ * One question at a time on the workout's screen, over whatever the moment shows. Before the first set it is the whole screen, and
+ * everything the coach asks out loud is on it, big, with what can be said back: what hurts (hurt-ask.js), beside a body to point at,
+ * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.js):
+ * a line and its buttons. And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
  */
 import { typedLimit } from './limits.js';
+import { AREAS } from './areas.js';
+import { BOX, areaAt, bodySvg } from './body-map.js';
+import { cardSvg, repBox } from './card.js';
+import { moveFor } from './technique.js';
+import { usualIn } from './heard.js';
+import { liftName } from './buddy-words.js';
+import { usualRows } from './usual-ui.js';
 
 const SURE = 'Tap again to delete';
 /** A tap this soon after a question appears was meant for what was there before (main.js settles its own buttons the same way). */
 const SETTLE_MS = 600;
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
+const button = (label, className, fn) => {
+  const b = make('button', className, label);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+};
+
+/** "Say “coach, no” or “coach, my shoulder”": answers that work, as they have to be said here. @param {string[]} words */
+const sayThis = (words, name) => (words.length ? `Say ${words.map((w) => `“${name}${w}”`).join(' or ')}` : '');
+
+/** The body, front and back, what hurts lit; a tap on it names the part, as its button does. */
+function body(sore, on, onPick) {
+  const areas = Object.fromEntries(Object.keys(AREAS).map((a) => [a, { done: sore.includes(a) ? 1 : 0, share: sore.includes(a) ? 1 : 0 }]));
+  const box = make('div', 'st-ask-body');
+  box.setAttribute('aria-hidden', 'true'); // the buttons say the same
+  box.append(...['front', 'behind'].map((side) => {
+    const fig = make('div', 'st-ask-fig');
+    fig.innerHTML = bodySvg({ areas, nudge: null }, { side, picked: on });
+    if (onPick) {
+      fig.addEventListener('click', (e) => {
+        const r = fig.getBoundingClientRect();
+        const a = areaAt(BOX.x + ((e.clientX - r.left) / r.width) * BOX.w, BOX.y + ((e.clientY - r.top) / r.height) * BOX.h, side);
+        if (!sore.includes(a)) onPick(a);
+      });
+    }
+    return fig;
+  }));
+  return box;
+}
+
+/** What the last answer did to the day: each lift, and its weight before and after. */
+function newsBox({ title, lifts }) {
+  const box = make('div', 'st-ask-news');
+  box.append(make('p', '', title), ...lifts.map((l) => {
+    const row = make('p', 'st-ask-lift');
+    row.dataset.out = String(Boolean(l.out));
+    row.append(make('span', '', l.name), make('b', '', l.out ? 'not today' : l.to ? `${l.from} → ${l.to} lb` : 'a step lighter'));
+    return row;
+  }));
+  return box;
+}
+
+/** One lift's picture, its name and its weight: filled in by voice, or picked here. */
+function liftTile(r, onPick) {
+  const move = moveFor(r.ex);
+  const tile = make('label', 'st-ask-tile');
+  const pic = make('span', 'st-ask-pic');
+  pic.innerHTML = move ? cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) : '';
+  pic.setAttribute('aria-hidden', 'true');
+  const lb = make('b', '');
+  const pick = make('select', '');
+  pick.setAttribute('aria-label', `${r.name}, pounds`);
+  pick.append(...['', ...r.weights].map((w) => Object.assign(make('option', '', w === '' ? 'Not sure' : `${w} lb`), { value: String(w) })));
+  pick.addEventListener('change', () => onPick(`usual:${r.ex}:${pick.value}`));
+  const words = make('span', 'st-ask-name', r.name);
+  const each = make('small', '', r.counted.replace(' in', ''));
+  tile.append(pic, words, lb, each, pick);
+  /** @param {number|null} w */
+  const fill = (w) => {
+    lb.textContent = w ? String(w) : '';
+    tile.dataset.on = String(Boolean(w));
+    if (pick.value !== String(w ?? '')) pick.value = String(w ?? '');
+  };
+  return { ex: r.ex, tile, fill };
+}
 
 /**
  * @param {HTMLElement} host @param {{onPick: (id: string) => void, onWipe: () => void}} o
- * @returns {(q: {line: string, sub?: string, buttons: [string, string][], wipe?: string, first?: boolean, plain?: boolean}|null) => void} draws a question, or none
+ * @returns {(q: object|null) => void} draws a question (questionOf), or none. What is heard while it is up goes in without drawing it again
  */
 export function askBox(host, { onPick, onWipe }) {
   let shown = '';
+  let hear = () => {};
+  /** Before the first set: the question, how to answer it, the answers, and beside them the body or the lifts. */
+  function whole(q, live) {
+    const pick = (id) => live(() => onPick(id));
+    const line = make('p', 'st-ask-line', q.line);
+    const say = make('p', 'st-ask-say');
+    const top = make('div', 'st-ask-top');
+    if (q.news) top.append(newsBox(q.news));
+    top.append(line, say);
+    const ways = make('div', 'st-ask-ways');
+    ways.append(...q.buttons.map(([id, label]) => button(label, id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id))));
+    ways.dataset.parts = String(q.buttons.some(([id]) => AREAS[id]));
+    const foot = make('div', 'st-ask-foot');
+    if (q.back) foot.append(button(`‹ ${q.back[1]}`, 'st-ghost', pick(q.back[0])));
+    if (q.sub) foot.append(make('p', 'st-sub', q.sub));
+    if (q.wipe) {
+      const w = button(q.wipe, 'st-ghost st-ask-wipe', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
+      foot.append(w);
+    }
+    const tiles = (q.lifts ?? []).map((r) => liftTile(r, onPick));
+    const board = make('div', 'st-ask-board');
+    board.append(...tiles.map((t) => t.tile));
+    hear = ({ hearing, told }) => {
+      const now = { ...told, ...(tiles.length && hearing ? usualIn(hearing) : null) };
+      const words = hearing ? `“${hearing}”` : q.say;
+      if (say.textContent !== words) say.textContent = words;
+      say.dataset.heard = String(Boolean(hearing));
+      for (const t of tiles) t.fill(now[t.ex] ?? null);
+    };
+    return tiles.length ? [top, board, ways] : [body(q.sore, q.on, q.point ? (a) => pick(a)() : null), top, ways, foot];
+  }
+  /** In a workout: a line and its buttons. */
+  function small(q, live) {
+    const box = make('div', 'st-ask-ways');
+    box.dataset.n = String(q.buttons.length);
+    box.append(...q.buttons.map(([id, label], k) => button(label, k ? '' : 'st-primary', live(() => onPick(id)))));
+    return [make('p', 'st-ask-line', q.line), box];
+  }
   return (q) => {
     host.hidden = !q;
-    const key = JSON.stringify(q);
-    if (key === shown) return;
-    shown = key;
-    if (!q) return void host.replaceChildren();
-    const at = Date.now();
-    const live = (fn) => () => { if (Date.now() - at >= SETTLE_MS) fn(); };
-    const buttons = q.buttons.map(([id, label], k) => {
-      const b = make('button', k || q.plain ? '' : 'st-primary', label);
-      b.type = 'button';
-      b.addEventListener('click', live(() => onPick(id)));
-      return b;
-    });
-    const box = make('div', 'st-ask-ways');
-    box.dataset.n = String(buttons.length > 4 ? 'many' : buttons.length);
-    box.append(...buttons);
-    const kids = [make('p', 'st-ask-line', q.line)];
-    if (q.sub) kids.push(make('p', 'st-sub', q.sub));
-    kids.push(box);
-    if (q.wipe) {
-      const w = make('button', 'st-ghost st-ask-wipe', q.wipe);
-      w.type = 'button';
-      w.addEventListener('click', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
-      kids.push(w);
+    const { hearing = '', told = {}, ...rest } = q ?? {};
+    const key = q ? JSON.stringify(rest) : '';
+    if (key !== shown) {
+      shown = key;
+      hear = () => {};
+      const at = Date.now();
+      const live = (fn) => () => { if (Date.now() - at >= SETTLE_MS) fn(); };
+      host.dataset.first = String(Boolean(q?.first));
+      host.dataset.kind = q?.kind ?? '';
+      host.replaceChildren(...(!q ? [] : q.first ? whole(q, live) : small(q, live)));
     }
-    host.dataset.first = String(Boolean(q.first));
-    host.replaceChildren(...kids);
+    hear({ hearing, told });
   };
 }
 
-/** What the screen asks now, if anything. @param {{hurt?: object|null, limits?: object|null}} run */
-export function questionOf({ hurt = null, limits = null }) {
+/** Where a tap on the lifts goes until the button under them is pressed: each lift's weight. Said the way the coach would hear it. @param {Record<string, number>} picks */
+export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${liftName({ ex })} ${w}`).join(', ').replace(/R D L/g, 'deadlift') || 'start light';
+
+/**
+ * What the screen asks now, if anything.
+ * @param {{hurt?: object|null, limits?: object|null, picks?: Record<string, number>, kit?: object, session?: object}} run
+ * @param {{view?: object|null, hears?: boolean}} [coach] who asks out loud: what it is hearing (Buddy.view), and whether its microphone works
+ */
+export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }, { view = null, hears = false } = {}) {
+  const name = view?.named ? 'coach, ' : '';
   const h = hurt?.view();
-  if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: true, plain: hurt.step === 'move' };
+  const say = (words) => (!view ? '' : hears ? sayThis(words, name) : 'Tap your answer');
+  if (h) {
+    const point = h.options.some(([id]) => AREAS[id]);
+    return { first: true, kind: 'hurt', line: h.title, say: h.say.length ? say(h.say) : '', sub: h.sub, buttons: h.options, main: hurt.step === 'move' ? null : h.options[0][0], back: h.back, wipe: h.wipe, news: h.news,
+      sore: hurt.sore, on: hurt.step === 'move' ? hurt.area : null, point, hearing: view?.hearing ?? '' };
+  }
+  if (view?.usual && session?.phase === 'ready') {
+    const { open, told } = view.usual;
+    const picked = Object.keys(picks).length > 0;
+    return { first: true, kind: 'usual', line: open ? 'What do you usually lift for 10 reps?' : 'Got it', say: open ? say(['bench press 40', 'start light']) : 'The lifts close to it start from there too',
+      lifts: usualRows(kit).map((r) => ({ ...r, name: liftName({ ex: r.ex }), on: null })), buttons: open ? [['usual', picked ? 'Start with these' : 'Not sure? Start light']] : [], main: picked ? 'usual' : null,
+      hearing: view.hearing, told: { ...told, ...picks } };
+  }
   return limits?.view() ?? null;
 }
 

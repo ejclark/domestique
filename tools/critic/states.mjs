@@ -96,11 +96,12 @@ export const WALKS = [
     await h.tap('start');
     await h.run(3);
     await snap('hurt-ask', 'You just pressed Start.');
-    await h.press('#ask-box button:nth-of-type(2)');
+    await h.say('yes');
     await snap('hurt-where', 'You said something hurts.');
-    await h.press('#ask-box .st-ask-ways button:nth-of-type(4)');
+    await h.press('#ask-box .st-ask-part:nth-of-type(5)'); // arms
     await snap('hurt-move', 'You said which part.');
     await h.press('#ask-box .st-ask-ways button:nth-of-type(2)');
+    await h.run(2);
     await snap('hurt-done', 'You said it only hurts with weight.');
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(8);
@@ -133,6 +134,20 @@ export const WALKS = [
     await h.until(`document.getElementById('live').dataset.held === 'true'`, 180);
     await h.run(2);
     await snap('rest-waiting', 'The rest is over and the app waits for you to be set up at the bench.');
+  } },
+  { name: 'first-voice-told', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(6);
+    const line = 'bench press, 40';
+    await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)}), rehearsal.run(1200)`);
+    await snap('usual-hearing', 'The coach asked what you usually lift. You just said your bench press.');
+    await h.until(`!document.querySelector('#ask-box .st-primary') && document.querySelector('.st-ask-tile[data-on="true"]') && document.querySelector('.st-ask-line').textContent === 'Got it'`, 8);
+    await snap('usual-told', 'You told the coach your bench press, 40 pounds.');
+    await h.until(`document.getElementById('ask-box').hidden`, 8);
+    await h.until('!speechSynthesis.speaking', 30);
+    await p.evaluate(`rehearsal.ear.say('ready'), rehearsal.run(1500)`);
+    await snap('ready-again', 'You said "ready", without the word "coach" before it.');
   } },
   { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
     await snap('start-first-deaf', 'You have never used this. You just opened it, in a browser that cannot listen.');

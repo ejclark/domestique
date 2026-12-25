@@ -31,7 +31,7 @@ import { nextLoads } from './next-load.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
-import { askBox, questionOf, typedWeight } from './ask-ui.js';
+import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, FIND_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
@@ -516,7 +516,7 @@ function checkFor(session) {
   };
   return {
     asks: asksUsual(vm.workout, store.data.usual),
-    onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
+    onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...run?.picks, ...weights }); again(); },
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {
       const was = effortOf(store.data) ?? RIR.compound;
@@ -613,7 +613,12 @@ const drawAsk = askBox($('ask-box'), {
   onPick(id) {
     if (!run) return;
     buzz('tap');
-    if (run.hurt?.open) {
+    if (id.startsWith('usual')) {
+      const [, ex, lb] = id.split(':'); // a weight for one lift, or the button that says they are all in
+      const { [ex]: _, ...others } = run.picks ?? {};
+      if (ex) run.picks = lb ? { ...others, [ex]: Number(lb) } : others;
+      else if (buddy.usual(usualLine(run.picks ?? {}))) run.picks = {};
+    } else if (run.hurt?.open) {
       const line = run.hurt.tap(id);
       if (!line || !run) return void draw();
       if (run.buddy) buddy.ownWords(line);
@@ -698,7 +703,7 @@ function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  const question = questionOf(run);
+  const question = questionOf(run, { view: run.buddy ? buddy.view() : null, hears: buddy.hears() });
   drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
@@ -750,7 +755,7 @@ function draw() {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
     $('progress').textContent = '';
-    $('label').textContent = `Say “${buddy.word('ready')}”`;
+    $('label').textContent = `${buddy.view().again ? 'Once more: say' : 'Say'} “${buddy.word('ready')}”`; // heard over its own voice, or without its name: not taken, and said so
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
