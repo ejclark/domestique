@@ -149,7 +149,7 @@ test('split squat: back heel up and back foot fixed, back knee just above the fl
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
 });
 
-test('calf raises: start with the heels below the plate, up on the balls of the feet on top, knees straight, calves in lime on the rep cards', () => {
+test('calf raises: start with the heels below the plate, up on the balls of the feet on top, knees straight, calves green on the rep cards', () => {
   for (const id of ['calf-raise', 'calf-raise-bw'].filter(has)) {
     const m = MOVES[id];
     assert.equal(m.starts, 'bottom', `${id}: the rep starts low`);
@@ -161,7 +161,7 @@ test('calf raises: start with the heels below the plate, up on the balls of the 
     for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
       assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) > 170, `${id} ${c}: knee straight`);
-      assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}: calf marked`);
+      assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}: calf marked`);
     }
     const w = joints(m.cards.mistake.pose);
     assert.ok(angleAt(w.hip, w.near.knee, w.near.ankle) < 160, `${id}: the Don't card bends the knee`);

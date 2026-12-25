@@ -14,12 +14,14 @@
  *   foot to the hand, a door frame to lean away from, a preacher pad.
  */
 import { gear, unmarked } from './rig.js';
-import { body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
+import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
 
 const KIT_W = 2.6;
 
 /** Lime biceps on the front of the upper arm (side: 'near' | 'far'). */
 export function biceps(j, side = 'near', c = 'lime') {
+  const own = worn()?.muscle(j, 'biceps', c, side);
+  if (own) return own;
   const s = j[side];
   const d = unit(sub(s.elbow, j.shoulder));
   // the front of the arm: the side the forearm folds toward
@@ -32,6 +34,8 @@ export function biceps(j, side = 'near', c = 'lime') {
 
 /** Lime side delt: a cap over the top of the shoulder, along the upper arm. */
 export function delt(j, side = 'near', c = 'lime') {
+  const own = worn()?.muscle(j, 'side-delts', c, side);
+  if (own) return own;
   const s = j[side];
   return [{ k: 'cap', a: lerp2(j.shoulder, s.elbow, 0.08), b: lerp2(j.shoulder, s.elbow, 0.34), w: 9, c }];
 }

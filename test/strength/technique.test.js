@@ -151,24 +151,24 @@ test('the Don\'t card names the fault in its title, says the fix in a few words,
     assert.match(caption(m, 'mistake'), /^Fix: /);
     const p = scene(m, 'mistake');
     assert.ok(p.some((x) => x.c === 'amber' && x.k !== 'text' && x.k !== 'rect'), `${id}: the fault is marked`);
-    assert.ok(!p.some((x) => x.c === 'lime'), `${id}: no lime on the Don't card`);
+    assert.ok(!p.some((x) => ['work', 'lime'].includes(x.c)), `${id}: no lime on the Don't card`);
     for (const c of doCards(m)) assert.ok(!scene(m, c).some((x) => x.c === 'amber' || x.stroke === 'amber' || x.lc === 'amber'), `${id} ${c}: amber means the mistake only`);
   }
   assert.ok(MOVES['db-bench'].cards.mistake.behind, 'the bench Don\'t ghosts the right spot behind the wrong path');
 });
 
-test('lime marks only muscles the library says the lift works, never on the set-up', () => {
+test('green marks only muscles the library says the lift works, never on the set-up', () => {
   for (const id of ids) {
     const ex = EXERCISES[id];
     for (const m of MOVES[id].muscles) assert.ok([...ex.muscles, ...ex.also].includes(m), `${id}: ${m}`);
-    assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'lime'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
-    assert.ok(!scene(MOVES[id], 'setup').some((p) => p.c === 'lime'), `${id} set-up has no lime`);
-    if (MOVES[id].cards.finish) assert.ok(!scene(MOVES[id], 'finish').some((p) => p.c === 'lime'), `${id} finish has no lime`);
+    assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'work'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
+    assert.ok(!scene(MOVES[id], 'setup').some((p) => ['work', 'lime'].includes(p.c)), `${id} set-up has no lime`);
+    if (MOVES[id].cards.finish) assert.ok(!scene(MOVES[id], 'finish').some((p) => ['work', 'lime'].includes(p.c)), `${id} finish has no lime`);
   }
 });
 
 test('the looping demo shows the same working muscles as the still cards it passes through (calves, delts, arms, back)', () => {
-  const lime = (m, id, mode) => scene(m, id, { mode }).filter((p) => p.c === 'lime');
+  const lime = (m, id, mode) => scene(m, id, { mode }).filter((p) => p.c === 'work');
   for (const id of ids) {
     const m = MOVES[id];
     assert.equal(lime(m, 0, 'demo').length, lime(m, 'start', 'full').length, `${id}: demo at the start`);
