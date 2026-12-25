@@ -17,9 +17,11 @@ import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
-/** Where the camera stands: over the feet, so the knees are seen bending over the end of the bench and the floor runs on under it; straight on, so left and right can be compared. */
-export const STAND = { lift: 52, round: 0, aim: [118, 112, 0], far: 300, zoom: 1.27, mid: [100, 78] };
-
+/**
+ * Where the camera stands: low, at the foot end of the bench, straight on. Low, because from high up a press travels toward the
+ * head in the picture; from here up is up. High enough to see over the knees how far the elbows open and where the head lies.
+ */
+export const STAND = { lift: 36, round: 0, aim: [112, 116, 0], far: 260, zoom: 1.12, mid: [100, 120] };
 const HALF = 20; // middle of the body to a shoulder
 const FLOOR = 179;
 const PAD = 17; // half the bench's width
@@ -124,7 +126,11 @@ function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
   ];
 }
 
-/** Head, no face: a jaw, a skull, and one thin headband all the way round, square to the head, so it sits at one height from every side. */
+/**
+ * Head: a skull, a jaw, and just enough face to say which way he looks (brows, a nose, a mouth, an ear), each pinned to its
+ * height on the head: brows half way up, nose and mouth under them, the headband on the forehead above. One thin headband,
+ * all the way round, square to the head, so it sits at one height from every side.
+ */
 function headOf(cam, j) {
   const B = onBody(j);
   const [t, n] = [B.at([79, 128, 0]), B.thick(1)].map((v, i) => (i ? v : [v[0] - j.hip[0], v[1] - j.hip[1]]));
@@ -136,17 +142,31 @@ function headOf(cam, j) {
   const slices = [-9.2, -8, -6, -3, 0, 3, 6, 8.2, 9.2].map((x) => ring(cam, along(x, fwd(x), 0), [0, 0, (x < -4 ? 5.9 : 7) * round(x)], B.thick(7.9 * round(x))));
   // the part of a hoop round the head that faces you
   const hoop = (x) => Array.from({ length: 49 }, (_, i) => { const a = (2 * Math.PI * i) / 48; return along(x, fwd(x) + 8.3 * round(x) * Math.sin(a), 7.4 * round(x) * Math.cos(a)); });
-  const [low, high] = [hoop(1.2), hoop(4)];
-  const mid = cam.depth(along(2.6, fwd(2.6), 0));
+  const [low, high] = [hoop(4.4), hoop(6.8)];
+  const mid = cam.depth(along(5.6, fwd(5.6), 0));
   const seen = low.map((p, i) => cam.depth(p) + cam.depth(high[i]) < 2 * mid + 0.4);
   const first = seen.findIndex((v, i) => v && !seen[(i + 47) % 48]);
   const arc = []; // hoops are closed: 48 steps round
   for (let i = 0; first >= 0 && i < 48 && seen[(first + i) % 48]; i++) arc.push((first + i) % 48);
+  // the face: only the parts turned toward you
+  const facing = (x, s) => cam.depth(on(x, s)) < cam.depth(along(x, fwd(x), 0)) - 0.6;
+  const stroke = (list, w, peak = 0.5) => { const pts = list.filter(([x, s]) => facing(x, s)); return pts.length < 3 ? [] : [path(brush(smooth(pts.map(([x, s]) => cam.at(on(x, s))), 4), press(w * cam.size(c), peak, 0.25)), 'bg')]; };
+  const tip = along(-1.6, fwd(-1.6) + 7.9 * round(-1.6) + 1.5, 0);
+  const nose = hull([cam.at(on(1.8, 0)), cam.at(tip), ...[-0.2, 0, 0.2].map((s) => cam.at(on(-2.5, s)))]);
+  const lips = hull([-3.7, -4.7, -5.6].flatMap((x, i) => [-0.24, 0.24].map((s) => { const p = on(x, s); const out = i === 1 ? 0.7 : 0; return cam.at([p[0] + n[0] * out, p[1] + n[1] * out, p[2]]); })));
+  const chin = ball(cam, along(-7, fwd(-7) + 7.9 * round(-7) - 1.7, 0), 2.2);
+  const ear = [1, -1].filter((o) => cam.depth(along(-0.6, -1.4, o * 7)) < cam.depth(along(-0.6, -1.4, 0)) - 3).map((o) => path(smooth([[1.4, -1.6], [1, -3], [-1.2, -2.8], [-2.4, -1.4], [-1, -0.6]].map(([x, up]) => cam.at(along(x, up, o * 6.9))), 4, true), 'body', { stroke: 'bg', sw: 1.2, under: true }));
+  const face = [
+    ...[1, -1].flatMap((o) => stroke([[0.7, o * 0.22], [1.1, o * 0.38], [1, o * 0.54], [0.5, o * 0.68]], 1.4, 0.4)), // brows
+    ...(facing(-2.6, 0) ? [path(brush(smooth([on(-2.4, -0.24), along(-2.3, fwd(-2.3) + 7.9 * round(-2.3) + 1.3, 0), on(-2.4, 0.24)].map((p) => cam.at(p)), 4), press(1.1 * cam.size(c), 0.5, 0.3)), 'bg')] : []), // under the nose
+    ...stroke([[-4.9, -0.34], [-5.1, -0.17], [-5.1, 0], [-5.1, 0.17], [-4.9, 0.34]], 1.2), // mouth
+    ...ear,
+  ];
   const band = arc.length > 2 ? [path([...arc.map((i) => cam.at(high[i])), ...arc.reverse().map((i) => cam.at(low[i]))], 'mood', { stroke: 'bg', sw: 1.3, under: true })] : [];
   return [
     ...solid(tube(cam, [j.shoulder[0], j.shoulder[1], 0], along(-5, 0, 0), [[0, 6], [1, 5.2]]), 'body'),
-    ...solid(joined(slices), 'body'),
-    path(brush(smooth([[-6.4, -0.95], [-7.2, -0.5], [-7.4, 0], [-7.2, 0.5], [-6.4, 0.95]].map(([x, s]) => cam.at(on(x, s))), 4), press(1.5, 0.5)), 'bg'), // under the jaw
+    ...solid([...joined(slices), nose, lips, chin], 'body'),
+    ...face,
     ...band,
   ];
 }
@@ -168,7 +188,7 @@ function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
     ...solid(joined(slices), 'body'),
     ...(works ? both((o) => [
       path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
-      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : 0.36 + 0.64 * load) * show }), // one color, only brighter as the load builds
+      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : 0.34 + 0.66 * load) * show }), // one color, only brighter as the load builds
       ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),
     ...both((o) => [
@@ -231,7 +251,7 @@ function legOf(cam, j, o) {
 function waistOf(cam, j, { lift, round }) {
   const B = onBody(j);
   const pad = (Math.atan2(j.hip[1] - j.shoulder[1], j.shoulder[0] - j.hip[0]) * 180) / Math.PI; // a tipped-up back is seen squarer
-  const lean = Math.cos(rad(Math.min(Math.abs(round), 90))) / Math.tan(rad(Math.min(Math.max(lift + pad, 40), 110)));
+  const lean = Math.cos(rad(Math.min(Math.abs(round), 90))) / Math.tan(rad(Math.min(Math.max(lift + pad, 50), 110))) * Math.min(Math.max((lift + pad - 38) / 18, 0), 1); // from low down the belt simply goes round
   const cut = (x) => { const [, w, h, y] = slice(x); return ring(cam, [0, 0, 0], [1, 0, 0], [0, 1, 0]).map((_, i, all) => { const a = (2 * Math.PI * i) / all.length; const up = Math.sin(a) * (h + 0.7); return cam.at(B.at([x - Math.max(up, 0) * lean, y - up, Math.cos(a) * (w + 0.7)])); }); };
   const [top, low] = [cut(87), cut(84)].map((all) => (Math.abs(round) < 45 ? all.slice(0, 9) : all)); // from the feet only the front of it shows; from the side, all of it
   const seat = [...top, ...[[70, 12.7, 8.7], [78, 13.8, 10.2]].flatMap(([x, w, h]) => ring(cam, B.at([x, 129.8, 0]), [0, 0, w], B.thick(h)))];
@@ -266,10 +286,16 @@ function armInk(cam, A) {
 }
 
 /**
- * How loaded the muscle is just now, 0..1: only while the weight is being pushed, and hardest low down, where the
- * arms are open and the weight hangs furthest from the shoulder. A slow swell, never a flash.
+ * How far out from the shoulder the weight is, level with the floor. The weight hangs straight down, so this is the lever the
+ * chest works against: next to nothing with the weight over the shoulder, longest with the arms open at the bottom
+ * (Elliott 1989: it shrinks all the way up). It comes from the arm alone, so any pace, pause or hold is right.
  */
-const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4, 1) * (0.25 + 0.75 * Math.min(at(sec - 0.2) * 1.35, 1));
+const reach = (j) => Math.hypot(j.near.wrist[0] - j.shoulder[0], j.near.z.wrist);
+/** The chest's load, 0..1: the lever, a quarter less while lowering than while pushing (a dumbbell press study measured more than that: 73 against 127). before: the pose a moment ago. */
+function loadOf(j, low, before) {
+  const pushing = before ? Math.min(Math.max((reach(before) - reach(j)) / 3, -1), 1) : 0;
+  return Math.min(reach(j) / reach(low), 1) * (0.875 + 0.125 * pushing);
+}
 
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
@@ -310,7 +336,7 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
   const body = [
     ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
     ...headOf(cam, j),
-    ...trunkOf(cam, j, move.muscles, sec === null ? 0 : effort(when, sec), muscle, told.upper, hue),
+    ...trunkOf(cam, j, move.muscles, arms ? 0 : loadOf(j, low, sec === null ? null : jointsOf(move, when(sec - 0.25))), muscle, told.upper, hue),
     ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     ...(aside ? [...legOf(cam, j, 1), ...waistOf(cam, j, from), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1), ...waistOf(cam, j, from)]),
   ];

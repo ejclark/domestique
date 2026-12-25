@@ -21,10 +21,11 @@ const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
 const lying = (near, far, more = {}) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
 /**
- * The numbers both views are drawn from (the lift-technique job's bench sheet, Dec 24): the upper arm 50° from the
- * torso at the bottom (45 to 70 is right, 90 is not), up to 20° below the shoulder; the handle across the body.
+ * The numbers both views are drawn from (the lift-technique job's bench sheet, Dec 24): the upper arm 60° from the
+ * torso at the bottom (45 to 70 is right, 90 is not), so the weights drift about 15 cm on the way up, near the 13 measured
+ * with a bar (Larsen 2021); up to 20° below the shoulder; the handle across the body.
  */
-export const PRESS = { open: 50, dip: 12, turn: 10, room: [45, 70] };
+export const PRESS = { open: 60, dip: 12, turn: 10, room: [45, 70] };
 // palms to the feet, turned in a little: the dumbbells lie across the lifter, so side-on you see their ends
 const pair = (j) => ({ near: across(j.near.wrist, PRESS), far: across(j.far.wrist, { ...PRESS, faint: true }) });
 const top = overShoulder(lying([0, 0], [0, 0]));
