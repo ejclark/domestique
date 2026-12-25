@@ -330,7 +330,7 @@ export const commands = {
     const more = rir == null && / (and|with|but) /.test(normal(text)); // "got eight and that was heavy" is worth an answer
     if (reps != null && !(more && this.getKey())) { // a count needs no thinking over: said back at once, with what it does to the next set
       const next = this.session.next;
-      this.reply(W.countLine({ reps, rir, next: next?.ex === row.ex && next.kind === 'work' && row.rir != null ? next : null }, this.kit));
+      this.reply(W.countLine({ reps, rir, next: next?.ex === row.ex && next.kind === 'work' && row.rir != null ? next : null, beat: this.overLast(row) }, this.kit));
       return true;
     }
     if (this.getKey() && this.rest?.long) {

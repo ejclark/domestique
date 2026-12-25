@@ -89,17 +89,17 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
- * bench: which number it goes on, when it has to move (bench-set.js).
- * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string}} o
+ * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine), said in place of the rest's length, which the clock shows.
+ * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string, beat?: string}} o
  */
-export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '' }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '', beat = '' }) {
   const name = lower(liftName(next));
   const gear = handsSay(from, next, kit);
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
-  if (sec <= PAIR_MOVE) return gate || dial ? sentence(`Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(`Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
-  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(beat, `Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(beat, `Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
+  return sentence(beat || `Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
 }
 
 /**
@@ -124,6 +124,14 @@ export const LAST_LINE = 'Last set done.';
 /** Done came far too soon for that many reps (buddy.js, rushed). No number in it, or its own echo would answer it. */
 export const QUICK_LINE = 'Did you get them all?';
 
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** A set that beat the same one last time (last-time.js), dry and once a lift. @param {{by: 'weight'|'reps', more: number}} beat @param {{load: string}} step */
+export const beatLine = ({ by, more }, { load }) => {
+  if (by === 'weight' && load === 'band') return 'A heavier band than last time.';
+  const n = upper(COUNT[more] ?? String(more));
+  return by === 'weight' ? `${n} pound${more === 1 ? '' : 's'} up on last time.` : `${n} more than last time.`;
+};
+
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
 const HOW = ['How many more could you have done?'];
 const HOW_TWO = ['How many were left on each?'];
@@ -143,8 +151,8 @@ export const foundLine = ({ reps: n, load }, kit) => `${n}. Too light. ${upper(l
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : 'Got it.');
 
-/** A count, said back with the next set it leads to. @param {{reps: number, rir: number|null, next: object|null}} o */
-export const countLine = ({ reps: n, rir, next }, kit) => `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}. ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : ''}`.trim();
+/** A count, said back with the next set it leads to; beat: what it was against last time, in place of the count. @param {{reps: number, rir: number|null, next: object|null, beat?: string}} o */
+export const countLine = ({ reps: n, rir, next, beat = '' }, kit) => `${beat || `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}.`} ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : ''}`.trim();
 
 /** After the workout: the last chance to say what should change. */
 export const WRAP_LINE = 'Anything to change next time?';

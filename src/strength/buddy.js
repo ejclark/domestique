@@ -27,6 +27,7 @@ import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { benchChange } from './bench-set.js';
 import { finds } from './next-load.js';
+import { beats } from './last-time.js';
 import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
@@ -86,11 +87,12 @@ export class Buddy {
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
    *   count, pace, teach: what a word may do to the page (main.js hooks); counting: the figure counts the reps, so it stays quiet as a set starts;
    *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null
+   *   lastTime: the same set last time, or null (last-time.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; named: a line counts only after "coach" (buddy-name.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, named = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, counting = () => false, guide = () => null, check = null }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now, count, pace, teach, counting, guide, check });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, named = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, counting = () => false, guide = () => null, lastTime = () => null, check = null }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now, count, pace, teach, counting, guide, lastTime, check });
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
     this.hurt = hurt;
@@ -137,6 +139,7 @@ export class Buddy {
     this.cutShort = false; // the set just done was over long before its reps could be
     this.doubt = null; // the set whose "done" came before its first rep, asked about once
     this.backIn = null; // the set they said wasn't done after all
+    this.beaten = new Set(); // lifts whose better set has been said
     this.told = new Set(); // troubles said aloud once
   }
 
@@ -271,7 +274,7 @@ export class Buddy {
       this.saidDone = true;
       this.fewer = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
-      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench() }));
+      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench(), beat: this.overLast(this.session.log.at(-1), step) }));
       this.rushed();
     } else if (ev.type === 'rest-call') {
       // the clock on the screen says it: the next word is the ten-second call
@@ -290,7 +293,7 @@ export class Buddy {
       this.queue = [];
       this.fewer = false;
       this.wantReps = Boolean(ev.step.open);
-      this.cue(() => W.LAST_LINE);
+      this.cue(() => this.overLast(this.session.log.at(-1), ev.step) || W.LAST_LINE);
       this.rushed();
     } else if (ev.type === 'still') {
       this.queue = [];
@@ -338,6 +341,19 @@ export class Buddy {
     if (step.open) this.saidOpen = true;
     else if (line && step.assume) this.saidStop = true;
     return line;
+  }
+
+  /**
+   * What to say of a set that beat the same one last time, once a lift; '' for nothing. Only reps that are known: told, or counted
+   * to the end before they said done. Silence, a count that ran on without them and a guessed weight prove nothing.
+   */
+  overLast(row, step = this.session.step) {
+    if (row?.kind !== 'work' || step?.ex !== row.ex || step.guess || this.calm || this.hush || this.beaten.has(row.ex)) return '';
+    const counted = row.by === 'count' && !row.byCount && !row.open && !this.session.quick && this.session.reached?.(0) >= row.reps * (step.side ? 2 : 1);
+    const beat = (row.toldReps || counted) && beats(row, this.lastTime(step));
+    if (!beat) return '';
+    this.beaten.add(row.ex);
+    return W.beatLine(beat, step);
   }
 
   /** The weight the hands still have to set for a lift done before, or 0: its last set was at another one. */
