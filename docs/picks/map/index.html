@@ -3,7 +3,10 @@
 <!--
   One file of data (map.json), two views: #map-tonight, by the hour, and #map-week, the calendar. T flips them. It redraws itself when the data changes.
   Tonight has two lanes: You, what he does or decides, and Being built. A thing with no time in the data goes under "Tonight, no set time": never invent one. by: true = done by then, so it sits above its line.
-  The calendar's top lane is his own part of each day: the data's goals. The now line runs on this computer's clock.
+  What is his own is never in the data, which is public: his lane, his days and tonight's hours come from this browser alone,
+  localStorage "map-you": { "stops": [..], "goals": [..], "at": [the column each public stop becomes], "night": { "you": [..], "marks": [..], "quiet": { "text": ".." } } }.
+  Without it the map is only what is being built.
+  The calendar's top lane is his own part of each day: the goals. The now line runs on this computer's clock.
   Inside the big screen's page it reads that page's address and hears its keys. Alone: ?view=week, and ?now=22:45 stops the clock for a test.
 -->
 <style>
@@ -72,7 +75,7 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
 function week(m){
  const g=el('div');g.id='week';g.style.setProperty('--n',m.stops.length);g.style.setProperty('--l',m.lanes.length);
  g.append(el('div','stop','\u00a0'),...m.stops.map((s,i)=>el('div','stop'+(i?'':' here'),s)));
- g.append(el('div','lane mine','You'),...m.goals.map(t=>el('div','cell mine',card({text:t},'yours'))));
+ if(m.goals)g.append(el('div','lane mine','You'),...m.goals.map(t=>el('div','cell mine',card({text:t},'yours'))));
  m.lanes.forEach((l,k)=>{const end=k===m.lanes.length-1?' end':'';g.append(el('div','lane'+end,l.name),...m.stops.map((_,i)=>el('div','cell'+end,...l.items.filter(x=>x.at===i).map(x=>card(x,x.state)))));});
  return g;
 }
@@ -87,16 +90,16 @@ function tonight(m){
  const axis=el('div');axis.id='axis';
  n.marks.forEach((t,i)=>{const h=el('div','hour',el('b','',String(mins(t)/60%12||12)+ap(t)));h.style.top=top[i]+'%';axis.append(h);
   if((at[i+1]-at[i])>60){const d=el('div','gap',el('span','',n.quiet?.text??''));d.style.top=top[i]+'%';d.style.height=top[i+1]-top[i]+'%';axis.append(d);}});
- const cols=[el('div','col'),el('div','col')];cols[0].style.gridColumn=2;cols[1].style.gridColumn=3;
+ const cols=[el('div','col'),el('div','col')];if(!n.you)g.style.gridTemplateColumns='6.2vw 0 minmax(0,1fr) 20vw';cols[0].style.gridColumn=2;cols[1].style.gridColumn=3;
  const head=(t,c,k)=>{const h=el('h2',c,t);h.style.gridArea='1/'+k;return h;};
- g.append(head('You','y',2),head('Being built','',3),head('Tonight, no set time','n',4),axis,...cols);
+ g.append(...(n.you?[head('You','y',2)]:[]),head('Being built','',3),head('Tonight, no set time','n',4),axis,...cols);
  const none=el('div');none.id='none';none.append(...n.built.filter(x=>!x.t).map(x=>card(x,x.state)));g.append(none);
  g.place=()=>{ // cards sit at their time; two at once stand side by side
   const H=axis.clientHeight,put=(col,list,lanes)=>{const free=Array(lanes).fill(-1);col.replaceChildren();
    for(const x of list){const c=card(x,x.state??'yours',/:00$/.test(x.t)?'':clock(x.t));c.classList.add('abs');col.append(c);const h=c.offsetHeight+3,want=y(after(x.t))/100*H+(x.by?-h:3);
     let k=free.findIndex(f=>f<=want);if(k<0)k=free.indexOf(Math.min(...free));const Y=Math.min(Math.max(want,free[k]),H-h);free[k]=Y+h;
     c.style.cssText+=`top:${Y}px;left:${k*100/lanes}%;width:calc(${100/lanes}% - .5vw);z-index:2`;}};
-  put(cols[0],n.you,1);put(cols[1],n.built.filter(x=>x.t),2);};
+  put(cols[0],n.you??[],1);put(cols[1],n.built.filter(x=>x.t),2);};
  const line=el('div','',el('b'));line.id='now';axis.append(line);
  g.tick=()=>{const d=new Date(),v=q.get('now')?after(q.get('now')):(d-new Date(n.from))/6e4,last=at.at(-1)+60;line.style.display=v>=0&&v<=last?'':'none';line.style.top=y(Math.min(v,last))+'%';const t=q.get('now')??d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');line.firstChild.textContent=clock(t);line.firstChild.setAttribute('aria-label','Now, '+clock(t));};
  return g;
@@ -115,6 +118,12 @@ const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydow
 addEventListener('keydown',flip);up?.addEventListener('keydown',flip);
 addEventListener('hashchange',()=>{fromAddress();draw();});addEventListener('resize',draw);document.fonts?.ready.then(draw);
 fromAddress();
-let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text();if(t!==last){data=JSON.parse(t);last=t;draw();}}catch{}};
+// his own layer, kept in this browser and nowhere else
+const mine=()=>{try{return localStorage.getItem('map-you')??'';}catch{return'';}};
+const withMine=(m,own)=>{let o;try{o=JSON.parse(own);}catch{return m;}
+ const n=o.stops?.length??m.stops.length,to=o.at??m.stops.map((_,i)=>i===m.stops.length-1?n-1:i);
+ return{...m,...(o.needsYou&&{needsYou:o.needsYou}),...(o.stops&&{stops:o.stops}),...(o.goals&&{goals:o.goals}),
+  lanes:m.lanes.map(l=>({...l,items:l.items.map(x=>({...x,at:o.stops?to[x.at]:x.at}))})),...(m.night&&{night:{...m.night,...o.night}})};};
+let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text(),own=mine();if(t+own!==last){data=withMine(JSON.parse(t),own);last=t+own;draw();}}catch{}};
 load();setInterval(load,5000);setInterval(()=>shown?.tick?.(),10000);
 }</script></body></html>

@@ -35,7 +35,9 @@ export function wrong(c) {
 export function wrongMap(m) {
   const words = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === 'string' && x);
   if (![m?.asOf, m?.needsYou].every((x) => typeof x === 'string' && x)) return 'the map needs asOf and needsYou';
-  if (!words(m.stops) || !words(m.goals) || m.stops.length !== m.goals.length) return 'the map needs stops, and a goal for each';
+  if (m.goals || m.night?.you || m.night?.quiet || JSON.stringify(m).includes('"yours"')) return 'his own lane never goes through a public repo: keep it in his browser, localStorage "map-you" (docs/picks/map/index.html)';
+  if (!words(m.stops)) return 'the map needs stops';
+  if (m.stops.some((x) => /\d|\b(mon|tue|wed|thu|fri|sat|sun)/i.test(x))) return 'stops with a date or a day are his calendar: keep those in his browser, localStorage "map-you", and call them Tonight, Next, Later here';
   const bad = !Array.isArray(m.lanes) || !m.lanes.length ? 'the map needs lanes' : m.lanes.flatMap((l) => l.items ?? [null]).find((i) => !i?.text || !STATES.includes(i.state) || !(Number.isInteger(i.at) && i.at >= 0 && i.at < m.stops.length));
   return typeof bad === 'string' ? bad : bad !== undefined ? `this can't go on the map: ${JSON.stringify(bad)} (state is ${STATES.join(', ')}; at is a stop, from 0)` : null;
 }
