@@ -10,7 +10,7 @@
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
-export const IN_3D = false;
+export const IN_3D = true;
 export const MOVED = ['bodyweight-squat'];
 
 /** Slower than this for SLOW_FOR pictures in a row, on average, and the flat figure takes over, ms a picture: about 30 a second. */

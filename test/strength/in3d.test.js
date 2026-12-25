@@ -1,4 +1,4 @@
-/** The 3D lifter in the running workout: off unless asked, gone the moment it is slow, and his rep ends where the count says it does. */
+/** The 3D lifter in the running workout: on for the lifts that have moved, off by the address, gone the moment it is slow, and his rep ends where the count says it does. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,12 +9,12 @@ import { liftClock } from '../../src/lifter3d/lifts/kit.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
 import { moveFor } from '../../src/strength/technique.js';
 
-test('3D is off for everybody, and one page can ask for it or against it', () => {
-  assert.equal(IN_3D, false);
-  assert.deepEqual(['', '?lifter=3d', '?day=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s)), ['off', 'on', 'any', 'off', 'off']);
+test('3D is on for the lifts that have moved, and one page can ask for it or against it', () => {
+  assert.equal(IN_3D, true);
+  assert.deepEqual(['', '?lifter=3d', '?day=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s, false)), ['off', 'on', 'any', 'off', 'off']);
   assert.deepEqual(['', '?lifter=flat'].map((s) => asked(s, true)), ['on', 'off']);
 });
-test('switched off it loads nothing and draws nothing: the flat figure is asked for every time', async () => {
+test('with no graphics card at hand it draws nothing: the flat figure is asked for every time', async () => {
   await prepare(MOVED); assert.equal(paint({}, { ex: MOVED[0], k: 0 }, 16), false); assert.equal(state().ready, false); assert.equal(has(MOVED[0]), false);
   const page = ['main', 'technique-ui', 'in3d'].map((f) => readFileSync(new URL(`../../src/strength/${f}.js`, import.meta.url), 'utf8')).join('\n');
   assert.doesNotMatch(page, /^import .*lifter3d/m, 'three.js would come along for everybody');

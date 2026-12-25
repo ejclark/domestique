@@ -1,4 +1,4 @@
-# 0095 The lifter is one real 3D body, and a lift is a pose list for it
+# 0096 The lifter is one real 3D body, and a lift is a pose list for it
 
 - Status: proposed
 - Date: 2026-12-25
