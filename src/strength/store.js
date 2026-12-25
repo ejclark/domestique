@@ -21,7 +21,7 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
-const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null });
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null, count: true, known: {} });
 
 /** What the phone holds, with whatever an older version lacked filled in. @param {Storage} storage @param {number} now */
 function readFrom(storage, now) {
@@ -101,7 +101,7 @@ export class StrengthStore {
   /** Days per week, phase, short day, supersets, the day being looked at, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
   setPrefs(p) {
     this.edit((d) => {
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'count', 'known']) if (p[k] !== undefined) d[k] = p[k];
       if (p.days !== undefined) d.pick = null;
     });
   }

@@ -98,7 +98,7 @@ export class Session {
   /** The set on screen has been open too long. */
   callBack(now) {
     this.setAt ??= now;
-    const first = this.step.side ? LONG_SET.sideSec : LONG_SET.sec;
+    const first = Math.max(this.step.side ? LONG_SET.sideSec : LONG_SET.sec, this.step.reps * 4 * (this.step.side ? 2 : 1) + 45); // 20 reps at the figure's pace is not a set left open
     if (this.calledBack >= LONG_SET.times || now - this.setAt < (first + this.calledBack * LONG_SET.againSec) * 1000) return [];
     if (this.calledBack && now - this.calledAt < LONG_SET.againSec * 1000) return []; // the phone slept through some: one call, not all of them
     this.calledBack += 1;
@@ -179,7 +179,7 @@ export class Session {
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go();
+      return this.go(true);
     }
     let latest = null;
     for (const [k, sec] of marks) {
@@ -194,13 +194,13 @@ export class Session {
     return [{ type: 'tick', n: latest.sec }];
   }
 
-  /** Rest is over: the next set is on. */
-  go() {
+  /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. */
+  go(ranOut = false) {
     this.i += 1;
     this.dropped = null;
     this.phase = 'set';
     this.begun();
-    return [{ type: 'go', step: this.step }];
+    return [{ type: 'go', step: this.step, from: this.steps[this.i - 1], ranOut }];
   }
 
   /** Add time to the rest. */

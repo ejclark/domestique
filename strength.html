@@ -49,6 +49,7 @@
       <h1 id="today-title" class="st-today"></h1>
       <p id="today-meta" class="st-meta-line"></p>
       <p id="dropped" class="st-sub"></p>
+      <p id="done-by" class="st-done-by"></p>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
@@ -71,6 +72,7 @@
         <p id="phase-line" class="st-sub"></p>
         <label class="st-switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="count"> <span>Count my reps with the moving figure</span></label>
         <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
         <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
         <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
@@ -114,11 +116,18 @@
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
-      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">Finish</button></div>
+      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
-      <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
+      <!-- A lift that is still new, while it is set up: its two to four points side by side, a guideline on each (teach.js) -->
+      <div id="stills" class="st-stills" hidden></div>
+      <div id="stage" class="st-stage" hidden>
+        <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
+        <!-- Before the first rep: 3, 2, 1 over the figure (count.js). Its two buttons sit on the figure they are about -->
+        <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
+        <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
+      </div>
       <p id="target" class="st-target"></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
@@ -131,6 +140,8 @@
         <p id="why-rest" class="st-why-rest"></p>
         <p id="next" class="st-next"></p>
         <p id="wait" class="st-wait" hidden></p>
+        <!-- The last thing said between them, in rests only: what they said, what the coach answered -->
+        <p id="talk" class="st-talk" hidden><span id="talk-heard"></span><b id="talk-said"></b></p>
       </div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
       <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button></div>
@@ -150,8 +161,8 @@
       <button id="coach-said" class="st-said" type="button" hidden><span id="coach-said-text"></span><small>Tap to hear it again</small></button>
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
-      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo Done</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
-      <button id="done" class="st-primary st-done" type="button">Done</button>
+      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
+      <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
     </section>
 

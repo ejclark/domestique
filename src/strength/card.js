@@ -33,6 +33,8 @@
  * depth line and arrow, no title; a card's lime muscle marks from its
  * extra stay, its insets and notes don't). A number 0..1 instead of a card id is a
  * frame of the rep, start (0) to bottom (1), for the looping demo.
+ * 'still' (teach.js): a card's figure, its line and its arrow, no words;
+ * ring: body parts to circle, on a still or on a frame of the rep.
  */
 import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
 import { tween } from './tween.js';
@@ -355,7 +357,7 @@ export function cardFrame(H, mist = false) {
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
  * words, drawn under the floor on the Set up card and the demo.
  */
-export function scene(move, id, { mode = 'full', start = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, ring = [], more = null } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -382,27 +384,29 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   P.push(...hold.near, ...f.nearArm);
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
-  if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
+  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key) || more === 'extra')) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
+  if (typeof more === 'function') P.push(...more(j));
   const words = []; // arrow words: placed with the figure, kept at their size
-  if (t === null) {
+  if (t === null && typeof more !== 'function') {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
       P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
-      if (!a.label) continue; // a step's arrow may carry no words
+      if (!a.label || mode === 'still') continue; // a step's arrow may carry no words; a still has its own
       const at = toCard(move, a.at);
       a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const out = [...frame, ...scaled(move, P), ...words];
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const out = [...frame, ...scaled(move, P), ...rings, ...words];
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
   if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
-  if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
+  if (mode !== 'demo' && mode !== 'still' && t === null) out.push(...titleBar(move, key));
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
   // first Set up card: the total under the floor, the plates as a caption line, if it fits.
   const first = key === firstSetup(move); // the first Set up card owns the start line
@@ -487,8 +491,7 @@ export function steps(move) {
  * the bottom). starts 'bottom' (a move's starts) runs it the other way:
  * up first over tempo.up to the top (1), then down over tempo.down.
  */
-export function repPhase(tempo, seconds, starts = 'top') {
-  const hold = 0.5;
+export function repPhase(tempo, seconds, starts = 'top', hold = 0.5) {
   const [a, b] = starts === 'bottom' ? [tempo.up, tempo.down] : [tempo.down, tempo.up];
   const total = a + b + hold * 2;
   const s = ((seconds % total) + total) % total;

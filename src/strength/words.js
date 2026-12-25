@@ -4,6 +4,7 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
+import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
@@ -152,6 +153,16 @@ export function restWhy(sec, { warm = false, pair = false } = {}) {
 
 /** Minutes left as the screen says them: rounded up, never "0 min". */
 export const minLeft = (sec) => `${Math.max(1, Math.ceil(sec / 60))} min left`;
+
+/** A clock time as said: "7:28". @param {number} ms */
+export const clockAt = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+
+/** On the promise, or how far from it, in a few words. @param {number} min behind it; below 0: early */
+export const paceWord = (min) => (min >= ON_PACE_MIN ? `${min} min behind` : min <= -ON_PACE_MIN ? `${-min} min early` : 'on pace');
+
+/** The ways to get time back, as buttons and as the coach says them. @param {{id: string, lift?: object}} c */
+export const choiceText = (c) => ({ rests: 'Shorter rests', last: `Drop ${c.lift?.name.toLowerCase()}`, keep: 'Keep going' })[c.id];
+export const offerSay = (o) => `About ${o.behindMin} minutes behind. Say ${o.choices.map((c) => ({ rests: 'shorter rests', last: 'drop the last lift', keep: 'keep going' })[c.id]).join(', or ')}.`;
 
 /** Spoken rest length: "90 seconds", "2 minutes". */
 const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes` : `${sec} seconds`);
