@@ -17,14 +17,14 @@ import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
-/** Where the camera stands: over the feet and close, so the chest, arms and weights fill the picture and the legs run out of it; a step to one side, so the bench shows. */
-export const STAND = { lift: 48, round: 12, aim: [112, 112, 0], far: 200, zoom: 1.4, mid: [97, 101] };
+/** Where the camera stands: over the feet, so the knees are seen bending over the end of the bench and the floor runs on under it; straight on, so left and right can be compared. */
+export const STAND = { lift: 52, round: 0, aim: [118, 112, 0], far: 300, zoom: 1.27, mid: [100, 78] };
 /** One switch: the working muscle brightens slowly while the weight is being pushed. */
 export const GLOW = true;
 
-const HALF = 17; // middle of the body to a shoulder
+const HALF = 20; // middle of the body to a shoulder
 const FLOOR = 179;
-const PAD = 18; // half the bench's width
+const PAD = 17; // half the bench's width
 
 /** Trunk slices, hip to collar: [x, half width, half thickness, y of the middle]. */
 const TRUNK = [[70, 12.5, 8.5, 130], [78, 13.6, 10, 129.5], [90, 12.6, 9, 130], [100, 13.4, 9.6, 129.6], [110, 16, 11, 128.6], [118, 17.4, 11.2, 128.4], [126, 16, 9.6, 129], [132, 10, 6.5, 129.5]];
@@ -82,9 +82,14 @@ function fist(cam, at, o) {
 /** The bench: a padded board and its two feet, long way on. */
 function benchOf(cam, { x0, x1, y }) {
   const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
-  const post = (x) => [box(x - 1.6, x + 1.6, 1.8, y + 6, FLOOR, 'far'), box(x - 2, x + 2, 15, FLOOR - 3, FLOOR, 'far')];
+  const post = (x) => [box(x - 1.6, x + 1.6, 1.8, y + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
+  // the floor in square mats, lines running the same way as the bench: both are level, so the bench reads as level too
+  const tile = (a, b) => ({ k: 'line', pts: [cam.at([a[0], FLOOR, a[1]]), cam.at([b[0], FLOOR, b[1]])], w: 1, c: 'rule', o: 0.45 });
+  const floor = [...[-90, -54, -18, 18, 54, 90].map((z) => tile([40, z], [260, z])), ...[60, 96, 132, 168, 204, 240].map((x) => tile([x, -110], [x, 110]))];
+  const shade = path(hull([[x0 - 2, -PAD], [x0 - 2, PAD], [x1 + 4, -PAD], [x1 + 4, PAD]].map(([x, z]) => cam.at([x, FLOOR, z * 1.25]))), 'panel');
   return [
-    ...post(x1 - 14), ...post(x0 + 10),
+    ...floor, shade,
+    ...post(x1 - 16), ...post(x0 + 22),
     box(x0, x1, PAD, y, y + 8, 'far', { stroke: 'bg', sw: 2, under: true }),
     path(hull([[x0 + 2, -1], [x0 + 2, 1], [x1 - 2, -1], [x1 - 2, 1]].map(([x, o]) => cam.at([x, y, o * (PAD - 2)]))), 'panel', { stroke: 'kit', sw: 1.6 }),
   ];
@@ -106,7 +111,7 @@ function headOf(cam, j) {
 
 /** One chest muscle as an outline on the trunk; grow spreads it for the glow. */
 function chest(cam, o, grow = 0) {
-  const p = [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.93], [109.5, 0.8], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
+  const p = [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
   const m = [115.4, 0.48];
   return smooth(p.map(([x, s]) => cam.at(skin(m[0] + (x - m[0]) * (1 + grow), o * Math.min(m[1] + (s - m[1]) * (1 + grow), 0.99)))), 4, true);
 }
@@ -137,29 +142,33 @@ function trunkOf(cam, muscles, glow) {
 function legOf(cam, j, o) {
   const L = j.near;
   const hip = [j.hip[0] - 1, j.hip[1] + 1, o * 8];
-  const knee = [L.knee[0], L.knee[1], o * 13];
-  const ankle = [L.ankle[0], L.ankle[1] - 1, o * 15];
-  const toe = [L.toe[0], L.toe[1] - 0.6, o * 17.5];
-  const heel = [L.heel[0], L.heel[1] - 1, o * 14.6];
+  const knee = [L.knee[0], L.knee[1], o * 21];
+  const ankle = [L.ankle[0], L.ankle[1] - 1, o * 22];
+  const toe = [L.toe[0], L.toe[1] - 0.6, o * 26];
+  const heel = [L.heel[0], L.heel[1] - 1, o * 21.5];
   const across = (u, r) => { const p = between(hip, knee, u); return ring(cam, p, [0, 0, r], [0, r, 0]); }; // the thigh runs along the bench
   return [
     ...solid(tube(cam, heel, toe, [[0, 3.8], [0.3, 4.4], [0.7, 4.3], [0.95, 3.4]]), 'body'),
-    ...solid([
-      ...tube(cam, knee, ankle, [[0, 5.2], [0.3, 5.9], [0.6, 4.4], [0.95, 3.3]]),
-      ...tube(cam, hip, knee, [[0, 8.4], [0.5, 7.4], [0.85, 5.9], [1, 5.4]]),
-    ], 'body'),
+    ...solid(tube(cam, knee, ankle, [[0, 4.6], [0.3, 5.4], [0.6, 4.2], [0.95, 3.2]]), 'body'),
+    ...solid(tube(cam, hip, knee, [[0, 8.2], [0.5, 7.2], [0.85, 5.9], [1, 5.7]]), 'body'), // over the shin, so the knee is seen to bend
     ...joined([across(-0.09, 8.9), across(0.25, 8.9), across(0.58, 8)]).map((p) => path(p, 'far')), // shorts, with a clean hem
-    path(brush(smooth([[0.12, -2.6], [0.4, -3.4], [0.6, -2]].map(([u, z]) => { const p = between(knee, ankle, u); return cam.at([p[0] - 5, p[1], p[2] - o * z]); }), 5), press(1.5)), 'bg'),
   ];
 }
 
 /** The upper arm, forearm and shoulder cap of one arm. */
 function armInk(cam, A) {
-  const upper = tube(cam, A.shoulder, A.elbow, [[-0.12, 6.2], [0.1, 7], [0.4, 6.1], [0.8, 4.7], [1, 4.3]]);
+  const upper = tube(cam, A.shoulder, A.elbow, [[-0.04, 5.6], [0.12, 6.3], [0.4, 5.8], [0.8, 4.6], [1, 4.3]]);
   const fore = tube(cam, A.elbow, A.wrist, [[0, 4.3], [0.22, 4.8], [0.5, 4.1], [0.85, 2.9], [0.97, 2.9]]);
-  const cap = between(A.shoulder, A.elbow, 0.36);
-  const [p, q] = [cam.at(cap), cam.at(between(A.shoulder, A.elbow, 0.62))];
-  return [...solid([...upper, ...fore], 'body'), path(brush([p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 1.2], q], press(1.6)), 'bg')];
+  // the shoulder grows out of the trunk: no edge where they meet, only a stroke under the round of the muscle
+  const o = Math.sign(A.shoulder[2]);
+  const root = hull([...ball(cam, [A.shoulder[0], A.shoulder[1], A.shoulder[2] - o * 0.6], 5.2), ...ball(cam, [A.shoulder[0] + 3, A.shoulder[1], A.shoulder[2] - o * 5], 2.6)]);
+  const s = cam.size(A.shoulder);
+  const [a, b] = [cam.at(A.shoulder), cam.at(A.elbow)];
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const [d, n] = [[(b[0] - a[0]) / L, (b[1] - a[1]) / L], [-(b[1] - a[1]) / L * o, (b[0] - a[0]) / L * o]];
+  const on = (u, v) => [a[0] + d[0] * L * u + n[0] * v * s, a[1] + d[1] * L * u + n[1] * v * s];
+  const round = path(brush(smooth([on(0.16, 4.8), on(0.4, 2.6), on(0.5, -0.6), on(0.42, -3.6)], 4), press(1.5, 0.4)), 'bg');
+  return [...solid([...upper, ...fore], 'body'), path(root, 'body'), round];
 }
 
 /**
