@@ -155,7 +155,8 @@ export function tween(a, b, u) {
       p.arms[s].wrist = alongLegs(w, now, [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)], u);
     }
   }
-  if (a.round && b.round) {
+  const together = (q) => len(sub(q.near.wrist, q.far.wrist)) < 12;
+  if (a.round && b.round && together(ja) && together(jb)) {
     const gaps = [legGap(ja, ja.near.wrist), legGap(jb, jb.near.wrist)];
     if (Math.min(...gaps) >= 0) { // both hands are on the one bar: the far one goes along
       const w = roundLegs(p.arms.near.wrist, joints(p), Math.min(1, lerp(...gaps, u)));

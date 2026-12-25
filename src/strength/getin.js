@@ -169,7 +169,8 @@ export function tracks(move) {
   const still = new Map();
   const seen = keys.map((k, i) => {
     const all = drawnAt(move, k, js[i]);
-    for (const g of all.filter((x) => x.still)) still.set(JSON.stringify(g.prims), g.prims);
+    // (from standing on, leadin.js, the weights are out of their cradles: an empty one reads as a step to use)
+    for (const g of all.filter((x) => x.still && !(move.way && x.kind === 'cradle'))) still.set(JSON.stringify(g.prims), g.prims);
     return all.filter((x) => !x.still);
   });
   // a pair: the dim one is the far hand's. A thing on its own is one thing, however it is drawn.

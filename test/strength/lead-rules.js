@@ -38,7 +38,7 @@ export function centre(j) {
 
 /** The things in one frame, one per piece of gear, in a steady order. Scenery and pads aren't weights. */
 const weights = (f) => gearOf(f.load.flat()).filter((g) => g.kind === 'db' || g.kind === 'bar')
-  .map((g) => (g.make ? g : { ...g, at: g.mid })); // a thing moved as lines keeps its old mark: go by where it is drawn
+  .map((g) => (g.make ? g : { ...g, at: g.prims.find((p) => p.k === 'circle')?.at ?? g.mid })); // a thing moved as lines keeps its old mark: go by where its end is drawn (its clips stick up)
 
 export function leadFaults(m, way, rep) {
   const out = [];
@@ -105,7 +105,9 @@ export function leadFaults(m, way, rep) {
       || ['near', 'far'].some((s) => down(q[s].knee, THICK.shin / 2) || under(q[s].knee, THICK.shin / 2) || down(q[s].wrist, THICK.fist) || under(q[s].wrist, THICK.fist));
     if (!carried) {
       const feet = stands(i);
-      const x = centre(q)[0];
+      // what it holds counts too: about a sixth of the body's weight between the hands
+      const load = taken.filter((t) => i >= t.from).map((t) => weights(f)[t.n]).filter(Boolean);
+      const x = (centre(q)[0] + load.reduce((n, g) => n + (0.16 / load.length) * g.at[0], 0)) / (load.length ? 1.16 : 1);
       const off = feet.length ? Math.max(Math.min(...feet) - x, x - Math.max(...feet)) : 99;
       if (off > 7 && off > (lean?.off ?? 0)) lean = { off, at: f.at };
     }

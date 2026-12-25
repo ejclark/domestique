@@ -31,5 +31,17 @@ export const SQUAT_LEADS = {
   'ez-curl': before('Stand with the bar over your feet, close to your shins', { setup: 'Squat down, back flat, palms up under the bar', start: 'Stand tall, arms straight, the bar at your thighs' }, { round: true }),
   curl: already({ 'setup-1': 'Stand with the dumbbells on the floor by your feet', setup: TAKE, start: 'Stand tall and turn your palms forward' }),
   'hammer-curl': already({ 'setup-1': 'Stand with the dumbbells on the floor by your feet', setup: TAKE, start: 'Stand tall, palms facing in' }),
-  'sl-rdl': already({ 'setup-1': 'Stand with the dumbbell on the floor by your feet', 'setup-2': 'Bend your knees, back flat, and take it in your left hand', start: 'Stand tall and lift your left foot just off the floor' }),
+  // the free hand stays on its own knee, so there is no doubt which one takes the weight
+  'sl-rdl': (move) => {
+    const [first, pick] = move.cards.setup.frames;
+    const { near: hand } = first.pose.arms;
+    return {
+      then: ['start'],
+      says: { start: 'Stand tall, then set your left foot back on its toes' },
+      steps: [
+        { pose: first.pose, say: 'Stand with the dumbbell on the floor by your feet', hold: none, kit: (j) => move.hold({ ...j, far: { ...j.far, wrist: pick.pose.arms.far.wrist } }).near },
+        { pose: { ...pick.pose, arms: { near: { ...hand, wrist: [112, 132] }, far: pick.pose.arms.far } }, say: 'Right hand on your knee, back flat, take it in your left hand', hold: pick.hold },
+      ],
+    };
+  },
 };

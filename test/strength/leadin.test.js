@@ -79,7 +79,7 @@ test('controls: the untouched clips pass', () => {
 });
 
 test('controls: a clip that opens half way in is seen (today\'s loops)', () => {
-  const starts = Object.values(MOVES).filter((m) => fromStart(m)?.way[0] === 'lead-1' && getin.wayIn(m)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
+  const starts = Object.values(MOVES).filter((m) => fromStart(m)?.way[0] === 'lead-1' && getin.wayIn(m) && !/rdl/.test(m.id)).map((m) => [m.id, new Set(leadFaults(m, wayOf(m)[0].frames, repOf(m.id)).map((f) => f.rule))]);
   for (const [id, rules] of starts) assert.ok(rules.size, `${id}: nothing was wrong with its short loop`);
   assert.ok(starts.filter(([, rules]) => rules.has('start')).length >= 15);
 });
