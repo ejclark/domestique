@@ -1,21 +1,29 @@
-/** What the check that watches the figure calls a jump (tools/e2e/lift-motion.mjs): made-up runs of pictures. */
-import { test } from 'node:test';
+// The check that watches every moving figure (tools/e2e/lift-motion.mjs): what it calls a jump, and how slow it holds the page.
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jumps } from '../../tools/e2e/lift-motion.mjs';
+import { jumps, slowing } from '../../tools/e2e/lift-motion.mjs';
 
-/** Pictures this many ms apart, the figure moving on by `step` each time. */
-const run = (gaps, step = (g) => g) => { let at = 0; let s = 0; return [[0, 'x', 0], ...gaps.map((g, i) => [at += g, 'x', s += step(g, i) / 1000])]; };
+/** Pictures: each [ms waited, ms the figure moved on]. */
+const film = (...steps) => { let at = 0, t = 0; return [[0, 'row', 0], ...steps.map(([gap, by]) => [at += gap, 'row', (t += by) / 1000])]; };
+const steady = Array.from({ length: 10 }, () => [40, 40]);
+const slow = Array.from({ length: 5 }, () => [240, 40]);
 
-test('a stall that the figure catches up on is a jump; one it leaves out is not', () => {
-  assert.equal(jumps(run([16, 16, 700, 16])).bad.length, 1);
-  assert.match(jumps(run([16, 16, 700, 16])).bad[0], /jumps 700 ms at 0\.7 s, 700 ms after the picture before it/);
-  assert.equal(jumps(run([16, 16, 700, 16], (g) => Math.min(g, 40))).bad.length, 0);
+test('a stall that is made up afterwards is a jump, and so is going back', () => {
+  assert.deepEqual(jumps(film(...steady, [700, 40], ...steady)).bad, []);
+  assert.match(jumps(film(...steady, [700, 700], ...steady)).bad[0], /jumps 700 ms/);
+  assert.match(jumps(film(...steady, [40, 300])).bad[0], /jumps 300 ms/, 'racing to catch up');
+  assert.match(jumps(film(...steady, [40, -20])).bad[0], /goes back 20 ms/);
 });
-
-test('a machine that is slow picture after picture keeps the pace, and may not make up for anything', () => {
-  const slow = Array(9).fill(180);
-  assert.equal(jumps(run(slow, (g, i) => (i < 4 ? 40 : g))).bad.length, 0, 'from the fifth on it goes on with the clock');
-  assert.equal(jumps(run(slow)).bad.length, 4, 'before that it is a jump');
-  assert.ok(jumps(run(slow, (g, i) => (i < 4 ? 40 : g * 2))).bad.length >= 5, 'further than the wait was: catching up');
-  assert.equal(jumps(run([16, 16], (g, i) => (i ? -20 : g))).bad.length, 1, 'never back');
+test('a machine that draws every picture slowly keeps the pace, and only that', () => {
+  assert.deepEqual(jumps(film(...slow, [246, 246], [240, 240])).bad, []);
+  assert.match(jumps(film(...slow, [246, 500])).bad[0], /jumps 500 ms/, 'further than it waited');
+  assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
+  assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
+});
+test('a page that hardly draws is slowed less, and one that draws freely is slowed again, never past four times', () => {
+  assert.equal(slowing(4, 8), 2); // GitHub's slow machine, Dec 25: four a second
+  assert.equal(slowing(1, 3), 1);
+  assert.equal(slowing(4, 36), 4);
+  assert.equal(slowing(2, 36), 3);
+  assert.equal(slowing(3, 20), 3);
 });
