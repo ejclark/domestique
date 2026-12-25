@@ -95,7 +95,7 @@ test('Q: "I just lifted. Now what?" The evening of an easy day before the plan s
   const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21) }));
   assert.equal(v.today.none, 'Done for today. This one is for Monday.');
   assert.equal(v.bonus.offer, false);
-  assert.match(v.today.header, /^Monday · Upper 1/);
+  assert.match(v.today.header, /^Next: Monday · Upper 1/);
   const next = programView(see(-3, [did(EASY, -4)]));
   assert.deepEqual([next.today.none, next.bonus.offer], ['No workout today.', true]);
 });

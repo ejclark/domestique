@@ -161,7 +161,7 @@ async function week(l, { shots = '' } = {}) {
     await l.open(at(n));
     if (id === 'bonus') { check(await l.p.evaluate(`document.getElementById('bonus-row').checkVisibility()`), 'the spare day does not offer the bonus'); await l.p.tap('#bonus-row'); }
     const title = await l.text('today-title');
-    check(title.startsWith(`Today · ${name} ·`), `day ${n + 1} should open on ${name}: ${title}`);
+    check(new RegExp(`^Today, \\w+day · ${name} ·`).test(title), `day ${n + 1} should open on ${name}: ${title}`);
     if (shots) await l.shot(`${shots}-${id}-start`);
     await l.start();
     if (shots) await l.shot(`${shots}-${id}-set`);
@@ -193,7 +193,7 @@ const scenarios = [
     check(JSON.stringify(now.lifts) === JSON.stringify(was.lifts) && JSON.stringify(now.sessions) === JSON.stringify(was.sessions), 'a saved lift changed');
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
-    check(/^Monday · Upper 1 ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
+    check(/^Next: Monday · Upper 1 ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
     check(await l.text('today-none') === 'Done for today. This one is for Monday.' && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
@@ -235,7 +235,7 @@ const scenarios = [
     return week(l, { shots: 'sideways' });
   }),
   scenario('a day by voice', page, async (l) => {
-    await l.open(at(0), held({ buddy: true }));
+    await l.open(at(0), held({ buddy: true, usual: { at: at(0), weights: {} } })); // "not sure", said this morning
     await l.p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
     await l.open(at(0, 8));
     await l.p.tap('#start');
@@ -263,7 +263,7 @@ const scenarios = [
   }),
   scenario('Monday is missed, then they stop early', page, async (l) => {
     await l.open(at(1), held());
-    check(/^Today · Upper 1 ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
+    check(/^Today, \w+day · Upper 1 ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
     check(/Monday's Upper 1 didn't happen/.test(await l.text('note-title')), 'nobody asked about Monday');
     await l.shot('missed');
     await l.p.evaluate(`document.getElementById('note-options').children[1].click()`);
@@ -276,7 +276,7 @@ const scenarios = [
     const { sessions: [s], misses } = await l.saved();
     check(s?.setsDone === 3 && misses.length === 1, `kept ${s?.setsDone} sets and ${misses.length} reasons`);
     await l.open(at(2));
-    check(/^Today · Upper 1 ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
+    check(/^Today, \w+day · Upper 1 ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
     return { kept: s.setsDone };
   }),
 ];

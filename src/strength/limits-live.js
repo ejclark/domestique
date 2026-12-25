@@ -9,7 +9,7 @@ import { AREAS } from './areas.js';
 import { buildSteps } from './planner.js';
 import { followSet, takeLoad } from './next-load.js';
 import { mayGoUp } from './buddy-plan.js';
-import { numbersIn } from './heard.js';
+import { numbersIn, parseHeard } from './heard.js';
 import { liftName, loadSay } from './buddy-words.js';
 import { longDay } from './week-plan.js';
 import { normal } from '../talk.js';
@@ -55,6 +55,8 @@ export function limitButtons(o, theirCall = THEIR_CALL) {
 /** What a heard line answers, or null when it is about something else. @returns {'safe'|'anyway'|'no'|null} */
 export function limitAnswer(text, o) {
   const t = normal(text);
+  const put = parseHeard(text); // "no, make it fifteen": another weight, so not an answer to this one
+  if (put?.fix && ['weight', 'used', 'log'].includes(put.type) && ![o.to, o.safe, o.now].includes(put.weight)) return null;
   const no = /^(no|nah|nope|never ?mind|leave it|im good|skip it)\b/.test(t);
   if (/\b(what|why|how|which)\b/.test(t)) return null; // "core? what core?"
   if (o.extra && !no && /\b(calves|calfs?|calf raises|core|crunch(es)?|abs)\b/.test(t)) return 'safe';

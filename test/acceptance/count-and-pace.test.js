@@ -4,12 +4,14 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RepCount, getInSec, LEAD } from '../../src/strength/count.js';
+import { RepCount, getInSec, repDrawn, ownRepSec, LEAD } from '../../src/strength/count.js';
 import { Pace, planSec, setSec } from '../../src/strength/pace.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { Session } from '../../src/strength/session.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
+import { filmFor, REPS_AFTER_SEC } from '../../src/strength/film.js';
 import { parseHeard } from '../../src/strength/heard.js';
+import { atOwnPace, fadeOf, teachLevel, stepsNow, cueFor } from '../../src/strength/teach.js';
 
 const T0 = Date.UTC(2030, 0, 7, 12, 0); // made up
 const sec = (s) => T0 + s * 1000;
@@ -189,7 +191,19 @@ test('a slower lifter: it learns their own times and settles, without hopping ab
   const half = r.seen.filter((v) => v.t < T0 + (r.end - T0) * 0.6).at(-1);
   assert.ok(Math.abs(min(half.doneAt - r.end)) <= 2.5, `past the middle it was ${min(half.doneAt - r.end)} min off`);
   assert.ok(r.seen.length <= 7, `${r.seen.length} different times`);
-  for (let i = 1; i < r.seen.length; i += 1) assert.ok(r.seen[i].doneAt - r.seen[i - 1].doneAt >= 60000, 'a move is at least a minute');
+  for (let i = 1; i < r.seen.length; i += 1) assert.ok(r.seen[i].doneAt - r.seen[i - 1].doneAt >= 120000, 'it holds still for less than two minutes');
+});
+
+test('Q: "6:12, 6:13, 6:12?" The finish time never flips by a minute, before the start or after, whoever lifts', () => {
+  for (const o of [{}, { slow: 4 }, { slow: -4 }, { odd: { 2: 50, 5: 70 } }, { rest: 20 }]) {
+    const { seen } = walk(o);
+    for (let i = 1; i < seen.length; i += 1) assert.ok(Math.abs(seen[i].doneAt - seen[i - 1].doneAt) >= 120000, `${JSON.stringify(o)}: moved ${min(seen[i].doneAt - seen[i - 1].doneAt)} min`);
+  }
+  const s = new Session(steps());
+  const pace = new Pace(s.steps, T0);
+  const first = pace.shown;
+  for (let t = 0; t <= 100000; t += 5000) pace.hold(s.steps, T0 + t);
+  assert.equal(pace.shown, first, 'under two minutes at the set-up screen leaves it alone');
 });
 
 test('six minutes on the phone in the middle of a set: said once, with two ways to get it back and one to leave it', () => {
@@ -271,4 +285,69 @@ test('a lift skipped: the finish time comes forward at once', () => {
   s.skipLift('incline-press', sec(62));
   p.tick(s, sec(62));
   assert.ok(min(before - p.view(s, sec(62)).doneAt) >= 3);
+});
+
+/* ---------- a lift they know: their own pace ---------- */
+
+/** A day's work on some lifts, this many days ago. */
+const did = (ago, ...lifts) => ({ at: T0 - ago * 86400000, lifts: lifts.map((ex) => ({ ex, done: 3, top: { 'db-bench': 20, curl: 10 }[ex] })) });
+
+test('Q: "I know this one, do I still lift to the clock?" No: nothing counts, the number is the goal, and a quiet beat shows only each way down', () => {
+  const c = set({ own: true });
+  for (const s of [0, 3, 40, 300]) assert.deepEqual([at(c, s).state, at(c, s).n, at(c, s).moving], ['own', 0, true]);
+  const drawn = (s, ex = 'db-bench') => repDrawn(at(c, s), ex);
+  assert.ok(drawn(0.5) > 0 && drawn(1.5) > drawn(0.5) && drawn(1.99) <= 0.5, 'two seconds down, drawn as it goes');
+  assert.equal(drawn(3), 0, 'and nothing to push up to');
+  assert.equal(ownRepSec('db-bench'), 3, 'the plan expects two down, one up');
+  c.again(sec(60), LEAD);
+  assert.equal(at(c, 61).state, 'lead', '"count" still counts it');
+});
+
+test('Q: "When does it stop teaching me?" By workouts, lift by lift: a curl after three, a press after four, a squat or a hinge after five; a long gap brings it back', () => {
+  assert.deepEqual(['curl', 'db-bench', 'row', 'bodyweight-squat', 'rdl'].map((ex) => fadeOf(ex)[1]), [3, 4, 4, 5, 5]);
+  const steps = buildSteps({ items: [{ ex: 'db-bench', sets: 2, reps: 10, low: 8, high: 12, weight: 20 }, { ex: 'curl', sets: 2, reps: 10, low: 8, high: 12, weight: 10 }], straight: true }, { kit: DEFAULT_KIT });
+  const days = [2, 5, 8].map((d) => did(d, 'db-bench', 'curl'));
+  const own = (sessions) => [...new Set(atOwnPace(steps, sessions, T0).filter((s) => s.own).map((s) => s.ex))];
+  assert.deepEqual(own(days), ['curl']);
+  assert.deepEqual(own([...days, did(11, 'db-bench', 'curl'), did(14, 'db-bench', 'curl')]), ['curl'], 'on the bench the count is heard, not seen: it stays');
+  assert.deepEqual(own(days.map((s) => ({ ...s, at: s.at - 40 * 86400000 }))), [], 'five weeks away: the help is back');
+  assert.ok(planSec(atOwnPace(steps, days, T0)) < planSec(steps), 'and the finish time knows it');
+});
+
+test('Q: "Will it hold my old count against me?" Each set says how it was done, so the two are never compared', () => {
+  const s = new Session(buildSteps({ items: [{ ex: 'db-bench', sets: 3, reps: 10, low: 8, high: 12, weight: 20 }], straight: true }, { kit: DEFAULT_KIT, warmup: false }));
+  s.start(T0);
+  s.by = 'count';
+  s.done(sec(60));
+  s.skipRest(sec(70));
+  s.by = 'own';
+  s.done(sec(120));
+  assert.deepEqual(s.log.map((l) => l.by), ['count', 'own']);
+});
+
+test('Q: "Got it, get out of my face." It goes for today and proves nothing: tomorrow it is back, a little less each workout', () => {
+  const step = { ex: 'db-bench', set: 1 };
+  const steps = (t) => stepsNow('db-bench', t).length;
+  const on = (days, o) => teachLevel('db-bench', Array.from({ length: days }, (_, k) => did(3 * k + 2, 'db-bench')), T0, o);
+  const now = on(1, { hid: T0 - 60000 });
+  assert.deepEqual([now.level, now.hidden], [1, true], 'hidden, and still as new as before');
+  assert.equal(steps(now), 0);
+  assert.equal(cueFor(step, now), '', 'the coach leaves it too');
+  const next = teachLevel('db-bench', [did(2, 'db-bench')], T0 + 86400000, { hid: T0 });
+  assert.deepEqual([next.level, next.hidden], [1, false]);
+  assert.equal(steps(next), 3);
+  const shown = (t) => { const f = filmFor('db-bench', { ...t, room: 90 }); return new Set(Array.from({ length: 300 }, (_, k) => f.step(k / 10)).filter((k) => k >= 0)).size; };
+  assert.deepEqual([on(1), on(3), on(4), now].map(shown), [3, 1, 0, 0], 'all of the lesson, then only the point that matters most, then clean reps');
+  assert.equal(steps(on(4)), 0, 'then nothing unless asked');
+  assert.equal(on(4, { weight: 25 }).level, 2, 'a quarter heavier than last time: a little of it is back');
+  assert.equal(on(4, { weight: 22.5 }).level, 3, 'one small step up is not');
+  for (const words of ['got it', 'okay got it', 'skip the video']) assert.equal(parseHeard(words)?.type, 'gotit', words);
+  assert.equal(parseHeard('got it all'), null);
+});
+
+test('Q: "Does the lesson keep me waiting?" Never: a rest too short for all of it gets the point that matters, a shorter one none', () => {
+  const at = (room) => filmFor('db-bench', { level: 1, room });
+  for (const room of [90, 30, 20, 15, 8]) assert.ok(at(room).sec <= Math.max(0, room - REPS_AFTER_SEC), `${room} s of rest`);
+  assert.ok(at(90).sec > at(25).sec && at(25).sec > at(15).sec && at(8).sec === 0);
+  assert.match(at(8).svg(1), /^<svg/, 'clean reps from the first second');
 });

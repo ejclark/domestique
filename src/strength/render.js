@@ -14,12 +14,13 @@
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
 import { planSec } from './pace.js';
+import { atOwnPace } from './teach.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
-import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
+import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayLabelOf, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
@@ -127,8 +128,17 @@ function weekNote(s, planned, range) {
   return answer ? { kind: 'answer', title: '', sub: answer, options: [] } : null;
 }
 
-/** The week as seven cells for the strip on the start screen. */
-const stripOf = (cells, now) => cells.map((c, n) => ({ day: WEEKDAYS[n], state: c.state, today: c.at === dayAt(now), half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '', from: c.from === null ? '' : WEEKDAYS[c.from] }));
+/**
+ * The week as seven cells for the strip on the start screen. While the plan's first week is still to come, the seven days start
+ * with today, so today is always one of them. own: the easy day or the bonus picked for today, or done today, on a day the plan
+ * leaves open.
+ */
+function stripOf(cells, now, own) {
+  const today = dayAt(now);
+  const ahead = Array.from({ length: 7 }, (_, n) => dayAt(now, n)).filter((at) => cells.length && at < cells[0].at).map((at) => ({ at, id: null, state: 'open', from: null }));
+  return [...ahead, ...cells].slice(0, 7).map((c) => (own && c.at === today && !c.id ? { ...c, ...own } : c))
+    .map((c) => ({ day: WEEKDAYS[(new Date(c.at).getDay() + 6) % 7], state: c.state, today: c.at === today, half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '', from: c.from === null ? '' : WEEKDAYS[c.from] }));
+}
 
 /**
  * The start screen: the program.
@@ -152,7 +162,7 @@ export function programView(s) {
   const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
   const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
-  const minutesOf = (wk) => Math.round(planSec(buildSteps(wk, { superset: s.superset, kit: s.kit })) / 60); // the length the finish time is made of (pace.js), so the two always agree
+  const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now)) / 60); // the length the finish time is made of (pace.js), so the two always agree
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
   const w = s.short && !DAYS[pick].outside ? shortW : full;
@@ -173,7 +183,9 @@ export function programView(s) {
   const now = cells.find((c) => c.at === dayAt(s.now));
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
   const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
-  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && !outside && !bonusDone; // a day picked by hand fills the day
+  const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && dayAt(x.at) === dayAt(s.now))?.dayId;
+  const own = ownDone ? { id: ownDone, state: 'done' } : outside ? { id: pick, state: 'plan' } : null;
   const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
   const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...then, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
@@ -191,7 +203,7 @@ export function programView(s) {
     weekSub: `${DAYS[today].name} next · ${doneCount} of ${week.length} done · tap to pick a day`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `short day, about ${shortMin} min` : `full day, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · short day' : ''}${s.superset ? ' · supersets' : ''}`,
-    strip: stripOf(cells, s.now),
+    strip: stripOf(cells, s.now, own),
     note: cal ? weekNote({ ...cal, then }, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
     suggest: cal ? 'Miss a day and the week slides: one workout a day, in order, and Monday starts over. Hard rides on the days between.' : `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
     today: {
@@ -199,8 +211,8 @@ export function programView(s) {
       none: !early ? '' : lifted ? `Done for today. This one is for ${whenWord(planned.at, s.now).replace('Tomorrow', 'tomorrow')}.` : 'No workout today.',
       name: DAYS[pick].name,
       minutes,
-      header: `${DAYS[pick].outside ? 'Today' : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
-      meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : pick === EASY ? ' · one lift at a time' : ''}`,
+      header: `${pick !== today && !outside ? 'Viewing' : dayLabelOf(planned && !outside ? planned.at : s.now, s.now)} · ${DAYS[pick].name} · about ${minutes} min`,
+      meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : ''}`,
       lead,
       groups: rest,
       dropped: w.dropped?.length ? `Short day: kept the main lifts; skipped ${w.dropped.map((x) => EXERCISES[x].name).join(', ')}. They come back next time.` : '',
@@ -272,7 +284,7 @@ export function liveView(v) {
     if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
-      screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
+      screen: 'rest', progress, left, label: v.toGoSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.toGoSec <= SOON_SEC, clock: clock(v.restLeftSec),
       why: restWhy(v.restSec, { warm: s.kind === 'warmup', pair: Boolean(s.pair) }),
       next: `Next: ${nextSetText(n)}`,
       ask, more: 'More rest', skip: 'Skip rest',

@@ -296,7 +296,7 @@ test('Q: I couldn’t hear it, and I was still talking. Can I read the answer la
   const words = 'Five squats are left. They wake the legs up before the bench.';
   const g = gym({ named: true, reply: () => says(words) });
   await g.say('coach ready');
-  await g.wait(2);
+  await g.wait(60); // a set hardly begun is asked about first
   await g.say('coach done');
   await g.say('coach what comes after this one and why is it there');
   await g.wait(6);

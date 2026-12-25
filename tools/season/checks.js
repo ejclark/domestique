@@ -139,7 +139,8 @@ export function judge(s, R) {
   const hits = Object.fromEntries(CHECKS.map((c) => [c.id, c.find(s, R, lifts)]).filter(([, l]) => l.length));
   const main = s.main.filter((ex) => lifts[ex]?.length);
   const raises = Object.entries(lifts).filter(([ex]) => loaded(R, ex)).flatMap(([ex, list]) => list.flatMap((x, i) => (i && list[i + 1] && x.last === 'up' && !x.guess && x.weight > last(list[i - 1].sets).weight
-    ? [{ ex, step: x.weight / last(list[i - 1].sets).weight - 1, back: list[i + 1].weight < x.weight }] : [])));
+    ? [{ ex, step: x.weight / last(list[i - 1].sets).weight - 1, back: list[i + 1].weight < x.weight, cost: list[i + 1].weight < x.weight ? list.slice(i + 1).findIndex((y) => y.sets[0].weight >= x.weight && y.sets[0].reps >= y.low) + 1 : 0,
+      second: list[i + 1].weight === x.weight && x.sets.every((y) => y.reps < x.low) ? (list[i + 1].sets[0].reps >= x.low ? 'made' : 'missed') : null }] : []))); // second: the second go after a near miss; cost: workouts until that weight is lifted for the lowest reps, 0 with back: not again by the end
   const share = (list, of) => (of ? list / of : 0);
   const lastSets = main.flatMap((ex) => last(lifts[ex]).sets);
   return {

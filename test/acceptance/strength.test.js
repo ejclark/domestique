@@ -17,13 +17,13 @@ import { DEFAULT_KIT } from '../../src/strength/library.js';
 const screens = strengthScreens();
 const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 const has = (screen, ...res) => res.forEach((re) => assert.match(screens[screen], re, `${screen} shows ${re}`));
-const today = (screen) => screens[screen].split(/^# Today|^# Viewing/m)[1].split('## How it moves up')[0];
+const today = (screen) => screens[screen].split(/^# (?:Today|Next)|^# Viewing/m)[1].split('## How it moves up')[0];
 const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[AB]? /.test(l));
 
 test('the first screen is today: header, Start, two compact rows, the first lift\'s pictures with its numbers, then the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  const order = [/^# Today, \w+day · Day A · about 51 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
@@ -33,7 +33,7 @@ test('the first screen is today: header, Start, two compact rows, the first lift
 });
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /^# Today · Day A · about 51 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
+  has('pick', /^# Today, \w+day · Day A · about 51 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
@@ -55,7 +55,7 @@ test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and 
 });
 
 test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and the switch and plan show the same minutes', () => {
-  has('pick-short', /\[Switch on\] Short day: about 24 min, main lifts only/, /# Today · Day B · about 24 min/, /12 sets/);
+  has('pick-short', /\[Switch on\] Short day: about 24 min, main lifts only/, /# Today, \w+day · Day B · about 24 min/, /12 sets/);
   has('pick-short', /skipped Goblet squat, Seated dumbbell shoulder press, Dumbbell kickback, Rear-delt fly \(light dumbbells\)/, /They come back next time/);
   assert.equal(liftLines('pick-short').length, 4);
   const base = { days: 3, phase: 'build', kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW, now: BATCH_NOW };
