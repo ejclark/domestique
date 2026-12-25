@@ -68,6 +68,15 @@ test('one weight a lift: the number on the ends, the plates and the words under 
   assert.ok(seen > 15, `${seen} lifts`); assert.equal(oneWeight(() => new T.Group()).words([{ kind: 'bar' }]), ''); assert.equal(oneWeight(() => new T.Group()).words(undefined), '');
   const legs = oneWeight(() => new T.Group()), piece = [{ kind: 'legs', side: 10 }]; assert.equal(legs.words(piece), '10 lb each side'); legs.set({ lb: 36 }); assert.equal(legs.words(piece), '35 lb each side', 'only what the iron can make'); assert.equal(legs.side(10), 36);
 });
+test('a set with the light fixed pair shows that pair with its own number, not the adjustable one at its nearest setting', async (t) => {
+  const drawn = [], pen = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (w) => drawn.push(w) : () => {}), set: () => true }); globalThis.document = { createElement: () => ({ getContext: () => pen }) }; t.after(() => { delete globalThis.document; });
+  const [{ oneWeight }, { makeBell }, { fixedLine }, { DAYS }, T] = await Promise.all([import('../../src/lifter3d/weight.js'), import('../../src/lifter3d/gear.js'), import('../../src/strength/words.js'), import('../../src/strength/program.js'), import('../../src/lifter3d/vendor/three.js')]);
+  const m = new T.MeshStandardMaterial(), paint = { plate: m, dark: m, bright: m }, weight = oneWeight((lb, kind) => makeBell(lb, paint, kind), 'dial'), b = weight.bell();
+  weight.set({ lb: 8, bells: 'fixed' }); assert.equal(drawn.at(-1), '8'); assert.equal(b.children[0].userData.turning.length, 2, 'one a side, turned upright in the picture');
+  const long = () => { let z = 0; b.traverse((o) => { const a = o.geometry?.attributes?.position; if (o.parent === b.children[0]) for (let i = 0; i < (a?.count ?? 0); i++) z = Math.max(z, Math.abs(a.getZ(i))); }); return z; }; const small = long(); weight.set({ lb: 20, bells: 'dial' }); assert.equal(drawn.at(-1), '20'); assert.ok(small < 0.7 * long(), `${small} against ${long()}`);
+  const curl = DAYS.easy.items.find((x) => x.ex === 'curl'); assert.ok(fixedLine({ ...curl, load: 'each', weight: 8 })); assert.equal(fixedLine({ ...curl, load: 'each', weight: 20 }), '');
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8'); assert.match(main, /fixed: Boolean\(fixedLine\(step, store\.kit\)\)/);
+});
 /** Every lift's name, from the files. */
 const ids = () => readdirSync(new URL('../../src/lifter3d/lifts/', import.meta.url)).filter((f) => !/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f)).map((f) => f.slice(0, -3));
 /** Lifts whose dumbbell stands on end or hangs so that no level view shows its number: there the words under the name carry it. */

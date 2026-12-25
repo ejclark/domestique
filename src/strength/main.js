@@ -798,6 +798,7 @@ function draw() {
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawCount(c, v.phase === 'set' && !run.demo && !run.look);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
+  const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
@@ -805,13 +806,13 @@ function draw() {
     $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
       const was = v.step; // the lift this rest walks away from
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, lb: was.weight, k: 0, back: false } : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, { lb: lift.weight });
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
       if (out) return out;
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
-    } : null, { lb: v.step.weight, mirrored: figureSide(c) === 2 });
+    } : null, { ...inHand(v.step), mirrored: figureSide(c) === 2 });
   };
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
