@@ -17,7 +17,7 @@ const TITLE = `document.querySelector('#devices h1')?.textContent`;
 const RIDES = `import('./src/saved.js').then(({ records }) => records('ride').all())`;
 
 /** Before the page's scripts: where the home is, and Google's button as one that hands over a made-up card. */
-const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
+export const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
   globalThis.google = { accounts: { id: { initialize: (o) => { globalThis.gotCard = o.callback; }, renderButton: (at) => {
     const b = document.createElement('button'); b.id = 'google'; b.textContent = 'Sign in with Google'; b.onclick = () => gotCard({ credential: ${JSON.stringify(card)} }); at.append(b); } } } };`;
 
@@ -81,6 +81,22 @@ export const homeScenario = {
       await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
 
       await shot(p, 'past-rides');
+
+      // the copies online are wiped, and nothing can go up: the page names what is only here; then it goes again by itself (ADR 0085)
+      h.db.exec(`DELETE FROM rows; CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`document.querySelectorAll('.dv-only li').length === 2 && document.querySelector('.dv-now').textContent === '2 workouts are only on this device'`, 'the two workouts named that are only here');
+      await shot(p, 'only-here');
+      await p.go(`${base}index.html`);
+      await p.waitFor(`/2 only on this phone/.test((${WAY})?.says)`, 'the front door to say so');
+      const door = await p.evaluate(WAY);
+      check(door.fits, `the front door's button doesn't fit: ${JSON.stringify(door)}`);
+      await shot(p, 'only-here-door');
+      h.db.exec('DROP TRIGGER full');
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`/^Copied online/.test(document.querySelector('.dv-now')?.textContent) && !document.querySelector('.dv-only')`, 'both to go again by themselves');
+      check(h.db.prepare('SELECT count(*) AS n FROM rows WHERE length(body) > 0').get().n === 2, 'called copied, and not there');
+      check((await p.evaluate(RIDES)).length === 2, 'a ride went missing here');
 
       // feedback goes by itself for someone signed in: no GitHub page opens
       await p.go(`${base}ride.html#feedback`);

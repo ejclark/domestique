@@ -709,7 +709,6 @@ async function keepRide() {
     await pastRides.save(withTalk(ride, talk?.report));
     RideLog.filed(phone, RideLog.KEY, new Date(ride.startedAt).toISOString());
     if (!riding) finish.say('saved', ride.sum.moving);
-    navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear rides to make room; it decides by itself
   } catch (err) {
     note('history-error', { error: String(err) });
     if (!riding) finish.say('failed', ride.sum.moving);

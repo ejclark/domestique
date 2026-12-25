@@ -5,7 +5,8 @@
  */
 import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
-import { asker, markOf, signedIn, SignedOut } from './sync.js';
+import { asker, markOf, onlyHere, signedIn, SignedOut } from './sync.js';
+import { clockLabel, dayLabel } from '../format.js';
 import { copyNow, homeLine, homeWay, HOME_KEYS } from './follow.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
@@ -21,6 +22,7 @@ export function roundLine({ did, sent = 0, got = 0 }) {
   const n = (x, w) => `${x} ${w}`;
   if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices')].filter(Boolean).join(', ')}.` : 'Everything is copied.';
   if (did === 'stopped') return 'A ride or lift is still open. Save or finish it, and copying goes on.';
+  if (did === 'part') return 'Not everything could be copied. What is on this device is safe here, and it looks again by itself.';
   if (did === 'signed-out') return 'This device was signed out. Sign in to go on copying; what is here stays here.';
   if (did === 'later') return 'Couldn’t reach the copy just now. Everything is safe on this device, and it tries again by itself.';
   return '';
@@ -40,12 +42,23 @@ const LEFT = {
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
 
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** How many are named before the rest is a number. */
+const NAMED = 5;
+/** Which workouts are on this device alone, by day. @param {ReturnType<typeof onlyHere>} only @param {string} [timeZone] */
+export function onlyHtml(only, timeZone) {
+  if (!only.length) return '';
+  const line = ({ kind, id, name, moving, why }) => `<li>${[kind === 'lift' ? esc(name ?? 'Lift') : 'Ride', `${dayLabel(id, timeZone, { weekday: true })}, ${clockLabel(id, timeZone)}`, moving && esc(moving)].filter(Boolean).join(' · ')}${why ? `<br><small>${why === 413 ? 'Too big to copy.' : 'It was turned down.'} Tried again once a day.</small>` : ''}</li>`;
+  return `<div class="dv-what"><p><b>Only on this device</b></p><ul class="dv-only">${only.slice(0, NAMED).map(line).join('')}${only.length > NAMED ? `<li>and ${only.length - NAMED} more</li>` : ''}</ul></div>`;
+}
+
 /**
  * The page's words and buttons.
- * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere', round?: {did: string, at: number}|null, off?: boolean, now?: number}} s
- *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); off: copying is switched off
+ * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere', round?: {did: string, at: number}|null, off?: boolean, only?: object[], was?: boolean, now?: number}} s
+ *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); off: copying is switched off;
+ *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online
  */
-export function pageHtml({ where, me, mark, counts, said, at, round = null, off = false, now = Date.now() }) {
+export function pageHtml({ where, me, mark, counts, said, at, round = null, off = false, only = [], was = false, now = Date.now() }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = `<p id="dv-said" class="dv-said" role="status">${said}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
@@ -55,7 +68,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, off 
     return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p>${say}<button data-do="again" type="button">Sign in again</button>`;
   }
   if (!me) {
-    return `${title('Sign in to keep a copy online')}<p>This device has ${has}. Sign in and they are copied, now and after each one you save. Do the same on your other device to see them there.</p>
+    return `${title('Sign in to keep a copy online')}<p>${was || !(counts.ride + counts.lift) ? `This device has ${has}.` : `<b>${has} are only on this device.</b> Lose it, or clear the browser, and they are gone.`} Sign in and they are copied, now and after each one you save. Do the same on your other device to see them there.</p>
       <p>Signing in is by invite for now. Without one, every app still works on this device.</p>
       <div id="dv-google" class="dv-google"></div>${say}<div class="dv-what">${GOES}</div>`;
   }
@@ -68,9 +81,10 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, off 
   }
   const { state } = homeWay(where, me, mark, round, now);
   const stuck = !off && state === 'waits';
-  const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck ? roundLine(round) : homeLine(mark, now);
+  const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length ? roundLine(round ?? { did: 'part' }) : homeLine(mark, now, only.length);
   return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${say}
-    ${stuck && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
+    ${stuck && only.length && round ? `<p>${roundLine(round)}</p>` : ''}${onlyHtml(only)}
+    ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
@@ -115,7 +129,7 @@ export async function leave(how, { home, storage, get, tried = false }) {
       await ask('/me', { method: 'DELETE' });
     } catch (err) {
       if (!(err instanceof SignedOut)) return 'No answer, so it may not be deleted. Try again in a minute.';
-      if (!tried) { // signed out elsewhere or off the list: this phone can't delete it
+      if (!tried) { // this phone's sign-in is gone: it can't delete anything
         storage.removeItem(K.homeSignIn);
         return NOT_IN;
       }
@@ -148,13 +162,15 @@ if (root) {
   let turn = 0;
   let html = '';
   let tried = false;
-  const count = async (kind) => ((await records(kind)?.all().catch(() => [])) ?? []).filter((r) => !r.discarded).length;
+  const rowsOf = async (kind) => ((await records(kind)?.all().catch(() => [])) ?? []).filter((r) => !r.discarded);
   const draw = async ({ focus = false } = {}) => {
     const mine = turn += 1;
-    const counts = { ride: await count('ride'), lift: await count('lift') };
+    const here = { ride: await rowsOf('ride'), lift: await rowsOf('lift') };
+    const counts = { ride: here.ride.length, lift: here.lift.length };
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
-    const next = pageHtml({ ...s, me, mark: markOf(phone, me?.person), counts, off: Boolean(phone.getItem(K.homeOff)) });
+    const mark = markOf(phone, me?.person);
+    const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)) });
     if (next === html) return;
     const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
     root.innerHTML = html = next;

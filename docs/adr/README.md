@@ -119,3 +119,4 @@ What gets easier, what gets harder, what to watch.
 | [0093](0093-a-whole-first-lift-is-lived-before-it-ships.md) | Thirteen made-up lifters live the whole first workout; what they did is checked against what was saved | accepted, in draft |
 | [0096](0096-the-lifter-is-one-3d-body.md) | The lifter is one real 3D body, and a lift is a pose list for it; the flat figure takes over when 3D can't run | accepted, in draft |
 | [0090](0090-nothing-goes-on-his-tv-unjudged.md) | A clip, picture or page is judged before it reaches his TV: settled rules as free code, one helper on moving frames, a door in the tools | accepted, look again Jan 14 |
+| [0085](0085-copied-means-seen-there.md) | A workout counts as copied once it is seen on the home's own list; what is only on this phone is named; the look only adds | accepted |

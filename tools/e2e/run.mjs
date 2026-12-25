@@ -48,6 +48,7 @@ import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
+import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
@@ -176,9 +177,9 @@ export class Cdp {
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }
 
-  /** A fresh, empty browser context with one page rendered as `device`, its errors and requests collected. */
-  async page(device) {
-    const { browserContextId } = await this.send('Target.createBrowserContext', { disposeOnDetach: true });
+  /** A fresh, empty browser context with one page rendered as `device`, its errors and requests collected. beside: another page, to be a second tab of the same browser. */
+  async page(device, { beside } = {}) {
+    const browserContextId = beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
@@ -209,6 +210,7 @@ export class Cdp {
       }
     };
     return {
+      context: browserContextId,
       errors,
       requests,
       evaluate,
@@ -946,6 +948,7 @@ export const SCENARIOS = [
   },
   savedScenario,
   homeScenario,
+  homeCutScenario(serve),
   todayScenario,
   appsScenario,
   laptopScenario,

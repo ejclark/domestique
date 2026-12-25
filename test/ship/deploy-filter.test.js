@@ -43,6 +43,6 @@ test('deploy.yml gates build, upload, deploy and smoke on the plan; tests always
   assert.match(plan, /continue-on-error: true/, 'a broken filter must not block a ship');
   const gated = /if: steps\.plan\.outputs\.deploy != 'false'/;
   for (const re of [/name: Build site/, /upload-pages-artifact[^]*path: _site(?!_)/, /name: Deploy\n/, /name: Smoke\n/]) assert.match(step(re), gated, String(re));
-  assert.doesNotMatch(step(/name: Gate/), /steps\.plan/, 'tests run on every push');
-  assert.doesNotMatch(step(/name: Start tests/), /steps\.plan/);
+  assert.ok(yml.indexOf('name: Gate') < yml.indexOf('\n  ship:') && yml.indexOf('name: Gate') > 0, 'the tests are a job before the ship');
+  assert.doesNotMatch(yml.split('\n  ship:')[0], /steps\.plan/, 'tests run on every push');
 });
