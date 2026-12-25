@@ -36,16 +36,17 @@ function item(s, band) {
 
 /**
  * @param {{plan: import('./plan.js').Plan|null, mode: 'power'|'hr', anchor: number, band?: [number, number]|null}} o
- *   band: the coach's own band this second, as the voice says it (a −2 tap moves it); without it, the step's
+ *   band: the coach's own band this second, as the voice says it (a −2 tap moves it); without it, the step's;
+ *   fallback: what to ride by while the coached sensor is lost
  * @returns {object|null} null with no step to draw (a free ride, or after the last one)
  */
-export function stackModel({ plan, mode, anchor, band = null }) {
+export function stackModel({ plan, mode, anchor, band = null, fallback = null }) {
   const step = plan && !plan.done ? plan.current() : null;
   if (!step) return null;
   const leftMs = plan.left();
   const later = plan.steps.slice(plan.idx + 1).map((s) => item(s, bandOf(s, mode, anchor)));
   return {
-    mode, unit: mode === 'hr' ? 'bpm' : 'W', now: item(step, band ?? bandOf(step, mode, anchor)), later, leftMs,
+    mode, unit: mode === 'hr' ? 'bpm' : 'W', now: { ...item(step, band ?? bandOf(step, mode, anchor)), standIn: standIn(fallback) }, later, leftMs,
     done: step.ms ? clamp(1 - leftMs / step.ms, 0, 1) : 0,
     soon: leftMs <= SOON_MS,
     reps: plan.reps(), repsDone: plan.steps.slice(0, plan.idx).filter((s) => s.kind === 'work').length,
@@ -53,7 +54,14 @@ export function stackModel({ plan, mode, anchor, band = null }) {
 }
 
 /** A target in as few marks as it takes: "212–240 W", "under 110 W". */
-export const targetText = (b, unit) => (b.open ? `under ${b.hi} ${unit}` : `${b.lo}\u2013${b.hi} ${unit}`);
+export const targetText = (b, unit) => b.standIn ?? (b.open ? `under ${b.hi} ${unit}` : `${b.lo}\u2013${b.hi} ${unit}`);
+
+/**
+ * With the coached sensor gone the step's own target can't be followed, so what to ride by instead stands in its place, as the
+ * voice said it once (spotlight.js fallbackTarget; critics, ADR 0088).
+ * @param {{by: string, detail: string}|null} [f] @returns {string|undefined} "Feel 6–7 of 10", "about 165 bpm"
+ */
+export const standIn = (f) => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);
 
 /** A step's name, with its number when the ride has several: "Interval 3", "Rest", "Easy spin". */
 const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.kind === 'work' && !b.named && reps > 1 ? `${n} ${b.rep}` : n.length > most ? `${n.slice(0, most - 1)}\u2026` : n; };

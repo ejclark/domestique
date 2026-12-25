@@ -51,9 +51,10 @@
 .gear-lost { display: flex; align-items: center; gap: 5px; height: 44px; box-sizing: border-box; padding: 0 9px 0 8px; border-radius: 14px; background: var(--warn); color: var(--on-accent); font: 800 17px/1 var(--font-text); }
 .gear-lost[hidden] { display: none; }
 .gear-lost .gear { width: 22px; height: 22px; color: inherit; }
-.ridebar:has(.gear-lost:not([hidden])) .views { flex: 0 0 auto; }
-.ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-selected="true"] { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
-.ridebar:has(.gear-lost:not([hidden])) { justify-content: space-between; }
+/* the switch keeps its size and both arrows their place, or a thumb on its way to the next view lands on the warning (critics, ADR 0088) */
+.ridebar .views { anchor-name: --views; }
+.ridebar > .gear-lost, .ridebar .gears > .gear-lost { position: absolute; z-index: 1; left: anchor(--views center); top: anchor(--views center); translate: -50% -50%; pointer-events: none; }
+.ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-selected="true"] { opacity: 0; }
 /* An hour in, the clock has three more characters: they come out of the dot and the size */
 .clock[data-long="true"] { font-size: 17px; letter-spacing: 0; }
 .ride-clock:has(.clock[data-long="true"]) .live-dot { display: none; }

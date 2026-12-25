@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Plan, PLANS } from '../../src/plan.js';
-import { stackModel, stackSvg, stackSaid, stackFit, repTicks, SOON_MS, STACK_MIN } from '../../src/step-stack.js';
+import { standIn, stackModel, stackSvg, stackSaid, stackFit, repTicks, SOON_MS, STACK_MIN } from '../../src/step-stack.js';
 import { overviewStepsSvg, STEPS_MIN } from '../../src/overview-steps.js';
 import { overviewSvg } from '../../src/cluster-draw.js';
 import { SpeedMoment } from '../../src/speed-moment.js';
@@ -169,4 +169,17 @@ test('a best is real: held five seconds, measured by a wheel, kept only from a r
   const demo = new SpeedMoment(null);
   go(demo, 60, 30);
   demo.keep();
+});
+
+test('Q: The pedals went quiet in an interval. What do I ride by now? The step says it, never watts nobody can read (critics)', () => {
+  assert.equal(standIn({ by: 'feel', detail: '6\u20137 of 10 (10 = all out)' }), 'Feel 6\u20137 of 10');
+  assert.equal(standIn({ by: 'feel', detail: 'spin easy' }), 'Spin easy');
+  assert.equal(standIn({ by: 'hr', detail: 'about 165 bpm' }), 'about 165 bpm');
+  assert.equal(standIn(null), undefined);
+  const plan = new Plan(PLANS.vo2.steps);
+  plan.tick(610000, true);
+  const m = stackModel({ plan, mode: 'power', anchor: 200, fallback: { by: 'feel', detail: '6\u20137 of 10 (10 = all out)' } });
+  const svg = stackSvg(m, { h: 340 });
+  assert.match(svg, /class="ss-aim"[^>]*>Feel 6\u20137 of 10</);
+  assert.match(svg, /Interval 2[\s\S]*212\u2013240 W/, 'the next ones keep theirs: it may be back by then');
 });

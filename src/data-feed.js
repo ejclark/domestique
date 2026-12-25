@@ -16,15 +16,20 @@ const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
 /**
  * The feed's groups, top to bottom.
  * @param {{live: object, snap: object, ftp: number, maxHr: number, mode: 'hr'|'power', totals?: object|null,
- *   zones?: {power: number[], hr: number[]}|null, lost?: string[]}} s
+ *   zones?: {power: number[], hr: number[]}|null, lost?: string[], step?: ReturnType<typeof import('./cluster-views.js').stepFacts>}} s step: the
+ *   workout's step and the next, first, since what comes next is on every view (critics, ADR 0088)
  * @returns {{title: string, rows: [string, string][]}[]}
  */
-export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [] }) {
+export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [], step = null }) {
   const lr = Number.isFinite(live.leftPct) ? `${Math.round(live.leftPct)} / ${Math.round(100 - live.leftPct)}` : DASH;
   const avgLr = Number.isFinite(snap.avgLeftPct) ? `${Math.round(snap.avgLeftPct)} / ${Math.round(100 - snap.avgLeftPct)}` : DASH;
   // heart rate is listed first, unless power is the number the ride is coached by (Eric, Dec 22)
   const inOrder = (hr, power) => (mode === 'power' ? [power, hr] : [hr, power]);
   const groups = [
+    ...(step ? [{ title: 'Workout', rows: [
+      [step.name, `${time(step.leftMs)} left${step.target ? ` \u00b7 ${step.target}` : ''}`],
+      ['Next', step.next ? `${step.next.name[0].toUpperCase()}${step.next.name.slice(1)} \u00b7 ${time(step.next.ms)}${step.next.target ? ` \u00b7 ${step.next.target}` : ''}` : 'Finish'],
+    ] }] : []),
     ...inOrder({ title: 'Heart rate', rows: [
       ['Now', num(live.hr > 0 ? live.hr : null, 'bpm')], ['Now, share of max', pct(live.hr > 0 ? live.hr : null, maxHr)],
       ['Average', num(snap.avgHr, 'bpm')], ['Highest', num(snap.maxHr, 'bpm')],

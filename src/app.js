@@ -45,7 +45,7 @@ import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow, giveBackZone, catchUpZones } from './zone-panel.js';
 import { renderPower } from './power-view.js';
-import { renderClusters, stripsNow, setupClusterTaps, catchUpClusters, giveBackClusters } from './cluster-views.js';
+import { stepFacts, renderClusters, stripsNow, setupClusterTaps, catchUpClusters, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { says } from './says.js';
 import { setupTalk } from './talk-ui.js';
@@ -199,7 +199,7 @@ const LAB_IDS = ['drift', 'ghost', 'lanes'];
 /** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param {object} s the ride state */
 const shown = (s) => {
   const easing = coach.hot?.kind === 'ease';
-  return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost };
+  return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost, fallback: lostFallback };
 };
 
 /**
@@ -230,7 +230,7 @@ const surfaces = new Surfaces()
   })
   .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
-  .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
+  .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost, step: stepFacts(s.plan, s.mode, coach.anchors[s.mode]) })));
 
 /**
  * One second of the ride: sources are logged, the engines (coach, workout)

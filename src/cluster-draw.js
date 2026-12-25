@@ -83,18 +83,20 @@ export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60
  * The step row on top of all three views: time left, a bar that fills to the step's end, and what comes next with its
  * length (Eric: the upcoming step on every view; riders, Dec 22: "How much longer?" had no answer on these screens,
  * and the ride clock was read as time left).
- * In the last seconds the small line on top gives way to the next step's target, so the change finds you ready.
- * @param {{leftMs: number, ms: number, name: string, next: {name: string, ms: number, target?: string}|null}} s
+ * Both steps give their target: a view that never said the watts to hold, now or next, sent its rider to another view to find
+ * them (critics, ADR 0088). In the last seconds the next line lights, so the change finds you ready.
+ * @param {{leftMs: number, ms: number, name: string, target?: string, next: {name: string, ms: number, kind?: string, target?: string}|null}} s
  */
 export function stepSvg(s) {
   const t = clockText(s.leftMs);
   const size = t.length > 5 ? 34 : t.length > 4 ? 44 : 52;
-  const next = s.next ? `Next: ${s.next.name}${/\d$/.test(s.next.name) ? ',' : ''} ${span(s.next.ms)}` : 'Next: finish';
+  const to = s.next?.kind !== 'rest' && s.next?.target; // a rest is a rest; an effort is its number
+  const next = s.next ? `Next: ${to || s.next.name}${to || /\d$/.test(s.next.name) ? ',' : ''} ${span(s.next.ms)}` : 'Next: finish';
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
   const soon = Boolean(s.next?.target) && s.leftMs <= SOON_MS;
-  return `<svg class="cl cl-step" viewBox="0 0 ${W} 70" role="img" aria-label="${esc(`${t} left, ${s.name}. ${next}`)}">`
+  return `<svg class="cl cl-step" viewBox="0 0 ${W} 70" role="img" aria-label="${esc(`${t} left, ${s.name}${s.target ? `, ${s.target}` : ''}. ${next}`)}">`
     + `<text class="st-t" x="20" y="44" style="font-size:${size}px">${t}<tspan class="cl-unit" dx="6">left</tspan></text>`
-    + `<text class="st-n" data-soon="${soon}" x="${W - 20}" y="18" text-anchor="end">${esc(soon ? `then ${s.next.target}` : s.name)}</text><text class="st-next" x="${W - 20}" y="44" text-anchor="end">${esc(next)}</text>`
+    + `<text class="st-n" x="${W - 20}" y="18" text-anchor="end">${esc(s.name)}${s.target ? `<tspan class="st-to" dx="8">${esc(s.target)}</tspan>` : ''}</text><text class="st-next" data-soon="${soon}" x="${W - 20}" y="44" text-anchor="end">${esc(next)}</text>`
     + `<rect class="st-bg" x="20" y="56" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="56" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/></svg>`;
 }
 

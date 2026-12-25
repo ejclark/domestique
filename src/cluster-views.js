@@ -18,7 +18,7 @@
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
 import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
 import { overviewStepsSvg, STEPS_MIN, STEPS_MIN_HELD } from './overview-steps.js';
-import { stackModel } from './step-stack.js';
+import { stackModel, standIn } from './step-stack.js';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
 import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
@@ -58,7 +58,7 @@ export function stepFacts(plan, mode = 'power', anchor = null) {
     const [lo, hi] = bandOf(n, mode, anchor);
     return `${n.kind === 'rest' ? 'under ' : `${lo}\u2013`}${hi} ${mode === 'hr' ? 'bpm' : 'W'}`;
   };
-  return { leftMs: plan.left(), ms: step.ms, name: stepName(step, plan.reps()), next: next ? { name: short(next), ms: next.ms, ...(anchor ? { target: target(next) } : {}) } : null };
+  return { leftMs: plan.left(), ms: step.ms, name: stepName(step, plan.reps()), ...(anchor ? { target: target(step) } : {}), next: next ? { name: short(next), kind: next.kind, ms: next.ms, ...(anchor ? { target: target(next) } : {}) } : null };
 }
 
 let ride = null;
@@ -164,7 +164,7 @@ function placeButtons(el) {
 /** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
 export function renderClusters(o) {
-  const { live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null, lost = [] } = o;
+  const { live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null, lost = [], fallback = null } = o;
   latest = o;
   const r = feed(live, snap?.elapsedMs, anchors, held);
   const step = plan && !plan.done ? plan.current() : null;
@@ -182,6 +182,7 @@ export function renderClusters(o) {
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
+  if (facts && fallback) facts.target = standIn(fallback);
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
   const fullAt = { dial: DIAL_FULL, overview: held ? STEPS_MIN_HELD : STEPS_MIN }[view];
   const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
@@ -203,7 +204,7 @@ export function renderClusters(o) {
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
     const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
-    const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band }) : null;
+    const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band, fallback }) : null;
     // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
     const mine = cells.filter((c) => c.key !== 'mph' && (c.key !== 'rpm' || r.turned) && (c.key !== 'power' || mode === 'power' || r.powered));
     put(a, steps ? overviewStepsSvg({ steps, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast, lead: mode }));
