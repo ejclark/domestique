@@ -101,6 +101,8 @@
   .st-lift #live:is([data-screen="rest"], [data-screen="checkin"]) > .st-said { position: absolute; left: 0; right: calc(var(--act) + 24px); top: calc(var(--head) + 120px); bottom: 60px; }
   .st-lift #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) > .st-said { bottom: 156px; }
   .st-lift #live:has(> .st-ask:not([hidden])) > .st-said { bottom: 190px; }
+  .st-lift #live[data-screen="rest"]:has(.st-gear:not(:empty)) > .st-said { top: calc(var(--head) + 152px); } /* the weight to change always keeps its room */
+  .st-lift #live[data-screen="rest"]:has(.st-gear:not(:empty)):has(> .st-ask:not([hidden])) > .st-said[data-size] span { font-size: 20px; }
   .st-lift #live[data-screen="checkin"] > .st-said { top: calc(var(--head) + 60px); }
   .st-lift #live:is([data-screen="rest"], [data-screen="checkin"]):has(> .st-said:not([hidden])) > .st-demo-fig { display: none; }
   .st-lift #live[data-screen="rest"]:has(> .st-said:not([hidden])) :is(.st-next, .st-lift-ctl, .st-load-pick) { left: 0; }
@@ -125,7 +127,8 @@
 
   /* Finished: what you did on the left with the way on, each lift on the right */
   .st-lift main:has(> #summary:not([hidden])) { max-width: none; padding-top: 8px; }
-  .st-lift main:has(> .st-buddy:not([hidden])) { height: calc(100 * var(--dvh)); }
+  .st-lift main:has(> .st-buddy:not([hidden])) { height: calc(100 * var(--dvh) - 1px); } /* one under: a zoomed height rounds up, and the page would scroll */
+  body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; } /* one place that scrolls, not the page around it too */
   .st-lift #summary:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) minmax(min-content, 1fr); column-gap: 28px; align-items: start; }
   .st-lift #summary > * { grid-column: 1 / -1; }
   .st-lift #summary > :is(#sum-title, .st-cheer, .st-facts, .st-energy, #sum-up, #again) { grid-column: 1; margin: 0 0 8px; }

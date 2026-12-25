@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
@@ -31,9 +32,9 @@
   <main>
     <!-- The gym buddy: where the mic stands, and the last thing heard or said. At the foot of the screen (strength.css),
          outside the screens, because it stays on after the workout while they say what should change -->
-    <div id="buddy-bar" class="st-buddy" hidden><span class="st-buddy-dot" aria-hidden="true"></span>
+    <div id="buddy-bar" class="st-buddy" hidden>
       <p class="st-buddy-text"><b id="buddy-state" role="status"></b><span id="buddy-words"></span></p>
-      <button id="buddy-mic" type="button">Mic off</button></div>
+      <span class="gears"><button id="buddy-mic" class="gear-sw st-mic" data-gear="mic" type="button"></button></span></div>
     <section id="pick">
       <!-- A workout the page closed on (open-lift.js) stands here alone until they say what becomes of it -->
       <div id="open-lift" class="st-open" hidden>

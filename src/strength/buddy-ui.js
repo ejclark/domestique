@@ -29,15 +29,26 @@ const TROUBLE = {
   unsupported: "This browser can't turn speech into words. Use the buttons.",
 };
 
-/** The line at the top of the live screen: a word for the state, then the last thing heard or said. */
+/** The line beside the microphone: words only when something is wrong, being written down or still to be learned; then the last thing heard or said. */
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
-  if (mic === 'off') return { state: 'off', title: v.named ? 'Mic off · M key: on' : 'Mic off', sub: '' };
-  if (mic === 'opening') return { state: 'opening', title: 'Mic starting…', sub: '' };
-  const idle = v.named ? 'Say “coach” first · M key: mic off' : 'Mic on: just talk';
-  const title = { feedback: `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}`, hearing: 'Listening to you…', thinking: 'Thinking…', talking: 'Buddy', listening: idle }[v.state] ?? idle;
+  if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
+  const learn = v.first && v.state === 'listening' ? (v.named ? 'Say “coach” first, every time' : 'Just talk') : '';
+  const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
+}
+
+/**
+ * The microphone's switch, as on the ride page (gear.css): filled when on, crossed out in a ring when off, amber when it can't hear;
+ * a ring while words come in, dots while the answer is coming. @returns {{state: 'on'|'off'|'lost', sign: string, label: string}}
+ */
+export function micSwitch(v, mic) {
+  const key = v.named ? ' (M key)' : '';
+  if (TROUBLE[mic]) return { state: 'lost', sign: '', label: `The microphone can't hear. Tap to turn it off${key}` };
+  if (mic === 'off') return { state: 'off', sign: '', label: `Microphone off. Tap to turn it on${key}` };
+  const sign = { hearing: 'you', feedback: 'you', thinking: 'working', talking: 'answering' }[v.state] ?? '';
+  return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : 'Microphone on'}. Tap to turn it off${key}` };
 }
 
 /** Under the rest clock, when it is standing still. */
@@ -71,6 +82,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   let timer = null;
   let mic = 'off';
   let micOff = false; // turned off by a tap, for this workout
+  let pulsed = null; // the last line the switch answered with a pulse
 
   /** The coach's last answer, as big as its length allows (strength-wide.css). */
   const drawAnswer = () => {
@@ -93,7 +105,18 @@ export function setupBuddy({ storage, voice, wanted }) {
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
-    $('buddy-mic').textContent = buddy.mode === 'wrap' ? 'Stop' : micOff ? 'Mic on' : 'Mic off';
+    const b = $('buddy-mic');
+    const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
+    b.textContent = wrap ? 'Stop' : '';
+    b.className = wrap ? '' : 'gear-sw st-mic';
+    const m = micSwitch(buddy.view(), mic);
+    b.dataset.state = m.state;
+    b.dataset.sign = m.sign;
+    b.title = wrap ? '' : m.label;
+    b.setAttribute('aria-label', wrap ? 'Stop' : m.label);
+    const { heardAt } = buddy.view();
+    if (heardAt !== pulsed) b.classList.toggle('ping', heardAt !== null && Date.now() - heardAt < 1000); // got that
+    if (heardAt !== null && Date.now() - heardAt >= 1000) pulsed = heardAt;
   };
 
   const close = () => {

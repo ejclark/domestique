@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.js';
 import { gym, says } from '../strength/buddy-gym.js';
 import { afterName } from '../../src/strength/buddy-name.js';
+import { LONG_SET_MS } from '../../src/strength/buddy.js';
+import { micSwitch, liveLine } from '../../src/strength/buddy-ui.js';
 import { createMind, laptopMark } from '../../src/strength/mind.js';
 import { Session } from '../../src/strength/session.js';
 import { briefly } from '../../src/strength/open-lift.js';
@@ -317,6 +319,10 @@ test('Q: I couldn’t hear it, and I was still talking. Can I read the answer la
   await g.wait(3);
   assert.equal(g.session.phase, 'set');
   assert.equal(g.buddy.view().answer, '', 'the next set takes the screen back');
+  await g.wait(LONG_SET_MS / 1000 + 4);
+  assert.match(g.last(), /^Still going\?/);
+  await g.say('coach done');
+  assert.equal(g.buddy.view().answer, '', 'its own nudge never stays up as if it were an answer');
 });
 
 test('Q: The page loads a change while I’m reading the answer. Is it still there?', () => {
@@ -337,4 +343,15 @@ test('Q: Its own “coach, done” comes out of the TV and back into the microph
   assert.equal(g.calls.length, 0);
   g.buddy.heard('coach done', 0.9, false);
   assert.equal(g.session.phase, 'rest', 'said by me, after it');
+});
+
+test('Q: Is the mic on? One icon says so, and there are words only when something is wrong or still to be learned', () => {
+  const v = { state: 'listening', named: true, first: false, saidIsNewer: false, heard: '', said: '' };
+  assert.deepEqual([micSwitch(v, 'listening').state, liveLine(v, 'listening').title], ['on', '']);
+  assert.deepEqual([micSwitch(v, 'off').state, liveLine(v, 'off').title], ['off', '']);
+  assert.equal(micSwitch(v, 'blocked').state, 'lost');
+  assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
+  assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
+  assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach” first, every time');
 });

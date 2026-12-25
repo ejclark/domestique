@@ -188,12 +188,12 @@ export class Buddy {
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.cue(() => W.LAST_LINE);
-    } else if (ev.type === 'rest-added') this.reply('Take your time.');
+    } else if (ev.type === 'rest-added') this.reply('30 more seconds.', { passing: true });
     else if (ev.type === 'undone') {
       this.rest = null;
       this.queue = [];
       this.setAt = t;
-      this.reply('Back to the set.');
+      this.reply('Back to the set.', { passing: true });
     } else if (ev.type === 'lift-back') {
       const { ex } = ev.next;
       if (this.rest) Object.assign(this.rest, { gate: this.canHear && !this.seen.has(ex), ex, headed: null });
@@ -273,7 +273,7 @@ export class Buddy {
     }
     if (!isDialogue(mine, confidence)) return keep('noise');
     this.wordsAt = t;
-    this.last = { ...this.last, heard: mine, saidIsNewer: false };
+    this.last = { ...this.last, heard: mine, heardAt: t, saidIsNewer: false };
     if (this.paused && this.pausedAnswer(mine)) return keep('answer');
 
     if (this.turn?.kind === 'feedback') {
@@ -448,9 +448,9 @@ export class Buddy {
     this.queue.push({ line, kind: 'cue', ok: () => at === `${this.session.i}${this.session.phase}` });
   }
 
-  /** An answer: the newest wins. */
-  reply(text) {
-    this.queue = [{ line: () => text, kind: 'reply', ok: () => true }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && text.endsWith('?')))]; // before a call they talked over, and nothing comes between a question and its answer
+  /** An answer: the newest wins. @param {string} text @param {{passing?: boolean}} [o] passing: the coach's own word, not an answer, so it doesn't stay up */
+  reply(text, { passing = false } = {}) {
+    this.queue = [{ line: () => text, kind: 'reply', passing, ok: () => true }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && text.endsWith('?')))]; // before a call they talked over, and nothing comes between a question and its answer
   }
 
   /** The last answer once more, by tap or by voice: they didn't catch it. @returns {boolean} false: nothing to say again */
@@ -478,7 +478,7 @@ export class Buddy {
     const own = item.text.indexOf('“coach');
     this.taughtAt = own < 0 ? Infinity : this.now() + Math.max(0, speechMs(item.text.slice(0, own)) - 1000); // from here on, “coach, ready” may be its own voice
     this.last = { ...this.last, said: item.text, saidIsNewer: true };
-    if (item.kind === 'reply' || item.kind === 'safety') this.answer = { text: item.text, set: this.session.phase === 'set' ? this.session.i : null };
+    if ((item.kind === 'reply' && !item.passing) || item.kind === 'safety') this.answer = { text: item.text, set: this.session.phase === 'set' ? this.session.i : null };
     this.echo.said(item.text);
     this.log.add('spoke', { kind: item.kind, text: item.text });
     this.voice.say(item.text, urgent);
@@ -524,7 +524,7 @@ export class Buddy {
     this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && t - this.setAt > LONG_SET_MS && t - this.wordsAt > 10000) {
       this.nudged = true;
-      this.reply('Still going? Say done when you finish.');
+      this.reply('Still going? Say done when you finish.', { passing: true });
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
@@ -559,7 +559,7 @@ export class Buddy {
       this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= 20 ? HOLD_SEC - 3 : 0);
       if (!r.nudged && r.held > GATE_NUDGE_MS && !busy) {
         r.nudged = true;
-        this.reply("Say ready when you're set.");
+        this.reply("Say ready when you're set.", { passing: true });
       }
       return;
     }
@@ -625,6 +625,8 @@ export class Buddy {
       state: this.mode === 'off' ? 'off' : f ? 'feedback' : this.voice.active() ? 'talking' : this.talking(t) ? 'hearing' : this.asking ? 'thinking' : 'listening',
       words: f ? wordsIn([this.turn.before, ...this.turn.texts].filter(Boolean).join(' ')) : 0,
       heard: f ? this.turn.texts.at(-1) : this.last.heard,
+      heardAt: this.last.heardAt ?? null, // a line that counted
+      first: this.session.phase === 'ready',
       said: this.last.said,
       saidIsNewer: this.last.saidIsNewer,
       answer: this.answer?.text ?? '',
