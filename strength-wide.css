@@ -67,10 +67,12 @@
   #live[data-screen="rest"]:not([hidden]) { --side: 160px; display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr) 84px 160px; /* arms held out wide pass between the two sides */
     grid-template-rows: var(--head) auto auto auto auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "bar bar bar bar" "next . label label" "next . clock clock" "next . line line" "next . wait wait" "next . step step" "next . talk talk" "slot slot slot act" "ctl ctl ctl act"; }
+    grid-template-areas: "bar bar bar bar" "next . label label" "next . clock clock" "next . line line" "next . wait wait" "next . count count" "step . talk talk" "slot slot slot act" "ctl ctl ctl act"; }
   #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
   #live[data-screen="rest"] > :not(.st-stage, .st-bar, .st-track), #live[data-screen="rest"] > #rest > * { z-index: 1; }
   .st-lift #live[data-screen="rest"] > .st-stage { grid-area: 2 / 1 / -1 / -1; }
+  #live:is([data-screen="set"], [data-screen="rest"]):not([data-side="2"]) .st-demo-fig { transform: translateX(5%); } /* the words are all on the left: the lifter stands a little off them, in the set as in the rest */
+  #live[data-screen="rest"] .st-next > .st-next-name { width: max-content; max-width: 206px; }
   .st-lift #live[data-screen="rest"][data-options="true"]:not([data-buttons="false"]) > .st-stage { grid-row: 2 / 8; }
   #live[data-screen="rest"] > .st-label:not(:empty) { margin-top: 8px; justify-self: end; }
   .st-mark { height: 11px; border-radius: 4px; }
@@ -80,10 +82,9 @@
   #live[data-screen="rest"] .st-rest-line { grid-area: line; justify-self: end; width: 116px; height: 11px; }
   #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
   #live[data-screen="rest"] .st-wait { grid-area: wait; font-size: 16px; line-height: 1.25; margin: 10px 0 0; text-align: right; text-wrap: balance; }
-  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 16px 0 0; text-align: right; justify-self: end; } /* right under the clock: over a head on the bench, beside a weight held up */
+  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 10px 0 0; } /* under what is next, beside the lifter's legs */
   .st-turned { overflow: visible; } /* from the feet the shins come toward you and out of the picture: they leave by the window's edge */
-  #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: start; justify-self: end; margin: 16px 0 0; }
-  #live[data-screen="rest"] > .st-steps-3:not([hidden]) ~ .st-shown { margin-top: 102px; }
+  #live[data-screen="rest"] > .st-shown { grid-area: count; align-self: start; justify-self: end; margin: 16px 0 0; }
   #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }
   .st-lift #live[data-screen="rest"] > #rest-ctl { grid-area: 7 / 4 / -1 / -1; align-self: end; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -212,9 +213,8 @@
   #live[data-screen="rest"] .st-next > .st-gear { font-size: 16px; margin: 0; }
   #live[data-screen="rest"] .st-next > .st-grip { font-size: 13px; }
   #live[data-screen="rest"] .st-wait { font-size: 14px; margin: 4px 0 0; }
-  #live[data-screen="rest"] > .st-steps-3 { margin-top: 12px; }
+  #live[data-screen="rest"] > .st-steps-3 { margin-top: 8px; }
   #live[data-screen="rest"] > .st-shown { margin-top: 12px; font-size: 32px; }
-  #live[data-screen="rest"] > .st-steps-3:not([hidden]) ~ .st-shown { margin-top: 76px; }
   .st-talk b { font-size: 14px; line-height: 1.2; }
   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-loads) button { min-height: 44px; }
   .st-lift .st-rir-row button { min-height: 40px; font-size: 21px; }
