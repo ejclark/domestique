@@ -394,7 +394,12 @@ test('made-up weeks of two devices: bad signal, pages closing, a home wiped, put
         const name = pick([...made.keys()]);
         const [kind, id] = name.split(':');
         const row = await d.rows[kind].get(Number(id));
-        if (row?.discarded && r() < 0.6) { d.purge(id, kind); d.purged.add(name); } // a week on
+        if (row?.discarded && r() < 0.6) { // a week on
+          d.purge(id, kind);
+          // it stays away unless somebody changed it since this device last heard (put back on the other one, say): then it may come back
+          const elsewhere = [...all.map((x) => x.rows[kind].get(Number(id))), h.db.prepare('SELECT changed FROM rows WHERE kind = ? AND id = ?').get(kind, id), kept.find((x) => x.kind === kind && x.id === id)];
+          if ((await Promise.all(elsewhere)).every((x) => !(x?.changed > (d.mark().had?.[name] ?? 0)))) d.purged.add(name);
+        }
         else if (row && !d.purged.has(name) && !all.some((x) => x.purged.has(name))) { await d.rows[kind].put({ ...row, discarded: row.discarded ? undefined : Date.now() }); touched.add(name); }
       } else if (what < 0.46) kept = h.db.prepare('SELECT * FROM rows').all();
       else if (what < 0.5) { h.db.exec('DELETE FROM rows'); for (const x of kept) back.run(x.person, x.kind, x.id, x.changed, x.seq, x.gone, x.body); } // an older day
