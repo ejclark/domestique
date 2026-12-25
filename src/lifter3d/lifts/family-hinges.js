@@ -48,8 +48,11 @@ export function offBell(p, { at, axis }, r = 0.082) {
   const drum = (from, to, R) => { const x = h - R, y = Math.max(from - a, a - to); return x > 0 || y > 0 ? Math.hypot(Math.max(x, 0), Math.max(y, 0)) : Math.max(x, y); };
   return Math.min(drum(0.067, 0.142, r), drum(0, 0.05, 0.036)); // the middle is the fist round the handle
 }
-/** How far a point is from the held part of an EZ bar, fists and all. */
-export const offBar = (p, { at, axis }) => { const v = sub(p, at), n = unit(axis), a = dot(v, n); return Math.abs(a) < 0.4 ? len(sub(v, mul(n, a))) - 0.036 : 1; };
+/** How far a point is from an EZ bar and the fists on it, held `out` from its middle. */
+export const offBar = (p, { at, axis }, out = 0.205) => { const v = sub(p, at), n = unit(axis), a = dot(v, n), h = len(sub(v, mul(n, a))); return Math.min(Math.abs(a) < 0.4 ? h - 0.0145 : 1, Math.abs(Math.abs(a) - out) < 0.045 ? h - 0.036 : 1); };
+/** An EZ bar in two hands on its outer bends, which slope down and out: the bar's own line runs a little under the fists. */
+export const SLOPE = 0.38;
+export const ezBar = (solved, under = 0.014) => { const { L, R } = solved.grip, axis = unit(sub(L.at, R.at)); return { at: add(mul(add(L.at, R.at), 0.5), [0, -under, 0]), axis }; };
 
 const found = new WeakMap();
 /**
