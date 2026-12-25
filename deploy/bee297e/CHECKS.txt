@@ -1,0 +1,46 @@
+ok   overview (power)
+look pwr (power)
+     moves (low): on another view, button "Change this step's target" moved 58 px down, y 76
+ok   heart (power)
+look data (power)
+     moves (low): on another view, button "Change this step's target" moved 58 px up, y 134
+ok   back on overview
+ok   paused
+ok   overview (hr)
+look pwr (hr)
+     moves (low): on another view, button "Change this step's target" moved 58 px down, y 76
+ok   heart (hr)
+look data (hr)
+     moves (low): on another view, button "Change this step's target" moved 58 px up, y 134
+ok   back on overview (hr)
+ok   paused (hr)
+ok   coach on
+ok   coach heard a question
+ok   an experiment on
+ok   experiments open
+look dial
+     near (high): now and next: "1:24" and "NEXT · IN 1:24" are 36% of the screen apart, with "225", "On target · Z5", "212" between, y 232 to 515
+ok   loop
+ok   start page
+look sensors found quiet
+     moves (high): button "Zero the pedals" moved 35 px down, and 5 more moved, y 305
+     moves (high): heading or label "Unclip, hold the cranks still, tap" moved 35 px down, and 1 more moved, y 310
+ok   change workout
+ok   menu
+ok   settings
+ok   settings, experiments
+ok   one experiment
+ok   first visit
+ok   front door
+ok   lifting page
+ok   lifting, body map
+look lifting, an area
+     moves (low): on another view, button "Sign in By invite" moved 136 px down, y 584
+ok   lifting, get ready
+look lifting, first set
+     moves (high): heading or label "reps" moved 41 px up, and 4 more moved, y 456
+look lifting, set done
+     moves (low): on another view, button "How to do it" moved 212 px up, and 1 more moved, y 544
+ok   today
+ok   dinner
+35 screens in 13 s

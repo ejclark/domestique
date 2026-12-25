@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bee297e",
+    "at": "2026-12-25T04:09:14.199Z",
+    "run": "51721959260",
+    "note": "Give back an answer the coach talked over. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b193f09",
     "at": "2026-12-25T03:01:02.320Z",
     "run": "51713349930",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T06:06:02.601Z",
     "run": "51262299539",
     "note": "Ask of every new screen item: does it belong, can it be found. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "0c818c8",
-    "at": "2026-12-23T05:48:05.492Z",
-    "run": "51259177061",
-    "note": "Stop a late double tap and a silent voice from fooling the ride; Say the words of a check while the microphone is open; Say the rehearsal's second note clear of the coach's question; +3 more. Look at screens: focus, focus (night), rest, rest (night), strength (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), lab-list, lab-list (night), lab-choice, lab-choice (night), group, group (night), focus-hr, focus-hr (night), free, free (night), track, track (night), dial, dial (night)."
   }
 ]
