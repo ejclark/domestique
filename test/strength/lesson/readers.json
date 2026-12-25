@@ -1,0 +1,16 @@
+{
+  "about": "What a reader who has never done the lift must say after the lesson, written before any reader saw one. Scored a lift at a time: watch, how, why, next. copied: took the mistake for the lift, which fails the lesson whatever else was right.",
+  "asks": {
+    "watch": "What is the one thing to watch for on this lift?",
+    "how": "At that moment, what should your body look like?",
+    "why": "Why does it matter?",
+    "next": "Given how the warm-up looked, what do you change in the next set, if anything?"
+  },
+  "lifts": {
+    "db-hip-thrust": { "watch": "not arching the low back at the top, or stopping flat", "how": "shoulders, hips and knees level", "why": "otherwise the lower back does or takes the work", "next": "stops at level in place of pushing on up with the belly high", "warmup": "You pushed your hips as high as they would go, until your belly was the highest part of you. You breathed out on the way up. Your knees were above your feet." },
+    "reverse-lunge": { "watch": "a long step, or the front heel staying down", "how": "front foot flat, back foot far behind", "why": "a short step loads the knee", "next": "steps farther back so the front foot stays flat", "warmup": "Your foot landed about a foot length behind you. At the bottom you were on the ball of your front foot. You looked straight ahead. You did all reps on one side first." },
+    "sl-rdl": { "watch": "the back not rounding", "how": "a flat back, stopping higher if need be", "why": "a round back puts the load on one place in the spine", "next": "stops higher, back flat, in place of reaching for the shin", "warmup": "You lowered the weight until it was at your ankle, chin near your chest and your shoulders curled toward the floor. Your back toes stayed on the floor. You went slowly." },
+    "reverse-crunch": { "watch": "the hips curling up off the floor, not the legs swinging", "how": "hips off the floor, knees still bent", "why": "a swing does the work in place of the belly", "next": "curls the hips up slowly in place of kicking", "warmup": "Your feet went from over your hips up toward the ceiling in one quick kick. Your backside kept touching the floor. Your hands lay beside you, and your head stayed down." },
+    "calf-raise": { "watch": "the knee staying straight", "how": "a straight leg, up on the ball of the foot", "why": "a bent knee takes the work off the calf", "next": "keeps the knee straight in place of pushing up with a dip", "warmup": "Before each rise your knee bent a little, and you came up as it straightened. One hand was on the wall. You stopped for a moment at the top." }
+  }
+}
