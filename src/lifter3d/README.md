@@ -31,8 +31,8 @@ Answer: `bones` (one `{p, q}` a bone), `joints.L/R.{shoulder, elbow, wrist, hip,
 
 ## Time, load, picture
 - `repClock({ down, turn, up, top })` in `rep.js`: seconds to how far down, moving like a weight. `workAt(arm, most, push)`: the green, 0..1.
-- `MUSCLES` in `stage.js`: soft balls round the body at rest, on the lifter's left, mirrored. A new muscle is one line.
-- `makeStage(canvas, body, size)` then `stage.draw(solved, camera, { held, load })`, `stage.lifter.work(['chest'])`, `stage.bench.userData.set({ incline, seat })`, `fit(camera, points, aspect)` to fill the picture.
+- `MUSCLES` in `stage.js`: an outline drawn on the body at rest, seen from the front or back (metres, the lifter's left, mirrored), so the green lies on the muscle's own skin. A new muscle is one line.
+- `makeStage(canvas, body, size)` then `stage.draw(solved, camera, { held, load })`, `stage.lifter.work('chest')`, `stage.bench.userData.set({ incline, seat })`, `fit(camera, points, aspect)` to fill the picture.
 
 ## See it, measure it
 ```sh

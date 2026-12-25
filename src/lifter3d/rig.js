@@ -25,35 +25,40 @@ export function makeRig(bones) {
     const mid = head(`finger3-1.${s}`), [i, p] = [head(`finger2-1.${s}`), head(`finger5-1.${s}`)];
     const u = unit(sub(E, S)), f = unit(sub(W, E)), point = unit(sub(mid, W)), row = unit(square(sub(p, i), point));
     const palm = mul(cross(point, row), -sign(s));
+    const bar = unit(add(row, mul(point, dot(unit(sub(p, i)), point) * 1.2))); // a handle lies a little across the palm: high under the first finger, lower under the last
     return {
       arm: { u, f, n: unit(cross(u, f)), l1: len(sub(E, S)), l2: len(sub(W, E)) },
-      hand: { point, row, palm, hold: add(mul(point, len(sub(mid, W)) * 0.93), mul(palm, 0.031)) },
+      hand: { point, row, palm, bar, hold: add(mul(point, len(sub(mid, W)) * 0.95), add(mul(palm, 0.031), mul(bar, 0.009))) },
       leg: { u: unit(sub(K, H)), f: unit(sub(A, K)), n: [1, 0, 0], l1: len(sub(K, H)), l2: len(sub(A, K)) },
     };
   };
   const rig = { bones, at, head, L: limb('L'), R: limb('R'), sole: head('foot.L')[1] };
   for (const s of SIDES) {
-    const w = [2, 3, 4, 5].map((n) => wrapFinger(rig, s, n)); if (!w[3][0]) w[3] = w[2]; // the little finger starts too near to feel its way: it follows its neighbour
-    rig[s].hand.wrap = w; rig[s].hand.thumb = wrapThumb(rig, s);
+    rig[s].hand.wrap = [2, 3, 4, 5].map((n) => wrapFinger(rig, s, n)); rig[s].hand.close = [2, 3, 4, 5].map((n) => together(rig, s, n)); rig[s].hand.thumb = wrapThumb(rig, s);
   }
   return rig;
 }
 
 /** How far a finger's middle line stays off the middle of a handle: the handle's radius and half the finger. */
 const CLEAR = 0.0225;
+/** The small sideways turn that brings a spread finger in beside the others. */
+function together(rig, s, n) {
+  const { point, palm, bar } = rig[s].hand, aim = unit(add(unit(square(point, bar)), mul(point, 0.6))), d = unit(square(sub(rig.head(`finger${n}-2.${s}`), rig.head(`finger${n}-1.${s}`)), palm));
+  return slerp(NONE, swing(d, aim), 0.9);
+}
 /** How far each joint of a finger bends to lie on a handle without going into it, degrees: each part turns in until it touches. */
 function wrapFinger(rig, s, n) {
-  const { row, hold } = rig[s].hand, o = sign(s), W = rig.head(`wrist.${s}`), C = add(W, hold);
-  let p = rig.head(`finger${n}-1.${s}`), q = NONE; const bend = [];
+  const { bar, hold } = rig[s].hand, o = sign(s), W = rig.head(`wrist.${s}`), C = add(W, hold);
+  let p = rig.head(`finger${n}-1.${s}`), q = together(rig, s, n); const bend = [];
   for (let k = 1; k <= 3; k++) {
     const b = rig.bones[rig.at[`finger${n}-${k}.${s}`]], bone = sub(k < 3 ? rig.head(`finger${n}-${k + 1}.${s}`) : b.tail, b.head);
     let best = 0;
     for (let d = 0; d <= 105; d += 1) {
-      const v = turn(qmul(q, about(row, o * d)), bone); let near = Infinity;
-      for (let i = 1; i <= 6; i++) near = Math.min(near, len(square(sub(add(p, mul(v, i / 6)), C), row)));
-      if (near >= CLEAR) best = d; else if (d > 12) break;
+      const v = turn(qmul(about(bar, o * d), q), bone); let near = Infinity;
+      for (let i = 1; i <= 6; i++) near = Math.min(near, len(square(sub(add(p, mul(v, i / 6)), C), bar)));
+      if (near >= (n === 5 ? CLEAR - 0.003 : CLEAR)) best = d; else if (d > 12) break;
     }
-    bend.push(best); q = qmul(q, about(row, o * best)); p = add(p, turn(q, bone));
+    bend.push(best); q = qmul(about(bar, o * best), q); p = add(p, turn(q, bone));
   }
   return bend;
 }
@@ -128,7 +133,7 @@ export function solve(rig, pose) {
     const upper = align(arm.u, arm.n, u, E.n), fore = align(arm.f, arm.n, f, E.n);
     // the hand: straight on from the forearm, its row of knuckles along the handle
     let H = a.hand?.point ? align(hand.point, hand.palm, a.hand.point, a.hand.palm) : a.hand ?? fore;
-    if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.point, hand.row, unit(square(point, h)), h); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.row, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
+    if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.bar, hand.point, h, point); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.bar, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
     const arm0 = qmul(swing(turn(blade, arm.u), u), blade);
     put(`upperarm01.${s}`, S, slerp(arm0, upper, 0.45)); hang(`upperarm02.${s}`, slerp(arm0, upper, 0.9));
     // the forearm's own turn (palm up or down) is shared between its two halves
@@ -138,17 +143,18 @@ export function solve(rig, pose) {
     // ---- the fingers close round the handle
     const curl = a.curl ?? 0.25, axis = hand.row;
     for (let n = 1; n <= 5; n++) {
-      let q = H;
+      let spun; let q = n > 1 && curl > 0.9 ? qmul(H, hand.close[n - 2]) : H;
       for (let k = 1; k <= 3; k++) {
         const name = `finger${n}-${k}.${s}`;
         if (n === 1) q = qmul(H, slerp(NONE, hand.thumb[k - 1], curl > 0.9 ? 1 : curl * 0.5));
-        else q = qmul(q, about(axis, o * (curl > 0.9 ? hand.wrap[n - 2][k - 1] : FINGER[k - 1] * curl)));
+        else if (curl > 0.9) { spun = (spun ?? 0) + hand.wrap[n - 2][k - 1]; q = qmul(H, qmul(about(hand.bar, o * spun), hand.close[n - 2])); }
+        else q = qmul(q, about(axis, o * FINGER[k - 1] * curl));
         const b2 = rig.bones[rig.at[name]], up = k === 1 ? out[rig.at[`wrist.${s}`]] : out[rig.at[b2.parent]], from = k === 1 ? rig.head(`wrist.${s}`) : rig.head(b2.parent);
         put(name, add(up.p, turn(up.q, sub(b2.head, from))), q);
       }
     }
     J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: K.mid, ankle: K.end };
-    grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.row), q: H };
+    grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.bar), q: H };
     off[s] = { wrist: E.miss, ankle: K.miss, elbowBend: E.bend, kneeBend: K.bend, wristBend: between(turn(H, hand.point), f) };
   }
   J.hips = pose.hips; J.neck = out[rig.at.neck01].p; J.head = out[rig.at.head].p;
