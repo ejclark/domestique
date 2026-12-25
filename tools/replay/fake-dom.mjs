@@ -18,6 +18,8 @@ function inert() {
     textContent: '',
     innerHTML: '',
     value: '',
+    clientWidth: 0, // no size, like a hidden one: the plan strip then skips drawing, which was 85% of a replay's time
+    clientHeight: 0,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
   };
   const call = () => proxy;

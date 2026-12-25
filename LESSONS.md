@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
-- Flaky = a bug: force its moment [111, 123, 140]
+- Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Several personas an agent, one solo a round [85]
 - Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
-- Look at renders, page not part; pixel diffs need a control; shoot fixed clock, animations done; deploy cards: only shot screens; one context a state [37, 56, 65, 81, 87, 118, 152]
+- Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
@@ -627,3 +627,9 @@ it, so the page was 76 to 115 px taller than the phone, and the start screen's s
 above the top edge. It showed on the first walk from the front door to the last set on a phone-size page. The same walk found that one set
 and Finish used up the day, a set nobody ended went silent for good, and How to do it was out of reach once a lift began. Rule: measure the
 page, not the part, with everything the page adds; and walk the whole job once, start to saved, before planning what to build.
+
+## 153. The release gate ran out of time, and drawing nobody sees was why (Dec 24, the lift coach's release)
+The gate gives the tests 300 s beside the browser run. The release before had passed at 291 s; this one was cut off, printed "0 tests ran",
+and nothing went live an hour before it was needed. Nobody had looked at how close it was. A profile showed 85% of every replayed ride was
+the plan strip drawing into a pretend screen; giving that screen no size took three rides from 11.5 s to 0.25 s, word for word the same.
+Rule: when a check is slow, profile it before giving it more time, and read a limit's headroom on every green run, not on the first red one.
