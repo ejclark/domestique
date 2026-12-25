@@ -14,7 +14,7 @@ import { normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { parseHeard, isFeedback, isFeedbackEnd } from './heard.js';
 import { danger } from './buddy-safety.js';
-import { buddyRequest, readBuddy, situation } from './buddy-claude.js';
+import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
@@ -58,7 +58,7 @@ export class Buddy {
    * @param {{session: import('./session.js').Session, name: string, kit: object,
    *   voice: {say: (t: string, urgent?: boolean) => void, cut: () => void, active: () => boolean},
    *   echo: import('./buddy-echo.js').Echo, log: import('./buddy-log.js').BuddyLog,
-   *   getKey: () => string|null, ask: (key: string, body: object) => Promise<object>,
+   *   getKey: () => string|null, ask: (key: string, turn: import('./mind.js').Turn) => Promise<import('./mind.js').Answer>,
    *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, now?: () => number}} o
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
    *   preflight: one thing to do before the first lift, said first
@@ -361,29 +361,30 @@ export class Buddy {
     this.log.add('ask', { text: said, notes: notes.join('; ') });
     const from = this.now();
     const lifting = this.session.phase === 'set';
-    const r = await this.ask(key, buddyRequest({ said, situation: now, history: this.history })).catch(() => ({ error: 'offline' }));
+    const r = await this.ask(key, { said, situation: now, history: this.history }).catch(() => ({ error: 'offline' }));
     this.spend.usd += costUsd(r.usage);
-    this.log.add('reply', { ms: this.now() - from, text: r.text, error: r.error, status: r.status, tokensIn: r.usage?.input_tokens, tokensOut: r.usage?.output_tokens });
+    this.log.add('reply', { ms: this.now() - from, by: r.by, parts: r.parts, text: r.text, error: r.error, status: r.status, tokensIn: r.usage?.input_tokens, tokensOut: r.usage?.output_tokens });
     if (this.token !== token || this.mode === 'off') return;
     this.asking = null;
     if (this.mode === 'wrap') return;
     const reply = r.text ? readBuddy(r.text) : null;
     const error = reply ? null : r.error ?? 'busy';
+    const { why } = r;
     if (this.talking() && this.turn?.kind !== 'feedback') {
       // they went on: hold this reply, and answer the whole thought once
-      this.kept = { said, reply: { reply, error } };
+      this.kept = { said, reply: { reply, error, why } };
       this.turn = { kind: 'talk', texts: [said, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
       return;
     }
-    this.deliver(said, { reply, error }, notes, !lifting && this.session.phase === 'set');
+    this.deliver(said, { reply, error, why }, notes, !lifting && this.session.phase === 'set');
   }
 
   /** Do what the answer's fields may do, then say its words. late: the next set has started, so say nothing. */
-  deliver(said, { reply, error }, notes = [], late = false) {
+  deliver(said, { reply, error, why }, notes = [], late = false) {
     this.kept = null;
     if (!reply) {
       if (wordsIn(said) >= TALK_WORDS) this.log.feedback(said, { where: this.where() }); // it might have been: keep it where it will be read
-      if (error === 'key' || error === 'limit' || error === 'cap') return void this.once(error, `${WHY[error]} I'll keep running the sets.`);
+      if (why || error === 'key' || error === 'limit' || error === 'cap') return void this.once(error, `${why ?? WHY[error]} I'll keep running the sets.`);
       return void (late || this.reply(notes.length ? 'Got it.' : 'I lost signal there, but I kept what you said.'));
     }
     this.aside = [];

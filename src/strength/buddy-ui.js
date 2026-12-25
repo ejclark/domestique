@@ -4,7 +4,8 @@
  * used as it is. The key is the one saved on the ride page (ADR 0036): never asked for, shown or changed here.
  */
 import { Listener } from '../talk-listen.js';
-import { askClaude, loadClaude } from '../talk-claude.js';
+import { loadClaude } from '../talk-claude.js';
+import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
@@ -51,6 +52,7 @@ export function waitLine(v) {
 export function setupBuddy({ storage, voice, wanted }) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const log = new BuddyLog({ storage });
+  const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
@@ -124,7 +126,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   return {
     /** Can it run here at all? */
     ears: Boolean(Recognition),
-    key: () => Boolean(loadClaude(storage)),
+    key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
     drawReport,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
@@ -133,7 +135,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, play, onStart, onStop: close, preflight });
       if (again) buddy.again(again.paused, again.calm);
       else buddy.intro();
       openEar();

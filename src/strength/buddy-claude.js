@@ -86,6 +86,15 @@ export function buddyRequest({ said, situation: now, history }) {
   };
 }
 
+/**
+ * The same turn as one message, for an answerer that takes only the lifter's side of a talk (Claude Code, tools/local/).
+ * @param {{said: string, situation: string, history: {said: string, reply: string}[]}} o
+ */
+export function turnText({ said, situation: now, history }) {
+  const past = history.slice(-KEEP).flatMap((h) => [h.said ? `They said: ${h.said}` : '', `You said: ${h.reply || '(nothing)'}`]).filter(Boolean);
+  return `${past.length ? `The talk so far:\n${past.join('\n')}\n\n` : ''}${now}\n\nThey said: ${said}`;
+}
+
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 
 /**

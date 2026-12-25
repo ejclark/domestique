@@ -1,0 +1,136 @@
+/**
+ * Claude Code as the lifting coach's mind, on the owner's own machine and plan (ADR 0075). It answers one turn in the
+ * API's shape and can do nothing else: no tools, no commands, no files, no plugins, no memory, an empty folder to stand in.
+ *
+ * It runs the owner's own, unchanged `claude`, which signs itself in; this file never sees, asks for or stores a login. API
+ * keys are taken out of what it inherits, because with `claude -p` a key in the shell is used before the plan and bills it
+ * (code.claude.com/docs/en/authentication, "Authentication precedence", read Dec 24, 2026). `--bare` would start faster but
+ * never uses the plan (headless.md, "Start faster with bare mode").
+ */
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+/** The page gives up at 13 s (mind.js). */
+export const ANSWER_MS = 12000;
+
+/** @param {{system: string, schema: object, model: string}} o @returns {string[]} nothing said in the gym is ever among these */
+export const claudeArgs = ({ system, schema, model }) => [
+  '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
+  '--model', model, '--effort', 'low',
+  '--system-prompt', system, '--json-schema', JSON.stringify(schema),
+  '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--safe-mode', '--disable-slash-commands',
+  '--permission-mode', 'dontAsk', '--no-session-persistence',
+];
+
+/** What Claude Code inherits: everything but what would bill an API key or send it to another provider. @param {NodeJS.ProcessEnv} env */
+export const planEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k)));
+
+/** Claude Code's own error words as the few the coach knows (WHY in talk-claude.js, LAPTOP_WHY in mind.js). */
+export function reason(text = '') {
+  if (/log ?in|logged in|authenticat|oauth|401|403/i.test(text)) return 'key';
+  if (/limit|credit|billing|429/i.test(text)) return 'limit';
+  if (/unknown option/i.test(text)) return 'old';
+  return 'busy';
+}
+
+/** One running `claude`: starts at once, answers when asked. */
+class Process {
+  constructor({ bin, args, env, cwd, spawnImpl }) {
+    this.buf = '';
+    this.err = '';
+    this.wait = null;
+    this.over = false;
+    this.api = 0; // Claude Code counts a session's time with Claude in one sum
+    this.child = spawnImpl(bin, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+    this.child.stdout.setEncoding('utf8').on('data', (d) => this.read(d));
+    this.child.stderr.setEncoding('utf8').on('data', (d) => { this.err = (this.err + d).slice(-2000); });
+    this.child.stdin.on('error', () => {}); // it closed first: 'exit' says why
+    this.child.on('error', () => this.end({ error: 'missing' }));
+    this.child.on('exit', () => this.end({ error: reason(this.err) }));
+  }
+
+  end(answer) {
+    this.over = true;
+    this.finish(answer);
+  }
+
+  finish(answer) {
+    const w = this.wait;
+    this.wait = null;
+    if (w) w(answer);
+    else if (this.over && answer.error) this.died = answer;
+  }
+
+  read(chunk) {
+    this.buf += chunk;
+    for (let i; (i = this.buf.indexOf('\n')) >= 0;) {
+      const line = this.buf.slice(0, i);
+      this.buf = this.buf.slice(i + 1);
+      let m;
+      try { m = JSON.parse(line); } catch { continue; }
+      if (m.type !== 'result') continue;
+      const out = m.structured_output;
+      const claudeMs = m.duration_api_ms - this.api;
+      this.api = m.duration_api_ms;
+      this.finish(!m.is_error && out && typeof out === 'object'
+        ? { text: JSON.stringify(out), claudeMs }
+        : { error: m.is_error ? reason(String(m.result ?? '')) : 'declined' });
+    }
+  }
+
+  /** @param {string} text @returns {Promise<{text?: string, error?: string, claudeMs?: number}>} */
+  ask(text, ms) {
+    if (this.over) return Promise.resolve(this.died ?? { error: 'busy' });
+    return new Promise((ok) => {
+      const timer = setTimeout(() => this.end({ error: 'slow' }), ms);
+      this.wait = (a) => { clearTimeout(timer); ok(a); };
+      this.child.stdin.write(`${JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text }] }, parent_tool_use_id: null, session_id: '' })}\n`);
+    });
+  }
+
+  stop() {
+    this.over = true;
+    this.child.stdin.end();
+    this.child.kill();
+  }
+}
+
+/**
+ * keep, how `claude` is held between answers:
+ *   'none'   started for each answer
+ *   'ready'  the next one is started ahead and waits; each still answers one turn, so an answer depends only on its turn, as with the API
+ *   'open'   one session for the whole workout; it remembers what the page also sends, and grows
+ * @param {{system: string, schema: object, model: string, keep?: 'none'|'ready'|'open', bin?: string, env?: NodeJS.ProcessEnv, spawnImpl?: typeof spawn, now?: () => number, answerMs?: number}} o
+ */
+export function createClaude({ system, schema, model, keep = 'ready', bin = 'claude', env = process.env, spawnImpl = spawn, now = () => performance.now(), answerMs = ANSWER_MS }) {
+  const cwd = mkdtempSync(join(tmpdir(), 'domestique-coach-')); // empty: nothing of the owner's is in reach
+  const start = () => new Process({ bin, args: claudeArgs({ system, schema, model }), env: planEnv(env), cwd, spawnImpl });
+  let next = keep === 'none' ? null : start();
+  let busy = Promise.resolve();
+  let closed = false;
+
+  const one = async (text) => {
+    if (closed) return { error: 'offline' };
+    const from = now();
+    let p = next && !next.over ? next : null;
+    const waited = Boolean(p);
+    p ??= start();
+    if (keep !== 'open') next = null;
+    else next = p;
+    const { claudeMs, ...a } = await p.ask(text, answerMs);
+    const allMs = now() - from;
+    if (keep !== 'open') p.stop();
+    if (keep === 'ready' && !closed) next = start();
+    return { ...a, parts: { allMs: Math.round(allMs), claudeMs: claudeMs === undefined ? null : Math.round(claudeMs), waited } };
+  };
+  return {
+    /** One turn at a time. @param {string} text turnText() in buddy-claude.js */
+    ask: (text) => (busy = busy.then(() => one(text))),
+    close() {
+      closed = true;
+      next?.stop();
+    },
+  };
+}

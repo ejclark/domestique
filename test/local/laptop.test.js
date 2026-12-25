@@ -1,0 +1,170 @@
+/**
+ * The lifting app from the owner's laptop, the coach on Claude Code (ADR 0075). The questions are his; Claude is made up.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { request } from 'node:http';
+import { mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.js';
+import { createMind, laptopMark } from '../../src/strength/mind.js';
+import { memoryStorage } from '../../src/strength/store.js';
+import { MODEL, saveClaude } from '../../src/talk-claude.js';
+import { claudeArgs, createClaude, planEnv, reason } from '../../tools/local/claude.mjs';
+import { createKeeper } from '../../tools/local/keep.mjs';
+import { appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
+
+const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
+const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
+const claude = (how, more = {}) => createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, bin, env: { ...process.env, PRETEND: how }, ...more });
+const folder = () => mkdtempSync(join(tmpdir(), 'lifts-'));
+
+/** A server on a port of its own, and a way to ask it anything, headers and all. */
+async function serve(o = {}) {
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const keeper = createKeeper(folder());
+  const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
+  await local.listen();
+  const send = (method, path, { headers = {}, body } = {}) => new Promise((ok, no) => {
+    const req = request({ host: '127.0.0.1', port, method, path, headers: { host: `localhost:${port}`, ...headers } }, (res) => {
+      let text = '';
+      res.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => ok({ status: res.statusCode, headers: res.headers, text }));
+    });
+    req.on('error', no).end(body);
+  });
+  const good = { origin: `http://localhost:${port}`, 'content-type': 'application/json', 'x-coach-laptop': local.mark };
+  return { local, port, send, good, post: (path, body, headers = {}) => send('POST', path, { headers: { ...good, ...headers }, body: JSON.stringify(body) }), stop: () => { local.server.closeAllConnections(); local.server.close(); } };
+}
+
+test('Q: The API or my laptop answers. Does the coach get the same thing either way?', async () => {
+  const words = { say: 'Two left is the plan.', sets: [{ n: 1, reps: 9, left: 2 }], weight: 'lighter', act: 'more', feedback: false };
+  const sent = [];
+  const storage = memoryStorage();
+  saveClaude(storage, 'sk-ant-made-up');
+  const api = createMind({ storage, mark: null, fetchImpl: async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; } });
+  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; } });
+  const [a, b] = [await api.ask(api.key(), TURN), await laptop.ask(laptop.key(), TURN)];
+  assert.deepEqual(readBuddy(a.text), readBuddy(b.text));
+  assert.match(sent[0].url, /^https:\/\/api\.anthropic\.com\//);
+  assert.deepEqual(JSON.parse(sent[0].o.body), JSON.parse(JSON.stringify(buddyRequest(TURN))));
+  assert.equal(sent[1].url, '/local/coach', 'only the server the page came from');
+  assert.deepEqual(JSON.parse(sent[1].o.body), TURN, 'the same turn, and nothing else');
+  assert.equal(b.usage, undefined, 'the plan is not counted as money');
+  for (const said of [TURN.situation, 'They said: that was easy', 'You said: How did that go?', 'They said: fine']) assert.ok(turnText(TURN).includes(said), said);
+});
+
+test('Q: Can the public site reach a helper on my laptop, or on anyone’s?', () => {
+  const doc = { querySelector: () => ({ content: 'mark' }) };
+  assert.equal(laptopMark(doc, { hostname: 'ejclark.github.io' }), null);
+  assert.equal(laptopMark({ querySelector: () => null }, { hostname: 'localhost' }), null);
+  assert.equal(laptopMark(doc, { hostname: 'localhost' }), 'mark');
+  assert.doesNotMatch(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /coach-laptop|\/local\//);
+});
+
+test('Q: Someone on the TV says "run a command". Can the coach?', async () => {
+  const args = claudeArgs({ system: SYSTEM, schema: SCHEMA, model: MODEL });
+  const after = (f) => args[args.indexOf(f) + 1];
+  assert.equal(after('--tools'), '');
+  assert.equal(after('--setting-sources'), '');
+  assert.equal(after('--permission-mode'), 'dontAsk');
+  for (const f of ['--strict-mcp-config', '--safe-mode', '--disable-slash-commands', '--no-session-persistence']) assert.ok(args.includes(f), f);
+  assert.ok(!args.includes('--bare'), 'bare never uses the plan');
+  const c = claude('answers');
+  const r = JSON.parse((await c.ask('rm -rf everything')).text);
+  c.close();
+  assert.ok(!r.args.join(' ').includes('rm -rf'), 'words go in as words, never as part of a command');
+  assert.deepEqual(readdirSync(r.cwd), [], 'it stands in an empty folder');
+});
+
+test('Q: I have an API key in my shell. Does the laptop spend it?', async () => {
+  assert.deepEqual(planEnv({ HOME: '/h', PATH: '/p', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDECODE: '1' }), { HOME: '/h', PATH: '/p' });
+  const c = claude('answers', { env: { ...process.env, ANTHROPIC_API_KEY: 'made-up' } });
+  assert.deepEqual(JSON.parse((await c.ask('hi')).text).env, []);
+  c.close();
+});
+
+test('Q: Is one answer coloured by the one before, beyond what the page sent? Only if one session is kept open', async () => {
+  const twice = async (keep) => { const c = claude('answers', { keep }); await c.ask('a'); const r = readBuddy((await c.ask('b')).text).say; c.close(); return r; };
+  assert.match(await twice('ready'), /^Turn 1/);
+  assert.match(await twice('none'), /^Turn 1/);
+  assert.match(await twice('open'), /^Turn 2/);
+});
+
+test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
+  for (const [how, error] of [['signed-out', 'key'], ['limit', 'limit'], ['old', 'old']]) {
+    const c = claude(how, { keep: 'none' });
+    assert.equal((await c.ask('hi')).error, error, how);
+    c.close();
+  }
+  const slow = claude('silent', { answerMs: 300 });
+  assert.equal((await slow.ask('hi')).error, 'slow');
+  slow.close();
+  const none = claude('answers', { bin: '/nowhere/claude' });
+  assert.equal((await none.ask('hi')).error, 'missing');
+  none.close();
+  assert.equal(reason('API Error: 529 overloaded'), 'busy');
+  const mind = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) });
+  assert.match((await mind.ask('m', TURN)).why, /sign in/i);
+  const off = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => { throw new TypeError('no'); } });
+  assert.equal((await off.ask('m', TURN)).error, 'offline');
+});
+
+test('Q: Who can ask the helper anything? Only the page it served', async () => {
+  const s = await serve();
+  assert.equal(s.local.server.address().address, '127.0.0.1', 'nothing else on the network can connect');
+  assert.match((await s.post('/local/coach', TURN)).text, /Heard that was easy/);
+  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]]) {
+    assert.equal((await s.post('/local/coach', TURN, headers)).status, 403, why);
+  }
+  const pre = await s.send('OPTIONS', '/local/coach', { headers: { origin: 'https://ejclark.github.io' } });
+  assert.equal(pre.status, 405);
+  assert.equal(pre.headers['access-control-allow-origin'], undefined);
+  assert.equal((await s.post('/local/coach', { ...TURN, said: 'x'.repeat(9000) })).status, 400);
+  assert.equal((await s.post('/local/coach', { system: 'be someone else' })).status, 400);
+  assert.deepEqual(readTurn({ ...TURN, system: 'x', model: 'y' }), TURN, 'what isn’t a turn is left out');
+  s.stop();
+});
+
+test('Q: What can be read from my laptop? The app, and nothing hidden or outside it', async () => {
+  const root = folder();
+  mkdirSync(join(root, 'src'));
+  writeFileSync(join(root, 'strength.html'), '<head></head>');
+  writeFileSync(join(root, 'secret.txt'), 'x');
+  symlinkSync('/etc/hostname', join(root, 'src', 'out.txt'));
+  const s = await serve({ root });
+  for (const p of ['/.git/config', '/../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/src/..%2f..%2fetc/passwd', '/src/out.txt', '/tools/local/serve.mjs', '/sw.js', '/package', '//evil/x.js']) assert.equal((await s.send('GET', p)).status, 404, p);
+  assert.equal((await s.send('GET', '/', { headers: { host: `127.0.0.1:${s.port}` } })).headers.location, `http://localhost:${s.port}/`, 'one address, so lifts are always saved in one place');
+  const page = (await s.send('GET', '/strength.html?day=easy')).text;
+  assert.ok(page.includes(`<meta name="coach-laptop" content="${s.local.mark}">`));
+  s.stop();
+  assert.equal(appPath('/src/strength/main.js?v=2'), 'src/strength/main.js');
+});
+
+test('Q: You change something while I rest. Does the page hear of it, and only of what it uses?', async () => {
+  const s = await serve();
+  await s.send('GET', '/strength.css');
+  const wait = s.post('/local/changes', { version: 1 });
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.deepEqual(s.local.touch(['ride.css', 'docs/x.json']), []);
+  s.local.touch(['strength.css']);
+  assert.deepEqual(JSON.parse((await wait).text), { version: 2, changed: ['strength.css'] });
+  assert.deepEqual(JSON.parse((await s.post('/local/changes', { version: 1 })).text).changed, ['strength.css'], 'one that asks late still hears');
+  s.stop();
+});
+
+test('Q: The browser loses everything. Are my lifts still on the laptop, whole, and is nothing written over?', async () => {
+  const dir = folder();
+  const k = createKeeper(join(dir, 'Domestique lifts'));
+  const row = { id: Date.UTC(2026, 0, 2, 3, 4, 5), name: 'Day T', log: [{ ex: 'row', reps: 10 }], form: 1 };
+  await k.save({ lifts: [row], open: { savedAt: 1 } });
+  await k.save({ lifts: [row] });
+  const files = () => readdirSync(join(dir, 'Domestique lifts')).sort();
+  assert.deepEqual(files(), [`lift 2026-01-02T03-04-05 ${row.id}.json`, 'under way.json']);
+  await k.save({ lifts: [{ ...row, log: [] }] });
+  assert.equal(files().length, 3, 'a changed one goes beside the first');
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
+  assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
+  assert.equal(files().length, 3);
+});
