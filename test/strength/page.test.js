@@ -9,6 +9,8 @@ import { KEY } from '../../src/strength/store.js';
 import { html, byId, extra, startWell, storage } from './page-dom.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
+const SKEY = 'domestique:strength:v2';
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;

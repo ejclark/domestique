@@ -18,7 +18,7 @@ import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up wat
 export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
-export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
+export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: {} }, startAt: Date.UTC(2026, 11, 14, 14) }) });
 
 /** A microphone that hears what __hear() is given, a Claude that has nothing to add, and an intervals.icu that has the watch's file once __watch is set. */
 const STAND_INS = `(() => {

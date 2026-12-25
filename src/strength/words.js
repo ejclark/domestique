@@ -195,6 +195,10 @@ export function speechFor(ev) {
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
     case 'set-long':
       return { say: 'Still going? Tap Done when you finish.', p: 'step', chime: 'heads', buzz: 'heads' };
+    case 'still':
+      return { say: "Paused. Carry on when you're ready.", p: 'step', chime: 'heads', buzz: 'heads' };
+    case 'back':
+      return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'lift-back':

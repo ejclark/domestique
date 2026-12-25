@@ -12,7 +12,7 @@ And a workout began without asking whether anything hurts.
 - **One rule behind every way in** (`limits.js`, pure; `limits-live.js` in a workout): a step past what is known and not earned by
   the last set, a second raise for the arms, an area's biggest day in a month by half, an area past its plan within six days, or one
   after two sets with nothing left (1 to 2 left is on target). Our own rule for anyone starting or coming back, not a sourced one. It promises nothing about injury.
-- **Measured only from the lifter's own numbers** (`cameFrom`): what they have lifted, or told us (`by: 'said'`). Never from our starting guess:
+- **Measured only from the lifter's own numbers** (`cameFrom`): what they have lifted, or told us (`told`, ADR 0082). Never from our starting guess:
   while that is all there is, their word is the start and nothing is said, whatever its size. A set of a guessed lift counts once it says how
   hard it was; with 4 or more left it shows only that the guess was light.
 - **Warn, then their call.** The weight stays until they answer; no answer keeps it. `THEIR_CALL` in `limits.js` is the one switch:

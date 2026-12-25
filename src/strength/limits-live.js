@@ -99,7 +99,7 @@ export class Limits {
     const from = cameFrom(step);
     const shown = shownBy(ex, this.session.log.filter((r) => r !== but));
     if (from === 'guess') return shown;
-    if (from === 'said') return Math.max(step.weight, shown ?? 0);
+    if (from === 'said') return Math.max(step.weight, shown ?? 0, this.history.best[ex] ?? 0);
     const passed = this.session.limits.filter((x) => x.ex === ex && x.took === 'anyway').map((x) => x.to);
     return Math.max(this.history.best[ex] ?? 0, this.planned[ex] ?? 0, ...passed);
   }
@@ -109,7 +109,7 @@ export class Limits {
     const { session: s, kit, history } = this;
     const step = this.ahead(ex);
     if (!step || EXERCISES[ex].load === 'body') return null;
-    return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: Boolean(step.guess), up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
+    return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: cameFrom(step) === 'guess', up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
   }
 
   /**
