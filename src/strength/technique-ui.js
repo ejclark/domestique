@@ -181,7 +181,7 @@ export function showDemo(id, where = null) {
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', box: repBox(move) }); return; }
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', clean: true, box: repBox(move) }); return; }
   const mine = demo;
   const t0 = performance.now();
   let last = 0;
@@ -195,7 +195,7 @@ export function showDemo(id, where = null) {
       const key = `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
-      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
+      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', clean: true, ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

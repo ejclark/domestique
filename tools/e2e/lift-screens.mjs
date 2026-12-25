@@ -7,7 +7,7 @@ import { worldSource } from '../rehearse/world.js';
 
 /** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, and the three steps. */
 export const MOST_WORDS = 12;
-/** Beside them, in a rest only: the next lift in at most three steps, each this short. */
+/** A set is just the lift: no word at all, but for the change of side. In a rest only: the next lift in at most three steps, each this short. */
 export const STEP_WORDS = 5;
 /** The two edges may differ by this, px of the window. */
 const EVEN = 12;
@@ -27,7 +27,7 @@ export const LOOK = `(() => {
   /** Something else lies over it: a word nobody can read. */
   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
-  return { under, steps, screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...boxes.map(([, b]) => b.left))), right: Math.round(W - Math.max(...boxes.map(([, b]) => b.right))) };
+  return { under, steps, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...boxes.map(([, b]) => b.left))), right: Math.round(W - Math.max(...boxes.map(([, b]) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -36,6 +36,7 @@ const SIZES = [desk(1000, 700), desk(1280, 744), desk(1512, 860), desk(1920, 120
 /** What is wrong with a look, in words; [] when nothing is. */
 export const faults = (v) => [
   ...(/^(set|rest)/.test(v.screen) && v.words.length > MOST_WORDS ? [`${v.words.length} words: ${v.words.join(' ')}`] : []),
+  ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > STEP_WORDS) ? [`steps: ${v.steps.join(', ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),

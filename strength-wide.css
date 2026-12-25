@@ -23,8 +23,20 @@
   .st-lift main:has(> #live[data-screen="ready"]) > .st-buddy[data-state="trouble"] .st-buddy-text b { color: var(--warn); }
   #live[data-late="true"] #progress { color: var(--warn); }
 
-  /* A set: the figure has half the screen. Beside it the lift, its two numbers, one thing to think of, and at the foot the buttons */
-  #live:is([data-screen="set"], [data-screen="ready"]):not([hidden]) { display: grid; column-gap: 26px;
+  /* A set: the lift has the whole screen. The count stands top left, the two buttons in the corners at the foot (what else is off: strength.css) */
+  #live[data-screen="set"]:not([hidden]) { display: grid; column-gap: 26px;
+    grid-template-columns: 150px minmax(0, 1fr) 160px; grid-template-rows: var(--head) minmax(0, 1fr) auto auto;
+    grid-template-areas: "bar bar bar" "stage stage stage" "ctl ctl ctl" "opts . done"; }
+  .st-lift #live[data-screen="set"] > .st-stage { grid-row: 2 / -1; grid-column: 1 / -1; }
+  .st-lift #live[data-screen="set"][data-options="true"] > .st-stage { grid-row: 2 / 3; }
+  #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: 2 / 1; align-self: start; justify-self: start; white-space: nowrap; z-index: 1; }
+  .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; z-index: 1; }
+  .st-lift #live[data-screen="set"] > .st-done { align-self: end; margin: 0; min-height: 58px; font-size: 22px; border-radius: 16px; z-index: 1; }
+  .st-lift #live[data-screen="set"] > .st-lift-ctl { margin: 0 0 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #live[data-screen="set"] > #voice-note { grid-area: 2 / 1 / 3 / -1; align-self: end; justify-self: center; }
+
+  /* Setting up: the figure has half the screen. Beside it the lift, its two numbers, one thing to think of, and at the foot the buttons */
+  #live[data-screen="ready"]:not([hidden]) { display: grid; column-gap: 26px;
     grid-template-columns: minmax(0, 50fr) minmax(0, 25fr) minmax(0, 25fr);
     grid-template-rows: var(--head) auto auto auto auto auto minmax(0, 1fr) auto;
     grid-template-areas: "bar bar bar" "stage label label" "stage name name" "stage target target" "stage plates plates" "stage grip grip" "stage rir rir" "stage done ctl"; }
@@ -33,53 +45,38 @@
   #live > .st-exercise { grid-area: name; }
   #live > .st-target { grid-area: target; }
   #live > .st-plates { grid-area: plates; }
-  #live > .st-rep { grid-area: plates; width: 104px; height: 74px; margin: 16px 0 0 4px; }
   #live > .st-grip { grid-area: grip; }
   #live > :is(.st-rir, .st-note) { grid-area: rir; }
   .st-lift #live > .st-done { grid-area: done; }
   #live > .st-lift-ctl { grid-area: ctl; }
-  #live > .st-stills { grid-area: stills; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > #voice-note { grid-column: 2 / -1; grid-row: 7; align-self: end; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-label { font-size: 17px; line-height: 1.2; letter-spacing: 0.05em; margin-top: 8px; color: var(--ok); }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise { font-size: 34px; margin: 2px 0 4px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise[data-long="true"] { font-size: 25px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise .st-where { display: inline; margin-left: 4px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target { border-width: 0; grid-template-columns: auto minmax(0, 1fr); }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell { min-width: 148px; padding: 0 16px 0 0; align-content: start; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell { padding: 0 0 0 18px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: min(84px, 19 * var(--dvh)); line-height: 0.9; font-variant-numeric: tabular-nums; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell .st-n { font-size: min(72px, 17 * var(--dvh)); line-height: 1.12; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-load-mark { --tall: min(62px, 14 * var(--dvh)); align-self: start; padding: 14px 0 0 18px; border-left: 1px solid var(--rule); }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-word { font-size: 22px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { font-size: 34px; margin-top: 8px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-per { grid-column: 2; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the unit goes under its number: "20", then "lb each hand" */
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-tempo { padding: 0; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-plates { padding: 0; margin: 2px 0 0; font-size: 15px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-grip { font-size: 21px; line-height: 1.2; margin-top: 10px; }
-  #live[data-screen="set"]:not([data-long="true"]) > .st-note { display: none; }
+  #live > .st-stills { grid-area: stage; }
+  #live[data-screen="ready"] > #voice-note { grid-column: 2 / -1; grid-row: 7; align-self: end; }
+  #live[data-screen="ready"] > .st-label { font-size: 17px; line-height: 1.2; letter-spacing: 0.05em; margin-top: 8px; color: var(--ok); }
+  #live[data-screen="ready"] > .st-exercise { font-size: 34px; margin: 2px 0 4px; }
+  #live[data-screen="ready"] > .st-exercise[data-long="true"] { font-size: 25px; }
+  #live[data-screen="ready"] > .st-exercise .st-where { display: inline; margin-left: 4px; }
+  #live[data-screen="ready"] .st-target { border-width: 0; grid-template-columns: auto minmax(0, 1fr); }
+  #live[data-screen="ready"] .st-target > .st-cell { min-width: 148px; padding: 0 16px 0 0; align-content: start; }
+  #live[data-screen="ready"] .st-target > .st-cell ~ .st-cell { padding: 0 0 0 18px; }
+  #live[data-screen="ready"] .st-target .st-n { grid-column: 1 / -1; font-size: min(84px, 19 * var(--dvh)); line-height: 0.9; font-variant-numeric: tabular-nums; }
+  #live[data-screen="ready"] .st-target > .st-cell ~ .st-cell .st-n { font-size: min(72px, 17 * var(--dvh)); line-height: 1.12; }
+  #live[data-screen="ready"] .st-target > .st-load-mark { --tall: min(62px, 14 * var(--dvh)); align-self: start; padding: 14px 0 0 18px; border-left: 1px solid var(--rule); }
+  #live[data-screen="ready"] .st-target .st-word { font-size: 22px; }
+  #live[data-screen="ready"] .st-target .st-none { font-size: 34px; margin-top: 8px; }
+  #live[data-screen="ready"] .st-target .st-per { grid-column: 2; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the unit goes under its number: "20", then "lb each hand" */
+  #live[data-screen="ready"] .st-target .st-tempo { padding: 0; }
+  #live[data-screen="ready"] > .st-plates { padding: 0; margin: 2px 0 0; font-size: 15px; }
+  #live[data-screen="ready"] > .st-grip { font-size: 21px; line-height: 1.2; margin-top: 10px; }
   /* How hard, in one sentence: from the bench, lit marks look like an answer already given */
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-tank { display: none; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-rir { font-size: 15px; line-height: 1.25; margin-top: 8px; color: var(--muted); }
-  #live[data-screen="set"][data-long="true"] > .st-rir { display: none; } /* "Finished? Tap Set done" takes its place */
-  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-done { min-height: 62px; height: 62px; margin: 0; border-radius: 16px; font-size: 25px; align-self: end; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-lift-ctl { margin: 0; gap: 6px; align-self: end; }
-  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-lift-ctl button { min-height: 62px; font-size: 13.5px; line-height: 1.2; padding: 4px; }
-
-  /* Setting up a lift that is still new: its points side by side */
-  #live[data-screen="ready"][data-stills="true"]:not([hidden]), #live[data-screen="set"][data-stills="true"]:not([hidden]) {
-    grid-template-columns: minmax(0, 50fr) minmax(0, 25fr) minmax(0, 25fr);
-    grid-template-rows: var(--head) auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "bar bar bar" "label label label" "name name name" "stills stills stills" "target grip grip" "target done ctl"; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) > :is(.st-rir, .st-plates) { display: none; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { font-size: 60px; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell .st-n { font-size: 60px; line-height: 0.88; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { margin-top: 0; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) > .st-grip { font-size: 16px; margin: 0 0 8px; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) > .st-target { margin-top: 14px; align-content: end; }
+  #live[data-screen="ready"] > .st-tank { display: none; }
+  #live[data-screen="ready"] > .st-rir { font-size: 15px; line-height: 1.25; margin-top: 8px; color: var(--muted); }
+  .st-lift #live[data-screen="ready"] > .st-done { min-height: 62px; height: 62px; margin: 0; border-radius: 16px; font-size: 25px; align-self: end; }
+  #live[data-screen="ready"] > .st-lift-ctl { margin: 0; gap: 6px; align-self: end; }
+  .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 62px; font-size: 13.5px; line-height: 1.2; padding: 4px; }
 
   /* A rest: on the left what comes next and all it takes, on the right the clock, and what is said between you */
   #live[data-screen="rest"]:not([hidden]) { display: grid; column-gap: 26px;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 292px);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 292px);
     grid-template-rows: var(--head) auto auto auto auto minmax(0, 1fr) auto auto;
     grid-template-areas: "bar bar bar" "next next label" "next next clock" "next next line" "mid steps wait" "mid steps talk" "slot slot talk" "ctl ctl act"; } /* the check-in is part of the talk: under the clock, never over the lift */
   #live[data-screen="rest"]::after { content: ''; grid-area: 2 / 3 / -1 / 4; margin-left: -14px; border-left: 1px solid var(--rule); pointer-events: none; } /* what's next | the rest */
@@ -121,6 +118,12 @@
   #live[data-screen="rest"] .st-next-target { --tall: 54px; margin: 6px 0 2px; }
   #live[data-screen="rest"][data-same="true"] .st-next-target { --tall: 72px; }
   #live[data-screen="rest"] .st-next-target .st-none { font-size: 26px; white-space: nowrap; }
+  /* A new lift, before its lesson is over: what's next in one line, the rest of the room is the picture's */
+  #live[data-screen="rest"][data-stills="true"][data-same="false"] .st-next { grid-template-columns: minmax(0, 1fr) auto; }
+  #live[data-screen="rest"][data-stills="true"][data-same="false"] .st-next > .st-next-name { grid-area: 2 / 1; align-self: start; font-size: 22px; line-height: 1.1; white-space: normal; }
+  #live[data-screen="rest"][data-stills="true"][data-same="false"] .st-next > .st-next-target { grid-area: 1 / 2 / 3 / 3; align-self: end; --tall: 40px; margin: 0; }
+  #live[data-screen="rest"][data-stills="true"][data-same="false"] .st-next-target .st-n { font-size: 42px; }
+  .st-lift #live[data-screen="rest"][data-stills="true"][data-same="false"]:not(:has(> .st-load-pick:not([hidden]))) > .st-stills { grid-row: 3 / 9; margin-top: 44px; }
   /* The same lift again: they know what it is, so its two numbers are the big thing */
   #live[data-screen="rest"][data-same="true"] .st-next { margin-top: 4px; }
   #live[data-screen="rest"][data-same="true"] .st-next-name { font-size: 24px; }
@@ -203,24 +206,19 @@
 /* A phone on its side: the same places, with less height to put them in */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-lift main:has(> #live:not([hidden])) { --head: 46px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-label { font-size: 14px; margin-top: 2px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise, #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise[data-long="true"] { font-size: 23px; margin: 0; }
+  #live[data-screen="ready"] > .st-label { font-size: 14px; margin-top: 2px; }
+  #live[data-screen="ready"] > .st-exercise, #live[data-screen="ready"] > .st-exercise[data-long="true"] { font-size: 23px; margin: 0; }
   #live > .st-exercise::after { display: none; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { font-size: 74px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell .st-n { font-size: 50px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { font-size: 26px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-grip { font-size: 16px; margin-top: 4px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > :is(.st-rir, .st-plates) { display: none; }
-  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-done { min-height: 50px; height: 50px; font-size: 21px; }
-  .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > .st-lift-ctl button { min-height: 50px; font-size: 13px; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target :is(.st-n, .st-u) { font-size: 30px; grid-column: auto; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target .st-u { font-size: 14px; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { font-size: 22px; }
-  #live[data-stills="true"]:is([data-screen="set"], [data-screen="ready"]) > .st-grip { font-size: 13px; margin: 0 0 4px; }
+  #live[data-screen="ready"] .st-target .st-n { font-size: 74px; }
+  #live[data-screen="ready"] .st-target > .st-cell ~ .st-cell .st-n { font-size: 50px; }
+  #live[data-screen="ready"] .st-target .st-none { font-size: 26px; }
+  #live[data-screen="ready"] > .st-grip { font-size: 16px; margin-top: 4px; }
+  #live[data-screen="ready"] > :is(.st-rir, .st-plates) { display: none; }
+  .st-lift #live[data-screen="ready"] > .st-done { min-height: 50px; height: 50px; font-size: 21px; }
+  .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 50px; font-size: 13px; }
   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 270px); }
   .st-steps-3 { gap: 4px; }
   .st-steps-3 li, .st-steps-3 li::before { font-size: 14px; }
-  #live > .st-rep { width: 60px; height: 43px; margin-top: 2px; }
   #live[data-screen="rest"] .st-clock { font-size: 74px; }
   #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-clock { font-size: 46px; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }

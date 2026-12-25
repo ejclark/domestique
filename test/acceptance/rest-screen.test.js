@@ -57,10 +57,12 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.match(text('next'), new RegExp(`^New lift: ${NEXT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stills').hidden, false);
-  assert.equal($('stills').childElementCount, stillsOf('db-bench').length + 1, 'the pictures, and one line under them for the lit one');
-  const lit = [...$('stills').children].filter((f) => f.dataset.lit === 'true');
-  assert.equal(lit.length, 1);
-  assert.equal([...$('stills').children].at(-1).textContent, stillsOf('db-bench')[[...$('stills').children].indexOf(lit[0])].say, 'its few words, not four captions at once');
+  const words = () => $('stills').hidden ? null : [...$('stills').children].at(-1).textContent;
+  const seen = [];
+  for (let n = 0; n < 60 && !$('stills').hidden; n++) { if (seen.at(-1) !== words()) seen.push(words()); await advance(1000); }
+  assert.deepEqual(seen, stillsOf('db-bench').map((x) => x.say), 'its lesson: one picture at a time, in order, once');
+  assert.equal($('steps').hidden, false, 'then clean reps, the three steps beside them');
+  assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });
 

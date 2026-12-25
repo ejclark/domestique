@@ -21,7 +21,7 @@
 
 /* Wide windows (strength-wide.css): the right column under the clock, where the check-in was a moment ago */
 @media (orientation: landscape), (min-width: 600px) {
-  #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-column: 2; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
+  #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-column: 3; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
   #live:is([data-screen="ready"], [data-screen="set"]) > .st-ask-box:not([hidden]) { grid-area: 2 / 1 / -1 / -1; align-self: center; margin: 0; padding: 0; border: 0; background: var(--bg); z-index: 1; }
   .st-ask-box:not([data-first="true"]) .st-ask-line { font-size: 17px; line-height: 1.25; margin-bottom: 8px; }
   .st-ask-box:not([data-first="true"]) .st-ask-ways[data-n="2"], .st-ask-box[data-first="true"] .st-ask-ways:is([data-n="2"], [data-n="3"]) { grid-template-columns: 1fr 1fr; }

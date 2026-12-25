@@ -10,7 +10,6 @@
  * The level comes from the lifts already saved: up after a few sessions on different days, back one after a long gap, and at
  * once either way when they say so ("I know this one", "show me"). Everything else a lift's file says stays in its sheet.
  */
-import { repPhase } from './card.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
@@ -74,8 +73,8 @@ export function teachLevel(ex, sessions, now, { weight = null, hid = null } = {}
   return { level, turn: days.length, hidden: Boolean(hid) && new Date(hid).toDateString() === new Date(now).toDateString() };
 }
 
-/** The three short steps for a rest: in every rest while the lift is new, then only before its first set, then not. @param {{ex: string, set: number}} step @returns {string[]} */
-export const stepsNow = (step, { level, hidden }) => (!hidden && (level === 1 || (level === 2 && step.set === 1)) ? stepsOf(step.ex) : []);
+/** The three short steps, beside the figure in the rest before a lift, after its lesson: never between two sets of it. @returns {string[]} */
+export const stepsNow = (ex, { level, hidden }) => (!hidden && level < 3 ? stepsOf(ex) : []);
 
 /** The most a workout asks of a lift, lb. */
 export const weightOf = (steps, ex) => Math.max(0, ...steps.filter((s) => s.ex === ex).map((s) => s.weight ?? 0));
@@ -101,44 +100,10 @@ export function cueFor({ ex, set }, { level, turn, hidden = false }) {
   return level === 3 || hidden ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
 }
 
-/** Slow enough to look at: the way there and back this much longer, and this long a stop at each point there is a still of, seconds. */
-const SLOW = 1.6;
-const STOP = 1.2;
-/** Passing a still's moment this closely lights its ring. */
-const NEAR = 0.04;
-const ease = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
-const unease = (y) => Math.acos(1 - 2 * y) / Math.PI;
-
-/** One slow rep: where the figure is after so many seconds, stopping at each hold on its way. @returns {(sec: number) => number} */
-function slowRep(move, holds) {
-  const [out, back] = move.starts === 'bottom' ? [move.tempo.up, move.tempo.down] : [move.tempo.down, move.tempo.up];
-  const stops = (way) => [...new Set([...holds.filter((h) => h.way === way && h.t > 0 && h.t < 1).map((h) => h.t)])];
-  const legs = [];
-  const leg = (from, to, whole) => { legs.push({ from, to, sec: Math.abs(unease(to) - unease(from)) * whole * SLOW }, { from: to, to, sec: STOP }); return to; };
-  [...stops('out').sort((a, b) => a - b), 1].reduce((from, to) => leg(from, to, out), 0);
-  [...stops('back').sort((a, b) => b - a), 0].reduce((from, to) => leg(from, to, back), 1);
-  const total = legs.reduce((n, l) => n + l.sec, 0);
-  return (sec) => {
-    let s = ((sec % total) + total) % total;
-    const l = legs.find((x) => { if (s < x.sec) return true; s -= x.sec; return false; }) ?? legs.at(-1);
-    if (l.from === l.to) return l.to;
-    const [a, b] = [unease(l.from), unease(l.to)];
-    return ease(a + (b - a) * (s / l.sec));
-  };
-}
-
 /**
- * What the figure does for a count's view (count.js): slow and stopping at the lift's points while they watch, then in step
- * with the count; as it passes each, a ring round what that still is about. Nothing is ringed on a lift they know.
- * @param {object} move @param {ReturnType<import('./count.js').RepCount['view']>} v @param {{level: number}} o
- * @returns {{at: number, ring: string[], sec?: number, phase?: (sec: number) => number}} sec and phase: for a look that shows which way it moves (card.js)
+ * What the figure does for a count's view (count.js): clean reps at the lift's pace, standing still for the 3, 2, 1 and once
+ * the count is full. Nothing is marked or slowed down in a set: how it is done was shown before it (lesson.js).
+ * @param {object} move @param {ReturnType<import('./count.js').RepCount['view']>} v
+ * @returns {{at: number, ring: string[], sec?: number}} sec: in step with the plain loop, so a frame drawn once is played back (card.js)
  */
-export function figureNow(move, v, { level }) {
-  const watching = ['watch', 'switch'].includes(v.state) && level < 3;
-  const holds = watching || level < 3 ? (stillsOf(move.id) ?? []).filter((s) => s.hold) : [];
-  const phase = watching ? slowRep(move, holds.map((s) => s.hold)) : (sec) => repPhase(move.tempo, sec, move.starts);
-  const at = v.moving ? phase(v.at) : 0;
-  const going = v.moving && phase(v.at + 0.05) - at;
-  const here = v.moving && holds.find(({ hold }) => Math.abs(hold.t - at) < NEAR && (hold.t === 0 || hold.t === 1 || !going || (hold.way === 'out') === going > 0));
-  return { at, ring: here ? here.on : [], ...(v.moving && { sec: v.at }), ...(watching && { phase }) }; // in step with the plain loop, a frame drawn once is played back (card.js); a slow rep has a pace of its own
-}
+export const figureNow = (move, v) => ({ at: figureAt(move, v), ring: [], ...(v.moving && { sec: v.at }) });

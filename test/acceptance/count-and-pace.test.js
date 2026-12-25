@@ -9,6 +9,7 @@ import { Pace, planSec, setSec } from '../../src/strength/pace.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { Session } from '../../src/strength/session.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
+import { lessonOf, partAt } from '../../src/strength/lesson.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { atOwnPace, fadeOf, teachLevel, stepsNow, cueFor } from '../../src/strength/teach.js';
 
@@ -314,18 +315,28 @@ test('Q: "Will it hold my old count against me?" Each set says how it was done, 
 
 test('Q: "Got it, get out of my face." It goes for today and proves nothing: tomorrow it is back, a little less each workout', () => {
   const step = { ex: 'db-bench', set: 1 };
+  const steps = (t) => stepsNow('db-bench', t).length;
   const on = (days, o) => teachLevel('db-bench', Array.from({ length: days }, (_, k) => did(3 * k + 2, 'db-bench')), T0, o);
   const now = on(1, { hid: T0 - 60000 });
   assert.deepEqual([now.level, now.hidden], [1, true], 'hidden, and still as new as before');
-  assert.deepEqual(stepsNow(step, now), []);
+  assert.equal(steps(now), 0);
   assert.equal(cueFor(step, now), '', 'the coach leaves it too');
   const next = teachLevel('db-bench', [did(2, 'db-bench')], T0 + 86400000, { hid: T0 });
   assert.deepEqual([next.level, next.hidden], [1, false]);
-  assert.equal(stepsNow(step, next).length, 3);
-  const rests = (t) => [1, 2, 3].map((n) => stepsNow({ ...step, set: n }, t).length);
-  assert.deepEqual([on(1), on(3), on(4)].map(rests), [[3, 3, 3], [3, 0, 0], [0, 0, 0]], 'every rest, then once a workout, then only when asked');
+  assert.equal(steps(next), 3);
+  const parts = (t) => lessonOf('db-bench', t)?.parts.length;
+  assert.deepEqual([on(1), on(3)].map(parts), [4, 1], 'all of the lesson, then only the part that matters most');
+  assert.equal(steps(on(4)), 0, 'then nothing unless asked');
   assert.equal(on(4, { weight: 25 }).level, 2, 'a quarter heavier than last time: a little of it is back');
   assert.equal(on(4, { weight: 22.5 }).level, 3, 'one small step up is not');
   for (const words of ['got it', 'okay got it', 'skip the video']) assert.equal(parseHeard(words)?.type, 'gotit', words);
   assert.equal(parseHeard('got it all'), null);
+});
+
+test('Q: "Does the lesson keep me waiting?" Never: a rest too short for all of it gets the one part that matters, a shorter one none', () => {
+  const at = (room) => lessonOf('db-bench', { room });
+  assert.deepEqual([90, 14, 13, 3.5, 3].map((room) => at(room)?.parts.length ?? 0), [4, 4, 1, 1, 0]);
+  assert.equal(at(10).parts[0].say, cueFor({ ex: 'db-bench', set: 1 }, { level: 1, turn: 0 }), 'the most important one');
+  assert.deepEqual([0, 3.4, 3.6, 13.9, 14.1].map((s) => at(90).parts.indexOf(partAt(at(90), s)?.part)), [0, 0, 1, 3, -1], 'one after the other, once');
+  assert.match(partAt(at(90), 0).part.svg(0), /^<svg/);
 });

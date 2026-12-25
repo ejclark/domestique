@@ -369,9 +369,10 @@ function arrowWords({ lines, at, end, shaft }, drawn) {
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
  * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
+ * clean: just the lift: no mark of how far to go.
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null, clean = false } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -403,7 +404,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (depth && !clean && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   if (typeof more === 'function') P.push(...more(j));
   const big = mode !== 'full';
   const words = []; // arrow words: placed with the figure, kept at their size
@@ -509,7 +510,7 @@ function movingFrame(move, id, opts) {
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
   const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
   const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
-  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? ''].join('|');
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? '', opts.clean ?? ''].join('|');
   if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
   return reel.frames.get(key);
 }

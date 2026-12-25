@@ -11,7 +11,7 @@
  * turn it off, and none of it changes the workout.
  *
  * A lift they know isn't counted (step.own, teach.js): they lift at their own pace, the figure goes on showing the lift, and the
- * rep mark only breathes on each way down. "Count" brings the four stretches back for that lift.
+ * number stays the target. "Count" brings the four stretches back for that lift.
  */
 import { moveFor } from './technique.js';
 import { wayIn } from './getin.js';
@@ -51,8 +51,8 @@ const OWN_GET_IN = 2 / 3;
 export const paceOf = (step) => (step.own ? { rep: ownRepSec(step.ex), getIn: getInSec(step.ex) * OWN_GET_IN } : { rep: repSec(step.ex), getIn: getInSec(step.ex) });
 
 /**
- * How much of the rep's mark is drawn, 0 to 1: half on the way out and half on the way back, as far as the figure has
- * moved. It is whole the moment the number goes up. At their own pace only the way down is drawn: a beat to lower to, and
+ * How far the rep is, 0 to 1: half on the way out and half on the way back, as far as the figure has moved. It is whole the
+ * moment the number goes up. For the light that is to rise with the weights (ADR 0077). At their own pace only the way down counts: a beat to lower to, and
  * nothing on the way up, because nobody is counting. @param {ReturnType<RepCount['view']>} v
  */
 export function repDrawn(v, ex) {

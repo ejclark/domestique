@@ -20,6 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
+import { lessonOf, partAt, REPS_AFTER_SEC } from './lesson.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
@@ -50,7 +51,7 @@ import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawRep, drawSteps, drawStills, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawLesson, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -97,10 +98,12 @@ function seg(host, items, onPick) {
 
 /** How much of this lift is still taught (teach.js). */
 const teach = (ex) => teachLevel(ex, store.sessions, Date.now(), { weight: run && !run.demo ? weightOf(run.session.steps, ex) : null, hid: store.data.known?.[ex] });
-/** A set's own guideline while the lift is not known yet; null for a lift with none written. @returns {string[]|null} */
+/** One short reminder as a set begins: off, so a set is just the lift (Eric was asked, Dec 25). It would be the lift's one guideline for this set. */
+const REMIND = false;
+/** What the screen and the coach still say about how a lift is done; null for a lift with nothing written. @returns {string[]|null} */
 const sayFor = (step) => {
   const say = cueFor(step, teach(step.ex));
-  return say === null ? null : [say].filter(Boolean);
+  return say === null ? null : [REMIND && say].filter(Boolean);
 };
 
 /* ---------- program ---------- */
@@ -622,7 +625,7 @@ const drawAsk = askBox($('ask-box'), {
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
   count: countDo, pace: paceDo, teach: teachDo, counting,
-  /** What to say about how a lift is done. While it is set up its stills are on the screen, so only how to hold it (null); at a set, one guideline. */
+  /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
 };
 
@@ -665,6 +668,16 @@ const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
+/** The lesson for the lift that is coming, once, or the one they asked for; null when there is none or it is over. @param {object|null} v the rest or set-up before it */
+function lessonNow(lift, v, now) {
+  const { level, hidden } = teach(lift.ex);
+  const key = run.look ? `look|${lift.ex}` : v && !hidden && level < 3 ? `${run.session.i}|${lift.ex}` : null;
+  if (run.lesson?.key !== key) run.lesson = key && { key, from: now, plan: lessonOf(lift.ex, run.look ? {} : { level, room: v.phase === 'rest' ? v.restLeftSec - REPS_AFTER_SEC : Infinity }) };
+  const part = run.lesson && partAt(run.lesson.plan, (now - run.lesson.from) / 1000);
+  if (run.look && !part) teachDo('show'); // played through: back to where they were
+  return run.look || key ? part : null;
+}
+
 function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
@@ -680,7 +693,7 @@ function draw() {
     for (const id of ['label', 'rir', 'note', 'answered', 'progress', 'left']) $(id).textContent = '';
     drawTarget($('target'), $('plates'), null);
     drawGrip($('grip'), v.step, []);
-    drawStills($('stills'), null);
+    drawLesson($('stills'), null);
     drawCount(null, false);
     $('live').dataset.stills = 'false';
     $('stage').hidden = true;
@@ -692,30 +705,27 @@ function draw() {
   const now = Date.now();
   const c = v.phase === 'set' && run.count ? run.count.view(now) : null;
   const lift = run.demo ? null : liftNow(v);
-  const fresh = lift && stillsOf(lift.ex) && (v.phase === 'ready' || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)) && teach(lift.ex).level === 1 && !teach(lift.ex).hidden;
+  const before = lift && ((v.phase === 'ready' && run.buddy) || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)); // a lift is coming that isn't the one just done
   if (run.look && run.look !== lift?.ex) run.look = null;
-  const stills = run.look ?? (fresh && (v.phase !== 'ready' || run.buddy) ? lift.ex : null);
+  const lesson = lift ? lessonNow(lift, before ? v : null, now) : null;
+  const stills = Boolean(lesson);
   $('live').dataset.count = c?.state ?? '';
-  $('live').dataset.stills = String(Boolean(stills));
+  $('live').dataset.stills = String(stills);
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
-  const steps = v.phase === 'rest' && lift && !stills ? stepsNow(lift, teach(lift.ex)) : [];
-  if (stills || steps.length) taughtOf(lift.ex)[stills ? 'stills' : 'steps'] = true;
+  const steps = v.phase === 'rest' && before && !stills ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  if (stills || steps.length) taughtOf(lift.ex)[stills ? 'lesson' : 'steps'] = true;
   drawSteps($('steps'), steps);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
-  drawStills($('stills'), stills);
+  drawLesson($('stills'), lesson);
   drawCount(c, v.phase === 'set' && !run.demo && !stills);
-  drawRep(stills ? null : c, v.step?.ex);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
-    const t = id && stillsOf(id) ? teach(id) : null;
-    const level = t && !t.hidden ? t.level : 3;
     showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
-      if (now) drawRep(now, id); // the rep's own mark, at every frame of the figure
-      return now ? figureNow(move, now, { level }) : { at: 0, ring: [] };
+      return now ? figureNow(move, now) : { at: 0, ring: [] };
     } : null);
   };
   if (v.phase === 'ready' && run.buddy) {
@@ -779,7 +789,7 @@ function draw() {
   const ahead = vm.screen === 'rest' && (!ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
   figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
-  $('rest-ctl').hidden = vm.screen !== 'rest';
+  $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {
     const held = b ? heldWord(b) : '';
     $('clock').textContent = held || vm.clock;
@@ -867,19 +877,19 @@ function drawLiftCtl(v, question) {
   $('how').textContent = $('live').dataset.stills === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
   $('undo').hidden = v.phase !== 'rest';
-  if (optionsAt !== run.session.i) optionsAt = null; // folded again with the next set
-  const open = v.phase !== 'rest' || optionsAt !== null || Boolean(run.session.dropped);
+  if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
+  const open = v.phase === 'ready' || optionsAt !== null || Boolean(run.session.dropped);
   $('live').dataset.options = String(open);
   $('options').textContent = open ? 'Close' : 'Options';
   $('options').setAttribute('aria-expanded', String(open));
 }
 
-/** What a rest keeps folded, by tap or by voice: its options, or the set just done to put right. @returns {boolean} */
+/** What a rest or a set keeps folded, by tap or by voice: its options, or the set just done to put right. @returns {boolean} */
 function restOpen(what) {
   const v = run?.session.view(Date.now());
-  if (v?.phase !== 'rest' || (what === 'fixset' && !canFix(v))) return false;
+  if (!['rest', 'set'].includes(v?.phase) || (what === 'fixset' && !canFix(v))) return false;
   if (what === 'fixset') run.open = run.session.i;
-  optionsAt = what === 'options' && optionsAt === null ? run.session.i : null;
+  optionsAt = what === 'options' && optionsAt === null ? `${v.phase}${run.session.i}` : null;
   draw();
   return true;
 }
