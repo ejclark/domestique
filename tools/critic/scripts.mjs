@@ -61,9 +61,10 @@ export async function LIFT(w) {
       seen.add(lift);
       if (sets === 1) {
         await motion(w, 'the set, moving');
-        if (!await tap('how')) throw new Error('the walk found no way to look up how a lift is done (tools/critic/scripts.mjs)');
+        const button = await tap('how');
+        if (!button) await say('show me'); // hands free, no buttons on a set: he asks
         await pass(2);
-        if (!await p.evaluate(shown('tech'))) { await take('after asking how'); await pass(8); await tap('how'); await pass(2); } // shown in place first, the whole sheet on the second tap
+        if (!await p.evaluate(shown('tech'))) { await take('after asking how'); await pass(8); if (button) await tap('how'); await pass(2); } // shown in place first, the whole sheet on the second tap
         if (await p.evaluate(shown('tech'))) {
           const size = await p.evaluate(`(() => { const s = document.getElementById('tech'); const c = document.getElementById('tech-cards'); return { down: Math.round(10 * Math.max(s.scrollHeight, document.documentElement.scrollHeight) / innerHeight) / 10, across: Math.round(10 * c.scrollWidth / c.clientWidth) / 10, words: s.innerText.split(/\\s+/).length }; })()`);
           await take('the whole page on how to do it');
