@@ -21,6 +21,7 @@ import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, cloc
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
 import { filmFor, filmOf } from './film.js';
+import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
@@ -51,7 +52,7 @@ import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -478,6 +479,7 @@ const teaching = () => !$('steps').hidden;
 function teachDo(what) {
   const step = run && !run.demo && liftNow(run.session.view(Date.now()));
   if (!step) return false;
+  if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
   if (what === 'options' || what === 'fixset') return restOpen(what);
   if (what !== 'show') {
     if (what !== 'known' && !teaching()) return false;
@@ -694,6 +696,7 @@ function draw() {
   if (!run) return;
   const v = run.session.view(Date.now());
   const question = questionOf(run);
+  drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
   drawStill(run.demo ? null : v);
@@ -894,6 +897,22 @@ function drawLiftCtl(v, question) {
   $('live').dataset.options = String(open);
   $('options').textContent = open ? 'Close' : 'Options';
   $('options').setAttribute('aria-expanded', String(open));
+}
+
+/** Any touch, mouse or key: the buttons are back for a while (hands-free.js). */
+let touchedAt = null;
+let listAt = 0; // when "options" was said
+for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
+
+/** Buttons, or the whole screen for the lift. */
+function drawHands(v, question) {
+  const now = Date.now();
+  const { free, buttons } = handsFree({ phase: v.phase, hears: !run.demo && buddy.hears(), touchedAt, now });
+  run.free = free;
+  $('live').dataset.hands = free ? 'free' : 'on';
+  $('live').dataset.buttons = String(buttons);
+  if (now - listAt >= LIST_MS || !free || question || run.open === run.session.i) listAt = 0; // a question to answer goes first
+  drawCanSay($('can-say'), listAt ? canSay({ phase: v.phase, counting: Boolean(run.count && !run.count.isOff && !run.count.own), canFix: canFix(v) }) : [], buddy.view()?.named ? 'coach' : '');
 }
 
 /** What a rest or a set keeps folded, by tap or by voice: its options, or the set just done to put right. @returns {boolean} */

@@ -167,6 +167,8 @@ export function world(opts = {}) {
       return t + w.length * 330 + 450;
     },
     noise(text) { if (rec) send(rec, text, true); },
+    /** The microphone is taken away, for good: blocked, or another app has it. */
+    die() { opts.mic = 'blocked'; rec?.finish('not-allowed'); },
   };
   const heard = [];
 

@@ -20,14 +20,18 @@ export const LOOK = `(() => {
   const seen = (e) => e.getClientRects().length > 0 && !off(e);
   const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
-  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
+  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
   const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
   /** Past the window, or past a parent that cuts what sticks out. A line of text has air round its letters. */
   const cut = boxes.filter(([, b, e]) => { let [l, r, t, m] = [0, W, 0, H]; for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).overflowX !== 'visible' && !n.closest('svg')) { const p = n.getBoundingClientRect(); [l, r, t, m] = [Math.max(l, p.left), Math.min(r, p.right), Math.max(t, p.top), Math.min(m, p.bottom)]; } const air = e.tagName === 'BUTTON' ? 1 : b.height * 0.2; return b.left < l - 5 || b.right > r + 1 || b.top < t - air || b.bottom > m + air; }).map(([w]) => w);
+  /** The edges, with the buttons that step back while the microphone works (hands-free.js): their room is still theirs. */
+  const across = boxes.map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
   /** Something else lies over it: a word nobody can read. */
   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
-  return { under, steps, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...boxes.map(([, b]) => b.left))), right: Math.round(W - Math.max(...boxes.map(([, b]) => b.right))) };
+  /** A question and its answers are no controls. */
+  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+  return { under, steps, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -38,6 +42,7 @@ export const faults = (v) => [
   ...(/^(set|rest)/.test(v.screen) && v.words.length > MOST_WORDS ? [`${v.words.length} words: ${v.words.join(' ')}`] : []),
   ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > STEP_WORDS) ? [`steps: ${v.steps.join(', ')}`] : []),
+  ...(v.buttons.length && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
@@ -102,3 +107,56 @@ const walk = (name, store) => ({
 
 export const liftScreensScenario = walk('every lifting screen: a dozen words, nothing cut, lifts still new');
 export const liftScreensKnownScenario = walk('every lifting screen: a dozen words, nothing cut, lifts they know', known);
+
+/** The microphone runs the screen while it works, and never strands anyone when it stops (hands-free.js). */
+export const liftHandsScenario = {
+  name: 'no buttons while the microphone works, and back at once when it dies',
+  async run(p, base) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    await p.go(`${base}strength.html?day=easy`);
+    await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
+    const say = async (t) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(4000); };
+    const is = (s) => p.evaluate(`document.getElementById('live').dataset.screen === '${s}'`);
+    const intoSet = async () => { for (let k = 0; k < 14 && !(await is('set')); k += 1) await say(await p.evaluate(`!document.getElementById('ask-box').hidden`) ? 'no' : 'ready'); };
+    const look = async () => { await new Promise((ok) => setTimeout(ok, 350)); return p.evaluate(LOOK); }; // they fade
+    const must = (ok, why) => { if (!ok) throw new Error(why); };
+    const place = () => p.evaluate(`(() => { const b = document.getElementById('stage').getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(); })()`);
+    for (const size of [SIZES[2], SIZES[5], SIZES[6]]) {
+      await p.send('Emulation.setDeviceMetricsOverride', size);
+      await p.send('Emulation.setTouchEmulationEnabled', { enabled: size.mobile });
+      await run(300);
+      if (size === SIZES[2]) { await p.evaluate(`document.getElementById('start').click()`); await run(12000); }
+      for (const screen of ['set', 'rest']) {
+        if (screen === 'set') await intoSet(); else await say('done');
+        must(await is(screen), `not in a ${screen}`);
+        const none = await look();
+        must(!none.buttons.length, `${screen}: ${none.buttons.join(', ')} drawn while it listens`);
+        const before = await place();
+        await p.evaluate(`dispatchEvent(new PointerEvent('pointermove'))`);
+        await run(300);
+        const near = await look();
+        must(near.buttons.includes(screen === 'set' ? 'done' : 'skip') && near.buttons.includes('finish'), `${screen}: a touch brings back only ${near.buttons.join(', ')}`);
+        must(await place() === before, `${screen}: the picture moved when the buttons came back`);
+        const sizes = await p.evaluate(`[...document.querySelectorAll('#rest-ctl button')].filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x'); })`);
+        must(new Set(sizes).size === 1, `${screen}: buttons of different sizes: ${sizes.join(' ')}`);
+        await run(7000);
+        must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
+        await say('options');
+        must(await p.evaluate(`!document.getElementById('can-say').hidden && document.getElementById('can-say').children.length > 4`), `${screen}: "options" lists nothing`);
+        const listed = faults(await look());
+        must(!listed.length, `${screen}, options: ${listed.join('; ')}`);
+        await run(10000);
+        must(await p.evaluate(`document.getElementById('can-say').hidden`), `${screen}: the list stays`);
+      }
+    }
+    await intoSet();
+    await p.evaluate(`rehearsal.ear.die()`);
+    await run(1000);
+    must((await look()).buttons.includes('done'), 'the microphone died and there is no way to end the set');
+    await p.evaluate(`document.getElementById('done').click()`);
+    await run(9000);
+    must((await look()).buttons.includes('skip'), 'no buttons in the rest after the microphone died');
+    return { sizes: 3 };
+  },
+};

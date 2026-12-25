@@ -100,6 +100,8 @@
   .st-lift #live[data-screen="rest"] > .st-stage { grid-row: 3 / 7; margin-top: 44px; } /* from just under the line that says what is next */
   .st-lift #live[data-screen="rest"]:not(:has(> .st-load-pick:not([hidden]))) > .st-stage { grid-row: 3 / 8; } /* no weight to pick: that row is the picture's too */
   .st-lift #live[data-screen="rest"][data-options="false"]:not(:has(> .st-load-pick:not([hidden]))) > .st-stage { grid-row: 3 / 9; }
+  .st-lift #live[data-screen="rest"][data-hands="free"] > .st-stage { grid-row: 3 / 9; } /* the buttons lie over it when they come */
+  #live[data-screen="rest"][data-hands="free"] > :is(.st-load-pick, .st-lift-ctl) { z-index: 1; background: var(--bg); }
   #live[data-screen="rest"] > .st-load-pick { grid-area: slot; margin: 0; padding: 8px 0 0; border: 0; }
   #live[data-screen="rest"] > .st-ask { grid-column: 3; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
   #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-talk { display: none; }

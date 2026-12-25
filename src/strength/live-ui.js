@@ -172,6 +172,12 @@ export function drawSteps(host, says, on = -1) {
   host.dataset.on = String(on >= 0);
 }
 
+/** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
+export function drawCanSay(host, says, first = '') {
+  host.hidden = !says.length;
+  show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
+}
+
 /** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
 export function drawNext(words, step, { from = null, kit, say = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
