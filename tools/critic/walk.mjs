@@ -39,11 +39,11 @@ const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[
 export const codeHash = (picture, code) => createHash('sha256').update(`${picture}:${String(code).toUpperCase()}`).digest('hex').slice(0, 16);
 
 /** The lifting page as the owner's laptop serves it, with somebody made up to think for the coach. */
-export async function laptop(root) {
+export async function laptop(root, { practice = true } = {}) {
   const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')).href);
   const port = 30000 + Math.floor(Math.random() * 20000);
   const say = "Here I answer you in my own words.";
-  const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({ kept: [], open: false }) }, ask: async () => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 1900 } }) });
+  const local = createLocal({ root, port, practice, keeper: { save: async () => ({ kept: [], open: false }) }, ask: async () => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 1900 } }) });
   await local.listen();
   return { url: `http://localhost:${port}/`, close: () => { local.server.closeAllConnections(); local.server.close(); } };
 }
