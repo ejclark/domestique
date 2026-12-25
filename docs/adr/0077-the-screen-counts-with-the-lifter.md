@@ -31,8 +31,8 @@ long to scroll and wordy, at the moment it is needed most.
   bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
   when it has to move, with "flat" or its angle on it (`bench-set.js`).
 - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
-  itself, so no lift reaches over a number. **One line of text at a time.** A guideline of the lift stands at a ring on the part it
-  is about (`cue-tag.js`); everything else shares the foot line (`restFoot`): how to hold it, an answer, a question. While something is said there the
+  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
+  a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
   figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
   may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
 - **What the last set is kept as stands under the clock, quietly**, with the words that put it right; a touch opens it. Unfolded options
@@ -44,7 +44,7 @@ long to scroll and wordy, at the moment it is needed most.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
 - **Changed Dec 25, the set the owner picked on his TV:** numbers top left with a clean bar under them, the lifter alone on the floor line, one line of
-  words under it. The seconds to the first rep, "Go" and the reps share one place and one size (no 3, 2, 1 over the figure, no "Set 2" over the whole
+  words under it. That place holds reps only, dim until there is one ("3" was read as three reps); the seconds to the first rep and "Go" stand big under the floor (no 3, 2, 1 over the figure, no "Set 2" over the whole
   screen before a counted set). The bar fills whole reps, so it always agrees with the number; bars have a clean edge, and the brush stays under titles.
   The figure gets in as they do and stands still from a second before the 3, 2, 1. Set, rest and what stands before the first set share their columns
   and floor (`strength-set.css`). In a set last time's reps are the only other mark, a notch in the bar until they are passed (`last-time.js`).

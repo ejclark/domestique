@@ -130,7 +130,7 @@ export const WALKS = [
     await h.say('start light');
     await h.until('!speechSynthesis.speaking', 30);
     await snap('ready-first', 'Your very first lift is about to begin. You stand 3 metres from the screen.');
-    await h.say('ready');
+    for (let n = 0; n < 4 && !(await h.is(`${screen} === 'set'`)); n += 1) await h.say('ready'); // a phone may still be talking over the first one
     await h.run(3);
     await snap('set-getting-in', 'The first set starts in a few seconds.');
     await h.until(counts('lead'), 30);

@@ -75,7 +75,7 @@
   .st-lift #live[data-screen="set"] > .st-bar, .st-lift #live[data-screen="ready"] > .st-bar { grid-area: bar; }
   .st-lift #live[data-screen="set"] > .st-track, .st-lift #live[data-screen="ready"] > .st-track { grid-area: track; }
   .st-lift #live[data-screen="set"] > .st-bar > #finish { margin-left: auto; } /* the way out stays in its corner when the time beside it is folded */
-  .st-lift #live[data-screen="set"] > .st-stage { grid-area: 5 / 1 / 7 / -1; }
+  .st-lift #live[data-screen="set"] > .st-stage { grid-area: 6 / 1 / 7 / -1; } /* under the bar: a standing head reached into it */
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; grid-template-columns: 1fr; }
   .st-lift #live[data-screen="set"] > .st-done { grid-area: done; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 6px 0 0; }
