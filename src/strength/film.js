@@ -8,13 +8,14 @@
  * sec is where the clean reps begin. at(t): where the rep is, 0 (its start) to 1 (its far end). step(t): which of `steps` it is
  * showing, or -1. without(t): the same film with the rest of its teaching sent away at t. How it moves is card.js, getin.js and leadin.js; the words are teaching/'s. figure-clock.js gives it its time.
  */
-import { stillsOf } from './teach.js';
+import { taughtIn } from './teach.js';
+import { repSec } from './count.js';
 import { teachingFor } from './teaching/index.js';
 import { moveFor } from './technique.js';
-import { cardSvg, farCard, backCard, repBox, repPhase, jointsOf, viewOf, reach, PIC } from './card.js';
-import { FLOOR } from './figure.js';
-import { wayIn, wayFrame, wayScene, waySvg, STEP_S } from './getin.js';
+import { cardSvg, farCard, backCard, repBox, repPhase, jointsOf, viewOf, PIC } from './card.js';
+import { wayIn, wayFrame, waySvg, STEP_S } from './getin.js';
 import { fromStart } from './leadin.js';
+import { passage, wayBox, onCard } from './passage.js';
 
 /** Our own numbers, seconds: standing still before it starts, the slow way from one end of the rep to the other, and a look at each point. */
 export const STAND_SEC = 0.8;
@@ -33,34 +34,24 @@ const placeOf = (move, at) => (typeof at === 'number' ? at : at === farCard(move
 
 /** The guidelines to stop at, in the rep's own order: at most the three the coach says too. */
 function pointsOf(ex, move, core) {
-  const all = (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s, step) => ({ step, say: s.say, on: s.on, to: placeOf(move, s.at) })).filter((p) => p.to !== null);
+  const all = taughtIn(ex).map((s, step) => ({ step, say: s.say, on: s.on, to: placeOf(move, s.at) })).filter((p) => p.to !== null);
   const first = teachingFor(ex)?.first.say;
   return core ? all.filter((p) => p.say === first).slice(0, 1) : all;
 }
 
-const boxes = new Map();
-/** Room for the way in and the rep, as [x, y, w, h]. */
-function boxOf(move, lead) {
-  if (!boxes.has(move.id)) {
-    const n = wayIn(lead).length - 1;
-    const all = Array.from({ length: n * 3 + 1 }, (_, k) => wayScene(lead, k / 3).slice(2)).flat().filter((p) => p.k !== 'text').map(reach);
-    const [x0, x1, y0] = [Math.min(...all.map((b) => b[0])) - 6, Math.max(...all.map((b) => b[2])) + 6, Math.min(...all.map((b) => b[1])) - 4];
-    boxes.set(move.id, [x0, y0, x1 - x0, FLOOR + 15 - y0]);
-  }
-  return boxes.get(move.id);
-}
-
 /**
- * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; cut: they
- *   sent it away at this second: the move under way is finished, and the clean reps follow
- * @returns {{ex: string, sec: number, without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
+ * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; from: the lift
+ *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
+ * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity } = {}) {
+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC } = {}) {
+  const pass = from && passage(from, ex);
+  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2 }));
   const move = moveFor(ex);
   if (!move) return null;
   const way = lead && viewOf(move, 'start') !== 'front' ? fromStart(move) : null; // a rep seen from the front starts there: turning the camera would be a cut
   const n = way ? wayIn(way).length - 1 : 0;
-  const inSec = way ? STAND_SEC + n * STEP_S : 0;
+  const inSec = way ? stand + n * STEP_S : 0;
   const legs = []; // the slow rep: { t0, t1, a, b } moving, then a look until t2
   let t = inSec;
   let was = 0;
@@ -82,17 +73,17 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity } = {}) 
   const legAt = (s) => (s < inSec || s >= sec ? null : legs.find((l) => s < l.t2) ?? null);
   /** Along the way in: every key passed without coming to a stop. */
   const wayAt = (s) => {
-    const x = clamp((s - STAND_SEC) / (n * STEP_S)) * n;
+    const x = clamp((s - stand) / (n * STEP_S)) * n;
     const i = Math.min(Math.floor(x), n - 1);
     return i + lerp(x - i, ease(x - i), 0.6);
   };
   const rep = repBox(move).split(' ').map(Number);
   /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps. */
-  const box = (s) => (way ? boxOf(move, way).map((v, k) => lerp(v, rep[k], ease(s / inSec))) : rep).map((v) => v.toFixed(2)).join(' ');
+  const box = (s) => (way ? wayBox(move).map((v, k) => lerp(v, rep[k], ease(s / inSec))) : rep).map((v) => v.toFixed(2)).join(' ');
   return {
-    ex, sec, at, without: (s) => filmOf(ex, { lead, teach, cut: s }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand }),
     step: (s) => legAt(s)?.step ?? -1,
-    joints: (s) => (s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
+    joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),
     svg: (s) => {
       if (s < inSec) return waySvg(way, wayAt(s)).replace(`0 0 ${PIC} ${PIC}`, box(s));
@@ -103,10 +94,36 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity } = {}) 
   };
 }
 
+/** The way over from the last lift, then the next lift's own film: one film. over(t): the finished lift is still what it is about. */
+function joined(pass, film) {
+  const at = (t, a, b) => (t < pass.sec ? a(t) : b(t - pass.sec));
+  return {
+    ex: film.ex, sec: pass.sec + film.sec, rep: film.rep, over: (t) => t < pass.over,
+    at: (t) => at(t, () => 0, film.at), step: (t) => at(t, () => -1, film.step),
+    without: (t) => joined(pass, film.without(Math.max(0, t - pass.sec))),
+    joints: (t) => at(t, pass.joints, film.joints), box: (t) => at(t, pass.box, film.box), svg: (t) => at(t, pass.svg, film.svg),
+  };
+}
+
+/**
+ * The clean reps counted, so that the last one ends as the rest does: whole reps only, and stood still for the part of one that
+ * is left over. More time than the set takes: the first ones go by without a number.
+ * @param {number} left seconds of rest when they begin @returns {{wait: number, skip: number}}
+ */
+export function countdown({ rep }, reps, left) {
+  const whole = Math.floor(left / rep);
+  return { wait: left - whole * rep, skip: Math.max(0, whole - reps) };
+}
+/** The number to show t seconds in, 0 for none. */
+export function repShown({ sec, rep }, { skip }, reps, t) {
+  const n = Math.floor((t - sec) / rep + 1e-6) - skip;
+  return t < sec || n > reps ? 0 : Math.max(0, n);
+}
+
 /** The film there is time for before a set. A rest too short for the way in goes without it; one too short for every guideline shows the one that matters most. The rest is never made longer for it. @param {{level: number, hidden?: boolean, room: number}} o */
-export function filmFor(ex, { level, hidden = false, room }) {
-  if (level === 3 || hidden) return filmOf(ex);
-  const full = level === 1 ? 'all' : 'core';
-  const picks = [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}];
-  return picks.map((o) => filmOf(ex, o)).find((f) => !f || f.sec === 0 || f.sec <= room - REPS_AFTER_SEC) ?? null;
+export function filmFor(ex, { level, hidden = false, room, from = null }) {
+  const full = level === 3 || hidden ? null : level === 1 ? 'all' : 'core';
+  const own = full ? [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}] : [{}];
+  const over = from ? [{ from, teach: full }, { from, teach: full && 'core' }, { from }] : [];
+  return [...over, ...own].map((o) => filmOf(ex, o)).find((f, k) => !f || (f.sec === 0 || f.sec <= room - REPS_AFTER_SEC) && (k >= over.length || f.over)) ?? null;
 }

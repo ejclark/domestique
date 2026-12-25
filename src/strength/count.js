@@ -120,9 +120,9 @@ export class RepCount {
     return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps };
   }
 
-  /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, or one side at a time). */
+  /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or one side at a time). */
   sofar(now) {
-    return this.isOff || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
+    return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
   /** From the 3, 2, 1 again, on the side they are on. */
@@ -146,6 +146,15 @@ export class RepCount {
   slip(ms) {
     this.start += ms;
     this.first += ms;
+  }
+
+  /** They looked something up in the middle of the set and are back: the reps they had stand, and a 3, 2, 1 before the next one. */
+  back(now, lead = LEAD) {
+    if (this.isOff || this.own) return;
+    this.turn(now);
+    if (this.done(now) >= this.of && !this.open) return; // finished before they looked
+    this.from = Math.max(this.from, Math.floor(this.done(now)));
+    this.first = Math.max(this.first, now + lead * 1000);
   }
 
   /** Slower (above 1) or faster from here on, without the number jumping. */

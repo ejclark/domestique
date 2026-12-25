@@ -191,7 +191,19 @@ test('a slower lifter: it learns their own times and settles, without hopping ab
   const half = r.seen.filter((v) => v.t < T0 + (r.end - T0) * 0.6).at(-1);
   assert.ok(Math.abs(min(half.doneAt - r.end)) <= 2.5, `past the middle it was ${min(half.doneAt - r.end)} min off`);
   assert.ok(r.seen.length <= 7, `${r.seen.length} different times`);
-  for (let i = 1; i < r.seen.length; i += 1) assert.ok(r.seen[i].doneAt - r.seen[i - 1].doneAt >= 60000, 'a move is at least a minute');
+  for (let i = 1; i < r.seen.length; i += 1) assert.ok(r.seen[i].doneAt - r.seen[i - 1].doneAt >= 120000, 'it holds still for less than two minutes');
+});
+
+test('Q: "6:12, 6:13, 6:12?" The finish time never flips by a minute, before the start or after, whoever lifts', () => {
+  for (const o of [{}, { slow: 4 }, { slow: -4 }, { odd: { 2: 50, 5: 70 } }, { rest: 20 }]) {
+    const { seen } = walk(o);
+    for (let i = 1; i < seen.length; i += 1) assert.ok(Math.abs(seen[i].doneAt - seen[i - 1].doneAt) >= 120000, `${JSON.stringify(o)}: moved ${min(seen[i].doneAt - seen[i - 1].doneAt)} min`);
+  }
+  const s = new Session(steps());
+  const pace = new Pace(s.steps, T0);
+  const first = pace.shown;
+  for (let t = 0; t <= 100000; t += 5000) pace.hold(s.steps, T0 + t);
+  assert.equal(pace.shown, first, 'under two minutes at the set-up screen leaves it alone');
 });
 
 test('six minutes on the phone in the middle of a set: said once, with two ways to get it back and one to leave it', () => {
@@ -297,7 +309,7 @@ test('Q: "When does it stop teaching me?" By workouts, lift by lift: a curl afte
   const days = [2, 5, 8].map((d) => did(d, 'db-bench', 'curl'));
   const own = (sessions) => [...new Set(atOwnPace(steps, sessions, T0).filter((s) => s.own).map((s) => s.ex))];
   assert.deepEqual(own(days), ['curl']);
-  assert.deepEqual(own([...days, did(11, 'db-bench', 'curl')]), ['db-bench', 'curl']);
+  assert.deepEqual(own([...days, did(11, 'db-bench', 'curl'), did(14, 'db-bench', 'curl')]), ['curl'], 'on the bench the count is heard, not seen: it stays');
   assert.deepEqual(own(days.map((s) => ({ ...s, at: s.at - 40 * 86400000 }))), [], 'five weeks away: the help is back');
   assert.ok(planSec(atOwnPace(steps, days, T0)) < planSec(steps), 'and the finish time knows it');
 });

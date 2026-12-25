@@ -201,7 +201,7 @@ export function showDemo(id, where = null) {
       const by = figureClock.frame(Date.now());
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
-      host.shown = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves

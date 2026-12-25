@@ -24,7 +24,9 @@ import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
+import { benchChange } from './bench-set.js';
 import { finds } from './next-load.js';
+import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 
@@ -38,6 +40,8 @@ export const FEEDBACK_MORE_MS = 12000;
 /** Let them breathe before asking how it went. */
 export const BREATH_MS = 12000;
 export const LAST_BREATH_MS = 8000;
+/** A set is never over this soon after it began: a "done" then was meant for the one before (chaos seed 20068: a set nobody did was saved). */
+export const TOO_SOON_MS = 8000;
 /** A quiet lifter gets one easy opener this long after the question, on every other long rest. */
 /** The clock keeps this much rest in hand while they talk or set up, for at most this long in one rest. */
 export const HOLD_SEC = 12;
@@ -120,6 +124,9 @@ export class Buddy {
     this.lastFeedback = null;
     this.spend = { calls: 0, usd: 0 };
     this.taughtAt = Infinity;
+    this.cutShort = false; // the set just done was over long before its reps could be
+    this.doubt = null; // the set whose "done" came before its first rep, asked about once
+    this.backIn = null; // the set they said wasn't done after all
     this.told = new Set(); // troubles said aloud once
   }
 
@@ -147,7 +154,13 @@ export class Buddy {
     if (this.check?.asks) {
       this.checking = true;
       this.reply(`${this.preflight} ${W.CHECK_LINE}`.trim());
-    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true))}`);
+    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true), this.bench())}`);
+  }
+
+  /** Which number the bench goes on for the set that comes, when that is not how it stands. */
+  bench() {
+    const { steps, i, phase } = this.session;
+    return benchChange(steps, phase === 'rest' ? i + 1 : i)?.say ?? '';
   }
 
   /** The next line of the question about what hurts: said, and never written down. */
@@ -192,7 +205,7 @@ export class Buddy {
       if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
     }
-    this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true })} ${W.READY}`);
+    this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() })} ${W.READY}`);
   }
 
   /** Session events (session.js), after the page has chimed and buzzed them. @param {object[]} evs */
@@ -227,6 +240,7 @@ export class Buddy {
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
       this.over();
+      this.cutShort = this.wasShort(ev.step);
       const { next, step, sec } = ev;
       const first = this.canHear && !this.seen.has(next.ex);
       const dial = this.redial(next); // hands on the dials: nothing starts over that either
@@ -238,7 +252,7 @@ export class Buddy {
       this.saidDone = true;
       this.fewer = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
-      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
+      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench() }));
       this.rushed();
     } else if (ev.type === 'rest-call') {
       // the clock on the screen says it: the next word is the ten-second call
@@ -252,6 +266,7 @@ export class Buddy {
       if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: known, gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })));
     } else if (ev.type === 'ask-last') {
       this.over();
+      this.cutShort = this.wasShort(ev.step);
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.fewer = false;
@@ -269,6 +284,7 @@ export class Buddy {
       this.reply(W.againLine(ev.step, this.kit, this.guide(ev.step, false)), { passing: true });
     } else if (ev.type === 'rest-added') this.reply('30 more seconds.', { passing: true });
     else if (ev.type === 'undone') {
+      this.backIn = this.session.i;
       this.rest = null;
       this.queue = [];
       this.setAt = t;
@@ -514,17 +530,36 @@ export class Buddy {
     return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 
+  /** Is a set on that they can have finished? One they went back to may be nearly over. */
+  setCanEnd(t = this.now()) {
+    return this.session.phase === 'set' && (this.backIn === this.session.i || t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS);
+  }
+
+  /** Not even two thirds of the time those reps take: "one" to "how many did you get" is then one rep, not one left. */
+  wasShort(step) {
+    const { setAt, clocked, getIn } = this.session;
+    return Boolean(clocked && setAt) && this.now() - setAt < getIn(step) * 1000 + (setMs(step) * 2) / 3;
+  }
+
+  /** No time yet for one rep by the count: whoever started ahead of it says so once more (chaos seed 20068, "done" over our own "Go"). */
+  hardlyBegun(t = this.now()) {
+    const { phase, i, step, setAt } = this.session;
+    if (phase !== 'set' || [this.doubt, this.backIn].includes(i) || !this.counting()) return false;
+    const { rep, getIn } = paceOf(step);
+    return t - (setAt ?? this.setAt) < (getIn + rep) * 1000;
+  }
+
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */
   uncalled(text, t) {
     const word = { done: 'done', ready: 'ready' }[parseHeard(text)?.type];
-    const due = word === 'done' ? this.session.phase === 'set' && t - this.setAt > 8000 : word === 'ready' && (this.session.phase === 'ready' || this.rest?.gate);
+    const due = word === 'done' ? this.setCanEnd(t) : word === 'ready' && (this.session.phase === 'ready' || this.rest?.gate);
     if (due && wordsIn(text) <= 3) this.answer = { text: sayName(`Say ${word}.`), set: this.session.phase === 'set' ? this.session.i : null, nudge: true };
   }
 
   /** Our own "say ready" and their "ready" look the same; on its own, while a command is due, it is theirs. */
   answers(text) {
     const type = parseHeard(text)?.type;
-    return ['ready', 'skip', 'more', 'resume'].includes(type) || (type === 'done' && this.session.phase === 'set' && this.now() - this.setAt > 8000);
+    return ['ready', 'skip', 'more', 'resume'].includes(type) || (type === 'done' && this.setCanEnd());
   }
 
   /** Said over our own question, with a word from it, before we had got that far: theirs. */
@@ -645,7 +680,7 @@ export class Buddy {
     if (reply.act === 'more') this.session.addRest(30, this.now());
     if (reply.act === 'skip') this.skipLift(this.paused?.ex ?? this.session.next?.ex);
     if (reply.act === 'resume' && this.paused && this.paused.why !== 'unwell') this.paused = null;
-    if (reply.act === 'done' && this.session.phase === 'set') this.play(this.session.done(this.now()));
+    if (reply.act === 'done' && this.setCanEnd()) this.play(this.session.done(this.now()));
     this.remember(said, words);
     if (words && !late) this.reply(words);
   }
@@ -704,7 +739,7 @@ export class Buddy {
   countedOut() {
     if (this.nudged || this.now() - this.wordsAt < 5000) return;
     this.nudged = true;
-    this.reply(`That's ${this.session.step.reps}. Say done.`, { passing: true });
+    this.reply(`That's ${this.session.step.reps}. ${this.saidDone ? 'Through?' : 'Say done.'}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
 
   speak(item, urgent = false) {
@@ -762,7 +797,7 @@ export class Buddy {
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
     this.keepClock(t, speaking);
-    if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - this.setAt > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
+    if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
       this.nudged = true;
       this.reply('Still going? Say done.', { passing: true });
     }

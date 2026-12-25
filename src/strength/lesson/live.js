@@ -44,15 +44,15 @@ export class Lessons {
   /** Does this lift wait for them to say when, with no microphone too? Its lesson comes before anything else today. */
   waits(ex, hidden) { return Boolean(!hidden && this.of(ex)?.lesson); }
 
-  /** @param {{ex: string, look?: boolean, before?: boolean, hidden?: boolean, room?: number}} o look: they asked; before: it is the lift that comes next, and not yet begun; room: seconds of rest left */
-  film({ ex, look = false, before = false, hidden = false, room = Infinity }) {
+  /** @param {{ex: string, look?: boolean, before?: boolean, hidden?: boolean, room?: number, from?: string|null}} o from: the lift just finished, to walk over from; look: they asked; before: it is the lift that comes next, and not yet begun; room: seconds of rest left */
+  film({ ex, look = false, before = false, hidden = false, room = Infinity, from = null }) {
     if (!ON.includes(ex)) return undefined;
     const way = this.still ? 'right' : 'mend';
     if (look) return lessonFilm(askedFor(ex, this.sessions, this.now(), { felt: lastFelt(this.storage, ex) }), { way });
     const { lesson, first } = this.of(ex);
     const left = room - (this.due ? ROOM_SEC : 0);
-    if (before && lesson && !hidden && !this.seen.has(ex)) return filmFor(lesson, { first, room: left, way }) ?? lessonFilm(lesson, { way });
-    return plainFilm(ex, { level: 3, hidden: hidden || this.seen.has(ex) || !before, room: left });
+    if (before && lesson && !hidden && !this.seen.has(ex)) return filmFor(lesson, { first, room: left, way, from }) ?? lessonFilm(lesson, { way });
+    return plainFilm(ex, { level: 3, hidden: hidden || this.seen.has(ex) || !before, room: left, from });
   }
 
   /** @param {{film: object, t: number, said?: number, waited?: number}} rf main.js's film @param {number} by seconds @returns {number} where it is now */

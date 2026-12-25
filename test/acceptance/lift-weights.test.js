@@ -232,12 +232,12 @@ test('Q: "It started by itself." The end of its own line coming back off the TV,
   for (const t of ["I'm set", 'all set', 'ready', "let's go"]) assert.equal(parseHeard(t)?.type, 'ready', t);
 });
 
-test('Q: "What do I set up while I rest?" Before the incline press it says to raise the bench, as the rest starts', async () => {
+test('Q: "What do I set up while I rest?" Before the incline press it says which number the bench goes to, as the rest starts', async () => {
   const g = gym({ workout: easy, warmup: true, key: null });
   await g.wait(12);
   await toLift(g, 'incline-press');
   await g.wait(4);
-  assert.match(g.all(), /Incline press next\. Bench: back pad to the 2nd notch up from flat, seat up one notch\. Get the second dumbbell and dial it to 15 pounds too\./);
+  assert.match(g.all(), /Incline press next\. Back to 30, seat up one\. Get the second dumbbell and dial it to 15 pounds too\./);
 });
 
 test('Q: "That\'s 12." Said at the end of a set it is the reps, and never the weight', async () => {
