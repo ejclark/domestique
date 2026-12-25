@@ -27,6 +27,8 @@ export const FIXED = [
   ride('the phone runs out of room for a while', { trouble: [{ at: 30, kind: 'full', of: 'small', sec: 70 }] }),
   ride('the pedals send impossible numbers', { sec: 90, trouble: [{ at: 30, kind: 'spikes', of: 'power', sec: 12 }] }),
   ride('the voice never starts, and he asks something', { trouble: [{ at: 60, kind: 'voice', of: 'drops', sec: 60 }], says: [{ at: 68, ...POWER }] }),
+  ride('the phone is out of room when he saves', { sec: 90, trouble: [{ at: 30, kind: 'full', of: 'small', sec: 900 }] }),
+  ride('no room anywhere when he saves', { sec: 90, trouble: [{ at: 30, kind: 'full', of: 'all', sec: 900 }] }),
 ];
 
 /** Old bugs, put back: where, what the fix reads, what it was, and the rule that has to go off on which ride. */
@@ -37,6 +39,7 @@ export const PLANTS = [
   { bug: 'a ride that is not written down, and no word of it (Dec 24)', file: 'src/app.js', fix: /health\.set\('room', [^;]*;/, was: ';', ride: 4, rule: 'unsaved' },
   { bug: 'an answer the voice never got out is gone (Dec 24)', file: 'src/talk-ui.js', fix: /talk\.voiceless\(e\.text\)/, was: 'void 0', ride: 6, rule: 'unheard' },
   { bug: 'an impossible reading is shown as his (Dec 24)', file: 'src/sensor-ui.js', fix: /if \(impossible\(kind, d\)\)/, was: 'if (false)', ride: 5, rule: 'absurd' },
+  { bug: 'Save does nothing on a full phone (Dec 24)', file: 'src/ride-log.js', fix: /return false; \/\/ no room, even for a word more/, was: "throw new DOMException('full', 'QuotaExceededError');", ride: 7, rule: 'lost-ride' },
 ];
 
 /** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */

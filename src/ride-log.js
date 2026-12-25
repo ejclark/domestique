@@ -113,10 +113,16 @@ export class RideLog {
     return data?.startedAt && data.open && !data.dropped && Array.isArray(data.samples) ? data : null;
   }
 
-  /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). */
+  /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). @returns {boolean} written, or nothing to change */
   static mark(storage, change) {
     const data = RideLog.loadSaved(storage);
-    if (data) storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+    if (!data) return true;
+    try {
+      storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+      return true;
+    } catch {
+      return false; // no room, even for a word more
+    }
   }
 
   /** Rides the rider kept that Past rides may not have yet: the last one and any set aside. @param {Storage} storage @returns {{key: string, data: object}[]} */
@@ -130,18 +136,27 @@ export class RideLog {
   static filed(storage, key, startedAt) {
     if (key !== KEY) return storage.removeItem(key);
     if (RideLog.loadSaved(storage)?.startedAt !== startedAt) return undefined; // another ride has started since
-    return RideLog.mark(storage, { filed: true });
+    if (!RideLog.mark(storage, { filed: true, open: false })) storage.removeItem(key); // no room to say so: left as it was it would be offered as unfinished
+    return undefined;
   }
 
   /** Move a last ride that is neither filed nor thrown away out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
   static setAside(storage) {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
+    const raw = storage.getItem(KEY);
     try {
-      storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
+      storage.setItem(ASIDE + data.startedAt, raw);
       return true;
-    } catch {
-      return false; // the phone's store is full
+    } catch { // no room for two of it: moved, not copied
+      storage.removeItem(KEY);
+      try {
+        storage.setItem(ASIDE + data.startedAt, raw);
+        return true;
+      } catch {
+        storage.setItem(KEY, raw); // it fitted there a moment ago
+        return false;
+      }
     }
   }
 

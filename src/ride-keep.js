@@ -86,6 +86,31 @@ export async function putBack({ history, storage, id, report }) {
 }
 
 /**
+ * Save, tapped: the ride goes into Past rides whole. A phone with no room for a small value (its log's standing, its bests)
+ * still keeps the ride: those have a store of their own, some 5 MB, and Past rides has the disk.
+ * @param {{storage: Storage, history: import('./history.js').History, ride: object, today: string, note?: Function, report?: object}} o ride: with its samples as the page holds them
+ * @returns {Promise<'saved'|'failed'|'unkept'>} failed: its log has all of it and is filed the next time the app opens; unkept: part of it is only in this page
+ */
+export async function keepRide({ storage, history, ride, today, note = () => {}, report }) {
+  RideLog.mark(storage, { open: false }); // first, so a page closed right here still files it
+  try {
+    countRide(storage, ride.sum, today);
+  } catch (err) {
+    note('history-error', { error: String(err), at: 'bests' });
+  }
+  try {
+    if (!history) throw new Error('this browser keeps no rides');
+    await history.save(withTalk(ride, report));
+    RideLog.filed(storage, RideLog.KEY, new Date(ride.startedAt).toISOString());
+    return 'saved';
+  } catch (err) {
+    note('history-error', { error: String(err) });
+    const left = RideLog.loadSaved(storage);
+    return Date.parse(left?.startedAt) === ride.startedAt && left.samples.length >= ride.samples.length ? 'failed' : 'unkept';
+  }
+}
+
+/**
  * File every kept log that isn't in Past rides yet. One whose save fails stays where it is, for the next time.
  * @param {{storage: Storage, history: import('./history.js').History, rider: object, note?: Function, report?: object}} o report: talk-log.js, for withTalk
  * @returns {Promise<{id: number, sum: object}[]>} the ones filed now
