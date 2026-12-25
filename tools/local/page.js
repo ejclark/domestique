@@ -26,7 +26,7 @@ function note(text) {
   if (!n) {
     n = Object.assign(document.createElement('p'), { id: 'local-note' });
     n.setAttribute('role', 'status');
-    n.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99;margin:0;padding:6px 12px;border-radius:8px;font-size:16px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
+    n.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 12px;border-radius:8px;font-size:16px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
     document.body.append(n);
   }
   n.textContent = text;
@@ -128,9 +128,10 @@ async function copy() {
 }
 
 if (document.querySelector('meta[name="local-practice"]')) {
-  const tag = Object.assign(document.createElement('p'), { textContent: 'Practice: nothing is saved' });
+  const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
   document.body.append(tag);
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(#live:not([hidden])) > #practice { display: none }' })); // it would sit on a button there
 }
 follow();
 try {
