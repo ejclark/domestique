@@ -36,7 +36,7 @@ test('weights nobody says how to put down, a silent change of arm and a second c
   const kinds = (log) => changeovers(log).map((f) => f.kind);
   assert.deepEqual(kinds(press('', 165)), ['down', 'twice']);
   assert.deepEqual(kinds(press('Weights to your chest. Knees up. Sit up with them.', 150)), []);
-  const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm · start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
+  const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm, start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
   assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
   assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
 });

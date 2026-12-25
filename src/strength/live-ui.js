@@ -84,7 +84,7 @@ export function countLabel(v, step, since = 0) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
   if (!v || ['off', 'own'].includes(v.state)) return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
-  if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
+  if (v.state === 'switch') return `Now the ${sideName(step, 2)}, start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
   if (v.state === 'finished' && putsDown(step.ex)) return downStep(since); // on the screen where every other word of a set is not (strength.css)
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
