@@ -703,7 +703,7 @@ export class Buddy {
       const { step } = this.session;
       if (finds(step) || step.open) { // the count is what settles a guessed weight today, and an open set's next weight
         const row = this.session.log.at(-1);
-        if (row?.toldReps || row?.byCount) return;
+        if (row?.toldReps) return; // the count on the screen stands only if this goes unanswered: it can't see when they stopped
         this.wantReps = true;
         this.queue.push({ kind: 'ask', asks: true, line: () => W.FIND_LINE, ok: () => this.session.phase !== 'set', open: () => this.wantReps });
         return;

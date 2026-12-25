@@ -5,9 +5,11 @@
  * joints (figure-views.js frontJoints' shape), because a deep knee comes toward
  * you and out, which its straight-legged poses can't say.
  */
-import { FLOOR, dumbbell, ezFront } from './figure.js';
+import { FLOOR, dumbbell, ezFront, joints } from './figure.js';
+import row from './moves/row.js';
+import { rowFront } from './row-front.js';
 import { wrap } from './card.js';
-import { feetWords } from './ink-words.js';
+import { feetWords, levelWords } from './ink-words.js';
 import { frontInk } from './ink-front.js';
 
 /**
@@ -23,6 +25,7 @@ export const STANCES = {
   'goblet-squat': { stance: 'squat', arms: 'hug' },
   rdl: { stance: 'hinge', arms: 'sides' },
   'ez-rdl': { stance: 'hinge', arms: 'bar' },
+  row: { draw: () => rowFront(joints(row.cards.top.pose)), top: 38, low: 146, w: 57, h: 60, spot: [76, 3] }, // bent over: its own picture, from in front of the head, over the back
 };
 
 const M = 100; // the middle of the picture
@@ -67,20 +70,23 @@ export function stanceJoints(id) {
 export function stancePanel(id, [x, y], { w = 68, h = 86 } = {}) {
   const told = STANCES[id];
   if (!told) return [];
-  const j = stanceJoints(id);
   const squat = told.stance === 'squat';
-  const f = frontInk(j, { grip: 'down' });
-  const words = wrap(feetWords(id), 14);
+  const words = wrap(told.draw ? levelWords(id) : feetWords(id), 14);
   const lines = words.length;
-  const top = squat ? 68 : 22;
-  const k = (h - 6 - lines * 9) / (FLOOR + 3 - top);
+  const top = told.top ?? (squat ? 68 : 22);
+  const k = (h - 6 - lines * 9) / ((told.low ?? FLOOR + 3) - top);
   const T = ([a, b]) => [x + w / 2 + (a - M) * k, y + 3 + (b - top) * k];
-  const drops = ['far', 'near'].map((s) => ({ k: 'line', pts: squat ? [j[s].knee, j[s].toe] : [j[s].hip, j[s].ankle], w: 3.6, c: 'cyan' }));
-  const P = [...f.farLeg, ...f.trunk, ...drops, ...HELD[told.arms](j), ...f.nearArm];
+  const standing = () => {
+    const j = stanceJoints(id);
+    const f = frontInk(j, { grip: 'down' });
+    const drops = ['far', 'near'].map((s) => ({ k: 'line', pts: squat ? [j[s].knee, j[s].toe] : [j[s].hip, j[s].ankle], w: 3.6, c: 'cyan' }));
+    return [...f.farLeg, ...f.trunk, ...drops, ...HELD[told.arms](j), ...f.nearArm];
+  };
+  const P = told.draw ? told.draw() : standing();
   const small = P.map((p) => ({ ...p, ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}), ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.w ? { w: p.w * k } : {}), ...(p.r ? { r: p.r * k } : {}), ...(p.sw ? { sw: p.sw * k } : {}), ...(p.k === 'rect' ? { w: p.w * k, h: p.h * k, rx: p.rx * k, x: T([p.x, p.y])[0], y: T([p.x, p.y])[1] } : {}) }));
   return [
     { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-    { k: 'line', pts: [T([M - 46, FLOOR]), T([M + 46, FLOOR])], w: 1, c: 'rule' },
+    ...(told.draw ? [] : [{ k: 'line', pts: [T([M - 46, FLOOR]), T([M + 46, FLOOR])], w: 1, c: 'rule' }]),
     ...small,
     ...words.map((s, i) => ({ k: 'text', at: [x + w / 2, y + h - 4 - (lines - 1 - i) * 9], s, size: 8, c: 'text', anchor: 'middle', weight: 800 })),
   ];
@@ -90,6 +96,8 @@ const SIZE = { w: 68, h: 86 };
 /** The panel in the emptiest of the four corners of a picture (prims: all that is drawn already, a close-up included). */
 export function placeStance(id, prims) {
   if (!STANCES[id]) return [];
+  const { spot: own, w, h } = STANCES[id];
+  if (own) return stancePanel(id, own, { w, h });
   const pts = prims.flatMap((p) => [...(p.pts ?? []), ...(p.a ? [p.a, p.b] : []), ...(p.k === 'circle' ? [-1, 0, 1].map((s) => [p.at[0] + s * p.r, p.at[1]]) : []), ...(p.k === 'text' ? [p.at] : [])]);
   const gap = ([x, y]) => Math.min(...pts.map(([a, b]) => Math.hypot(Math.max(x - a, 0, a - x - SIZE.w), Math.max(y - b, 0, b - y - SIZE.h))));
   const spot = [[5, 20], [127, 20], [5, 92], [127, 92]].reduce((best, s) => (gap(s) > gap(best) + 0.5 ? s : best));

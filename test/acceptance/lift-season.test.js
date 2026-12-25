@@ -63,7 +63,8 @@ test('Q: Does it ask only there, once, and take my number, or the count on the s
   };
   assert.deepEqual(await go(['coach done fourteen']), { reps: 14, asked: 0 });
   assert.deepEqual(await go(['coach done', 'coach fourteen']), { reps: 14, asked: 0 });
-  assert.deepEqual(await go(['coach done'], 15), { reps: 15, asked: 0 }, 'the count on the screen');
+  assert.deepEqual(await go(['coach done'], 15), { reps: 15, asked: 1 }, 'asked once; not answered, the count on the screen stands');
+  assert.deepEqual(await go(['coach done', 'thirteen'], 15), { reps: 13, asked: 1 }, 'mine wins over it');
   assert.deepEqual(await go(['coach done', 'fourteen']), { reps: 14, asked: 1 }, 'no count on, nothing said: it asks, once');
   assert.deepEqual(await go(['coach done'], 6), { reps: 10, asked: 1 }, 'a count short of the plan means nothing by itself');
 });
@@ -72,7 +73,7 @@ test('Q: Does the count on the screen go on past the number?', () => {
   const c = new RepCount({ ex: 'db-bench', reps: 10, open: true }, { now: 0, lead: 0 });
   const t = 12.4 * c.rep * 1000;
   assert.deepEqual([c.view(t).state, c.view(t).n], ['follow', 12]);
-  assert.equal(c.sofar(t), 12);
+  assert.equal(c.sofar(t), 10, 'less the time to put it down and say so');
   assert.equal(new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 }).view(t).state, 'finished');
 });
 

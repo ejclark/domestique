@@ -19,6 +19,8 @@ export const LEAD = 3;
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */
 const HEARD_SEC = 1;
+/** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
+const PUT_DOWN_SEC = 6;
 
 /**
  * Seconds from "the set is on" to the first rep: ten to pick up and stand, and more where the way in has more to it (sit,
@@ -96,9 +98,9 @@ export class RepCount {
     return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps };
   }
 
-  /** Whole reps by now, less the moment it takes to rack and say so; null when it can't say (off, or one side at a time). */
+  /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, or one side at a time). */
   sofar(now) {
-    return this.isOff || !this.open ? null : Math.max(0, Math.floor(this.done(now - HEARD_SEC * 1000)));
+    return this.isOff || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
   /** From the 3, 2, 1 again, on the side they are on. */

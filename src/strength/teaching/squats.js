@@ -31,8 +31,8 @@ export const lifts = {
     },
     also: { at: 0.5, say: 'Knees follow your toes', src: ['squat-assessment', 'ace-squat'] },
     first: 'avoid',
-    more: 'If your heels lift or your back rounds before your thighs are level, stop there: that is your depth today. Knees may pass your toes as long as your heels stay down.',
-    moreSrc: ['ace-squat', 'squat-assessment'],
+    more: 'If your heels lift or your back rounds, stop there: that is your depth today. When 15 reps feel easy, hold a dumbbell: easy sets build little.',
+    moreSrc: ['low-load-failure', 'ace-squat', 'squat-assessment'],
     differ: 'ACE puts the feet a little wider than the hips, Myer at the shoulders. ACE rests the arms at the sides; arms in front are common practice, for balance.',
   },
   'goblet-squat': {
@@ -52,9 +52,9 @@ export const lifts = {
     cues: {},
     also: { at: 'setup', say: 'One long step forward', src: ['step-length', 'nsca-lunge', 'hk-split-squat'] },
     first: 'in',
-    more: 'Step about three feet from front heel to back toes, and keep the back heel up. If you wobble, do the first set with no weights.',
-    moreSrc: ['nsca-lunge', 'hk-split-squat', 'common'],
-    differ: 'Width: NSCA and ACE say hip width, Human Kinetics shoulder width; hip width fits the picture. NSCA keeps the front knee over the ankle; Human Kinetics lets it travel forward, so we leave the knee out.',
+    more: 'Step about as long as your leg, and keep the back heel up. If you start to fall, put the back knee down and stop.',
+    moreSrc: ['step-length', 'hk-split-squat', 'common'],
+    differ: 'Width: NSCA and ACE say hip width, Human Kinetics shoulder width; hip width fits the picture. NSCA keeps the front knee over the ankle; Human Kinetics lets it travel forward. The step length study let it travel too, heel down, so we do not hold it back.',
   },
   'rfe-split-squat': {
     family: 'split',
@@ -83,7 +83,7 @@ export const lifts = {
     cues: {},
     also: { at: 0.5, say: 'One long step back', src: ['hk-split-squat', 'step-length'] },
     first: 'avoid',
-    more: 'Keep most of your weight on the front foot; the back toes are only there for balance. If the back leg tires first, shift more weight forward.',
+    more: 'Reach back with your leg, not your body, and keep most of your weight on the front foot. The back leg helps a little, and you may feel it.',
     moreSrc: ['hk-reverse-lunge', 'common'],
     differ: 'Two ACE articles push off the back foot to stand; Human Kinetics and the ACE exercise library press through the front foot. We use the front, the leg being trained.',
   },
@@ -113,6 +113,11 @@ export const lifts = {
 };
 
 export const sources = {
+  'low-load-failure': {
+    who: 'Lasevicius et al. 2022, Journal of Strength and Conditioning Research: failure with low and high loads', kind: 'growth',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31895290/',
+    says: 'Abstract only. 25 untrained men, 8 weeks of knee extensions, equal volume. At 30 percent of max, sets to failure grew the thigh about 7.8 percent, sets stopped well short about 2.8 percent (not significant). At 80 percent, stopping short made no difference. Not squats.',
+  },
   'ace-goblet': {
     who: 'American Council on Exercise, exercise library: goblet squat',
     url: 'https://www.acefitness.org/resources/everyone/exercise-library/362/goblet-squat/',

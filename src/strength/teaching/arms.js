@@ -36,8 +36,8 @@ export const lifts = {
     grip: 'One dumbbell in each hand. Palms face each other the whole time.',
     cues: {},
     first: 'avoid',
-    more: 'Thumbs wrapped and on the upper side, as if you held two hammers.',
-    moreSrc: ['ace-hammer-curl'],
+    more: 'Thumbs on the upper side, as if you held two hammers. This is the curl to keep when palms up bothers your wrists or elbows.',
+    moreSrc: ['ace-hammer-curl', 'oxford-tennis-elbow'],
   },
   'incline-curl': {
     family: 'curl',
@@ -55,8 +55,8 @@ export const lifts = {
       avoid: { at: 'back', say: 'Wrists stay straight', src: ['ace-hammer-curl', 'mayo-band-curl'] },
     },
     first: 'avoid',
-    more: 'Palms down takes work away from your biceps, so start lighter than your palms-up curl.',
-    moreSrc: ['handgrip-study', 'common'],
+    more: 'Palms down takes work away from your biceps, so start lighter than your palms-up curl. Skip it while the outside of your elbow is sore.',
+    moreSrc: ['handgrip-study', 'oxford-tennis-elbow', 'common'],
   },
   'band-curl': {
     family: 'curl',
@@ -86,13 +86,13 @@ export const lifts = {
     grip: 'EZ bar, hands on the inner bends. Palms face your feet.',
     down: 'Elbows toward your feet, bar to your chest, then sit up.',
     cues: {
-      in: { at: 'start', say: 'Upper arms point straight up', src: ['ace-lying-triceps', 'nsca-lifts'] },
+      in: { at: 'start', say: 'Upper arms tipped slightly back', src: ['common'] },
       feel: { at: 'far', say: 'Stop just past your head', src: ['ace-lying-triceps'], safety: true },
       avoid: { at: 'back', say: 'Upper arms stay still', src: ['ace-lying-triceps', 'nsca-lifts'] },
     },
     also: { at: 'setup', say: 'Press up from your chest', src: ['ace-lying-triceps'] },
     first: 'feel',
-    more: 'Lower it slowly. If your upper arms start to tip back, you have gone far enough.',
+    more: 'Lower it slowly. If your upper arms start to move, you have gone far enough.',
     moreSrc: ['ace-lying-triceps'],
     differ: 'The NSCA sheet touches the forehead or the top of the head, with a spotter on the bar; ACE stops just above the forehead or slightly behind the head. Nobody is spotting, so we take the bar past the head, clear of the face.',
   },
@@ -206,5 +206,10 @@ export const sources = {
     who: 'American Council on Exercise, exercise library: triceps kickback',
     url: 'https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/55/triceps-kickback/',
     says: 'Leaning forward, back flat, no twisting; the upper arm stays close to and in line with the torso and does not move; from the forearm hanging straight down, straighten the elbow fully, then return slowly.',
+  },
+  'oxford-tennis-elbow': {
+    who: 'Oxford University Hospitals NHS: tennis elbow advice',
+    url: 'https://www.ouh.nhs.uk/media/lsjlro5o/85220advice.pdf',
+    says: 'For pain on the outside of the elbow: lift and carry with the palm or thumb up, grip loosely, start very light and build up. Lifting palm down is a common trigger.',
   },
 };

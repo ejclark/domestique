@@ -64,7 +64,7 @@ export const lifts = {
       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
     },
     first: 'avoid',
-    more: 'Keep nearly all your weight on the front foot. If you wobble, rest your free fingertips on a wall.',
+    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
   },
@@ -107,8 +107,8 @@ export const lifts = {
       feel: { at: 'far', say: 'Curl until shins point up', src: ['ace-leg-curl'] },
     },
     first: 'avoid',
-    more: 'Kneecaps go just off the end of the bench, level with the point the lever turns on.',
-    moreSrc: ['common', 'ace-leg-curl'],
+    more: 'Kneecaps go just off the end of the bench, level with the point the lever turns on. Lower to just short of straight.',
+    moreSrc: ['common', 'ace-leg-curl', 'nasm-leg-curl'],
   },
   'leg-extension': {
     family: 'leg-attachment',
@@ -117,8 +117,8 @@ export const lifts = {
       feel: { at: 'far', say: 'Stop just before knees lock', src: ['leg-extension-course'] },
     },
     first: 'avoid',
-    more: 'Sit with the backs of your knees at the seat edge, level with the point the lever turns on.',
-    moreSrc: ['common', 'leg-extension-course'],
+    more: 'Sit with the backs of your knees at the seat edge, level with the point the lever turns on. Lower until your knees make a right angle: that part builds the most.',
+    moreSrc: ['common', 'leg-extension-course', 'leg-extension-range'],
     differ: 'The trial went to fully straight knees; the course stops just short. We stop just short: it is easier to end a rep there without a snap.',
   },
 };
@@ -193,5 +193,10 @@ export const sources = {
     who: 'Stien et al. 2020, PLoS ONE: single-joint vs. multi-joint lifts, a randomized trial in active women',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7259582/',
     says: 'How its leg extensions were done: pad about 5 cm above the ankle, handles gripped to keep the hips on the seat, knees from 90 degrees to fully straight. A method, not a test of technique.',
+  },
+  'leg-extension-range': {
+    who: 'Pedrosa 2020, doctoral thesis, Federal University of Minas Gerais: range of the leg extension',
+    url: 'https://repositorio.ufmg.br/bitstream/1843/37181/6/Tese%20Gustavo%20Ferreira%20Pedrosa.pdf',
+    says: 'About 45 inactive women, 12 weeks, 3 times a week. The deep part alone (knee 100 to 65 degrees) grew the thigh most; the full range (100 to 30) came next, and the top part alone (65 to 30) grew least but more than no training. We found the ranking in the text, not the percentages.',
   },
 };

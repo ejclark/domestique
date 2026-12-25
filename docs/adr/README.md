@@ -113,3 +113,4 @@ What gets easier, what gets harder, what to watch.
 | [0077](0077-the-screen-counts-with-the-lifter.md) | The set screen counts with the lifter, keeps one finish time, and teaches less as a lift is known | accepted to build, not live |
 | [0081](0081-the-coach-warns-and-the-lifter-decides.md) | The coach names a big step before it is taken and the lifter decides; what hurts is asked at Start and stays on the phone | accepted to build, not live |
 | [0087](0087-a-drawing-is-held-to-a-technique-sheet.md) | Every lift drawing is measured against a sourced technique sheet; a wrong one, or a lift with no sheet, fails the tests | proposed |
+| [0086](0086-rule-changes-meet-a-whole-season.md) | A change of lifting rules meets a whole season of made-up lifters, through the app's own files; it can show a rule breaks, never that anyone gets stronger | accepted, in draft |
