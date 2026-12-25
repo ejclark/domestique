@@ -2,9 +2,11 @@
 
 One file per structural decision, numbered `NNNN-kebab-title.md` (next free
 number; never reuse one). Write or update one in the same push as any
-structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
-changes by a new record that supersedes the old; the old one stays, with its
-status set to `superseded by NNNN`.
+structural judgment call, and for any call a later builder would otherwise undo by
+accident (a data source, a test method, who owns what). If a record already covers
+it, update that one and say so in its Status line (`accepted; <what> changed Dec 25`),
+or just name it with the trailer below. A reversed decision gets a new record; the
+old one stays, with its status set to `superseded by NNNN`.
 
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
 `.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
@@ -12,7 +14,10 @@ folder or `.html` page, or carries a `Structural: yes` trailer
 (`Structural: no` opts a routine edit out). It passes when it touches
 `docs/adr/` or names the covering record with an `ADR: NNNN` trailer.
 
-Public repo: no names, keys, account IDs or health numbers in a record.
+Facts, not hopes: cite the files, measures or quotes that forced the choice, one line
+per option weighed. `proposed` while the owner must choose, `accepted` once it
+shipped. Under about 40 lines; detail belongs in the doc it points to. Add its row to
+the index below. Public repo: no names, keys, account IDs or health numbers.
 
 ## Template
 ```md

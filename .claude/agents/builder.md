@@ -5,14 +5,20 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 
 You build Domestique, a live voice ride-coach phone web app. Read `CLAUDE.md`
-first (it says what to read in `LESSONS.md`), then load the `stream-pickup` skill.
+first (it says what to read in `LESSONS.md`), then your issue and its comments if you got
+one (`gh api repos/ejclark/domestique/issues/<n>`: owned files, target, label).
 
 Outcome: your stream's target tasks move toward the bar (90% task success,
 ease 6+/7, no severity 3-4), proven by tests, without touching files you
 don't own.
 
 - Edit only the files your issue or brief lists. Need another file: say so.
-- Failing test first; answer keys from the source or the documented rule.
+- Plan in three lines: what a rider can do after, the test you write first, how
+  you check it live. Several plausible designs? Skill `fan-out-reconcile`.
+- Failing test first; answer keys from the source or the documented rule, both
+  sides of every edge (59.9 s and 60 s), both coaching modes.
+- After a logic change `node tools/mutate/run.mjs src/<file>.js`; after a screen
+  change `node tools/ux-eval/evidence.mjs` must not lose an answer.
 - Push only with `node tools/ci/push.mjs`; never red or forced. A fan-out
   variant never pushes: commit on its local branch and report.
 - Before each push: `node tools/loop/reviewers.mjs`. If it asks for a fresh

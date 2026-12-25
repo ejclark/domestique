@@ -4,16 +4,16 @@ The kit lets a cold Claude session pick up Domestique work from the repo
 alone, keeps the always-loaded part small, and measures and upgrades itself.
 
 ```
-owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ issue in a stream
+owner idea ──▶ absorb (if a reference) ──▶ docs/ideas.md ─▶ issue or brief
                                                                │
  CLAUDE.md (always loaded, <120 lines)                         ▼
- LESSONS.md (read first)            stream-pickup ──▶ build test-first ──▶ push
+ LESSONS.md (read first)                  builder ──▶ build test-first ──▶ push
                                           │   ▲                            │
                      open design question ▼   │ keep only if scores hold   ▼
                               fan-out-reconcile ──▶ scored-loop ◀──────────┘
                           (builders ▸ blind riders ▸ judge)   │
                                                               ▼
-                               metrics/*.jsonl, stream logs ──▶ retro ──▶ kit upgrades
+                               metrics/*.jsonl, stream logs ──▶ the retro ─▶ kit upgrades
 ```
 
 | Piece | Where | Loaded |
@@ -22,12 +22,13 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Workflows | `.claude/skills/*/SKILL.md` | on demand; by hand in a cloud job (see What loads where) |
 | Roles | `.claude/agents/` builder, blind-rider, judge, reviewer | when spawned; in a cloud job as `domestique:<name>`, else by hand (ADR 0070) |
 | Anthropic's docs, one section at a time | `node tools/kit/docs.mjs`; what we rely on: `docs/anthropic-docs.json` | when a question is about Claude itself |
-| Kit self-measure | `node .claude/kit-check.mjs` | by retro |
+| Kit self-measure | `node .claude/kit-check.mjs` | the retro |
 | The loop that runs all of this | `docs/loop.md`, skill `loop`, `npm run loop` | each lap |
-| Ideas and their fate | `docs/ideas.md` | by idea-intake |
+| Ideas and their fate, and how one is taken in | `docs/ideas.md` | he drops an idea |
+| Parts, gauges, colours | `docs/parts.md`, `npm run info` | drawing a number |
 | Reverse-engineered references | `docs/absorb/` | by absorb |
 | Evals: every check that scores behavior, its cost, when it runs, how it retires | skill `evals` (its `registry.json` and `stale.mjs`), `docs/evals.md` (ADR 0020) | adding, choosing or trimming one; each retro |
-| Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
+| Why the repo is shaped this way | `docs/adr/` (how: its README) | on a structural call |
 | Research method (method, sample, SEQ, intervals, AI-rider bias) | skill `ux-research`; deep brief in the project folder `experts/ux-research.md` | planning or judging an evaluation |
 | Expert lenses (architect, systems, data, product, information architecture, a11y, security, perf, UX research, dual audience) | skill `review`, `tools/loop/reviewers.mjs`, agent `reviewer` (ADR 0017) | before a push |
 | Numbers | `metrics/` (schema in `metrics/README.md`), `docs/ux-scores.csv` | by retro, scored-loop |
@@ -103,10 +104,30 @@ Recorded by `node .claude/kit-check.mjs`; the retro compares against these.
 Baseline flags: no stream log names a skill yet; no commit carries a
 `Phase:` trailer yet (72 of 72 in the last 7 days).
 
-## How the kit upgrades itself
-The `retro` skill runs each round: measure, walk a ten-item checklist
-(repeated steps, brief growth, unused skills, rework, slow loop, fan-out
-yield, phase drift, score health, stronger-model tightening, owner time), fix
-what it owns, propose the rest as ideas. Rule of thumb for newer models: state
-the outcome and the check that proves it; delete procedure and warnings that
-no recent run needed.
+## The retro: how the kit upgrades itself
+Weekly, or when a round felt slow. Three scripts do the counting: `node .claude/kit-check.mjs --days 7` (brief growth, rework,
+decisions with no record), `node tools/loop/loops.mjs` (loops flat, slipping or at target), `node .claude/skills/evals/scripts/stale.mjs`
+(evals broken or overdue). Then ask what a script can't:
+- **Repeated by hand?** The same commands or fix each round: script it.
+- **Rework?** For each revert or lesson after a merge, which check would have caught it before the push? Add the check, not prose.
+- **Anything rising while its sibling fell?** Possible score-gaming: does the task bank still measure the job?
+- **Did we ask or make him repeat something we could have known?** Fix the doc that was missing.
+- **Would a new model do as well without it?** For a skill, brief or warning: run a few real cases without it. State the outcome and
+  the check that proves it; delete procedure no recent run needed.
+- **Explore work shipped twice?** Tag it exploit and start measuring its cost.
+
+Fix what you own now ("Kit: ..."), file the rest as an O-n idea, add a `kind: "retro"` row to `metrics/rounds.jsonl`.
+
+## When a skill is worth writing
+Try the job without one first. Write down only what came out wrong, or what Claude can't know: how *we* do it, and why
+([best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)). A fixed sequence is a script; a rule
+that must hold is a check in `tools/ci/push.mjs`; something read once is a doc. Keep three real cases beside it, and run them again when
+the model changes: once Claude does as well without it, it goes, with a line here.
+
+| Retired Dec 25 | Why | Where its content went |
+|---|---|---|
+| `adr` | records came out the same without it (2 cases each way) | `docs/adr/README.md` |
+| `stream-pickup` | work starts from a brief now; last logged Dec 19 | agent `builder` |
+| `idea-intake` | never logged; it mostly repeated the format in the doc | `docs/ideas.md` |
+| `parts` | no gain in our own test (`docs/ai-engine.md`); `npm run info` prints the rules | `docs/parts.md` |
+| `retro` | asked for every ~5 pushes, logged twice in 6 days | the section above |
