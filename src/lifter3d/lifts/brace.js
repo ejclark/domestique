@@ -8,7 +8,7 @@ import { add, mul, mix, clamp, qmul, qinv } from '../maths.js';
 import { SIDES, sign, facing } from '../rig.js';
 
 /** The most each part may give, degrees or metres. lean: the trunk against the weight; sway: the hips over the feet; low: the knees softening; drive: how far the knees press out in a lying lift; stir: the hips of someone on one knee giving; late: how far one hand trails the other. */
-export const MOST = { lean: 1.4, sway: 0.014, ribs: 2.4, breath: 1.7, nod: 2.4, hang: 7, set: 4.5, low: 0.005, late: 0.03, drive: 0.09, stir: 0.006 };
+export const MOST = { lean: 1.4, sway: 0.014, ribs: 3.6, breath: 3.2, nod: 3, hang: 11, set: 7, low: 0.003, late: 0.03, drive: 0.09, stir: 0.006 };
 /** Share of the body's weight in each part and where along it (Winter's table). */
 const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }, HIM = 75;
 
