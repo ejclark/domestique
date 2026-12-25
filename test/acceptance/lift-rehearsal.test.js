@@ -131,6 +131,29 @@ test('Q: It asks how many I got. Is my number written down, or does the next lif
   assert.match(quiet.all(), /I'll put 6\./);
 });
 
+test('Q: I am faster than the count, and "did you get them all?" gets "three left". Is that kept as 4 of 10?', async () => {
+  const kept = async (guess, line = null) => {
+    const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess }] }, named: true, key: null });
+    Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(38);
+    await g.say('coach done');
+    for (let n = 0; n < 20 && !/Did you get them all/.test(g.all()); n += 1) await g.wait(1);
+    await g.wait(3); // it has finished asking
+    await g.say('coach, three left');
+    await g.wait(6);
+    if (line) await g.say(line);
+    await g.wait(40);
+    const { reps, rir } = g.session.log[0];
+    return [reps, rir, g.all().match(/Did you get them all/g).length];
+  };
+  assert.deepEqual(await kept(false, 'yes'), [10, 3, 2], 'that was no answer to the question, so it asks once more');
+  assert.deepEqual(await kept(false, 'no, four'), [4, 3, 2]);
+  assert.deepEqual(await kept(false), [10, 3, 2], 'still silent: what was left is said of a set that was finished');
+  assert.deepEqual(await kept(true), [4, 3, 2], 'at a guessed weight I may have stopped there: the count’s own, said aloud');
+});
+
 test('Q: I am faster than the count. Does it doubt every set?', () => {
   const steps = [1, 2, 3, 4].map((set) => ({ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'each', set, of: 4, reps: 10, weight: 20, low: 8, high: 12, rir: [1, 2], restSec: 90 }));
   const s = new Session(steps);

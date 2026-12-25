@@ -341,10 +341,18 @@ export class Buddy {
     if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
     this.hurried = true;
+    this.guessed = Boolean(this.session.step.guess && !this.session.step.told); // nobody knows this weight yet: they may well stop short
     this.confirm = () => { this.settled(true); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
+    this.askAll();
+  }
+
+  /** "Did you get them all?", unless it waits to be said already. */
+  askAll() {
     this.quickBy = this.now() + 2 * BREATH_MS;
-    this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.session.quick && !this.fewer, open: () => this.session.quick && !this.fewer }); // a "no" said over it has answered it
+    if (!this.session.quick || this.queue.some((q) => q.all)) return;
+    const open = () => this.session.quick && !this.fewer; // a "no" said over it has answered it
+    this.queue.push({ kind: 'ask', all: true, line: () => W.QUICK_LINE, ok: open, open });
   }
 
   /** Answered, by voice or on the screen, or let go by: a number is what was left in the tank again. */
@@ -356,13 +364,15 @@ export class Buddy {
 
   /**
    * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
-   * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows.
+   * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows. Who
+   * told how many were left spoke of a finished set, but at a guessed weight they may have stopped there.
    */
   leftAt() {
     const { got, log } = this.session;
     const row = log.at(-1);
     const { fewer } = this;
     this.settled();
+    if (!fewer && row.rir != null && !this.guessed) return;
     if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
     Object.assign(row, { reps: Math.max(1, got), byCount: true });
     this.log.sets(log);
@@ -586,7 +596,7 @@ export class Buddy {
     if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;
     const cmd = parseHeard(text);
-    if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
+    if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type) || Boolean(cmd?.fix && cmd.n != null); // a stray number may say how hard it was, never how many: that takes a "no" first, or with it
     return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 

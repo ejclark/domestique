@@ -316,6 +316,7 @@ export const commands = {
     const i = this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
+    if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
     this.lastSaid = reps != null ? 'reps' : 'rir';
     const limit = this.limits.follow(this.session.log[i]);
