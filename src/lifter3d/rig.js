@@ -137,7 +137,8 @@ export function solve(rig, pose) {
     put(`upperarm01.${s}`, S, slerp(arm0, upper, 0.45)); hang(`upperarm02.${s}`, slerp(arm0, upper, 0.9));
     if (rig.at[`cap.${s}`]) { // and so does the shoulder's cap; past level it is drawn in, as the armpit is when the arm goes up
       const high = clamp((between(turn(blade, [0, -1, 0]), u) - 85) / 85), half = slerp(blade, slerp(arm0, upper, 0.25), 0.5);
-      put(`cap.${s}`, add(S, turn(blade, [-o * IN[0] * high, IN[1] * high, 0])), half);
+      const c = put(`cap.${s}`, add(S, turn(blade, [-o * IN[0] * high, IN[1] * high, 0])), half), swell = clamp((between(turn(blade, [0, -1, 0]), u) - 50) / 110);
+      if (rig.at[`delt.${s}`]) { put(`delt.${s}`, add(c.p, turn(half, [o * SWELL[0] * swell, SWELL[1] * swell, SWELL[2] * swell])), half); const n = out[rig.at[`clavicle.${s}`]]; put(`trap.${s}`, add(n.p, turn(chest, [o * SWELL[4] * swell, SWELL[3] * swell, 0])), n.q); }
     }
     // the forearm's own turn (palm up or down) is shared between its two halves
     const roll = align(hand.point, hand.row, f, turn(H, hand.row));
@@ -172,6 +173,8 @@ const COCK = 14;
 const FINGER = [72, 92, 48];
 /** How far the shoulder's cap is drawn in and up with the arm overhead, metres. */
 export const IN = [0.038, 0];
+/** How far the round of the shoulder swells (out, up, forward) and the neck's muscle rises (up, out) with the arm overhead, metres. */
+export const SWELL = [0.008, 0.014, 0.008, 0.03, 0.02];
 
 /** q with only as much of `to` as is a turn about the limb's own length (rest direction d). */
 function twistOf(q, to, d) {

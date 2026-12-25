@@ -20,7 +20,7 @@ const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
 const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
-const EYES = Number(process.env.EYES ?? 0.3);
+const EYES = Number(process.env.EYES ?? 0.12);
 const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.3), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
 const BUILD = [...EXTRA, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
 
@@ -78,7 +78,7 @@ function girths() {
   return { neck: tape(along(spotOf('neck01'), spotOf('head'), 0.35), less(spotOf('head'), spotOf('neck01')), 0.1), chest: flat(chestY, 0.205), waist: flat(waistY, 0.24), arm: widest(S, E, [0.45, 0.55, 0.65], 0.09), forearm: widest(E, Wr, [0.12, 0.2, 0.28], 0.08), wrist: Math.min(...[0.88, 0.93, 0.97].map((u) => tape(along(E, Wr, u), less(Wr, E), 0.06))), thigh: widest(H, K, [0.2, 0.26], 0.135), calf: widest(K, A, [0.22, 0.3, 0.38], 0.1), ankle: tape(along(K, A, 0.86), less(A, K), 0.08) };
 }
 /** What we size him to: men who train with weights, 78 kg and 176 cm (14 men, table 1 of the streetlifting study in SOURCE.md), at this height; the wrist, ankle, neck and waist it leaves out are our own choice, in proportion. Arm: their flexed arm less 3 cm, since his hangs straight. */
-const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36, forearm: 29.7, wrist: 17.6, thigh: 58.5, calf: 37.7, ankle: 22.5 }).map(([k, v]) => [k, (v * 174) / 175.8]));
+const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36.6, forearm: 29.7, wrist: 17.6, thigh: 56, calf: 38.6, ankle: 22.5 }).map(([k, v]) => [k, (v * 174) / 175.8]));
 /** Let a limb out (or take it in) round its own middle line: [where along it (0..1), which girth] by joint pairs, eased between, shared by how much each point hangs on those bones. */
 function letOut(chain, bonesOf, knots) {
   for (const s of ['L', 'R']) {
@@ -198,6 +198,11 @@ for (const s of ['L', 'R']) for (const [name, limb, up] of [['cap', /^upperarm0[
   for (const i of bodyIds) { let a = 0, b = 0; for (const [n, w] of Object.entries(W[i])) { if (A.has(+n)) a += w; else if (B.has(+n)) b += w; } const [px, py] = less(V[i], joint.head), rib = name === 'cap' ? step(-0.005, 0.055, -px * (s === 'L' ? 1 : -1)) * step(0.0, 0.06, -py) : 0, h = Math.min(a, b) * 0.92 * (1 - 0.2 * rib); // the ribs under the arm stay with the trunk
     if (h < 0.004) continue; const w = {}; for (const [n, x] of Object.entries(W[i])) w[n] = A.has(+n) ? (x * (a - h)) / a : B.has(+n) ? (x * (b - h)) / b : x; w[id] = 2 * h; W[i] = w; }
 }
+// two that only swell: the round of the shoulder and the muscle beside the neck, which bunch up as the arm goes overhead
+for (const s of ['L', 'R']) for (const [name, under, spot2, r, most] of [['delt', 'cap', [0.255, 1.405, 0.015], 0.062, 0.85], ['trap', 'clavicle', [0.085, 1.468, -0.012], 0.05, 0.8]]) {
+  const o = s === 'L' ? 1 : -1, c = [spot2[0] * o, spot2[1], spot2[2]], base = bones[at[`${under}.${s}`]]; bones.push({ name: `${name}.${s}`, parent: `${under}.${s}`, head: base.head, tail: c }); const id = at[`${name}.${s}`] = bones.length - 1;
+  for (const i of bodyIds) { const h = most * Math.exp(-((Math.hypot(...less(V[i], c)) / r) ** 2)); if (h < 0.01) continue; const w = {}; for (const [n, x] of Object.entries(W[i])) w[n] = x * (1 - h); w[id] = h; W[i] = w; }
+}
 const hidden = (i) => V[i][1] < ankle - 0.03;
 // the inside of the mouth, the nose and behind the eyes: nobody ever sees it, so it is not sent
 const buried = (() => {
@@ -217,7 +222,7 @@ for (const i of bodyIds) { const [x, y, z] = V[i], k = Math.exp(-(((y - J('head'
 // ---- a short crop: his own scalp a few millimetres out, colored in lifter.js along the same hairline ---------------------
 const eye = [0, J('head')[1] + 0.055, J('head')[2] + 0.012];
 /** Where the hair starts, degrees above level seen from the middle of the skull, by the way round (0 the face, 180 behind). */
-const HAIRLINE = [[0, 45], [30, 43], [50, 36], [64, 20], [74, -6], [82, -5], [90, 7], [112, 3], [126, -14], [150, -31], [180, -34]];
+const HAIRLINE = [[0, 45], [30, 43], [48, 38], [62, 25], [74, -4], [82, -5], [90, 7], [112, 3], [126, -14], [150, -31], [180, -34]];
 const crown = (i) => { const [x, y, z] = less(V[i], eye), a = (Math.atan2(Math.abs(x), z) * 180) / Math.PI, n = Math.max(HAIRLINE.findIndex(([u]) => u >= a), 1), [p, q] = [HAIRLINE[n - 1], HAIRLINE[n]]; return (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI - (p[1] + (q[1] - p[1]) * step(p[0], q[0], a)); };
 { const top = J('head')[1] - 0.03, scalp = bodyIds.filter((i) => V[i][1] > top && !buried.has(i) && Math.abs(V[i][0]) < 0.079), N = normals(body), out2 = new Map(scalp.map((i) => { const e = crown(i), up = (Math.atan2(V[i][1] - eye[1], Math.hypot(V[i][0], V[i][2] - eye[2])) * 180) / Math.PI; return [i, step(0, 16, e) * (0.0025 + 0.0075 * step(15, 60, up))]; })); for (const i of scalp) { V[i] = V[i].map((v, a) => v + N[i][a] * out2.get(i)); if (crown(i) > 0) ink.set(i, 0); } }
 // ---- the headband (kept, not worn unless asked): a shell just off the hair, so its edges are clean lines ------------------------
