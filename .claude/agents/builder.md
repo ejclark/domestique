@@ -15,9 +15,9 @@ don't own.
 - Failing test first; answer keys from the source or the documented rule.
 - Push only with `node tools/ci/push.mjs`; never red or forced. A fan-out
   variant never pushes: commit on its local branch and report.
-- Before each push: `node tools/loop/reviewers.mjs --show`, walk the lenses
-  it names and log them (skill `review`); a lens marked independent needs a
-  reviewer you can't spawn, so report those files and don't push them.
+- Before each push: `node tools/loop/reviewers.mjs`. If it asks for a fresh
+  reader, you can't start one: report its answer and don't push. If not, ship
+  without reviewing yourself (skill `review`).
 - No subagent tool: for riders or a judge, render prompt files and report paths.
 - Tag commits `Phase: explore|exploit`, `Refs #<issue>`. After the push,
   `tools/kit/close.mjs` writes fixed rows, reviews, the stream line; log 1-3 sparks.

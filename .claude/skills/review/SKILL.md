@@ -1,48 +1,23 @@
 ---
 name: review
-description: Expert review gate for any Domestique change before it ships - a file-based router names which lenses the diff needs (UX researcher, principal architect, systems, data structures, product manager, information architect, accessibility, security and privacy, performance, dual-audience), you walk only their checklists, log findings in the rider severity format, and log each review so we can measure which reviewers catch real problems. Use before every push that touches more than LESSONS or a spark, and when planning roadmap, scope or sequencing (product lens).
+description: Get a Domestique change read by someone who didn't build it, before it ships. A script says whether this change needs that and which expert checklists fit; one fresh helper reads the diff with all of them. Use before every push or pull request that touches more than LESSONS or a spark, when tools/loop/reviewers.mjs asks for a fresh reader, and before acting on a roadmap or scope plan.
 ---
 
 # Review
 
-Outcome: a change ships only after the experts it concerns have looked at it,
-at the cost of their checklists alone, and the log shows which experts earn
-their place. Why this form: ADR 0017.
+Outcome: a fault that matters is found by a fresh pair of eyes before a rider or the next builder meets it. You can't be
+that for your own change: fresh readers sent back 19 of 23 changes, builders almost none of their own (ADR 0017).
 
-## 1. Route (free, deterministic)
-`node tools/loop/reviewers.mjs` names the lenses for your branch vs
-`origin/main` plus uncommitted work (`--files a,b` for a plan; `--json` for
-agents). Triggers live in `lenses.json` (paths, added-line patterns, areas
-spanned), so a new rule is data, not prose.
+1. **Ask the script**: `node tools/loop/reviewers.mjs` (your branch and uncommitted work; `--files a,b` for a plan). No reader
+   needed? Ship. The tests are the check there, so don't review it yourself for the record.
+2. **One reader, once per push**, not per commit or lens (about 200k tokens each): start agent `reviewer` with the commit range and every lens named. It gets
+   no summary of what you think is right. Can't start one? Hand back the script's answer and don't push; in a draft pull request, put it in the text.
+   A new page also gets the one plain question under `information-architecture` in `lenses.md`, from a reader who sees only its pictures (ADR 0069).
+3. **Act**: fix severity 3-4 before pushing, fix or spark 1-2. Severities 0-4 are the riders' scale; a fresh reader's 3 is `open` (ADR 0015).
+   Append each to `metrics/findings.jsonl`: `{"id": "F-n", "at", "where", "severity", "stream", "source": "review", "reviewer": "<lens>", "sha", "status", "note"}`.
+   One re-read only if the fix changed the design.
+4. **Log every lens read**, clean ones too, since they are the denominator: `tools/kit/close.mjs --read architect:changes,data:pass --raised F-60`, or
+   `node tools/loop/reviewers.mjs --log <lens> --sha <short> --verdict pass|changes [--raised F-60] --independent`.
 
-## 2. Walk
-`reviewers.mjs --show` prints only the needed sections of `lenses.md`. Answer
-each item for this change; a "no" is a finding.
-- **Walk it yourself** (most lenses): the pusher answers, in one pass.
-- **Independent** (the router says which files): someone who didn't build the
-  change. The orchestrator spawns agent `reviewer` with the lens id, the diff
-  and the section; a builder without the Agent tool reports
-  "needs independent <lens> review: <files>" and stops before pushing those.
-
-## 3. Findings (same ledger, same scale as riders)
-Append to `metrics/findings.jsonl`: `{"id": "F-n", "at", "task": null or a
-task id, "where", "severity": 0-4, "heuristic": optional, "stream",
-"source": "review", "reviewer": "<lens id>", "sha", "status", "note"}`.
-Severity 4 is `open`; a severity 3 from one reviewer walking alone is
-`candidate`; an independent reviewer's 3 is `open` (ADR 0015). Fix 3-4 before
-pushing; fix or spark 1-2. Openings go in as sparks (`tools/loop/spark.mjs
---source review`).
-
-## 4. Log the review (this is the measurement)
-`node tools/loop/reviewers.mjs --log <lens> --sha <short> --verdict pass|changes [--raised F-60,F-61] [--independent]`
-one line per lens walked, even a clean pass: passes are the denominator.
-The lap card's Reviewers line (from `tools/loop/research.mjs`) counts per lens:
-reviews, raised, real (later fixed, verified or confirmed), noise (wontfix).
-The retro cuts or sharpens a lens whose precision stays low or that never
-raises anything in 20 reviews, and adds a lens when escapes cluster in an area
-no lens covers.
-
-## 5. Product lens on plans, not only diffs
-Roadmap check-ins, scope cuts, sequencing across streams and the ranked
-backlog: walk `## product` on the plan (`reviewers.mjs --files docs/vision.md --show` prints it), and
-put cuts and deferrals in as sparks so nothing is silently dropped.
+A plan or a cut in scope: give the reader `--files docs/vision.md --show` (the product lens) and the plan.
+Triggers are data in `lenses.json`, checklists in `lenses.md`. Change a trigger when a fault got past it, or when under a third of 20 changes read needed anything (`research.mjs`).

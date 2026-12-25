@@ -1,6 +1,6 @@
 # 0017 Expert reviewers as lenses: a file router, one skill, checklists on demand
 
-- Status: accepted
+- Status: accepted; who reviews changed Dec 25, see the last section
 - Date: 2026-12-19
 
 ## Context
@@ -80,3 +80,28 @@ before, 1.18 after; the four fired 112 times before, 38 after. Harder: a
 change that concerns a quiet lens outside its files needs the pusher to walk
 it by hand (`--show`). Watch escapes in those areas; widen a trigger only
 with a finding that it would have caught.
+
+## One fresh reader, no self-walks (Dec 25)
+A fresh reader sent back 19 of the 23 changes they read. Builders reading their own asked for changes in 6 of 199 lens
+reviews (3%; fresh readers 29 of 38). Not a fair race, since fresh readers got the riskier files, but the gap is wide. The
+checklists add little by themselves: two changes with 24 planted faults, read once each way by helpers who built neither, came
+back 24 of 24 with and without the skill (every fault was found, so the test can't rank them; with it, one more real one).
+
+- **Nobody reviews their own change.** The router says "one fresh reader needed" or "no reader needed"; a change without a
+  reader leans on the tests and leaves no review row.
+- **One reader for the whole push**, with every lens that fired, instead of a helper per lens. A new page still gets the plain
+  question from a reader of its own (ADR 0069).
+- **Called for where a fault costs most.** Added: what is saved and synced, for rides and lifts; what leaves the phone; and
+  workflows, `tools/ci|smoke|rollback` and `sw.js`. Also the review rules themselves. Dropped: a new or edited ADR by itself. The files
+  it decides about do the calling, and a decision reversed or changed in place says so in its Status line, which does call.
+- All ten lenses stay. Product and systems never asked for a change, but systems was only ever self-walked and product
+  read by someone else once.
+- **The log tells the truth**: `close.mjs --read` wants each lens's verdict, never a pass by default; `--walked` still works
+  for older briefs, logged as a self-walk; `skills=` is `none` unless a skill was opened (it said `review` every time).
+
+**Cost.** A reader is about 200k tokens in our setup, nearly all start-up, not the 5-10k above. Replayed over the 68 pushes since
+Dec 22: the old rule asked for 95 helpers on 54 of them, and 12 changes were read; this asks for 41, one each. Followed to the letter
+it is less than the old rule and more than what we did.
+
+Harder: a fault in a file that calls nobody has only the tests in its way. Watch the share of changes sent back
+(`research.mjs`, lap card) over the next 20 read: under about a third, narrow `independent`; a fault that got past, widen it.

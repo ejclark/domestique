@@ -2,13 +2,12 @@
 /**
  * A builder's close-out after a push, as one command (P-290): a fixed row per
  * finding with the pushed sha (metrics/findings.jsonl, append-only, the same
- * shape research.mjs reads), the stream log line (docs/agent-kit.md), review
- * rows for the lenses walked, and the lens list for that sha so none is
- * missed. Then the builder commits the close-out and pushes once.
+ * shape research.mjs reads), the stream log line (docs/agent-kit.md), a review
+ * row for each lens a fresh reader read, and whether that sha still needs one. Then the builder commits the close-out and pushes once.
  *
  *   node tools/kit/close.mjs --sha 1a2b3c4 --findings F-1,P-2 [--stream kit] [--note "..."]
- *        [--walked architect,data] [--verdict pass|changes] [--phase explore|exploit]
- *        [--skills review] [--base <rev>] [--dry]
+ *        [--read architect:changes,data:pass] [--raised F-60,F-61] [--phase explore|exploit]
+ *        [--skills <names opened>] [--base <rev>] [--dry]
  *
  * It refuses, and writes nothing, while a push he will notice has not been
  * asked "can he now do the thing?" (tools/kit/done.mjs, ADR 0071).
@@ -20,7 +19,7 @@ import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
+import { callsFor, loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
 import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
@@ -45,7 +44,7 @@ export function fixedRows(ids, sha, existing, note, now = new Date()) {
 }
 
 /** One stream log line: `<ISO time> <sha> phase=<p> skills=<a,b> <what changed>`. */
-export function logLine({ sha, phase = 'exploit', skills = 'review', what }, now = new Date()) {
+export function logLine({ sha, phase = 'exploit', skills = 'none', what }, now = new Date()) {
   if (!['explore', 'exploit'].includes(phase)) throw new Error('--phase explore|exploit');
   return `${now.toISOString().replace(/\.\d{3}Z$/, 'Z')} ${sha} phase=${phase} skills=${skills} ${String(what).replace(/\s+/g, ' ').trim()}`;
 }
@@ -92,7 +91,15 @@ export function close(f, now = new Date()) {
   const rows = fixedRows(ids, sha, jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : ''), note, now);
   const line = logLine({ sha, phase: typeof f.phase === 'string' ? f.phase : undefined, skills: typeof f.skills === 'string' ? f.skills : undefined, what: note || (ids.length ? `${ids.join(', ')} fixed` : 'pushed') }, now);
   const registry = loadLenses();
-  const walked = list(f.walked).map((lens) => reviewRow({ log: lens, sha, verdict: typeof f.verdict === 'string' ? f.verdict : 'pass' }, registry, now));
+  // --walked is the old flag, for briefs written before Dec 25: the builder's own look, logged as such.
+  const walked = [
+    ...list(f.read).map((x) => {
+      const [log, verdict] = x.split(':');
+      if (!verdict) throw new Error(`--read ${log}: say what the reader said, ${log}:pass or ${log}:changes`);
+      return reviewRow({ log, sha, verdict, independent: true, raised: verdict === 'changes' ? f.raised : undefined }, registry, now);
+    }),
+    ...list(f.walked).map((log) => reviewRow({ log, sha, verdict: typeof f.verdict === 'string' ? f.verdict : 'pass' }, registry, now)),
+  ];
   if (!f.dry) {
     if (rows.length) appendFileSync(ledger, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
     if (walked.length) appendFileSync(reviews, walked.map((r) => JSON.stringify(r)).join('\n') + '\n');
@@ -108,8 +115,8 @@ export function close(f, now = new Date()) {
   if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
   else {
     out.push(text(routed));
-    const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
-    if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
+    const unread = callsFor(routed).length ? routed.filter((r) => !walked.some((w) => w.lens === r.id && w.independent)).map((r) => r.id) : [];
+    if (unread.length) out.push(`no fresh read logged here for: ${unread.join(', ')} (skill review; log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes --independent)`);
   }
   if (stop) out.push(stop);
   else if (!f.dry && latest(asked, sha)) keep(askedIn, asked, sha, 'closed', latest(asked, sha).says, now);

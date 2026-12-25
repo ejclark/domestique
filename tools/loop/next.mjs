@@ -31,7 +31,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { adjustedWald, pct } from '../ux-eval/stats.mjs';
-import { trace, reviewerStats, text as researchText } from './research.mjs';
+import { trace, reviewerStats, secondReads, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
 import { due, start, line as repeatLine, load as loadMisses } from './repeats.mjs';
 import { weight, line as focusLine, loadFocus } from './focus.mjs';
@@ -352,7 +352,7 @@ export function lap(s, headroom = null) {
   const m = measures(s);
   const status = barStatus(s.bar, m);
   const q = queue(s, m, status);
-  const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
+  const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []), reads: secondReads(s.reviews || []) };
   const focus = s.focus ?? null;
   const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date(), undefined, focus) };
   return { focus: focusLine(focus, s.now ?? new Date()), repeat: s.repeat ?? null, measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, performance: s.perf ? training({ ...s.perf, now: s.now ?? new Date(), reset: s.reset ?? null }) : null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
@@ -390,7 +390,7 @@ export function text(l) {
   if (e) out.push('', e);
   if (l.performance) out.push('', 'Performance (the North Star, in training terms; tools/metrics/performance.mjs):', ...perfLines(l.performance).map((x) => `  ${x}`));
   if (l.sparks) out.push('', sparksText(l.sparks.top, l.sparks.open));
-  if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers));
+  if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers, l.research.reads));
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
   out.push(`Fan-out: ${l.width ? `${l.width} variants per open design question` : 'pass --headroom 0-1 to size it'}`);

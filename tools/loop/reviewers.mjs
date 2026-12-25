@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Which expert lenses a change needs (ADR 0017), from the files it touches
- * and the lines it adds, so the gate costs no tokens to decide. Lenses and
+ * and the lines it adds, so the gate costs no tokens to decide, and whether it
+ * needs a fresh reader: one helper who didn't build it, for every lens named.
+ * Nobody reviews their own change: that asked for changes 6 times in 199. Lenses and
  * their triggers: .claude/skills/review/lenses.json; checklists: lenses.md.
  *
  *   node tools/loop/reviewers.mjs                  lenses for this branch vs origin/main, plus uncommitted work
@@ -10,7 +12,7 @@
  *   node tools/loop/reviewers.mjs --show           also print the needed checklists
  *   node tools/loop/reviewers.mjs --json           the routing as JSON
  *   node tools/loop/reviewers.mjs --log architect --sha abc1234 --verdict pass|changes [--raised F-60,F-61] [--independent]
- *                                                  record one review in metrics/reviews.jsonl
+ *                                                  record one lens of a review in metrics/reviews.jsonl (--independent: a fresh reader's)
  *
  * Reviewer value is measured from that log and the findings each lens
  * raised (`reviewer` field): tools/loop/research.mjs, and the lap card.
@@ -37,7 +39,7 @@ const areaOf = (f) => (f.includes('/') ? f.split('/')[0] : f.endsWith('.md') ? '
  * @param {{lenses: object[], areaIgnore?: string[]}} registry
  * @param {string[]} [created] the subset of files the change adds (pathsAdded, independentAdded)
  * @returns {Array<{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}>}
- *   independent: the files that need a fresh reviewer (empty: the pusher walks it)
+ *   independent: the files (or added lines, named in words) that call for a fresh reader; one lens with any calls one reader for all of them
  */
 export function route(files, added, registry, created = []) {
   // Tests, docs and ledgers ride along with most changes; they don't make a change cross-cutting.
@@ -48,7 +50,8 @@ export function route(files, added, registry, created = []) {
     const content = (l.content || []).filter((re) => added.some((line) => new RegExp(re, 'i').test(line)));
     const cross = l.crossAreas && areas.size >= l.crossAreas;
     if (!hit.length && !content.length && !cross) continue;
-    const independent = [...new Set([...files.filter((f) => any(l.independent, f)), ...created.filter((f) => any(l.independentAdded, f))])];
+    const said = Object.entries(l.independentContent || {}).filter(([re]) => added.some((line) => new RegExp(re).test(line))).map(([, name]) => name);
+    const independent = [...new Set([...files.filter((f) => any(l.independent, f)), ...created.filter((f) => any(l.independentAdded, f)), ...said])];
     out.push({ id: l.id, name: l.name, why: cross && !hit.length && !content.length ? `spans ${areas.size} areas` : l.why, files: hit, content, independent });
   }
   return out;
@@ -72,11 +75,17 @@ export function reviewRow(f, registry, now = new Date()) {
   return { at: now.toISOString(), sha: f.sha || null, lens: f.log, verdict: f.verdict, raised, independent: f.independent === true || f.independent === 'true' };
 }
 
-/** Plain text, one lens a line: id, who walks it, why, what triggered it. */
+/** The files that call for a fresh reader; none, and the change goes without one. @param {ReturnType<typeof route>} routed */
+export const callsFor = (routed) => [...new Set(routed.flatMap((r) => r.independent))];
+
+/** Plain text: whether a fresh reader is needed and which files call for one, then a lens a line with why and what triggered it. */
 export function text(routed) {
   if (!routed.length) return 'Reviewers: none needed by rule for this change.';
-  return ['Reviewers this change needs (checklists: --show; then log each with --log):',
-    ...routed.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`)].join('\n');
+  const by = callsFor(routed);
+  const some = (l, n) => `${l.slice(0, n).join(', ')}${l.length > n ? ', ...' : ''}`;
+  if (!by.length) return `No fresh reader needed by rule. Checklists that fit, if you want one (--show): ${routed.map((r) => r.id).join(', ')}`;
+  return [`One fresh reader needed, who didn't build this (skill review), called for by ${some(by, 4)}. Lenses, all for that one reader (--show; then --log each with --independent):`,
+    ...routed.map((r) => `- ${r.id}: ${r.why}; ${[some(r.files, 4), ...r.content.map((c) => `adds /${c}/`)].filter(Boolean).join(', ')}`)].join('\n');
 }
 
 function git(args) {

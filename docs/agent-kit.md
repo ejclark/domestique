@@ -59,9 +59,9 @@ lenses, close-out, sparks, report shape) is printed by
 Before it, read `node tools/kit/lessons.mjs --list` against the task and name the (at most three) past misses it is likeliest to
 repeat. Trial, Dec 23: one job repeated its old mistake in 7 runs of 7 without the right lesson in view (all had read the Rules index),
 and in 0 of 5 with it: shown as they edited (3) or named in the brief (2). Matching lessons to files by path and words showed the right one for 9 of 38 past repeats, so a reader picks.
-After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
-appends the fixed rows, review rows and stream line, and prints the lenses
-that sha needs; commit that and push once more.
+After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." [--read architect:changes,data:pass]`
+appends the fixed rows, review rows and stream line, and says whether that sha
+still needs a fresh reader; commit that and push once more. `--skills` names only skills whose file was opened.
 
 ## Stream log line (one per push)
 `/mnt/project-files/domestique/streams/<stream>.log`:
@@ -83,7 +83,7 @@ severity 3-4 open (issues). Then cost, judged on **exploit** work only:
 | Skill use | skills named per log line; unused skills flagged | stream logs |
 | Decisions recorded | structural commits with no ADR, since `docs/adr/` began | `kit-check.mjs` |
 | Owner touches | times the owner had to re-brief or answer a question the check-in rule didn't require | retro notes |
-| Reviewer value | per lens: reviews, raised, real (later fixed or confirmed), noise; precision and yield | `tools/loop/research.mjs`, `metrics/reviews.jsonl` |
+| Reviewer value | how often fresh readers ask for changes, next to self-walks; per lens: reviews, raised, real (later fixed or confirmed), noise | `tools/loop/research.mjs`, `metrics/reviews.jsonl` |
 | Research closure | share of fixed findings verified by a re-test | `research.mjs`; loop `research` |
 
 Rows written by this kit add `phase` and, for rounds, `stream`, `turns`,

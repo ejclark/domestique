@@ -100,7 +100,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
   const byId = new Map(tl.map((t) => [t.id, t.latest]));
   const problem = (f) => f && f.kind !== 'opportunity';
   const lensMap = new Map();
-  const lens = (id) => lensMap.get(id) || lensMap.set(id, { lens: id, reviews: 0, raised: new Set(), runsSince: 0, raisedSince: new Set() }).get(id);
+  const lens = (id) => lensMap.get(id) || lensMap.set(id, { lens: id, reviews: 0, raised: new Set(), runsSince: 0, changesSince: 0, raisedSince: new Set() }).get(id);
   const corrected = (layer) => budgets.layers?.[layer]?.corrected || null;
   // a layer changed since (budgets.json layers.corrected) is judged afresh from then: runsSince, raisedSince
   const after = (lensId, at) => { const c = corrected(`lens:${lensId}`); return !c || String(at) >= (String(at).length > 10 ? c : c.slice(0, 10)); };
@@ -108,7 +108,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     const x = lens(r.lens);
     x.reviews++;
     for (const id of r.raised || []) x.raised.add(id);
-    if (after(r.lens, r.at)) { x.runsSince++; for (const id of r.raised || []) x.raisedSince.add(id); }
+    if (after(r.lens, r.at)) { x.runsSince++; if (r.verdict === 'changes') x.changesSince++; for (const id of r.raised || []) x.raisedSince.add(id); }
   }
   for (const t of tl.filter((t) => problem(t.latest) && t.latest.reviewer && inDay(t.first.at))) {
     const x = lens(t.latest.reviewer);
@@ -119,7 +119,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     const ids = [...x.raised];
     const became = ids.filter((id) => problem(byId.get(id)) && !['wontfix', 'dropped'].includes(byId.get(id).status)).length;
     const real = ids.filter((id) => problem(byId.get(id)) && REAL(byId.get(id))).length;
-    return { lens: x.lens, reviews: x.reviews, raised: ids.length, became_finding: became, real, runs_since_change: x.runsSince, raised_since_change: x.raisedSince.size };
+    return { lens: x.lens, reviews: x.reviews, raised: ids.length, became_finding: became, real, runs_since_change: x.runsSince, changes_since_change: x.changesSince, raised_since_change: x.raisedSince.size };
   }).sort((a, b) => a.lens.localeCompare(b.lens));
 
   // evals: record runs (one per timestamp and commit), cases, and findings they caught
@@ -188,7 +188,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
   const min = budgets.zero_catch_min_runs ?? 5;
   const smokeRuns = budgets.layers?.smoke?.corrected ? smokeRan.filter((r) => r.pushed_at >= budgets.layers.smoke.corrected).length : smokeRan.length;
   const layers = [
-    ...lenses.map((x) => ({ layer: `lens:${x.lens}`, runs: x.runs_since_change, catches: x.raised_since_change })),
+    ...lenses.map((x) => ({ layer: `lens:${x.lens}`, runs: x.runs_since_change, catches: Math.max(x.raised_since_change, x.changes_since_change) })),
     { layer: 'smoke', runs: smokeRuns, catches: caught.length },
     { layer: 'evals', runs: evalRuns, catches: values.eval_catches + values.eval_pending },
   ].map((l) => ({ ...l, zero: l.runs >= min && l.catches === 0, kept: budgets.layers?.[l.layer]?.keep || null, corrected: corrected(l.layer) }));

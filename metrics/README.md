@@ -16,7 +16,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
 | `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
-| `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
+| `reviews.jsonl` | `tools/kit/close.mjs --read` or `tools/loop/reviewers.mjs --log`, per lens read | one expert review of one change (ADR 0017) |
 | `repeats.json` | by hand, with the fix it records | kinds of miss the owner had to point out, and the fix each has; counts are private (`tools/loop/repeats.mjs`) |
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 | `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (`npm run loop -- --write`: coordinator or nightly) | one run of the process-cost audit against its budgets (ADR 0023) |
@@ -125,8 +125,9 @@ never acted on; the spark's own `at` stays its logging date.
 ## reviews.jsonl
 `{"at": ISO time, "sha": commit reviewed, "lens": "architect" | ... (ids in
 .claude/skills/review/lenses.json), "verdict": "pass" | "changes", "raised":
-["F-n", ...], "independent": true if a reviewer who didn't build it walked it}`.
-One row per lens walked, clean passes included (they are the denominator).
+["F-n", ...], "independent": true if a reader who didn't build it read it}`.
+One row per lens that reader read, clean passes included (they are the denominator); one read is every row with
+that sha. A change that needed no reader leaves no row (ADR 0017, Dec 25). Rows with `false` are builders' self-walks, from before.
 `tools/loop/research.mjs` joins it with findings' `reviewer` field: per lens,
 reviews, raised, real (later fixed, verified, or confirmed), noise (wontfix).
 
