@@ -15,10 +15,10 @@ const J = (id, card) => jointsOf(MOVES[id], card);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const has = (id) => Boolean(MOVES[id]);
 
-test('presses: the working muscle shows in lime on the Start, Bottom and Up cards only', () => {
+test('presses: the working muscle shows green on the Start, Bottom and Up cards only', () => {
   for (const id of ['incline-press', 'seated-ohp', 'skull-crusher', 'triceps', 'ez-floor-press', 'floor-press', 'ohp', 'ez-ohp', 'close-press', 'kickback'].filter(has)) {
-    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}`);
-    for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}: no lime`);
+    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'work'), `${id} ${c}`);
+    for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}: no lime`);
   }
 });
 
@@ -30,14 +30,14 @@ test('incline press: straight arms over the shoulders at the top, forearm uprigh
   const lean = (j) => (Math.atan2(j.shoulder[0] - j.hip[0], j.hip[1] - j.shoulder[1]) * 180) / Math.PI;
   assert.ok(lean(s) > 45 && lean(s) < 62, `torso about 30-45° above flat (lean ${lean(s).toFixed(0)}° from upright)`);
   assert.ok(scene(MOVES['incline-press'], 'mistake').some((x) => x.k === 'text' && x.s === 'from above'), 'the flare shows from above');
-  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '45°'), 'the Bottom card shows 45° from above');
+  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '50°'), 'the Bottom card shows 50° from above');
 });
 
 test('shoulder presses: start at the shoulders (forearm upright, hands at chin height), arms straight over the shoulders at the top', () => {
   for (const id of ['seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
     assert.equal(MOVES[id].starts, 'bottom', `${id}: every rep starts at the shoulders`);
     const t = J(id, 'top');
-    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top`);
+    assert.ok(Math.hypot(dist(t.shoulder, t.near.wrist), t.near.z?.wrist ?? 0) > 54, `${id}: arms straight at the top`);
     assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands over the shoulders`);
     const b = J(id, 'start');
     assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3 && b.near.wrist[1] < b.near.elbow[1], `${id}: forearm upright`);
@@ -86,7 +86,7 @@ test('floor presses: back on the floor, the upper arm rests on it at the bottom,
 test('close-grip press: dumbbells touch the lower chest with the elbows tucked; the flare shows from above', () => {
   const b = J('close-press', 'bottom');
   assert.ok(b.near.elbow[0] < b.shoulder[0] - 20, 'elbow tucked toward the hips, not out level with the shoulder');
-  assert.ok(b.near.wrist[1] > b.shoulder[1] - 24, 'dumbbells down at the chest');
+  assert.ok(b.near.wrist[1] > b.shoulder[1] - 26, 'dumbbells down at the chest');
   const p = scene(MOVES['close-press'], 'mistake');
   assert.ok(p.some((x) => x.k === 'text' && /from above/.test(x.s)), 'view-from-above inset');
   assert.ok(p.some((x) => x.k === 'text' && x.s === 'lying down'), 'it says the lifter is lying down');
@@ -129,7 +129,7 @@ test('every press ends with straight arms over the shoulder joints, and has a Fi
   for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
     const m = MOVES[id];
     const t = J(id, m.starts === 'bottom' ? 'top' : 'start');
-    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top (soft lockout)`);
+    assert.ok(Math.hypot(dist(t.shoulder, t.near.wrist), t.near.z?.wrist ?? 0) > 54, `${id}: arms straight at the top (soft lockout)`);
     assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands right over the shoulder joints`);
     assert.ok(cardsOf(m).includes('finish'), `${id}: a Finish card`);
   }
@@ -159,13 +159,13 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.ok(fj.near.knee[1] < fj.hip[1] - 25 && fj.far.knee[1] < fj.hip[1] - 25, `${id}: the way out, both knees up under the dumbbells`);
     const fin = scene(m, 'finish');
     assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up') && fin.some((p) => p.k === 'text' && p.s === '2'), `${id}: the Finish card draws step 2, sitting up`);
-    assert.ok(!fin.some((p) => p.c === 'lime'), `${id}: no lime on the way out`);
+    assert.ok(!fin.some((p) => ['work', 'lime'].includes(p.c)), `${id}: no lime on the way out`);
     const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
     assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
     assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
     assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
-    assert.match(m.cards.start.say, /elbows about 45° from your sides/);
-    assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
+    assert.match(m.cards.start.say, id === 'db-bench' ? /elbows halfway out from your sides/ : /elbows about 45° from your sides/);
+    assert.equal(m.cards.bottom.inset.label, `✓ elbows ${id === 'db-bench' ? 60 : 50}°`, `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
     assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);

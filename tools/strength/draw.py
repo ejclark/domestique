@@ -73,9 +73,11 @@ def render(fr, width, view, pal, fonts):
                 d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=c)
         elif kind == 'poly':
             xy = [P(q) for q in p['pts']]
+            if p.get('under'):  # the edge beneath its fill, as SVG's paint-order draws it
+                d.line(xy + [xy[0], xy[1]], fill=col(p['stroke']), width=round(p['sw'] * k), joint='curve')
             if p['c'] != 'none':
                 d.polygon(xy, fill=col(p['c']))
-            if p.get('stroke'):
+            if p.get('stroke') and not p.get('under'):
                 d.line(xy + [xy[0]], fill=col(p['stroke']), width=round(p['sw'] * k), joint='curve')
         elif kind == 'circle':
             x, y = P(p['at'])

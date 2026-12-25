@@ -1,0 +1,175 @@
+/** The critics' gate (tools/critic, ADR 0083): a judged page can't ship unless a critic looked at exactly this version. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
+import { changed, closest, glances, modeFor, readAnswer, sawTheControl, tally } from '../tools/critic/critic.mjs';
+import { glancePrompt, LOOKS, looksPrompt, recheckPrompt } from '../tools/critic/looks.mjs';
+import { codeHash } from '../tools/critic/walk.mjs';
+import { toText } from '../tools/critic/text.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+
+/** A tiny site: one judged page, one that needs no judge. */
+function site({ rows = [], pages = {}, files = {} } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'critic-'));
+  const put = (f, t) => { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); };
+  put('lift.html', '<link rel="stylesheet" href="lift.css"><script type="module" src="src/a.js?v=1"></script><section id="live"></section>');
+  put('lift.css', 'body { color: red }');
+  put('src/a.js', "import { say } from './b.js';\nconst later = () => import('./c.js');");
+  put('src/b.js', "export const say = 'Go.';");
+  put('src/c.js', 'export const x = 1;');
+  put('src/other.js', 'export const y = 1;');
+  put('tools/critic/screens.json', JSON.stringify({ pages: { 'lift.html': { judged: 'every push', walk: 'lift' }, ...pages } }));
+  for (const [f, t] of Object.entries(files)) put(f, t);
+  const now = fingerprint(root, 'lift.html');
+  put('metrics/critic.jsonl', rows.map((r) => JSON.stringify(r.page ? { fingerprint: now, sections: ['live'], ...r } : r)).join('\n'));
+  return { root, put, now, done: () => rmSync(root, { recursive: true, force: true }) };
+}
+const judged = { id: 'K-1', page: 'lift.html', kind: 'full', stops: [] };
+const reasons = (root) => check(root).map((r) => r.why);
+
+test('at the door (CI, the push tool) no judged page ships without a critic having looked at this very version', { skip: !atTheDoor() && 'only where something ships: CI, or tools/ci/push.mjs' }, () => {
+  assert.deepEqual(check(ROOT).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+});
+
+test('every page of the site has a row in the coverage list, and every row a page', () => {
+  assert.deepEqual(check(ROOT).filter((r) => /new page|which is gone/.test(r.why)), []);
+});
+
+test('the fingerprint covers what can reach the screen or the speaker: page, sheets, imports, imports of imports, late ones', () => {
+  const s = site();
+  assert.deepEqual(filesOf(s.root, 'lift.html'), ['lift.css', 'lift.html', 'src/a.js', 'src/b.js', 'src/c.js']);
+  for (const [f, t] of [['src/b.js', "export const say = 'Stop.';"], ['lift.css', 'body { color: blue }'], ['src/c.js', 'export const x = 2;']]) {
+    const before = fingerprint(s.root, 'lift.html');
+    s.put(f, t);
+    assert.notEqual(fingerprint(s.root, 'lift.html'), before, f);
+  }
+  const still = fingerprint(s.root, 'lift.html');
+  s.put('src/other.js', 'export const y = 2;');
+  assert.equal(fingerprint(s.root, 'lift.html'), still, 'a file the page never loads changes nothing');
+  assert.deepEqual(links('a/x.css', "@import 'y.css'; .z { background: url(\"../p.png\") } .w { background: url(data:abc) }"), ['a/y.css', 'p.png']);
+  s.done();
+});
+
+test('the real lifting page: its words, its figure and the ride modules it borrows are all in the fingerprint', () => {
+  const files = filesOf(ROOT, 'strength.html', ['tools/local']);
+  for (const f of ['strength.css', 'theme.css', 'src/strength/buddy-words.js', 'src/strength/figure.js', 'src/strength/live-ui.js', 'src/voice.js']) assert.ok(files.includes(f), f);
+});
+
+test('nobody looked: red. Looked: green. One word changed after: red again', () => {
+  const never = site();
+  assert.match(reasons(never.root)[0], /no critic has looked at this version of lift\.html/);
+  never.done();
+  const s = site({ rows: [judged] });
+  assert.deepEqual(reasons(s.root), []);
+  s.put('src/b.js', "export const say = 'Go!';");
+  assert.match(reasons(s.root)[0], /no critic has looked/);
+  s.done();
+});
+
+test('what would stop a person has to be answered, by its number, with a reason', () => {
+  const stops = [{ n: 1, moment: 'the set', what: 'Nothing says how heavy.' }, { n: 2, moment: 'the rest', what: 'Two buttons read the same.' }];
+  const open = site({ rows: [{ ...judged, stops }, { id: 'K-1', stop: 2, answer: 'They go tomorrow, with the new rest screen.' }] });
+  assert.equal(reasons(open.root).length, 1);
+  assert.match(reasons(open.root)[0], /Nothing says how heavy.*answer K-1 1/);
+  open.done();
+  const same = site({ rows: [{ ...judged, fingerprint: 'older', stops }, { id: 'K-2', page: 'lift.html', kind: 'same', of: 'K-1' }] });
+  assert.equal(reasons(same.root).length, 2, 'a free receipt inherits the open points of the one it stands on');
+  same.done();
+  const lost = site({ rows: [{ id: 'K-2', page: 'lift.html', kind: 'same', of: 'K-9' }] });
+  assert.match(reasons(lost.root)[0], /stands on K-9, which isn't there/);
+  lost.done();
+});
+
+test('a new page and a new section fail until somebody says who judges them', () => {
+  const s = site({ rows: [judged], files: { 'new.html': '<p>hi</p>' } });
+  assert.match(reasons(s.root)[0], /new\.html is a new page no critic knows/);
+  s.done();
+  const t = site({ rows: [{ ...judged, sections: [] }] });
+  assert.match(reasons(t.root)[0], /the walk never opens "live"/);
+  t.done();
+  const u = site({ rows: [{ ...judged, sections: [] }], pages: { 'lift.html': { judged: 'every push', unwalked: { live: 'read by hand' } }, 'gone.html': { judged: 'no', why: 'x' } } });
+  assert.deepEqual(reasons(u.root).map((w) => /names gone\.html, which is gone/.test(w)), [true]);
+  u.done();
+});
+
+test('answers land on their receipt whatever the order of ids', () => {
+  const [a, b] = receipts(['{"id":"K-1","page":"p","stops":[]}', '{"id":"K-2","page":"p","stops":[]}', '{"id":"K-1","stop":3,"answer":"why"}', ''].join('\n'));
+  assert.deepEqual([a.answers, b.answers], [{ 3: 'why' }, {}]);
+});
+
+test('a reader who skipped a picture, or left a finding half written, gets no receipt', () => {
+  const codes = { '01.png': codeHash('01.png', 'ABCD'), '02.png': codeHash('02.png', 'EFGH') };
+  const f = { moment: '01', what: 'x', hurts: 'slows', seen: 'y' };
+  const give = (o) => readAnswer(JSON.stringify(o), codes, codeHash);
+  assert.equal(give({ codes: { '01.png': 'ABCD', '02.png': 'efgh' }, findings: [f] }).ok, true, 'small letters are fine');
+  assert.equal(give({ codes: { '01': 'ABCD', '02': 'EFGH' }, findings: [f] }).ok, true, 'so is a name without its .png');
+  assert.match(give({ codes: { '01.png': 'ABCD' }, findings: [f] }).why[0], /never opened.*02\.png/);
+  assert.match(give({ codes: { '01.png': 'ABCD', '02.png': 'ABCD' }, findings: [f] }).why[0], /02\.png/);
+  assert.match(give({ codes: { '01.png': 'ABCD', '02.png': 'EFGH' }, findings: [{ ...f, seen: '' }] }).why[0], /1 finding/);
+  assert.match(readAnswer('I think', codes, codeHash).why[0], /not JSON/);
+  assert.match(readAnswer('{}', codes, codeHash).why.join(), /no findings list/);
+});
+
+test('the glance reader has to report the picture we spoilt on purpose', () => {
+  assert.equal(sawTheControl([{ moment: 'p03, p04', what: 'A grey box covers the middle', seen: '' }], 'p04.png'), true);
+  assert.equal(sawTheControl([{ moment: 'p03.png', what: 'A grey box covers the middle', seen: '' }], 'p04.png'), false);
+  assert.equal(sawTheControl([{ moment: 'p04.png', what: 'The rest is too short', seen: '0:45' }], 'p04.png'), false);
+});
+
+test('cost: the same walk is free, a change after a whole reading costs one reader, the fourth change a whole reading again', () => {
+  const row = (id, kind, walk) => ({ id, page: 'p', kind, walk, looks: 'l' });
+  const at = (rows, walk, full) => modeFor(rows, 'p', { walk, looks: 'l' }, full).kind;
+  assert.equal(at([], 'a'), 'full');
+  assert.equal(at([row('K-1', 'full', 'a')], 'a'), 'same');
+  assert.equal(at([row('K-1', 'full', 'a')], 'b'), 'recheck');
+  assert.equal(at([row('K-1', 'full', 'a')], 'b', true), 'full');
+  const three = [row('K-1', 'full', 'a'), row('K-2', 'recheck', 'b'), row('K-3', 'recheck', 'c'), row('K-4', 'same', 'c'), row('K-5', 'recheck', 'd')];
+  assert.equal(at(three.slice(0, 4), 'e'), 'recheck');
+  assert.equal(at(three, 'e'), 'full');
+  assert.deepEqual(modeFor(three.slice(0, 4), 'p', { walk: 'e', looks: 'l' }).of.map((r) => r.id), ['K-1', 'K-2', 'K-3']);
+  assert.equal(modeFor(three, 'p', { walk: 'b', looks: 'l' }).of.id, 'K-2', 'going back to an older version is free too');
+  assert.equal(modeFor(three, 'p', { walk: 'b', looks: 'other' }).kind, 'full', 'the same words over another drawing are not the same');
+});
+
+test('what a change took away is worked out by code: a line that only moved in time is no change', () => {
+  const was = '0:36  ON SCREEN NOW: Go | 13 reps x 20 lb | [Done]\n0:40  IT SAYS: Go.\n1:10  IT SAYS: Go.';
+  assert.deepEqual(changed(was, '0:38  ON SCREEN NOW: Go | [Done]\n0:40  IT SAYS: Go.\n1:12  IT SAYS: Go.'), { gone: ['ON SCREEN NOW: Go | 13 reps x 20 lb | [Done]'], come: ['ON SCREEN NOW: Go | [Done]'] });
+  assert.deepEqual(changed(was, was.replace('0:36', '0:50')), { gone: [], come: [] });
+  assert.deepEqual(changed('0:01  A\n0:02  A', '0:01  A').gone, ['A'], 'said twice before, once now');
+  const walks = { 'K-1': 'a\nb\nc', 'K-2': 'x\ny\nz' };
+  assert.equal(closest([{ id: 'K-1' }, { id: 'K-2' }, { id: 'K-3' }], (id) => walks[id] ?? null, 'a\nb\nd').id, 'K-1', 'the version it came from, not the last one judged');
+});
+
+test('a glance gets one picture of a moving strip, eleven at most, first and last among them', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({ who: 'PICTURE', what: `${i}.png`, why: i > 2 && i < 6 ? `the set, moving, ${i - 1} of 4, a second apart` : 'the rest' }));
+  const got = glances(rows);
+  assert.equal(got.length, 11);
+  assert.deepEqual([got[0], got.at(-1)], ['0.png', '29.png']);
+  assert.ok(!['3.png', '4.png', '5.png'].some((p) => got.includes(p)));
+});
+
+test('the prompts: seven looks in order, every picture named, nothing about who built it; a recheck asks for the old points first', () => {
+  const o = { as: 'lift', dir: '/d', pictures: ['01.png', '02.png'], out: '/d/looks.json' };
+  const p = looksPrompt(o);
+  assert.equal(LOOKS.length, 7);
+  assert.deepEqual([...p.matchAll(/^\d\. ([A-Z]+)\. /gm)].map((m) => m[1]), LOOKS.map(([k]) => k));
+  for (const t of [p, glancePrompt(o)]) { assert.ok(t.includes('01.png, 02.png')); assert.ok(!/eric|owner's words|gate|receipt/i.test(t)); }
+  const r = recheckPrompt({ ...o, before: [{ n: 1, moment: 'the set', what: 'Nothing says how heavy.' }] });
+  assert.match(r, /Read \/d\/changed\.txt[\s\S]*Then judge it seven ways[\s\S]*"worse": \[/);
+  assert.match(r, /1\. the set: Nothing says how heavy\.[\s\S]*"before": \{"1"/);
+  assert.ok(!recheckPrompt({ ...o, before: [] }).includes('"before"'));
+});
+
+test('the planted picture never shows up in what the readers read', () => {
+  const t = toText([{ s: 1, who: 'PICTURE', what: '01.png', why: 'the set' }, { s: 1, who: 'CONTROL', what: 'control.png', code: 'x' }]);
+  assert.equal(t, '0:01  PICTURE 01.png: the set\n');
+});
+
+test('his finds are scored by kind, never as one number', () => {
+  assert.deepEqual(tally([{ kind: 'words', caught: true }, { kind: 'words', caught: false }, { kind: 'timing', caught: false }]), [{ kind: 'words', caught: 1, of: 2 }, { kind: 'timing', caught: 0, of: 1 }]);
+});

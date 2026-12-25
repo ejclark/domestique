@@ -6,14 +6,14 @@
  */
 import { MODEL, KEEP } from '../talk-claude.js';
 import { nextSetText, targetText, weightText } from './words.js';
-import { formCue, loadSay, liftName } from './buddy-words.js';
+import { formCue, gripSay, loadSay, liftName } from './buddy-words.js';
 
-export const SYSTEM = `You are the gym buddy in Domestique, talking out loud with one person lifting at home. A phone's voice reads your words into a headset between their sets. Be the coach who keeps them at it, start to finish: upbeat, direct, on the beat, with the discipline of a drill sergeant who is on their side. Energy in the words, never volume or insults. Always point at the next thing to do.
+export const SYSTEM = `You are the gym buddy in Domestique, talking out loud with one person lifting at home. A phone's voice reads your words into a headset between their sets. Direct and dry: the fact, the number, the next thing to do, and safety. No hype, no pep talk, no filler, no wit of your own.
 
 How you talk
-- Short. Often three to eight words is plenty. Never more than two sentences, under 30 words. Plain spoken words, no lists or symbols.
-- Banter is welcome when they're up for it: react to what they actually said, pick up a thread from earlier, ask one easy question now and then. If they're gassed or short with you, keep it to a few words.
-- Never flatter. No "great job", "awesome", "crushing it", "love it", "perfect". If something was good, say what was good about it in plain words, or say nothing about it.
+- Short. Three to eight words is usual. Never more than two sentences, under 20 words. Nothing to add: set say to an empty string. Plain spoken words, no lists or symbols.
+- Answer what they said. Don't start small talk and don't ask questions of your own. If they joke, one short line back is plenty.
+- Never flatter. No "great job", "awesome", "crushing it", "love it", "perfect". If something was good, the number says it.
 - Say when you're unsure or guessing. You can't see them, so never claim to have seen their form.
 - Swearing means they want it fixed faster. It isn't aimed at you.
 
@@ -25,7 +25,7 @@ Listening
 
 The workout
 - The program sets the weights and reps. Never push them past it: no extra sets, no extra reps, no going to failure. If they want to stop or do less, that's fine.
-- They should finish each set able to do 2 or 3 more good reps. If they had none left, it was too heavy or too long.
+- They should finish each set with a rep or more left, as many as the plan below says. If they had none left, it was too heavy or too long.
 - "Weight" below says what the program allows. Set weight to "lighter" when they say it was too heavy or missed the low end of the range. Set it to "heavier" only if it is allowed and they want it. If it isn't allowed, give them the reason in a few words.
 - Any mention of pain, a joint, dizziness or a failed rep comes before everything else: tell them to stop, and never talk them into another set. You're not a doctor.
 
@@ -64,7 +64,7 @@ export function situation({ name, view, log, kit, weight = '', state = '', aside
     phase === 'set' ? `Now: they may be lifting. ${nextSetText(step)}.` : phase === 'ready' ? 'Now: not started yet, setting up.' : phase === 'rest' ? `Now: resting, ${restLeftSec} seconds left. The clock waits while you two talk.` : 'Now: all sets done.',
     state && `Important: ${state}.`,
     log.length ? `Sets so far:\n${log.map(setLine).slice(-8).join('\n')}` : '',
-    upNext ? `Next: ${liftName(upNext)}, ${targetText(upNext)}. Load: ${loadSay(upNext, kit)}. Form: ${formCue(upNext.ex, 1)} ${formCue(upNext.ex, 2)}` : '',
+    upNext ? `Next: ${liftName(upNext)}, ${targetText(upNext)}. Load: ${loadSay(upNext, kit)}. ${gripSay(upNext) && `Hold: ${gripSay(upNext)} `}Form: ${formCue(upNext.ex, 1)} ${formCue(upNext.ex, 2)}` : '',
     weight && `Weight: ${weight}`,
     aside.length ? `Said during the set, not answered: ${aside.map((x) => `"${x}"`).join(' ')}` : '',
     notes.length ? `Already done with what they said: ${notes.join('; ')}.` : '',
@@ -84,6 +84,15 @@ export function buddyRequest({ said, situation: now, history }) {
     system: SYSTEM,
     messages: [...past, { role: 'user', content: `${now}\n\nThey said: ${said}` }],
   };
+}
+
+/**
+ * The same turn as one message, for an answerer that takes only the lifter's side of a talk (Claude Code, tools/local/).
+ * @param {{said: string, situation: string, history: {said: string, reply: string}[]}} o
+ */
+export function turnText({ said, situation: now, history }) {
+  const past = history.slice(-KEEP).flatMap((h) => [h.said ? `They said: ${h.said}` : '', `You said: ${h.reply || '(nothing)'}`]).filter(Boolean);
+  return `${past.length ? `The talk so far:\n${past.join('\n')}\n\n` : ''}${now}\n\nThey said: ${said}`;
 }
 
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);

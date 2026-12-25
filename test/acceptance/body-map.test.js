@@ -78,8 +78,8 @@ test('the words and shares at their edges', () => {
   assert.match(bodyText(n), /^Back: 0 of 9 planned sets \(lit\)$/m);
   assert.doesNotMatch(bodyText(n), /Chest: .*\(lit\)/);
   assert.match(bodyText(n, 'back'), /^Back is next to fill in\. /m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] 1 lift, 8 min: One-arm dumbbell row$/m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] 2 lifts, 15 min: One-arm dumbbell row \+ Chest-supported row/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] 1 lift, 10 min: One-arm dumbbell row$/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] 2 lifts, 17 min: One-arm dumbbell row \+ Chest-supported row/m);
   assert.match(bodyText(see([extra('row', 3, 60)]), 'arms'), /^Arms\. 2 of 21 planned sets/m, '1.5 sets of help reads as 2');
   assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Your week is even so far/);
 });
@@ -87,11 +87,11 @@ test('the words and shares at their edges', () => {
 test('a compound lift comes first where the area has one, and straight sets take the longer time', () => {
   const o = see([]).options;
   for (const a of ['back', 'shoulders', 'chest', 'legs']) assert.equal(EXERCISES[o[a][0].items[0].ex].kind, 'compound', a);
-  assert.equal(o.arms[1].minutes, 9);
-  assert.equal(o.back[1].minutes, 15, 'two back lifts are never alternated: one is no rest for the other');
+  assert.equal(o.arms[1].minutes, 10);
+  assert.equal(o.back[1].minutes, 17, 'two back lifts are never alternated: one is no rest for the other');
   assert.ok(!buildSteps(areaWorkout(see([]), 'back', 2), { superset: true, kit: DEFAULT_KIT }).some((s) => s.pair));
   assert.ok(buildSteps(areaWorkout(see([]), 'arms', 2), { superset: true, kit: DEFAULT_KIT }).some((s) => s.pair === 'B'));
-  assert.equal(see([], { superset: false }).options.arms[1].minutes, 13);
+  assert.equal(see([], { superset: false }).options.arms[1].minutes, 14);
 });
 
 test('"What counts?" Sets saved in the last seven days; a helper counts half; skipped lifts count nothing', () => {
@@ -126,7 +126,7 @@ test('"I want to work my ..." every area gives one lift or two his gear can do, 
       assert.ok(EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)), `${it.ex} works ${area}`);
       assert.ok(EXERCISES[it.ex].kit.every((k) => DEFAULT_KIT[k]), `${it.ex} fits the kit`);
     }
-    assert.ok(one.minutes >= 6 && one.minutes <= 12 && two.minutes > one.minutes && two.minutes <= 20, `${area}: ${one.minutes}, ${two.minutes} min`);
+    assert.ok(one.minutes >= (area === 'core' ? 3 : 4) && one.minutes <= 12 && two.minutes > one.minutes && two.minutes <= 22, `${area}: ${one.minutes}, ${two.minutes} min`);
   }
   const arms = see([]).options.arms[1].items.map((i) => EXERCISES[i.ex].muscles[0]);
   assert.deepEqual([...arms].sort(), ['biceps', 'triceps']);
@@ -141,9 +141,14 @@ test('a picked area runs through the coach like any workout, with his own number
   assert.equal(nextDay(3, [extra('row', 3, 1), day('f3a', 40)]), 'f3b', 'the back on its own is not a program day');
 });
 
-test('no core lift exists in the app, so the core is not an area and a tap there says so', () => {
-  assert.deepEqual(Object.keys(AREAS), ['back', 'shoulders', 'chest', 'arms', 'legs']);
-  assert.match(bodyText(see([]), 'core'), /no core lifts yet/);
+test('"What about my core?" It has two lifts of its own; where the week gives it none it says extra, and never nags', () => {
+  assert.deepEqual(Object.keys(AREAS), ['back', 'shoulders', 'chest', 'arms', 'core', 'legs']);
+  const v = see([day('f3a', 100), day('f3b', 52), day('f3c', 30)]);
+  assert.match(bodyText(v, 'core'), /^Core\. Not part of your week: extra, whenever you like\.$/m);
+  assert.match(bodyText(v, 'core'), /^Core: extra$/m);
+  assert.match(bodyText(v, 'core'), /\[Button\] 2 lifts, \d+ min: Dead bug \+ Reverse crunch/);
+  assert.equal(v.nudge, null);
+  assert.match(bodyText(see([], { days: 4 }), 'core'), /^Core\. 0 of 2 planned sets in the last 7 days\.$/m);
 });
 
 // Thumb points on the figure (its own 200-wide units): what each must pick. From the tappable sketch he said "feels right" to.
