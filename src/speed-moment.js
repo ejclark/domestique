@@ -46,6 +46,9 @@ export class SpeedMoment {
 
   /** The ride is over: keep the mark if it was beaten. */
   keep() {
-    if (this.top > (this.best ?? 0)) this.storage?.setItem(KEY, this.top.toFixed(1));
+    if (!(this.top > (this.best ?? 0))) return;
+    try {
+      this.storage?.setItem(KEY, this.top.toFixed(1));
+    } catch { /* storage full: ending the ride matters more */ }
   }
 }
