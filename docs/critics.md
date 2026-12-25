@@ -1,7 +1,7 @@
 # The critics: what they catch, and how we know
 
-Two fresh readers live through a lifting workout before it ships (`tools/critic`, skill `critic`, ADR 0083). This page says how
-that pair was chosen on Dec 24, so the next change to it is measured the same way.
+Fresh readers live through a lifting workout (ADR 0083) and a ride (ADR 0094) before either ships (`tools/critic`, skill `critic`). This page
+says how they were chosen on Dec 24 and 25, so the next change is measured the same way. The lifting page first; the ride has its own section.
 
 ## The exam
 The owner used the lifting page for real for one evening and found 33 things. A script set 11 aside (fixed seed, balanced by
@@ -50,6 +50,41 @@ weight at the top, and the pull request went red (PR 74). One plant and one read
 
 A false alarm the same night: on a newer version the readers said the workout vanished after the help page. They were right about the pictures; our walk had
 pressed a button no person could see. The walk now taps only what shows. So look at the picture before you act on a "stops".
+
+## The ride (Dec 25)
+Walk: one made-up ride, 33 pictures: before it, every view, a question each way, hushed, each sensor lost and back, off target both ways, an interval
+beginning (as a strip), paused, resting, finished, saved. Then five more rides from the replay, words only. Three readers:
+
+| Reader | Sees | Why it is there |
+|---|---|---|
+| looks | the walk in order, seven questions | the pair's better half on the lifting page |
+| bones | 23 pictures and what share of the window each part takes; takes stock before it judges | structure came out as small remarks when it was one question of seven |
+| talk | only the coach's lines, each with what the rider was doing, over five rides | a line is judged against the second it was said in |
+
+Exam: 34 finds of the owner's from two real rides, 11 of them hidden until the end. The page was rebuilt as he had it, from the commits he saw.
+
+| Two runs | structure | layout | words | sign of a tap or a state | missing | how it talks | all 34 | the 11 hidden |
+|---|---|---|---|---|---|---|---|---|
+| has | 13 | 8 | 5 | 4 | 2 | 2 | 34 | 11 |
+| the plain question and the lifting readers, as we had them | 2, 1 | 3, 2 | 2, 2 | 1, 1 | 0, 0 | 1, 1 | 9, 7 | 3, 2 |
+| looks, bones, talk: what we run | 4, 5 | 2, 3 | 3, 1 | 3, 4 | 1, 1 | 1, 0 | 14, 14 | 4, 4 |
+
+Bait taken: 0 of 4, every time. **The gain on the hidden ones is small**; most of it is on finds the tuner had read. 17 of the 34 none of these three found in either run.
+
+**What they brought.** First whole reading of today's page: 48 looks, 25 structure, 23 talk. After the fixes: 93 again, checked one by one by a helper
+who had not written them: 5 false, 3 against something the owner had settled, 19 repeats, 67 separate and true. Most are small. The next reading brought
+one more of weight: Pause, which never moves, faded out and rose back at every change of view. The two after that brought one line said too early and nothing else worth
+a change, so it stopped there.
+
+**What makes one false.** Three of the five came from our own rig, not from a careless reader: a workout picked by the walk, a made-up key, legs that jump to
+speed in a second. Two misread the talk. So look at the picture before you act.
+
+**Does it stop a bad screen?** A rule that hides every rest among the coming steps went into a sheet, so in an interval nothing says that relief is near. All
+2,771 other tests passed it. The recheck reader put it first of three points as "worse than before", and the gate refused the version. An earlier plant, the same rows taken out
+altogether, was already stopped by the layout test. One plant and one reader: it shows the wire works, not how often it does.
+
+**Unchanged is free, but not by hash.** The ride's clock and legs never fall twice on the same half second. Two walks are compared phrase by phrase, live numbers left
+out. What that lets through: a part that only flashes, and a motion that starts and ends as before.
 
 ## Limits
 - All readers are one family of models, so they share blind spots; a second family needs another account.

@@ -106,3 +106,4 @@ What gets easier, what gets harder, what to watch.
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
 | [0083](0083-no-lifting-screen-ships-unseen.md) | No lifting screen ships that no critic has looked at: a receipt per version, checked by plain code in the push tool and CI | accepted, look again Jan 14 |
 | [0085](0085-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
+| [0094](0094-no-ride-screen-ships-unseen.md) | No ride screen or spoken line ships that no critic has looked at: three readers, and only the one whose material changed reads again | accepted, look again Jan 14 |
