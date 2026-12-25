@@ -3,7 +3,7 @@
  * An elbow only opens and shuts, so the forearm's way comes from the upper arm's: how far it hangs ahead and wide, and how it is
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
-import { add, sub, mul, dot, mix, rad, clamp, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
+import { add, sub, mul, dot, mix, rad, clamp, smooth, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
 import { pads, BENCH } from '../bench.js';
 import { solve } from '../rig.js';
 
@@ -44,7 +44,7 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
 /** The forearm's own weight arm on the solved body, 0..1: the green of every curl. */
 export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
-export { mix, clamp, rad, SIDES, facing };
+export { mix, clamp, smooth, rad, SIDES, sign, facing, way };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
  * @param {string} s side
@@ -90,7 +90,7 @@ export function onBar(rig, pose, { upper, fore, flex, over = false, grip = GRIPS
     const o = sign(s), u = unit(upper(s)), aim = o * grip.z + off[s];
     const at = (S, a) => { const elbow = add(S, mul(u, a.l1)), c = clamp((aim - elbow[2]) / a.l2, -0.6, 0.6), r = Math.sqrt(1 - c * c); return { elbow, wrist: add(elbow, [f[0] * r * a.l2, f[1] * r * a.l2, c * a.l2]) }; };
     // the thumb's end of the grip is the higher one, palms up or down: that is what the bends are for
-    const handle = add([0, 0, (over ? 1 : -1) * o * Math.cos(tip)], mul(x, (over ? 1 : -1) * Math.sin(tip)));
+    const handle = add([0, 0, (over ? 1 : -1) * o * Math.cos(tip)], mul(x, -Math.sin(tip)));
     return { wrist: (S, a) => at(S, a).wrist, pole: (S, a) => { const m = at(S, a), v = sub(m.elbow, mul(add(S, m.wrist), 0.5)); return Math.hypot(...v) > 1e-5 ? v : [1, 0, 0]; }, handle, curl: 1, level: 1, cock: 8, ...more };
   };
   for (let n = 0; n < 3; n++) { // the fist is a hand's length past the wrist: put it on the bar, not the wrist
@@ -108,4 +108,12 @@ export const ezBar = (grip = GRIPS.outer) => ({ kind: 'bar', hand: 'both', at: (
 export function barCurl(rig, pose, { ahead, bend, wide = 5, over = false, ...more }) {
   const a = ahead + bend; // seen from the side
   return onBar(rig, pose, { upper: (s) => swung(s, ahead, wide), fore: swung('L', a, 0), flex: swung('L', a + 90, 0), over, ...more });
+}
+/** A band stood on with both feet: from each handle to the outside of its shoe, under both soles. As gear lines. x: where it crosses under the feet, out: how far apart the ankles are from the middle. */
+export function underfoot({ x = -0.075, out = 0.115 } = {}) {
+  const shoe = (s) => [out + 0.062, out - 0.045].map((z) => [x, 0.007, sign(s) * z]);
+  return [
+    ...SIDES.map((s) => ({ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) })),
+    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...shoe('L'), ...shoe('R').reverse(), R.at], slack: 1.6 }) },
+  ];
 }
