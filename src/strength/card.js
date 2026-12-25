@@ -36,6 +36,7 @@
  */
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
 import { gripOf } from './grips.js';
+import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
 
@@ -356,8 +357,9 @@ export function cardFrame(H, mist = false) {
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
+ * grip: before the set, a look's close-up of the hand (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -365,7 +367,8 @@ export function scene(move, id, { mode = 'full', start = null, sec = null } = {}
   const mist = key === 'mistake';
   const front = viewOf(move, id) === 'front';
   const j = jointsOf(move, id);
-  const hold = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const drawn = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const hold = worn() && !front ? worn().gear(drawn, j, gripOf(move.id)) : drawn;
   const told = { load: hold, ...gripOf(move.id), motion: sec === null || t === null ? null : { sec, at: (s) => jointsOf(move, repPhase(move.tempo, s, move.starts)) } };
   const f = front ? frontBody(j, told) : body(j, told);
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
@@ -388,7 +391,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null } = {}
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
+  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   const words = []; // arrow words: placed with the figure, kept at their size
   if (t === null) {
     const big = mode !== 'full';
@@ -400,6 +403,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null } = {}
     }
   }
   const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...words];
+  if (grip && worn()) out.push(...worn().closeup(gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));

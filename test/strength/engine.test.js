@@ -15,6 +15,9 @@ import { MOVES } from '../../src/strength/technique.js';
 import { CARDS, cardsOf, farCard, badge, title, caption, steps, poseOf, scene, repPhase, sheetCards, thumbLabel, tempoLine, cardSvg, jointsOf, toCard } from '../../src/strength/card.js';
 import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { frontJoints, fromAbove } from '../../src/strength/figure-views.js';
+import { setLook } from '../../src/strength/look.js';
+
+setLook('flat'); // this file reads the plain drawing's shapes, whichever look the page wears
 
 const live = MOVES.row;
 // a default (top-start) move to test against: the one-arm row's cards in the old order, built from

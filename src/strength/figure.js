@@ -219,6 +219,8 @@ export function body(j, { tone = 'body', ...told } = {}) {
 
 /** Lime highlight on a working muscle (amber on a mistake card). */
 export function muscle(j, name, c = 'lime') {
+  const own = skin?.muscle?.(j, name, c);
+  if (own) return own;
   const n = j.near;
   const f = front(j);
   const thigh = (s) => {
@@ -301,8 +303,10 @@ export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
  * yaw: degrees the handle is turned to point at you (palms up in a curl):
  * the handle shortens and each head shows its face, as a real one does, so
  * at 90 you see one end; the height of a head never changes.
+ * inset: a small panel's picture of one, drawn as asked whatever the look.
  */
-export function dumbbell(at, { deg = 0, scale = 1, faint = false, yaw = 0, cup = false } = {}) {
+export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw: turn = 0, cup = false, inset = false } = {}) {
+  const [deg, scale, yaw] = skin?.level && !cup && !inset ? skin.level(way, size, turn) : [way, size, turn];
   const d = [Math.cos(rad(deg)), Math.sin(rad(deg))];
   const n = [-d[1], d[0]];
   const c = faint ? 'far' : 'kit';
@@ -319,7 +323,7 @@ export function dumbbell(at, { deg = 0, scale = 1, faint = false, yaw = 0, cup =
   return gear([
     { k: 'line', pts: [add(at, mul(d, -half)), add(at, mul(d, half))], w: 3.5, c },
     head(-out, hw), head(out, hw),
-  ], { kind: 'db', at, deg, scale, yaw, faint, cup, make: dumbbell });
+  ], { kind: 'db', at, deg: way, scale: size, yaw: turn, faint, cup, make: dumbbell });
 }
 
 /**

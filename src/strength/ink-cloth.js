@@ -15,10 +15,10 @@ export const TAIL_LAG = 0.26;
  * was a moment ago, plus the way cloth hangs, so its length never changes and it
  * needs no memory between frames.
  */
-export function headband(jointsAt, sec, c = 'mood') {
+export function headband(jointsAt, sec, { tuck = false, c = 'mood' } = {}) {
   const H = headParts(jointsAt(sec));
   // lying back, the knot is under the head: the ends are tucked in, not drawn through the pad
-  const loose = Math.min(Math.max(1 - (-H.n[1] - 0.12) / 0.3, 0), 1);
+  const loose = tuck ? 0 : Math.min(Math.max(1 - (-H.n[1] - 0.12) / 0.3, 0), 1);
   const knotAt = (s) => headParts(jointsAt(s)).knot;
   const tail = (length, spread, lag) => {
     const N = 9;
@@ -38,11 +38,13 @@ export function headband(jointsAt, sec, c = 'mood') {
   const cloth = (u) => 3.4 - 0.5 * Math.cos(u * 9) * u - 1.2 * Math.max(0, u - 0.8) * 5 * 0.4;
   const line = path(brush(smooth(H.band, 5), (u) => 3.9 - 0.5 * u), c);
   if (loose < 0.05) return { behind: [], over: [line] };
+  // head down (a row, a push-up): the ends hang on the far side of the head, off the face
+  const down = Math.min(Math.max((H.n[1] - 0.1) / 0.35, 0), 1);
   return {
-    behind: [path(brush(tail(17 * loose, 0.5, TAIL_LAG * 0.85), cloth), c, { o: 0.72 })],
+    behind: [path(brush(tail((17 + 3 * down) * loose, 0.5 - 0.3 * down, TAIL_LAG * 0.85), cloth), c, { o: 0.72 })],
     over: [
       line,
-      path(brush(tail(23 * loose, -0.35, TAIL_LAG), cloth), c),
+      ...(down < 0.95 ? [path(brush(tail(23 * loose * (1 - down), -0.35, TAIL_LAG), cloth), c)] : []),
       { k: 'circle', at: H.knot, r: 2.3, c },
     ],
   };
@@ -50,6 +52,8 @@ export function headband(jointsAt, sec, c = 'mood') {
 
 /** How long the weight's stroke lasts, in seconds. */
 export const STROKE = 0.5;
+/** About how far a weight reaches from the hand, so the stroke can start where it ends. */
+const WEIGHT = 8;
 /**
  * The one brushstroke: where the weight has just been. Thick and wet at the
  * weight, splitting into dry bristles behind. wristAt(s): the weight s seconds in.
@@ -62,12 +66,12 @@ export function wake(wristAt, sec, c = 'body') {
   if (run < 2.5) return [];
   const live = pts.filter((p, i) => i === 0 || len(sub(p, pts[i - 1])) > 0.12);
   if (live.length < 4) return [];
-  const line = smooth(live, 2);
+  // it starts at the weight's trailing edge, so a short, slow path still shows past it
+  const past = mul(unit(sub(live[Math.min(3, live.length - 1)], live[0])), WEIGHT * Math.min(run / 8, 1));
+  const line = smooth(live, 2).map((p) => add(p, past));
   const wet = Math.min(run / 26, 1);
-  // bristles: each starts under the weight and lifts at its own moment
-  return [[-5.8, 0.7, 3.2], [-2.9, 1, 3.8], [0.3, 0.84, 4], [3.3, 1, 3.4], [6, 0.74, 2.6]].map(([o, reach, w]) => {
-    const part = line.slice(0, Math.max(4, Math.round(line.length * reach)));
-    const off = part.map((p, i) => { const d = unit(sub(part[Math.min(i + 1, part.length - 1)], part[Math.max(i - 1, 0)])); return add(p, [-d[1] * o, d[0] * o]); });
-    return path(brush(off, (u) => w * (1 - u) ** 0.6 + 0.15), c, { o: 0.55 + 0.2 * wet });
-  });
+  // one stroke, wide and wet at the weight, drawn out thin; two dry slits open in it as it ends
+  const across = (o) => line.map((p, k) => { const d = unit(sub(line[Math.min(k + 1, line.length - 1)], line[Math.max(k - 1, 0)])); return add(p, [-d[1] * o * (1 - k / line.length), d[0] * o * (1 - k / line.length)]); });
+  const slit = (o, from) => path(brush(across(o).slice(Math.floor(line.length * from)), (u) => 0.5 + 1.1 * u), 'bg');
+  return [path(brush(line, (u) => 15 * (1 - u) ** 0.75 + 0.2), c, { o: 0.34 + 0.2 * wet }), slit(-2.6, 0.3), slit(2.4, 0.45)];
 }

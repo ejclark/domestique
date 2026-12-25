@@ -123,11 +123,3 @@ export function gripEnd(j, side, big = 1) {
     handle: s.wrist,
   };
 }
-
-/** An empty hand, fingers long, carrying on the line of the forearm. */
-export function openHand(j, side) {
-  const s = j[side];
-  const { d, n } = along(s.elbow, s.wrist, j.face);
-  const at = (out, palm) => add(s.wrist, add(mul(d, out), mul(n, palm)));
-  return { at, outline: smooth([at(-4, 2.6), at(1, 3), at(6, 2.2), at(10.5, 0.6), at(10, -1.2), at(5, -2.4), at(-4, -2.6)], 4, true), thumb: smooth([at(-1, 1.6), at(2, 4), at(5, 4.6)], 4) };
-}

@@ -5,11 +5,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { jointsOf, repPhase } from '../../src/strength/card.js';
-import { len, sub } from '../../src/strength/figure.js';
+import { jointsOf, repPhase, cardSvg, cardsOf, scene } from '../../src/strength/card.js';
+import { len, sub, worn } from '../../src/strength/figure.js';
+import { gearIn } from '../../src/strength/rig.js';
 import { legParts, armParts, trunk, headParts, gripEnd } from '../../src/strength/anatomy.js';
-import { inkFigure, inkSvg, wake, headband, palmsForward } from '../../src/strength/figure-ink.js';
+import { inkSkin } from '../../src/strength/figure-ink.js';
+import { wake, headband } from '../../src/strength/ink-cloth.js';
+import { GRIPS, gripOf } from '../../src/strength/grips.js';
+import { closeup, wordsFor } from '../../src/strength/ink-closeups.js';
+import { LOOK, setLook } from '../../src/strength/look.js';
+import { wayIn, waySvg } from '../../src/strength/getin.js';
 
+const woreAtFirst = worn();
+setLook('flat'); // the plain look is what ink is held against here
 const at = (m) => (s) => jointsOf(m, repPhase(m.tempo, s, m.starts));
 const inside = (p, ring) => ring.reduce((hit, a, i) => { const b = ring[(i + 1) % ring.length]; return (a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0] ? !hit : hit; }, false);
 const side = Object.values(MOVES).filter((m) => m.cards.start.view !== 'front');
@@ -31,15 +39,67 @@ test('every joint of every side-on lift sits inside the part drawn round it', ()
   }
 });
 
-test('the ink figure draws the move’s own weight, unmoved', () => {
-  const m = MOVES.curl;
-  const load = (j) => m.hold(j, 'start', { loop: true });
-  for (const sec of [0, 0.5, 1.2, 2.5]) {
-    const heads = load(at(m)(sec)).near.filter((p) => p.k === 'poly').map((p) => JSON.stringify(p.pts));
-    const drawn = inkFigure({ jointsAt: at(m), sec, load, works: ['biceps'] }).filter((p) => p.k === 'poly').map((p) => JSON.stringify(p.pts));
-    for (const h of heads) assert.ok(drawn.includes(h), `weight moved at ${sec}`);
+/** Run f with the ink look on, then put the page's own look back. */
+const inInk = (f) => { setLook('ink'); try { return f(); } finally { setLook('flat'); } };
+const all = Object.values(MOVES);
+
+test('one line says which look the page wears', () => {
+  assert.ok(['flat', 'ink'].includes(LOOK));
+  assert.equal(woreAtFirst, LOOK === 'ink' ? inkSkin : null);
+  assert.equal(inInk(worn), inkSkin);
+});
+
+test('ink never moves a weight: every lift’s gear hangs where the plain look hangs it', () => {
+  const gear = (m, t) => { const j = jointsOf(m, t); const h = m.hold(j, 'start', { loop: true }); return gearIn([...(worn() ? worn().gear(h, j, gripOf(m.id)) : h).near]).map((g) => [g.kind, ...g.at.map((x) => Math.round(x * 100))].join()).sort(); };
+  for (const m of all) for (const t of [0, 0.5, 1]) assert.deepEqual(inInk(() => gear(m, t)), gear(m, t), `${m.id} at ${t}`);
+});
+
+test('a pressed dumbbell lies level, its end toward you; a rowed one runs the way the palms say', () => inInk(() => {
+  const heads = (id, t) => { const m = MOVES[id]; const j = jointsOf(m, t); return worn().gear(m.hold(j, 'start', { loop: true }), j, gripOf(id)).near.filter((p) => p.k === 'poly' && p.pts.length === 4); };
+  for (const id of ['db-bench', 'floor-press', 'incline-press']) for (const t of [0, 0.5, 1]) {
+    for (const h of heads(id, t)) assert.ok(Math.abs(h.pts[0][1] - h.pts[1][1]) < 0.01, `${id} at ${t} is tipped`);
+  }
+  const [a, b] = heads('row', 0);
+  assert.ok(Math.abs(a.pts[0][0] - b.pts[0][0]) > 15, 'palm in: the row’s dumbbell shows its length');
+}));
+
+test('the goal sits beside the part that has to reach it, and lights up when it does', () => inInk(() => {
+  const marks = (id, t) => scene(MOVES[id], t, { mode: 'demo' }).filter((p) => p.k === 'line' && p.pts.length === 2 && (p.w === 2.6 || p.w === 3.4) && (p.c === 'cyan' || p.c === 'lime'));
+  for (const id of ['curl', 'db-bench', 'row', 'incline-press', 'bodyweight-squat']) {
+    assert.ok(marks(id, 0.5).length && marks(id, 0.5).every((p) => p.c === 'cyan'), `${id}: still to come`);
+    assert.ok(marks(id, 1).length && marks(id, 1).every((p) => p.c === 'lime'), `${id}: there`);
+  }
+  const wrist = jointsOf(MOVES.curl, 1).near.wrist;
+  for (const p of marks('curl', 1)) assert.ok(Math.min(...p.pts.map((q) => len(sub(q, wrist)))) < 16, 'the curl’s mark is at the hand');
+}));
+
+test('every lift, card and way in draws whole in ink, light enough to redraw each frame', () => inInk(() => {
+  for (const m of all) {
+    for (const card of cardsOf(m)) assert.doesNotMatch(cardSvg(m, card), /NaN|undefined/, `${m.id} ${card}`);
+    const frame = cardSvg(m, 0.5, { mode: 'demo', sec: 0.7 });
+    assert.doesNotMatch(frame, /NaN|undefined/, m.id);
+    assert.ok(frame.length < 32000, `${m.id}: ${frame.length} characters a frame`);
+    if (wayIn(m)) for (const at of [0, 0.5, 1]) assert.doesNotMatch(waySvg(m, at), /NaN|undefined/, `${m.id} way in ${at}`);
+  }
+}));
+
+test('every lift says how it is held, in its own words, and its close-up shows that', () => {
+  for (const m of all) {
+    assert.ok(GRIPS[m.id], `${m.id} has no grip`);
+    const own = JSON.stringify([m.setup, m.up, m.cards.start.say]);
+    const { grip } = gripOf(m.id);
+    if (/palms? (forward|up)\b/i.test(own)) assert.ok(grip === 'up' || gripOf(m.id).press === 'front', `${m.id}: ${grip}`);
+    if (/palms? (down|facing you)\b/i.test(own)) assert.equal(grip, 'down', m.id);
+    if (/palms? (in|facing in|face in|facing each other)\b/i.test(own)) assert.equal(grip, 'in', m.id);
+    assert.equal(closeup(gripOf(m.id), [100, 100]).length > 0, wordsFor(gripOf(m.id)) !== '', m.id);
   }
 });
+
+test('the close-up shows only when asked for: before the set, never over a rep', () => inInk(() => {
+  const words = (opts) => scene(MOVES.curl, 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
+  assert.ok(words({ grip: true }).includes('Palms forward'));
+  assert.ok(!words({}).includes('Palms forward'));
+}));
 
 test('the stroke is where the weight just was: below it going up, above it coming down, gone at a hold', () => {
   const m = MOVES.curl; // up 1 s, hold 0.5 s, down 2 s, hold 0.5 s
@@ -60,10 +120,8 @@ test('headband tails follow the head: up as a squat drops, down as it rises, the
   assert.ok(Math.abs(tip(curl, 0.5) - tip(() => curl(0), 0.5)) < 0.01, 'a curl keeps the head still, so the tails claim nothing');
 });
 
-test('the same moment draws the same picture, light enough to redraw each frame', () => {
-  const m = MOVES.curl;
-  const draw = () => inkFigure({ jointsAt: at(m), sec: 0.5, load: (j) => m.hold(j, 'start', { loop: true }), works: ['biceps'] }).map(inkSvg).join('');
-  assert.equal(draw(), draw());
-  assert.ok(draw().length < 24000, `${draw().length} characters a frame`);
-  assert.doesNotMatch(draw() + palmsForward([150, 128]).map(inkSvg).join(''), /NaN|undefined/);
-});
+test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {
+  const m = MOVES['bodyweight-squat'];
+  assert.equal(cardSvg(m, 0, { mode: 'demo' }), cardSvg(m, 0, { mode: 'demo' }));
+  assert.equal(headband(() => jointsOf(MOVES['db-bench'], 0), 0).over.length, 1, 'on the bench: the band and nothing behind it');
+}));

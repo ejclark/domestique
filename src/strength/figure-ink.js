@@ -17,11 +17,15 @@
  * body() and figure-views.js frontBody(). Pure: joints in, shapes out. The ink's
  * grain is fixed to the body, so nothing boils while it moves.
  */
+import { sub, len, dumbbell } from './figure.js';
+import { gearIn } from './rig.js';
+import { goal } from './ink-goal.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';
 import { brush, press, path, edged, grain } from './ink-brush.js';
 import { headband, wake } from './ink-cloth.js';
 import { hand } from './ink-hands.js';
-import { frontInk } from './ink-front.js';
+import { placeCloseup } from './ink-closeups.js';
+import { frontInk, facing } from './ink-front.js';
 
 /** How a shape is laid down: near parts with a night edge, far parts and ghosts plain. */
 const lay = (tone) => (tone === 'body' ? edged : (p, c) => [path(p, c)]);
@@ -64,14 +68,15 @@ function torso(j) {
 
 /** The figure from the side, in figure.js body()'s groups. told: grip, bar, band, load ({ near, far }), motion ({ sec, at(sec) }). */
 function side(j, { tone = 'body', ...told } = {}) {
+  if (told.facing) return frontInk(facing(j), { tone, ...told });
   if (tone === 'ghost') {
     const H = headParts(j);
     const g = (p) => path(p, 'ghost');
     return { farArm: armInk(j, 'far', 'ghost', told), farLeg: legInk(j, 'far', 'ghost'), trunk: [g(H.neck), g(trunk(j).outline), g(H.skull)], nearLeg: legInk(j, 'near', 'ghost'), nearArm: armInk(j, 'near', 'ghost', told) };
   }
   const m = told.motion ?? { sec: 0, at: () => j };
-  const band = headband(m.at, m.sec);
-  const stroke = told.motion && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
+  const band = headband(m.at, m.sec, told);
+  const stroke = told.motion && !told.band && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
   return {
     farArm: armInk(j, 'far', 'far', told),
     farLeg: [...legInk(j, 'far', 'far'), ...band.behind],
@@ -81,11 +86,54 @@ function side(j, { tone = 'body', ...told } = {}) {
   };
 }
 
-/** The lime marks a move draws on its working muscles, brushed: same place, same size. */
-const mark = (p) => (p.k === 'cap' && p.c === 'lime' ? path(brush(smooth([p.a, [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2], p.b], 5), press(p.w * 1.15, 0.45, 0.2)), 'lime') : p);
+/** The lime marks a move draws on its working muscles, brushed: same place, same size. A short one stays a round cap. */
+const mark = (p) => (p.k === 'cap' && p.c === 'lime' && len(sub(p.b, p.a)) > p.w * 1.2 ? path(brush(smooth([p.a, [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2], p.b], 5), press(p.w * 1.15, 0.45, 0.2)), 'lime') : p);
 
-/** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js). */
-export const inkSkin = { side, front: frontInk, mark, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
+/** The seat and the shoulder cap, which the plain figure marks with a disc: here the muscle's own shape. Others keep the move's mark. */
+function muscle(j, name, c) {
+  if (j.view === 'front') return null;
+  if (name === 'glutes') {
+    const T = trunk(j);
+    const th = legParts(j, 'near').th;
+    return [path(smooth([T.at(0.12, -5.4), T.at(0.05, -9.6), T.at(-0.08, -10), th.at(0.16, -8.2), th.at(0.26, -5.6), th.at(0.12, -2.4), T.at(0.02, -2)], 4, true), c)];
+  }
+  if (name === 'delts') {
+    const { up } = armParts(j, 'near');
+    return [path(smooth([up.at(-0.12, 1), up.at(-0.02, 4.6), up.at(0.16, 4.8), up.at(0.4, 1.2), up.at(0.46, -0.8), up.at(0.3, -3.6), up.at(0.06, -4.6), up.at(-0.1, -2.4)], 4, true), c)];
+  }
+  return null;
+}
+
+/**
+ * How a dumbbell's handle lies. The moves draw one that points partly at you
+ * short and tipped (a press: 28 degrees off level), which reads as a crooked
+ * wrist. Here it is level and turned to show its end instead, the way it lies
+ * across a lifter. In between (picked up off the thighs) it goes over smoothly.
+ */
+function level(deg, scale, yaw) {
+  const off = Math.abs(turnOff(deg));
+  const w = Math.min(Math.max((1 - scale) / 0.2, 0), 1) * Math.min(Math.max((78 - off) / 46, 0), 1);
+  return w && !yaw ? [deg - turnOff(deg) * w, scale + (1 - scale) * w, 70 * w] : [deg, scale, yaw];
+}
+/** A handle's tilt off level, -90 .. 90. */
+const turnOff = (deg) => { const d = ((deg % 180) + 180) % 180; return d > 90 ? d - 180 : d; };
+
+/** Palms in, the handle runs nose to tail, so its whole length shows: a row's dumbbell drawn end-on is turned to match the hand. Same place, same size. */
+function gear(hold, j, { grip }) {
+  if (grip !== 'in') return hold;
+  const side = (s) => {
+    const list = hold[s] ?? [];
+    const g = gearIn(list).find((x) => x.kind === 'db' && !x.make && x.prims[0].pts?.length === 6 && len(sub(x.at, j[s].wrist)) < 2);
+    if (!g) return list;
+    const d = sub(j[s].wrist, j[s].elbow);
+    const rest = list.filter((p) => !g.prims.some((q) => q.pts === p.pts));
+    return [...rest, ...dumbbell(g.at, { deg: (Math.atan2(d[1], d[0]) * 180) / Math.PI + 90, faint: g.faint })];
+  };
+  return { ...hold, near: side('near'), far: side('far') };
+}
+
+/** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js); closeup: the grip in a circle, for before the set. */
+export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, closeup: placeCloseup, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
 
 /** The floor: one long stroke. */
 export const ground = (y) => [path(brush(smooth([[10, y + 0.6], [70, y + 0.2], [140, y + 0.5], [192, y]], 8), (u) => 2.6 * (1 - u) ** 0.5 + 0.3), 'far')];
