@@ -153,9 +153,10 @@ export function programView(s) {
   const planned = cal && nextUp(cal);
   const cells = cal ? planWeek(cal).cells : [];
   const today = planned ? planned.id : nextDay(s.days, s.sessions);
-  const outside = [EASY, BONUS].includes(s.pick);
-  const picked = s.pick && (outside || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
-  const pick = picked ? s.pick : today;
+  const picked = s.pick && ([EASY, BONUS].includes(s.pick) || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
+  const open = planned && dayAt(planned.at) > dayAt(s.now); // the plan leaves today free
+  const pick = picked ? s.pick : open && longAway(s.sessions, s.now) ? EASY : today; // nothing lifted for two weeks, or ever: a free day opens on the easy one
+  const outside = [EASY, BONUS].includes(pick);
   const since = weekStart(s.now);
   const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
@@ -183,7 +184,7 @@ export function programView(s) {
   const now = cells.find((c) => c.at === dayAt(s.now));
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
   const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
-  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const spare = Boolean(cal) && !easyOffer && pick !== EASY && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
   const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && dayAt(x.at) === dayAt(s.now))?.dayId;
   const own = ownDone ? { id: ownDone, state: 'done' } : outside ? { id: pick, state: 'plan' } : null;
   const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
@@ -211,7 +212,7 @@ export function programView(s) {
       none: !early ? '' : lifted ? `Done for today. This one is for ${whenWord(planned.at, s.now).replace('Tomorrow', 'tomorrow')}.` : 'No workout today.',
       name: DAYS[pick].name,
       minutes,
-      header: `${DAYS[pick].outside ? 'Today' : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
+      header: `${DAYS[pick].outside ? (picked ? 'Today' : `Today, ${new Date(s.now).toLocaleDateString('en-US', { weekday: 'long' })}`) : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : pick === EASY ? ' · one lift at a time' : ''}`,
       lead,
       groups: rest,

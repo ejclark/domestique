@@ -15,8 +15,7 @@ test('Q: My plan starts Monday and I picked the easy day for today. Does the wee
   assert.equal(view({ pick: EASY, pickAt: at(7) }).strip.length, 7);
 });
 
-test('Q: And with nothing picked, or once it is done?', () => {
-  assert.equal(told(view({}))[0], 'Sat* - open', 'today is still marked');
+test('Q: And once it is done?', () => {
   const sessions = [{ dayId: EASY, name: 'Easy day', at: at(7, 8), coached: true, setsDone: 13, minutes: 33, lifts: [] }];
   assert.equal(told(view({ sessions }))[0], 'Sat* Easy done');
 });
@@ -31,4 +30,19 @@ test('Q: In a week that is under way, an open day shows the bonus I picked, and 
 
 test('Q: Is the page dark on a laptop or a TV, whatever the computer is set to?', () => {
   assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /prefers-color-scheme: light\) and \(max-width: 999px\)/);
+});
+
+test('Q: It is Saturday, my plan starts Monday and I have never lifted. What does the page open on?', () => {
+  const v = view({});
+  assert.equal(v.today.id, EASY);
+  assert.equal(v.today.header.replace(/\d+/, 'n'), 'Today, Saturday · Easy day · about n min');
+  assert.deepEqual([v.start, v.today.none, v.easy.offer, v.bonus.offer], ['Start Easy day', '', false, false], 'one Start, nothing beside it');
+  assert.equal(told(v)[0], 'Sat* Easy plan', 'the week says the same');
+});
+
+test('Q: And on Monday, after a lift, or when I open another day myself?', () => {
+  assert.equal(view({ now: at(9) }).today.id, 'u4a', 'a day with a workout keeps it');
+  const done = [{ dayId: EASY, name: 'Easy day', at: at(7, 8), coached: true, setsDone: 13, minutes: 33, lifts: [] }];
+  assert.equal(view({ sessions: done, now: at(8) }).today.id, 'u4a', 'once I have lifted, the plan leads');
+  assert.equal(view({ pick: 'u4b', pickAt: at(7) }).today.id, 'u4b', 'my own pick stands');
 });
