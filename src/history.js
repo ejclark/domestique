@@ -5,6 +5,7 @@
  * an hour of 1 Hz samples is too big for a value; memory rows stand in for tests.
  */
 
+import { readable } from './saved.js';
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
 
@@ -35,10 +36,14 @@ export class History {
     return (await this.both()).kept;
   }
 
-  /** The rides kept and the ones discarded this week, each newest first, without their samples. */
+  /**
+   * The rides kept and the ones discarded this week, each newest first, without their samples. unread: how many more there are that this
+   * device can't read; one of those never hides the others.
+   */
   async both() {
-    const rows = (await this.db.all()).map(({ id, sum, discarded }) => ({ id, sum, ...(discarded && { discarded }) })).sort((a, b) => b.id - a.id);
-    return { kept: rows.filter((r) => !r.discarded), gone: rows.filter((r) => r.discarded) };
+    const { rows: all, unread } = await readable(this.db);
+    const rows = all.map(({ id, sum, discarded }) => ({ id, sum, ...(discarded && { discarded }) })).sort((a, b) => b.id - a.id);
+    return { kept: rows.filter((r) => !r.discarded), gone: rows.filter((r) => r.discarded), unread };
   }
 
   /**
@@ -58,7 +63,7 @@ export class History {
 
   /** Delete what was discarded more than a week ago. @param {number} now */
   async purge(now) {
-    for (const r of await this.db.all()) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
+    for (const r of (await readable(this.db)).rows) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
   }
 
   /** One ride, whole, or null. @param {number} id */
@@ -66,6 +71,9 @@ export class History {
     return this.db.get(id);
   }
 }
+
+/** Said above the list when some of it can't be shown. @param {number} n */
+export const unreadLine = (n) => (n ? `${n === 1 ? '1 ride' : `${n} rides`} can’t be read on this device just now. ${n === 1 ? 'It isn’t' : 'They aren’t'} deleted.` : '');
 
 /** One line for the list: "Fri, Dec 18 · Moderate ride (feels 3–4 of 10) · Load 53 · 60:00 · 60 steady minutes · brisk group-ride pace · 33 min in Z3, tempo". @param {{id: number, sum: object}} r @param {string} [timeZone] */
 export function listLine({ id, sum }, timeZone) {
