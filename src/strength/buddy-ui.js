@@ -201,6 +201,11 @@ export function setupBuddy({ storage, voice, wanted }) {
       return true;
     },
     events: (evs) => buddy?.events(evs),
+    /** Say what a tap led to. */
+    say: (line) => buddy?.reply(line, { passing: true }),
+    /** The question about what hurts, tapped along: its next line, and then the first lift. */
+    ownWords: (line) => buddy?.ownWords(line),
+    hurtDone: (go) => buddy?.hurtDone(go),
     tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="watch.css">
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
+  <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
@@ -153,6 +154,8 @@
         <!-- The last thing said between them, in rests only: what they said, what the coach answered -->
         <p id="talk" class="st-talk" hidden><span id="talk-heard"></span><b id="talk-said"></b></p>
       </div>
+      <!-- One question over the moment: what hurts before the first lift, or a raise that is a lot (ask-ui.js) -->
+      <div id="ask-box" class="st-ask-box" role="status" hidden></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
       <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button></div>
       <div id="ask" class="st-ask" hidden>

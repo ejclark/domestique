@@ -18,7 +18,7 @@ const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles.some((
 function wentUp(ex, raised) {
   for (const other of raised) {
     const area = other !== ex && areasOf(other).find((a) => areasOf(ex).includes(a));
-    if (area) return { area, name: EXERCISES[other].name };
+    if (area) return { area, ex: other, name: EXERCISES[other].name };
   }
   return null;
 }
@@ -26,7 +26,8 @@ function wentUp(ex, raised) {
 /**
  * May this lift go up a step now? @param {import('./session.js').Session} session @param {object|null} row its last logged set
  * @param {boolean} [theirs] they asked for it themselves: while a weight is still a starting guess, their word goes, every set
- * @returns {{to: number|null, why: string}} to: the next weight, or null with the reason, worded to the lifter
+ * @returns {{to: number|null, why: string, code?: 'day'|'plan', could?: number, by?: string}} to: the next weight, or null with the reason, worded to the lifter;
+ *   code and could: the program would wait, and what they could still take on their own word (limits-live.js); by: the lift that went up instead
  */
 export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (!row || row.kind !== 'work' || noLoad(row.ex)) return { to: null, why: "there's nothing to add on this one" };
@@ -38,10 +39,10 @@ export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (to == null) return { to: null, why: "that's as heavy as your gear goes" };
   const other = wentUp(row.ex, raised);
   // small muscles take a new load slowest: for the arms it holds for their own ask too, short of saying the number itself
-  if (other && (other.area === 'arms' || !(theirs && plan.guess))) return { to: null, why: `one ${AREAS[other.area].name.toLowerCase().replace(/s$/, '')} lift goes up in a day, and that was ${other.name}` };
+  if (other && (other.area === 'arms' || !(theirs && plan.guess))) return { to: null, code: 'day', could: to, by: other.ex, why: `one ${AREAS[other.area].name.toLowerCase().replace(/s$/, '')} lift goes up in a day, and that was ${other.name}` };
   if (theirs && plan.guess) return { to, why: '' };
-  if (raised.has(row.ex)) return { to: null, why: 'it already went up once today' };
-  if (!plan.guess) return { to: null, why: 'it goes up next session if today goes well' };
+  if (raised.has(row.ex)) return { to: null, code: 'plan', could: to, why: 'it already went up once today' };
+  if (!plan.guess) return { to: null, code: 'plan', could: to, why: 'it goes up next session if today goes well' };
   const need = plan.high + KEEP_BACK - row.reps; // reps left that would make room for more weight; 4 is the most anyone reports
   if (row.rir == null && need <= 4) return { to: null, why: `only with ${need} or more left in the tank` };
   if (need > Math.min(4, row.rir ?? 0)) return { to: null, why: `you'd want ${plan.high} reps with ${KEEP_BACK} to spare first` };

@@ -1,7 +1,7 @@
 /** The body map on the page: the row, taps on the names and on the figure itself, and a picked area through the coach to what is saved. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, storage, nothingHurts } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { BOX } from '../../src/strength/body-map.js';
 
@@ -57,6 +57,7 @@ test('one lift runs with the coach, is saved with its sets, fills the map, and D
   assert.match($('body-go').children[0].textContent, /^1 lift, 10 min$/);
   assert.match($('body-go').children[1].textContent, /^2 lifts, \d+ min$/);
   $('body-go').children[0].click();
+  nothingHurts(mock);
   assert.equal($('body').hidden, true);
   assert.equal($('live').hidden, false);
   for (let k = 0; k < 300 && $('summary').hidden; k++) {

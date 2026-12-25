@@ -95,5 +95,5 @@ export function figureNow(move, v, { level }) {
   const at = watching ? repPhase(tempo, v.at, move.starts, STOP) : figureAt(move, v);
   const card = at > 1 - END ? farCard(move) : at < END ? 'start' : null;
   const ring = level < 3 && v.moving && card ? stillsOf(move.id)?.find((s) => s.at === card)?.on ?? [] : [];
-  return { at, ring };
+  return { at, ring, ...(!watching && v.moving && { sec: v.at }) }; // sec: in step with the plain loop, so a frame drawn once is played back (card.js)
 }

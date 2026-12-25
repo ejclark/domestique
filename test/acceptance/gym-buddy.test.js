@@ -245,7 +245,7 @@ test('Q: Can I just tell it the weight, and does it say the change back?', async
   await g.say('make it 45');
   await g.wait(2);
   assert.equal(g.session.next.weight, 20, 'a weight known from last time goes up by the program (a starting guess is theirs: lift-weights.test.js)');
-  assert.match(g.last(), /^Staying at one dumbbell, 20 pounds/);
+  assert.match(g.last(), /^45 is a big jump from 20\./, 'and says why, then it is their call (knows-limits.test.js)');
   await g.wait(5);
   await g.say('make it 19');
   await g.wait(2);

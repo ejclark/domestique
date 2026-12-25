@@ -160,7 +160,6 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
   const sides = ['far', 'near'];
   const legs = sides.flatMap((s) => legInk(j[s], OUT[s], tone));
   const arms = sides.flatMap((s) => armInk(j[s], OUT[s], j.nape && s === 'far' ? { ...told, grip: 'down' } : told, tone)); // facing(): the far hand grips the door frame
-  const hands = () => sides.flatMap((s) => handFront(j[s], OUT[s], { ...told, closed: told.grip !== 'open' && told.grip !== 'flat', tone })); // the hands alone, for a weight laid over the arms (above.js)
   if (tone === 'ghost') return { farArm: [], farLeg: legs, trunk: [H.neck, T.outline, H.skull].map((p) => path(p, tone)), nearLeg: [], nearArm: arms };
   const loaded = ['near', 'far', 'over'].some((s) => told.load?.[s]?.length);
   const strokes = told.motion && loaded ? sides.flatMap((s) => wake((t) => told.motion.at(t)[s].wrist, told.motion.sec)) : [];
@@ -182,7 +181,7 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
       path(brush(smooth(H.band, 5), () => 3.8), 'mood'),
       { k: 'circle', at: H.knot, r: 1.9, c: 'mood' },
     ],
-    nearLeg: strokes, nearArm: arms, hands,
+    nearLeg: strokes, nearArm: arms,
   };
 }
 

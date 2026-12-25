@@ -16,7 +16,8 @@ import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
-import { aboveView, aboveSvg } from '../../src/strength/above.js';
+import { angledView, angledSvg, ANGLED_H, STAND } from '../../src/strength/angled.js';
+import { camera } from '../../src/strength/solid.js';
 import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
@@ -186,12 +187,28 @@ test('the bench press opens its elbows: the technique sheet’s points, both vie
     assert.ok(Math.abs(j.near.z.elbow - eOut) < 0.3 && Math.abs(j.near.z.wrist - hOut) < 0.3, `${t}: how far out`);
     assert.ok(Math.abs((Math.acos((j.shoulder[0] - j.near.elbow[0]) / 28) * 180) / Math.PI - deg) < 1.5, `${t}: the angle to the torso`);
   }
-  for (const [t, end] of [[0, false], [1, true]]) {
-    const words = aboveView(m, jointsOf(m, t)).filter((p) => p.k === 'text').map((p) => p.s);
-    assert.equal(words.includes('50°'), end, 'the number is there at the bottom, where it matters');
+});
+
+test('from the feet: the same arm as the side view, whole in its frame, and only the push lights the chest', () => {
+  const m = MOVES['db-bench'];
+  const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
+  const lit = (sec, more = {}) => angledView(m, phase(sec), { sec, phase, ...more }).filter((p) => p.c === 'lime' && p.k === 'poly').map((p) => p.o);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const prims = inInk(() => angledView(m, t, { sec: 0.5, phase }));
+    for (const p of prims) for (const [x, y] of p.pts ?? []) assert.ok(x > 1 && x < 199 && y > 1 && y < ANGLED_H - 1, `${t}: ${p.k} ${p.c} at ${x},${y}`);
+    assert.doesNotMatch(angledSvg(m, t), /NaN|undefined/);
   }
-  assert.doesNotMatch(inInk(() => aboveSvg(m, 0.5)), /NaN|undefined/);
-  assert.equal(aboveSvg(MOVES.curl, 0.5), '', 'a lift the side view shows whole has no second one');
+  // the marks turn lime where the weight has arrived, and nowhere else
+  const marks = (t) => angledView(m, t).filter((p) => p.k === 'line').map((p) => p.c);
+  assert.deepEqual([marks(0), marks(1)], [['cyan', 'cyan'], ['lime', 'lime']]);
+  assert.ok(Math.max(...lit(0.6)) > 0.95 && Math.max(...lit(3)) < 0.7, 'brighter while pushing, quiet again at the top');
+  assert.ok(Math.max(...lit(0.6, { glow: false })) < 0.7, 'one switch turns the glow off');
+  // no flash: a thirtieth of a second never changes it by much
+  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
+  assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
+  // the camera: nearer is bigger, higher is higher, the lifter's left is on your right
+  const cam = camera(STAND);
+  assert.ok(cam.size([39, 137, 0]) > cam.size([140, 126, 0]) && cam.at([100, 80, 0])[1] < cam.at([100, 130, 0])[1] && cam.at([100, 100, 20])[0] > cam.at([100, 100, -20])[0]);
 });
 
 test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {

@@ -14,10 +14,10 @@ import { quizLines } from './quiz-lines.js';
 import { Filing, isKeep, isScrap, HOW, KEPT, SCRAPPED } from './note-filing.js';
 import { wantsBack } from './hush.js';
 import { wantsUpdate } from './swap.js';
-import { Reply } from './talk-reply.js';
+import { Reply, OWED_MS } from './talk-reply.js';
 import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
-/** An answer that can't be spoken within this is about a moment that has passed; it stays on screen only. */
+/** An answer waits this long for its turn. Behind a line of the coach's own it waits longer (OWED_MS): a rest's first line alone takes ten seconds. After that it is written for him to read. */
 export const ANSWER_WAIT_MS = 8000;
 /** Calls to Claude in one ride: a ceiling on cost, wide enough for a conversation. */
 export const MAX_CALLS = 160;
@@ -77,6 +77,8 @@ const JUST_SAID_MS = 1500;
 const STOP_WORDS = /^((coach|domestique|ok|okay|please|no|oh) )*(stop|wait|quiet|hold on|hang on|one sec\w*|feedback|hey|pause)\b/;
 /** Hushed, only a line that names the coach is worth a call to Claude: the rider reads that answer, a class's nobody. */
 const NAMED = /\b(coach|domestique)\b/;
+/** A line that starts by calling the coach. */
+const CALLED = /^((hey|hi|hello|ok|okay|so|and) )*(coach|domestique)\b/;
 /** Lines passed over that go along with the next question, how old they may be, and how old to join a note. */
 const ASIDES = 6;
 const ASIDE_MS = 120000;
@@ -163,6 +165,7 @@ export class Talk {
     this.noted = { n: 0, at: -Infinity, text: '' };
     this.unwellAt = -Infinity; // they said they feel faint, or have chest pain
     this.reply.start();
+    this.cutOff = false; // Claude can't be reached, and he has been told
     this.starter.start(this.now());
     this.quiz.start(this.now(), { off: !quiz, back: Boolean(back) });
     this.settings?.start();
@@ -218,8 +221,8 @@ export class Talk {
     const stop = STOP_WORDS.test(normal(text));
     if (stop && now - (this.cut?.at ?? -Infinity) < REPAY_MS) { // "coach", which cut it off, and then "stop"
       this.cut.stop = true;
-      this.reply.stop();
     }
+    if (stop) this.reply.stop(); // also for an answer that waits to come back behind a cue
     if (now - this.riderAt > STRETCH_GAP_MS) this.talkFrom = now;
     this.riderAt = now;
     this.unread = true;
@@ -242,18 +245,20 @@ export class Talk {
   /**
    * An answer was cut off before the rider got anything out of it. Once he has finished, and nothing newer is on its way, he
    * hears it after all: words that came late, or were nothing, must not cost him the answer. @param {number} since
+   * @param {(() => string)|null} [line] a cue cut it off: how to work it out again, for after the cue
    */
-  repay(since) {
+  repay(since, line = null) {
     const { owed } = this.reply;
     const look = () => {
       if (!this.live || !owed || this.reply.owed !== owed) return; // a newer answer, or a note, took its place
-      const busy = this.asking || this.pending || this.notes || this.quiz.open || this.filing?.open?.making;
+      const busy = this.asking || this.pending || this.notes || this.quiz.open || this.filing?.open?.making || (line && (this.busy() || this.now() < this.director.until));
       if (busy || (this.midLine(UNREAD_MS) && this.now() - since < REPAY_MS)) return void this.setTimer(look, LOOK_MS);
       const again = this.reply.again();
       if (!again) return;
-      this.firm = again.text; // to its end this time, unless he says stop
       this.cut = null;
-      this.say(() => hotLine(this.facts()) || again.text, { again: true, by: again.by });
+      const text = () => hotLine(this.facts()) || line?.() || again.text; // worked out again where it can be: a cue may have changed the step
+      this.firm = text(); // to its end this time, unless he says stop
+      this.say(text, { again: true, by: again.by });
     };
     this.setTimer(look, LOOK_MS);
   }
@@ -280,7 +285,8 @@ export class Talk {
     this.tappedAt = this.now();
     if (this.facts()?.hot) return;
     this.unsaid('you tapped to talk');
-    this.director.hush?.(this.playing());
+    this.reply.cut(this.director.hush?.(this.playing()) ?? null, { stop: true }); // he has something else to say: the old answer is let go
+    this.reply.stop();
   }
 
   /** Should the coach hold its cues? Never near max heart rate. */
@@ -740,6 +746,19 @@ export class Talk {
       return this.claude(key, `${said} ${this.more}`, this.facts() ?? facts, open, again + 1);
     }
     if (this.more) this.aside(this.more); // not lost: it goes along with the next question
+    if (r.text) this.cutOff = false;
+    if (open && r.error && !starting && (CALLED.test(normal(said)) || OWN_ASK.test(normal(said)) || understand(said))) { // most likely his question: silence would read as a dead microphone
+      const aloud = !this.cutOff && CALLED.test(normal(said)); // a class says "can I" too, so without the coach's name it is only written
+      if (aloud) this.cutOff = true;
+      this.starter.heard(said, this.now());
+      this.heeded();
+      this.aside(said);
+      const why = WHY[r.error] ?? WHY.busy;
+      if (aloud) return this.say(() => why, { state: 'error', once: true });
+      this.lag = null;
+      this.reply.none('no answer');
+      return void this.show(why, 'error');
+    }
     if (open && (r.error || /^\W*skip\b/i.test(r.text))) {
       this.openAt = this.now();
       this.lag = null;
@@ -929,9 +948,9 @@ export class Talk {
    * Speak when the coach is not speaking; give up on the voice when that takes too long. The line is worked out as
    * it plays, so the numbers are current, and it shows on screen too, in case the voice can't be heard.
    * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error', setting?: boolean}} [o] urgent: cut in now;
-   *   reply: he asked for it; again: it was cut off before he heard it; by: what he used, to light; setting: about a setting, so the next words may be too; after: called once, true when it has played to its end, false if it was cut short or never played
+   *   reply: he asked for it; again: it was cut off before he heard it; once: not worth saying again if a cue cuts it off; by: what he used, to light; setting: about a setting, so the next words may be too; after: called once, true when it has played to its end, false if it was cut short or never played
    */
-  say(line, { urgent = false, state = 'answer', setting = false, after = null, reply = true, again = false, by } = {}) {
+  say(line, { urgent = false, state = 'answer', setting = false, after = null, reply = true, again = false, once = false, by } = {}) {
     if (!setting) this.settings?.leave();
     this.unsaid('a newer answer'); // the newest question wins
     this.after = after;
@@ -949,17 +968,22 @@ export class Talk {
         this.voiced = this.lag && { ...this.lag, text, saidAt: this.now(), others: this.others };
         this.lag = null;
         this.toTheEnd(text);
-        if (reply) this.reply.given(text, { by, again: again || Boolean(after) || urgent }); // whoever gave the line says it again itself (note-filing.js)
+        if (reply) {
+          this.reply.given(text, { by, again: again || once || Boolean(after) || urgent }); // whoever gave the line says it again itself (note-filing.js)
+          this.guard(line);
+        }
         this.trace('spoke', { text, again, waitedMs: this.now() - since, behind: Object.keys(behind).length ? behind : null });
         if (/\?\s*$/.test(text)) this.starter.said({ kind: 'reply' }, this.now(), this.director.until); // the coach asked back
         return this.echo.said(text);
       }
       const what = this.midLine() ? 'rider' : this.director.held ? 'step' : 'voice';
       behind[what] = (behind[what] ?? 0) + LOOK_MS;
-      if (this.now() - since < ANSWER_WAIT_MS) this.waiting = this.setTimer(attempt, LOOK_MS);
+      if (this.now() - since < (what === 'rider' ? ANSWER_WAIT_MS : OWED_MS)) this.waiting = this.setTimer(attempt, LOOK_MS);
       else {
         this.unsaid('the coach was speaking for too long');
-        if (reply) this.reply.none('no answer');
+        if (!reply) return;
+        this.reply.none('no answer');
+        this.show(text, state, { mute: true }); // nobody will say it now, so it is there to read
       }
     };
     attempt();
@@ -979,6 +1003,19 @@ export class Talk {
     if (this.pending) this.trace('unspoken', { text: this.pending, why });
     this.pending = null;
     this.told(false);
+  }
+
+  /** A cue of the coach's own may cut in on an answer. Cut off before he got anything out of it, he hears it after the cue (repay). @param {() => string} line how to work it out */
+  guard(line) {
+    const { director, reply } = this;
+    const { giving } = reply;
+    const said = director.line;
+    const look = () => {
+      if (!this.live || reply.giving !== giving) return; // his own words or a tap stopped it, or it was said
+      if (said?.cut || director.line !== said) return void (!director.hushed && !this.facts()?.hot && reply.cut(giving.text) && this.repay(this.now(), line));
+      if (this.now() < director.until || this.playing()) this.setTimer(look, LOOK_MS);
+    };
+    this.setTimer(look, LOOK_MS);
   }
 
   /** Tell whoever gave this line whether it was heard to its end: the voice may run over the estimate, or be cut short. @param {string} text */
