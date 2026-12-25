@@ -13,6 +13,7 @@
 import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
+import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
 import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
@@ -105,6 +106,7 @@ export class Buddy {
     this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
     this.confirm = null;
     this.wantReps = false; // a number now is how many were done
+    this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
     this.askedCount = false; // and it was for a count of reps
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -220,8 +222,9 @@ export class Buddy {
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
       const cue = this.guide(step, false); // null: the lift's own form cue
       const go = this.counting() ? '' : 'Go.'; // the figure's 3, 2, 1 says go
-      if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ' Say done.'}`);
-      else this.cue(() => (told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`));
+      const follow = this.follows(step);
+      if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ' Say done.'}${follow}`);
+      else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
       this.over();
       const { next, step, sec } = ev;
@@ -233,6 +236,7 @@ export class Buddy {
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
       this.saidDone = true;
+      this.fewer = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
       this.rushed();
@@ -250,6 +254,7 @@ export class Buddy {
       this.over();
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
+      this.fewer = false;
       this.wantReps = Boolean(ev.step.open);
       this.cue(() => W.LAST_LINE);
       this.rushed();
@@ -280,6 +285,13 @@ export class Buddy {
   /** "Stop with 1 or 2 left" is one fact about the whole workout for someone who chose it: said with the first set, not with every lift. */
   known(step) {
     return (step.open ? this.saidOpen : step.assume && this.saidStop) ? { ...step, known: true } : step;
+  }
+
+  /** The first lift whose count is spoken: what it is for, once. */
+  follows(step) {
+    if (this.saidFollow || !this.counting() || !OUT_OF_SIGHT.has(step.ex)) return '';
+    this.saidFollow = true;
+    return ` ${FOLLOW_LINE}`;
   }
 
   stops(step) {
@@ -387,7 +399,7 @@ export class Buddy {
     return !this.offered(word);
   }
 
-  /** Did its last line teach these very words, whole ("say ready", "say coach, start light")? */
+  /** Did its last line teach these very words, whole ("say ready", "say coach, not sure")? */
   offered(word) {
     const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase();
     return Boolean(word) && new RegExp(`\\bsay (“coach, )?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)`).test(line);
@@ -679,6 +691,22 @@ export class Buddy {
     this.speak({ kind: 'safety', text }, true);
   }
 
+  /** The count, out loud on a lift where the screen is out of sight (out-of-sight.js): one word, now or not at all. Never over anyone, and it isn't an answer or a line to repeat. */
+  beat(text) {
+    const t = this.now();
+    if (this.mode === 'off' || this.hush || this.paused || this.turn || this.asking || this.voice.active() || this.queue.length || this.talking(t) || this.session.phase !== 'set') return;
+    this.echo.said(text);
+    this.log.add('spoke', { kind: 'count', text });
+    this.voice.say(text);
+  }
+
+  /** The count is through and nobody has said done. */
+  countedOut() {
+    if (this.nudged || this.now() - this.wordsAt < 5000) return;
+    this.nudged = true;
+    this.reply(`That's ${this.session.step.reps}. Say done.`, { passing: true });
+  }
+
   speak(item, urgent = false) {
     if (this.named) item = { ...item, text: sayName(item.text) };
     this.saying = { ...item, at: this.now() };
@@ -853,6 +881,7 @@ export class Buddy {
       calm: this.calm,
       named: this.named,
       asks: this.wantReps && this.session.phase !== 'set', // still waiting for a count
+      checking: Boolean(this.checking) && this.session.phase === 'ready', // "What do you usually lift?" is open: on the screen too
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),

@@ -1,0 +1,83 @@
+/**
+ * Lifts where the screen is out of sight (critics, Dec 24): on a bench the eyes are on the ceiling, so the count is heard.
+ * Each is the lifter's question. Numbers are made up.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gym } from '../strength/buddy-gym.js';
+import { RepCount } from '../../src/strength/count.js';
+import { OUT_OF_SIGHT, countSay } from '../../src/strength/out-of-sight.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { questionOf } from '../../src/strength/ask-ui.js';
+
+/** Every word the count says over one set, a tenth of a second at a time. */
+function heard(step) {
+  const c = new RepCount(step, { now: 0 });
+  let was = null;
+  const out = [];
+  for (let t = 0; t < 400e3; t += 100) {
+    const v = c.view(t);
+    const w = countSay(v, was, step.ex);
+    if (w) out.push(w);
+    was = v;
+  }
+  return out;
+}
+
+test('Q: I lie on the bench and look at the ceiling. When do I start, and which rep am I on?', () => {
+  assert.deepEqual(heard({ ex: 'db-bench', reps: 8 }), ['Go.', '1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']);
+  assert.deepEqual(heard({ ex: 'row', reps: 3, side: true }), ['Go.', '1.', '2.', '3.', 'Other side.', 'Go.', '1.', '2.', '3.']);
+  assert.deepEqual(heard({ ex: 'goblet-squat', reps: 8 }), [], 'standing up I can see it');
+  for (const ex of OUT_OF_SIGHT) assert.ok(EXERCISES[ex], ex);
+});
+
+const workout = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
+async function onTheBench(o = {}) {
+  const g = gym({ workout, named: true, key: null, ...o });
+  g.b.counting = () => true;
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(12);
+  return g;
+}
+
+test('Q: Does the count talk over me, or over the coach, or get taken for me?', async () => {
+  const g = await onTheBench();
+  assert.match(g.all(), /Follow my count\./);
+  g.b.beat('3.');
+  assert.equal(g.last(), '3.');
+  g.b.heard('three', 0.9, true);
+  assert.equal(g.session.phase, 'set');
+  await g.wait(2);
+  const n = g.spoken.length;
+  g.b.words('coach hang on');
+  g.b.beat('4.');
+  assert.equal(g.spoken.length, n, 'I am talking');
+  await g.wait(6);
+  assert.notEqual(g.b.view().answer, '3.', 'a number is not an answer that stays up');
+  await g.say('coach done');
+  g.b.beat('5.');
+  assert.notEqual(g.last(), '5.', 'the set is over');
+});
+
+test('Q: The count is through and I forgot to say done. Does it wait three quarters of a minute?', async () => {
+  const g = await onTheBench();
+  await g.wait(6);
+  g.b.countedOut();
+  g.b.countedOut();
+  await g.wait(3);
+  assert.equal(g.all().match(/That's 10\. Say “coach, done”/g)?.length, 1);
+});
+
+test('Q: It asks what I usually lift. Is the question on the screen, and what if I don\'t know?', async () => {
+  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, named: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
+  await g.wait(12);
+  assert.match(g.all(), /What do you usually lift for ten reps\?/);
+  const q = questionOf({}, g.b.view().checking);
+  assert.equal(q.line, 'What do you usually lift for ten reps?');
+  assert.deepEqual(q.buttons, [['unsure', 'Not sure']]);
+  g.b.checked('not sure');
+  await g.wait(4);
+  assert.match(g.all(), /Bench press starts at 20 .*a guess\. Its first set settles it\./);
+  assert.equal(questionOf({}, g.b.view().checking), null);
+});
