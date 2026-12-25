@@ -115,7 +115,7 @@ test('Q: "Ten." Ten what? It asks, and never writes down a guess', async () => {
   const before = JSON.stringify(g.session.log);
   await g.say("let's do 10");
   await g.wait(8);
-  assert.match(g.all(), /^Is that pounds or reps\?$/m);
+  assert.match(g.all(), /^Pounds or reps\?$/m);
   assert.deepEqual([JSON.stringify(g.session.log), g.session.next.weight], [before, 15]);
   await g.say('pounds');
   await g.wait(3);

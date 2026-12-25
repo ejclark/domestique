@@ -22,6 +22,8 @@ export const LEAD = 3;
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */
 const HEARD_SEC = 1;
+/** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
+const PUT_DOWN_SEC = 6;
 
 /**
  * Seconds from "the set is on" to the first rep: ten to pick up and stand, and more where the way in has more to it (sit,
@@ -73,7 +75,7 @@ function ownDown(from, down, at, ex) {
 export class RepCount {
   /** @param {{ex: string, reps: number, side?: boolean}} step @param {{now: number, lead?: number, slow?: number}} o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
   constructor(step, { now, lead = getInSec(step.ex), slow = 1 }) {
-    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own) });
+    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: Boolean(step.open) && !step.side }); // open: it counts on past the target (build-up.js)
     this.start = now;
     this.side = 1;
     this.first = now + lead * 1000; // the first rep of this side
@@ -113,9 +115,14 @@ export class RepCount {
       const lead = until <= LEAD;
       return { state: lead ? 'lead' : side > 1 ? 'switch' : 'watch', n: this.from, of, left: Math.ceil(until - 1e-6), side, sides, moving: !lead, at: lead ? 0 : LEAD - until };
     }
-    if (reps >= of) return { state: 'finished', n: of, of, left: 0, side, sides, moving: false, at: 0 };
+    if (reps >= of && !this.open) return { state: 'finished', n: of, of, left: 0, side, sides, moving: false, at: 0 };
     const at = (reps - Math.floor(reps)) * repSec(this.ex);
     return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps };
+  }
+
+  /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or one side at a time). */
+  sofar(now) {
+    return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
   /** From the 3, 2, 1 again, on the side they are on. */
@@ -129,7 +136,7 @@ export class RepCount {
   /** They are on this rep: go on from there. @param {number} n */
   at(n, now) {
     const { state } = this.view(now);
-    if (state === 'off' || n < 0 || n >= this.of) return false;
+    if (state === 'off' || n < 0 || (n >= this.of && !this.open)) return false;
     this.from = n;
     this.first = now - HEARD_SEC * 1000;
     return true;

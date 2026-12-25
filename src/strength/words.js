@@ -58,7 +58,7 @@ function spokenWeight(step) {
 }
 
 /** "10 reps" or "10 reps each side". */
-const repsWord = (step) => `${step.reps} reps${step.side ? ' each side' : ''}`;
+const repsWord = (step) => `${step.reps} ${step.open ? 'or more ' : ''}reps${step.side ? ' each side' : ''}`;
 
 /** "Set 2 of 3, 8 reps at 25 pounds" (warm-ups say so; slow lowering said last). */
 export function setLine(step) {
@@ -75,7 +75,7 @@ export function setLine(step) {
 export function targetParts(step) {
   const load = /^([\d.]+)( lb)( .*)?$/.exec(weightText(step));
   return {
-    reps: { n: String(step.reps), u: ' reps', sub: step.side ? ' each side' : '' },
+    reps: { n: `${step.reps}${step.open ? '+' : ''}`, u: ' reps', sub: step.side ? ' each side' : '' },
     load: load ? { n: load[1], u: load[2], sub: load[3] ?? '' } : { word: weightText(step) },
     tempo: step.tempo ? ' · lower over 3 s' : '',
   };
@@ -134,6 +134,7 @@ export function nextSetText(step) {
 export function rirText(step) {
   if (step.kind === 'warmup') return `All ${step.reps ?? 'reps'}, and they should feel easy`;
   const [a, b] = step.rir;
+  if (step.open) return `As many as you can. Leave ${a} or ${b}`;
   if (a === 0) return `Go close: 0 to ${b} reps left in the tank`;
   return `Stop while you could still do ${a} to ${b} more good reps`;
 }
@@ -175,34 +176,34 @@ const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes`
  * One session event as voice, chime and buzz.
  * @returns {{say?: string, p: 'step'|'choice'|'info', chime?: string, buzz?: string}|null}
  */
+/** How close to stop, said once a lift, and again when a set goes to the limit; not where they always stop. */
+const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Stop with ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} left.` : '');
 export function speechFor(ev) {
   switch (ev.type) {
     case 'set-start':
-      return { say: `${ev.step.name}. ${setLine(ev.step)}. ${rirText(ev.step)}.`, p: 'step', chime: 'go', buzz: 'work' };
+      return { say: `${ev.step.name}. ${setLine(ev.step)}. ${closeText(ev.step)}`.trim(), p: 'step', chime: 'go', buzz: 'work' };
     case 'rest-start':
-      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', buzz: 'rest' };
+      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', buzz: 'rest' };
       return { say: `Rest ${restWords(ev.sec)}.`, p: 'step', buzz: 'rest' };
-    case 'rest-call':
-      return { say: `${ev.sec} seconds.`, p: 'info' };
     case 'heads-up':
-      return { say: `${ev.sec} seconds. Next: ${ev.next.name}, ${setLine(ev.next)}.`, p: 'step', chime: 'heads', buzz: 'heads' };
+      return { say: `${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', chime: 'heads', buzz: 'heads' };
     case 'tick':
       return { p: 'info', chime: 'tick', buzz: 'tick' };
     case 'go':
-      // Every set start says how close to stop (P-41), not only the first.
-      return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'lift', buzz: 'work' };
+      // how close to stop (P-41): with each lift's first set, unless it is where they always stop
+      return { say: ev.step ? `Go. ${closeText(ev.step)}`.trim() : 'Go.', p: 'step', chime: 'lift', buzz: 'work' };
     case 'ask-last':
-      return { say: 'Last set done. How many more could you have done?', p: 'choice', buzz: 'choice' };
+      return { say: ev.step?.assume ? 'Last set done.' : 'Last set done. How many more could you have done?', p: 'choice', buzz: 'choice' };
     case 'set-long':
-      return { say: 'Still going? Tap Done when you finish.', p: 'step', chime: 'heads', buzz: 'heads' };
+      return { say: 'Still going? Tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'still':
-      return { say: "Paused. Carry on when you're ready.", p: 'step', chime: 'heads', buzz: 'heads' };
+      return { say: 'Paused.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'back':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'lift-back':
-      return { say: `It's back. ${ev.next.name} is next.`, p: 'step', buzz: 'tap' };
+      return { say: `${ev.next.name} is back.`, p: 'step', buzz: 'tap' };
     case 'rest-added':
       return { say: `Added ${ev.sec} seconds.`, p: 'info', buzz: 'tap' };
     case 'finished':
@@ -228,6 +229,7 @@ export function nextText(n, ex) {
     if (n.stage === 'set') return `${top}: next time add a set`;
     return `${top}: at the top of this ladder, keep the sets hard`;
   }
+  if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'hold') {
     return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
   }
@@ -237,6 +239,7 @@ export function nextText(n, ex) {
 /** The spoken wrap-up. */
 export function finishLine(sum) {
   const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
-  const up = sum.upCount === 0 ? 'Same weights next time, a rep more' : `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time`;
-  return `Workout done. ${n(sum.setsDone, 'set')} in ${n(sum.minutes, 'minute')}. ${up}.`;
+  const down = sum.downCount ? `${n(sum.downCount, 'lift')} lighter` : '';
+  const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : 'Same weights next time, a rep more';
+  return `${n(sum.setsDone, 'set')} in ${n(sum.minutes, 'minute')}. ${up}.`;
 }

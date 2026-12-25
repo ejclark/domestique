@@ -18,7 +18,7 @@ import { atOwnPace } from './teach.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
-import { DAYS, EASY, BONUS, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
@@ -139,7 +139,7 @@ const stripOf = (cells, now) => cells.map((c, n) => ({ day: WEEKDAYS[n], state: 
  */
 export function programView(s) {
   const split = SPLITS[s.days];
-  const wk = weekInfo(s.startAt, s.now);
+  const wk = weekInfo(blockStart(s), s.now);
   const cal = keepsDays(s.days) ? { ...s, planAt: s.planAt ?? s.startAt } : null;
   const planned = cal && nextUp(cal);
   const cells = cal ? planWeek(cal).cells : [];
@@ -297,10 +297,10 @@ export function summaryView(sum, { demo = false, kept = true } = {}) {
     screen: 'summary',
     title: `${sum.name} done`,
     facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
-    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'Same weights next time, a rep more',
+    up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || 'Same weights next time, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
     saved: savedLine(sum, { demo, kept }),
-    why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice).',
+    why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice). The last set of a lift is as many as you can: two past the top takes the step too. Every set short of the range, and it starts a step lighter.',
   };
 }
 
