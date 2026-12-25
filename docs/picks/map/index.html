@@ -119,47 +119,46 @@ function under({rest,put,lines,W,H,x,y,X,at,walls}){
  lines.push(`<rect x="${x(X[0])}" y="${y(a)}" width="${x(X.at(-1))-x(X[0])}" height="${y(b)-y(a)}" fill="#1d1533"/><path d="M${x(X[0])} ${y(a)}H${x(X.at(-1))}M${x(X[0])} ${y(b)}H${x(X.at(-1))}" stroke="${TINT.judge}" stroke-width="${S*.6}"/>`);
  put(el('div','judge',shape('judge'),el('span','',f.judge??'The judge'),...(more&&f.judgeNow?[el('span','on',f.judgeNow)]:[])),X[0]+1.6,mid+'%');
  // what several rows feed stands above the judge, on its way to the last wall
- const J={v:61.4,left:X.at(-1)-16.6,up:X.at(-1)-5.4},dot=u=>`<circle cx="${u}" cy="${y(mid)}" r="${W*.0045}" fill="${TINT.judge}"/>`;
- if(f.join){const u=x(X.at(-1));lines.push(`<path d="M${x(J.left+6)} ${y(J.v)}H${u}V${y(43)}M${u-W*.005} ${y(43)+W*.006}L${u} ${y(43)}L${u+W*.005} ${y(43)+W*.006}" fill="none" stroke="${TINT.building}" stroke-width="${S*1.3}"/><path d="M${x(J.up)} ${y(mid)}V${y(J.v+4.6)}M${x(J.up)-W*.005} ${y(J.v+4.6)+W*.006}L${x(J.up)} ${y(J.v+4.6)}L${x(J.up)+W*.005} ${y(J.v+4.6)+W*.006}" fill="none" stroke="${TINT.building}" stroke-width="${S*1.3}"/>`);const d=put(el('div','fold join',shape('next'),el('span','',...f.join.text.split('|').flatMap((t,i)=>i?[el('br'),t]:[t]))),J.left,J.v+'%');d.dataset.id=f.join.id;d.dataset.v=J.v;}
+ const J={v:LINK,left:X.at(-1)-16.6,up:X.at(-1)-5.4},dot=u=>`<circle cx="${u}" cy="${y(mid)}" r="${W*.0045}" fill="${TINT.judge}"/>`;
+ if(f.join){const u=x(X.at(-1));lines.push(`<path d="M${x(J.left+6)} ${y(J.v)}H${u}V${y(PATH+5)}M${u-W*.005} ${y(PATH+5)+W*.006}L${u} ${y(PATH+5)}L${u+W*.005} ${y(PATH+5)+W*.006}" fill="none" stroke="${TINT.building}" stroke-width="${S*1.3}"/><path d="M${x(J.up)} ${y(mid)}V${y(J.v+4.6)}M${x(J.up)-W*.005} ${y(J.v+4.6)+W*.006}L${x(J.up)} ${y(J.v+4.6)}L${x(J.up)+W*.005} ${y(J.v+4.6)+W*.006}" fill="none" stroke="${TINT.building}" stroke-width="${S*1.3}"/>`);const d=put(el('div','fold join',shape('next'),el('span','',...f.join.text.split('|').flatMap((t,i)=>i?[el('br'),t]:[t]))),J.left,J.v+'%');d.dataset.id=f.join.id;d.dataset.v=J.v;}
  rest.forEach((l,k)=>{const v=ROWS+step*(k+.5),s=l.state??l.stops.find(z=>z.state!=='live')?.state??'live',c=TINT[s],end=x(at(l.stops.at(-1).before));
   const joins=l.into&&f.join,u=joins?x(J.up):l.later?x(X.at(-1)-9):end;
   lines.push(`<path d="M${x(X[0])} ${y(v)}H${u}${l.later?'':`V${y(joins?J.v+4.4:12.5)}`}" fill="none" stroke="${c}" stroke-width="${S}" opacity=".85"/>`+(l.later?'':dot(u)));
   put(el('div','fold',shape(s),l.name,...(more?detail(l):[])),X[0]+1.6,v+'%');
   if(more)for(const t of (l.steps??[]).filter(t=>t.after)){const d=put(el('div','fold step to-'+(t.state??'next'),shape(t.state??'next'),t.text),X[walls.findIndex(w=>w.id===t.after)+1]+1,v+'%');d.dataset.step=1;}
-  if(more&&l.hours)put(el('div','fold hours',l.hours),X.at(-1)+1.6,v+'%');});
- if(more&&rest.some(l=>l.hours)){put(el('div','name spent',el('small','','job hours'),el('small','','so far')),X.at(-1)+1.6,'62.6%');if(f.judgeHours)put(el('div','fold hours',f.judgeHours),X.at(-1)+1.6,mid+'%');}
+  if(more>1&&l.hours)put(el('div','fold hours',l.hours),X.at(-1)+1.6,v+'%');});
+ if(more>1&&rest.some(l=>l.hours)){put(el('div','name spent',el('small','','job hours'),el('small','','so far')),X.at(-1)+1.6,FLOOR[0]-7+'%');if(f.judgeHours)put(el('div','fold hours',f.judgeHours),X.at(-1)+1.6,mid+'%');}
 }
 /** From one star of his, the next one unless another is asked for (N): a line to what it sets free. */
 function unlock({all,put,lines,W,x,y,rest,who,soon}){
  const star=who?.unlocks&&all.find(d=>d.dataset?.id===who.id);if(!star)return;
- const c=TINT.yours,big=who===soon,a=parseFloat(star.style.left),from=big?64.4:59,step=(100-ROWS)/rest.length,run=61.4;
+ const c=TINT.yours,big=who===soon,a0=parseFloat(star.style.left),a=a0+(big&&!who.unlocks.some(u=>all.find(d=>d.dataset?.id===u))?8.4:0),from=big?LINK-1.5:PATH+21,step=(100-ROWS)/rest.length,run=LINK;
  const draw=d=>lines.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${W*.0026}" stroke-linejoin="round"/>`),tip=(u,v,way)=>draw(`M${x(u)-W*.005} ${y(v)-way*W*.006}L${x(u)} ${y(v)}L${x(u)+W*.005} ${y(v)-way*W*.006}`);
  let side=a+.9;
  for(const to of who.unlocks){const k=rest.findIndex(l=>l.id===to),w=all.find(d=>d.dataset?.id===to);
   if(to==='judge'||k>=0){const v=k<0?FLOOR[0]-.6:ROWS+step*(k+.5)-2.4;draw(`M${x(a)} ${y(from)}V${y(v)}`);tip(a,v,1);}
-  else if(w?.dataset.v){const u=parseFloat(w.style.left)-.4;draw(`M${x(a+(big?8.5:0))} ${y(big?run:59)}${big?'':'V'+y(run)}H${x(u)}M${x(u)-W*.006} ${y(run)-W*.005}L${x(u)} ${y(run)}L${x(u)-W*.006} ${y(run)+W*.005}`);side=a+(big?10:2);}
-  else if(w){const u=parseFloat(w.style.left)-1;draw(big?`M${x(a+9)} ${y(run)}H${x(u)}V${y(48)}`:`M${x(a)} ${y(59)}V${y(run)}H${x(u)}V${y(48)}`);tip(u,48,-1);side=a+(big?11:2);}}
- const say=put(el('div','frees',who.says),side,(side>a+1?run:big?66.6:63)+'%');say.style.transform='translateY(-50%)';
+  else if(w?.dataset.v){const u=parseFloat(w.style.left)-.4;draw(`M${x(a+(big?8.5:0))} ${y(big?run:PATH+21)}${big?'':'V'+y(run)}H${x(u)}M${x(u)-W*.006} ${y(run)-W*.005}L${x(u)} ${y(run)}L${x(u)-W*.006} ${y(run)+W*.005}`);side=a+(big?10:2);}
+  else if(w){const u=parseFloat(w.style.left)-1;draw(big?`M${x(a+9)} ${y(run)}H${x(u)}V${y(PATH+10)}`:`M${x(a)} ${y(PATH+21)}V${y(run)}H${x(u)}V${y(PATH+10)}`);tip(u,PATH+10,-1);side=a+(big?11:2);}}
+ const say=put(el('div','frees',who.says),side,(side>a+1?run:big?LINK+.6:PATH+25)+'%');say.style.transform='translateY(-50%)';
 }
-const FLOOR=[69.6,74.6],ROWS=81.5; // percent down the road: the judge's floor, and where the rows begin
-let more=true,ask=null;
+const PATH=30,LINK=54.4,FLOOR=[61.6,66.2],ROWS=73; // percent down the road: his path, what goes along under it, the judge's floor, and where the rows begin
+let more=1,ask=null; // 0 names only, 1 what each row is on, 2 its job hours too
 function road(m){
  const f=m.road,g=el('div');g.id='road';
  const over=x=>f.settled?.includes(x.id),walls=f.walls.filter(w=>!over(w)),touch=(f.touch??[]).filter(x=>!over(x));
- const main=f.lines.find(l=>l.id===open)??f.lines.find(l=>l.id===f.main)??f.lines[0],rest=f.lines.filter(l=>l!==main);
+ const main={stops:f.path??[]},rest=f.lines;
  const before=(list,w)=>list.filter(x=>x.state==='building'?w===walls[0]:x.before===w.id),soon=walls.flatMap(w=>[...before(touch,w),...(w.mine?[w]:[])])[0];
  // room by what stands there, not by the clock
  const wide=t=>t===soon?2.4:1.15,need=walls.map((w,i)=>.75+(w===soon?.7:0)+before(main.stops,w).length*1.12+before(touch,w).reduce((n,t)=>n+wide(t),0)),
   steps=w=>more&&rest.some(l=>l.steps?.some(t=>t.after===w?.id)),least=need.map((n,i)=>i&&steps(walls[i-1])?Math.max(24,n*8):n>1.5?0:i?13.6:28),spare=92-least.reduce((a,b)=>a+b),sum=need.filter((_,i)=>!least[i]).reduce((a,b)=>a+b,0),X=[1]; // an empty stretch is as wide as its wall's words, the first as wide as the rows' names
  need.forEach((n,i)=>X.push(X.at(-1)+(least[i]||n/sum*spare)));
- const at=id=>X[walls.findIndex(w=>w.id===id)+1],Y=38;
+ const at=id=>X[walls.findIndex(w=>w.id===id)+1],Y=PATH;
  g.place=()=>{
   const W=g.clientWidth,H=g.clientHeight,x=v=>v/100*W,y=v=>v/100*H,all=[],lines=[];
   const put=(d,left,top)=>{d.style.left=left+'%';if(top!=null)d.style.top=top;all.push(d);return d;};
   walls.forEach((w,i)=>{lines.push(`<path d="M${x(X[i+1])} 0V${H}" stroke="#7d8db5" stroke-width="3"/>`);put(el('div','wall',w.text,el('small','',w.when??'')),X[i+1]);});
-  lines.push(`<path d="M${x(X[0])} 0V${H}" stroke="#ff6db6" stroke-width="5"/><path d="M${x(X[0])} ${y(Y)}H${x(at(main.stops.at(-1).before))}" stroke="#44547c" stroke-width="${W*.006}"/>`);
+  lines.push(`<path d="M${x(X[0])} 0V${H}" stroke="#ff6db6" stroke-width="5"/><path d="M${x(X[0])} ${y(Y)}H${x(X.at(-1))}" stroke="#44547c" stroke-width="${W*.006}"/>`);
   put(el('div','wall now','Now'),0);
-  put(el('div','name',el('small','','This line gives you'),main.name),X[0]+1.6,'11%');
   const stop=(t,kind)=>el('div','st '+kind,shape(t.state??'yours'),el('span','',t.text),...(t.state==='building'?[el('small','','right now')]:t.when?[el('small','when',t.when)]:[]));
   const next=t=>el('div','st star soon',shape('yours'),el('b','',t.text),el('span','',t.when??"when it's ready"),el('i','',m.name?'Next for '+m.name:'Next for you'));
   walls.forEach((w,i)=>{
@@ -199,23 +198,23 @@ function tonight(m){
 }
 
 let shown=null,waiting=null;
-// the states on the road right now: every stop of the open line, and what each row below is at
-const drawn=f=>{const m=f.lines.find(l=>l.id===(open??f.main))??f.lines[0];return new Set([...m.stops.map(x=>x.state),...(more?f.lines.filter(l=>l!==m).flatMap(l=>(l.steps??[]).map(t=>t.state??'next')):[]),...f.lines.filter(l=>l!==m).map(l=>l.stops.find(x=>x.state!=='live')?.state??'live')]);};
+// the states on the road right now
+const drawn=f=>new Set([...(f.path??[]).map(x=>x.state),...f.lines.flatMap(l=>[l.stops.find(x=>x.state!=='live')?.state??'live',...(more?(l.steps??[]).map(t=>t.state??'next'):[])]),...(f.join?['next']:[])]);
 const views=()=>VIEWS.filter(v=>v!=='road'||data.road);
 function draw(){
  if(!data)return;
  const m=data,on=views(),v=on.includes(view)||view==='tonight'&&m.night?view:on[0],after=on[(on.indexOf(v)+1)%on.length];
- $('h1').textContent=v==='road'?m.road.goal??TITLE.road:TITLE[v];$('header').classList.toggle('goal',v==='road');$('#flip').replaceChildren(...(v==='road'?[el('kbd','','D'),more?' less\u2003':' detail\u2003']:[]),el('kbd','','T'),' '+(v==='road'?'calendar':TO[after]));
+ $('h1').textContent=v==='road'?m.road.goal??TITLE.road:TITLE[v];$('header').classList.toggle('goal',v==='road');$('#flip').replaceChildren(...(v==='road'?[el('kbd','','D'),[' detail',' hours',' less'][more]+'\u2003']:[]),el('kbd','','T'),' '+(v==='road'?'calendar':TO[after]));
  const y=$('#you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.firstChild.data=m.name?'Needs '+m.name+': ':'Needs you: ';y.querySelector('b').textContent=m.needsYou;y.hidden=v==='road';
  $('footer').replaceChildren(...KEY.filter(([s])=>(s!=='yours'||m.goals)&&(v!=='road'||s==='yours'||drawn(m.road).has(s))).map(([s,t])=>el('span','',shape(s),s==='yours'?m.name??t:t)),Object.assign(el('span','','As of '+m.asOf),{id:'at'}));
  shown={road,tonight,week}[v](m);$('main').replaceChildren(shown);shown.place?.();shown.tick?.();
 }
 const take=()=>{if(waiting)data=waiting;waiting=null;};
-const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}const k=e.key.toLowerCase();if(!['t','r','d','n','arrowdown'].includes(k)||e.metaKey||e.ctrlKey||e.altKey||!data)return;take();
+const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}const k=e.key.toLowerCase();if(!['t','r','d','n'].includes(k)||e.metaKey||e.ctrlKey||e.altKey||!data)return;take();
  if(k==='t'){const on=views();view=on[(on.indexOf(view)+1)%on.length];const w=up??window;if(/^#map/.test(w.location.hash)||!up)w.history.replaceState(null,'','#map-'+view);}
- if(k==='d')more=!more;
+ if(k==='d')more=(more+1)%3;
  if(k==='n'&&data.road){const L=[...(data.road.touch??[]),...data.road.walls.filter(w=>w.mine)].filter(z=>z.unlocks&&!data.road.settled?.includes(z.id)).map(z=>z.id);ask=L[(Math.max(0,L.indexOf(ask))+1)%L.length];}
- if(k==='arrowdown'&&view==='road'&&data.road){const L=data.road.lines.map(l=>l.id);open=L[(L.indexOf(open??data.road.main)+1)%L.length];}draw();};
+ draw();};
 // the pointer hides once it is still, so it never sits on the words
 {const w=up??window,D=w.document.documentElement;let t;const rest=()=>{if(up&&!frameElement?.isConnected){D.style.cursor='';w.removeEventListener('mousemove',rest);return;}D.style.cursor='';clearTimeout(t);t=setTimeout(()=>{if(!up||frameElement?.isConnected)D.style.cursor='none';},1500);};w.addEventListener('mousemove',rest);rest();}
 addEventListener('keydown',flip);up?.addEventListener('keydown',flip);
