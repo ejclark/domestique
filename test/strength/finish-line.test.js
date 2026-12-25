@@ -25,7 +25,9 @@ test('a workout counts once a day, only a day of the program, only half done or 
   const n = (...s) => workoutsView(s, at).done;
   assert.equal(n(did('2026-12-28')), 1);
   assert.equal(n(did('2026-12-28'), did('2026-12-28', { at: noon('2026-12-28') + 3600000 })), 1, 'marked twice');
-  assert.equal(n(did('2026-12-27'), did('2027-03-01')), 0, 'the day before and the day after');
+  assert.equal(n(did('2026-12-25'), did('2027-03-01')), 0, 'before and after');
+  assert.equal(n(did('2026-12-27')), 1, 'the first one done early, on the weekend before');
+  assert.equal(n(did('2026-12-27', { dayId: 'easy' })), 0, 'an easy day then is not one of the week to come');
   assert.equal(n(did('2026-12-28', { at: dayStart('2026-12-28') })), 1, 'its first minute');
   assert.equal(n(did('2027-02-28', { at: dayStart('2027-03-01') - 1 })), 1, 'its last');
   assert.equal(n(did('2026-12-29', { dayId: null })), 0, 'one area off the body map');

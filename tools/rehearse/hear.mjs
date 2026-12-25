@@ -86,7 +86,10 @@ async function onward({ plan: first, name }) {
     const talking = speechSynthesis.speaking;
     const screen = $('live').dataset.screen;
     if (screen === 'ready') { // the check before the first workout, answered with made-up weights
-      const check = r.says.some((x) => /^Quick check/.test(x.text));
+      const check = r.says.some((x) => /What do you usually lift/.test(x.text));
+      const hurts = r.says.some((x) => /^Anything hurting/.test(x.text));
+      if (!talking && hurts && !check) once('hurt', 3, () => say('!no'));
+      if (hurts && !check && s < 20) continue;
       if (!talking && check) once('usual', 3, () => say('!bench thirty five and rows forty'));
       if (!talking && (!check || w.did.usual)) once('ready', check ? 45 : 25, () => say('ready'));
       continue;
@@ -121,7 +124,7 @@ const scenario = {
     let url;
     if (has('--laptop')) {
       const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')));
-      const port = 30000 + Math.floor(Math.random() * 20000);
+      const port = 20000 + Math.floor(Math.random() * 10000);
       const reply = JSON.stringify({ say: PRETEND, sets: [], weight: 'same', act: 'none', feedback: false });
       const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({}) }, ask: async () => ({ text: reply, parts: { allMs: 2500 } }) });
       await local.listen();

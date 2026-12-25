@@ -94,7 +94,7 @@ test('Q: Something hurt, I paused, and Chrome closed. Does it start the next set
   back.b.again(open.paused);
   await back.wait(600);
   assert.equal(back.session.phase, 'rest', back.all());
-  assert.match(back.all(), /Still paused\. Say carry on/);
+  assert.match(back.all(), /Paused\. Say carry on, or finish\./);
 });
 
 /* ---------- the ride ---------- */

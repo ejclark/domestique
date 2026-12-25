@@ -6,7 +6,7 @@ lifters are made up; the rules are the app's own, called through its own files, 
 ```sh
 node tools/season/run.mjs                       # the rules here: each fault, and the share of made-up lifters it hits
 node tools/season/run.mjs --at <branch>         # another commit's rules
-node tools/season/run.mjs --try room+swap       # a change from tries.js beside the rules as they are
+node tools/season/run.mjs --try twice       # a change from tries.js beside the rules as they are
 node tools/season/run.mjs --one 17              # one lifter, set by set   (--as grinder: one with a name)
 node tools/season/run.mjs --shake               # is a finding only as good as one guess about the body?
 node tools/season/picture.mjs out.svg           # a good, an average and a messy season

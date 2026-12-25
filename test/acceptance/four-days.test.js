@@ -243,7 +243,7 @@ test('what an outside read of the code found: each stays fixed', () => {
   assert.equal(missedDay(see(4, swapped)), null, 'a rest the plan itself chose is not a missed day');
   assert.equal(line(see(0, [did('u4b', -1)])), 'Tue u4a, Wed l4a, Thu u4b, Fri l4b', 'an upper day on Sunday: Monday rests');
   const easy = [did('easy', 0)];
-  assert.equal(line(see(1, easy)), 'Mon +easy, Tue u4a, Wed l4a, Thu u4b, Fri l4b', 'the easy day takes the day it was done on');
+  assert.equal(line(see(1, easy)), 'Mon +easy, Wed u4a, Thu l4a, Fri u4b, Sat l4b', 'the easy day takes the day it was done on, and its chest and arms rest a day');
   assert.equal(missedDay(see(1, easy)), null);
 });
 
