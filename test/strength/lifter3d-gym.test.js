@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import * as DRAWN from '../../src/strength/gear-draw.js';
+import { weigh } from '../../tools/lifter3d/weigh.mjs';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from '../../src/lifter3d/bench.js';
 import { prop, rungs, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
 import { SETTINGS, SLOTS, DIAL, stackFor, twoWays } from '../../src/lifter3d/dial-stack.js';
@@ -15,6 +17,10 @@ test('each prop under the bench keeps its length and stands on its own rung in e
     for (const p of all) { assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-3, `${name} prop changes length`); assert.ok(p.foot[0] > -0.3 && p.foot[0] < 0.84 && p.top[1] > p.foot[1] + 0.04, `${name} prop off the frame`); }
     const x = rungs(name).map((r) => r[0]).sort((a, b) => a - b); for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] > 0.012, `${name} rungs ${x[i] - x[i - 1]} m apart: no room for a pin`);
   }
+});
+test('the bench has the notches the drawings have, and showing a lift stays a small download', () => {
+  assert.deepEqual([BACK_NOTCHES, SEAT_NOTCHES], [DRAWN.BACK_NOTCHES, DRAWN.SEAT_NOTCHES]);
+  const { all, files } = weigh(); assert.ok(all < 520, `${Math.round(all)} KB in ${files} files: something heavy came along`);
 });
 test('the bench keeps to the published size', () => { assert.ok(Math.abs(BENCH.back + BENCH.seat + BENCH.gap - BENCH.long) < 0.02); assert.ok(BENCH.top > 0.42 && BENCH.top < 0.44); });
 test('a dumbbell grows with its weight, and the head clears the hand', () => {

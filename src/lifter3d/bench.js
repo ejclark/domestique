@@ -2,10 +2,11 @@
  * An adjustable bench: a back pad and a seat, each on its own notches. Sizes in metres. Our own plain shape, no maker's.
  * The hinge between seat and back is the origin along the bench (x 0); the head end is +x.
  */
-import { BACK_NOTCHES, SEAT_NOTCHES } from '../strength/gear-draw.js';
 import { rad } from './maths.js';
 
-export { BACK_NOTCHES, SEAT_NOTCHES };
+/** The same notches as strength/gear-draw.js, copied: importing them from there downloads 60 files (a test keeps the two alike). */
+export const BACK_NOTCHES = [0, 15, 30, 45, 60, 75, 85];
+export const SEAT_NOTCHES = [-15, 0, 10, 20];
 export const BENCH = { top: 0.424, long: 1.295, wide: 0.299, foot: 0.658, back: 0.914, seat: 0.33, gap: 0.04, thick: 0.062 };
 const nearest = (list, d) => list.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a));
 /** The notch each part sits in for the angles a lift asks for. */
