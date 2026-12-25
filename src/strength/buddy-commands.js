@@ -64,6 +64,7 @@ export const commands = {
         return true;
       case 'skip':
         if (s.phase === 'ready') return false;
+        if (!this.rest?.gate) this.teach('skip');
         this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'more':
@@ -99,8 +100,9 @@ export const commands = {
         return true;
       }
       case 'known':
-        if (!this.teach('known')) return false;
-        this.reply('Okay. Say show me for it.');
+      case 'gotit': // not proof of anything: the teaching goes away for today
+        if (!this.teach(cmd.type)) return false;
+        this.reply("Okay. Say show me if you want it back.");
         return true;
       case 'shortrests':
       case 'droplast': {

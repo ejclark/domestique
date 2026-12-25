@@ -134,12 +134,10 @@
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
-      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
-      <!-- A lift that is still new, while it is set up: its two to four points side by side, a guideline on each (teach.js) -->
-      <div id="stills" class="st-stills" hidden></div>
       <!-- The next set's lift in three short steps, beside the figure, while it is still being learnt (teach.js) -->
       <ol id="steps" class="st-steps-3" hidden></ol>
       <div id="stage" class="st-stage" hidden>
@@ -148,8 +146,6 @@
         <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
         <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       </div>
-      <!-- The rep under way, one mark drawn as the lifter moves (count.js) -->
-      <div id="rep-mark" class="st-rep" aria-hidden="true" hidden></div>
       <p id="target" class="st-target"></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
@@ -185,6 +181,8 @@
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
       <div id="rest-ctl" class="st-row" hidden><button id="options" type="button" aria-expanded="false" aria-controls="lift-ctl">Options</button><button id="more" type="button">More rest</button><button id="skip" type="button">Skip rest</button></div>
+      <!-- "Options", said out loud: what else can be said, for a moment (hands-free.js) -->
+      <div id="can-say" class="st-can-say" role="status" hidden></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
     </section>
