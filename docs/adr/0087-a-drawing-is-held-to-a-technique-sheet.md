@@ -38,7 +38,7 @@ On the Dec 24 drawings the first five lifts missed 23 checks, both of Eric's ben
 
 The copy test, first run: the bench from the feet reads right on elbow depth 3 times of 3, and not one reader saw it ("closer to the feet
 or closer to the floor"), as Eric said of the same picture. From the side all 3 saw it. Our first rule counted a right guess and let the
-feet view pass. Of Saturday's five only the curl passes: the presses hide how far out the elbows go, the row whether the chest turns, the
+feet view pass. Of the easy day's five only the curl passes: the presses hide how far out the elbows go, the row whether the chest turns, the
 squat where the toes point.
 
 ## Consequences
