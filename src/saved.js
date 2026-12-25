@@ -50,6 +50,7 @@ export function memoryRows() {
     put: async (row) => void rows.set(row.id, structuredClone(row)),
     get: async (id) => (rows.has(id) ? structuredClone(rows.get(id)) : null),
     all: async () => [...rows.values()].map((r) => structuredClone(r)),
+    ids: async () => [...rows.keys()],
     remove: async (id) => void rows.delete(id),
   };
 }
@@ -80,6 +81,7 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     put: (row) => run('readwrite', (s) => s.put(row)).then(() => undefined),
     get: (id) => run('readonly', (s) => s.get(id)).then((r) => r ?? null),
     all: () => run('readonly', (s) => s.getAll()),
+    ids: () => run('readonly', (s) => s.getAllKeys()),
     remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   };
 }
@@ -101,6 +103,8 @@ export function records(kind, { rows, now = Date.now } = {}) {
   const up = (row) => bringUp(row, at.steps);
   return {
     remove: kept.remove,
+    /** Which there are, also where one of them can't be read and `all` fails for them all. @returns {Promise<number[]>} */
+    ids: kept.ids,
     get: async (id) => up(await kept.get(id)),
     all: async () => (await kept.all()).map(up),
     /** @param {{id: number}} row @param {{changed?: number, came?: boolean}} [o] changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns {Promise<object>} the row as kept */

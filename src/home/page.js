@@ -24,7 +24,7 @@ export function roundLine({ did, sent = 0, got = 0 }) {
   if (did === 'stopped') return 'A ride or lift is still open. Save or finish it, and copying goes on.';
   if (did === 'part') return 'Not everything could be copied. What is on this device is safe here, and it looks again by itself.';
   if (did === 'signed-out') return 'This device was signed out. Sign in to go on copying; what is here stays here.';
-  if (did === 'later') return 'Couldn’t reach the copy just now. Everything is safe on this device, and it tries again by itself.';
+  if (did === 'later') return 'Copying didn’t finish this time. What is on this device stays here, and it tries again by itself.';
   return '';
 }
 
@@ -54,36 +54,38 @@ export function onlyHtml(only, timeZone) {
 
 /**
  * The page's words and buttons.
- * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere', round?: {did: string, at: number}|null, off?: boolean, only?: object[], was?: boolean, now?: number}} s
- *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); off: copying is switched off;
+ * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere', round?: {did: string, at: number}|null, copied?: object|null, off?: boolean, only?: object[], was?: boolean, now?: number}} s
+ *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); copied: how the round tapped for here ended, when it ended well; off: copying is switched off;
  *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online
  */
-export function pageHtml({ where, me, mark, counts, said, at, round = null, off = false, only = [], was = false, now = Date.now() }) {
+export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, now = Date.now() }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
-  const say = `<p id="dv-said" class="dv-said" role="status">${said}</p>`;
+  const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
   if (!me && LEFT[at]) {
     const [head, line] = LEFT[at];
-    return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p>${say}<button data-do="again" type="button">Sign in again</button>`;
+    return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p>${say()}<button data-do="again" type="button">Sign in again</button>`;
   }
   if (!me) {
     return `${title('Sign in to keep a copy online')}<p>${was || !(counts.ride + counts.lift) ? `This device has ${has}.` : `<b>${has} are only on this device.</b> Lose it, or clear the browser, and they are gone.`} Sign in and they are copied, now and after each one you save. Do the same on your other device to see them there.</p>
       <p>Signing in is by invite for now. Without one, every app still works on this device.</p>
-      <div id="dv-google" class="dv-google"></div>${say}<div class="dv-what">${GOES}</div>`;
+      <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
       <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, and every ride and lift copied online. You’re signed out on all your devices.</p>
       <p><b>Kept:</b> ${has} on this phone, and what is on your other devices.</p></div>
-      <p>It can’t be undone. To clear one ride, <a href="ride.html#past">discard it in Past rides</a> instead.</p>${say}
+      <p>It can’t be undone. To clear one ride, <a href="ride.html#past">discard it in Past rides</a> instead.</p>${say()}
       <div class="dv-ends"><button class="dv-go" data-do="keep" type="button">Keep my account</button><button class="dv-bad" data-do="delete" type="button">Delete my account</button></div>`;
   }
   const { state } = homeWay(where, me, mark, round, now);
   const stuck = !off && state === 'waits';
-  const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length ? roundLine(round ?? { did: 'part' }) : homeLine(mark, now, only.length);
-  return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${say}
-    ${stuck && only.length && round ? `<p>${roundLine(round)}</p>` : ''}${onlyHtml(only)}
+  // "Everything is copied" is said only where it is true now: a round that ended well knows nothing of a save after it
+  const why = round?.did === 'all' ? '' : roundLine(round ?? { did: 'part' });
+  const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length && why ? why : homeLine(mark, now, only.length);
+  return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
+    ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
@@ -157,19 +159,21 @@ async function googleButton(at, client, onCard) {
 const root = globalThis.document?.getElementById?.('devices');
 if (root) {
   applyTheme();
-  const s = { where: WHERE, said: '', at: '', round: null };
+  const s = { where: WHERE, said: '', at: '', round: null, copied: null };
   let sureAt = 0;
   let turn = 0;
   let html = '';
   let tried = false;
-  const rowsOf = async (kind) => ((await records(kind)?.all().catch(() => [])) ?? []).filter((r) => !r.discarded);
+  const rowsOf = async (kind, unread) => ((await records(kind)?.all().catch(unread)) ?? []).filter((r) => !r.discarded);
   const draw = async ({ focus = false } = {}) => {
     const mine = turn += 1;
-    const here = { ride: await rowsOf('ride'), lift: await rowsOf('lift') };
+    let unsure; // rows this device can't read: nothing is known of them, so no tick
+    const unread = () => { unsure = 1; };
+    const here = { ride: await rowsOf('ride', unread), lift: await rowsOf('lift', unread) };
     const counts = { ride: here.ride.length, lift: here.lift.length };
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
-    const mark = markOf(phone, me?.person);
+    const mark = { ...markOf(phone, me?.person), ...(unsure && { unsure }) };
     const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)) });
     if (next === html) return;
     const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
@@ -185,12 +189,12 @@ if (root) {
     if (at) googleButton(at, WHERE.google, async (card) => { s.said = await takeCard(card, { home: WHERE.home, storage: phone }); if (!s.said) return copy(); return draw(); }).catch(() => { document.getElementById('dv-said').textContent = 'Google’s sign-in didn’t load. Check the connection and open this page again.'; });
   };
   const copy = async () => {
-    [s.at, s.round, s.said] = ['', null, 'Copying…'];
+    [s.at, s.round, s.copied, s.said] = ['', null, null, 'Copying…'];
     await draw();
     const r = await copyNow();
     s.round = { did: r.did, at: Date.now() };
     if (r.did === 'signed-out') s.at = 'elsewhere';
-    s.said = r.did === 'all' ? roundLine(r) : '';
+    [s.said, s.copied] = ['', r.did === 'all' ? r : null];
     return draw();
   };
   const go = async (how) => {
@@ -202,7 +206,7 @@ if (root) {
   root.addEventListener('click', async (e) => {
     const what = e.target.closest('[data-do]')?.dataset.do;
     if (!what || what === 'auto' || (s.at === 'sure' && !(Date.now() - sureAt >= TAP_MS))) return;
-    s.said = '';
+    [s.said, s.copied] = ['', null];
     if (what === 'copy') return void copy();
     if (what === 'sure') [s.at, sureAt] = ['sure', Infinity];
     if (what === 'keep' || what === 'again') [s.at, tried] = ['', false];
@@ -215,7 +219,7 @@ if (root) {
   });
   root.addEventListener('change', (e) => {
     if (e.target.dataset.do !== 'auto') return;
-    s.said = '';
+    [s.said, s.copied] = ['', null];
     if (!e.target.checked) {
       phone.setItem(K.homeOff, '1');
       return void draw();
