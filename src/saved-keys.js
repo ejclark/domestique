@@ -66,6 +66,7 @@ const LIST = {
   // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
   strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
+  liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
   liftBody: ['domestique:strength:body', 'device', 'energy after each workout, tape readings and what hurt before one, on this phone only'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],

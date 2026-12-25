@@ -17,6 +17,7 @@ import { moveFor } from './technique.js';
 import { wayIn } from './getin.js';
 import { repPhase } from './card.js';
 import { PUT_DOWN_SEC } from './session.js';
+import { goesOn } from './next-load.js';
 
 export const LEAD = 3;
 /** The figure's pause at each end of a rep (card.js repPhase). */
@@ -76,7 +77,7 @@ function ownDown(from, down, at, ex) {
 export class RepCount {
   /** @param {{ex: string, reps: number, side?: boolean}} step @param {{now: number, lead?: number, slow?: number}} o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
   constructor(step, { now, lead = getInSec(step.ex), slow = 1 }) {
-    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: Boolean(step.open) && !step.side }); // open: it counts on past the target (build-up.js)
+    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: goesOn(step) && !step.side }); // open: it counts on past the target (build-up.js)
     this.start = now;
     this.side = 1;
     this.first = now + lead * 1000; // the first rep of this side
@@ -128,9 +129,9 @@ export class RepCount {
     return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
-  /** Whole reps of both sides, `less` seconds ago; null when it is off. */
+  /** Whole reps of both sides, `less` seconds ago; null when it can't say (off, or at their own pace). */
   reached(now, less = 0) {
-    if (this.isOff) return null;
+    if (this.isOff || this.own) return null;
     const { side } = this.view(now);
     return (side - 1) * this.of + Math.max(0, Math.floor(this.done((this.heldAt ?? now) - less * 1000)));
   }

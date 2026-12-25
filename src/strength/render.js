@@ -128,8 +128,17 @@ function weekNote(s, planned, range) {
   return answer ? { kind: 'answer', title: '', sub: answer, options: [] } : null;
 }
 
-/** The week as seven cells for the strip on the start screen. */
-const stripOf = (cells, now) => cells.map((c, n) => ({ day: WEEKDAYS[n], state: c.state, today: c.at === dayAt(now), half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '', from: c.from === null ? '' : WEEKDAYS[c.from] }));
+/**
+ * The week as seven cells for the strip on the start screen. While the plan's first week is still to come, the seven days start
+ * with today, so today is always one of them. own: the easy day or the bonus picked for today, or done today, on a day the plan
+ * leaves open.
+ */
+function stripOf(cells, now, own) {
+  const today = dayAt(now);
+  const ahead = Array.from({ length: 7 }, (_, n) => dayAt(now, n)).filter((at) => cells.length && at < cells[0].at).map((at) => ({ at, id: null, state: 'open', from: null }));
+  return [...ahead, ...cells].slice(0, 7).map((c) => (own && c.at === today && !c.id ? { ...c, ...own } : c))
+    .map((c) => ({ day: WEEKDAYS[(new Date(c.at).getDay() + 6) % 7], state: c.state, today: c.at === today, half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '', from: c.from === null ? '' : WEEKDAYS[c.from] }));
+}
 
 /**
  * The start screen: the program.
@@ -144,9 +153,10 @@ export function programView(s) {
   const planned = cal && nextUp(cal);
   const cells = cal ? planWeek(cal).cells : [];
   const today = planned ? planned.id : nextDay(s.days, s.sessions);
-  const outside = [EASY, BONUS].includes(s.pick);
-  const picked = s.pick && (outside || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
-  const pick = picked ? s.pick : today;
+  const picked = s.pick && ([EASY, BONUS].includes(s.pick) || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
+  const open = planned && dayAt(planned.at) > dayAt(s.now); // the plan leaves today free
+  const pick = picked ? s.pick : open && longAway(s.sessions, s.now) ? EASY : today; // nothing lifted for two weeks, or ever: a free day opens on the easy one
+  const outside = [EASY, BONUS].includes(pick);
   const since = weekStart(s.now);
   const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
@@ -174,7 +184,9 @@ export function programView(s) {
   const now = cells.find((c) => c.at === dayAt(s.now));
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
   const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
-  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const spare = Boolean(cal) && !easyOffer && pick !== EASY && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && dayAt(x.at) === dayAt(s.now))?.dayId;
+  const own = ownDone ? { id: ownDone, state: 'done' } : outside ? { id: pick, state: 'plan' } : null;
   const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
   const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...then, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
@@ -192,7 +204,7 @@ export function programView(s) {
     weekSub: `${DAYS[today].name} next · ${doneCount} of ${week.length} done · tap to pick a day`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `short day, about ${shortMin} min` : `full day, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · short day' : ''}${s.superset ? ' · supersets' : ''}`,
-    strip: stripOf(cells, s.now),
+    strip: stripOf(cells, s.now, own),
     note: cal ? weekNote({ ...cal, then }, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
     suggest: cal ? 'Miss a day and the week slides: one workout a day, in order, and Monday starts over. Hard rides on the days between.' : `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
     today: {
@@ -200,7 +212,7 @@ export function programView(s) {
       none: !early ? '' : lifted ? `Done for today. This one is for ${whenWord(planned.at, s.now).replace('Tomorrow', 'tomorrow')}.` : 'No workout today.',
       name: DAYS[pick].name,
       minutes,
-      header: `${DAYS[pick].outside ? 'Today' : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
+      header: `${DAYS[pick].outside ? (picked ? 'Today' : `Today, ${new Date(s.now).toLocaleDateString('en-US', { weekday: 'long' })}`) : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : pick === EASY ? ' · one lift at a time' : ''}`,
       lead,
       groups: rest,

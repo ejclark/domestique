@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { $, FRI, open, said, say, screen, shown, start, wait } from './lesson/walk.js';
 import { storage } from './page-dom.js';
+import { stepsOf } from '../../src/strength/teach.js';
 import { KEY } from '../../src/strength/store.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { K } from '../../src/saved.js';
@@ -12,13 +13,14 @@ await start();
 const kept = () => JSON.parse(storage.get(KEY));
 const heardSaid = (re, from = 0) => said.slice(from).filter((s) => re.test(s.text));
 /** One whole set, and "done". */
-const set = async () => { await wait(/lunge|Single/.test($('exercise').textContent) ? 80 : 48); await say('done'); for (let n = 0; n < 3 && screen() === 'set'; n++) { await wait(15); await say('done'); } }; // "Over so soon?" is asked of a set that has hardly begun
+const set = async () => { await wait(/lunge|Single|One-leg|each side/i.test($('exercise').textContent) ? 125 : 62); await say('done'); for (let n = 0; n < 3 && screen() === 'set'; n++) { await wait(15); await say('done'); } }; // "Over so soon?" is asked of a set that has hardly begun
 
 test('before the first set: into place, the mistake, the fix, the reason, one line at a time and the same out loud', async () => {
   await wait(30);
   assert.equal(screen(), 'ready');
-  assert.deepEqual(shown.filter((s) => s.text).map((s) => [s.tone, s.text]), [['wrong', 'Low back arches'], ['right', 'Stop flat like a table'], ['why', 'Then your glutes lift it, not your lower back.'], ['right', 'Stop flat like a table']]);
-  for (const s of shown.filter((x) => x.text).slice(0, 3)) assert.ok(said.some((x) => Math.abs(x.at - s.at) < 0.6 && x.text.toLowerCase().includes(s.text.toLowerCase())), `${s.text} is up when it is said`);
+  assert.deepEqual(shown.filter((s) => s.tone).map((s) => [s.tone, s.text]), [['wrong', 'Low back arches'], ['right', 'Stop flat like a table'], ['why', 'Then your glutes lift it, not your lower back.']]);
+  assert.deepEqual([...$('steps').children].map((li) => li.textContent), stepsOf('db-hip-thrust'), 'then its three short steps to read, with clean reps');
+  for (const s of shown.filter((x) => x.tone)) assert.ok(said.some((x) => Math.abs(x.at - s.at) < 0.6 && x.text.toLowerCase().includes(s.text.toLowerCase())), `${s.text} is up when it is said`);
 });
 
 test('"show me again" plays it once more, and "ready" still starts the set, with nothing to read in it', async () => {
@@ -43,11 +45,11 @@ test('between two sets of a lift nothing is taught; the partner lift gets its ow
   await wait(3);
   await say('ready');
   await say('ready');
-  assert.equal(shown.slice(from).some((s) => s.text), false);
+  assert.equal(shown.slice(from).some((s) => s.tone), false);
   await set(); // hip thrust 1: the calf raise is next, after 18 seconds
   await wait(34);
   assert.equal(screen(), 'rest', 'a lift to set up waits for them');
-  assert.deepEqual(shown.slice(from).filter((s) => s.text).map((s) => s.tone), ['wrong', 'right', 'why', 'right']);
+  assert.deepEqual(shown.slice(from).filter((s) => s.tone).map((s) => s.tone), ['wrong', 'right', 'why']);
   await say('ready');
   assert.equal(screen(), 'set');
 });

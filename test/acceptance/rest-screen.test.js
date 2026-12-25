@@ -7,6 +7,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, html } from '../strength/page-dom.js';
 import { mainLesson } from '../../src/strength/lesson/index.js';
+import { stepsOf } from '../../src/strength/teach.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.js';
 
@@ -58,10 +59,12 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
   const { right, why } = mainLesson('db-bench'); // the figure stands still in this page: a mistake is never shown as a still
+  const listed = () => [...$('steps').children].map((li) => li.textContent);
   const seen = [];
   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
-  assert.equal(text('steps'), right, 'then clean reps, the cue beside them');
+  assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+  assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });

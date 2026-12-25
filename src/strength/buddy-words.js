@@ -94,7 +94,9 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
  */
 export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '' }) {
   const name = lower(liftName(next));
-  const gear = handsSay(from, next, kit);
+  const plain = handsSay(from, next, kit);
+  // a number that isn't theirs reads as misheard, unless it says why
+  const gear = !gate ? plain : next.kind === 'warmup' ? sentence('Warm-up first.', plain) : next.light && next.told && plain ? sentence(plain, 'Light on purpose today.') : plain;
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);

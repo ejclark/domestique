@@ -16,14 +16,14 @@ test('a lift done twice before teaches nothing, asks nothing and starts by itsel
   await wait(3);
   assert.equal(screen(), 'set');
   while (!/lunge/i.test($('next').textContent) || screen() !== 'rest') { if (screen() === 'set') await set(); else { $('skip').click(); await wait(1); } }
-  assert.equal(shown.some((s) => s.text), false);
+  assert.equal(shown.some((s) => s.tone), false);
   assert.equal($('ask-box').hidden, true);
 });
 
-test('the second time: the cue without the way in; the third time none', async () => {
+test('a lift they don’t know yet: its lesson, once', async () => {
   const at = shown.length;
   await wait(24);
-  assert.deepEqual(shown.slice(at).filter((s) => s.text).map((s) => s.tone), ['wrong', 'right', 'why', 'right']);
+  assert.deepEqual(shown.slice(at).filter((s) => s.tone).map((s) => s.tone), ['wrong', 'right', 'why']);
 });
 
 test('sent away with "Skip rest", and brought back with "Tell me more"', async () => {
