@@ -203,7 +203,7 @@ test('Q: I’m on a call with someone while I lift. Can what I say to them move 
 test('Q: And if something really is wrong? Then no name is needed', async () => {
   for (const [w, line] of [['my shoulder hurts', /Stop there/], ['I feel dizzy', /911/], ['help', /set's over/]]) {
     const g = gym({ named: true });
-    await g.wait(8);
+    await g.wait(14); // the first line now says how to hold it too
     await g.say('coach, ready');
     await g.wait(10);
     await g.say(w);
@@ -214,7 +214,7 @@ test('Q: And if something really is wrong? Then no name is needed', async () => 
 
 test('Q: I say its name and stop to think. Does it still get the rest?', async () => {
   const g = gym({ named: true });
-  await g.wait(8);
+  await g.wait(14);
   await g.say('coach');
   await g.say('ready');
   assert.equal(g.session.phase, 'set');

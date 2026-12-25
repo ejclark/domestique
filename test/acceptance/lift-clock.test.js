@@ -43,7 +43,8 @@ test('Q: "It has been weeks. What do I do?" The easy day is offered on top, one 
   assert.match(toText(vm), /\[Row ›\] First lift in a while\? Start easy: Easy day: full body, light, about \d+ min/);
   assert.equal(programView(at({ pick: EASY })).easy.offer, false, 'already on it');
   const lifted = (ago, more = {}) => [{ dayId: 'f3a', at: T - ago * DAY, setsDone: 20, ...more }];
-  assert.equal(longAway(lifted(AWAY_DAYS - 0.1), T), false);
+  assert.equal(longAway(lifted(AWAY_DAYS - 1), T), false);
+  assert.equal(longAway(lifted(AWAY_DAYS - 0.01), T), true, 'by the calendar: a few minutes earlier in the morning is still two weeks');
   assert.equal(longAway(lifted(AWAY_DAYS), T), true);
   assert.equal(programView(at({ sessions: lifted(1) })).easy.offer, false);
   assert.equal(dayFromQuery('?day=easy', 3), EASY, 'a link opens it');

@@ -5,6 +5,7 @@
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
 import { moveFor, sidesLine, benchLine } from './technique.js';
+import { holdLine } from './hold-line.js';
 import { formCue } from './buddy-words.js';
 import { cardSvg, farCard } from './card.js';
 import { targetParts, loadHow, gearStep, liftChange } from './words.js';
@@ -68,7 +69,8 @@ export function drawGrip(host, step) {
   if (!host) return;
   const m = step ? moveFor(step.ex) : null;
   // the first set of a lift: how they get into it; after that, what to think of
-  const lines = m ? [sidesLine(step), m.grip, !m.grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
+  const grip = step ? holdLine(step.ex) : '';
+  const lines = m ? [sidesLine(step), grip, !grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
   show(host, lines.join('|'), () => lines.map((l) => el('span', 'st-line', l)));
 }
 
@@ -115,7 +117,7 @@ export function drawNext(words, pics, step, { room, from = null, kit }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), moveFor(step.ex)?.grip].filter(Boolean).join(' '))]);
+  show(words, `${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), holdLine(step.ex)].filter(Boolean).join(' '))]);
   const move = room ? moveFor(step.ex) : null;
   pics.hidden = !move;
   const key = move?.id ?? '';
@@ -126,11 +128,11 @@ export function drawNext(words, pics, step, { room, from = null, kit }) {
 
 /**
  * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
- * @param {(weight: number) => void} onPick
+ * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so these aren't its weights
  */
-export function drawLoads(host, name, loads, onPick) {
+export function drawLoads(host, name, loads, onPick, after = false) {
   host.hidden = !loads.length;
-  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
+  show(host, loads.length ? JSON.stringify([name, loads, after]) : '', () => (loads.length ? [el('p', 'st-q', after ? `After that, ${name.charAt(0).toLowerCase()}${name.slice(1)} again at` : `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
     const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
     b.type = 'button';
     b.setAttribute('aria-pressed', String(l.on));

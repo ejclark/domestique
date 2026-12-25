@@ -3,8 +3,10 @@
  * second it talks is a second the lifter can't. Order is always the same: the lift, the load, the reps, one form
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
+import { PAIR_MOVE } from './planner.js';
 import { BANDS, platesText, hornText } from './library.js';
 import { benchLine, moveFor, sidesLine } from './technique.js';
+import { holdLine } from './hold-line.js';
 import { gearStep, liftChange } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
@@ -46,7 +48,7 @@ export function loadSay(step, kit) {
 }
 
 /** How to hold it, said once, before the lift's first set. */
-export const gripSay = (step) => say([sidesLine(step), moveFor(step.ex)?.grip].filter(Boolean).join(' '));
+export const gripSay = (step) => say([sidesLine(step), holdLine(step.ex)].filter(Boolean).join(' '));
 
 /** What the hands do before the next set, said. */
 export const gearSay = (from, next, kit) => say(gearStep(from, next, kit));
@@ -75,7 +77,7 @@ export function restLine({ sec, from = null, next, kit, move, gate, dial = false
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
-  if (sec <= 20) return gate || dial ? sentence(`Now ${name}${what}.`, gear, gate ? grip : '', "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(`Now ${name}${what}.`, gear, gate ? grip : '', "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
   const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
   return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
 }

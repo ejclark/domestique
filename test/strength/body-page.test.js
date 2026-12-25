@@ -15,7 +15,7 @@ await import('../../src/strength/main.js');
 
 const $ = (id) => byId[id];
 const kept = () => JSON.parse(storage.get(KEY));
-const lit = () => Object.keys({ back: 1, shoulders: 1, chest: 1, arms: 1, legs: 1 }).filter((a) => $(`body-${a}`).attrs['aria-pressed'] === 'true');
+const lit = () => Object.keys({ back: 1, shoulders: 1, chest: 1, arms: 1, core: 1, legs: 1 }).filter((a) => $(`body-${a}`).attrs['aria-pressed'] === 'true');
 /** A thumb on the figure, drawn 180 x 366 at (100, 50) on the page: x and y in the figure's own units. */
 $('body-fig').getBoundingClientRect = () => ({ left: 100, top: 50, width: BOX.w, height: BOX.h });
 const thumb = (x, y) => { for (const fn of $('body-fig').listeners.click) fn({ clientX: 100 + x - BOX.x, clientY: 50 + y - BOX.y }); };
@@ -33,16 +33,16 @@ test('the row says which area has had the least of its share, and opens the map 
   assert.equal($('body-lifts').childElementCount, 2, 'the two lifts, in pictures');
 });
 
-test('the names and the body itself both pick; turning shows the other side; the core says why it can\'t', () => {
+test('the names and the body itself both pick; turning shows the other side; the core has lifts of its own', () => {
   $('body-chest').click();
   assert.deepEqual(lit(), ['chest']);
   assert.match($('body-fig').innerHTML, /from the front/, 'the chest shows from the front');
   thumb(80, 215);
   assert.deepEqual(lit(), ['legs']);
   thumb(100, 135);
-  assert.deepEqual(lit(), []);
-  assert.equal($('body-line').textContent, 'The app has no core lifts yet.');
-  assert.equal($('body-go').childElementCount, 0, 'nothing to start');
+  assert.deepEqual(lit(), ['core']);
+  assert.equal($('body-line').textContent, 'Not part of your week: extra, whenever you like.');
+  assert.equal($('body-go').childElementCount, 2);
   $('body-turn').click();
   thumb(85, 120);
   assert.deepEqual(lit(), ['back']);
@@ -54,7 +54,7 @@ test('the names and the body itself both pick; turning shows the other side; the
 test('one lift runs with the coach, is saved with its sets, fills the map, and Day C is still next', () => {
   const next = $('start').textContent;
   $('body-row').click();
-  assert.match($('body-go').children[0].textContent, /^1 lift, 8 min$/);
+  assert.match($('body-go').children[0].textContent, /^1 lift, 10 min$/);
   assert.match($('body-go').children[1].textContent, /^2 lifts, \d+ min$/);
   $('body-go').children[0].click();
   assert.equal($('body').hidden, true);

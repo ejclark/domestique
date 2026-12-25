@@ -21,7 +21,7 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
+  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. One dumbbell upright, hugged to your chest\. Palms under the top plate\. Say ready when you're set\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
   for (let i = 0; i < 80 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
@@ -185,7 +185,7 @@ test('Q: Loading a bar takes longer than the rest. Does the set wait until I say
   await g.wait(50);
   assert.equal(g.session.phase, 'rest');
   assert.equal(g.b.view().gate, true);
-  assert.match(g.all(), /Now one-arm row\. .*Dial one dumbbell to 20 pounds\. .*Palm facing in\. .*Say ready when you're set\./);
+  assert.match(g.all(), /Now one-arm row\. .*Dial one dumbbell to 20 pounds\. .*Palm faces the bench\. .*Say ready when you're set\./);
   await g.say('okay ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'set');

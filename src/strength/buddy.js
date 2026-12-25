@@ -10,6 +10,7 @@
  *   - the rest clock waits too: no set starts over someone who is talking or still loading a bar
  * Pain, dizziness and a stuck rep come before all of it (buddy-safety.js).
  */
+import { PAIR_MOVE } from './planner.js';
 import { normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { parseHeard, isFeedback, isFeedbackEnd } from './heard.js';
@@ -239,6 +240,7 @@ export class Buddy {
     const left = this.session.view(this.now()).restLeftSec;
     if (this.session.phase !== 'rest' || !this.rest?.gate || left <= HOLD_SEC) return false;
     this.rest.gate = false;
+    this.session.times.ready = this.now(); // kept with the set to come, as when "ready" starts it
     this.reply(`${Math.round(left / 5) * 5} seconds of rest left. Say ready again to go now.`, { passing: true });
     return true;
   }
@@ -628,7 +630,7 @@ export class Buddy {
     if (speaking) this.session.hold(t, 4); // our own call finishes before the last three seconds
     if (waiting) {
       // the ten-second call comes once, then the clock stands until they say ready
-      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= 20 ? HOLD_SEC - 3 : 0);
+      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= PAIR_MOVE ? HOLD_SEC - 3 : 0);
       if (!r.nudged && r.held > GATE_NUDGE_MS && !busy) {
         r.nudged = true;
         this.reply("Say ready when you're set.", { passing: true });
