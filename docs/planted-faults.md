@@ -56,6 +56,8 @@ ask of any workout, then answered them. The ones that found real faults became `
 Two of the six no reader had caught before: the answer that is gone before it is read, and the figure that says "work" while the words say "rest".
 The critics' pair (docs/critics.md) still finds more alone, 10 and 12; these go beside it. They were chosen on these 19, so the next fair test is catches nobody has read.
 
+**Dropped.** The clip questions (no better than the judge's own) and the first page questions (one real catch of 19, `WORKOUT` six). `MEASURE` waits for a score on real catches.
+
 **A tick for an empty page.** `draft.mjs` photographed pages before they had drawn and found no fault in the dark. It waits now, and nothing to read is a fault.
 
 **Limits.** One family of models reads, matches and wrote the faults. Batches of 12 may see less than one at a time; not measured. Two body faults

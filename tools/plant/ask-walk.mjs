@@ -4,7 +4,7 @@
  *   lived  one reader for each workout, minute by minute with its pictures: how tools/critic asks today (its first 14 minutes)
  *   page   several workouts to one reader, each on one page (beats.txt): the whole workout at a glance
  *
- *   node tools/plant/ask-walk.mjs lived|page --walks <folder> --key <key.json> --out <folder> --name v1 [--judge <file.mjs>: PAGE questions] [--each 4] [--minutes 14]
+ *   node tools/plant/ask-walk.mjs lived|page --walks <folder> --key <key.json> --out <folder> --name v1 [--judge <file.mjs>: WORKOUT questions] [--each 4] [--minutes 14]
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -37,7 +37,7 @@ if (mode === 'lived') {
     give(stem, cut + answer(`${stem}.json`, id));
   }
 } else {
-  const { PAGE } = await import(pathToFileURL(resolve(opt('--judge'))).href);
+  const { WORKOUT } = await import(pathToFileURL(resolve(opt('--judge'))).href);
   const each = Number(opt('--each', 4));
   for (let i = 0; i < ids.length; i += each) {
     const part = ids.slice(i, i + each);
@@ -48,8 +48,8 @@ ${ABOUT.lift}
 
 Here are ${part.length} whole workouts, each on one page: ${part.map((id) => `${join(walks, id, 'beats.txt')} (call it ${id})`).join(', ')}. Every numbered row is one thing the app was busy with: a set, a rest, a page. It says when and how long, what could be read on the screen ("…" stands between how it began and how it ended), which buttons were there, how many of the marks at the top were filled, and every line said out loud, with the second it came. They are different workouts of the same app, some of them with things gone wrong: never compare one with another, judge each on its own. The lifter in them is made up: they say done and ready when they feel like it, and now and then forget.
 
-Read one page from top to bottom, then judge that workout these ${PAGE.length} ways, one after the other, going through the whole page again for each, before you open the next:
-${PAGE.map(([k, v], n) => `${n + 1}. ${k}. ${v}`).join('\n')}
+Read one page from top to bottom, then judge that workout these ${WORKOUT.length} ways, one after the other, going through the whole page again for each, before you open the next:
+${WORKOUT.map(([k, v], n) => `${n + 1}. ${k}. ${v}`).join('\n')}
 
 Up to 10 findings for each workout.
 

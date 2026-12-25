@@ -12,26 +12,6 @@ export const SCREEN = [
   ['COUCH', 'Two seconds from 3 metres away: what does a blunt friend say out loud? What looks odd, broken, stuck on, too big, too small or too dark? Findings: at most two, the ones he would really say.'],
 ];
 
-/** One clip, as a sheet of frames in time order. */
-export const CLIP = [
-  ['PLACE', 'Pick four things that should never move in this exercise: a foot on the floor, the bench or the hips, a mark, the edge of the body that rests on something. For each, compare its distance to the left edge and the bottom of its own frame in the first frame, the middle one and the last, and in every frame between. Findings: everything that shifts, jumps to another place and back, slides, floats or sinks while it should stand still.'],
-  ['CLOCK', 'With the seconds in the frames, write down when the weight leaves each end and when it gets there. How long does the lowering take, how long the lifting, how long does it wait, how far does it go, and is every rep the same? Hold that against how it should be done. Findings: too fast, the slow part and the quick part swapped, only part of the way, stuck, a bounce, a rep unlike the others.'],
-  ['PATH', 'Follow the weight from frame to frame against the shoulder, the head and the feet. Findings: where it goes another way than straight, or than a trained person moves it; where one side moves and the other doesn\'t.'],
-  ['BODY', 'Follow each limb through the frames. Does it keep its length? Does each joint bend the way a joint bends? Is the weight in the hand all the way? Does the back stay flat, the head on the neck, the feet on the floor? Findings: what no body can do, and what a trainer would stop him for.'],
-  ['COLOR', 'Does the lit muscle light up when it works hardest, and is it the right one? Findings: where it is lit at rest and dark under load, or in the wrong place.'],
-  ['COUCH', 'What does a blunt friend on the couch say out loud? Findings: at most two.'],
-];
-
-/** A whole workout on one page. */
-export const PAGE = [
-  ['MATCH', 'Hold every spoken line against what stood on the screen in that same row, word by word and number by number: the exercise, the set, the reps, the weight, the side, how to begin. And hold the parts of one row against each other. Findings: every two that cannot both be true.'],
-  ['PROMISE', 'Go from each rest to what followed it, and from the plan at the start to the end. Did what was announced as next come next? Did each set count go up by one, did every exercise get all the sets it was said to have, did the marks only ever fill, was each rest as long as its clock said, did anything come twice or never? Findings: every promise that was not kept, and every count that does not go on.'],
-  ['DRIFT', 'Lay the rows of one kind beside each other, all the sets, then all the rests. What changes from one to the next that nobody told the person about: a weight, a name, where a button is or whether it is there, the time it will be over, how long a rest is? And what stays exactly the same where it ought to change with the exercise? Findings: those.'],
-  ['STILL', 'Compare how long each row took with what moved in it: the clock, the count, the words. Findings: every stretch where time went by and the screen stood still, or where the screen ran on without the person.'],
-  ['EARS', 'Now you cannot see the screen: you lie on a bench. Only the spoken lines are left. At each turn, do you know what to do, with what, how many, when to begin, when to stop, and that it was understood? Then the other way round, with the sound off. Findings: the turns where one of the two leaves you lost, and lines that come at the wrong moment or talk too much while you lift.'],
-  ['ABSENT', 'Before you look again, write down for yourself what a person alone in a room needs from the first minute to the last: what to fetch and how to set it up for each exercise, how to start, how to tell the app that they are done, how to get out, how to say it was too heavy, a sign before the rest is over, and how they know it is all finished and kept. Then go down your list and look for each one in every row where it is needed. Findings: what is nowhere, or stops being there from some row on.'],
-];
-
 /** A whole workout, its text and one picture a moment, to one reader. From six people who were asked what a usual reviewer never asks. */
 export const WORKOUT = [
   ['ORDERS', "Obey every spoken or written order to the letter, with what is really in your hands and in the room at that moment. Does it point to something that is there: this exercise, this screen, the word it listens to? Or could the same line have been said for any exercise? Findings: every order that can't be carried out as said, or that means nothing here."],
@@ -44,7 +24,7 @@ export const WORKOUT = [
   ['CHAPTER', "Is the end of a whole exercise different from the end of one more set? When the same thing happens again, does it look and sound the same, so that by the second time nobody has to read? Does everything on a screen belong to this moment, or is something left from the one before? Findings: those."],
 ];
 
-/** Four measuring looks for one screen, added after the owner caught seven kinds the others miss (docs/planted-faults.md). They stand beside SCREEN or any other set of questions. */
+/** Not in the judge yet: scored on planted faults only, first on the owner's real catches. Four measuring looks for one screen, added after the owner caught seven kinds the others miss (docs/planted-faults.md). They stand beside SCREEN or any other set of questions. */
 export const MEASURE = [
   ['SIZES', 'Take the lifter\'s head, from chin to crown, as one ruler. Measure with it, and write the numbers down before you decide: shoulder to hip, hip to knee, knee to ankle, shoulder to elbow, elbow to the middle of the fist. This lifter is built so: shoulder to hip is a fifth to a third longer than the thigh; thigh and shin are alike; the arm above the elbow and the arm below it, to the middle of the fist, are alike. Findings: each part that is a quarter or more beyond that. Not findings: a limb that points toward you or away and only looks shorter, and the size of the fist.'],
   ['PAIRS', 'Everything that comes in two: hands, elbows, knees, feet, the two weights, the two sides of a bar, the two halves of a button row. Compare height, size, shape and color of each pair, by numbers; for the two weights measure both, also the one half hidden behind. In a lift where both arms work together both hands are at one height. Findings: each pair that differs without a reason. Not findings: a limb or weight hidden behind the other, the same thing drawn darker because it is further away, marks round one side only.'],

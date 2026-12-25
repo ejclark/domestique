@@ -19,7 +19,7 @@ const out = resolve(opt('--out'));
 const pics = resolve(opt('--pics'));
 const held = opt('--held', 'without');
 const judge = await import(pathToFileURL(resolve(opt('--judge'))).href);
-const ways = judge.WAYS ?? judge[of === 'clips' ? 'CLIP' : 'SCREEN'];
+const ways = judge.WAYS ?? judge.SCREEN;
 mkdirSync(out, { recursive: true });
 
 const rows = JSON.parse(readFileSync(resolve(opt('--key')), 'utf8')).filter((x) => held === 'both' || x.held === (held === 'only') || (!x.faults.length && held === 'only' && x.id.endsWith('0')));

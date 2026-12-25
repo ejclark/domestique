@@ -62,7 +62,7 @@ test('nobody lectures in the middle of a set', () => {
 });
 
 test('each set of questions names its ways once', () => {
-  for (const name of ['SCREEN', 'CLIP', 'PAGE', 'WORKOUT']) assert.equal(new Set(judge[name].map(([k]) => k)).size, judge[name].length, name);
+  for (const name of ['SCREEN', 'WORKOUT', 'MEASURE']) assert.equal(new Set(judge[name].map(([k]) => k)).size, judge[name].length, name);
 });
 
 test('one body, both sides alike: a longer torso, a longer arm, a raised hand and a bigger dumbbell are all found, and no lift of the app is blamed', async () => {
