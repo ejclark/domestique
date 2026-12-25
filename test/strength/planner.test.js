@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
-import { resolveDay } from '../../src/strength/program.js';
+import { DAYS, resolveDay } from '../../src/strength/program.js';
 import { buildSteps, estimates, estimateSec, TIMING, groups, restText } from '../../src/strength/planner.js';
 
 const kit = DEFAULT_KIT;
@@ -15,10 +15,10 @@ test('straight sets: every set of a lift, then the next, 90 s rests, none after 
   assert.equal(steps.at(-1).restSec, 0);
 });
 
-test('supersets alternate the pair: A1 B1 A2 B2 A3 B3, a 15 s move after A, 75 s shared rest after B', () => {
+test('supersets alternate the pair: A1 B1 A2 B2 A3 B3, a 25 s move after A to turn the dials, 75 s shared rest after B', () => {
   const steps = buildSteps(dayA, { kit, warmup: false, superset: true });
   assert.deepEqual(order(steps).slice(0, 6), ['split-squat1', 'row1', 'split-squat2', 'row2', 'split-squat3', 'row3']);
-  assert.equal(steps[0].restSec, TIMING.MOVE);
+  assert.equal(steps[0].restSec, TIMING.MOVE + TIMING.DIAL, '10 lb each, then one at 20');
   assert.equal(steps[0].pair, 'A');
   assert.equal(steps[1].restSec, TIMING.ROUND_REST);
   assert.equal(steps[1].pair, 'B');
@@ -29,7 +29,7 @@ test('a pair with unequal sets finishes the longer one with full rests', () => {
   const w = { items: [{ ...dayA.items[0], sets: 3 }, { ...dayA.items[1], sets: 2 }] };
   const steps = buildSteps(w, { kit, warmup: false, superset: true });
   assert.deepEqual(order(steps), ['split-squat1', 'row1', 'split-squat2', 'row2', 'split-squat3']);
-  assert.equal(steps[2].restSec, TIMING.MOVE);
+  assert.equal(steps[2].restSec, TIMING.MOVE + TIMING.DIAL);
   assert.equal(steps.at(-1).restSec, 0);
 });
 
@@ -62,22 +62,44 @@ test('work steps carry per-side reps and slow lowering for the screen and voice'
 test('setup time: a minute each time a new lift (or a new pair) starts, not between rounds', () => {
   const two = { items: [{ ...dayA.items[0], sets: 1 }, { ...dayA.items[1], sets: 1 }] };
   const straight = buildSteps(two, { kit, warmup: false });
-  assert.equal(estimateSec(straight), 2 * TIMING.SET_SEC + TIMING.REST_STRAIGHT + TIMING.SETUP);
+  assert.equal(estimateSec(straight), 2 * TIMING.SIDE_SEC + TIMING.REST_STRAIGHT + TIMING.SETUP);
   const pair = buildSteps(two, { kit, warmup: false, superset: true });
-  assert.equal(estimateSec(pair), 2 * TIMING.SET_SEC + TIMING.MOVE, 'the B lift of a pair shares the pair setup');
+  assert.equal(estimateSec(pair), 2 * TIMING.SIDE_SEC + TIMING.MOVE + TIMING.DIAL, 'the B lift of a pair shares the pair setup');
 });
 
-test('Day A: about 56 min straight, about 36 with supersets (supersets cut about a third)', () => {
+test('Day A: about 59 min straight, about 39 with supersets (supersets cut about a third)', () => {
   const e = estimates(dayA, kit);
-  assert.equal(e.straight, 56);
-  assert.equal(e.superset, 36);
+  assert.equal(e.straight, 59);
+  assert.equal(e.superset, 39);
   assert.equal(e.sets, 22);
   const cut = 1 - e.superset / e.straight;
   assert.ok(cut > 0.25 && cut < 0.45, `cut ${cut}`);
 });
 
 test('rest words for the plain list', () => {
-  assert.equal(restText([1, 2], true), 'rest 15 s between, 75 s after each pair');
+  const pair = (a, wa, b, wb, k = kit) => restText([{ ex: a, weight: wa }, { ex: b, weight: wb }], true, k);
+  assert.equal(pair('rdl', 15, 'leg-extension', 10), 'rest 15 s between, 75 s after each pair');
+  assert.equal(pair('split-squat', 10, 'row', 20), 'rest 25 s between, 75 s after each pair', 'the dials turn in between');
+  assert.equal(pair('db-bench', 20, 'row', 20), 'rest 15 s between, 75 s after each pair', 'same weight');
+  assert.equal(pair('db-hip-thrust', 25, 'calf-raise', 20), 'rest 15 s between, 75 s after each pair', 'one dumbbell each');
+  assert.equal(pair('cs-row', 20, 'lateral-raise', 5), 'rest 15 s between, 75 s after each pair', 'the fixed pair has no dial');
+  assert.equal(pair('cs-row', 20, 'lateral-raise', 5, { ...kit, lightdb: false }), 'rest 25 s between, 75 s after each pair');
   assert.equal(restText([1], true), 'rest 90 s between sets');
   assert.equal(restText([1, 2], false), 'rest 90 s between sets');
+});
+
+test('a short day: a small lift done alone rests a minute between its sets; big lifts, pairs, the way to another lift and other days rest as before', () => {
+  const small = { ex: 'curl', sets: 3, low: 10, high: 12, reps: 10, weight: 10 };
+  const big = { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 };
+  const rests = (w, o = {}) => buildSteps(w, { kit: DEFAULT_KIT, warmup: false, ...o }).map((s) => s.restSec);
+  assert.deepEqual(rests({ brisk: true, items: [small, big] }), [60, 60, 90, 90, 0]);
+  assert.deepEqual(rests({ items: [small, big] }), [90, 90, 90, 90, 0]);
+  assert.deepEqual(rests({ brisk: true, items: [small, big, small] }, { superset: true }).slice(-3), [60, 60, 0], 'the one left without a partner');
+  assert.deepEqual(rests({ brisk: true, items: [small, big, small] }, { superset: true }).slice(0, -3), rests({ items: [small, big, small] }, { superset: true }).slice(0, -3), 'the pair is the same');
+});
+
+test('the four short days are brisk, and no other day is', () => {
+  assert.deepEqual(Object.values(DAYS).filter((d) => d.brisk).map((d) => d.id), ['u4a', 'l4a', 'u4b', 'l4b']);
+  assert.equal(resolveDay('u4a', { kit: DEFAULT_KIT }).brisk, true, 'and it reaches the workout');
+  assert.equal(resolveDay('easy', { kit: DEFAULT_KIT }).brisk, undefined);
 });

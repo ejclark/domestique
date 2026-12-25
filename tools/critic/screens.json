@@ -1,0 +1,25 @@
+{
+  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. unwalked: sections the walk never opens, each with who looks at it.",
+  "pages": {
+    "strength.html": {
+      "judged": "every push",
+      "walk": "lift",
+      "size": "1512x860",
+      "laptop": true,
+      "also": ["tools/local"],
+      "unwalked": {
+        "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
+        "gear": "a settings sheet; the page audit reads it",
+        "summary": "a whole workout is an hour; the walk stops after 14 minutes. Nobody reads this screen as a person would yet"
+      },
+      "note": "One easy day by voice: about four of the lifts. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
+    },
+    "ride.html": { "judged": "by hand", "walk": "ride", "note": "Scored on one past evening: 5 of 16 known corrections in one reading, against 1 for the plain question." },
+    "today.html": { "judged": "no", "why": "plain-reader and the page audit" },
+    "index.html": { "judged": "no", "why": "plain-reader and the page audit" },
+    "dinner.html": { "judged": "no", "why": "plain-reader and the page audit" },
+    "devices.html": { "judged": "no", "why": "a tool for builders" },
+    "parts.html": { "judged": "no", "why": "a gallery for builders" },
+    "pulse.html": { "judged": "no", "why": "plain-reader and the page audit" }
+  }
+}

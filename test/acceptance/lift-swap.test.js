@@ -1,0 +1,112 @@
+/**
+ * "The dumbbell on my chest is a bad grip. Can I do the other squat?" One pick and one backup for every lift, a word or a tap
+ * apart, each with its own weights. Made-up numbers only.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gym } from '../strength/buddy-gym.js';
+import { DAYS, resolveDay } from '../../src/strength/program.js';
+import { DEFAULT_KIT as kit, EXERCISES, hasKit } from '../../src/strength/library.js';
+import { buildSteps, estimates } from '../../src/strength/planner.js';
+import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
+import { BACKUP, backupOf, swapDay, swapItem, swapSteps } from '../../src/strength/swap.js';
+import { parseHeard } from '../../src/strength/heard.js';
+
+const day = (id, o = {}) => resolveDay(id, { kit, ...o });
+const ids = (w) => w.items.map((it) => it.ex);
+const swapped = (w, ex, o = {}) => { const to = backupOf(ex, kit, ids(w)); return swapDay(w, ex, swapItem(w.items.find((i) => i.ex === ex), to, { kit, ...o }), 0); };
+
+test('Q: Which squat do I open with, and what is the other one? Two dumbbells at the sides; the goblet squat', () => {
+  assert.ok(ids(day('l4b')).includes('db-squat'));
+  assert.equal(backupOf('db-squat', kit, ids(day('l4b'))), 'goblet-squat');
+  assert.deepEqual([EXERCISES['db-squat'].load, EXERCISES['db-squat'].muscles], ['each', EXERCISES['goblet-squat'].muscles]);
+  const e = estimates(day('l4b'), kit);
+  assert.ok(e.superset <= 35, `${e.superset} minutes`);
+});
+
+test('Q: Does every lift in the plan have another one? Same muscles or their neighbour, gear I have, never a lift the day already has', () => {
+  for (const [id, d] of Object.entries(DAYS)) for (const { ex } of d.items) {
+    if (id === 'bonus' && ['dead-bug', 'reverse-crunch'].includes(ex)) continue; // each other's, and both are in it
+    const to = backupOf(ex, kit, ids(day(id)));
+    assert.ok(to, `${id} ${ex}`);
+    assert.ok(!ids(day(id)).includes(to) && hasKit(EXERCISES[to], kit), `${id} ${ex} ${to}`);
+  }
+  for (const [ex, to] of Object.entries(BACKUP)) assert.ok(EXERCISES[ex] && EXERCISES[to], `${ex} ${to}`);
+  for (const ex of Object.keys(EXERCISES)) assert.ok(BACKUP[ex], `${ex} has none`);
+});
+
+test('Q: What weight does the other one start at? My own if I have done it, else a careful guess that says so', () => {
+  const pick = (o) => day('l4b', o).items.find((i) => i.ex === 'db-squat');
+  assert.deepEqual([pick({}).weight, pick({}).guess], [15, true]);
+  assert.equal(pick({ told: { 'split-squat': 20 } }).weight, 22.5, 'half as much again at the most, however strong they say they are');
+  const it = (o) => swapItem(pick(o), 'goblet-squat', { kit, ...o });
+  assert.deepEqual([it({}).weight, it({}).guess, it({}).sets, it({}).high], [25, true, 3, 12]);
+  const mine = { lifts: { 'goblet-squat': { weight: 35, reps: 11, guess: false } } };
+  assert.deepEqual([it(mine).weight, it(mine).reps, it(mine).guess], [35, 11, false]);
+});
+
+test('Q: I did the other one today. Whose numbers move? Only its own, and the pick is still there next week', () => {
+  const lifts = { 'db-squat': { weight: 30, reps: 12, guess: false }, 'goblet-squat': { weight: 40, reps: 10, guess: false } };
+  const w = swapped(day('l4b', { lifts }), 'db-squat', { lifts });
+  assert.deepEqual(ids(w), ['db-hip-thrust', 'calf-raise', 'goblet-squat', 'reverse-crunch', 'sl-rdl']);
+  const log = [1, 2, 3].map(() => ({ kind: 'work', ex: 'goblet-squat', reps: 12, weight: 40, rir: 2 }));
+  const up = liftUpdates(w, nextForWorkout(w, log, kit));
+  assert.deepEqual(Object.keys(up), ['goblet-squat']);
+  assert.ok(ids(day('l4b', { lifts: { ...lifts, ...up } })).includes('db-squat'));
+});
+
+test('Q: Swapped halfway through the lift: the sets I did stay, the rest are the other one, in the same places', () => {
+  const w = day('l4b');
+  const steps = buildSteps(w, { superset: true, kit });
+  const second = steps.findIndex((s) => s.ex === 'db-squat' && s.set === 2);
+  const item = swapItem(w.items[2], 'goblet-squat', { kit });
+  const out = swapSteps(steps, second, 'db-squat', item, kit);
+  const shape = (l) => l.map((s) => [s.kind, s.set, s.of, s.pair, s.restSec]);
+  assert.deepEqual(shape(out), shape(steps));
+  assert.deepEqual(out.filter((s) => /squat/.test(s.ex)).map((s) => [s.ex, s.set]), [['db-squat', 1], ['goblet-squat', 2], ['goblet-squat', 3]]);
+  assert.deepEqual(swapDay(w, 'db-squat', item, 1).items.map((i) => [i.ex, i.sets]).slice(2, 4), [['db-squat', 1], ['goblet-squat', 2]]);
+  const first = swapSteps(steps, 0, 'db-hip-thrust', swapItem(w.items[0], 'glute-bridge', { kit }), kit);
+  assert.ok(!first.some((s) => s.kind === 'warmup') && first.filter((s) => s.ex === 'glute-bridge').length === 4, 'nothing to warm up with');
+});
+
+test('Q: I say swap in the rest, and swap again. Does it say what to do, wait for me, and bring the first one back?', async () => {
+  const w = { name: 'S', items: [day('l4b').items[3], { ...day('l4b').items[2], sets: 2 }] };
+  const state = { w, was: {} };
+  const g = gym({ workout: w, named: true, key: null });
+  g.buddy.swap = () => { // what the page does (main.js swapDo), without the page
+    const s = g.session;
+    if (s.phase !== 'rest') return 'Say swap in the rest.';
+    const { ex, name } = s.next;
+    const mine = state.w.items.find((i) => i.ex === ex);
+    const to = state.was[ex]?.ex ?? backupOf(ex, kit, ids(state.w));
+    const item = state.was[ex] ?? swapItem(mine, to, { kit });
+    s.swapLift(swapSteps(s.steps, s.i + 1, ex, item, kit), g.now());
+    state.was = { [to]: mine };
+    state.w = swapDay(state.w, ex, item, 0);
+    return { from: name, next: s.next };
+  };
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(5);
+  await g.say('coach swap');
+  await g.wait(3);
+  assert.match(g.last(), /Say swap in the rest/);
+  for (let n = 0; n < 12 && g.session.next?.ex !== 'db-squat'; n += 1) { await g.wait(40); await g.say(g.session.phase === 'set' ? 'coach done' : 'coach ready'); await g.wait(2); }
+  if (g.session.phase === 'set') { await g.wait(40); await g.say('coach done'); }
+  await g.wait(12);
+  assert.equal(g.session.next.ex, 'db-squat');
+  await g.say('coach, swap');
+  await g.wait(10);
+  assert.equal(g.session.next.ex, 'goblet-squat');
+  assert.match(g.last(), /^Goblet squat next.*25.*Say “coach, ready”/s);
+  await g.wait(200);
+  assert.equal(g.session.phase, 'rest', 'it waits while I set the other one up');
+  await g.say('coach, swap back');
+  await g.wait(10);
+  assert.deepEqual([g.session.next.ex, g.session.next.weight], ['db-squat', 15]);
+});
+
+test('the ways people ask for the other one, and what is no such ask', () => {
+  for (const t of ['swap', 'swap it', 'swap this', 'swap to the goblet squat', 'switch lifts', 'the other one', 'do the other squat', 'something else', 'different lift', 'can we swap this please']) assert.equal(parseHeard(t)?.type, 'swap', t);
+  for (const t of ['swap out the battery in my remote', 'skip this lift', 'the other day I did ten']) assert.notEqual(parseHeard(t)?.type, 'swap', t);
+});

@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+/**
+ * The lifting app on the owner's own machine, with the coach's thinking done by Claude Code on his plan (ADR 0075).
+ *
+ *   npm run gym                   serve it, open to this machine only, and follow this branch on GitHub
+ *   node tools/local/serve.mjs    the same, without following; --day easy, --practice (saves nothing), --port 8765, --no-claude
+ *
+ * Three things are added to the page as it is served, and none is in the app: a mark that says the laptop answers for the
+ * coach (src/strength/mind.js), a script that brings changes in while the lifter rests (page.js), and copies of the lifts on
+ * disk (keep.mjs). Only this machine can connect, and only the page this server served can ask anything of it.
+ */
+import { execFile, spawn } from 'node:child_process';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { watch } from 'node:fs';
+import { readFile, realpath } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { homedir } from 'node:os';
+import { extname, join, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { createClaude, planEnv } from './claude.mjs';
+import { createKeeper } from './keep.mjs';
+import { coachReady } from './ready.mjs';
+
+export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+/** Practice has its own, so its browser storage is its own too. */
+export const PRACTICE_PORT = 8766;
+/** Never another by itself: what the browser saves belongs to the address, port and all. */
+export const PORT = 8765;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
+const MAX_BODY = 2_000_000; // a page's lifts, all of them
+const HOLD_MS = 25_000;
+
+/** What the page may load: the app's own files and nothing hidden. @returns {string|null} the path from the root */
+export function appPath(url) {
+  let p;
+  try { p = decodeURIComponent(new URL(url, 'http://localhost').pathname); } catch { return null; }
+  if (p.endsWith('/')) p += 'index.html';
+  const parts = p.split('/').slice(1);
+  if (parts.some((x) => !x || x.startsWith('.') || /[\\\0]/.test(x))) return null;
+  if (!TYPES[extname(p)] || (parts.length > 1 && !['src', 'icons', 'docs', 'metrics'].includes(parts[0]))) return null;
+  if (p === '/sw.js') return null; // a page from a cache would outlive this server
+  return parts.join('/');
+}
+
+const text = (v, max) => typeof v === 'string' && v.length <= max;
+/** A turn, and only a turn: the page sends words, never a prompt, a model or a setting. @returns {import('../../src/strength/mind.js').Turn|null} */
+export function readTurn(j) {
+  if (!text(j?.said, 8000) || !text(j.situation, 8000) || !Array.isArray(j.history) || j.history.length > 40) return null;
+  if (!j.history.every((h) => text(h?.said, 8000) && text(h.reply, 4000))) return null;
+  return { said: j.said, situation: j.situation, history: j.history.map(({ said, reply }) => ({ said, reply })) };
+}
+
+const same = (a, b) => typeof a === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/**
+ * @param {{root?: string, port?: number, ask: ((turn: object) => Promise<object>)|null, keeper: {save: (o: object) => Promise<object>}, mark?: string, practice?: boolean, say?: (s: string) => void}} o
+ *   practice: an address of its own that starts empty each time the server does, and no files
+ *
+ *   ask null: the page is as the public one, and uses the lifter's own key if there is one
+ */
+export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, say = () => {} }) {
+  let version = 1;
+  let changed = []; // since the server began: { v, path }
+  const waiting = new Set();
+  const loaded = new Set(['strength.html']);
+
+  const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+  const news = (since) => ({ version, changed: [...new Set(changed.filter((c) => c.v > since).map((c) => c.path))] });
+
+  const body = async (req) => {
+    let n = 0;
+    const got = [];
+    for await (const c of req) {
+      if ((n += c.length) > MAX_BODY) throw new Error('too long');
+      got.push(c);
+    }
+    return JSON.parse(Buffer.concat(got).toString('utf8'));
+  };
+
+  const post = async (req, res, path) => {
+    // another site can make this browser send a request here; it can't read the mark, and says where it comes from
+    if (req.headers.origin !== `http://localhost:${port}` || !same(req.headers['x-coach-laptop'], mark) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return json(res, 403, { error: 'request' });
+    let j;
+    try { j = await body(req); } catch { return json(res, 400, { error: 'request' }); }
+    if (path === '/local/coach') {
+      const turn = readTurn(j);
+      if (!turn || !ask) return json(res, 400, { error: 'request' });
+      const { text: words, error, detail, parts } = await ask(turn);
+      say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
+      return json(res, 200, words ? { text: words, parts } : { error, parts });
+    }
+    if (path === '/local/keep') return json(res, 200, practice ? { kept: [], open: false } : await keeper.save(j));
+    if (path === '/local/changes') {
+      const since = Number(j?.version) || version;
+      if (since < version) return json(res, 200, news(since));
+      const done = () => { clearTimeout(timer); waiting.delete(done); if (!res.writableEnded) json(res, 200, news(since)); };
+      const timer = setTimeout(done, HOLD_MS);
+      waiting.add(done);
+      return res.on('close', () => { clearTimeout(timer); waiting.delete(done); });
+    }
+    return json(res, 404, { error: 'request' });
+  };
+
+  const get = async (req, res) => {
+    if (new URL(req.url, 'http://localhost').pathname === '/local/page.js') {
+      res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
+      return res.end(await readFile(new URL('./page.js', import.meta.url)));
+    }
+    const path = appPath(req.url);
+    let data = null;
+    if (path) {
+      const file = await realpath(join(root, path)).catch(() => null);
+      if (file?.startsWith((await realpath(root)).replace(/\/?$/, sep))) data = await readFile(file).catch(() => null);
+    }
+    if (!data) { res.writeHead(404, { 'content-type': TYPES['.txt'] }); return res.end('Not here'); }
+    loaded.add(path);
+    if (path === 'strength.html') {
+      // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
+      const fresh = practice ? `<script>if (localStorage.getItem('practice') !== '${mark}') { localStorage.clear(); sessionStorage.clear(); indexedDB.deleteDatabase('domestique-lifts'); localStorage.setItem('practice', '${mark}'); }</script><meta name="local-practice" content="yes">` : '';
+      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"><script>globalThis.domestiqueHome = { home: null }; addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // no home: Google signs people in on the public site only. And first in line, so page.js can load the page again with no "Leave site?" on the screen
+      data = data.toString('utf8').replace('</head>', () => add);
+    }
+    res.writeHead(200, { 'content-type': TYPES[extname(path)], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-frame-options': 'DENY' });
+    return res.end(data);
+  };
+
+  const server = createServer((req, res) => {
+    const { host } = req.headers;
+    // a name someone else points at this machine is not ours (DNS rebinding)
+    if (host === `127.0.0.1:${port}` && req.method === 'GET') { res.writeHead(302, { location: `http://localhost:${port}${req.url.startsWith('/') && !req.url.startsWith('//') ? req.url : '/'}` }); return res.end(); }
+    if (host !== `localhost:${port}`) return json(res, 403, { error: 'request' });
+    const path = req.url.split('?')[0];
+    const work = req.method === 'POST' ? post(req, res, path) : req.method === 'GET' ? get(req, res) : json(res, 405, { error: 'request' });
+    return Promise.resolve(work).catch((err) => { say(`Error: ${err.message}`); if (!res.headersSent) json(res, 500, { error: 'busy' }); else res.end(); });
+  });
+
+  return {
+    mark,
+    server,
+    /** This machine only. */
+    listen: () => new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
+    /** Files changed: tell the page, when it uses one of them. @param {string[]} paths from the root */
+    touch(paths) {
+      const ours = paths.filter((p) => loaded.has(p));
+      if (!ours.length) return [];
+      version += 1;
+      changed = [...changed, ...ours.map((path) => ({ v: version, path }))].slice(-500);
+      for (const done of [...waiting]) done();
+      return ours;
+    },
+  };
+}
+
+/* ---------- from the command line ---------- */
+
+const TROUBLE = { key: "Claude Code isn't signed in. In another Terminal tab, run `claude auth login`, then ask the coach again. Nothing here needs restarting.", limit: 'your Claude plan has reached its limit for now', old: 'this Claude Code is too old. Run `claude update`, then start this again.', missing: '`claude` was not found in this window', slow: 'it took over 12 seconds', busy: 'Claude is busy', declined: 'Claude declined' };
+const run = promisify(execFile);
+
+/** A script with a typing mistake in it never reaches the screen. @param {string[]} paths */
+async function sound(paths, root) {
+  for (const p of paths.filter((x) => x.endsWith('.js'))) {
+    try { await run(process.execPath, ['--check', join(root, p)]); } catch (err) { return `${p}: ${String(err.stderr).split('\n').find((l) => /Error/.test(l)) ?? 'not valid'}`; }
+  }
+  return null;
+}
+
+/** Tell the page about saved files, a moment after the last of them. */
+function watchFiles(local, root, onPath) {
+  let paths = new Set();
+  let timer = null;
+  const flush = async () => {
+    const now = [...paths];
+    const bad = await sound(now, root);
+    if (bad) return void console.log(`Held back, the screen keeps what it has. ${bad}`); // the next save of it goes with these
+    paths = new Set();
+    await onPath(now);
+    const seen = local.touch(now);
+    if (seen.length) console.log(`Changed: ${seen.join(', ')}. On screen ${seen.every((x) => x.endsWith('.css')) ? 'now' : 'at the next rest'}.`);
+  };
+  watch(root, { recursive: true }, (_, name) => {
+    const path = name && relative(root, join(root, name)).split(sep).join('/');
+    if (!path || !appPath(`/${path}`)) return;
+    paths.add(path);
+    clearTimeout(timer);
+    timer = setTimeout(flush, 150);
+  });
+}
+
+/** Take in what is pushed to this branch, while a page is open. Only ever forward, and never over the owner's own edits: git refuses. */
+async function follow(root, busy) {
+  const git = (...a) => run('git', ['-C', root, ...a], { env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).then((r) => r.stdout.trim());
+  const branch = await git('rev-parse', '--abbrev-ref', 'HEAD').catch(() => 'HEAD');
+  if (branch === 'HEAD') return null;
+  let told = '';
+  const look = async () => {
+    try {
+      if (busy()) {
+        await git('fetch', '--quiet', 'origin', branch);
+        await git('merge', '--ff-only', '--quiet', 'FETCH_HEAD');
+        told = '';
+      }
+    } catch (err) {
+      const why = String(err.stderr || err.message).trim().split('\n')[0];
+      if (why !== told) console.log(`Couldn't take in new changes (still trying): ${why}`);
+      told = why;
+    }
+    setTimeout(look, 5000).unref();
+  };
+  look();
+  return branch;
+}
+
+async function main(argv) {
+  if (Number(process.versions.node.split('.')[0]) < 18) { // 18 does on a Mac; Linux needs 20 to watch files
+    console.error(`This needs Node 18 or newer, and this is ${process.version}. Get it from nodejs.org, then start this again.`);
+    process.exit(1);
+  }
+  const has = (f) => argv.includes(f);
+  const port = Number(argv[argv.indexOf('--port') + 1]) || (has('--practice') ? PRACTICE_PORT : PORT);
+  const words = pathToFileURL(join(ROOT, 'src/strength/buddy-claude.js')).href;
+  const { MODEL } = await import('../../src/talk-claude.js');
+  let mind = await import(words);
+  let claude = null;
+  const begin = () => { claude?.close(); claude = createClaude({ system: mind.SYSTEM, schema: mind.SCHEMA, model: MODEL }); };
+  if (!has('--no-claude')) begin();
+  const dir = join(homedir(), 'Domestique lifts');
+  let seen = 0;
+  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), say: (s) => console.log(s) });
+  local.server.on('request', () => { seen = Date.now(); });
+  try { await local.listen(); } catch (err) {
+    if (err.code !== 'EADDRINUSE') throw err;
+    console.error(`Something is already running at http://localhost:${port}. It may be this app in another window: use that one, or close it first.\nNo other address was picked, because lifts saved at one address don't show at another.`);
+    claude?.close();
+    process.exit(1);
+  }
+  let n = 0;
+  watchFiles(local, ROOT, async (paths) => {
+    if (!claude || !paths.includes('src/strength/buddy-claude.js')) return;
+    mind = await import(`${words}?v=${n += 1}`); // the coach's own words changed: the next answer uses them
+    begin();
+  });
+  const branch = has('--follow') ? await follow(ROOT, () => Date.now() - seen < 60_000) : null;
+  const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
+  const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
+  console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
+  const stop = () => { claude?.close(); process.exit(0); };
+  process.on('SIGINT', stop).on('SIGTERM', stop);
+  if (claude) {
+    const status = () => run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout)).catch((e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
+    const skip = has('--open') && process.stdin.isTTY ? new Promise((ok) => { process.stdin.once('data', () => ok()); }) : null;
+    await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(s), skip });
+    process.stdin.pause();
+  }
+  if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

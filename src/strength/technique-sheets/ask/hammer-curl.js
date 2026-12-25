@@ -1,0 +1,43 @@
+/** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.js. */
+export default {
+  from: 'curl', // its answers hold here too
+  ask: [
+    { ask: 'What if I turn my palms up instead?', change: 'grip',
+      gains: ['biceps'], loses: [], strain: {  }, job: 'same', sure: 'activity', did: 'words', show: true,
+      answer: 'Palms up made the biceps work about 12 percent harder in ten bodybuilders, but nobody has shown it builds more. Do both across the week, and pick thumbs up on days your wrists or elbows complain.',
+      src: ['handgrip-study', 'forearm-position-emg'] },
+    { ask: 'What if I do hammer curls to build my forearms?', change: 'grip',
+      gains: [], loses: [], strain: {  }, job: 'same', sure: 'activity', did: 'words', show: true,
+      answer: 'Do not count on extra forearm from the grip alone. Two small studies found the main forearm muscle worked no harder thumbs up than palms up, and nobody has measured growth.',
+      src: ['handgrip-study', 'forearm-position-emg'] },
+    { ask: 'What if the outside of my elbow is sore?', change: 'grip',
+      gains: [], loses: [], strain: { elbow: 'less' }, job: 'better', sure: 'coaching', did: 'check:handleSideways', show: true,
+      answer: 'Thumbs up is the hold to keep, with a lighter weight and a looser grip. If it stays sore for a few weeks, rest it and see a professional.',
+      src: ['oxford-tennis-elbow', 'aaos-tennis-elbow', 'santas-hammer'] },
+    { ask: 'What if my wrists tip as I lift?', change: 'grip',
+      gains: ['forearms'], loses: ['biceps'], strain: { wrist: 'more', elbow: 'more' }, job: 'worse', sure: 'coaching', did: 'words', show: true,
+      answer: 'A bent wrist puts strain on it and on the forearm tendons at the elbow. Keep a straight line from knuckles to elbow, and go lighter if you cannot.',
+      src: ['ace-hammer-curl', 'wrist-pt', 'mayo-band-curl'] },
+    { ask: 'What if I let my elbows swing forward?', change: 'path',
+      gains: ['shoulders'], loses: [], strain: {  }, job: 'same', sure: 'coaching', did: 'check:armSway', show: true,
+      answer: 'Your shoulders help and the weight gets an easy ride at the top. It is not dangerous, but every rep then counts for something different, so keep them still.',
+      src: ['ace-hammer-curl', 'curl-arm-flex-activity'] },
+    { ask: 'What if I curl across my body toward the other shoulder?', change: 'path',
+      gains: [], loses: [], strain: {  }, job: 'same', sure: 'none', did: 'nothing', show: false,
+      answer: 'We found no study that measured growth from this. It works the same muscles, so do it only if it feels better on your elbows.',
+      src: [] },
+    { ask: 'What if I curl one arm at a time?', change: 'sides',
+      gains: ['core'], loses: [], strain: {  }, job: 'same', sure: 'coaching', did: 'nothing', show: false,
+      answer: 'Both ways are taught and no study we found shows that one builds more. Together takes half the time.',
+      src: ['ace-hammer-curl', 'santas-hammer'] },
+  ],
+  map: {
+    main: ['biceps'], helpers: ['forearms'], steady: ['shoulders', 'core', 'lower-back'],
+    load: [
+      { part: 'biceps', when: 'bottom', how: 'The muscle is long here. In palms up curls this half built as much or more than the top half.', src: ['curl-initial-range', 'curl-extended-angle'] },
+      { part: 'outside of the elbow', when: 'whole rep', how: 'The muscle that steadies the wrist is attached here. Thumbs up asks less of it than palms down.', src: ['oxford-tennis-elbow', 'aaos-tennis-elbow'] },
+      { part: 'front of the shoulder', when: 'top', how: 'It worked about 9 percent harder thumbs up than palms up, a small helper.', src: ['handgrip-study'] },
+      { part: 'lower back', when: 'half way up', how: 'The weight is furthest in front of you here, so this is where people lean back.', src: ['nfpt-standing-curl', 'ace-hammer-curl'] },
+    ],
+  },
+};
