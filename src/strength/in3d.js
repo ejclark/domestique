@@ -68,13 +68,13 @@ export function roomIn(w, h) {
   const side = wide ? Math.min(0.2, 230 / w) : 0.03;
   return { over, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
 }
-/** The picture's edges: its room fades out into the page's own dark. */
-const FADE = ['to right', 'to bottom'].map((way, i) => `linear-gradient(${way}, transparent ${i ? 0 : 10}%, #000 ${i ? 8 : 24}%, #000 ${i ? 92 : 76}%, transparent ${i ? 100 : 90}%)`).join(', ');
+/** The picture's edges: its room fades out into the page's own dark. On an upright phone he fills it from side to side, so there it fades only in the room that is left free: a knee or the end of the bench must not go with it. */
+export const fade = (wide) => ['to right', 'to bottom'].map((way, i) => { const [a, b] = i ? [0, 8] : wide ? [10, 24] : [0, 3]; return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - b}%, transparent ${100 - a}%)`; }).join(', ');
 /** Put the canvas in its place, again only when that place changes. */
 function place(c, over) {
   if (c.dataset.over === String(over)) return;
   c.dataset.over = over;
-  Object.assign(c.style, { left: `${-over * 100}%`, width: `${(1 + 2 * over) * 100}%` });
+  Object.assign(c.style, { left: `${-over * 100}%`, width: `${(1 + 2 * over) * 100}%`, maskImage: fade(over > 0) });
 }
 
 /** A phone in daylight has a light page, and his room is dark: words that lie over it could not be read. While he is there the page is dark, as it always is on a laptop. */
@@ -96,7 +96,7 @@ async function load(want) {
   const from = performance.now();
   if (mode !== 'any') { const none = noCard(); if (none) return stop(none); }
   const c = Object.assign(document.createElement('canvas'), { className: 'st-3d' });
-  Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskImage: FADE, maskComposite: 'intersect' });
+  Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskComposite: 'intersect' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
   const { makeLive } = await import('../lifter3d/live.js');
   const l = await makeLive(c, want);

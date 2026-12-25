@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, roomIn, undim } from '../../src/strength/in3d.js';
+import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, roomIn, undim, fade } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -66,6 +66,7 @@ test('a machine that would draw 3D with its processor is told apart before anyth
 });
 test('on an upright phone his picture never reaches past the screen', () => {
   assert.equal(roomIn(380, 414).over, 0); assert.ok(roomIn(1512, 700).over > 0);
+  assert.match(fade(false), /^linear-gradient\(to right, transparent 0%, #000 3%, #000 97%/, 'nothing of him or his bench fades out at the sides, however wide the lift');
   for (const [w, h] of [[380, 414], [1512, 700]]) { const { room } = roomIn(w, h); assert.ok(room.every((v) => v > 0 && v < 0.5), `${w}`); }
 });
 test('a page he never darkened stays as it is when the workout ends', () => { const root = { dataset: { theme: 'day' } }; undim(root); assert.equal(root.dataset.theme, 'day'); });
