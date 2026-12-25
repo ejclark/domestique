@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>lifter</title><style>body{margin:0;background:#02050b}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
+import { SHADES } from '/src/lifter3d/lifts/shades.js';
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { lying, settle, undersides } from '/src/lifter3d/poses.js';
@@ -12,7 +13,7 @@ const low = undersides(body), clock = repClock();
 const CAMS = { side: { from: [-0.1, 0.95, 3.7], to: [0.2, 0.74, 0], fov: 25 }, feet: { from: [-2.2, 1.95, 0], to: [0.45, 0.7, 0], fov: 30 }, three: { from: [-1.9, 1.75, 1.9], to: [0.12, 0.66, 0], fov: 30 }, head: { from: [2.6, 1.6, 1.4], to: [0.3, 0.6, 0], fov: 30 }, hand: { from: [-0.5, 1.2, 1.2], to: [0.5, 0.95, 0.4], fov: 20 }, hand3: { from: [0.45, 1.0, 1.4], to: [0.45, 0.9, 0.3], fov: 20 }, hand2: { from: [1.6, 1.3, 0.9], to: [0.5, 0.95, 0.4], fov: 20 }, face: { from: [0.45, 1.5, 0.9], to: [0.84, 0.58, 0], fov: 22 }, face2: { from: [0.8, 0.75, 1.3], to: [0.84, 0.58, 0], fov: 22 } };
 window.solveAt = (t) => settle(body.rig, lying(t), (s) => low(s) - BENCH.top).solved;
 const lever = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, most = lever(solveAt(1));
-stage.lifter.work('chest');
+stage.lifter.work(SHADES['db-bench']);
 // everything that must stay in the picture over a whole rep: shoes, knees, head, both ends of the dumbbells
 const keep = [0, 0.5, 1].flatMap((t) => { const s = solveAt(t); return ['L', 'R'].flatMap((d) => { const g = s.grip[d], j = s.joints[d], a = j.ankle; return [...[-0.17, 0.17].flatMap((e) => [-0.085, 0.085].map((h) => [g.at[0] + h, g.at[1] + Math.abs(h), g.at[2] + e])), [a[0] - 0.2, 0, a[2]], [a[0] + 0.05, 0, a[2]], j.knee, s.joints.crown]; }); });
 const land = [[0.86, 0, 0.33], [0.86, 0, -0.33], [1.0, 0.42, 0]];

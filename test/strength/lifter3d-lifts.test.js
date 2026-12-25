@@ -1,17 +1,14 @@
 /**
- * Every lift of the 3D lifter against the ruler (tools/lifter3d/lifts/measure.mjs), the joint limits, and the rule for the green.
+ * Every lift of the 3D lifter against the ruler (tools/lifter3d/lifts/measure.mjs), the joint limits, and the light in the working muscle.
  * A miss we know of is named below with its reason. When one is gone the test says so: then take it off the list.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { report, body } from '../../tools/lifter3d/lifts/measure.mjs';
 import { PLANTS, plant } from '../../tools/lifter3d/lifts/plants.js';
 import { draw, trouble } from '../../tools/lifter3d/lifts/chaos.mjs';
 import { LIFTS, FILES, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
-import { RULE, shown, lab, linear, apart } from '../../src/lifter3d/lifts/green.js';
-import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -28,7 +25,7 @@ const KNOWN = {
   'reverse-crunch': { 'shoulder turns in too far': 'the upper arms are turned in 93 degrees at the top' },
   triceps: { 'forearm turns palm down too far': 'the palms under the plate are turned 102 degrees' },
 };
-/** Lifts whose green follows their work a little under the rule: the work moves over half its range or less, so the extra glow while he lifts weighs more. */
+/** Lifts whose light follows their work a little under FOLLOWS: the work moves over half its range or less, so the extra glow while he lifts weighs more. */
 const LOOSE = {};
 const cant = {}; for (const id of FILES) { try { await loadLifts([id]); } catch (e) { cant[id] = e.message; } }
 const ids = FILES.filter((id) => LIFTS[id]), sideless = (c) => c.replace(/^[LR] /, ''), seen = {};
@@ -70,26 +67,14 @@ test('a seed of the chaos check repeats, and nothing changed means nothing new',
   assert.ok(trouble(lift, { up: -3 }, base).out.has('the weight moves quicker than it falls'), 'a tenth of the time to lift it is too quick');
 });
 
-// ---- the green. lifter.js draws with three.js, which a test can't load, so its colors are read from its text
-const hex = (name) => { const text = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8').match(/export const BASE = \{([^}]*)\}/)[1]; return linear(+text.match(new RegExp(`\\b${name}: (0x[0-9a-f]+)`))[1]); };
-const look = LOOKS[LOOK], under = { skin: look.body?.skin ? linear(look.body.skin) : hex('skin'), cloth: look.body?.cloth ? linear(look.body.cloth) : hex('cloth') }, behind = { 'the picture behind him': linear(look.back.mid), 'the edge of the picture': linear(look.back.edge) };
-const LOADS = Array.from({ length: 41 }, (_, i) => i / 40);
-
-test('the green at rest already stands out from skin, cloth and what is behind him', () => {
-  for (const [on, c] of Object.entries(under)) { const rest = shown(0, c); for (const [what, b] of Object.entries({ ...under, ...behind })) assert.ok(apart(rest, b) >= RULE.restStand, `on ${on}, ${apart(rest, b).toFixed(1)} from ${what}, wants ${RULE.restStand}`); }
-});
-test('the green at full work is at least twice as full, stays green, and never gets darker as the load rises', () => {
-  for (const [on, c] of Object.entries(under)) {
-    // a tenth of a Lab unit is let go: at the very top the screen's green is full and only red and blue still fall, which no eye sees
-    const at = LOADS.map((u) => lab(shown(u, c))); assert.ok(at.at(-1).chroma >= RULE.twice * at[0].chroma, `on ${on}: ${at[0].chroma.toFixed(1)} to ${at.at(-1).chroma.toFixed(1)}`);
-    at.forEach((x, i) => { assert.ok(x.hue >= RULE.hue[0] && x.hue <= RULE.hue[1], `on ${on} at ${LOADS[i]} the hue is ${x.hue.toFixed(0)}`); if (i) assert.ok(x.L >= at[i - 1].L - 0.1, `on ${on} it darkens at ${LOADS[i]}`); });
-  }
-});
-test('in every lift the green follows how hard the muscle works, and is there from the first frame', () => {
+// ---- the light in the working muscle: its color is the body's own (test/strength/lifter3d-effort.test.js), when and how much is each lift's
+/** How closely the light keeps to the work through a rep: not 1, because the same place glows a little more while he lifts than while he lowers. */
+const FOLLOWS = 0.91;
+test('in every lift the light follows how hard the muscle works, and is there from the first frame', () => {
   const like = (a, b) => { const m = (x) => x.reduce((p, q) => p + q, 0) / x.length, [p, q] = [m(a), m(b)], s = (f) => a.reduce((sum, _, i) => sum + f(a[i] - p, b[i] - q), 0); return s((x, y) => x * y) / Math.sqrt(s((x) => x * x) * s((_, y) => y * y)); }, wrong = [];
   for (const id of ids) {
     const lift = LIFTS[id], show = perform(lift, body), w = Array.from({ length: 24 }, (_, i) => { const m = show.at((i / 24) * show.total); return { load: m.load, work: lift.work ? lift.work(m.solved, m.k) : m.k }; });
-    if (!(show.at(0).load > 0)) wrong.push(`${id} starts dark`); const r = like(w.map((x) => x.load), w.map((x) => x.work)); if (!(r >= RULE.follows) && !(r >= LOOSE[id] - 0.005)) wrong.push(`${id} follows only ${r.toFixed(3)}`); if (r >= RULE.follows && LOOSE[id]) wrong.push(`${id} follows now, take it off LOOSE`);
+    if (!(show.at(0).load > 0)) wrong.push(`${id} starts dark`); const r = like(w.map((x) => x.load), w.map((x) => x.work)); if (!(r >= FOLLOWS) && !(r >= LOOSE[id] - 0.005)) wrong.push(`${id} follows only ${r.toFixed(3)}`); if (r >= FOLLOWS && LOOSE[id]) wrong.push(`${id} follows now, take it off LOOSE`);
   }
   assert.deepEqual(wrong, []);
 });

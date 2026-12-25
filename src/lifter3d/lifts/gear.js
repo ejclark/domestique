@@ -15,6 +15,9 @@
  *   cloth   at -> { points: [[x, y, z], ..], axis, long, thick }   a folded towel or mat lying along a line of points, `long` across it
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
+import { SHADES } from './shades.js';
+import { parts } from '../muscles.js';
+import { TINTED } from '../effort.js';
 import * as T from '../vendor/three.js';
 import { COLOR } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
@@ -97,44 +100,31 @@ const MAKE = {
 };
 void BENCH; void turn;
 
-/**
- * The working muscles lit: the body's own green (lifter.js), told to start present. The owner wants the place clear from the first
- * frame and deeper with the work, so a muscle at rest already shows a third of the light. Answers what to hand the stage as `load`.
- */
-const FLOOR = 0.34;
-export const lit = (load) => FLOOR + (1 - FLOOR) * Math.min(Math.max(load, 0), 1);
-
-/**
- * Flesh that answers: the chest and belly fill with his breath, the belly draws in as he braces, a working arm, forearm and thigh
- * thicken. Each is a bone made a little wider across its own line, laid on after the pose, so no joint moves. The most, as shares:
- */
-export const SWELL = { chest: 0.17, sides: 0.07, belly: 0.09, tight: 0.07, arm: 0.17, forearm: 0.1, thigh: 0.05, shoulder: 0.09 };
-/** How much wider each bone is now: { bone name: [side to side, front to back] or one number for all round }. load and brace come from perform().at(). */
-export function swells(lift, load, brace) {
-  const out = {}, fill = brace.fill - 0.4, arm = ['biceps', 'triceps'].some((m) => (lift.muscles ?? []).includes(m)) ? load : 0.5 * brace.forearms, both = (n, v) => { for (const s of ['L', 'R']) out[`${n}.${s}`] = v; };
-  for (const n of ['spine01', 'spine02']) out[n] = [SWELL.sides * fill, SWELL.chest * fill];
-  for (const n of ['spine03', 'spine04']) out[n] = [0.01 * fill, SWELL.belly * fill - SWELL.tight * brace.core];
-  for (const n of ['upperarm01', 'upperarm02']) both(n, SWELL.arm * arm); for (const n of ['lowerarm01', 'lowerarm02']) both(n, SWELL.forearm * brace.forearms);
-  for (const n of ['upperleg01', 'upperleg02']) both(n, SWELL.thigh * Math.max(brace.quads, brace.glutes * 0.6)); both('delt', SWELL.shoulder * brace.shoulders);
-  return out;
+/** Flesh that answers: the ribs fill with his breath, the belly fills with it too and draws in as he braces. Bones made a little wider after the pose, so no joint moves; the most, as shares. The muscles' own bellies are effort.js's. */
+export const SWELL = { chest: 0.17, sides: 0.07, belly: 0.09, tight: 0.07 };
+/** How much wider each bone of his trunk is now: { bone name: [side to side, front to back] }. brace comes from perform().at(). */
+export function swells({ fill, core }) {
+  const u = fill - 0.4, ribs = [SWELL.sides * u, SWELL.chest * u], belly = [0.01 * u, SWELL.belly * u - SWELL.tight * core];
+  return { spine01: ribs, spine02: ribs, spine03: belly, spine04: belly };
 }
+/** Which parts tighten without doing the lift, from the brace: names of muscles.js. A part that does the work keeps to the lift's own load. */
+const HELD = { 'abs-upper': 'core', 'abs-lower': 'core', obliques: 'core', erectors: 'back', grip: 'forearms', 'traps-upper': 'neck', 'delt-front': 'shoulders', 'delt-rear': 'shoulders', 'glute-upper': 'glutes', 'glute-lower': 'glutes', 'quad-front': 'quads', 'quad-outer': 'quads', 'quad-inner': 'quads', 'ham-outer-long': 'hamstrings', 'ham-inner-round': 'hamstrings', 'calf-outer': 'calves', 'calf-inner': 'calves' };
+export const holding = (brace, does) => Object.fromEntries(Object.entries(HELD).filter(([p]) => !((does[p] ?? 0) >= TINTED)).map(([p, from]) => [p, brace[from]]));
 /** Lets a stage's lifter show swells(): answers a setter. Needs the body bent by the graphics card (its bones' matrices); elsewhere it does nothing. */
 function fleshy(stage, body) {
-  const { lifter } = stage, bones = lifter.meshes.skin.skeleton?.bones, rig = body?.rig; let now = null; if (!bones || !rig) return () => {};
-  const ways = rig.bones.map((b) => { const d = sub(b.tail ?? b.head, b.head), l = Math.hypot(...d) || 1; return d.map((v) => v / l); }), m = new T.Matrix4(), was = lifter.pose;
-  lifter.pose = (solved) => { was(solved); if (now) for (const [n, v] of Object.entries(now)) { const i = rig.at[n]; if (i == null) continue; const [x, y, z] = ways[i];
-    if (Array.isArray(v)) m.makeScale(1 + v[0], 1, 1 + v[1]); else m.set(1 + v * (1 - x * x), -v * x * y, -v * x * z, 0, -v * x * y, 1 + v * (1 - y * y), -v * y * z, 0, -v * x * z, -v * y * z, 1 + v * (1 - z * z), 0, 0, 0, 0, 1);
-    bones[i].matrixWorld.multiply(m); } };
+  const { lifter } = stage, bones = lifter.meshes.skin.skeleton?.bones, at = body?.rig.at; let now = null; if (!bones || !at) return () => {};
+  const m = new T.Matrix4(), was = lifter.pose;
+  lifter.pose = (solved) => { was(solved); for (const [n, [x, z]] of Object.entries(now ?? {})) bones[at[n]].matrixWorld.multiply(m.makeScale(1 + x, 1, 1 + z)); };
   return (s) => { now = s; };
 }
 
-/** The gear of a lift on a stage: put(solved, k, moment) moves it; moment: what perform().at() answered, for the flesh (optional). */
+/** The gear of a lift on a stage: put(solved, k, moment) moves it; moment: what perform().at() answered, so his trunk breathes and the rest of him tightens (optional). */
 export function makeGear(stage, lift, body = null) {
-  stage.lifter.work(lift.muscles ?? [], lift.lights ?? null); const flesh = fleshy(stage, body);
+  const does = SHADES[lift.id] ?? lift.muscles ?? [], share = parts(does), flesh = fleshy(stage, body);
+  stage.lifter.work(does, lift.lights); // the whole muscles, on the skin and through the shorts (../muscles.js)
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
-    /** Hand the stage's draw() lit(load), with load from perform(). */
-    put(solved, k, moment = null) { flesh(moment?.brace ? swells(lift, moment.load, moment.brace) : null); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
+    put(solved, k, moment = null) { const b = moment?.brace; flesh(b ? swells(b) : null); stage.lifter.tense(b ? holding(b, share) : {}); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
     list,
   };
 }
