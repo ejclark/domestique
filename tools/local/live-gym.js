@@ -48,7 +48,7 @@ async function build() {
   stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
   const bells = now.bells ?? 'dial';
   stage.set({ bells, lb: now.lb ?? 30 });
-  lift = await liftFor(spec.at.lift, body, stage, bells);
+  lift = await liftFor(spec.at.lift, body, stage, bells, now.lb ?? 30);
   ({ spots, main: base } = SPOTS[spec.at.lift] ?? PLAIN);
   holds = HOLD[spec.at.lift]?.show ?? [];
   const end = (t) => { const s = lift.solved(t); return [s, lift.gear(s, t)]; };
@@ -108,7 +108,7 @@ function draw() {
   const cam = swingAt(m, home(), places(), solved);
   stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), light: m.light ?? 1, held: lift.held });
   x.drawImage(gl, 0, 0, W, H);
-  if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name);
+  if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name, lift.weight);
   if (said && now.words !== false) drawMark(x, W, H, stage.project, mark, m.line, m.show, lift.outline(solved, m.rep), { stay: m.stay, bad: said.bad });
   if (now.lines === false || m.go > 0) return;
   const round = home().round;
