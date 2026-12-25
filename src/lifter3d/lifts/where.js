@@ -6,7 +6,8 @@ export function whereIs(g, solved, k) {
   const { L, R } = solved.grip;
   if (g.kind === 'band') return { points: [L.at, R.at] };
   if (g.hand === 'both') return { at: mul(add(L.at, R.at), 0.5), axis: unit(sub(L.at, R.at)) };
-  if (g.hand) return { at: solved.grip[g.hand].at, axis: solved.grip[g.hand].axis };
+  // the grip's middle is under the middle finger; a dumbbell sits a little further toward the little finger, or that finger is lost inside a plate
+  if (g.hand) { const { at, axis } = solved.grip[g.hand]; return { at: add(at, mul(axis, 0.01)), axis }; }
   return { at: g.at };
 }
 /** Points on the outside of a piece of gear, for filling the picture and for finding what touches what. */
