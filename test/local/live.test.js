@@ -71,7 +71,8 @@ window.say = async (o) => { const n = told.length; f.contentWindow.postMessage({
 </script>`;
 
 test('running in a closed frame: a change shows at once, one step back restores it, and one that breaks a settled rule never shows', { skip: findChrome() ? false : 'no Chrome on this machine' }, async () => {
-  const page = outside(await livePage({ root: ROOT, at: momentOf('rest, goblet squat, 0:50') }));
+  const faint = { next: { color: '#0a1020' } }; // worn from the start, so there is a broken rule to find whatever the app looks like that day
+  const page = outside(await livePage({ root: ROOT, at: momentOf('rest, goblet squat, 0:50'), tweaks: faint }));
   const server = createServer((_, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page); });
   await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
   const browser = await launch(findChrome());
@@ -86,7 +87,7 @@ test('running in a closed frame: a change shows at once, one step back restores 
     assert.equal(first.screen, 'rest');
     const say = (o) => p.evaluate(`say(${JSON.stringify(o)})`);
     const smaller = await say({ tweak: { clock: { size: 0.8 } } });
-    assert.deepEqual(smaller.tweaks, { clock: { size: 0.8 } });
+    assert.deepEqual(smaller.tweaks, { ...faint, clock: { size: 0.8 } });
     const dim = await say({ tweak: { clock: { color: '#0a1020' } } });
     assert.match(dim.refused[0], /too faint/);
     assert.deepEqual(dim.tweaks, smaller.tweaks, 'what was there stays');
@@ -97,7 +98,7 @@ test('running in a closed frame: a change shows at once, one step back restores 
     assert.deepEqual((await say({ flip: true })).tweaks, worded.tweaks);
     assert.equal((await say({ undo: true })).version, 1);
     assert.equal((await say({ left: 30 })).left, 30, 'on to where the scene before it was');
-    assert.ok(first.rules.length > 0, 'asked once the screen shows, not while it is still dark');
+    assert.match(first.rules.join(), /too faint/, 'asked once the screen shows, not while it is still dark');
     assert.equal((await say({ tweak: { headband: false } })).refused, undefined);
     assert.match((await say({ tweak: { lines: 'sideways' } })).refused[0], /nothing here is called lines/);
     assert.equal(await p.evaluate('window.heard ?? null'), null, 'not a sound from it');
