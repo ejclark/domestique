@@ -91,11 +91,11 @@ export function countLabel(v, step, since = 0) {
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 
-/** 3, 2, 1 over the figure, and the two buttons on it. */
-export function drawCount(v, on) {
+/** 3, 2, 1 over the figure, and the two buttons on it. showing: they asked to see the lift, so the count waits, and no number stands over what they asked for. */
+export function drawCount(v, on, showing = false) {
   const big = document.getElementById('count-in');
   if (!big) return;
-  const n = v?.state === 'lead' ? String(v.left) : '';
+  const n = v?.state === 'lead' && !showing ? String(v.left) : '';
   if (big.textContent !== n) big.textContent = n;
   big.hidden = !n;
   document.getElementById('count-ctl').hidden = !on;

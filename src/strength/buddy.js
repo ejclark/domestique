@@ -13,7 +13,7 @@
 import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
-import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
+import { OUT_OF_SIGHT, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
@@ -318,9 +318,10 @@ export class Buddy {
     return (step.open ? this.saidOpen : step.assume && this.saidStop) ? { ...step, known: true } : step;
   }
 
-  /** The first lift whose count is spoken: what it is for, once. */
+  /** A lift whose count is spoken, because the screen is out of sight: the first time what the count is for, then only what the quiet before it is for (two readers of three, Dec 25). */
   follows(step) {
-    if (this.saidFollow || !this.counting() || !OUT_OF_SIGHT.has(step.ex)) return '';
+    if (!this.counting() || !OUT_OF_SIGHT.has(step.ex)) return '';
+    if (this.saidFollow) return ` ${COUNT_IN_LINE}`;
     this.saidFollow = true;
     return ` ${FOLLOW_LINE}`;
   }
@@ -343,6 +344,7 @@ export class Buddy {
     if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
     this.hurried = true;
+    this.ending = 0;
     this.guessed = Boolean(this.session.step.guess && !this.session.step.told); // nobody knows this weight yet: they may well stop short
     this.confirm = () => { this.settled(true); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
@@ -361,7 +363,14 @@ export class Buddy {
   settled(yes = false) {
     this.session.sure(yes);
     this.hurried = this.wantReps = false;
-    this.confirm = null;
+    if (!this.ending) this.confirm = null;
+  }
+
+  /** The workout isn't ending after all, by a "no" or no answer: a "yes" from here is never about that, and what was asked before it is asked again. */
+  goesOn() {
+    this.ending = 0;
+    this.confirm = this.hurried ? () => { this.settled(true); } : null;
+    if (this.hurried) this.askAll();
   }
 
   /**
@@ -840,7 +849,7 @@ export class Buddy {
   /** Ask how it went, or open an easy subject, when it's time. */
   start(t) {
     const r = this.rest;
-    if (!r || this.hush || this.paused || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
+    if (!r || this.hush || this.paused || this.ending || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
     if (this.hurried && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) this.leftAt(); // no answer
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
@@ -880,6 +889,7 @@ export class Buddy {
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     if (speaking && this.inAll && this.saying?.text === W.IN_ALL_LINE) this.inAll = 'asked';
+    if (this.ending && t - this.ending >= ENDING_MS) this.goesOn();
     this.start(t);
     if (!this.session.asked) this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {

@@ -15,6 +15,8 @@ export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 
 /** Said once a workout, before the first of them. */
 export const FOLLOW_LINE = 'Follow my count.';
+/** Said before each later set of them: up to sixteen seconds go by while they lie down and get the weights up, and the screen that shows it is behind them. */
+export const COUNT_IN_LINE = "I'll count you in.";
 /** The set is counted through and nobody has said done for this long: asked once (six seconds put the weight down). */
 export const DONE_SEC = 20;
 

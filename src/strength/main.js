@@ -796,7 +796,7 @@ function draw() {
   $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
-  drawCount(c, v.phase === 'set' && !run.demo && !run.look);
+  drawCount(c, v.phase === 'set' && !run.demo && !run.look, Boolean(run.look));
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
   const figure = (id) => { // the figure, doing what the count says

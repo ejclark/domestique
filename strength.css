@@ -218,6 +218,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 #live[data-screen="set"]:not([data-options="true"]) .st-count-ctl, #live[data-screen="set"] > #rest-ctl > :not(#options) { display: none; }
 /* two moments with words in a set, and nobody is lifting in either: over to the other arm, and the weights down after a press (put-down.js) */
 #live[data-screen="set"]:is([data-count="switch"], [data-down="true"], [data-through="true"]) > .st-label { position: static; width: auto; height: auto; clip-path: none; margin-top: 74px; }
+@media (max-width: 599px) { #live[data-screen="set"]:is([data-count="switch"], [data-down="true"], [data-through="true"]) > .st-label { font-size: 26px; letter-spacing: 0.02em; } } /* the one thing to do, read from the bench */
 #live[data-screen="set"] > .st-target { z-index: 1; border: 0; display: block; }
 #live[data-screen="set"] > .st-target > .st-cell { padding: 0; }
 #live[data-screen="set"] > .st-target .st-n { font-size: 64px; font-weight: 600; line-height: 1; }

@@ -78,6 +78,25 @@ test('Q: It asks what I usually lift. Is the question on the screen, and what if
   assert.deepEqual(q.buttons, [['unsure', 'Not sure']]);
   g.b.checked('not sure');
   await g.wait(4);
-  assert.match(g.all(), /Bench press starts at 20 .*a guess\. Its first set settles it\./);
+  assert.match(g.all(), /Bench press starts at 20 .*a guess\. Too heavy\?/);
   assert.equal(questionOf({}, g.b.view().checking), null);
+});
+
+test('Q: On my back with the weights up, I said ready, and it is quiet for twelve seconds. Wait, or start?', async () => {
+  const g = await onTheBench();
+  await g.wait(40);
+  await g.say('coach done');
+  await g.wait(1);
+  const n = g.spoken.length;
+  for (let i = 0; i < 200 && g.session.phase !== 'set'; i += 1) await g.wait(1);
+  await g.wait(3);
+  assert.match(g.spoken.slice(n).map((x) => x.text).join(' '), /I'll count you in\./, 'the next set says what the quiet is for');
+});
+
+test('Q: It guesses 20 pounds and I am new. What do I say when that is too much?', async () => {
+  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, named: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
+  await g.wait(12);
+  g.b.checked('not sure');
+  await g.wait(4);
+  assert.match(g.all(), /Too heavy\? Say “coach, lighter”/);
 });

@@ -32,9 +32,14 @@ export const commands = {
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
+      const { ending } = this;
       this.confirm = null;
       this.ending = 0;
       if (cmd.type === 'yes') yes();
+      else if (ending) {
+        this.reply('Okay.');
+        this.goesOn();
+      }
       else if (this.wantReps) {
         this.fewer = true;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
@@ -212,8 +217,12 @@ export const commands = {
         this.play(s.undo(t));
         return true;
       case 'finish':
-        this.confirm = () => this.play(s.finish(this.now()));
+        this.confirm = () => {
+          if (this.hurried) this.leftAt(); // no answer about that set's reps is coming any more
+          this.play(s.finish(this.now()));
+        };
         this.ending = t;
+        this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
         this.reply('End the workout here?');
         return true;
       case 'quiet':

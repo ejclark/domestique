@@ -28,6 +28,24 @@ export async function LIFT(w) {
   const from = await sec();
   await pass(2);
   await take('the page as it opens');
+  // looking round before the first workout, as anyone would: how a lift is done, what the plan asks
+  for (const [opens, by, closes, why] of [['tech', "[...document.querySelectorAll('#lead button, #plan button')]", 'tech-close', 'how to do the first lift'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
+    let named = '';
+    for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
+      const now = await p.evaluate(`(() => { const b = ${by}[${i}]; if (!b?.getClientRects().length) return ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
+      if (now) { named = now; await pass(1); }
+    }
+    if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mjs)`);
+    add({ s: await sec(), who: 'I TAP', what: named });
+    await pass(2);
+    await take(why);
+    await pass(4);
+    await tap(closes);
+    await pass(1);
+  }
+  if (await p.evaluate(shown('settings-panel'))) await tap('settings-row');
+  await p.evaluate('scrollTo(0, 0)');
+  await pass(1);
   if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');
   await pass(3);
   await take('after Start');
@@ -96,6 +114,15 @@ export async function LIFT(w) {
     }
   }
   await take('where I stopped');
+  // enough for today: end it, read what it says about the workout, and go back to where it began
+  for (const [line, wait] of [['end workout', 6], ['yes', 8]]) if (await p.evaluate(shown('live'))) { await say(line); await pass(wait, { until: shown('summary') }); }
+  if (!await p.evaluate(shown('summary'))) throw new Error('the walk could not end the workout (tools/critic/scripts.mjs)');
+  await pass(3);
+  await take('the workout is over');
+  await pass(10);
+  await tap('again');
+  await pass(2);
+  await take('back at the start page, one workout done');
 }
 
 /** A ride on made-up sensors: the start page top to bottom, both sensors on, a few minutes with the coach, every view once, a question, a pause. */

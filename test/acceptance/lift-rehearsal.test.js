@@ -402,3 +402,41 @@ test('Q: "One." And before it asks "How many in all?" I add: two left. Is the tw
     assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir], [11, 2], line);
   }
 });
+
+/** Done far sooner than ten reps take, then "end workout" before I have answered about the reps. */
+const quick = async () => { const g = await stoppedShort({ lifts: 15, got: 3 }); await until(g, /Did you get them all/); await g.wait(2); await g.say('coach, end workout'); await g.wait(1); return g; };
+
+test('Q: "End the workout here?" I am about to answer. Does it ask me something else first, so my yes could mean either?', async () => {
+  const g = await stoppedShort({ lifts: 15, got: 3 });
+  g.session.got = 3; // as far as the count on the screen had come
+  await g.say('coach, end workout');
+  await g.wait(20);
+  assert.deepEqual(g.spoken.map((x) => x.text).filter((x) => x.endsWith('?')), ['End the workout here?'], 'one question at a time');
+  await g.say('yes');
+  await g.wait(2);
+  assert.equal(g.session.phase, 'done');
+  assert.equal(g.session.log.at(-1).reps, 3, 'and a set it counted to 3 is not kept as 10 because I left');
+});
+
+test('Q: "End the workout here?" I say no. Does that no touch the set I just did?', async () => {
+  const g = await quick();
+  await g.say('no');
+  await g.wait(1);
+  assert.notEqual(g.session.phase, 'done');
+  assert.doesNotMatch(g.all(), /How many did you get/, 'the no was about ending');
+  await g.wait(4);
+  assert.equal(g.last(), 'Did you get them all?', 'what it still wants to know, it asks again');
+  await g.say('yes');
+  await g.wait(2);
+  assert.notEqual(g.session.phase, 'done', 'and this yes is about the set');
+  assert.equal(g.session.log.at(-1).reps, 10);
+});
+
+test('Q: "End the workout here?" I never answered, and lift on. A yes ten minutes later is about what?', async () => {
+  const g = await rested();
+  await g.say('coach, end workout');
+  await g.wait(45);
+  await g.say('coach, yes');
+  await g.wait(2);
+  assert.notEqual(g.session.phase, 'done', 'not about a question from a set ago');
+});

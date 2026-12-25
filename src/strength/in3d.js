@@ -51,10 +51,27 @@ function stop(reason) {
 }
 globalThis.document?.addEventListener?.('visibilitychange', () => pace.clear());
 
-/** How he stands in his place: words on both sides of him where the screen is wide, else all of it is his. */
-function roomIn(w, h) {
-  const side = w > h * 1.2 ? Math.min(0.2, 230 / w) : 0.03;
-  return [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + OVER) / (1 + 2 * OVER) : v));
+/**
+ * How he stands in his place: words on both sides of him where the screen is wide, else all of it is his. over: how far the picture
+ * reaches past that place on each side; on an upright phone there is nothing beside it, and a picture past the edge makes the page slide sideways.
+ */
+export function roomIn(w, h) {
+  const wide = w > h * 1.2, over = wide ? OVER : 0;
+  const side = wide ? Math.min(0.2, 230 / w) : 0.03;
+  return { over, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
+}
+/** The picture's edges: on the dark page its room fades out into the page's own dark. A page in daylight has no dark to fade into, so there it is a picture with a clean edge. */
+export function edges(day) {
+  if (day) return { maskImage: 'none', borderRadius: '16px' };
+  const fade = ['to right', 'to bottom'].map((way, i) => `linear-gradient(${way}, transparent ${i ? 0 : 10}%, #000 ${i ? 8 : 24}%, #000 ${i ? 92 : 76}%, transparent ${i ? 100 : 90}%)`).join(', ');
+  return { maskImage: fade, maskComposite: 'intersect', borderRadius: '0' };
+}
+/** Put the canvas in its place, again only when that place or the light changes. */
+function place(c, over) {
+  const day = document.documentElement.dataset.theme === 'day', now = `${over} ${day}`;
+  if (c.dataset.placed === now) return;
+  c.dataset.placed = now;
+  Object.assign(c.style, { left: `${-over * 100}%`, width: `${(1 + 2 * over) * 100}%`, ...edges(day) });
 }
 
 /** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns {string} what is wrong, or '' */
@@ -70,9 +87,7 @@ async function load(want) {
   const from = performance.now();
   if (mode !== 'any') { const none = noCard(); if (none) return stop(none); }
   const c = Object.assign(document.createElement('canvas'), { className: 'st-3d' });
-  Object.assign(c.style, { position: 'absolute', left: `${-OVER * 100}%`, top: '0', width: `${(1 + 2 * OVER) * 100}%`, height: '100%', display: 'block' });
-  const fade = ['to right', 'to bottom'].map((way, i) => `linear-gradient(${way}, transparent ${i ? 0 : 10}%, #000 ${i ? 8 : 24}%, #000 ${i ? 92 : 76}%, transparent ${i ? 100 : 90}%)`).join(', ');
-  Object.assign(c.style, { maskImage: fade, maskComposite: 'intersect' }); // its room goes over into the page's own dark, with no edge
+  Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
   const { makeLive } = await import('../lifter3d/live.js');
   const l = await makeLive(c, want);
@@ -114,7 +129,9 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     was = now;
     const { width: w, height: h } = host.getBoundingClientRect(); // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
     if (w < 2 || h < 2) return true;
-    shot = { width: Math.round(w * (1 + 2 * OVER)), height: Math.round(h), room: roomIn(w, h) };
+    const { over, room } = roomIn(w, h);
+    place(canvas, over);
+    shot = { width: Math.round(w * (1 + 2 * over)), height: Math.round(h), room };
     live.draw(want, { ...shot, by, mirrored });
     return true;
   } catch (e) {
