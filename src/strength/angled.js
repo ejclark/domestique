@@ -38,9 +38,9 @@ export function swing(move, u) {
 }
 /**
  * The rep of a turned lift, as the set and the lesson draw it. o: { sec, phase, ring: parts to circle, guide, guideO,
- * turn: 0..1 how far the camera has come round (1: there) }.
+ * turn: 0..1 how far the camera has come round (1: there), clean: no mark of how far to go }.
  */
-export function turnedView(move, at, { sec = null, phase = null, ring = [], guide = null, guideO = 1, turn = 1 } = {}) {
+export function turnedView(move, at, { sec = null, phase = null, ring = [], guide = null, guideO = 1, turn = 1, clean = false } = {}) {
   const marks = ({ cam, j, armOf: arm }) => {
     const spots = { hands: (o) => arm(o).wrist, elbow: (o) => arm(o).elbow, shoulder: (o) => arm(o).shoulder };
     const near = (part) => (spots[part] ? spots[part](1) : part === 'handsFar' ? arm(-1).wrist : [...partPoint(j, part), 0]);
@@ -49,7 +49,7 @@ export function turnedView(move, at, { sec = null, phase = null, ring = [], guid
       ...(guide === null ? [] : guideLines(move, j, guide, guideO, { cam, arm })),
     ];
   };
-  return angledView(move, at, { sec, phase, marks, gate: guide === null, stand: swing(move, turn) }).map((p) => (p.k === 'poly' && p.pts.length > 8 ? { ...p, pts: fewer(p.pts) } : p));
+  return angledView(move, at, { sec, phase, marks, gate: guide === null && !clean, stand: swing(move, turn) }).map((p) => (p.k === 'poly' && p.pts.length > 8 ? { ...p, pts: fewer(p.pts) } : p));
 }
 /** The same outline with the points nobody could see left out (closer than `off` to the line past them): this view redraws many times a second. */
 function fewer(pts, off = 0.18) {

@@ -8,7 +8,7 @@ import { stillsOf } from '../../src/strength/teach.js';
 import { angledView, turnedView, TURNED } from '../../src/strength/angled.js';
 import { guidesOf, guideFor, guideLines } from '../../src/strength/guides.js';
 
-const colors = (id, t, i) => new Set(guideLines(MOVES[id], jointsOf(MOVES[id], t), i).filter((p) => p.k === 'circle').map((p) => p.c));
+const colors = (id, t, i) => new Set(guideLines(MOVES[id], jointsOf(MOVES[id], t), i).filter((p) => p.k === 'circle' && p.c !== 'none').map((p) => p.c));
 
 test('the goblet squat: the weight stays on its upright line all the way, and the thighs reach level only at the bottom', () => {
   for (const t of [0, 0.25, 0.5, 0.75, 1]) assert.deepEqual([...colors('goblet-squat', t, 0)], ['lime'], `weight on the line at ${t}`);
@@ -62,4 +62,27 @@ test('a turned press comes round from the side without a jump, and stays light',
     assert.ok(cardSvg(m, 1, { mode: 'demo' }).length < 42000);
     assert.notEqual(cardSvg(m, 0, { mode: 'demo', turn: 0 }), cardSvg(m, 0, { mode: 'demo' }), 'turn 0 is still the side view');
   } finally { setLook(LOOK); }
+});
+
+test('the other lifts: a line each where the lift has one to hold, drawn, tied to a lesson picture, and lime at the moment it is taught', () => {
+  const none = ['band-pull-apart', 'face-pull', 'lean-lateral-raise', 'reverse-crunch']; // what matters points at you in the only view, or has no line
+  const known = new Set(Object.keys(MOVES).flatMap((id) => stillsOf(id).map((s) => s.at)));
+  assert.ok(known.size);
+  for (const id of Object.keys(MOVES)) {
+    if (none.includes(id)) { assert.equal(guidesOf(id).length, 0, id); continue; }
+    assert.ok(guidesOf(id).length, `${id} has no line`);
+    guidesOf(id).forEach((g, i) => {
+      assert.ok(stillsOf(id).some((s) => s.at === g.still), `${id}: no picture called ${g.still}`);
+      if (g.kind === 'flare') return; // only in the turned view, tested above
+      assert.deepEqual([...colors(id, g.at, i)], ['lime'], `${id}: at ${g.at} the body is on its own line`);
+    });
+  }
+});
+
+test('a line that is broken says so: a bent back knee, a dropped hip, an elbow that drifts', () => {
+  const off = (id, t, bend) => { const j = structuredClone(jointsOf(MOVES[id], t)); bend(j); return guideLines(MOVES[id], j, 0).some((p) => p.c === 'cyan'); };
+  assert.ok(off('push-up', 0.5, (j) => { j.hip[1] += 14; }), 'hips sag');
+  assert.ok(off('triceps', 1, (j) => { j.near.elbow[0] += 9; }), 'the elbow drifts');
+  assert.ok(off('ohp', 0, (j) => { j.near.wrist[0] += 9; }), 'the hand leaves the elbow');
+  assert.ok(off('split-squat', 1, (j) => { j.hip[1] -= 12; }), 'stops high');
 });

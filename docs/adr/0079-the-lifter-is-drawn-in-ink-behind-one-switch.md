@@ -19,7 +19,10 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 - **`look.js`** holds the switch, `LOOK`: `'ink'` or `'flat'`. `figure.js` keeps the look being worn (`wear`, `worn`) and asks it to draw the
   body, the muscles and the weights. Cards, sets and the way in all follow, because they draw through the same calls.
 - **A look only paints.** `anatomy.js` puts outlines round the solved joints. A test holds every joint inside its part and every weight where the plain look hangs it.
-- **What moves means something, or stays still.** The stroke is where the weight just was; the headband's ends follow the head; both are gone at rest.
+- **What moves means something, or stays still.** The headband's ends follow the head and are gone at rest. The stroke behind the weight is
+  dropped (Dec 25): it crossed the face and showed where the weight had been, not where it should go.
+- **Lines to hold instead** (`guides.js`): dots where a part should stay or arrive, a solid line where it is now, cyan until the two meet, then lime.
+  One at a time, in a lesson or a rest, never during a set. Every one is read from the joints. Four lifts have none, and a test names them.
   The mark at the height to reach, and the dot on the part that must reach it, turn lime when it does.
 - **Before the set only:** the hand big (`grips.js` says which grip), and for squats and hinges a still from the front (`ink-stance.js`).
 - **A lift is looked at from where its hard part shows.** A press opens its elbows toward the viewer, and a side view has nowhere to put
@@ -28,11 +31,16 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
   Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
 - **One body, no parts** (Dec 25). Each near limb is one outline, hip to toe and shoulder to hand (`solid()`); a knee or elbow is told by its shape
   and a crease, never by a ring. The owner had read the rings as prosthetics.
-- **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), dim to bright with its
-  load. Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
+- **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), there from the first frame and stronger with its
+  load (two greens, `idle` under `work`; the 3D figure uses the same). Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
 - **The load comes from the pose, not a clock** (`load.js`): the weight's lever about the joint against the longest in the rep, a quarter less
   while lowering. Solid as mechanics; for a barbell, Elliott 1989 watched the lever shrink all the way up. Lowering dimmer rests on one small dumbbell study.
   No source we found measures a dumbbell press by joint angle. Where the lever says nothing (bands, hip lifts, triceps in a press) it stays steady.
+- **One hand, a few poses** (`ink-hands.js`): twelve points that blend from open to closed, in line with the forearm, so nothing swaps mid-lift.
+  `tools/strength/hands.mjs` fails a bent wrist or a hand that jumps. An upright dumbbell is held by the handle, hand over hand: a wide
+  adjustable head has no room for two palms under it.
+- **The set's bench is turned 45 degrees toward the feet** (`turnedView`), so both halves of the chest show at the bottom; the incline too.
+- **A lift ends with him getting up** (`getup.js`), from its own pose to standing, no cut, for the start of a rest.
 - **The feet camera stands low** (36°), so up is up the screen; from higher up a press read as going toward the head.
 
 ## Consequences
