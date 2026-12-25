@@ -1,0 +1,14 @@
+# Temporary: Save on a full phone, asked of the live site. Taken out in the next commit.
+name: try-live-save
+on:
+  push:
+    branches: [claude/ride-chaos-yot0yb]
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/e2e/try-live-save.mjs https://ejclark.github.io/domestique/
