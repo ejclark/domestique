@@ -111,6 +111,21 @@ export function drawNext(words, pics, step, { room }) {
   pics.innerHTML = cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' });
 }
 
+/**
+ * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
+ * @param {(weight: number) => void} onPick
+ */
+export function drawLoads(host, name, loads, onPick) {
+  host.hidden = !loads.length;
+  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
+    const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(l.on));
+    b.addEventListener('click', () => onPick(l.weight));
+    return b;
+  }))] : []));
+}
+
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */
 export const dotted = (host, text) => host.replaceChildren(...text.split(' · ').flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), el('span', 'st-part', t)]));
 

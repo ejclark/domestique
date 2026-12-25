@@ -9,6 +9,7 @@
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
  *   "more time" / "hold on"                  30 s more rest
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
+ *   "what's the next weight down"           that weight, and the reps to shoot for
  *   "make it 20 pounds"                      that weight for the sets to come (same rules)
  *   "undo" / "I wasn't done"                 back to the set
  *   "what's next" / "how much weight"        say the next set again
@@ -62,6 +63,7 @@ const SHORT = [
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
   ['ready', /^(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
   ['again', /^(say (that|it) again|repeat( that| it)?|come again|whats (next|the next (set|lift|one)|the weight|my weight|up next)|what is next|what (weight|lift)( is it| now| next)?|how (many reps|much weight|heavy)( is it| again| now)?|what am i (doing|lifting)( next| now)?)$/],
+  ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
   ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?)$/],
   ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],

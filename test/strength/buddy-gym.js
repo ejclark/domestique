@@ -46,6 +46,7 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
     ask: (k, body) => new Promise((ok) => { calls.push({ at: t, key: k, body }); due.push({ at: t + replyMs, go: () => ok(reply(body, calls.length)) }); }),
     onStart: () => play(session.start(t)), onStop: () => { g.stopped += 1; },
   });
+  g.buddy = b;
   log.begin({ name: workout.name, build: 'test' });
   if (mic) b.mic('listening');
   b.intro();

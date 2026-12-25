@@ -35,7 +35,8 @@ test('every session event the page plays has a line or a sound', () => {
   assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many reps were left in the tank?');
   assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
-  assert.equal(speechFor({ type: 'go' }).chime, 'go');
+  assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
+  assert.equal(speechFor({ type: 'set-long', step }).chime, 'heads');
   assert.equal(speechFor({ type: 'go' }).say, 'Go.');
   assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Go close/);
   assert.equal(speechFor({ type: 'nope' }), null);

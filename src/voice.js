@@ -24,6 +24,7 @@ export const TONES = {
   good: [[660, 0, 0.09], [880, 0.1, 0.16]], // rising: back where you should be
   tick: [[880, 0, 0.06]], // countdown
   go: [[1175, 0, 0.25]], // the step starts now
+  lift: [[784, 0, 0.16], [988, 0.18, 0.16], [1319, 0.36, 0.5]], // rest is over, from across a room: three rising, the last one long
   warn: [[523, 0, 0.12], [392, 0.15, 0.2]], // falling: ease off
   heads: [[740, 0, 0.08], [740, 0.14, 0.08]], // something's coming
 };

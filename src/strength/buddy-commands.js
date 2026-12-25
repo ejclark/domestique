@@ -5,6 +5,7 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow } from './library.js';
 import { warmWeight } from './planner.js';
+import { repsAt, followSet } from './next-load.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -26,7 +27,10 @@ export const commands = {
         if (s.phase === 'ready') return false;
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
         this.play(s.done(t));
-        if (cmd.reps != null || cmd.rir != null) s.fix(s.log.length - 1, numbers);
+        if (cmd.reps != null || cmd.rir != null) {
+          s.fix(s.log.length - 1, numbers);
+          followSet(s, s.log.at(-1), this.kit);
+        }
         this.log.sets(s.log);
         return true;
       case 'number':
@@ -60,13 +64,18 @@ export const commands = {
         if (line) this.reply(line);
         return Boolean(line);
       }
+      case 'down': {
+        const line = this.nextDown();
+        if (line) this.reply(line);
+        return Boolean(line);
+      }
       case 'weight': {
         this.reply(this.weightTo(cmd.weight));
         return true;
       }
       case 'undo':
         if (s.phase === 'set' || !s.log.length) return false;
-        this.play(s.undo());
+        this.play(s.undo(t));
         return true;
       case 'finish':
         this.confirm = () => this.play(s.finish(this.now()));
@@ -91,6 +100,7 @@ export const commands = {
     const i = this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     this.session.fix(i, { reps, rir });
+    followSet(this.session, this.session.log[i], this.kit);
     this.wantReps = false;
     this.log.sets(this.session.log);
     const row = this.session.log[i];
@@ -117,7 +127,7 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '') {
+  changeWeight(dir, said = '', { aim: withAim = true } = {}) {
     const row = this.lastWork();
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
@@ -126,8 +136,19 @@ export const commands = {
     if (to == null) return dir === 'lighter' ? said || null : `Staying at ${load(row.weight)}: ${why}.`;
     if (dir === 'heavier') this.raised.add(row.ex);
     this.session.setWeight(row.ex, to);
+    const aim = withAim ? repsAt(row, to) : null;
+    if (aim) this.session.setLoad(row.ex, to, aim);
     this.loads[row.ex] = to;
-    return said || `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} next time round.`;
+    return said || `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} next time round${aim ? `, about ${aim} reps` : ''}.`;
+  },
+
+  /** "What's the next weight down?": told, not taken. @returns {string|null} */
+  nextDown() {
+    const row = this.lastWork();
+    const to = row && lighterTo(this.session, row, this.kit);
+    if (to == null) return row ? "That's as light as it goes, or that was its last set." : null;
+    const aim = repsAt(row, to);
+    return `Next one down is ${W.loadSay({ load: row.load, weight: to }, this.kit)}${aim ? `, about ${aim} reps` : ''}. Say lighter to take it.`;
   },
 
   /**

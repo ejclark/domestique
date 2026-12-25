@@ -49,8 +49,9 @@ const LABEL = "$('label').textContent";
 const MIN_FIG = 130;
 /** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0040) promises to. */
 const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
-  if ($('track') && !live.hidden && (live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
-    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + (live.scrollHeight - live.clientHeight) + ' px over, picture ' + fig + ' px)'); }`;
+  const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
+  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, picture ' + fig + ' px)'); }`;
 
 async function open(t, base) {
   await t.size({ ...VIEWPORT, height: PAGE_HEIGHT });
@@ -127,7 +128,7 @@ export async function liftTapsJob(t, base) {
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
   const tight = [];
-  for (const day of ['Day A', 'Day B', 'Day C']) {
+  for (const day of ['Easy day', 'Day A', 'Day B', 'Day C']) {
     await open(t, base);
     await t.evaluate(`(async () => {
       [...document.querySelectorAll('#week button')].find((b) => b.textContent.includes('${day}')).click();

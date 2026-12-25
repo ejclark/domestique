@@ -119,9 +119,10 @@ export function tapWay(node, move, card, dir, start = null) {
 }
 
 /** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card). */
-export function openSheet(id, { start = null } = {}) {
+export function openSheet(id, { start = null, live = false } = {}) {
   const move = moveFor(id);
   if (!move) return;
+  if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();
   $('tech-title').textContent = move.name;
   $('tech-meta').textContent = sheetMeta(move);
@@ -142,7 +143,7 @@ export function openSheet(id, { start = null } = {}) {
   }));
   $('tech-steps').replaceChildren(...steps(move).map((s) => el('li', {}, el('b', { textContent: s.label }), el('span', { textContent: ` ${s.text}` }))));
   $('tech').hidden = false;
-  $('pick').hidden = true;
+  if (!live) $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
 }
 
@@ -150,7 +151,8 @@ export function openSheet(id, { start = null } = {}) {
 export function closeSheet() {
   stopCard();
   $('tech').hidden = true;
-  $('pick').hidden = false;
+  if (document.body.dataset.sheet) delete document.body.dataset.sheet;
+  else $('pick').hidden = false;
 }
 
 /** Wire the sheet's close buttons (call once). */

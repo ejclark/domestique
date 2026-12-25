@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Several personas an agent, one solo a round [85]
 - Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
-- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
+- Look at renders, page not part; pixel diffs need a control; shoot fixed clock, animations done; deploy cards: only shot screens; one context a state [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
@@ -620,3 +620,10 @@ will be shown, and score through the app's own parts, with the old mistake and i
 without it: a tie. Reading the code as well found none of six, method or not. Nobody had been asking; that was the gap. The run with the code also
 cost three times its plan, since nothing capped what a helper could open. Rule: before writing a method, test the bare question; what was missing
 may be the asking. Cap a helper's reading by lines, not by files.
+
+## 152. Finish hung off the top of the lifting screen (Dec 24, the starter pack's first run)
+Every one-screen check passed: they measured the workout's own box, which fit. On a real page a build line and an account button stood under
+it, so the page was 76 to 115 px taller than the phone, and the start screen's scroll carried over: Finish and the progress marks were
+above the top edge. It showed on the first walk from the front door to the last set on a phone-size page. The same walk found that one set
+and Finish used up the day, a set nobody ended went silent for good, and How to do it was out of reach once a lift began. Rule: measure the
+page, not the part, with everything the page adds; and walk the whole job once, start to saved, before planning what to build.

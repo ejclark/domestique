@@ -43,7 +43,7 @@ test('the workout ends, the card waits, then fills itself; an odd set is fixed i
     await advance(1000);
   }
   assert.equal($('summary').hidden, false);
-  assert.match(said.at(-1), /^Stop and save on your watch\. Workout done\./);
+  assert.match(said.at(-1), /^Stop and save on your watch\. .*Workout done\./);
   assert.match($('watch-sum').textContent, /Its reps show up here by themselves/);
   const { log } = kept().watched;
   const work = log.findIndex((r) => r.kind === 'work');

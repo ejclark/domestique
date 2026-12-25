@@ -46,6 +46,10 @@ export const STRENGTH_SOURCES = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6370268',
     note: 'Carbone et al. 2019 review of training in an energy deficit: keeping hard resistance training (with enough protein) preserved, and in one trial gained, lean mass while fat was lost; dropping the training is what loses muscle.',
   },
+  'reps-at-weight': {
+    url: 'https://www.unm.edu/~rrobergs/478PredictionAccuracy.pdf',
+    note: 'Mayhew et al. 2008, equations that turn reps into a one-rep max on the bench press, Brzycki\'s among them (weight / (1.0278 - 0.0278 x reps)): useful estimates, better under 10 reps and too high with many. Tested on young women on one lift, so on yours it is a starting point.',
+  },
   'dumbbell-steps': {
     url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
     note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values).',
@@ -71,6 +75,7 @@ export const STRENGTH_CUES = {
   'warm-up': 'time-efficient',
   progression: 'double-progression',
   'maxed-load': 'time-efficient',
+  'reps-at-weight': 'reps-at-weight',
   'weekly-sets': 'acsm-2026',
   'indirect-half': 'dose-response',
   frequency: 'dose-response',

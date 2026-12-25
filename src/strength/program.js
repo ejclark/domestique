@@ -84,6 +84,27 @@ export const DAYS = {
   ] },
 };
 
+/**
+ * A day outside the week, for a first lift or the first one back: few lifts, one at a time. It opens with the one that
+ * needs no gear, so Start is the only thing between the lifter and the first rep; then the order moves the bench and the
+ * dials least (flat, then the incline; one dial change; warm-up and curls with the fixed dumbbells). Nothing needs the bar
+ * or a hard grip. warm: one light set before this lift, lb; light: stays at its weight today, however easy it feels.
+ */
+DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and arms', straight: true, items: [
+  S('bodyweight-squat', 3, 10, 15, 0), S('db-bench', 3, 8, 12, 20, { warm: 8 }),
+  S('row', 2, 8, 12, 15, { light: true }), S('incline-press', 3, 8, 12, 15),
+  S('curl', 2, 10, 15, 8, { light: true }),
+] };
+/** Its place in the address: strength.html?day=easy. */
+export const EASY = 'easy';
+/** This long without a lift and the start screen offers the easy day first (our own rule, not a sourced one). */
+export const AWAY_DAYS = 14;
+
+/** Did a saved workout do its day: one stopped before half its sets leaves the day still to do. */
+export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
+/** No lift done in the last two weeks. */
+export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && now - s.at < AWAY_DAYS * 86400000);
+
 /** Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. */
 export const SPLITS = {
   3: { days: ['f3a', 'f3b', 'f3c'], week: ['Mon', 'Wed', 'Fri'], label: '3 days, full body' },
@@ -158,7 +179,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
     const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
     return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets };
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, items }, kit);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
 }
 
 /**
@@ -169,6 +190,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
 export function dayFromQuery(search, days) {
   const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
   if (!v) return null;
+  if (v === EASY) return EASY;
   const order = SPLITS[days]?.days ?? [];
   if (order.includes(v)) return v;
   const k = v.length === 1 ? v.charCodeAt(0) - 97 : -1;
@@ -178,7 +200,7 @@ export function dayFromQuery(search, days) {
 /** Which day is next: the one after the last session done in this split, else the first. */
 export function nextDay(days, sessions = []) {
   const order = SPLITS[days].days;
-  const last = sessions.find((s) => order.includes(s.dayId));
+  const last = sessions.find((s) => order.includes(s.dayId) && didDay(s));
   if (!last) return order[0];
   return order[(order.indexOf(last.dayId) + 1) % order.length];
 }
