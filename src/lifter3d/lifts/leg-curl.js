@@ -20,7 +20,7 @@ export default {
   id: 'leg-curl', starts: 'bottom', faces: 'head', still: ['hips'],
   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.35 },
   bench: { incline: 0, seat: 0 }, kg: 10, muscles: ['hamstrings'],
-  gear: [{ kind: 'lever', at: lever }],
+  gear: [{ kind: 'lever', at: lever }, { kind: 'toes' }],
   track: (s) => [...lever(s).roller, 0],
   work: (s, k) => clamp(0.95 - 0.5 * k * k),
   pose: (k, { push, body }) => lying(k, push, height(body)),

@@ -61,6 +61,11 @@ export const leverOn = ({ down = 0.8, off = 0.09, side = 1, faces = 1, ...more }
   const { L, R } = solved.joints, mid = (n) => [(L[n][0] + R[n][0]) / 2, (L[n][1] + R[n][1]) / 2], K = mid('knee'), A = mid('ankle'), l = Math.hypot(A[0] - K[0], A[1] - K[1]), d = [(A[0] - K[0]) / l, (A[1] - K[1]) / l];
   // the front of a shin is on the left of the way it points when he faces the foot end
   const n = [d[1] * side * faces, -d[0] * side * faces], roller = [K[0] + d[0] * l * down + n[0] * off, K[1] + d[1] * l * down + n[1] * off];
-  const feet = [-0.1, 0.17].map((f) => [A[0] + d[0] * 0.09 + n[0] * f * side, A[1] + d[1] * 0.09 + n[1] * f * side, 0.17]); // the soles, so a picture has room for them
-  return { pivot: K, roller, feet, plates: 0.022, gap: 0.027, peg: 0.55, ...more };
+  return { pivot: K, roller, plates: 0.022, gap: 0.027, peg: 0.55, ...more };
 };
+
+// ---- on the back on the floor
+/** Where the hips go so the base of the neck stays at `neck` while the back rounds: the shoulders keep their place, the hips are what moves. */
+export function hipsUnder(body, neck, pose) { return sub(neck, solve(body.rig, { ...pose, hips: [0, 0, 0] }).joints.neck); }
+/** An arm resting on the floor beside him, palm down. */
+export const armDown = (s, x, out, { y = 0.036, turnIn = 0.15 } = {}) => reachTo([x, y, sign(s) * out], way(s, -0.2, 0.05, 1), openHand(way(s, 1, 0.13, -turnIn), way(s, 0.13, -1, -0.25), 0.06));

@@ -24,7 +24,7 @@ export default {
   id: 'leg-extension', starts: 'bottom', still: ['hips'],
   beat: { down: 2.3, turn: 0.25, up: 1.3, top: 0.4 },
   bench: SET, kg: 10, muscles: ['quads'],
-  gear: [{ kind: 'lever', at: lever }],
+  gear: [{ kind: 'lever', at: lever }, { kind: 'toes' }],
   track: (s) => [...lever(s).roller, 0],
   work: (s, k) => clamp(0.4 + 0.58 * k),
   pose: (k, { push, body }) => sitting(k, push, seat(body)),
