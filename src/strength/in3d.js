@@ -1,5 +1,5 @@
 /**
- * The 3D lifter in place of the flat figure, in a set and in the rest before one. Off unless switched on, and never needed: it is loaded
+ * The 3D lifter in place of the flat figure, in a set and in the rest before one. On since the lander took it (IN_3D), and never needed: it is loaded
  * before the workout starts, and the moment it fails to load, loses the graphics card, throws, or draws too slowly, the flat figure is back
  * in the same picture and stays for the rest of the workout. Nothing here is asked by the count, the voices or the saving.
  *
@@ -10,7 +10,7 @@
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
-export const IN_3D = false;
+export const IN_3D = true;
 export const MOVED = ['bodyweight-squat', 'curl', 'db-bench', 'incline-press', 'row'];
 
 /** Slower than this for SLOW_FOR pictures in a row, on average, and the flat figure takes over, ms a picture: about 30 a second. */

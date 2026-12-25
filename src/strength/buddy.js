@@ -366,14 +366,15 @@ export class Buddy {
   /**
    * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
    * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows. Who
-   * told how many were left spoke of a finished set, but at a guessed weight they may have stopped there.
+   * told how many were left spoke of a finished set, but at a guessed weight they may have stopped there. Who has said yes today
+   * to a set done as fast is quicker than the count: silence is no reason to take reps away.
    */
   leftAt() {
     const { got, log } = this.session;
     const row = log.at(-1);
     const { fewer } = this;
     this.settled();
-    if (!fewer && row.rir != null && !this.guessed) return;
+    if (!fewer && (this.session.couldBeAll() || (row.rir != null && !this.guessed))) return;
     if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
     Object.assign(row, { reps: Math.max(1, got), byCount: true });
     this.log.sets(log);

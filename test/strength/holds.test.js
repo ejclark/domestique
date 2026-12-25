@@ -30,9 +30,9 @@ test('Q: "10 each side" and one Done button. When do I press it?', () => {
 test('Q: "Tell me which number to put it on." The bench is said by its number, before the lift, and only when it has to move', () => {
   const day = (...ids) => ids.map((ex) => ({ ex }));
   const says = (steps) => steps.map((_, i) => benchChange(steps, i)?.say ?? '');
-  assert.deepEqual(says(day('db-bench', 'db-bench', 'row', 'curl', 'incline-press', 'incline-press', 'goblet-squat', 'triceps', 'cs-row', 'leg-curl')), ['Bench flat.', '', '', '', 'Back to 30, seat up one.', '', '', 'Back to 75.', 'Back to 45, seat flat.', 'Bench flat.']);
-  assert.deepEqual(says(day('goblet-squat', 'cs-row')), ['', 'Back to 45, seat flat.'], 'the first of the day in full: nobody knows how it was left');
-  assert.deepEqual(says(day('incline-press', 'leg-curl', 'incline-press')), ['Back to 30, seat up one.', 'Bench flat.', 'Back to 30, seat up one.'], 'back and forth: every time');
+  assert.deepEqual(says(day('db-bench', 'db-bench', 'row', 'curl', 'incline-press', 'incline-press', 'goblet-squat', 'triceps', 'cs-row', 'leg-curl')), ['Bench flat.', '', '', '', 'Back to 30. Seat to 10.', '', '', 'Back to 75.', 'Back to 45. Seat to 0.', 'Bench flat.']);
+  assert.deepEqual(says(day('goblet-squat', 'cs-row')), ['', 'Back to 45. Seat to 0.'], 'the first of the day in full: nobody knows how it was left');
+  assert.deepEqual(says(day('incline-press', 'leg-curl', 'incline-press')), ['Back to 30. Seat to 10.', 'Bench flat.', 'Back to 30. Seat to 10.'], 'back and forth: every time');
 });
 
 test('a lift drawn on a bench has a number for it, a number the bench has', () => {
