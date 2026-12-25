@@ -87,6 +87,36 @@ export function ik(a, target, l1, l2, bend, maxFlex = 180) {
   return [mid, add(a, mul(u, d))];
 }
 
+/**
+ * An arm that opens out of the side view, solved in depth. z runs out from the
+ * shoulder joint to the lifter's own side; it isn't drawn, but it is why the
+ * upper arm looks shorter than it is. A side view on its own can't tell elbows
+ * at the ribs from elbows out, so a press says how far they open:
+ *   open  degrees between the upper arm and the torso at the bottom (0 along the ribs, 90 a T)
+ *   dip   degrees the elbow drops behind the body there
+ *   k     how far down the rep is, 0..1; the hand goes straight from over the shoulder to the bottom
+ *   top   [up, out]: how high over the shoulder joint, and how far out, the hand starts
+ * The forearm stays upright from the side the whole way, so the elbow is right under the hand.
+ * @returns {{ elbow: number[], wrist: number[], z: { elbow: number, wrist: number } }}
+ */
+function openArm(shoulder, torso, face, { open, dip = 0, k = 1, top = [54.7, 2], nudge = [0, 0] }) {
+  const [t, o, d] = [unit(torso), rad(open), rad(dip)];
+  const belly = mul([-t[1], t[0]], face);
+  const flat = Math.cos(o); // the angle to the torso is the whole angle, the drop included
+  const out = Math.sqrt(Math.max(1 - flat ** 2 - Math.sin(d) ** 2, 0));
+  const low = [0, 1].map((i) => (-t[i] * flat - belly[i] * Math.sin(d)) * SEG.upper);
+  const hand = [lerp(0, low[0], k), lerp(-top[0], low[1] - SEG.fore, k), lerp(top[1], out * SEG.upper, k)];
+  // right under the hand from the side: where the two circles of upper arm and forearm meet, the outer one of the two
+  const r = Math.sqrt(Math.max(SEG.upper ** 2 - hand[0] ** 2, 0));
+  const D = Math.min(Math.hypot(hand[1], hand[2]), r + SEG.fore - 0.01);
+  const x = (D * D + r * r - SEG.fore ** 2) / (2 * D);
+  const h = Math.sqrt(Math.max(r * r - x * x, 0));
+  const [uy, uz] = [hand[1] / Math.hypot(hand[1], hand[2]), hand[2] / Math.hypot(hand[1], hand[2])];
+  const elbow = [hand[0], uy * x + uz * h, uz * x - uy * h];
+  const at = (v) => add(add(shoulder, [v[0], v[1]]), nudge);
+  return { elbow: at(elbow), wrist: at([hand[0], uy * D]), z: { elbow: elbow[2], wrist: uz * D } };
+}
+
 /** How far a foot is turned off its shin, in degrees (ANKLE_LIMITS). */
 export function footOff(foot, knee, ankle, face) {
   const shin = (Math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]) * 180) / Math.PI;
@@ -131,8 +161,9 @@ export function joints(pose) {
     const foot = footAngle(L.foot, knee, ankle, face);
     const fd = [Math.cos(rad(foot)), Math.sin(rad(foot))];
     // elbow: set by tween.js while an arm swings out of the side view (it looks shorter, its elbow coming at you)
-    const [elbow, wrist] = A.elbow ? [A.elbow, A.wrist] : ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
-    return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), foot, elbow, wrist };
+    const opened = A.press && !A.elbow ? openArm(shoulder, sub(shoulder, mid), face, A.press) : null;
+    const [elbow, wrist] = opened ? [opened.elbow, opened.wrist] : A.elbow ? [A.elbow, A.wrist] : ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
+    return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), foot, elbow, wrist, ...(opened ? { z: opened.z, open: A.press.open } : {}) };
   };
   return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
 }
@@ -173,14 +204,21 @@ export function partPoint(j, part, side = 'near') {
 /** Blend two poses (t 0..1); limbs are re-solved, so lengths hold. */
 export function blend(a, b, t) {
   const lg = (x, y) => ({ ankle: lerp2(x.ankle, y.ankle, t), foot: lerp(x.foot, y.foot, t), bend: x.bend, free: x.free && y.free });
-  const am = (x, y) => ({ wrist: lerp2(x.wrist, y.wrist, t), bend: x.bend, free: x.free && y.free });
-  return {
+  const am = (x, y) => ({ wrist: lerp2(x.wrist, y.wrist, t), bend: x.bend, free: x.free && y.free, ...(x.press && y.press ? { press: between(x.press, y.press, t) } : {}) });
+  const p = {
     face: a.face, hip: lerp2(a.hip, b.hip, t), lean: lerp(a.lean, b.lean, t),
     upper: lerp(a.upper ?? a.lean, b.upper ?? b.lean, t), head: lerp(a.head ?? 0, b.head ?? 0, t),
     legs: { near: lg(a.legs.near, b.legs.near), far: lg(a.legs.far, b.legs.far) },
     arms: { near: am(a.arms.near, b.arms.near), far: am(a.arms.far, b.arms.far) },
   };
+  if (p.arms.near.press || p.arms.far.press) { // the hand is where the opened arm puts it, not halfway between two marks
+    const j = joints(p);
+    for (const s of ['near', 'far']) if (p.arms[s].press) p.arms[s].wrist = j[s].wrist;
+  }
+  return p;
 }
+/** Two presses, part way: numbers go across, the rest is the first's. */
+const between = (a, b, t) => ({ ...a, open: lerp(a.open, b.open, t), dip: lerp(a.dip ?? 0, b.dip ?? 0, t), k: lerp(a.k ?? 1, b.k ?? 1, t), nudge: lerp2(a.nudge ?? [0, 0], b.nudge ?? [0, 0], t) });
 
 /** The look the figure wears (look.js): { side, front, mark } or null for the plain one drawn here. */
 let skin = null;

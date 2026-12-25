@@ -165,7 +165,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
     assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
     assert.match(m.cards.start.say, /elbows about 45° from your sides/);
-    assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
+    assert.equal(m.cards.bottom.inset.label, `✓ elbows ${m.second?.open ?? 45}°`, `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
     assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);

@@ -16,6 +16,7 @@ import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
+import { aboveView, aboveSvg } from '../../src/strength/above.js';
 import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
@@ -173,6 +174,24 @@ test('a set draws its rep once: the second time round is the same frames, and a 
     return first;
   });
   assert.notEqual(frame(m, 0.7), one, 'the plain look draws its own');
+});
+
+test('the bench press opens its elbows: the technique sheet’s points, both views from the same arm', () => {
+  const m = MOVES['db-bench'];
+  // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 24)
+  const sheet = [[1, [108, 106.8], [108, 133.8], 20.6, 20.6, 50], [0.75, [112.5, 98.4], [112.5, 124.1], 24.2, 16, 61], [0.5, [117, 90], [117, 114.5], 22.8, 11.3, 71], [0.25, [121.5, 81.7], [121.5, 106.5], 17.3, 6.7, 81], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
+  for (const [t, wrist, elbow, eOut, hOut, deg] of sheet) {
+    const j = jointsOf(m, t);
+    assert.ok(len(sub(j.near.wrist, wrist)) < 0.3 && len(sub(j.near.elbow, elbow)) < 0.3, `${t}: ${j.near.wrist} ${j.near.elbow}`);
+    assert.ok(Math.abs(j.near.z.elbow - eOut) < 0.3 && Math.abs(j.near.z.wrist - hOut) < 0.3, `${t}: how far out`);
+    assert.ok(Math.abs((Math.acos((j.shoulder[0] - j.near.elbow[0]) / 28) * 180) / Math.PI - deg) < 1.5, `${t}: the angle to the torso`);
+  }
+  for (const [t, end] of [[0, false], [1, true]]) {
+    const words = aboveView(m, jointsOf(m, t)).filter((p) => p.k === 'text').map((p) => p.s);
+    assert.equal(words.includes('50°'), end, 'the number is there at the bottom, where it matters');
+  }
+  assert.doesNotMatch(inInk(() => aboveSvg(m, 0.5)), /NaN|undefined/);
+  assert.equal(aboveSvg(MOVES.curl, 0.5), '', 'a lift the side view shows whole has no second one');
 });
 
 test('a lifter at rest is still: the same picture every time, tails tucked when lying back', () => inInk(() => {

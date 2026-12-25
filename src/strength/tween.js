@@ -127,8 +127,10 @@ export function tween(a, b, u) {
   if (still('shoulder')) {
     const shoulder = joints(p).shoulder;
     for (const s of SIDES) {
-      // an arm raised out of the side view at one end (free) swings toward you: seen from the side, straight across
-      if (a.arms[s].free || b.arms[s].free) { Object.assign(p.arms[s], { free: true, elbow: lerp2(ja[s].elbow, jb[s].elbow, u), wrist: lerp2(ja[s].wrist, jb[s].wrist, u) }); continue; }
+      const [pa, pb] = [a.arms[s].press, b.arms[s].press];
+      if (pa && pb) continue; // blend() solved it in depth
+      // an arm raised out of the side view at one end (free, or a press's open elbow) swings toward you: seen from the side, straight across
+      if (a.arms[s].free || b.arms[s].free || pa || pb) { Object.assign(p.arms[s], { free: true, elbow: lerp2(ja[s].elbow, jb[s].elbow, u), wrist: lerp2(ja[s].wrist, jb[s].wrist, u) }); continue; }
       const arc = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], shoulder, u);
       p.arms[s].wrist = overhead(ja, jb, s) ? lerp2(arc, p.arms[s].wrist, UPRIGHT) : arc;
     }
