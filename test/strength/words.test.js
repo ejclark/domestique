@@ -51,7 +51,7 @@ test('P-41: every set start says how close to stop, not only the first (Go plus 
 test('next-time words for up, hold and maxed lifts', () => {
   const ex = { load: 'one', high: 12 };
   assert.equal(nextText({ action: 'up', from: 35, weight: 40, reps: 8 }, ex), 'Up next time: 35 lb dumbbell → 40 lb dumbbell, aim for 8 reps');
-  assert.equal(nextText({ action: 'hold', from: 35, weight: 35, reps: 11, why: 'short' }, ex), 'Same weight next time (35 lb dumbbell), aim for 11 reps: not every set reached 12');
+  assert.equal(nextText({ action: 'hold', from: 35, weight: 35, reps: 11, why: 'short' }, ex), 'Same weight next time (35 lb dumbbell), aim for 11 reps');
   assert.match(nextText({ action: 'hold', from: 35, weight: 35, reps: 12, why: 'too-close' }, ex), /closer to failure than planned/);
 });
 

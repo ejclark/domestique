@@ -20,7 +20,8 @@ lost 18 of 34 lines, asked for repeats and shorter sentences, and was dropped af
 ## Decision
 - **The phone runs the workout; Claude only talks.** Sets, loads, rests and commands work with no key and no signal.
   Claude answers in fields (words, sets told, lighter or heavier, more rest or skip, is this feedback) and
-  `buddy-plan.js` decides what a field may do: down is always allowed, up only by the program's own rule, never past it.
+  `buddy-plan.js` decides what a field may do: down is always allowed, up only by the program's own rule, never past it. (Dec 24: while a weight is still a
+  starting guess, a number the lifter states themself goes, up or down, on every set; Claude's own ask still follows the rule.)
 - **Pain, dizziness and a stuck rep are read on the phone first** (`buddy-safety.js`), from the first words, before the
   sentence is finished, with no call. A false alarm costs one short question.
 - **The lifter always wins the floor.** Their first words cut the buddy off, cues wait until they finish, and the rest

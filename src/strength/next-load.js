@@ -42,7 +42,7 @@ export function nextLoads(session, row, kit) {
   if (!row || row.kind !== 'work' || row.rir == null || ['body', 'band'].includes(row.load)) return [];
   const plan = later(session, row.ex);
   if (!plan) return [];
-  const up = mayGoUp(session, row, kit, session.raised).to;
+  const up = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low).to; // on a starting guess the step up is there every set: theirs to tap
   const weights = new Set([lighterTo(session, row, kit), row.weight, up, plan.weight].filter((w) => w != null));
   if (weights.size < 2) return [];
   return [...weights].sort((a, b) => a - b).map((weight) => ({

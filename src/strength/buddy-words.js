@@ -57,6 +57,9 @@ export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, form
 /** How far to go, in the program's numbers. */
 export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
+/** What to do to the bench before a lift that needs it changed: the gear waits on this, so it is said as the rest starts. */
+const BENCH = { 'incline-press': 'Raise the bench back.' };
+
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.
  * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, changed: boolean}} o
@@ -64,7 +67,8 @@ export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Sto
 export function restLine({ sec, next, kit, move, gate, changed }) {
   const name = lower(liftName(next));
   if (sec <= 20) return gate ? `Now ${name}, ${loadSay(next, kit)}. Say ready when you're set.` : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
-  return sentence(`Rest ${sec}.`, gate ? `${upper(name)} next, ${loadSay(next, kit)}.` : changed ? `Next one's ${loadSay(next, kit)}.` : move ? `Then ${name}.` : '');
+  const bench = move && next.set === 1 ? BENCH[next.ex] ?? '' : '';
+  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench) : changed ? `Next one's ${loadSay(next, kit)}.` : move ? `Then ${name}.` : '');
 }
 
 /** Ten seconds out. */
@@ -93,6 +97,9 @@ export const againLine = (step, kit) => `${upper(lower(liftName(step)))}, ${load
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');
+
+/** A count, said back with the next set it leads to. @param {{reps: number, rir: number|null, next: object|null}} o */
+export const countLine = ({ reps: n, rir, next }, kit) => `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}. ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : 'Got it.'}`;
 
 /** After the workout: the last chance to say what should change. */
 export const WRAP_LINE = "Anything you'd change for next time? Say it now and it goes in the report. Otherwise we're done.";

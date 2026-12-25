@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DAYS, EASY, resolveDay, nextDay, dayFromQuery, longAway, AWAY_DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
 import { buildSteps, estimates, leftSec, workSets } from '../../src/strength/planner.js';
@@ -76,7 +77,7 @@ test('Q: "Rest or go?" Rest counts down, the last ten seconds say get set, and t
   g.set();
   const look = () => liveView(g.s.view(g.now()));
   assert.deepEqual([look().label, look().soon], ['Rest', false]);
-  g.wait(79.9);
+  g.wait(34.9); // 45 s between the bodyweight sets that warm up
   assert.deepEqual([look().label, look().soon], ['Rest', false]);
   g.wait(0.1);
   assert.deepEqual([look().label, look().soon], ['Get set', true]);
@@ -84,6 +85,12 @@ test('Q: "Rest or go?" Rest counts down, the last ten seconds say get set, and t
   assert.equal(go.type, 'go');
   assert.equal(speechFor(go).chime, 'lift');
   assert.equal(look().screen, 'set');
+});
+
+test('Q: "Why am I standing around after squats with no weight?" 45 s between those, the full rest before and between the presses', () => {
+  const rests = buildSteps(easy, { kit }).map((x) => [x.ex, x.kind, x.restSec]);
+  assert.deepEqual(rests.filter(([ex]) => ex === 'bodyweight-squat').map(([, , r]) => r), [45, 45, 90]);
+  assert.deepEqual(rests.filter(([ex, kind]) => ex === 'db-bench' && kind === 'work').map(([, , r]) => r), [90, 90, 90]);
 });
 
 test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, three times, then lets be', () => {
@@ -264,4 +271,28 @@ test('Q: "The phone slept in the middle of a set." One call when it wakes, not t
   g.s.tick(g.now());
   const late = g.now() + 600 * SEC;
   assert.deepEqual([1, 2, 3].flatMap((k) => g.s.tick(late + k * 250)).map((e) => e.type), ['set-long']);
+});
+
+test('Q: "From the bench: rest or go?" the first word says it, a set, a rest and the end each', () => {
+  const { s, now } = under();
+  assert.match(liveView(s.view(now())).label, /^Go · Set 1 of 3$/);
+  s.done(now());
+  assert.equal(liveView(s.view(now())).label, 'Rest');
+  const last = under();
+  last.to('curl');
+  last.set({ rir: 3 });
+  last.s.skipRest();
+  last.s.done(last.now());
+  const end = liveView(last.s.view(last.now()));
+  assert.equal(end.screen, 'checkin');
+  assert.equal(end.left, 'All sets done', 'no minutes left once the sets are');
+});
+
+test('Q: "Does it fit the TV with my phone on its side?" its own sheet, sized by the height that is really there', () => {
+  const css = readFileSync(new URL('../../strength-wide.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
+  const sheets = [...page.matchAll(/href="([\w-]+\.css)"/g)].map((m) => m[1]);
+  assert.ok(sheets.indexOf('strength-wide.css') > sheets.indexOf('strength.css'), 'after the sheet it changes');
+  assert.doesNotMatch(css, /\d(?!d)vh/, "vh counts the room under Chrome's address bar; dvh does not");
+  assert.equal(css.replace(/\/\*[\s\S]*?\*\//g, '').split('@media')[0].trim(), '', 'nothing here touches the phone held upright');
 });

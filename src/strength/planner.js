@@ -78,7 +78,7 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
   for (const g of groups(workout.items, superset)) {
     if (g.length === 1) {
       if (warmup) steps.push(...oneWarm(g[0], kit));
-      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: TIMING.REST_STRAIGHT });
+      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: workout.straight && EXERCISES[g[0].ex].load === 'body' && s < g[0].sets ? TIMING.WARM_REST : TIMING.REST_STRAIGHT }); // an easy day's bodyweight sets are there to warm up
       continue;
     }
     const [a, b] = g;

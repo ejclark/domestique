@@ -50,6 +50,9 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
 - **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
+- **Energy** after a workout (`energy-ui.js`): one tap, 1 (drained) to 5 (charged), or none; the workout is saved before it
+  shows. Our own scale, for comparing with yourself. It and the tape readings live in a value of their own on this phone
+  (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
@@ -97,10 +100,14 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 ### The gym buddy (ADR 0038)
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
 rest once there's breath. Talk over it any time.
-- **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "too heavy", "make it 20", "skip", "more time",
+- **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
   "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep.
 - **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
+- **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time
+  starts from what was really lifted. The first number in "8 of 10" is the reps done. Counts and weights are said back at once, with no call to Claude. A
+  number that could be pounds or reps ("let's do 10") gets "Is that pounds or reps?", and over 20 is never taken for reps unless it says so. "20 pounds" just
+  after the buddy said it is taken for the speaker, not the lifter.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.

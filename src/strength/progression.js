@@ -52,8 +52,10 @@ export function nextTime(item, sets, kit) {
   const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
   const fewest = Math.min(...sets.map((s) => s.reps));
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
-  if (!topAll || tooClose) return hold;
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
+  // a starting guess that left 4 or more in the tank on every set was too light: that is what the guess is for
+  if (item.guess && !item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  if (!topAll || tooClose) return hold;
   if (up != null) return { action: 'up', weight: up, reps: item.low, from };
   const stage = ceilingStage({ tempo: false, ...item, sets: item.sets ?? 3 }, ex);
   const max = { action: 'max', weight: from, from, stage };

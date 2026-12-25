@@ -34,6 +34,12 @@ export class Echo {
     return Boolean(l) && w.length > 0 && w.filter((x) => l.words.includes(x)).length / w.length >= 0.6;
   }
 
+  /** Did it say these very words, in a row, in the last few seconds? @param {string} text */
+  lately(text) {
+    const w = normal(text);
+    return this.lines.some((l) => this.now() - l.at < KEEP_MS && ` ${l.words.join(' ')} `.includes(` ${w} `));
+  }
+
   /**
    * What is left of a heard line once the buddy's own words are taken out.
    * @param {string} text @param {{over?: boolean}} [o] over: the buddy was speaking during it, so a short line made only of its words is an echo too

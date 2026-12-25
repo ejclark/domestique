@@ -35,6 +35,7 @@ import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
+import { setupEnergy } from './energy-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines } from './open-lift.js';
 import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
@@ -59,6 +60,8 @@ const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
 
 const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
+
+const energy = setupEnergy({ storage: phone, host: $('energy') });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
@@ -346,9 +349,11 @@ function loop() {
 /** The clock ran out by itself: GO over the whole screen, since nobody is standing at it. A tap, or two and a half seconds, and it is gone. */
 const GO_MS = 2500;
 let goAt = 0;
+/** The phone on its side, filling a TV (strength-wide.css): the next lift already moves on the left while the clock runs. */
+const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches);
 function flashGo(now) {
   goAt = now;
-  $('go-lift').textContent = liftName(run.session.step);
+  $('go-lift').textContent = `${liftName(run.session.step)} · ${run.session.step.reps} reps`;
   $('go').hidden = false;
 }
 const goOff = () => { $('go').hidden = true; };
@@ -405,7 +410,8 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  showDemo(isSet ? v.step.ex : null); // the weight is the big number under it
+  const ahead = vm.screen === 'rest' && !vm.ask && wide();
+  showDemo(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number under it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen !== 'rest') $('next-pics').hidden = true;
@@ -414,7 +420,7 @@ function draw() {
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
     $('why-rest').textContent = vm.ask ? '' : vm.why;
-    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask });
+    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead });
     const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
@@ -580,6 +586,7 @@ function end() {
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
   $('sum-cheer').textContent = cheer;
+  energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
   $('sum-saved').textContent = vm.saved;
