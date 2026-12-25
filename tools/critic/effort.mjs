@@ -3,7 +3,7 @@
  * Does he carry the weight, or do only his arms move? (ADR 0090.) One question about movement, because no still can answer it: a rep in even steps
  * of time, a picture of what moved at all, and the speed as plain code measured it. One clip, or two versions side by side without saying which is newer.
  *
- *   node tools/critic/effort.mjs curl.mp4 [curl-new.mp4] [--lift curl] [--from 0] [--rep 4]     prints the one line for a fresh helper
+ *   node tools/critic/effort.mjs curl.mp4 [curl-new.mp4] [--lift curl] [--from 0] [--rep 4[,4.8]]     prints the one line for a fresh helper
  *   node tools/critic/effort.mjs record                                                         what it saw, and which one carries the weight better
  */
 import { execFileSync } from 'node:child_process';
@@ -51,14 +51,14 @@ function pictures(file, name, from, long) {
   return pace(step);
 }
 
-/** @param {{names: string[], paces: number[][], long: number, about: string, dir: string, out: string}} o */
+/** @param {{names: string[], paces: number[][], long: number|number[], about: string, dir: string, out: string}} o */
 export const effortPrompt = ({ names, paces, long, about, dir, out }) => `Read only the files named here. You have coached lifting for twenty years, and you can tell from across the room whether a weight is heavy for someone.
 
 ${names.length > 1 ? 'Two versions of the same lift, A and B. You are not told which is newer or which anybody likes.' : 'One lift, drawn by a computer.'} ${about}
 ${EFFORT}
 
 Open in this order, from ${dir}/:
-${names.map((n) => `- ${n}-rep.png: one rep as twelve frames in even steps of time (${(long / 12).toFixed(2)} s apart), so what stands close together moved slowly\n- ${n}-moved.png: what moved at all in that rep: white moved much, black stood still`).join('\n')}
+${names.map((n, i) => `- ${n}-rep.png: one rep as twelve frames in even steps of time (${([long].flat()[i] ?? [long].flat()[0]).toFixed(1)} s in all), so what stands close together moved slowly\n- ${n}-moved.png: what moved at all in that rep: white moved much, black stood still`).join('\n')}
 ${names.map((n, i) => `Speed of ${n} along the rep in twenty even steps, 100 is its fastest: ${paces[i].join(' ')}`).join('\n')}
 
 For each, go over these six and say what you see and in which frame, then "carried", "dead" or "overdone":
@@ -85,12 +85,12 @@ function main(argv) {
     if (a.better) lines.push(`Better: ${who[a.better] ? basename(who[a.better]) : a.better}. ${a.why}`);
     return [...lines, `First: "${a.first}"`, ...(a.knew?.length ? [`(It had heard: ${a.knew.join('; ')})`] : [])].join('\n');
   }
-  const from = Number(opt('--from', 0)), long = Number(opt('--rep', 4)), lift = opt('--lift', '');
+  const from = Number(opt('--from', 0)), reps = String(opt('--rep', 4)).split(',').map(Number), lift = opt('--lift', '');
   if (!argv.length || argv.length > 2 || !argv.every((f) => existsSync(f))) throw new Error('name one clip, or two versions of it');
   mkdirSync(DIR, { recursive: true });
-  const order = argv.length === 2 && randomInt(2) ? [argv[1], argv[0]] : argv;
+  const turned = argv.length === 2 && randomInt(2), [order, long] = [argv, argv.map((_, i) => reps[i] ?? reps[0])].map((x) => (turned ? [...x].reverse() : x));
   const names = ['A', 'B'].slice(0, order.length);
-  const paces = order.map((f, i) => pictures(f, names[i], from, long));
+  const paces = order.map((f, i) => pictures(f, names[i], from, long[i]));
   const facts = lift && existsSync(join(FACTS, `${lift}.txt`)) ? `What is true of this lift: ${readFileSync(join(FACTS, `${lift}.txt`), 'utf8').trim()}` : '';
   writeFileSync(key, JSON.stringify(Object.fromEntries(order.map((f, i) => [names[i], f]))));
   writeFileSync(answer, '{}');

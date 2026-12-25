@@ -83,6 +83,8 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
   too faint and passes the six newer clips.
 - **What a still can't show:** `tools/critic/effort.mjs` asks one thing, does he carry the weight or do only his arms move, on a rep in even steps of time, a picture of what moved at all, and its
   speed. Old against new, blind. On a curl that had been called robotic it said why: fastest exactly where a curl is hardest. Given one clip twice, it found no difference.
+- **The quick look:** `tools/critic/quick.mjs` is for a draft somebody waits for: settled rules by plain code on the open page, then one helper with a list of requirements, worst three, under a minute.
+  On its first two start screens it found what the makers had not: lit muscles without a name, named muscles not lit, shares that add up to 85%.
 - **What sits inside the body:** ten questions about a squat's picture missed both things the owner said first: the hips turn in the wrong place, and the trunk is one stiff piece.
   `tools/critic/joints.mjs <lift>` reads the 3D lifter's own joints, for free: hip joints 5 cm too far back against 11 measured adults, a low back that bends 0 degrees where 23 lifters bend 18.
   With `--look` it draws the joints over the deepest frame for one helper. A trial with only those numbers changed won a blind comparison, 6 of 10 against 4.

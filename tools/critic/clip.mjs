@@ -35,7 +35,7 @@ const add = (row) => { mkdirSync(dirname(LEDGER), { recursive: true }); appendFi
 const puppeteer = () => { const d = join(homedir(), '.cache/puppeteer/chrome'); return existsSync(d) ? readdirSync(d).map((v) => join(d, v, 'chrome-linux64/chrome')).find(existsSync) : null; };
 
 /** Open a page as his TV would show it: its picture, and what stands on it. Chrome is driven by the repo's own tools, wherever this file was copied to. */
-async function page(file, out) {
+export async function page(file, out, later = []) {
   const near = fileURLToPath(new URL('../e2e/run.mjs', import.meta.url));
   const tools = [near, resolve('tools/e2e/run.mjs')].find(existsSync);
   if (!tools) throw new Error('to open a page, run this inside a checkout of the repo (or hand it a picture)');
@@ -51,6 +51,7 @@ async function page(file, out) {
     await new Promise((ok) => setTimeout(ok, 1500));
     const f = await p.evaluate(`(${facts})()`);
     writeFileSync(out, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+    for (const [name, wait] of later) { await new Promise((ok) => setTimeout(ok, wait)); writeFileSync(name, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); }
     return f;
   } finally { await browser.stop(); }
 }

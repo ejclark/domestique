@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches } from '../tools/critic/rules.mjs';
+import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches, weekRule } from '../tools/critic/rules.mjs';
 import { codeHash, colors, empty, unlike } from '../tools/critic/frames.mjs';
 import { BODY, LAYERS, PLAN_WAYS, VERSION, WAYS, clipPrompt, layerOf } from '../tools/critic/clips.mjs';
 import { mayShow, olderPasses, readClip } from '../tools/critic/clip.mjs';
@@ -37,7 +37,7 @@ test('a set screen: no buttons, next to no words, the lifter the biggest thing',
   assert.deepEqual(names(screenRules(page({ drawings: [0.12], beside: 0.17 }), 'set')), ['the lifter is the biggest thing']);
   assert.deepEqual(names(screenRules(page({ words: LIMITS.words.set + 1 }), 'set')), ['next to no words']);
   assert.deepEqual(names(screenRules(page({ small: [[12, 'lb']] }), 'set')), ['readable from 3 m']);
-  assert.deepEqual(names(screenRules(page({ buttons: [button('More rest', { lines: 2 }), button('Skip rest')] }), 'start')), ['buttons of a row are alike']);
+  assert.deepEqual(names(screenRules(page({ buttons: [button('More rest', { lines: 2 }), button('Skip rest')] }), 'page')), ['buttons of a row are alike']);
 });
 
 test('he never sees the same file again, nor the same topic twice running', () => {
@@ -96,11 +96,11 @@ test('the setup question holds our words and drawing against the maker, for ever
 });
 
 test('the working muscle shows from the first half second, and grows with the load', () => {
-  const clip = (bright) => ({ cuts: [], seam: 0, step: [1], fps: 10, table: { green: bright.map((b) => ({ part: 0.005, bright: b })) } });
+  const clip = (bright, hue = 'purple') => ({ cuts: [], seam: 0, step: [1], fps: 10, table: { [hue]: bright.map((b) => ({ part: 0.005, bright: b })) } });
   const wave = (lo, hi) => Array.from({ length: 80 }, (_, i) => lo + ((hi - lo) * (1 - Math.cos((i / 40) * 2 * Math.PI))) / 2);
   const rules = (m) => motionRules(m, 'lesson').map((r) => r.rule);
   assert.deepEqual(rules(clip(wave(0.5, 0.8))), []);
-  assert.deepEqual(rules(clip(wave(0.34, 0.8))), ['the muscle shows from the start']);
+  assert.deepEqual(rules(clip(wave(0.34, 0.8), 'green')), ['green means good form', 'the muscle shows from the start']);
   assert.deepEqual(rules(clip(wave(0.6, 0.62))), ['color follows the load']);
 });
 
@@ -126,4 +126,28 @@ test('joints: a back that never bends in a squat and hips out of place are caugh
   assert.match(said({ hips: [[0.106, 0, 0], [-0.106, 0, 0]] }), /106 mm out.*too far out/);
   assert.match(said({ front: 0.117 }), /49 mm too far back/);
   assert.match(jointsPrompt({ id: 'goblet-squat', dir: '/x', out: '/x/a.json' }), /goblet squat[\s\S]*"knew"/);
+});
+
+test('what the owner settled about words, days and steps is plain code, and a clean page passes', () => {
+  const rule = (o, role = 'start') => names(screenRules(page({ says: 'Upper body. Start', ...o }), role));
+  assert.deepEqual(rule({ week: ['today', 'sat', 'sun', 'mon', 'tue'], today: 5, steps: [['Sit tall', 'Elbows in', 'Press up']] }), []);
+  assert.deepEqual(rule({ week: ['mon', 'tue', 'wed', 'thu', 'fri'], today: 5 }), ['the week rolls, today first']);
+  assert.equal(weekRule(['fri', 'sat', 'sun', 'mon', 'tue'], 5), null);
+  assert.match(weekRule(['fri', 'sun', 'sat', 'mon', 'tue'], 5), /out of order/);
+  assert.deepEqual(rule({ says: 'One lift at a time' }), ['no filler words']);
+  assert.deepEqual(rule({ says: 'As on Strava' }), ['no other app on it']);
+  assert.deepEqual(rule({ steps: [['a', 'b', 'c', 'd']] }), ['three short steps']);
+  assert.deepEqual(rule({ scrolls: ['Leg day'] }), ['nothing to scroll']);
+  assert.deepEqual(rule({ over: ['"Rep 8" and "30 lb"'] }), ['words never overlap']);
+});
+
+test('the quick look: every requirement is asked by number, and the worst three come back', async () => {
+  const { asks, quickPrompt, readQuick } = await import('../tools/critic/quick.mjs');
+  const list = asks('# Title\n- The rest shows what is next | a timer app | words\n\n2. One number is the biggest | a bike | letters\n');
+  assert.deepEqual(list, ['The rest shows what is next | a timer app | words', 'One number is the biggest | a bike | letters']);
+  assert.deepEqual(asks('- REST: a | b\n- FINISH: c | d\n- ALL: e\n- f', 'end'), ['FINISH: c | d', 'ALL: e', 'f']);
+  assert.match(quickPrompt({ dir: '/x', role: 'rest', ask: 'What next?', list, shots: ['a.png'], out: '/x/a.json' }), /R2\. One number/);
+  const said = readQuick({ worst: ['a', 'b', 'c', 'd'], fails: { R2: 'three are as big' }, first: 'Why so small?', answer: 'rest' }, list);
+  assert.equal(said.worst.length, 3);
+  assert.deepEqual(said.fails, ['One number is the biggest: three are as big']);
 });
