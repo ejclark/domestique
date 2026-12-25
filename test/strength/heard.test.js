@@ -78,7 +78,11 @@ test('"I\'m going to lift 25": the weight in their hands, as digits or words, an
   all(["let's do thirty", "I'll go 30", 'give me thirty'], { type: 'weight', weight: 30 });
   all(["I'm going to lift 22.5", "I'll use twenty two and a half", 'going with 22 1/2 pounds'], { type: 'weight', weight: 22.5 });
   all(['start me at seventeen and a half', "I'm using 17.5", 'going with seventeen point five'], { type: 'weight', weight: 17.5 });
-  all(['25 pounds', 'twenty five pounds', '25 pounds each hand'], { type: 'weight', weight: 25, bare: true });
+  all(['25 pounds', 'twenty five pounds', 'the 25s'], { type: 'weight', weight: 25, bare: true });
+  all(['25 pounds each hand', '25 in each hand', 'twenty five each', '25 a side', '25 a hand', '25s in both hands'], { type: 'weight', weight: 25, bare: true, each: true });
+  all(['forties', 'the forties'], { type: 'weight', weight: 40, bare: true });
+  all(['ten each', 'ten a side'], { type: 'unclear', n: 10, each: true }); // reps on one arm, or pounds
+  all(['same as last time', 'same weight as last time', 'the usual', 'same as before', 'like last time'], { type: 'same' });
   all(['I used 25', 'that was 25 pounds', 'I went with twenty five'], { type: 'used', weight: 25 });
 });
 

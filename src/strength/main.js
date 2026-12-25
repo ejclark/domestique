@@ -42,7 +42,7 @@ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
-import { asksUsual, setupUsual } from './usual-ui.js';
+import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
 import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
@@ -495,7 +495,7 @@ function checkFor(session) {
     draw();
   };
   return {
-    asks: asksUsual(vm.workout, store.data.usual),
+    asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {

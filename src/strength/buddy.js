@@ -14,7 +14,7 @@ import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
-import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn } from './heard.js';
+import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
 import { speechMs } from '../director.js';
@@ -505,7 +505,7 @@ export class Buddy {
   /** Only an answer, just after the coach's own question: "two", "about three left", "yes". On a call it would come with more around it. */
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
-    if (this.checking && startsLight(text)) return true;
+    if (this.checking && !this.hurt?.open && (startsLight(text) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (t - this.askedAt > ANSWER_MS || normal(text).split(' ').length > 4) return false;
     if (this.hurt?.open) return plainHurt(text);
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;

@@ -8,6 +8,8 @@ import { gym } from '../strength/buddy-gym.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { dayPlan, effortOf, goEasy } from '../../src/strength/build-up.js';
 import { buildSteps } from '../../src/strength/planner.js';
+import { asksAgain } from '../../src/strength/usual-ui.js';
+import { EASY } from '../../src/strength/program.js';
 import { isOffDay, parseHeard, usualIn } from '../../src/strength/heard.js';
 import { nextForWorkout } from '../../src/strength/progression.js';
 import { Session } from '../../src/strength/session.js';
@@ -44,6 +46,47 @@ test('Q: "The laptop is across the room. Can I just tell it what I lift?" One qu
   await g.say('coach ready');
   assert.equal(g.session.phase, 'set');
 });
+
+test('Q: "Forty in each hand." I answered what it asked, so why would I say bench again?', async () => {
+  for (const [line, lb] of [['forty in each hand', 40], ['forty each', 40], ['forties', 40], ['the forties', 40], ['forty a side', 40], ['about forty', 40], ['forty pounds', 40], ['I usually do around forty for ten', 40], ['thirty five or forty', 35], ['twenty two and a half', 22.5], ['twenty each', 20]]) {
+    const g = await room();
+    await g.say(line);
+    await g.wait(14);
+    assert.deepEqual(g.seen.usual, { 'db-bench': lb }, line);
+    assert.equal(bench(g).at(-1), lb, line);
+  }
+});
+
+test('Q: "Same as last time." There is no last time yet: it starts light, and says so', async () => {
+  const g = await room();
+  await g.say('same as last time');
+  await g.wait(14);
+  assert.deepEqual(g.seen.usual, null);
+  assert.equal(bench(g).at(-1), 20);
+  assert.doesNotMatch(g.all().split('\n').slice(1).join('\n'), /usually lift/, 'and it is not asked twice');
+});
+
+test('Q: "I said not sure last night. This morning I know." It asks again on another day, until a workout has settled it', () => {
+  const [w, h] = [dayPlan('u4a', S()), 3600000];
+  const not = { at: NOW, weights: {} };
+  assert.equal(asksAgain(w, not, [], NOW + h), false, 'not twice in one morning');
+  assert.equal(asksAgain(w, not, [], NOW + 14 * h), true);
+  assert.equal(asksAgain(w, not, [{ at: NOW + h }], NOW + 14 * h), false, 'lifted since: the weights are known');
+  assert.equal(asksAgain(w, { at: NOW, weights: { 'db-bench': 35 } }, [], NOW + 14 * h), false, 'already told');
+});
+
+for (const day of ['u4a', EASY]) {
+  test(`Q: "It thinks I'm not sure, so I just say my bench." The warm-ups lead to the new number (${day})`, async () => {
+    for (const line of ['bench forty', 'forty in each hand', 'forty each']) {
+      const g = gym({ key: null, workout: dayPlan(day, S({ usual: { at: NOW, weights: {} } })), warmup: true });
+      await g.wait(12);
+      await g.say(line);
+      await g.wait(8);
+      assert.deepEqual([...new Set(bench(g))], [20, 30, 40], line);
+      assert.equal(g.session.steps.find((x) => x.ex === 'db-bench').kind, 'warmup');
+    }
+  });
+}
 
 test('Q: "I stopped to think between two lifts." The second one counts too, with no name', async () => {
   const g = await room();

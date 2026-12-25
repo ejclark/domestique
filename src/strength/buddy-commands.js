@@ -4,12 +4,12 @@
  */
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight } from './library.js';
-import { numbersIn } from './heard.js';
-import { warmWeight } from './planner.js';
+import { numbersIn, MOST_REPS } from './heard.js';
+import { warmTo, warmWeight } from './planner.js';
 import { followSet, found, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
-import { isOffDay, parseHeard, startsLight, usualIn } from './heard.js';
+import { isOffDay, parseHeard, startsLight, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -151,7 +151,7 @@ export const commands = {
       case 'weight': {
         // "20 pounds" right after the buddy said it is most likely the speaker, heard back
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
-        this.reply(this.weightTo(cmd.weight, cmd.lift));
+        this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each));
         return true;
       }
       case 'used': {
@@ -159,8 +159,20 @@ export const commands = {
         if (line) this.reply(line);
         return Boolean(line);
       }
+      case 'same': {
+        const step = s.phase === 'rest' ? s.next : s.phase === 'ready' ? s.step : null;
+        if (!step || ['body', 'band'].includes(step.load)) return false;
+        const work = s.steps.slice(s.i).find((x) => x.ex === step.ex && x.kind === 'work') ?? step;
+        this.reply(`${W.liftName(work)}, ${W.loadSay(work, this.kit)}.`);
+        return true;
+      }
       case 'unclear':
         if (s.phase === 'set' || s.phase === 'checkin' || this.mode === 'wrap') return false;
+        if (this.wantReps && cmd.each) return this.numbers({ reps: cmd.n }, text);
+        if (s.phase === 'ready' || (this.rest?.gate && (cmd.each || cmd.n > MOST_REPS))) { // a lift is being set up: the number is what goes on it
+          this.reply(this.weightTo(cmd.n, '', cmd.each));
+          return true;
+        }
         this.wantUnit = cmd.n;
         this.reply('Pounds or reps?');
         return true;
@@ -205,7 +217,8 @@ export const commands = {
     if (!this.check) return false;
     const n = this.checking ? parseHeard(text) : null;
     if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
-    const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
+    const number = this.checking ? usualNumber(text) : null;
+    const said = usualIn(text) ?? (number ? { 'db-bench': number } : null); // a bare number: the one everybody knows
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
@@ -225,7 +238,7 @@ export const commands = {
       return true;
     }
     const light = startsLight(text);
-    if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
+    if (!this.checking || !(light || ['ready', 'skip', 'no', 'same'].includes(n?.type))) return false;
     this.checking = false;
     if (light) this.check.onUsual({});
     this.reply(`${W.unsureLine(this.session.steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, this.kit)} ${first()}`);
@@ -342,9 +355,9 @@ export const commands = {
    * "Make it 20": the lift just done, or the next one while it is being set up. While a weight is still a starting
    * guess it is theirs to set, on every set of that first time; down is always theirs. A big step up, or one the program
    * would wait with, is asked about first (limits-live.js). Says the change back.
-   * @param {number} want pounds @param {string} [lift] the lift they named, in a word: "curl" @returns {string}
+   * @param {number} want pounds @param {string} [lift] the lift they named, in a word: "curl" @param {boolean} [pair] said as "in each hand" @returns {string}
    */
-  weightTo(want, lift = '') {
+  weightTo(want, lift = '', pair = false) {
     const s = this.session;
     const now = s.phase === 'ready' || s.phase === 'set';
     const ahead = s.steps.slice(now ? s.i : s.i + 1).filter((x) => x.kind === 'work');
@@ -352,7 +365,8 @@ export const commands = {
     const has = (x) => Boolean(x) && EXERCISES[x.ex].name.toLowerCase().includes(lift) && ahead.some((y) => y.ex === x.ex);
     const named = lift ? [s.next, this.lastWork(), ...ahead].find(has)?.ex : null; // "the press" is the one at hand
     if (lift && !named) return `There's no ${lift} left today.`;
-    const ex = named ?? (now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex); // between a warm-up and set 1 it is the lift ahead
+    const body = pair && now && !named && EXERCISES[s.step.ex].load === 'body' ? ahead.find((x) => x.load === 'each')?.ex : null; // "forty in each hand" over a squat with empty hands: the first lift that takes a pair
+    const ex = named ?? body ?? (now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex); // between a warm-up and set 1 it is the lift ahead
     const step = ahead.find((x) => x.ex === ex);
     if (EXERCISES[ex].load === 'body') return 'No weight on this one. Tell me when the next lift comes up.';
     if (!step) return "There's nothing left to change on that one.";
@@ -365,6 +379,7 @@ export const commands = {
     const set = (lb) => {
       if (lb > step.weight) this.raised.add(ex);
       s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
+      s.steps = warmTo(s.steps, s.i, s.phase === 'ready', ex, lb, this.kit);
       s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, told: true } : x)); // their number from here on (limits.js cameFrom)
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;

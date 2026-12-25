@@ -64,6 +64,19 @@ const oneWarm = (it, kit) => {
   return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
 };
 
+/**
+ * A day's one light set was enough for the weight it was planned with. For a new one that is too far above it, the two that lead
+ * there: in its place, or the second of them when the light one is done or under way. Not once they stand at the first set with the weight in hand.
+ * @param {object[]} steps @param {number} i the step at hand @param {boolean} ready it can still change @param {string} ex @param {number} weight @param {object} kit
+ */
+export function warmTo(steps, i, ready, ex, weight, kit) {
+  const first = steps.findIndex((s) => s.ex === ex && s.kind === 'work');
+  const light = first - 1;
+  if (light < 0 || first <= i || !steps[light].fixed || steps[light].ex !== ex || weight <= steps[light].weight * ONE_WARM) return steps;
+  const two = warmups({ ex, weight }, kit);
+  return light >= (ready ? i : i + 1) ? [...steps.slice(0, light), ...two, ...steps.slice(first)] : [...steps.slice(0, first), two[1], ...steps.slice(first)];
+}
+
 /** Do two lifts of a pair need the adjustable dumbbells turned between them? Two single dumbbells are one weight each, and the fixed pairs have no dial. */
 function turnsDials(a, b, kit) {
   const [la, lb] = [a, b].map((it) => EXERCISES[it.ex].load);
