@@ -380,7 +380,7 @@ test('the lines say what happened, when, and that nothing is lost', () => {
   assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'Copied online, checked 3 h ago');
   assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 copied online, 1 came from your other devices.');
   assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
-  assert.match(roundLine({ did: 'later' }), /safe on this device/);
+  assert.match(roundLine({ did: 'later' }), /on this device stays here/);
   const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
   assert.match(out, /1 ride and 2 lifts/);
   assert.match(out, /what you say to the coach/);
@@ -423,7 +423,7 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.match(page(), /Copied online, checked 1 min ago/);
   assert.doesNotMatch(page(), /Copy now|data-do="copy"|dv-google/);
   const failed = page({ round: { did: 'later', at: T + 50_000 } });
-  assert.match(failed, /safe on this device/);
+  assert.match(failed, /on this device stays here/);
   assert.match(failed, /data-do="copy"[^>]*>Try again</);
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });

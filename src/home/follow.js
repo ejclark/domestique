@@ -6,7 +6,7 @@
  */
 import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
-import { asker, markOf, signedIn, sync } from './sync.js';
+import { asker, markOf, noTick, signedIn, sync } from './sync.js';
 import { RideLog } from '../ride-log.js';
 
 /** Long enough for the page to have drawn and said what is under way, or for a save's own work to end. */
@@ -40,7 +40,7 @@ export function homeWay(where, me, mark, round = null, now = Date.now(), { off =
   if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'You';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
-  const did = round && round.at > (mark.at ?? 0) ? round.did : ''; // another page's round may have ended well since
+  const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
   const alone = mark.only ? `${mark.only} only on this phone` : '';
   if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
   if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
@@ -59,7 +59,9 @@ export function doubt(storage) {
   if (!me) return;
   try {
     storage.setItem(K.homeMark, JSON.stringify({ ...markOf(storage, me.person), unsure: Date.now() }));
-  } catch { /* a full phone: this page says it's syncing, as it did */ }
+  } catch {
+    noTick(storage, me.person); // a full phone
+  }
 }
 
 /**
