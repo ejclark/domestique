@@ -37,4 +37,6 @@ feet drawn backward on every bench lift, curls whose elbows swung out and back, 
 - Gear drawn by hand inside a move file, not by a helper, isn't carried until it is wrapped in `gear()`.
 - The rules see geometry, not whether a lift looks natural; that stays with the reader and Eric.
 - Readers earn their trust: every set mixes in planted faults and known good clips (16 of 16 plants caught by the readers of Dec 24, no
-  good clip called wrong), and a find counts once someone has looked at the frames.
+  good clip called wrong), and a find counts once someone has looked at the frames. Two new readers then checked the fixed reps: 10 of 10
+  plants caught, and two leftovers found and fixed (a back sunk into the bench edge in both hip thrusts, now a rule; a leg machine's
+  arm the same color as the leg, so its plate seemed to float).

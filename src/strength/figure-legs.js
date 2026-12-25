@@ -36,8 +36,9 @@ export function lever({ pivot, pad, post, plate = true, side = 1, both = false }
   if (post) p.push({ k: 'line', pts: [post, pivot], w: 5, c: 'kit' });
   // both: the far peg's plate, a little behind the near one (a peg on each side, loaded the same)
   if (plate && both) p.push({ k: 'circle', at: add(horn, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 });
-  p.push({ k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
-  if (plate) p.push({ k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
+  // dark edges: the arm runs along a leg of the same light color, and without them the plate seems to float
+  p.push({ k: 'line', pts: [pivot, pad], w: 8, c: 'panel' }, { k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
+  if (plate) p.push({ k: 'line', pts: [mid, horn], w: 6, c: 'panel' }, { k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
   p.push({ k: 'circle', at: pad, r: 6, c: 'panel', stroke: 'kit', sw: KIT_W });
   p.push({ k: 'circle', at: pivot, r: 3.5, c: 'kit' });
   return p.map((q) => ({ ...q, lever: true })); // lever: hinged to the bench, moved by the leg, not a hand (realism.js)
