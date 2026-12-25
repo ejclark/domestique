@@ -55,7 +55,7 @@ export function micSwitch(v, mic) {
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';
   if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
-  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `New lift. Take your time: press I'm ready, or say “${say}ready”.`;
+  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `${v.dial ? 'New weight' : 'New lift'}. Take your time: press I'm ready, or say “${say}ready”.`;
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 
@@ -203,6 +203,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     events: (evs) => buddy?.events(evs),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
+    /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
+    setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
     view: () => buddy?.view() ?? null,

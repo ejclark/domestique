@@ -530,7 +530,7 @@ function wireLive() {
   });
   $('more').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.addRest(30, Date.now())); draw(); } });
   $('undo').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.undo(Date.now())); draw(); } });
-  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest()); draw(); } });
+  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { if (!run.buddy || !buddy.setUp()) play(run.session.skipRest()); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
     if (!run.demo && !(Date.now() - finishAt < FINISH_MS)) { // it ends the workout for good, so it takes two taps
