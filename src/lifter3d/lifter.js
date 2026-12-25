@@ -33,11 +33,11 @@ function bender({ info, pos, who, how }) {
 const WEAR = { skin: () => paint(COLOR.skin, 0.64), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
 export function makeBody(body, { bend = 'card', band = false } = {}) {
-  const { info, pos, index, who, how } = body, n = info.points, group = new T.Group();
+  const { info, pos, index, who, how } = body, group = new T.Group();
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
-  const tone = new T.BufferAttribute(new Uint8Array(who.buffer, who.byteOffset + n * 8, n), 1, true); // how hollow each point is: last in body.bin
+  const tone = new T.BufferAttribute(body.tone, 1, true); // how hollow each point is
   const own = bend === 'own' ? bender(body) : null, meshes = {}; let from = 0;
   for (const [name, count] of Object.entries(info.parts)) {
     const m = own ? own.mesh(geo(from, count), WEAR[name]()) : new T.SkinnedMesh(geo(from, count), WEAR[name]());
@@ -72,7 +72,7 @@ float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, ov
 vec4 rise = texture2D(relief, onSheet()); vec3 rn = normalize(vRestN); tall = mix(rise.g, rise.r, smoothstep(-0.35, 0.35, rn.z + 0.4 * max(vRest.x > 0.0 ? rn.x : -rn.x, 0.0)));
 vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.56, 0.42, 0.39), vec3(0.5, 0.53, 0.62), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); cave *= mix(0.84, 1.04, smoothstep(0.1, 0.7, tall)); float w = muscle() * (1.0 - belt);
 diffuseColor.rgb = mix(mix(diffuseColor.rgb, cloth, shorts), trim, max(belt, sock));
-diffuseColor.rgb = mix(diffuseColor.rgb * cave * mix(vec3(1.0), vec3(0.18, 0.5, 0.3), smoothstep(0.0, 0.45, w)), green * mix(0.3, 0.95, load) * mix(vec3(1.0), cave, 0.7), w * 0.92) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - smoothstep(0.0, 0.2, w)));
+diffuseColor.rgb = mix(diffuseColor.rgb * cave * mix(vec3(1.0), vec3(0.18, 0.5, 0.3), smoothstep(0.0, 0.45, w)), green * mix(0.24, 0.95, load) * mix(vec3(1.0), cave, 0.7), w * 0.92) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - smoothstep(0.0, 0.2, w)));
 float crop = at.y > ${(wear.hair.from[1] - 0.08).toFixed(3)} ? hair(at) : 0.0; if (crop > 0.0) { float strand = noise(vec3(at.x * 1500.0, at.y * 500.0, at.z * 700.0)) * 0.6 + noise(at * 260.0) * 0.4; diffuseColor.rgb = mix(diffuseColor.rgb, hairColor * mix(0.55, 1.75, strand), crop * 0.94); worn = max(worn, crop); }
 if (at.y > ${(wear.eye.at[1] - 0.02).toFixed(4)} && at.z > ${(wear.eye.at[2] - 0.004).toFixed(4)} && crop < 0.5) { vec3 e = at - ${f3(wear.eye.at)}; float far = length(e.xy - vec2(0.0, 0.0008)), k = 1.0 - smoothstep(${(wear.eye.r + 0.00025).toFixed(5)}, ${(wear.eye.r + 0.0006).toFixed(5)}, length(e));
 vec3 ball = mix(vec3(0.42, 0.40, 0.385) * (1.0 - 0.5 * smoothstep(0.001, 0.007, abs(e.y))), vec3(0.10, 0.055, 0.03), 1.0 - smoothstep(0.0052, 0.0060, far)); ball = mix(ball, vec3(0.004), 1.0 - smoothstep(0.0021, 0.0027, far)); diffuseColor.rgb = mix(diffuseColor.rgb, ball, k); worn = mix(worn, 0.0, k);
@@ -82,7 +82,7 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = tall * ${RISE.toFixed(4)}, det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(up) * a + dFdy(up) * b); normal = normalize(abs(det) * normal - g); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * pow(load, 1.7) * 0.5 + red * s * 0.9;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * pow(load, 1.7) * 0.75 + red * s * 0.9;');
   }; }
   relief.value = typeof document === 'undefined' ? null : new T.CanvasTexture(paintRelief()); if (relief.value) relief.value.anisotropy = 4;
   /** Which muscles light up: 'quads', ['quads', 'glutes'] or { quads: 1, glutes: 0.6 }. side: 'L' or 'R' when only that side works. */

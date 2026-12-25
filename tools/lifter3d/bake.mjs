@@ -6,9 +6,10 @@
  * A neutral athletic build, mixed from the pack's own shapes. The muscles are drawn on by muscle.mjs. It is nobody's likeness: the face is smoothed.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pack } from '../../src/lifter3d/body.js';
 import { refine, sculpt, STROKES, PLATES } from './muscle.mjs';
 
 const SRC = process.argv[2];
@@ -256,9 +257,9 @@ const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
 const lo = [0, 1, 2].map((a) => Math.min(...ids.map((i) => V[i][a]))), hi = [0, 1, 2].map((a) => Math.max(...ids.map((i) => V[i][a])));
-const pos = new Uint16Array(ids.length * 3), who = new Uint8Array(ids.length * 4), how = new Uint8Array(ids.length * 4);
+const pos = new Float64Array(ids.length * 3), who = new Uint8Array(ids.length * 4), how = new Uint8Array(ids.length * 4);
 ids.forEach((i, k) => {
-  V[i].forEach((v, a) => { pos[k * 3 + a] = Math.round(((v - lo[a]) / (hi[a] - lo[a])) * 65535); });
+  V[i].forEach((v, a) => { pos[k * 3 + a] = v; });
   const top = Object.entries(W[i]).map(([b, w]) => [Number(b), w]).sort((a, b) => b[1] - a[1]).slice(0, 4);
   if (!top.length) throw new Error(`point ${i} hangs on no bone`);
   const sum = top.reduce((s, t) => s + t[1], 0);
@@ -269,12 +270,13 @@ const index = Uint16Array.from(Object.values(tris).flat());
 const INK = Number(process.env.INK ?? 0.2), DEEP = Number(process.env.DEEP ?? 0.8);
 const tone = Uint8Array.from(ids, (i) => Math.round(128 + 127 * Math.min(Math.max((ink.get(i) ?? 0) * INK + Math.min(Math.max(shade.get(i) ?? 0, -1), 1) * DEEP, -1), 1)));
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how, tone].map((a) => Buffer.from(a.buffer))));
 // how much flesh each finger part has on its palm side, near its start, middle and end: the rig keeps that between bone and handle
 for (const s of ['L', 'R']) { const dot = (a, b) => a.reduce((t, v, k) => t + v * b[k], 0), wr = J(`wrist.${s}`), X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], up = X(less(J(`finger3-1.${s}`), wr), less(J(`finger5-1.${s}`), J(`finger2-1.${s}`))).map((v) => v * (s === 'L' ? -1 : 1));
   for (const n of [2, 3, 4, 5]) for (const k of [1, 2, 3]) { const b = bones[at[`finger${n}-${k}.${s}`]], d = less(b.tail, b.head), dd = dot(d, d), flat = up.map((v, a) => v - (d[a] * dot(up, d)) / dd), l = Math.hypot(...flat), mine = bodyIds.filter((i) => (W[i][at[b.name]] ?? 0) > 0.5).map((i) => { const v = less(V[i], b.head); return [dot(v, d) / dd, dot(v, flat) / l]; });
     b.flesh = [0.2, 0.5, 0.8].map((u) => { const q = mine.filter((x) => Math.abs(x[0] - u) < 0.17).map((x) => x[1]); return +Math.min(q.length ? Math.max(...q) : 0.01, HAND.thick[n][k - 1] * [1, 1.25, 1.65][k - 1]).toFixed(4); }); } }
 const foot = bodyIds.filter((i) => V[i][0] > 0 && V[i][1] < ankle);
 const span = (a) => [Math.min(...foot.map((i) => V[i][a])), Math.max(...foot.map((i) => V[i][a]))].map((v) => +v.toFixed(4));
-writeFileSync(join(OUT, 'body.json'), JSON.stringify({ license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, wear: { ...wear, hair: { from: eye.map((v) => +v.toFixed(4)), line: HAIRLINE } }, bones }) + '\n');
+const info = { license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, wear: { ...wear, hair: { from: eye.map((v) => +v.toFixed(4)), line: HAIRLINE } }, bones };
+writeFileSync(join(OUT, 'body.json'), JSON.stringify(info) + '\n');
+writeFileSync(join(OUT, 'body.bin'), gzipSync(pack(info, { pos, index, who, how, tone }), { level: 9 }));
 console.log(JSON.stringify({ points: ids.length, triangles: index.length / 3, bones: bones.length, height: hi[1], foot: [span(0), span(2)], ankle }));
