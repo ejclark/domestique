@@ -31,7 +31,9 @@ node tools/local/pick.mjs --map map.json              # the same, redrawn from t
 node tools/local/pick.mjs --map map.json --quiet      # redrawn, but what is on the screen stays
 ```
 
-M, or `#map`, shows it from anywhere, and M again goes back. The tool refuses data the map can't draw. These pushes, like a new
+M, or `#map`, shows it from anywhere, and M again goes back. The tool refuses data the map can't draw, and
+anything of his own: his lane, his days and his hours live only in his browser (`localStorage` "map-you", the shape is atop
+`map/index.html`), because this repo is public. A new practice clears that, so set it again after the laptop's server restarts. These pushes, like a new
 round, carry no code, so they need no test run.
 
 ## Move around

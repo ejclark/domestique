@@ -969,8 +969,12 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
-/** The longest, a whole ride, takes 120 to 140 s on GitHub; the gate itself gives them all 240 s. */
-const LONGEST_MS = 200000;
+/**
+ * How long before one counts as hung. The longest (a whole lift, a whole ride, a new version by voice) took 99 to 180 s
+ * on seven of GitHub's machines on Dec 24, by how fast the machine was, and over 200 on an eighth. The long ones start
+ * first, and the gate stops them all at 330 s (deploy.yml), so this has to end sooner than that to say which one hung.
+ */
+const LONGEST_MS = 270000;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
