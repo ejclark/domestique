@@ -14,6 +14,8 @@ The page on the TV showed whatever was pushed last. Two things went wrong with t
 - It shows only the laptop's own files and what is handed over. A card that names an address is refused; the page's Content-Security-Policy keeps the pages inside it from
   loading from elsewhere; each runs in a sandboxed frame with no access to this page. Another site can't call `tv`: it is a different origin, and messages count only from a frame that is on the screen.
 - Every page inside gets a clock that can be slowed and stopped (`frame.js`), so a clip doesn't have to be built for it.
+- A workout screen can be handed over running, not filmed (`tools/local/live.mjs`): the app's own modules in one file, with a made-up store and clock. What he says is changed in
+  place, measured against the settled rules before it is drawn, and becomes code afterwards. A filmed clip needed minutes for every word.
 - What he says is kept in his browser, then in a private log, never in this repo.
 
 ## Instead of
