@@ -33,6 +33,7 @@ export const RULES = {
 export const KNOWN = [
   { rule: 'clock-wrong', needs: ['lock'], why: 'the page sleeps with the screen: that time is missing from the ride clock. What it should do then is a choice, not a slip' },
   { rule: 'step-wrong', needs: ['lock'], why: 'the same sleep: the workout stands still with the clock' },
+  ...['zeros', 'legs'].map((k) => ({ rule: 'step-wrong', needs: [k], why: 'pedals that send zeros read as legs that stopped, so the workout waits for him' })),
   ...['wrong-number', 'no-sign', 'old-number', 'silent-coach', 'unheard', 'unheard-claude', 'clock-wrong', 'step-wrong', 'not-back'].map((rule) => ({ rule, needs: ['clock'], why: 'the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again' })),
 ];
 
