@@ -9,7 +9,7 @@
  *   freeze: 'top' | 'bottom' | 'first' | 'second' | a second in the clip, or false: run on
  *   lines: false | true | 'stay'   the line or angle to hold: none, each in its turn, or all of them all the time in the main view
  *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
- *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'square'
+ *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'dial' (its plates and its number are the weight's) or 'round', lb: 30
  */
 import { makeStage, fit } from 'app/src/lifter3d/stage.js';
 import { unpack } from 'app/src/lifter3d/body.js';
@@ -25,7 +25,7 @@ import { liftFor } from 'app/tools/lifter3d/lift-source.mjs';
 const spec = window.liveSpec;
 const born = performance.now();
 const PLACES = ['first', 'second'];
-const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, lines: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string' };
+const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, lines: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string', lb: 'number' };
 const INSIDE = { camera: ['round', 'up', 'near', 'side', 'high', 'turn'], first: ['round', 'up', 'near', 'side', 'high'], second: ['round', 'up', 'near', 'side', 'high'], light: ['all', 'key', 'edge', 'fill'], line: ['text'], colors: ['skin', 'cloth', 'shoe', 'band', 'hair'] };
 const number = (c) => Number.parseInt(c.slice(1), 16);
 
@@ -41,8 +41,9 @@ async function build() {
   if (now.colors) look.body = { ...look.body, ...Object.fromEntries(Object.entries(now.colors).map(([k, v]) => [k, number(v)])) };
   W = innerWidth; H = innerHeight; c.width = W; c.height = H;
   stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
-  if (now.bells) stage.set({ bells: now.bells });
-  lift = await liftFor(spec.at.lift, body, stage);
+  const bells = now.bells ?? 'dial';
+  stage.set({ bells, lb: now.lb ?? 30 });
+  lift = await liftFor(spec.at.lift, body, stage, bells);
   ({ spots, main: base } = SPOTS[spec.at.lift] ?? PLAIN);
   holds = HOLD[spec.at.lift]?.show ?? [];
   const end = (t) => { const s = lift.solved(t); return [s, lift.gear(s, t)]; };
@@ -71,7 +72,8 @@ function wear(v) {
   clock = swingClock({ rep: lift.rep, holds: (reps) => holds.map((h) => holdTime(h, { rep: lift.rep, far: lift.when.far, reps })), before: 1, after: 1, pace: { ...PACE, ...Object.fromEntries(['hold', 'go', 'back'].filter((k) => v[k]).map((k) => [k, v[k]])), ...(v.hold && { each: v.hold }) }, spots: v.swing === false ? [] : spots.map((s) => ({ ...s, say: say(s), when: lift.when[s.when] })) });
   const l = { all: 1, key: 1, edge: 1, fill: 1, ...v.light };
   stage.renderer.toneMappingExposure = was.all * l.all;
-  stage.lights.forEach((lamp, i) => { lamp.intensity = was.lamps[i] * (i === 0 ? l.key : lamp.isHemisphereLight ? l.fill : l.edge); });
+  const sky = stage.lights.findIndex((lamp) => lamp.isHemisphereLight); // the key, the lamps behind him, the sky, then what goes with the camera
+  stage.lights.forEach((lamp, i) => { lamp.intensity = was.lamps[i] * (i === 0 ? l.key : i < sky ? l.edge : l.fill); });
   if (!v.camera?.turn) turned = 0;
 }
 /** The second a freeze names. */
@@ -129,7 +131,7 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
-const same = (v) => JSON.stringify([v.look, v.colors, v.bells]);
+const same = (v) => JSON.stringify([v.look, v.colors, v.bells, v.lb]);
 const V = window.liveVersions({
   first: spec.tweaks ?? {}, wear, look, fromStart: same,
   unknown: (o) => Object.entries(o).flatMap(([k, v]) => {
