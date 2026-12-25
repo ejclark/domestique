@@ -1,4 +1,4 @@
-# Temporary: why does the second half of the live-site run fail? Removed in the next commit.
+# Temporary: what the live site answers when the night's run fails, and the run on its own. Removed in the next commit.
 name: try-live
 on:
   push:
@@ -10,9 +10,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm run -s e2e -- --device all | cut -c1-120 | grep -cE "^pass" || true
-      - run: |
-          U=https://ejclark.github.io/domestique/
-          (for i in $(seq 1 40); do echo "PROBE $(date +%T) $(curl -s -D /tmp/h -o /tmp/b -w '%{http_code} %{time_total} %{errormsg}' ${U}src/ride-keep.js)"; grep -q ' 200' /tmp/h || { sed 's/^/HEAD /' /tmp/h; head -c 300 /tmp/b; echo; }; sleep 4; done) > /tmp/probe 2>&1 &
-          npm run -s e2e -- --url $U | cut -c1-200 | grep -E "^(pass|FAIL)" || true
-          cat /tmp/probe
+      - run: for i in 1 2; do npm run -s e2e -- --url https://ejclark.github.io/domestique/ | cut -c1-330 | grep -E "^(pass|FAIL|left)" || true; echo ROUND; done
+  alone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run -s e2e -- --url https://ejclark.github.io/domestique/ | cut -c1-330
