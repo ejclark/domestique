@@ -1,0 +1,8 @@
+[
+  {"lift":"db-bench","check":"armToTorso at 1","guards":"joint","reads":"13 (far side)","wants":"45 to 70"},
+  {"lift":"db-bench","check":"armToTorso at 0.4 to 0.95","guards":"joint","reads":"0.28 (far side)","wants":"45 to 90"},
+  {"lift":"db-bench","check":"foreOffUpright at 0 to 1","guards":"joint","reads":"34 (far side)","wants":"up to 15"},
+  {"lift":"db-bench","check":"handleOffAcross at 0 to 1","guards":"joint","reads":"20 (near side)","wants":"up to 15"},
+  {"lift":"db-bench","check":"view from above on bottom","guards":"joint","reads":"45 written, 19 drawn","wants":"the same angle, within 12"},
+  {"lift":"db-bench","check":"handDownTorso at 1","guards":"both","reads":"0.54 (near side)","wants":"0.18 to 0.42"}
+]
