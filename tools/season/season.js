@@ -148,7 +148,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
     const gone = who.away && day >= who.awayFrom && day < who.awayFrom + who.away;
     if (!gone) {
       let vm = view(now);
-      const today = R.keepsDays(store.data.days) ? vm.strip[(day + 7) % 7] : null;
+      const today = R.keepsDays(store.data.days) ? vm.strip[0] : null;
       const planned = today?.state === 'plan';
       if (vm.note?.kind === 'plan') store.keepPlan();
       if (vm.note?.kind === 'miss' && c.of('says why', day) < 0.8) store.addMiss(vm.note.day, c.one([['tired', 0.3], ['time', 0.4], ['sore', 0.1], ['start', 0.2]], 'why', day), now);

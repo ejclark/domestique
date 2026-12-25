@@ -109,10 +109,8 @@ export const CHECKS = [
     } },
   { id: 'wrong-day', app: true, says: 'the start screen had today, the week or a finished day wrong',
     find: (s) => s.calendar.flatMap((c) => {
-      const monday = Math.floor(c.day / 7) * 7;
-      const done = s.workouts.filter((w) => w.dayId !== 'bonus' && w.sets.length >= w.setsPlanned / 2 && w.day >= monday && w.day < c.day).map((w) => w.day - monday);
-      const shown = c.strip.flatMap((x, n) => (x === 'done' ? [n] : []));
-      const right = c.day < 0 || (c.strip.length === 7 && String(shown) === String([...new Set(done)]) && (c.state !== 'plan' || c.header.startsWith('Today')));
+      const right = c.day < 0 || (c.strip.length === 7 && !c.strip.includes('done') && ( // looked at before today's workout, and it starts at today
+        c.state !== 'plan' || c.header.startsWith('Today')));
       return right ? [] : [{ day: c.day, header: c.header, strip: c.strip.join(' ') }];
     }) },
   { id: 'swap-too-soon', app: true, says: 'the lifts were swapped "every five weeks" before five weeks of this plan were done, or in the middle of a week',

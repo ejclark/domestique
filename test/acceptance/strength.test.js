@@ -80,7 +80,7 @@ test('Q6 "When do I go up in weight, and by how much?" Top of the range at the p
 
 test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setting for 2, 3 or 4 days', () => {
   has('pick-short', /Days a week: \[ \] 2 days, full body \[x\] 3 days, full body \[ \] 4 days, upper and lower/, /Suggested week: Mon Day A, Wed Day B, Fri Day C/);
-  has('pick-4day', /\[x\] 4 days, upper and lower/, /Mon · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
+  has('pick-4day', /\[x\] 4 days, upper and lower/, /Today · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
 });
 
 test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', () => {

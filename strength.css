@@ -341,14 +341,12 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 .st-week-note:focus { outline: none; }
 .st-note-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-/* The four-day week at a glance: a cell a day. Today is outlined in the light colour (where you are), done is lime with a tick, a missed one is struck through */
+/* Seven days from today: a cell a day. Today is outlined in the light colour (where you are), done is lime and says so */
 .st-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0 12px; }
 .st-day { display: grid; gap: 2px; justify-items: center; padding: 7px 0; border-radius: 10px; background: var(--track); color: var(--strong); font: 700 14px/1.2 var(--font-text); }
 .st-day b { font: 600 13px/1.2 var(--font-num); color: var(--muted); }
 .st-day[data-state="open"] { background: none; color: var(--muted); }
 .st-day[data-state="done"] :is(b, span) { color: var(--ok); }
-.st-day[data-state="missed"] { background: none; color: var(--muted); }
-.st-day[data-state="missed"] > span { text-decoration: line-through; }
 .st-day[data-today] { box-shadow: 0 0 0 2px var(--strong) inset; }
 .st-day[data-today] b { color: var(--strong); }
 .st-week-note { margin: 0 0 12px; padding: 10px 0 12px 12px; border-left: 4px solid var(--mark-cyan); }

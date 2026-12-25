@@ -193,16 +193,16 @@ function drawPick() {
   drawKit();
 }
 
-/** The week at a glance: seven cells, today outlined, a missed day struck through and where it went (week-plan.js). */
+/** Seven days from today, today outlined (week-plan.js nextSeven). A missed day has its own note. */
 function drawWeekStrip() {
   $('strip').hidden = !vm.strip.length;
   $('strip').replaceChildren(...vm.strip.map((c) => {
-    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || '·' }));
-    n.dataset.state = c.state;
+    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.day }), el('span', { textContent: c.state === 'done' ? 'Done' : c.half || 'off' }));
+    n.dataset.state = c.state === 'open' && c.half ? 'plan' : c.state;
     if (c.today) n.dataset.today = 'true';
     return n;
   }));
-  $('strip').setAttribute('aria-label', vm.strip.map((c) => `${c.day}${c.today ? ', today' : ''}: ${{ open: 'nothing planned', done: `${c.name} done`, missed: `${c.name} missed`, plan: c.name }[c.state]}`).join(', '));
+  $('strip').setAttribute('aria-label', vm.strip.map((c) => `${c.day}: ${c.state === 'done' ? `${c.name} done` : c.name || 'off'}`).join(', '));
 }
 
 /** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */

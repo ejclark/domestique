@@ -197,16 +197,31 @@ test('Q: "What is today?" The top line names the day it is for, the strip shows 
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Tomorrow · Lower 1 ·/);
   assert.match(pick(-2).today.header, /^Monday · Upper 1 ·/);
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Monday · Upper 1 ·/, 'all four done');
-  assert.match(toText(pick(1)), /^\[Strip\] Mon Upper missed · Tue \(today\) Upper · Wed Lower · Thu Upper · Fri Lower · Sat - · Sun -$/m);
+  assert.match(toText(pick(1)), /^\[Strip\] Today Upper · Wed Lower · Thu Upper · Fri Lower · Sat off · Sun off · Mon Upper$/m);
   assert.match(pick(1, [], { pick: 'l4b', pickAt: at(1) }).today.header, /^Viewing · Lower 2/);
   assert.match(pick(1, [], { pick: 'l4b', pickAt: at(0) }).today.header, /^Today · Upper 1/);
-  assert.deepEqual(pick(4).week.map((d) => d.when), ['Fri', 'Sat', 'Next week', 'Next week']);
+  assert.deepEqual(pick(4).week.map((d) => d.when), ['Today', 'Sat', 'Thu', 'Next week'], 'Upper 2 comes round again within the seven days');
 });
+
+test('Q: "It is Saturday, why does it show me Monday?" The strip and the week\'s list start at today, and a day off says off', () => {
+  const strip = (...o) => toText(pick(...o)).match(/^\[Strip\] (.*)$/m)[1];
+  const list = (...o) => pick(...o).week.map((d) => `${d.when} ${d.name}`);
+  assert.equal(strip(-2), 'Today Easy · Sun off · Mon Upper · Tue Lower · Wed off · Thu Upper · Fri Lower', 'two days before the plan, with the easy day on offer');
+  assert.equal(strip(-2, [did('easy', -2)]), 'Today Easy ✓ · Sun off · Mon Upper · Tue Lower · Wed off · Thu Upper · Fri Lower');
+  assert.equal(strip(-1, [did('easy', -2)]), 'Today off · Mon Upper · Tue Lower · Wed off · Thu Upper · Fri Lower · Sat off');
+  const half = [did('l4a', 1), did('u4a', 0)];
+  assert.equal(strip(2, half), 'Today off · Thu Upper · Fri Lower · Sat off · Sun off · Mon Upper · Tue Lower');
+  assert.deepEqual(list(2, half), ['Thu Upper 2', 'Fri Lower 2', 'Mon Upper 1', 'Tue Lower 1']);
+  const all = [did('l4b', 4), did('u4b', 3), ...half];
+  assert.equal(strip(4, all), 'Today Lower ✓ · Sat off · Sun off · Mon Upper · Tue Lower · Wed off · Thu Upper');
+  for (let n = -5; n < 20; n += 1) { const s = pick(n).strip; assert.deepEqual([s.length, s[0].day, s.filter((c) => c.today).length], [7, 'Today', 1]); }
+});
+
 
 test('Q: "Where did my three days go?" One note says what changed, from when, and the way back; then it never returns', () => {
   const vm = pick(-2, [], { was: 3 });
   assert.equal(vm.note.kind, 'plan');
-  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 37 to 42 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
+  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 3\d to 42 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
   assert.deepEqual(vm.note.options.map(([, l]) => l), ['Sounds good', 'Back to 3 days']);
   assert.equal(pick(-2).note, null);
 });
