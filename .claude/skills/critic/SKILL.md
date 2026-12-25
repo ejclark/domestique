@@ -1,0 +1,30 @@
+---
+name: critic
+description: Run the critics on a judged page before it ships (the lifting page now, the ride page by hand) and turn what they say into fixes. Use when the push tool or a pull request's check says "no critic has looked at this version", when a lifting screen, spoken line or drawing changed and is about to ship, when the owner finds something on a judged page that the critics should have caught, and before changing what the critics are asked.
+---
+
+# Critic
+
+Outcome: no lifting screen, spoken line or drawing ships that nobody lived through, and each thing the
+owner still finds himself makes the critics better.
+
+## Before a push (not on every save)
+1. `node tools/critic/critic.mjs`. It walks a workout by itself (20 s, no tokens). Same words and drawings as last time:
+   it writes a free receipt, go to 4.
+2. It names one or two prompt files. Give each to a fresh helper with only the line it prints: no brief, no opinion, not
+   what you changed. Then `node tools/critic/critic.mjs record`. It refuses a reader who skipped a picture.
+3. It lists what would stop a person. Fix each and go to 1 (one helper rechecks), or
+   `critic.mjs answer K-3 2 "<why it may ship>"`: a reason somebody can disagree with. "Known" is no reason.
+   The rest is in `metrics/critic/K-3.json`: take the "slows" two readers share, leave the taste.
+4. Commit `metrics/critic.jsonl` and `metrics/critic/` with the change.
+
+Cost: whole reading about 260k tokens, recheck about 150k, every fourth change a whole one again.
+
+## When the owner finds something
+`critic.mjs missed "<his find, reworded: this repo is public>" --kind words`, with `--caught` when the last receipt's
+findings already had it. `critic.mjs score` gives it by kind. Three missed of one kind: change ONE look in
+`looks.mjs`, score old and new side by side, keep it only if it beats the spread between two runs of the same prompt.
+
+## What they can't do
+They miss sound in the room, which screen or speaker is really on, how long is too long for him, and his taste.
+A receipt says somebody looked, not that it is good. Scores and method: `docs/critics.md`. Why a gate: ADR 0082.

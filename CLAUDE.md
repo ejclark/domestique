@@ -104,6 +104,7 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `adr` | a structural judgment call: record why in `docs/adr/` |
 | `evals` | adding, choosing, trimming or retiring any check that scores behavior; evals cost too much or always pass |
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
+| `critic` | a lifting screen, line or drawing is about to ship (the push refuses it unjudged), or he found what critics missed |
 | `review` | before a push: walk the expert lenses the router names |
 
 Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session holding the
