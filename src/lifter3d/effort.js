@@ -15,7 +15,7 @@ export const FOLD = 0.0175;
  * Bending the hip bunches the skin of the thigh: a hump on top, a dent before the waist, a sag below. What evens the outline out again at
  * full bend: [front or back, how far down the thigh at rest (0 the hip, 1 the knee), reach, metres outward].
  */
-export const THIGH = [['front', 0.56, 0.3, -0.013], ['front', 0.08, 0.26, 0.022], ['back', 0.3, 0.3, -0.008]];
+export const THIGH = [['front', 0.52, 0.34, -0.02], ['front', 0.03, 0.26, 0.028], ['back', 0.3, 0.3, -0.008]];
 const hill = (x, at, reach) => 1 - smooth(0, reach, Math.abs(x - at));
 /** That, in metres, at a place t down the thigh, bent 0..1. */
 export const evened = (t, front, bent) => bent * THIGH.reduce((sum, [f, at, reach, out]) => sum + ((f === 'front') === front ? out * hill(t, at, reach) : 0), 0);
