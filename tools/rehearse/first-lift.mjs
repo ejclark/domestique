@@ -126,11 +126,9 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     await p.evaluate('rehearsal.held = false'); // he leaves it on the summary: the copy to the disk comes by itself
     for (let i = 0; i < 60 && !readdirSync(kept).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));
     const files = readdirSync(kept).filter((f) => f.startsWith('lift ')).sort((a, b) => a.length - b.length || a.localeCompare(b));
-    const said = readdirSync(kept).find((f) => f.startsWith('said '));
-    const onDisk = said ? JSON.parse(readFileSync(join(kept, said), 'utf8')) : null; // his notes, on the laptop with nothing to copy (keep.mjs)
     const row = files.length ? JSON.parse(readFileSync(join(kept, files.at(-1)), 'utf8')) : null;
     log = [...g.log, ...pics].sort((a, b) => a.s - b.s);
-    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: onDisk?.feedback ?? g.report?.feedback ?? [], heard: (onDisk ?? g.report)?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], notesOnDisk: Boolean(onDisk), time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
+    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: g.report?.feedback ?? [], heard: g.report?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
     const found = faults(result, log);
     writeFileSync(join(out, 'walk.jsonl'), `${log.map((l) => JSON.stringify(l)).join('\n')}\n`);
     writeFileSync(join(out, 'walk.txt'), `${lifter.who}\n\n${log.map(lineOf).filter(Boolean).join('\n')}\n`);

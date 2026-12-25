@@ -109,7 +109,6 @@ async function copy() {
   const rows = saved.records('lift');
   let had = '';
   let last = '';
-  let said = '';
   let all = true;
   addEventListener('domestique:kept', () => { all = true; });
   for (;;) {
@@ -119,13 +118,11 @@ async function copy() {
       const lifts = whole && rows ? await rows.all() : [];
       const now = saved.phone.getItem(saved.K.liftOpen) ?? '';
       const send = JSON.stringify(lifts);
-      const words = saved.phone.getItem(saved.K.buddyLog) ?? '';
-      if ((whole && send !== had) || (now && now !== last) || words !== said) {
-        const res = await ask('/local/keep', { lifts, open: now ? JSON.parse(now) : null, notes: words && words !== said ? JSON.parse(words).slice(-1) : [] });
+      if ((whole && send !== had) || (now && now !== last)) {
+        const res = await ask('/local/keep', { lifts, open: now ? JSON.parse(now) : null });
         if (!res.ok) throw new Error(String(res.status));
         if (whole) had = send;
         last = now;
-        said = words;
       }
     } catch { all ||= whole; /* tried again */ }
     await pause(5000);

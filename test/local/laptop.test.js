@@ -176,19 +176,6 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
   assert.equal(files().length, 3);
 });
 
-test('Q: I said what to change in the middle of a set. Is it on the laptop without my copying anything?', async () => {
-  const dir = folder();
-  const k = createKeeper(dir);
-  const w = { at: Date.UTC(2026, 0, 2, 3, 4, 5), name: 'Day T', lines: [[1000, 'heard', { text: 'coach, feedback the 12 looked odd' }]], feedback: [{ id: 1, ms: 1000, where: 'during Row, set 1 of 2', text: 'feedback the 12 looked odd' }], sets: [] };
-  await k.save({ notes: [w] });
-  const more = { ...w, lines: [...w.lines, [2000, 'spoke', { text: 'Got it.' }]], feedback: [...w.feedback, { id: 2, ms: 9000, where: 'after Row, set 2 of 2', text: 'and dimmer' }] };
-  await k.save({ notes: [more] });
-  await k.save({ notes: [w, { at: '../../x', lines: [] }, null] });
-  const files = readdirSync(dir);
-  assert.deepEqual(files, [`said 2026-01-02T03-04-05 ${w.at}.json`]);
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, files[0]))), more, 'whole, the newest, and never fewer notes than it had');
-});
-
 test('Q: I’m on a call with someone while I lift. Can what I say to them move the workout?', async () => {
   const g = gym({ named: true });
   await g.wait(8);
