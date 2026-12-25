@@ -28,6 +28,7 @@
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
+ *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -48,6 +49,7 @@ import { homeScenario } from './home.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
+import { laptopScenario } from './laptop.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -942,6 +944,7 @@ export const SCENARIOS = [
   homeScenario,
   todayScenario,
   appsScenario,
+  laptopScenario,
   dinnerScenario,
   liftScenario,
   rideScenario,

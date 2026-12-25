@@ -43,7 +43,8 @@ test('Q: "It has been weeks. What do I do?" The easy day is offered on top, one 
   assert.match(toText(vm), /\[Row ›\] First lift in a while\? Start easy: Easy day: full body, light, about \d+ min/);
   assert.equal(programView(at({ pick: EASY })).easy.offer, false, 'already on it');
   const lifted = (ago, more = {}) => [{ dayId: 'f3a', at: T - ago * DAY, setsDone: 20, ...more }];
-  assert.equal(longAway(lifted(AWAY_DAYS - 0.1), T), false);
+  assert.equal(longAway(lifted(AWAY_DAYS - 1), T), false);
+  assert.equal(longAway(lifted(AWAY_DAYS - 0.01), T), true, 'by the calendar: a few minutes earlier in the morning is still two weeks');
   assert.equal(longAway(lifted(AWAY_DAYS), T), true);
   assert.equal(programView(at({ sessions: lifted(1) })).easy.offer, false);
   assert.equal(dayFromQuery('?day=easy', 3), EASY, 'a link opens it');
@@ -93,15 +94,12 @@ test('Q: "Why am I standing around after squats with no weight?" 45 s between th
   assert.deepEqual(rests.filter(([ex, kind]) => ex === 'db-bench' && kind === 'work').map(([, , r]) => r), [90, 90, 90]);
 });
 
-test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, three times, then lets be', () => {
+test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, once, then lets be', () => {
   const g = under();
   assert.deepEqual(g.wait(LONG_SET.sec - 0.1), []);
   assert.equal(liveView(g.s.view(g.now())).long, '');
   assert.equal(g.wait(0.1)[0].type, 'set-long');
-  assert.equal(liveView(g.s.view(g.now())).long, 'Finished? Tap Done');
-  assert.deepEqual(g.wait(59.9), []);
-  assert.equal(g.wait(0.1).length, 1);
-  assert.equal(g.wait(60).length, 1);
+  assert.equal(liveView(g.s.view(g.now())).long, 'Still going?');
   assert.deepEqual(g.wait(600), []);
   g.set();
   g.s.skipRest();
@@ -295,4 +293,17 @@ test('Q: "Does it fit the TV with my phone on its side?" its own sheet, sized by
   assert.ok(sheets.indexOf('strength-wide.css') > sheets.indexOf('strength.css'), 'after the sheet it changes');
   assert.doesNotMatch(css, /\d(?!d)vh/, "vh counts the room under Chrome's address bar; dvh does not");
   assert.equal(css.replace(/\/\*[\s\S]*?\*\//g, '').split('@media')[0].trim(), '', 'nothing here touches the phone held upright');
+});
+
+test('Q: "Does it fill my laptop and the TV without zooming?" the window decides the size, never the browser\'s zoom', () => {
+  const css = readFileSync(new URL('../../strength-wide.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const [, k] = css.match(/--k: (min\(tan\(atan2\(100vw, 864px\)\), tan\(atan2\(100dvh, 491px\)\)\))/) ?? [];
+  assert.ok(k, 'one drawing, as many times bigger as it fits both ways');
+  assert.match(css, /zoom: var\(--k\)/);
+  const raw = css.replace(/@media[^{]*/g, '').replace(/--(k|vw|dvh): [^;]+;/g, '');
+  assert.doesNotMatch(raw, /\d(vw|dvh)\b/, 'inside the scaled page a bare vw or dvh is scaled twice: use var(--vw), var(--dvh)');
+  assert.doesNotMatch(css, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'a tall window gets the wide layout too');
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(css, /@media \(orientation: landscape\), \(min-width: 600px\) \{/);
+  assert.match(main, /matchMedia\?\.\('\(orientation: landscape\), \(min-width: 600px\)'\)/, 'the page and its sheet agree on what wide means');
 });

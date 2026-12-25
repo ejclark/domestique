@@ -12,7 +12,7 @@ import { MOVES } from '../../src/strength/technique.js';
 import { cardsOf, cardOf, stepIndex, scene } from '../../src/strength/card.js';
 import { FLOOR, THICK, joints } from '../../src/strength/figure.js';
 
-const HANGING = { 'leg-extension': ['near', 'far'], 'leg-curl': ['near', 'far'], 'calf-raise': ['far'] };
+const HANGING = { 'leg-extension': ['near', 'far'], 'leg-curl': ['near', 'far'], 'calf-raise': ['far'], 'reverse-crunch': ['near', 'far'], 'dead-bug': ['near', 'far'] };
 const angleAt = (a, o, b) => {
   const u = [a[0] - o[0], a[1] - o[1]];
   const v = [b[0] - o[0], b[1] - o[1]];

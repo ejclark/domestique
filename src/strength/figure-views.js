@@ -16,7 +16,7 @@
  * shape as figure.js joints() plus each side's own hip and shoulder, so
  * holds, cues and marks work unchanged.
  */
-import { SEG, THICK, add, sub, mul, lerp2, unit, len, rad, ik } from './figure.js';
+import { SEG, THICK, add, sub, mul, lerp2, unit, len, rad, ik, worn } from './figure.js';
 
 /** Half the shoulder width and half the hip width, from the front. */
 export const FRONT = { shoulder: 15, hip: 13, foot: 8, torso: 30 };
@@ -70,7 +70,8 @@ export function frontPart(j, part, side = 'near') {
 }
 
 /** A front-view body as the same groups figure.js body() returns (both sides bright). */
-export function frontBody(j, { tone = 'body' } = {}) {
+export function frontBody(j, { tone = 'body', ...told } = {}) {
+  if (worn()) return worn().front(j, { tone, ...told });
   const c = tone === 'ghost' ? 'ghost' : 'body';
   const cap = (a, b, w) => ({ k: 'cap', a, b, w, c });
   const edged = (list) => (tone === 'ghost' ? list
