@@ -262,3 +262,23 @@ test('Q: I got all my squats, faster than the count, and said yes twice. Then I 
   assert.deepEqual([asked('yes'), asked('yes'), asked('yes')], [true, true, false], 'the same lift: it has learned that I am quick, and leaves me alone');
   assert.deepEqual([asked(6), asked(6), asked(6)], [true, true, true], 'another lift: it asks again');
 });
+
+test('Q: The same, out loud: "yes", "yes" at the squats, then "coach done" after 6 on the bench. Does it ask, and is 6 what it keeps?', async () => {
+  const lift = (ex, weight) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, weight });
+  const g = gym({ workout: { name: 'S', items: [lift('bodyweight-squat', 0), lift('db-bench', 20)] }, named: true, key: null });
+  Object.assign(g.session, { getIn: () => 10, reached: () => 4 }); // done is said while the count is at 4
+  await g.wait(16);
+  for (const answer of ['yes', 'yes', 'no']) {
+    for (let n = 0; n < 9 && g.session.phase !== 'set'; n += 1) { await g.say('coach ready'); await g.wait(12); }
+    const from = g.now();
+    await g.wait(28);
+    await g.say('coach done');
+    for (let n = 0; n < 25 && !/Did you get them all\?/.test(g.since(from).join(' ')); n += 1) await g.wait(1);
+    assert.match(g.since(from).join(' '), /Did you get them all\?/, `${g.session.log.at(-1).ex}: it asks`);
+    await g.say(answer);
+    await g.wait(4);
+  }
+  await g.say('6');
+  await g.wait(3);
+  assert.deepEqual(g.session.log.map((x) => [x.ex, x.reps]), [['bodyweight-squat', 10], ['bodyweight-squat', 10], ['db-bench', 6]]);
+});
