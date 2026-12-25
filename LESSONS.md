@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
-- Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
+- Flaky = a bug: force its moment; shared runner: await [111, 123, 140, 153, 158]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
+- Trace a new state or ledger to readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -649,3 +649,13 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
+
+## 157. What a round takes in must count row by row, not when the round ends (Dec 25, a second look at the home online)
+Lifts coming to a new phone were saved one by one, and marked as taken in one by one, but told to the lifting list only when the whole
+round was over. A page closed in between left lifts on the phone that no list showed, for good. Every test ended its rounds.
+Rule: a test of anything that copies or files many things stops it in the middle, opens the page again, and looks at the screen's own list.
+
+## 158. A check that stops its own process breaks its neighbours (Dec 25, the check of a new phone cut short)
+A new browser check fetched the live version's files with a call that waits. Six checks share that process: it stood still for about 0.9 s,
+so another's 200 ms brush on Finish lasted past a second and ended the ride. That check went red twice; the app was right.
+Rule: a check that suddenly fails beside a new one: look first at what the new one holds up; anything slow in a shared runner is awaited.
