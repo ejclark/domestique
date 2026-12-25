@@ -236,3 +236,19 @@ test('Q: "What do I set up while I rest?" Before the incline press it says to ra
   await g.wait(4);
   assert.match(g.all(), /Incline press next, 15 pounds each hand\. Raise the bench back\./);
 });
+
+test('Q: "That\'s 12." Said at the end of a set it is the reps, and never the weight', async () => {
+  for (const t of ["that's 12", 'that was twelve', "okay, that's 12 reps", "that's 12 done"]) assert.equal(parseHeard(t)?.reps, 12, t);
+  for (const t of ["that's 12 pounds", "that's 2", "that's one", "that's it", "that's 12 minutes", 'is that 12']) assert.equal(parseHeard(t)?.reps, undefined, t);
+  assert.equal(parseHeard("that's 25")?.type, 'unclear', 'could be pounds: it asks');
+  const g = gym({ workout: easy, warmup: true, key: null });
+  await g.wait(12);
+  await toLift(g, 'db-bench');
+  for (let n = 0; n < 9 && !(g.session.phase === 'set' && g.session.step.kind === 'work'); n++) { await g.say(g.session.phase === 'set' ? 'done' : 'ready'); await g.wait(12); }
+  const { weight } = g.session.step;
+  await g.wait(20);
+  await g.say("that's 12");
+  const row = g.session.log.at(-1);
+  assert.deepEqual([g.session.phase, row.ex, row.reps, row.weight], ['rest', 'db-bench', 12, weight]);
+  assert.equal(g.session.next.weight, weight);
+});

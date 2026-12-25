@@ -87,6 +87,7 @@ const REPS_DONE = [
   new RegExp(`${LEAD}(?:${DID} )?(\\d{1,2}) (?:out )?of (?:the )?\\d{1,2}${THERE}`),
   new RegExp(`${LEAD}${DID} (?:all )?(\\d{1,2})${THERE}`),
   new RegExp(`${LEAD}all (\\d{1,2})${THERE}`),
+  /^(?:ok |okay |alright |yeah |yep |and )*that(?:s| is| was| makes)(?: only| just| about)? ([5-9]|[1-9]\d)(?: reps?)?(?: done)?$/, // "that's 12"; under 5 it may be what was left
 ];
 /** What may come before the count: "done, ...", "I was shooting for 10 and ...". */
 const BEFORE = /^(?:(?:ok |okay |im |i am |all )*(?:done|finished) (?!with|at)(?:and )?|(?:i was |im |i am )?(?:shooting|aiming|going|trying|supposed to go) for \w+(?: reps?)? (?:and|but) )/;
