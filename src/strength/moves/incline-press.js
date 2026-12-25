@@ -56,9 +56,9 @@ export default {
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
   grip: 'One dumbbell in each hand. Palms face your feet, turned in a little.',
-  bench: 'Bench: back pad to the 2nd notch up from flat, seat up one notch.',
+  bench: 'Bench: back to 30. Seat to 10.',
   way: 'Dumbbells on your thighs, lie back, kick each knee to bring them up.',
-  setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Shake-test each dial: plates must not move. Then put them by the bench.',
+  setup: 'Back to 30, seat to 10. Shake-test each dial: plates must not move. Then put them by the bench.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',
   finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Never drop them out to the sides: it breaks the dials.',
@@ -68,7 +68,7 @@ export default {
   sources: [],
   kit: () => benchSeat(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
-  angled: { ...PRESS, pad: BENCH, stand: { lift: 60, aim: [112, 104, 0], mid: [100, 84] } }, // seen from the feet as well, square to the pad (angled.js)
+  angled: { ...PRESS, pad: BENCH, upper: true, stand: { lift: 24, aim: [112, 104, 0], mid: [100, 122] } }, // seen from the feet as well, square to the pad (angled.js)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r5, r7): three full-size steps. Round 10's

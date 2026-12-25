@@ -11,8 +11,8 @@
 import { clamp, mix, rad, deg, sub, len } from './maths.js';
 
 export const FOV = 28;
-/** Seconds: getting there, reading, coming back; and how long he takes to come to a stop and to start again. */
-export const PACE = { go: 1.7, hold: 2.6, back: 1.6, ease: 0.35 };
+/** Seconds: getting there, reading one line, or each of two, coming back; and how long he takes to come to a stop and to start again. */
+export const PACE = { go: 1.7, hold: 2.6, each: 1.7, back: 1.6, ease: 0.35 };
 /** A move that starts and ends with no push at all. */
 const glide = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
@@ -36,29 +36,43 @@ export function between(a, b, u) {
  *   rep     seconds of one rep
  *   spots   [{ when: seconds into the rep, say: [{ line, secs }] }], in the order they come up; one or two. One thing a line.
  *   before  whole reps first; after: whole reps at the end
+ *   holds   (whole reps in all) => [{ from, to }]: when a line or angle to hold is up in the main view, in seconds of the lift
  * at(sec) answers { rep: seconds into the lift since the start (whole reps go on counting), go: 0..1 how far the camera
- * is from home, spot: which, said: which of its lines or null, line, show: 0..1 how much of the line and its mark is there }.
+ * is from home, spot: which, said: which of its lines or null, line, show: 0..1 how much of the line and its mark is there,
+ * hold: which of the holds is up or null; its show is the same number, stay: 0..1 how much of the mark alone is there (it stays while the
+ * next line is about the same thing), drift: 0..1 how far he has drifted from right to too far, light: 0..1 how much of the
+ * light in his working muscles to show }. Green says one thing at a time: the light is out before a line, angle or range
+ * comes up, stays out while it is there, and comes back once it has gone.
  */
-export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
+/** Seconds the light in his muscles takes to go out, and to come back. */
+export const LIGHT = { out: 0.4, back: 0.5 };
+/** How much light there is at a moment, with marks up over these stretches [[from, to]]. */
+const lit = (now, marks) => marks.reduce((least, [a, b]) => Math.min(least, now < b ? clamp((a - now) / LIGHT.out) : clamp((now - b) / LIGHT.back)), 1);
+
+export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE, holds = () => [] }) {
   const beats = []; let clock = 0, lift = 0;
   const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
   spots.forEach((s, i) => {
     let to = before * rep + s.when; while (to < lift - 1e-6) to += rep; run(to);
-    const says = s.say.map((x) => ({ ...x, secs: x.secs ?? pace.hold })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
+    const says = s.say.map((x) => ({ ...x, secs: x.secs ?? (s.say.length > 1 ? pace.each : pace.hold) })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
   });
   run((Math.ceil(lift / rep - 1e-6) + after) * rep);
-  const length = clock;
+  const length = clock, lines = holds(Math.round(lift / rep));
   const at = (sec) => {
     const t = clamp(sec, 0, length), b = beats.find((x) => t < x.to) ?? beats[beats.length - 1];
     if (b.kind === 'move') { // he eases out of a stop and into the next one, and the clock makes up for it in between
       const T = b.to - b.from, u = t - b.from, i = beats.indexOf(b), e0 = beats[i - 1] ? Math.min(pace.ease, T / 3) : 0, e1 = beats[i + 1] ? Math.min(pace.ease, T / 3) : 0, top = T / (T - e0 / 2 - e1 / 2);
       const gone = u < e0 ? (u * u) / (2 * e0) : u > T - e1 ? T - e0 / 2 - e1 / 2 - (T - u) ** 2 / (2 * e1) : u - e0 / 2;
-      return { rep: b.lift + gone * top, go: 0, spot: null, said: null, line: null, show: 0 };
+      const now = b.lift + gone * top, i0 = lines.findIndex((h) => now >= h.from && now < h.to), h = lines[i0];
+      return { rep: now, go: 0, spot: null, said: null, line: null, hold: h ? i0 : null, show: h ? clamp((now - h.from) / 0.35) * clamp((h.to - now) / 0.25) : 0, drift: 0, light: lit(now, lines.map((l) => [l.from, l.to])) };
     }
     const u = t - b.from, there = pace.go + b.hold, go = u < pace.go ? u / pace.go : u > there ? 1 - (u - there) / pace.back : 1;
     let start = pace.go, said = 0; while (said < b.says.length - 1 && u >= start + b.says[said].secs) start += b.says[said++].secs;
     const lead = said ? 0 : pace.go * 0.2, show = clamp((u - start + lead) / 0.35) * (1 - clamp((u - start - b.says[said].secs + 0.25) / 0.25));
-    return { rep: b.lift, go: clamp(go), spot: b.spot, said: show > 0 ? said : null, line: show > 0 ? b.says[said].line : null, show };
+    const same = (i) => b.says[i]?.mark && b.says[i].mark === b.says[said].mark, stay = Math.max(show, u >= start && same(said - 1) && u < start + 0.6 ? 1 : 0, same(said + 1) && u > start + 0.6 ? 1 : 0);
+    const was = said ? b.says[said - 1].drift ?? 0 : 0, drift = b.says[said].drift == null ? 0 : mix(was, b.says[said].drift, glide((u - start) / 0.9));
+    let when = pace.go; const marks = b.says.flatMap((x, i) => { const from = when - (i ? 0 : pace.go * 0.2); when += x.secs; return x.mark ? [[from, when]] : []; });
+    return { rep: b.lift, go: clamp(go), spot: b.spot, said: show > 0 ? said : null, line: show > 0 ? b.says[said].line : null, hold: null, show, stay, drift, light: lit(u, marks) };
   };
   return { length, at, beats };
 }

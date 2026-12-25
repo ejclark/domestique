@@ -32,8 +32,8 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} shows the working muscle`);
-    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} has no lime`);
+    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${m.id} ${c} shows the working muscle`);
+    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);
   assert.throws(() => paint(joints(MOVES.row.cards.start.pose), 'start', ['quads']), /unknown pulling muscle/);
@@ -98,9 +98,9 @@ test('chest-supported row: the chest stays on the pad through the rep, and leave
   // set up (fix list r4): step 2, chest on the pad lifting the first dumbbell, is the big figure; step 1 a small panel
   assert.equal(m.cards.setup.pose.lean, 45, 'set up: the big figure is already on the pad');
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'stand behind'), 'set up: step 1, standing behind the seat, in its panel');
-  assert.match(m.setup, /^Back pad on the 3rd notch up from flat \(45°\), seat flat/, 'back pad as a notch (fix list r5)');
+  assert.match(m.setup, /^Back to 45, seat to 0, /, 'the numbers on the bench');
   assert.ok(scene(m, 'top').some((p) => p.k === 'text' && p.s === 'stops here'), 'the dashed line is named: elbow stops here');
-  assert.match(m.setup, /45°/);
+  assert.match(m.setup, /45/);
   assert.match(m.setup, /head clear/);
   assert.ok(lean('mistake') < 40);
 });
@@ -293,7 +293,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40 && Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12, 'top: arms out wide, about level');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the Start card also shows it from the side');
   assert.ok(m.cards.top.cues.some((q) => /Out wide,\nnot back/.test(q.word)), 'out wide, not back');
-  assert.match(m.setup, /3rd notch up from flat \(45°\)/, 'back pad as a notch');
+  assert.match(m.setup, /^Back to 45\./, 'the numbers on the bench');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
   assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');

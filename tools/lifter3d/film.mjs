@@ -25,24 +25,28 @@ export function frames(a, b, fps, loop = 0) {
   const uses = Array.from({ length: n }, (_, f) => (whole ? f % again : f)), draw = uses.filter((f, i) => f === i);
   return { n, uses, draw, times: draw.map((f) => +(a + f / fps).toFixed(4)) };
 }
-/** One Chrome with the page open and ready. run(js) answers its value. */
-async function open(url, w, h) {
+/** One Chrome with the page open and ready. run(js) answers its value. before: a script put in the page before its own; ready: what is true once it can be used. */
+export async function open(url, w, h, { before = '', ready = 'window.ready' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'film-'));
   const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // a run that is stopped halfway takes its Chrome with it: ones left behind go on eating the machine
+  const gone = () => chrome.kill('SIGKILL'); process.once('exit', gone); for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1));
   const socket = await new Promise((ok) => { let t = ''; chrome.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); });
   const base = socket.replace('ws', 'http').replace(/\/devtools.*/, ''), tab = await (await fetch(`${base}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((ok) => { ws.onopen = ok; });
   let id = 0; const wait = new Map();
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') console.error(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); else if (m.method === 'Runtime.consoleAPICalled' && m.params.type !== 'debug') console.error('page:', ...m.params.args.map((x) => x.value ?? x.description)); };
+  let over = false; ws.onclose = () => { if (!over) { console.error('film: Chrome stopped by itself (out of memory?); nothing was written'); process.exit(1); } };
   const send = (method, params = {}) => new Promise((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
   const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
-  const close = async () => { ws.close(); chrome.kill(); await new Promise((ok) => (chrome.exitCode === null && chrome.signalCode === null ? chrome.on('close', ok) : ok())); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); };
+  const close = async () => { over = true; ws.close(); chrome.kill(); await new Promise((ok) => (chrome.exitCode === null && chrome.signalCode === null ? chrome.on('close', ok) : ok())); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); };
   try {
     await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: false });
+    if (before) await send('Page.addScriptToEvaluateOnNewDocument', { source: before });
     await send('Page.navigate', { url });
-    for (let n = 0; ; n++) { if (await run('!!window.ready')) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
+    for (let n = 0; ; n++) { if (await run(`!!(${ready})`)) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
   } catch (e) { await close(); throw e; }
-  return { run, close };
+  return { run, send, close };
 }
 const STACK = 4; // frames asked for in one go: less waiting between them
 
@@ -53,7 +57,7 @@ export async function drawAll({ page, call, times, w, h, dir, kind = 'jpeg', job
   const one = async () => {
     const tab = await open(site.url + page.replace(/^\//, ''), w, h);
     try {
-      names ??= tab.run(`window.nameOf ? JSON.stringify(${JSON.stringify(times)}.map(nameOf)) : null`).then((n) => { const list = n ? JSON.parse(n) : null; same = times.map((_, i) => (list ? list.indexOf(list[i]) : i)); todo = same.map((_, i) => i).filter((i) => same[i] === i); });
+      names ??= tab.run(`${kind !== "png"} && window.nameOf ? JSON.stringify(${JSON.stringify(times)}.map(nameOf)) : null`).then((n) => { const list = n ? JSON.parse(n) : null; same = times.map((_, i) => (list ? list.indexOf(list[i]) : i)); todo = same.map((_, i) => i).filter((i) => same[i] === i); });
       await names;
       while (next.i < todo.length) {
         const which = todo.slice(next.i, next.i += STACK), mine = which.map((i) => times[i]);

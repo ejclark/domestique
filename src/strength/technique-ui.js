@@ -18,6 +18,8 @@
  */
 import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
+import { FigureClock } from './figure-clock.js';
+import { paint } from './in3d.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,8 +30,11 @@ const el = (tag, props = {}, ...kids) => {
 };
 const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const raf = (fn) => (globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(fn) : 0);
+/** Nothing moves here: they asked the phone for less motion, or it can't draw frames. */
+export const standsStill = () => still() || !globalThis.requestAnimationFrame;
 const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
+const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 const DRY_MS = 700;
 
 /**
@@ -164,38 +169,51 @@ export function wireTechnique() {
 }
 
 let demo = null; // { id, raf }
+/** The moving figure's time (figure-clock.js). onLost: what is counted along with it hears how long the machine stood still. */
+export const figureClock = new FigureClock();
+globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.away());
 
 /**
  * The set screen's demo: loops the lift's rep above Done (a still Bottom
  * with reduced motion, or where frames can't run). id null hides it.
- * where: what the figure does right now, asked at every frame ({ at: 0..1 through the rep, ring: parts to circle }); without
- * it the rep loops at its own pace.
+ * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
+ * ring: parts to circle }, or { svg } already drawn (film.js), and t, how far along it is in seconds; without it the rep loops at its own pace.
+ * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
  */
-export function showDemo(id, where = null) {
+export function showDemo(id, where = null, solid = {}) {
   const host = $('demo-fig');
-  const move = id ? moveFor(id) : null;
-  if (demo) demo.where = where;
+  const move = id ? moveFor(id.split('|')[0]) : null; // "lift|which film"
+  if (demo) Object.assign(demo, { where, solid });
   if (demo?.id === id) return;
   if (demo) unraf(demo.raf);
-  demo = { id, raf: 0, where };
+  figureClock.away();
+  demo = { id, raf: 0, where, solid };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', box: repBox(move) }); return; }
+  if (standsStill()) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', clean: true, box: repBox(move) }); return; }
   const mine = demo;
-  const t0 = performance.now();
+  let sec = 0;
   let last = 0;
   let was = '';
   let moved = 0;
+  let every = FPS_MS;
+  const tempo = { ...move.tempo, hold: 0.5 };
   const frame = (now) => {
     if (demo !== mine) return;
-    if (now - last >= FPS_MS) {
+    if (now - last >= every) {
       last = now;
-      const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [], sec: (now - t0) / 1000 };
-      const key = `${w.at.toFixed(3)}|${w.ring}`;
+      const by = figureClock.frame(Date.now());
+      sec += by / 1000;
+      const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
+      host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      every = in3d ? FPS_3D_MS : FPS_MS;
+      if (in3d) { was = ''; mine.raf = raf(frame); return; }
+      const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
-      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
+      if (w.svg) { if (key !== was) host.innerHTML = w.svg; } else if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', clean: true, ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

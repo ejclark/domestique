@@ -1,15 +1,23 @@
 /** EZ-bar curl, standing, palms up on the angled grips: the bar leaves the front of the thighs and comes up in a half circle round the elbows. */
-import { barCurl, standing, reachAhead, curlWork, mix } from './family-arms.js';
+import { barCurl, ezBar, standing, reachAhead, curlWork, mix } from './family-arms.js';
 
 export default {
   id: 'ez-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.045,
   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.3 },
-  bench: null, kg: 14, gear: [{ kind: 'bar', hand: 'both' }], muscles: ['biceps'],
+  bench: null, kg: 14, gear: [ezBar()], muscles: ['biceps'],
   work: curlWork,
-  pose(k, { push }) {
-    const bend = mix(10, 136, k), body = standing({ ahead: 1.2 * reachAhead(bend), push, knee: 9 });
-    return { ...body, arms: barCurl({ ahead: mix(10, 13, k ** 2), bend, apart: 0.205 }) };
+  pose(k, { push, body }) {
+    const bend = mix(5, 135, k);
+    return barCurl(body.rig, standing({ ahead: 1.1 * reachAhead(bend), push, knee: 10 }), { ahead: mix(8, 10, k), bend, wide: 4 });
   },
-  camera: {},
-  sourced: [], ours: [],
+  camera: { three: [-0.58, 0.2, 0.8] },
+  sourced: [
+    'elbow near straight at the bottom, 0 to 15 off; 125 to 145 at the top with the bar near the front of the shoulders (curl-initial-range, curl-extended-angle, ace-hammer-curl, cdc-elbow-range)',
+    'elbows just ahead of the ribs and still, body still, knees soft (nsca-lifts, nasm-barbell-curl, nfpt-standing-curl)',
+  ],
+  ours: [
+    'both fists sit on the outer bends, 41 cm apart, thumbs a little higher than little fingers; the wrists are worked back from the bar, so it stays one straight line',
+    'the bar starts a finger off the front of the thighs; the elbow gives 2 degrees forward',
+    'he tips back by half a degree from the ankles and 2 through the ribs as the bar moves ahead of him',
+  ],
 };

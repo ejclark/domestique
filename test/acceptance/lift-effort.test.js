@@ -8,8 +8,11 @@ import { gym } from '../strength/buddy-gym.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { dayPlan, effortOf, goEasy } from '../../src/strength/build-up.js';
 import { buildSteps } from '../../src/strength/planner.js';
+import { asksAgain } from '../../src/strength/usual-ui.js';
+import { EASY } from '../../src/strength/program.js';
 import { isOffDay, parseHeard, usualIn } from '../../src/strength/heard.js';
 import { nextForWorkout } from '../../src/strength/progression.js';
+import { Session } from '../../src/strength/session.js';
 
 const NOW = new Date(2030, 0, 7, 8).getTime();
 const S = (more = {}) => ({ days: 4, planAt: NOW, startAt: NOW, kit, lifts: {}, sessions: [], now: NOW, usual: null, ...more });
@@ -33,7 +36,7 @@ const bench = (g) => g.session.steps.filter((x) => x.ex === 'db-bench').map((x) 
 
 test('Q: "The laptop is across the room. Can I just tell it what I lift?" One question, one answer, and it starts there', async () => {
   const g = await room();
-  assert.match(g.all(), /^Quick check first\. What do you usually lift for ten good reps\?/);
+  assert.match(g.all(), /^What do you usually lift for ten reps\?/);
   assert.equal(g.session.phase, 'ready');
   await g.say('bench thirty five and rows forty'); // no name needed: nobody says that by accident
   await g.wait(14);
@@ -42,6 +45,57 @@ test('Q: "The laptop is across the room. Can I just tell it what I lift?" One qu
   assert.match(g.all(), /Flat dumbbell bench 35|bench press 35/i);
   await g.say('coach ready');
   assert.equal(g.session.phase, 'set');
+});
+
+test('Q: "Forty in each hand." I answered what it asked, so why would I say bench again?', async () => {
+  for (const [line, lb] of [['forty in each hand', 40], ['forty each', 40], ['forties', 40], ['the forties', 40], ['forty a side', 40], ['about forty', 40], ['forty pounds', 40], ['I usually do around forty for ten', 40], ['thirty five or forty', 35], ['twenty two and a half', 22.5], ['twenty each', 20]]) {
+    const g = await room();
+    await g.say(line);
+    await g.wait(14);
+    assert.deepEqual(g.seen.usual, { 'db-bench': lb }, line);
+    assert.equal(bench(g).at(-1), lb, line);
+  }
+});
+
+test('Q: "Same as last time." There is no last time yet: it starts light, and says so', async () => {
+  const g = await room();
+  await g.say('same as last time');
+  await g.wait(14);
+  assert.deepEqual(g.seen.usual, null);
+  assert.equal(bench(g).at(-1), 20);
+  assert.doesNotMatch(g.all().split('\n').slice(1).join('\n'), /usually lift/, 'and it is not asked twice');
+});
+
+test('Q: "I said not sure last night. This morning I know." It asks again on another day, until a workout has settled it', () => {
+  const [w, h] = [dayPlan('u4a', S()), 3600000];
+  const not = { at: NOW, weights: {} };
+  assert.equal(asksAgain(w, not, [], NOW + h), false, 'not twice in one morning');
+  assert.equal(asksAgain(w, not, [], NOW + 14 * h), true);
+  assert.equal(asksAgain(w, not, [{ at: NOW + h }], NOW + 14 * h), false, 'lifted since: the weights are known');
+  assert.equal(asksAgain(w, { at: NOW, weights: { 'db-bench': 35 } }, [], NOW + 14 * h), false, 'already told');
+});
+
+for (const day of ['u4a', EASY]) {
+  test(`Q: "It thinks I'm not sure, so I just say my bench." The warm-ups lead to the new number (${day})`, async () => {
+    for (const line of ['bench forty', 'forty in each hand', 'forty each']) {
+      const g = gym({ key: null, workout: dayPlan(day, S({ usual: { at: NOW, weights: {} } })), warmup: true });
+      await g.wait(12);
+      await g.say(line);
+      await g.wait(8);
+      assert.deepEqual([...new Set(bench(g))], [20, 30, 40], line);
+      assert.equal(g.session.steps.find((x) => x.ex === 'db-bench').kind, 'warmup');
+    }
+  });
+}
+
+test('Q: "I stopped to think between two lifts." The second one counts too, with no name', async () => {
+  const g = await room();
+  await g.say('bench thirty five');
+  await g.wait(12);
+  await g.say('and rows forty');
+  await g.wait(12);
+  assert.deepEqual(g.seen.usual, { 'db-bench': 35, row: 40 });
+  assert.deepEqual([...new Set(bench(g))], [17.5, 25, 35]);
 });
 
 test('Q: "Do I have to say how many were left every time?" Not a word needed: it counts as 1 to 2, and never as something I said', async () => {
@@ -105,7 +159,6 @@ test('Q: "The easy day is light on purpose." Those sets never count as close to 
 
 test('Q: "Not my day." One phrase before the start: a set less, a rep further off, the same weights', async () => {
   const g = await room({ usual: { at: NOW, weights: { 'db-bench': 35 } }, ease: false });
-  assert.match(g.all(), /Not your day\? Say “coach, go easy”/);
   const before = g.session.steps.length;
   await g.say('coach I am tired today');
   await g.wait(3);
@@ -121,4 +174,42 @@ test('Q: "Will it get what I say?" Ways to say the same thing', () => {
   for (const [t, type] of [['that was easy', 'easy'], ['easy', 'easy'], ['too easy', 'heavier'], ["that's too light", 'heavier'], ['closer to failure', 'closer']]) assert.equal(parseHeard(t).type, type, t);
   for (const t of ['that was zero', 'zero', 'nothing left']) assert.equal(parseHeard(t).rir, 0, t);
   assert.deepEqual([isOffDay('go easy'), isOffDay("I'm a bit tired"), isOffDay('feeling great'), isOffDay('not great')], [true, true, false, true]);
+});
+
+test('Q: "It started me far too light on a lift I never told it about." The first set finds the weight, the same day', async () => {
+  const usual = { at: NOW, weights: { 'db-bench': 35 } }; // nothing about rows
+  for (const how of ['coach done got twenty', null]) {
+    const g = await room({ usual });
+    await g.say('coach ready');
+    for (let n = 0; n < 40 && !(g.session.phase === 'set' && g.session.step.ex === 'row'); n++) {
+      if (g.session.phase === 'set') { await g.wait(45); await g.say('coach done'); }
+      await g.wait(20);
+      if (g.session.phase === 'rest') await g.say('coach ready');
+    }
+    await g.wait(12);
+    assert.match(g.since(0).join(' '), /This weight's a guess\. Go until 1 or 2 are left, then tell me your count\./);
+    await g.wait(60);
+    await g.say(how ?? 'coach done');
+    await g.wait(14);
+    if (!how) {
+      assert.equal(g.session.next.weight, 20, 'nothing said, nothing known');
+      assert.match(g.all(), /How many did you get\?/);
+      await g.say('twenty');
+      await g.wait(4);
+    }
+    assert.deepEqual([g.session.next.ex, g.session.next.weight, g.session.next.reps], ['row', 30, 10], String(how));
+    assert.match(g.all(), /20\. Too light\. One dumbbell, 30 pounds next set\./);
+  }
+});
+
+test('Q: "Did it ask because I was quick, or because I was still getting in place?" The seconds before the first rep don\'t count as lifting', () => {
+  const steps = buildSteps(dayPlan('u4a', S({ usual: { at: NOW, weights: { 'db-bench': 35 } } })), { kit, warmup: false });
+  for (const [getIn, sec, quick] of [[10, 18, true], [10, 30, true], [10, 50, false], [0, 18, false], [0, 9, true]]) {
+    const s = new Session(steps);
+    s.getIn = () => getIn; // the count on, or off
+    s.start(0);
+    s.tick(1);
+    s.done(sec * 1000);
+    assert.equal(s.view(sec * 1000).quick, quick, `${getIn} s to get in, done after ${sec}`);
+  }
 });

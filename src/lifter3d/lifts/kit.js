@@ -82,12 +82,25 @@ export const BEAT = { down: 2.1, turn: 0.15, up: 1.3, top: 0.35 };
  * The clock of a rep. A lift that starts low (starts: 'bottom') goes up first; one that starts high goes down first.
  * at(sec) -> { k, push, breath }: k 0 at the start of the rep, 1 at its far end; push 0..1, how much he is lifting just now; breath 0 let go to 1 held.
  * Lowering is slower than lifting, both ease in and out, the hard way is slow off the bottom.
+ * hard(q): how hard the weight is q of the way up, 0..1. It creeps off the bottom, gets going, slows where it is hardest and comes through, and is let down slower there.
  */
-export function liftClock(beat = {}, starts = 'top') {
-  const b = { ...BEAT, ...beat }, total = b.down + b.turn + b.up + b.top, LOWER = ramp(1.2, 1.05), PUSH = ramp(1.5, 1.25);
+/** Seconds the slow place adds to the way up, as a share of it. */
+export const GRIND = 1.22;
+export const SLOWS = { up: 0.7, down: 0.35 };
+/**
+ * Share of the way at u of a move whose speed is u^a (1-u)^c, as a hand's is, held back by up to `much` where the weight is hard:
+ * hard(q) 0..1 at q of the way. The push that just gets there is found by trying.
+ */
+function felt(hard, much, [a, c], n = 300) {
+  const go = (push) => { const way = [0]; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, q = way[i]; way.push(q + (push * u ** a * (1 - u) ** c * (1 - much * clamp(hard(Math.min(q, 1))) ** 2)) / n); } return way; };
+  let lo = 0, hi = 60; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (go(m)[n] < 1) lo = m; else hi = m; }
+  const way = go(hi), end = way[n]; return (u) => { const x = clamp(u) * n, i = Math.min(Math.floor(x), n - 1); return (way[i] + (way[i + 1] - way[i]) * (x - i)) / end; };
+}
+export function liftClock(beat = {}, starts = 'top', hard = null) {
+  const b = { ...BEAT, ...beat }; b.up *= GRIND; const total = b.down + b.turn + b.up + b.top, LOWER = hard ? felt((q) => hard(1 - q), SLOWS.down, [1.15, 1]) : ramp(1.2, 1.05), PUSH = hard ? felt(hard, SLOWS.up, [starts === 'bottom' ? 2.1 : 1.8, 1.8]) : ramp(1.5, 1.25), PART = ramp(1.5, 0.7), SINK = ramp(0.7, 1.05); // PART, SINK: a half rise turns round without stopping, or it reads as the end of a rep
   // half: { to, up, top, down, turn }: before the real way up he rises part of the way (to, 0..1) and sinks back once more
   const h = b.half, extra = h ? h.up + h.top + h.down + h.turn : 0, whole = total + extra;
-  const dip = (s) => (s < h.up ? h.to * PUSH(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - LOWER((s - h.up - h.top) / h.down)) : 0);
+  const dip = (s) => (s < h.up ? h.to * PART(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - SINK((s - h.up - h.top) / h.down)) : 0);
   /** How high the weight is: 1 high, 0 low; s counts from the moment lifting begins. */
   const high = (s) => (s < b.up ? PUSH(s / b.up) : s < b.up + b.top ? 1 : s < b.up + b.top + b.down ? 1 - LOWER((s - b.up - b.top) / b.down) : 0);
   const from = starts === 'bottom' ? 0 : b.up + b.top, pushing = (s, up) => smooth(-0.12, 0.25, s) * (1 - smooth(up * 0.8, up + 0.1, s));
@@ -96,7 +109,8 @@ export function liftClock(beat = {}, starts = 'top') {
     const to = whole - w < 0.12 ? w - whole : w, push = h ? Math.max(pushing(to, h.up), pushing(w - extra, b.up)) : pushing(to, b.up);
     // breath: 1 full and braced for the way down and the turn, let go on the way up, taken again while he waits, so he is never frozen
     const breath = first ? 1 : 1 - smooth(b.up * 0.35, b.up + b.top * 0.3, s) + smooth(b.up + b.top * 0.3, b.up + b.top + 0.4, s);
-    return { k: starts === 'bottom' ? up : 1 - up, high: up, push, breath };
+    const phase = first || s < b.up ? 'up' : s < b.up + b.top ? 'hold' : s < b.up + b.top + b.down ? 'down' : 'set';
+    return { k: starts === 'bottom' ? up : 1 - up, high: up, push, breath, phase };
   };
   return { at, total: whole, beat: b, low: starts === 'bottom' ? 0 : b.down, liftFrom: starts === 'bottom' ? 0 : b.down + b.turn };
 }

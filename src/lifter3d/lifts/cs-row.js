@@ -1,20 +1,20 @@
 /** Chest-supported row: chest down on the back pad at 45 degrees, feet either side of the seat; both elbows go back past the ribs. */
 import { facing, onBall, legTo, spin, mix, clamp, SIDES } from './kit.js';
-import { rowArm, glide, lieOn } from './family-pulls.js';
+import { rowArm, glide, lieOn, braced } from './family-pulls.js';
 
 const BENCH = { incline: 45, seat: 0 }, LEAN = -47;
 export default {
   id: 'cs-row', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'], once: true,
   beat: { down: 2.1, turn: 0.2, up: 1.15, top: 0.35 },
-  bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 22, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['back'],
+  bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 22, gear: [{ kind: 'toes' }, { kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['back'],
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.24); },
-  pose(k, { push }) {
-    const arms = {}, legs = {};
+  pose(k, { push, breath }) {
+    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 });
     for (const s of SIDES) {
-      arms[s] = rowArm(s, k, { back: 66, out: [5, 30], foreOut: [2, 3] });
-      legs[s] = legTo(s, onBall(s, 0.26, 0.265, 26, { toes: 12, height: 0.018 }), { apart: 0.2 });
+      arms[s] = rowArm(s, k, { back: 68, out: [6, 27], foreOut: [3, 17] });
+      legs[s] = legTo(s, onBall(s, 0.19, 0.355, 30, { toes: 14, height: 0 }), { apart: 0.54 });
     }
-    return spin({ hips: [-0.17, 0.8, 0], pelvis: facing(LEAN), chest: facing(LEAN - 0.5 + 0.8 * push), head: facing(LEAN + 4), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
+    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
   },
   sourced: [
     'chest stays on the pad, neck in line: ace-machine-row, peloton-cs-row, barbend-cs-row (coaching)',
@@ -22,8 +22,10 @@ export default {
     'dumbbells end beside the lower ribs, palms in: peloton-cs-row, ggr-cs-row (coaching)',
   ],
   ours: [
-    'he stands astride the seat on the balls of his feet with soft knees, chin just over the top of the pad',
+    'elbows go 19 degrees out, closer than the sheet pictures, since the weights go to the hips; the forearms flare 9 so the plates clear the thighs',
+    'the chest stays down and lifts a degree or so with the pull and the breath; the neck is bent 13 so the head lies in line with the spine',
+    'he stands astride the seat on the balls of his feet, the shoe bent at the toes, knees soft, chin over the top of the pad',
     'shoulder blades slide 13 degrees apart at the bottom and come 17 together at the top, a little before the elbows',
-    'upper arms stop short of level (66 degrees of swing) because the trunk slopes: that is just past the line of the back',
+    'upper arms stop short of level (68 degrees of swing) because the trunk slopes: that is just past the line of the back',
   ],
 };

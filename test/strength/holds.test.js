@@ -1,9 +1,11 @@
 /** What the lifter's hands do, lift by lift, on the easy day: the first dry run's questions (Dec 24, 2026). */
+import { benchChange, benchFor } from '../../src/strength/bench-set.js';
+import { BACK_NOTCHES } from '../../src/strength/gear-draw.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAYS } from '../../src/strength/program.js';
 import { EXERCISES } from '../../src/strength/library.js';
-import { benchLine, moveFor, sidesLine, withFixed } from '../../src/strength/technique.js';
+import { MOVES, moveFor, sidesLine, withFixed } from '../../src/strength/technique.js';
 import { holdLine } from '../../src/strength/hold-line.js';
 import { steps, cardSvg, cardsOf } from '../../src/strength/card.js';
 
@@ -25,10 +27,20 @@ test('Q: "10 each side" and one Done button. When do I press it?', () => {
   assert.equal(sidesLine({ ex: 'curl', reps: 10 }), '');
 });
 
-test('Q: How high does the bench go? Whole, and only when it has to change', () => {
-  assert.match(benchLine({ ex: 'row' }, { ex: 'incline-press' }), /2nd notch up from flat, seat up one notch/);
-  assert.equal(benchLine({ ex: 'db-bench' }, { ex: 'row' }), '');
-  assert.equal(benchLine({ ex: 'bodyweight-squat' }, { ex: 'db-bench' }), 'Bench flat.');
+test('Q: "Tell me which number to put it on." The bench is said by its number, before the lift, and only when it has to move', () => {
+  const day = (...ids) => ids.map((ex) => ({ ex }));
+  const says = (steps) => steps.map((_, i) => benchChange(steps, i)?.say ?? '');
+  assert.deepEqual(says(day('db-bench', 'db-bench', 'row', 'curl', 'incline-press', 'incline-press', 'goblet-squat', 'triceps', 'cs-row', 'leg-curl')), ['Bench flat.', '', '', '', 'Back to 30. Seat to 10.', '', '', 'Back to 75.', 'Back to 45. Seat to 0.', 'Bench flat.']);
+  assert.deepEqual(says(day('goblet-squat', 'cs-row')), ['', 'Back to 45. Seat to 0.'], 'the first of the day in full: nobody knows how it was left');
+  assert.deepEqual(says(day('incline-press', 'leg-curl', 'incline-press')), ['Back to 30. Seat to 10.', 'Bench flat.', 'Back to 30. Seat to 10.'], 'back and forth: every time');
+});
+
+test('a lift drawn on a bench has a number for it, a number the bench has', () => {
+  for (const [id, move] of Object.entries(MOVES)) {
+    const set = benchFor(id);
+    if (move.bench) assert.ok(set, id);
+    if (set) assert.ok(BACK_NOTCHES.includes(set.back) && [0, 1, 2].includes(set.seat), id);
+  }
 });
 
 test('Q: I hold the fixed 8s. Why does How to do it talk about dials and cradles?', () => {

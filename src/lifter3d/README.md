@@ -37,6 +37,19 @@ Answer: `bones` (one `{p, q}` a bone), `joints.L/R.{shoulder, elbow, wrist, hip,
 - `stage.lifter.worked({ biceps: 0.5 })`: sets done of sets planned, a faint trace that stays between sets, always under a third of a hard rep.
 - `stage.lifter.grown({ chest: 0.4 })`: how far each group has grown, 0 day one, 1 about three months of lifting (`growth.js` names the source). Not called, he is the body as it was made. It bends the skin once, about 50 ms, so call it before a set, not in a frame.
 
+## The gym: gear, looks, camera pauses, lines to hold
+- `stage.set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step, lb, bells: 'round' or 'dial' })` puts the gear out; `stage.bell(lb)` makes one dumbbell for a lift that places its own.
+- **Bench** (`bench.js` the notches and pads, `bench-frame.js` the frame): back at 0, 15, 30, 45, 60, 75, 85 degrees, seat at −15, 0, 10, 20. An A of two beams; under each pad one post hangs, and the pin at its end drops into slots in two plates beside its beam. An upright carries the flat back; the box with a slanted open end under the front of the seat takes the leg piece. `userData.move('seat' or 'back', from, to, 0..1)` changes a notch as a hand does it: pin up, along, down, the post's length fixed, so the pad's angle follows. Sizes from the published dimensions and photographs of a current adjustable bench (posts and slots read off the photographs, so within a centimetre or two); the shapes are ours.
+- **Round dumbbell**: length and head for each weight from a published table of fixed rubber dumbbells.
+- **Adjustable dumbbell** (`dial-stack.js` numbers, `dial-bell.js` shapes, `makeStand(lb)` the stand with the plates left behind). `stackFor(lb)` answers which plates are on. From a maker's owner's manual: 15 settings, plates of 1.25, 2.5, 5, 7.5 and 7.5 lb an end, whole length about 0.43 m. From a reference description: round plates that taper, thickest and widest next to the hand. **Ours:** how much each one shrinks, the gaps, the stand's shape (a molded cradle at each end, a slot a plate), the fewest plates where two sets make the same weight.
+  One hand fits on its handle and its head is 20 cm wide: a grip made for the round one goes through its plates.
+- **Looks** (`looks.js`): `makeStage(..., { look, quality })`; quality is film, laptop, phone or draft.
+- **Camera pauses** (`spots.js`, `swing.js`): the set keeps a still camera. In the rest lesson he freezes, the camera swings to the one thing the main view hides, one line a thing, and swings back without a cut. `node tools/lifter3d/pauses.mjs` prints every lift's table.
+- **Body map** (`body-map.js`): him standing easy with the day's muscles lit, each part at its own level, one hue. `makeBodyMap(canvas, body, { width, height, levels, hue })`, `dayLevels([[lift, sets], ..], LIFTS)`; `tools/lifter3d/body-map.html?play`, and `pack-map.mjs` for one file that runs anywhere.
+- **One meaning at a time** (`swing.js` `light`, `marks.js`): the light in his muscles is out while a line, angle or range is up; pass the clock's `light` to `stage.draw`. Right and wrong never rest on color: a check at the good line, a dashed line and a cross at the bad edge, and the same sign in the words.
+- **Lines to hold** (`hold.js`): the angle or line to keep, thin and dotted, one at a time, lesson only, never a trail behind the weight. Worked out from the solved body. A number only where the lift's technique sheet has one with a source.
+- See them: `tools/lifter3d/swing.html?lift=goblet-squat&before=0&bells=round&lb=30`, `tools/lifter3d/gear.html` with `shot(25,'stand')`, `'end'`, `'row'`, or `play(T)`.
+
 ## See it, measure it
 ```sh
 node tools/lifter3d/film.mjs out.png tools/lifter3d/page.html "shot(T,'three')" 0,1,2.1,3   # stills on one sheet
@@ -47,3 +60,42 @@ Copy `tools/lifter3d/page.html` for a new lift and swap the pose. No page is nee
 
 ## From the leg job's angles.json
 It fits. Map: `pelvisLean`/`chestLean`/`headLean` are forward-positive, so `facing(-lean)`; a standing lifter faces −x here, so forward cm become −x; hip, ankle and hand cm scale by this body's leg over the drawing's; `sole` is the heel lift. **Missing for 3D:** how far out each knee, foot, elbow and hand is (its `across` note has the general widths), and which way the palm faces.
+
+## Reading the weight
+Every dumbbell lift's main view stands where the number on at least one weight can be read; a test measures it. The number turns to stay
+upright in the picture through the rep (`dial-bell.js` `upright`, called by `stage.draw`), which a real one doesn't do. The weight is also
+said in words under the lift's name: `drawName(x, W, H, name, stage.words(lift.gear))`, "25 lb each hand". Number, plates and words
+all come from one place, `weight.js`: `stage.set({ lb })` loads every dumbbell again, `lb: null` goes back to the lift's own weight. Three lifts hold the
+dumbbell on end, so there only the words carry it.
+
+## Holding the dialed dumbbell on end
+`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms half under the top one, fingers up round its
+front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
+`tools/lifter3d/cup.mjs` is the search that found it.
+
+## Reading the bench's slots
+Every slot has its angle etched beside it: seat -15, 0, 10, 20 and back 0, 15, 30, 45, 60, 75, 85. The pin really stands in the slot of the angle set.
+- Two camera spots for a rest or a set-up scene: `slotSeat('seat')` and `slotSeat('back')` (`bench-frame.js`), seats for `camera()` in `swing.js`.
+- Light the number to find: `stage.bench.userData.light('back', 30, show)`, show 0 to 1; `light('back', null)` puts it out.
+- Move the pin from slot to slot: `stage.bench.userData.move('back', 0, 30, t)`, t 0 to 1.
+
+## The leg attachment
+`leg-piece.js` draws it, `leg-lifts.js` puts the leg extension and the lying leg curl on it: `onLegPiece(lift)`. It stands at the head end, the bench on one
+slope (back 15, seat -15). One lever: lower rollers for extensions, upper rollers for curls, a plate horn a side (`side`: pounds on each).
+From the maker's size drawing: roller 0.14 across and 0.24 long, horns 0.177 long and 2 inches thick, roller heights at rest, the 15 degrees. Read off
+photographs, so about right: where the axle sits, the angles between the three arms, the base. Ours: plate thicknesses, colors.
+Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files still use on their own.
+
+## In the running workout
+
+`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
+
+- It loads on the start page, before the workout, and draws every lift once. A picture that takes longer than 34 ms there: a plainer one is tried (one dot a point), then the flat figure.
+- Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
+- `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
+- Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
+- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>`: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
+
+A set with the light fixed pair (3, 5 or 8 lb, `fixedLine` in `src/strength/words.js`) shows round fixed dumbbells with their number on the ends, not the adjustable one at its nearest setting.
+
+The overhead triceps extension stays with a small fixed dumbbell. The adjustable one, 42 cm long at every weight, was tried in the same hold on the 75 degree back pad: at the bottom it goes into the pad and near the top into the back of his head, however far forward or back the elbows are. With no back pad and the arms held 20 degrees behind upright it clears by about 2 cm.

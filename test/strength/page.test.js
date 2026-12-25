@@ -165,6 +165,8 @@ test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () =>
   assert.equal($('week').childElementCount, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
   assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day.*Spare day.*Bonus/);
+  assert.match(text('today-title'), /^Today, \w+ · Easy day/, 'nothing lifted yet and the plan starts Monday');
+  find($('week'), 'Upper 1').click();
   assert.match(text('today-title'), /Upper 1/);
   find($('days'), '3 days').click();
 });
@@ -212,7 +214,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('stage').hidden, false, 'the lift he rests for, moving');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.Knee just above the floor');
+  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.');
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2

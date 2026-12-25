@@ -38,7 +38,7 @@ test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved
   await did(g, 9);
   assert.equal(g.session.phase, 'rest', 'asked about, never refused');
   await g.wait(6);
-  assert.match(g.all(), /That was quick\. Did you get them all\?/);
+  assert.match(g.all(), /Did you get them all\?/);
   await g.say('no');
   await g.wait(3);
   assert.equal(g.last(), 'How many did you get?');
@@ -53,6 +53,22 @@ test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved
     await h.wait(3);
     assert.equal(h.session.log.at(-1).reps, 10, `${answer ?? 'silence'}: it stands`);
   }
+});
+
+test('Q: It asked "Over so soon? Tell me again." Do I have to say its name to tell it?', async () => {
+  const words = async (ask) => {
+    const g = await started({ named: true, workout: { name: 'S', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
+    g.buddy.counting = () => true; // the figure counts, as on the page
+    await g.wait(11);
+    if (ask) await g.say("coach, I'm done");
+    if (ask) assert.equal(g.session.phase, 'set', 'it asks before it ends a set that has hardly begun');
+    await g.wait(ask ? 11 : 1);
+    await g.say('done');
+    await g.wait(1);
+    return g.session.phase;
+  };
+  assert.equal(await words(true), 'rest', 'it asked, so a plain "done" is the answer');
+  assert.equal(await words(false), 'set', 'nobody asked: a bare word may be for someone else');
 });
 
 test('Q: I fixed the count on the screen instead. Is the next thing I say what I had left?', async () => {
@@ -86,7 +102,7 @@ test('Q: Does it doubt a set I did, a count I gave, or one I went back to?', asy
   await did(u, 30);
   await u.say('undo');
   await did(u, 2);
-  for (const x of [g, h, u]) { await x.wait(8); assert.doesNotMatch(x.all(), /That was quick/); }
+  for (const x of [g, h, u]) { await x.wait(8); assert.doesNotMatch(x.all(), /Did you get them all/); }
   assert.equal(h.session.log.at(-1).reps, 6);
 });
 
@@ -116,7 +132,7 @@ test('Q: I am set up, but not rested. Does "ready" throw my rest away?', async (
   await g.say('ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'rest');
-  assert.match(g.last(), /^\d+ seconds of rest left\. Say ready again to go now\.$/);
+  assert.match(g.last(), /^\d+ seconds left\. Say ready again to go now\.$/);
   await g.wait(70);
   assert.doesNotMatch(g.b.view().answer, /seconds/, 'and a count of seconds does not stay up to be wrong');
   await g.wait(20);
@@ -157,7 +173,7 @@ test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?
 });
 
 test('Q: I am on a call and rushed a "done". Can a number from the call change my reps?', async () => {
-  const quick = async () => { const g = await started({ named: true }); await did(g, 11); await g.wait(4); assert.match(g.all(), /That was quick/); return g; };
+  const quick = async () => { const g = await started({ named: true }); await did(g, 11); await g.wait(4); assert.match(g.all(), /Did you get them all/); return g; };
   const g = await quick();
   await g.say('two');
   await g.wait(1);
@@ -214,7 +230,7 @@ test('Q: Am I finished? The last set says so, and the summary does not keep me s
   const g = await started({ workout: { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 8 }] } });
   await did(g);
   await g.wait(3);
-  assert.match(g.last(), /You're done\.$/);
+  assert.match(g.last(), /^Last set done\.$/);
   await g.wait(10);
   assert.equal(g.session.phase, 'checkin', 'time to answer');
   await g.wait(17);
@@ -225,7 +241,7 @@ test('Q: Is the weight said once, and how to hold it once?', async () => {
   const g = await started();
   for (let n = 0; n < 3; n++) { if (g.session.phase === 'rest') await g.wait(95); await did(g); }
   await g.wait(8);
-  assert.match(g.all(), /Rest 90\. One-arm row next\. Put both back in their cradles\. Dial one dumbbell to 15 pounds\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
+  assert.match(g.all(), /Rest 90\. One-arm row next\. Dial one to 15\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
 });
 
 test('Q: No microphone, and I tapped Done by mistake. Can the screen ask me too, and take my answer?', () => {

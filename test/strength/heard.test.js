@@ -78,7 +78,11 @@ test('"I\'m going to lift 25": the weight in their hands, as digits or words, an
   all(["let's do thirty", "I'll go 30", 'give me thirty'], { type: 'weight', weight: 30 });
   all(["I'm going to lift 22.5", "I'll use twenty two and a half", 'going with 22 1/2 pounds'], { type: 'weight', weight: 22.5 });
   all(['start me at seventeen and a half', "I'm using 17.5", 'going with seventeen point five'], { type: 'weight', weight: 17.5 });
-  all(['25 pounds', 'twenty five pounds', '25 pounds each hand'], { type: 'weight', weight: 25, bare: true });
+  all(['25 pounds', 'twenty five pounds', 'the 25s'], { type: 'weight', weight: 25, bare: true });
+  all(['25 pounds each hand', '25 in each hand', 'twenty five each', '25 a side', '25 a hand', '25s in both hands'], { type: 'weight', weight: 25, bare: true, each: true });
+  all(['forties', 'the forties'], { type: 'weight', weight: 40, bare: true });
+  all(['ten each', 'ten a side'], { type: 'unclear', n: 10, each: true }); // reps on one arm, or pounds
+  all(['same as last time', 'same weight as last time', 'the usual', 'same as before', 'like last time'], { type: 'same' });
   all(['I used 25', 'that was 25 pounds', 'I went with twenty five'], { type: 'used', weight: 25 });
 });
 
@@ -86,4 +90,15 @@ test('a number that could be pounds or reps is asked about, and a plan is not a 
   all(["let's do 10", "I'm going to do 10", "I'll go ten"], { type: 'unclear', n: 10 });
   assert.deepEqual(parseHeard('I did 25'), { type: 'unclear', n: 25 }, 'no set is that long');
   all(["I'll do 12 reps", "I'm going to do 10 reps", "I'm shooting for 10", 'with 25', 'at 20', 'that felt like an 8 out of 10', "I'm going to lift 25 next week with my brother", 'I did 25 minutes on the bike', "I'm going to need 10 minutes", 'I started at 20 years old', 'I did 25 with my brother last year'], null);
+});
+
+test('a number put right is that number, and "no" on its own is still a no', () => {
+  assert.deepEqual(parseHeard('no, make it fifteen'), { type: 'weight', weight: 15, fix: true });
+  assert.deepEqual(parseHeard('sorry, I used 20'), { type: 'used', weight: 20, fix: true });
+  assert.deepEqual(parseHeard('I mean ten'), { type: 'number', n: 10, fix: true });
+  assert.deepEqual(parseHeard('no, two left'), { type: 'log', rir: 2, fix: true });
+  assert.deepEqual(parseHeard('no'), { type: 'no' });
+  assert.equal(parseHeard('no idea what ten of those would do to me'), null);
+  for (const t of ['pause', 'pause the workout', 'hold it there', 'coach pause'.slice(6), 'can we pause for a minute']) assert.equal(parseHeard(t)?.type, 'pause', t);
+  assert.notEqual(parseHeard('pause at the bottom of the rep')?.type, 'pause');
 });

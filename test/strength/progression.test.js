@@ -32,7 +32,7 @@ test('edge: 1 left on a compound is still inside the plan, so it goes up', () =>
 });
 
 test('isolation lifts may go to 0 left and still go up', () => {
-  assert.equal(nextTime(curl, sets([12, 12, 12], 0, 15), kit).action, 'up');
+  assert.equal(nextTime({ ...curl, last: 'again' }, sets([12, 12, 12], 0, 15), kit).action, 'up');
 });
 
 test('no answer for reps in reserve does not block a raise (the guess is noisy anyway)', () => {

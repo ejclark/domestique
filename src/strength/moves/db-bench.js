@@ -4,7 +4,7 @@
  * trial results (no source in sources.js covers form).
  *
  * Top: arms straight with a soft lockout, the dumbbells stacked over the
- * shoulder joints (figure-presses.js overShoulder). The 45° elbow angle
+ * shoulder joints (figure-presses.js overShoulder). The elbow angle
  * can't be seen from the side, so the Bottom card adds a view from above.
  * The way in and the way out are the scary steps with no spotter, so each
  * gets a full-size card: Get in (the Set up card: big, lying back with the
@@ -21,10 +21,11 @@ const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
 const lying = (near, far, more = {}) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
 /**
- * The numbers both views are drawn from (the lift-technique job's bench sheet, Dec 24): the upper arm 50° from the
- * torso at the bottom (45 to 70 is right, 90 is not), up to 20° below the shoulder; the handle across the body.
+ * The numbers both views are drawn from (the lift-technique job's bench sheet, Dec 24): the upper arm 60° from the
+ * torso at the bottom (45 to 70 is right, 90 is not), so the weights drift about 15 cm on the way up, near the 13 measured
+ * with a bar (Larsen 2021); up to 20° below the shoulder; the handle across the body.
  */
-export const PRESS = { open: 50, dip: 12, turn: 10, room: [45, 70] };
+export const PRESS = { open: 60, dip: 12, turn: 10, room: [45, 70] };
 // palms to the feet, turned in a little: the dumbbells lie across the lifter, so side-on you see their ends
 const pair = (j) => ({ near: across(j.near.wrist, PRESS), far: across(j.far.wrist, { ...PRESS, faint: true }) });
 const top = overShoulder(lying([0, 0], [0, 0]));
@@ -44,10 +45,10 @@ const seated = {
 const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) });
 // lying back with them: both knees up, the dumbbells on end on the knees, about to go to the chest
 // thighs pulled up toward the chest (knee above the hip), dumbbells standing on the front of the thighs by the knees,
-// elbows tucked by the ribs: drawn in front (inFront) so the thigh and forearm don't hide them
+// elbows by the ribs, only to lie back: drawn in front (inFront) so the thigh and forearm don't hide them
 const lieBack = kneesUp(lying([0, 0], [0, 0]), [99, 108], { ankle: [48, 112], foot: 150, bend: -1 });
 // Get in 2: lying back, the right (near) knee kicked up so its dumbbell rides up to the chest; the left one next
-const kick = kneeDrive(lying([0, 0], [0, 0]), [100, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
+const kick = kneeDrive(lying([0, 0], [0, 0]), [101, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
 // Get in 3: both at the chest, feet flat: press up to straight arms (Start, drawn as a ghost)
 const atChest = bottom;
 const INSET_AT = [124, 34];
@@ -96,7 +97,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders, feet flat, blades back and down. Lower over 2 s, elbows about 45° from your sides.',
+      say: 'Arms straight over your shoulders, feet flat, blades back and down. Lower over 2 s, elbows halfway out from your sides.',
       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Blades back\nand down', part: 'back', at: [118, 150] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
     },

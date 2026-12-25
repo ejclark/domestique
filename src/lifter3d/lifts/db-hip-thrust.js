@@ -1,18 +1,20 @@
-/** Dumbbell hip thrust: the upper back turns on the long edge of the bench, the feet stay put, the hips carry one dumbbell from just off the floor to level. */
-import { SIDES, sign, facing, mix, smooth, add, sub, mul, unit, legTo, flat, hug, offBell, backOnEdge, layHand, onPelvis, ACROSS, EDGE } from './family-hinges.js';
+/** Dumbbell hip thrust: the upper back turns on the long edge of the bench, the feet stay put, the hips carry one dumbbell, in the crease on a folded towel, from just off the floor to level. */
+import { SIDES, sign, facing, mix, smooth, add, mul, legTo, flat, hug, offBell, backOnEdge, layHand, onPelvis, nest, drape, brace, HEAD, ACROSS, EDGE } from './family-hinges.js';
+import { fingers } from './hands.js';
 import { turn } from '../maths.js';
 
 const FEET = EDGE[0] - 0.7; // the ankles' place
-/** The middle of the dumbbell in the pelvis's own terms: in the crease between belly and thighs, a little higher up him when the thighs close on it. */
-const crease = (k, clear) => [0, mix(0.182, 0.015, Math.sin((Math.PI / 2) * k) ** 1.15), clear];
-const lies = (solved, k, clear) => ({ at: onPelvis(solved, crease(k, clear)), axis: turn(solved.bones[0].q, [1, 0, 0]) });
-let room = () => 0.22; // how far out it lies, found from the body's own skin the first time a pose is asked for
-function thrust(k, clear, push, body) {
-  const lean = mix(45, 90, k), pelvis = facing(lean + mix(-3, -1, k) + 1.5 * push * k), chest = facing(lean + mix(1, 2, k)), head = facing(lean - mix(30, 34, k)), blades = { back: 6, up: -3 }, trunk = { pelvis, chest, blades };
-  const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(crease(k, clear))), arms = {}, legs = {};
+const FOLD = (k) => mix(74, 8, k), CLOTH = 0.022; // how far the hips are bent, and how thick the towel is
+const spot = (k, clear) => nest(FOLD(k), clear, mix(-0.09, -0.012, k));
+const lies = (solved, k, clear) => ({ at: onPelvis(solved, spot(k, clear)), axis: turn(solved.bones[0].q, [1, 0, 0]) });
+let room = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
+function thrust(k, clear, push, breath, body) {
+  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
+  const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms = {}, legs = {};
   for (const s of SIDES) {
     const o = sign(s);
-    arms[s] = layHand(body.rig, s, shoulders[s], (n) => add(add(bell, W([o * 0.11, 0, 0])), mul(n, -0.096)), W([-o * 0.15, -0.9, -0.5]), W([0, -0.4, -1]), W([o * 0.6, 0, -0.8]));
+    // the palm lies on the round edge of the end plate, on the side toward him, so hand and forearm are one line
+    arms[s] = layHand(body.rig, s, shoulders[s], (n) => add(add(bell, W([o * 0.116, 0, 0])), mul(n, -(HEAD.r + 0.004))), W([-o * 0.1, -0.8, 0.5]), W([-o * 0.1, -0.6, -0.8]), W([o * 0.75, -0.1, -0.7]), { most: 8 });
     legs[s] = legTo(s, flat(s, FEET, 0.14, s === 'L' ? 10 : 12), { ahead: 0.6, up: 1, apart: 0.14 });
   }
   return { hips, ...trunk, head, arms, legs };
@@ -20,12 +22,15 @@ function thrust(k, clear, push, body) {
 export default {
   id: 'db-hip-thrust', starts: 'bottom', still: ['feet'], turned: ACROSS,
   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.7 },
-  bench: { incline: 0, seat: 0 }, kg: 11, gear: [{ kind: 'towel', at: (s, k) => { const w = lies(s, k, room(k)); return { ...w, at: add(w.at, mul(unit(sub(s.joints.hips, w.at)), 0.088)), long: 0.33, r: 0.024 }; } }, { kind: 'bell', lies: true, at: (s, k) => lies(s, k, room(k)) }], muscles: ['glutes', 'hamstrings'],
+  bench: { incline: 0, seat: 0 }, kg: 11, muscles: ['glutes', 'hamstrings'],
+  gear: [{ kind: 'cloth', color: 0x9aa6bd, at: (s, k) => towel(s, k) }, { kind: 'bell', lies: true, r: HEAD.r, at: (s, k) => lies(s, k, room(k)) }],
   work: (s, k) => mix(0.55, 1, smooth(0, 1, k)),
-  pose(k, { push = 0, body }) {
-    room = hug(body, 'db-hip-thrust', (h, c) => thrust(h, c, 0, body), (p, s, h, c) => offBell(p, lies(s, h, c)), { gap: 0.012, from: 0.1, to: 0.4, bones: /leg|root|pelvis|spine0[345]/ });
-    return thrust(k, room(k), push, body);
+  pose(k, { push = 0, breath = 1, body }) {
+    room = hug(body, 'db-hip-thrust', (h, c) => thrust(h, c, 0, 1, body), (p, s, h, c) => offBell(p, lies(s, h, c)), { gap: CLOTH - 0.01, from: 0.08, to: 0.36, bones: /leg|root|pelvis|fold|spine0[2345]/ });
+    towel = drape(body, 'db-hip-thrust', (h) => thrust(h, room(h), 0, 1, body), (h) => spot(h, room(h)), { r: HEAD.r, thick: CLOTH });
+    return thrust(k, room(k), push, breath, body);
   },
+  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [24, 30, 18], near: 0.9, thumb: 0.05 }), solved),
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.35, 0.72], front: [-0.0001, 0.3, 1], back: [0.8, 0.35, -0.72] },
   sourced: [
     'Shoulders, hips and knees make a flat table at the top, shins upright, knees about a right angle: scj-hip-thrust, hk-hip-thrust',
@@ -35,8 +40,8 @@ export default {
   ],
   ours: [
     'The same bit of back stays over the edge all rep, and his skin rests on the pad at every moment (backOnEdge)',
-    'The dumbbell nests where belly and thighs meet. A real body is thick there, so at the bottom that place is higher up him than on the flat drawing: the sheet\'s handDownTorso was written for the drawing and reads a miss',
-    'Hands lie over the end plates, elbows low by the ribs, wrists bent under 30 degrees',
+    'The dumbbell nests on the line halfway between belly and thighs, as deep in the crease as this body\'s skin lets it (nest, hug). At the bottom the thighs close under it and its middle can come no nearer than 11 cm up from the hip joints: the sheet\'s handDownTorso, written for a flat drawing, reads 0.83 there and holds from a quarter of the way up',
+    'A palm on each end plate, on the side toward him, the forearm and hand one line, the fingers round the plate\'s edge',
     'A pause at the top, chosen by eye',
   ],
 };

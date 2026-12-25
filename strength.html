@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
-  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <!-- On a laptop or a TV the page is dark whatever the computer is set to: it is read across a room -->
+  <script>if (matchMedia('(prefers-color-scheme: light) and (max-width: 999px)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
@@ -42,7 +43,7 @@
         <h1 id="open-title" class="st-today"></h1>
         <p id="open-sub" class="st-open-sub"></p>
         <button id="open-go" class="st-primary st-huge" type="button">Resume</button>
-        <p class="st-sub">Done keeps the sets you did. New workout deletes them.</p>
+        <p id="open-keeps" class="st-sub"></p>
         <div class="st-row"><button id="open-done" type="button">Done</button><button id="open-drop" type="button">New workout</button></div>
       </div>
       <!-- Today first (picture first, text second): header, two compact
@@ -134,22 +135,20 @@
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
-      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
-      <!-- A lift that is still new, while it is set up: its two to four points side by side, a guideline on each (teach.js) -->
-      <div id="stills" class="st-stills" hidden></div>
       <!-- The next set's lift in three short steps, beside the figure, while it is still being learnt (teach.js) -->
       <ol id="steps" class="st-steps-3" hidden></ol>
+      <!-- After them the figure does the set's reps, and this counts them, quietly: still a rest -->
+      <p id="shown" class="st-shown" aria-hidden="true" hidden></p>
       <div id="stage" class="st-stage" hidden>
         <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
         <!-- Before the first rep: 3, 2, 1 over the figure (count.js). Its two buttons sit on the figure they are about -->
         <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
         <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       </div>
-      <!-- The rep under way, one mark drawn as the lifter moves (count.js) -->
-      <div id="rep-mark" class="st-rep" aria-hidden="true" hidden></div>
       <p id="target" class="st-target"></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
@@ -185,6 +184,8 @@
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
       <div id="rest-ctl" class="st-row" hidden><button id="options" type="button" aria-expanded="false" aria-controls="lift-ctl">Options</button><button id="more" type="button">More rest</button><button id="skip" type="button">Skip rest</button></div>
+      <!-- "Options", said out loud: what else can be said, for a moment (hands-free.js) -->
+      <div id="can-say" class="st-can-say" role="status" hidden></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
     </section>

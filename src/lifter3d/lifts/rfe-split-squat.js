@@ -5,16 +5,16 @@ import { BENCH } from '../bench.js';
 /** He is written facing along the bench and turned a quarter last, so the bench ends up across. PAD: the middle of the pad. */
 const PAD = 0.4, FRONT = PAD - 0.84, WIDE = 0.108, ACROSS = { by: 90, at: [PAD, 0] };
 /** The front hip joint against the front ankle: how far behind it, how high. */
-const HIP = through([[0, [0.2, 0.9105]], [0.5, [0.25, 0.72]], [1, [0.285, 0.533]]]);
+const HIP = through([[0, [0.2, 0.9155]], [0.5, [0.25, 0.72]], [1, [0.285, 0.533]]]);
 export default {
   id: 'rfe-split-squat', starts: 'top', still: ['L foot'], near: 'L', lights: 'L', turned: ACROSS,
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
   bench: { incline: 0, seat: 0 }, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
   pose(at, { push, breath }) {
-    const k = gently(at), f = folded(k, 18, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
-    return { hips: hipsAt([FRONT + x, y], t.pelvis), ...t, blades: riding(breath),
-      arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 10 }) },
+    const k = gently(at), f = folded(k, 14, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, push, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
+    return { hips: hipsAt([FRONT + x, y], t.pelvis), ...t, blades: riding(breath, { push }),
+      arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
       legs: { L: frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
   },
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.3, 0.72], front: [0.0001, 0.16, 1], back: [0.8, 0.3, -0.72] },

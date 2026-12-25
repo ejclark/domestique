@@ -44,6 +44,7 @@ const LEFT = [
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
 const digits = (t) => t
+  .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
@@ -52,7 +53,7 @@ const digits = (t) => t
 export const numbersIn = (text) => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
-const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|each|each hand|in each hand|a hand|per hand|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
 const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|fine|can we|can you) )*';
 const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
 /** Said of the weight in their hands, or about to be. Plain enough to act on. */
@@ -68,10 +69,14 @@ const USING = [
 const DOING = new RegExp(`${LEAD}(?:${WILL} (?:do|go|try|press|curl|row|bench)|(?:im |i am )?(?:doing|trying)|do|try|go|(?:can|could) (?:we|i) (?:do|go|try)(?: like)?) ${LB}${TAIL}`);
 /** "25 pounds" on its own. */
 const BARE = new RegExp(`${LEAD}(?:about |im at |ive got |i have |its )?${LB}${TAIL}`);
+/** "Forty in each hand", "forty each", "forties": a weight with no pounds in it. */
+const HANDS = /\b(each|a|per|both|either) hands?\b/;
+const EACH = /\b(each|apiece|(a|per|both) (sides?|arm))\b/;
+const FORTIES = /\b\d{1,3}( 5)?s\b/;
 /** The weight a set was really done with. */
 const USED = new RegExp(`${LEAD}(?:that was|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
 /** No set in the program is longer than this, so a bigger number is not taken for reps unless it says reps. */
-const MOST_REPS = 20;
+export const MOST_REPS = 20;
 
 /** The lift it is for, when they name one: "give me 35 for the curls". */
 const LIFTS = '(?:the |my |these |those |this )?(curls?|rows?|bench|close grip|press(?:es)?|raises?|squats?|lunges?|deadlifts?)(?: press)?';
@@ -102,7 +107,11 @@ function weightIn(t) {
   m = d.match(USED);
   if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d))) return { type: 'used', weight: lb(m) };
   m = d.match(BARE);
-  return m && m[3] ? { type: 'weight', weight: lb(m), bare: true } : null;
+  if (!m) return null;
+  if (HANDS.test(d)) return { type: 'weight', weight: lb(m), bare: true, each: true };
+  if (m[3]) return { type: 'weight', weight: lb(m), bare: true };
+  if (EACH.test(d)) return lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m), bare: true, each: true } : { type: 'unclear', n: lb(m), each: true }; // "ten each" can be reps
+  return FORTIES.test(d) && lb(m) >= 5 ? { type: 'weight', weight: lb(m), bare: true } : null;
 }
 
 /** "8 of 10", "I could only do eight out of ten": the first number is what was done. The rest of the line may say what was left. */
@@ -164,12 +173,14 @@ const SHORT = [
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
   ['options', /^((show |open |close )?(the )?options|close)$/],
+  ['gotit', /^((ok|okay|yeah|yep) )?(i )?got it( now)?$|^skip (the )?(pictures|steps|teaching|clip|video|how to)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
+  ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
   ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
   ['repeat', /^((can|could) you )?(say (that|it) again|repeat( that| it)?|come again)( please)?$|^what (did you (just )?say|was that)$|^i (didnt|did not|couldnt) (catch|hear|get|read) (that|it|you)$/],
@@ -179,6 +190,7 @@ const SHORT = [
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
   ['closer', /^((go|push|take) (me |it )?)?closer( to failure)?$|^push me harder$/],
   ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
+  ['same', /^((the |my )?(same|usual)( (weight|one|ones|thing|again))?( (as|like) (last time|before|always|usual|ever))?|(like|as) last time|(what|whatever) i (did|used|had) last time)( please| again)?$/],
   ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
@@ -190,12 +202,23 @@ const SHORT = [
   ['no', /^(no|nope|nah|dont|no thanks|leave it)$/],
 ];
 
+/** How people take back a number they just said. */
+const FIXES = /^(?:(?:no|nope|nah|sorry|oops|wait|actually|i mean|i meant|i said|not that|correction|scratch that|make that) )+/;
+
+/** What a line says, "no, I mean ten" included: a number put right is that number ({..., fix: true}). @param {string} text */
+export function parseHeard(text) {
+  const t = normal(String(text ?? ''));
+  const rest = t.replace(FIXES, '');
+  const cmd = rest !== t ? parseLine(rest) : null;
+  return cmd && ['number', 'log', 'weight', 'used', 'unclear'].includes(cmd.type) ? { ...cmd, fix: true } : parseLine(text);
+}
+
 /**
  * @param {string} text
  * @returns {{type: string, n?: number, reps?: number, rir?: number}|null} rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
-export function parseHeard(text) {
+function parseLine(text) {
   const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;
@@ -203,7 +226,8 @@ export function parseHeard(text) {
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
-  const reps = words <= 12 ? repsIn(t) : null;
+  const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left
+  const reps = flat && Number(flat[1]) > 4 ? Number(flat[1]) : words <= 12 ? repsIn(t) : null;
   const more = { ...(reps !== null && { reps }), ...(rir !== null && { rir }) };
   // "eight nine ten done", "ok I'm done, got nine"; not "I'm not done", "when I'm done"
   if (t === 'next' || (words <= 12 && /^(ok |okay |alright |and |that |thats |set |im |i am |all )*(done|finished)\b|\b(done|finished|racked it)$/.test(t) && !NOT.test(t) && !(rir !== null && /\bdone\b/.test(t) && !/^(ok |okay |im |all )*done\b/.test(t)))) return { type: 'done', ...more };
@@ -227,12 +251,19 @@ const CALLED = [
   ['row', '(?:one arm |dumbbell )*rows?'], ['db-bench', '(?:flat |dumbbell |straight up )*(?:bench(?: press(?:es)?)?|chest press(?:es)?|dumbbell press(?:es)?)'],
 ];
 const USUAL = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
+const USUALLY = new RegExp(`^(?:(?:so|um|uh|oh|well|yeah|like|just|about|around|roughly|maybe|probably|usually|normally|i|id|im|its|say|guess|think|can|do|lift|use|press|at|with|the) )*(\\d{1,3})( 5)?s?(?: pounds?| lbs?)?(?: (?:or|to) \\d{1,3}(?: 5)?s?(?: pounds?| lbs?)?)?(?: for (?:a set of )?10(?: reps)?)?(?: or so)?${TAIL}`);
+/** Only a number, in any of the ways people answer "what do you usually lift?": "about forty", "I do thirties for ten". Of two, the lower. @param {string} text @returns {number|null} */
+export function usualNumber(text) {
+  const m = digits(normal(text)).match(USUALLY);
+  return m && Number(m[1]) >= 5 ? Number(m[1]) + (m[2] ? 0.5 : 0) : null; // less is somebody counting
+}
+
 /**
  * What they usually lift, said in one breath: "bench 30, rows 25", or "30 on bench and 25 on rows".
  * @param {string} text @returns {Record<string, number>|null} lb by lift, null: no lift with a weight in it
  */
 export function usualIn(text) {
-  const t = digits(normal(text).replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1y')).replace(/\b\d+ (?:reps?|sets?)\b/g, '');
+  const t = digits(normal(text)).replace(/\b\d+ (?:reps?|sets?)\b/g, '');
   const found = [...t.matchAll(USUAL)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
   const after = found[0]?.ex !== undefined; // "bench 30", not "30 on bench"
   const out = {};

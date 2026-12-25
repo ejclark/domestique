@@ -176,7 +176,7 @@ export function doSet(body, step, t, id) {
   const { who, n, c } = body;
   const leave = step.rir?.[0] ?? 2; // how many the page says to leave
   const could = Math.max(0, Math.floor(body.could(step.ex, step.weight, t) + 1e-9));
-  const wants = { asked: step.reps, tank: Math.min(step.high, could - leave), last: step.set === step.of ? could - leave : step.reps, grind: Math.max(step.reps, Math.min(20, could)) }[who.does];
+  const wants = { asked: step.open ? could - leave : step.reps, tank: Math.min(step.high, could - leave), last: step.set === step.of ? could - leave : step.reps, grind: Math.max(step.reps, Math.min(20, could)) }[who.does];
   const stop = who.does === 'grind' ? could : Math.max(Math.min(could, 1), could - 1); // nobody but the grinder goes to the very last rep
   const reps = Math.max(0, Math.min(wants, stop));
   const spare = could - reps;

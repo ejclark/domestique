@@ -195,7 +195,7 @@ const pick = (n, sessions = [], more = {}) => programView({ days: 4, phase: 'bui
 test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and yesterday\'s look is forgotten', () => {
   assert.match(pick(0).today.header, /^Today · Upper 1 · about 28 min$/, 'the first week is lighter (first-weeks.test.js)');
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Tomorrow · Lower 1 ·/);
-  assert.match(pick(-2).today.header, /^Monday · Upper 1 ·/);
+  assert.match(pick(-2).today.header, /^Today, Saturday · Easy day ·/, 'never lifted, and nothing planned today: start easy (lift-start-today.test.js)');
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Monday · Upper 1 ·/, 'all four done');
   assert.match(toText(pick(1)), /^\[Strip\] Mon Upper missed · Tue \(today\) Upper · Wed Lower · Thu Upper · Fri Lower · Sat - · Sun -$/m);
   assert.match(pick(1, [], { pick: 'l4b', pickAt: at(1) }).today.header, /^Viewing · Lower 2/);
@@ -243,7 +243,7 @@ test('what an outside read of the code found: each stays fixed', () => {
   assert.equal(missedDay(see(4, swapped)), null, 'a rest the plan itself chose is not a missed day');
   assert.equal(line(see(0, [did('u4b', -1)])), 'Tue u4a, Wed l4a, Thu u4b, Fri l4b', 'an upper day on Sunday: Monday rests');
   const easy = [did('easy', 0)];
-  assert.equal(line(see(1, easy)), 'Mon +easy, Tue u4a, Wed l4a, Thu u4b, Fri l4b', 'the easy day takes the day it was done on');
+  assert.equal(line(see(1, easy)), 'Mon +easy, Wed u4a, Thu l4a, Fri u4b, Sat l4b', 'the easy day takes the day it was done on, and its chest and arms rest a day');
   assert.equal(missedDay(see(1, easy)), null);
 });
 
