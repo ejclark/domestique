@@ -4,11 +4,11 @@
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, FOV } from '/src/lifter3d/swing.js';
-import { SPOTS } from '/src/lifter3d/spots.js';
+import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
 import { drawMark } from '/src/lifter3d/marks.js';
 import { liftFor } from './lift-source.mjs';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift') ?? 'db-bench', gl = document.createElement('canvas'), body = await loadBody();
-const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), _ = q.has('bells') && stage.set({ bells: q.get('bells') }), lift = await liftFor(id, body, stage), { main, spots: every } = SPOTS[id], only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
+const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), _ = q.has('bells') && stage.set({ bells: q.get('bells') }), lift = await liftFor(id, body, stage), { main, spots: every } = SPOTS[id] ?? PLAIN, only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
 const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');
 const pts = lift.keep(), home = seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...main }), pts, W / H, [0.04, 0.04, 0.05, 0.04]));
 const clock = swingClock({ rep: lift.rep, before: +(q.get('before') ?? 1), after: +(q.get('after') ?? 1), spots: spots.map((s) => ({ ...s, when: lift.when[s.when] })) });
@@ -18,5 +18,7 @@ window.shot = (sec) => {
 };
 // the same picture has the same name, so the film tool draws it once
 window.nameOf = (sec) => { const m = clock.at(sec); return [(m.rep % lift.rep).toFixed(4), m.spot, m.go.toFixed(4), m.said, m.show.toFixed(2)].join(); };
+// a still of one line, for a sheet of every lift: still(which line, counted over all spots); -1 the main view
+window.still = (n) => { let c = 0; for (const b of clock.beats) if (b.kind === 'look') { let t = b.from + 1.7; for (const w of b.says) { if (c++ === n) return shot(t + w.secs / 2); t += w.secs; } } return shot(lift.when.far * 0.5); };
 window.plan = () => ({ length: clock.length, beats: clock.beats, home }); window.stage = stage; window.ready = true; void FOV; shot(0);
 </script>

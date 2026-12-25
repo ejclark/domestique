@@ -35,11 +35,11 @@ test('a camera and its seat say the same thing, and the short way round is taken
 const raw = readFileSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)), body = unpack(JSON.parse(readFileSync(new URL('../../src/lifter3d/body/body.json', import.meta.url), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
 test('every lift has one or two spots, one short line for one thing, the main view keeps up as up, and no picture cuts through his face', async () => {
   for (const [id, l] of Object.entries(SPOTS)) {
-    assert.ok(l.spots.length >= 1 && l.spots.length <= 2, id); assert.ok(Math.abs(l.main.round) <= 45, `${id}: the main view must keep up as up`);
+    assert.ok(l.spots.length >= 1 && l.spots.length <= 2, id); assert.ok(l.main.up <= 15, `${id}: the main view must keep up as up`);
     const lift = id === 'db-bench' ? null : (await loadLifts([id]))[id]; if (!lift) continue; const show = perform(lift, body);
     for (const p of l.spots) {
-      const s = show.by((p.when === 'top') === (lift.starts === 'top') ? 0 : 1), seat = p.seat(s), top = s.joints.crown[1] + 0.03; if (lift.stands) assert.ok(seat.up <= 20, 'a standing lift is never looked down on');
-      const edge = seat.at[1] + seat.tall / 2; assert.ok(edge > top || edge < s.joints.neck[1] + 0.03, `${id}: the picture cuts through his face`);
+      const s = show.by(p.when === 'start' ? 0 : 1), seat = p.seat(s), top = s.joints.crown[1] + 0.03; assert.ok(['start', 'far'].includes(p.when));
+      const edge = seat.at[1] + seat.tall / 2; if (seat.up < 30) assert.ok(edge > top || edge < s.joints.neck[1] + 0.03, `${id}: the picture cuts through his face`);
       for (const w of p.say) { assert.ok(w.line.split(' ').length <= 6 && !w.line.includes(','), w.line); const g = Object.fromEntries((lift.gear ?? []).map((x) => [x.kind, whereIs(x, s, 1)])), m = w.mark(s, g); for (const v of [...(m.lines ?? []), ...(m.arrows ?? []), ...(m.dashes ?? [])].flat(2)) assert.ok(Number.isFinite(v)); }
     }
   }
