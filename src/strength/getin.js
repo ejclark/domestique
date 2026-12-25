@@ -38,6 +38,10 @@ import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSv
 export const STEP_S = 1.5;
 export const END_HOLD = 0.6;
 
+/** Is this key part of getting set (a Set up step, or a leadin.js step before it)? Its kit and hold are the Set up card's. */
+export const isLead = (key) => typeof key === 'string' && key.startsWith('lead-');
+const kitKey = (key) => (isSetup(key) || isLead(key) ? 'setup' : key);
+
 const sameView = (move, keys) => keys.every((k) => cardOf(move, k)?.view !== 'front');
 const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -47,6 +51,7 @@ const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * the next key's is dropped (no still second in the loop).
  */
 export function wayIn(move) {
+  if (move.way) return move.way; // the whole way in, from standing with empty hands (leadin.js)
   const set = move.cards.setup;
   if (!set || set.loop === false) return null;
   const steps = setupCards(move);
@@ -61,7 +66,7 @@ export function wayIn(move) {
 export function wayCard(move, id) {
   const keys = wayIn(move);
   if (!keys) return null;
-  if (isSetup(id)) return 'in';
+  if (isSetup(id) || isLead(id)) return 'in';
   return id === 'finish' && move.cards.finish ? 'out' : null;
 }
 
@@ -113,7 +118,7 @@ const SNAP = 12;
 /** Everything a key's still card draws that isn't the body: its kit and what the lifter holds. top: drawn over the arm. */
 function drawnAt(move, key, j) {
   const card = cardOf(move, key);
-  const kk = isSetup(key) ? 'setup' : key;
+  const kk = kitKey(key);
   const h = (card.hold ?? move.hold)(j, kk);
   const own = card.kit ? card.kit(j, kk) : [];
   const extra = card.extra ? card.extra(j) : [];
@@ -235,7 +240,7 @@ export function wayScene(move, at, { start = null } = {}) {
   const f = body(j);
   const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
   const P = [
-    ...still, ...move.kit(j, isSetup(key) ? 'setup' : key),
+    ...still, ...move.kit(j, kitKey(key)),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
     ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];

@@ -14,7 +14,11 @@
  *   toes, which stay put; any other foot turns at the ankle;
  * - an arm that hangs long at both ends stays long (a deadlift's elbows
  *   don't fold on the way down);
- * - a weight pressed overhead goes up past the face, not out in front of it.
+ * - a bar goes round the knees, not through them (pose.round, both ends);
+ * - a weight pressed overhead goes up past the face, not out in front of it;
+ * - a body that sits down or stands up tips forward over its feet on the way
+ *   (pose.nod on the pose it arrives at: how many degrees at most), or it would
+ *   fall back onto the bench.
  *
  * Both ends are exactly the two poses. tween() is for side views;
  * tweenFront() moves a front view, its arms on arcs about the shoulders.
@@ -50,6 +54,15 @@ function alongLegs(w, j, gaps, u) {
   const at = (deg) => { const t = degOf(d) + deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
   let k = 0;
   while (k < 20 && legGap(j, at(k + 0.25)) >= want) k += 0.25;
+  return at(k);
+}
+
+/** A hand that holds a bar goes round the front of the knees (pose.round): the arm swings forward, as long as it was, until it is clear of them. */
+function roundLegs(w, j, gap) {
+  const [d, r] = [sub(w, j.shoulder), len(sub(w, j.shoulder))];
+  const at = (deg) => { const t = degOf(d) - deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
+  let k = 0;
+  while (k < 45 && legGap(j, at(k)) < gap) k += 0.25;
   return at(k);
 }
 
@@ -99,6 +112,8 @@ export function tween(a, b, u) {
   if (jb.hip[1] < ja.hip[1] - LUNGE && lunges(jb, ja)) return tween(b, a, 1 - u); // standing up out of a lunge: the way down, backwards
   const still = (part) => len(sub(jb[part], ja[part])) <= STILL;
   const p = blend(a, b, u);
+  const nod = (b.nod ?? 0) * Math.sin(Math.PI * u) * ja.face;
+  if (nod) { p.lean += nod; p.upper += nod; }
   const lunge = lunges(ja, jb);
   if (SIDES.every((s) => len(sub(ja[s].ankle, jb[s].ankle)) < 1 && len(sub(ja.hip, ja[s].ankle)) > 79 && len(sub(jb.hip, jb[s].ankle)) > 79) && !still('hip')) {
     // a stiff body tipping over its feet (a push-up): the hips go round the ankle, so the knees stay straight
@@ -138,6 +153,13 @@ export function tween(a, b, u) {
     for (const s of SIDES) if (!a.arms[s].free && !b.arms[s].free && Math.max(bent(ja, s), bent(jb, s)) < LONG) {
       const w = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], now.shoulder, u);
       p.arms[s].wrist = alongLegs(w, now, [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)], u);
+    }
+  }
+  if (a.round && b.round) {
+    const now = joints(p);
+    for (const s of SIDES) {
+      const gaps = [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)];
+      if (Math.min(...gaps) >= 0) p.arms[s].wrist = roundLegs(p.arms[s].wrist, now, Math.min(1, lerp(...gaps, u)));
     }
   }
   // a foot flat at both ends stays flat; any other turns at the ankle as the shin swings
