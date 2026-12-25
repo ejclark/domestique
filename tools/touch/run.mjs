@@ -76,8 +76,11 @@ async function calibrate(cdp) {
   await sleep(1500);
   const [w, h] = /(\d+)x(\d+)\s*$/.exec(adb('shell', 'wm', 'size').trim()).slice(1).map(Number);
   const at = { x: Math.round(w / 2), y: Math.round(h / 2) };
-  adb('shell', 'input', 'tap', String(at.x), String(at.y));
-  const hit = await waitFor(cdp, 'window.hit', 'the calibration tap', 10000);
+  let hit;
+  for (let left = 3; !hit; left -= 1) { // a phone that has only just started drops a tap, so tap the same spot again
+    adb('shell', 'input', 'tap', String(at.x), String(at.y));
+    hit = await waitFor(cdp, 'window.hit', 'the calibration tap', 8000).catch((e) => { if (!left) throw e; });
+  }
   return { dpr: hit.dpr, left: at.x - hit.x * hit.dpr, top: at.y - hit.y * hit.dpr };
 }
 
