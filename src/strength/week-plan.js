@@ -44,7 +44,7 @@ export function planWeek({ days, sessions, planAt, now }) {
   const at = WEEKDAYS.map((_, n) => dayAt(monday, n));
   /** The workouts of one day, in the order they were done. The easy day, or a day of another split, is that day's workout too. */
   const did = (n) => sessions.filter((s) => DAYS[s.dayId] && s.dayId !== BONUS && didDay(s) && dayAt(s.at) === dayAt(monday, n)).sort((a, b) => a.at - b.at).map((s) => s.dayId);
-  const slot = (id) => (order.includes(id) ? order.indexOf(id) : null);
+  const slot = (id) => (id === EASY ? 0 : order.includes(id) ? order.indexOf(id) : null);
   /** Done on the weekend before, though that week no longer asked for it: done early, for this one, as the page offers it: the first, then the second. */
   const early = (k) => [-2, -1].some((n) => did(n).includes(order[k]) && (dayAt(monday, n) < start || n + 7 > by[k] || WEEKDAYS.some((_, m) => m - 7 < n && did(m - 7).includes(order[k]))));
   const from = order.findIndex((_, k) => !early(k));
@@ -77,8 +77,8 @@ export function nextUp(s) {
   const { cells } = planWeek(s);
   const c = cells.find((x) => x.state === 'plan');
   if (c) return { id: c.id, at: c.at };
-  const { days: order, on } = SPLITS[s.days];
-  return { id: order[0], at: dayAt(cells[0].at, 7 + on[0]) };
+  const next = planWeek({ ...s, now: dayAt(cells[0].at, 7) }).cells.find((x) => x.state === 'plan'); // next week's own plan: what was done early on the weekend is not offered again
+  return { id: next.id, at: next.at };
 }
 
 /** Is a workout planned that day? (the Today page) */

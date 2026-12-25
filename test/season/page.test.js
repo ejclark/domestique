@@ -44,7 +44,7 @@ test('two weeks through the real page and through the season leave the same weig
   assert.equal(s.workouts.length, 8);
   const sets = n;
 
-  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known
+  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, count: false, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known; the count is off, since it takes an open set's reps from the clock and every set here is 70 s
   mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   clock = OPENED;
   globalThis.Date = PageDate;
