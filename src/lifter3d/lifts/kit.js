@@ -14,7 +14,7 @@ export const UNIT = 0.45 / 41;
 /** The ankle joint over a flat sole, metres. */
 export const SOLE = 0.0715;
 /** Bone lengths of this body, metres, for working out where hips go before the rig is asked. Read off body.json. */
-export const BODY = { thigh: 0.42106, shin: 0.44383, upper: 0.25328, fore: 0.26884, hipOut: 0.094, trunk: 0.547 };
+export const BODY = { thigh: 0.42106, shin: 0.44383, upper: 0.25328, fore: 0.26884, hipOut: 0.092, trunk: 0.547 };
 
 /** A direction in the lifter's own terms, for side s. */
 export const way = (s, f, u, o = 0) => [-f, u, sign(s) * o];
@@ -49,9 +49,11 @@ export function onBall(s, x, out, lift, { toes = 8, height = 0 } = {}) {
 /** A leg from a foot: the knee goes over the toes, `apart` further out. */
 export const legTo = (s, foot, { ahead = 1, up = 0.35, apart = 0.12 } = {}) => ({ pole: [-ahead, up, sign(s) * apart], ...foot });
 /** The hip joint from the middle of the hips at rest (no left-right part). Read off body.json. */
-export const JOINT = [0, -0.0113, 0.0205];
+export const JOINT = [0, -0.0113, 0.0395];
+/** The spot in the pelvis the lifts steer by, 2 cm behind that joint: their numbers were set by it, and his middle stays where they put it. */
+export const STEER = [0, -0.0113, 0.0205];
 /** The middle of the hips (a pose's `hips`) for a hip joint at x, y with the pelvis turned like this. */
-export const hipsAt = ([x, y], pelvis) => { const r = turn(pelvis, JOINT); return [x - r[0], y - r[1], 0]; };
+export const hipsAt = ([x, y], pelvis) => { const r = turn(pelvis, STEER); return [x - r[0], y - r[1], 0]; };
 /**
  * The hip joint over an ankle, seen from the side, for a shin tipped `shin` degrees forward and a thigh leaning `thigh`
  * degrees back from the knee (0 upright, 90 level). His knees going out to the side shorten both a little: wide 0..1 of a leg.

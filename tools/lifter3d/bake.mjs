@@ -101,7 +101,7 @@ function letOut(chain, bonesOf, knots) {
       const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (ids.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue;
       let best = null; for (let k = 0; k + 1 < P.length; k++) { const d = less(P[k + 1], P[k]), u = Math.min(Math.max(less(V[i], P[k]).reduce((t, v, a) => t + v * d[a], 0) / d.reduce((t, v) => t + v * v, 0), 0), 1), m = along(P[k], P[k + 1], u), far = Math.hypot(...less(V[i], m)); if (!best || far < best.far) best = { far, m, u: k + u }; }
       const n = knots.findIndex(([u]) => u > best.u), [a, b] = n < 0 ? [knots.at(-1), knots.at(-1)] : n === 0 ? [knots[0], knots[0]] : [knots[n - 1], knots[n]], t = a === b ? 0 : step(a[0], b[0], best.u), f = 1 + (a[1] + (b[1] - a[1]) * t - 1) * w;
-      const o = s === 'L' ? 1 : -1, x = V[i][0] * o; near = step(0, 0.02, x), was = V[i]; V[i] = best.m.map((v, k) => was[k] + (v + (was[k] - v) * f - was[k]) * near); if (x > 0) V[i][0] = o * Math.max(V[i][0] * o, Math.min(x, 0.0015 + x * 0.2)); // his thighs may touch, never pass through each other
+      const o = s === 'L' ? 1 : -1, x = V[i][0] * o, near = step(0, 0.02, x), was = V[i]; V[i] = best.m.map((v, k) => was[k] + (v + (was[k] - v) * f - was[k]) * near); if (x > 0) V[i][0] = o * Math.max(V[i][0] * o, Math.min(x, 0.0015 + x * 0.2)); // his thighs may touch, never pass through each other
     }
   }
 }
@@ -147,7 +147,7 @@ function gather(s) {
 for (const s of ['L', 'R']) gather(s);
 /** Behind the hip: where the change from pelvis to thigh sits and half its length, metres from the joint; and where the low belly's own bone lets go. */
 const BACK = JSON.parse(process.env.BACK ?? '[-0.03,0.1]'), BELLY = JSON.parse(process.env.BELLY ?? '[0.02,0.21]');
-const FRONT = JSON.parse(process.env.FRONT ?? '[-0.01,0.1]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
+const FRONT = JSON.parse(process.env.FRONT ?? '[-0.01,0.1]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.1,0.15]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const boneOf = Object.keys(rig).map((b) => at[home(b)]);
@@ -206,20 +206,21 @@ const root = J('root'), plain = (i) => { const [x, y, z] = V[i], up = y - root[1
  * The hip joint's place. The pack's sits 6 cm in front of the skin behind and 11 cm behind the skin in front, so bent thighs left him at the belly
  * and his seat hung under them. Measured by X-ray video in 11 adults (Fiorentino 2016, PMC4893978, table 1) the joint is 4.4 cm behind the front point of the hip bone,
  * 8.0 cm under it and 8.7 cm out from the middle, square to a pelvis that stands tipped some 10 degrees forward. His front point is at z 0.10, y 0.98 (skin less a
- * centimetre), which puts the joint near z 0.04; we go most of the way. Its height, 0.93 m, is within 2 cm of
+ * centimetre), which puts the joint near z 0.045. An earlier try stopped at 0.026: then a level thigh had 12 cm of flesh over its bone and 7 under, and looked like a pad
+ * strapped on above a joint that sat too low. Now the bone runs down the middle of the thigh. Its height, 0.93 m, is within 2 cm of
  * that too, so it stays, and so does the thigh's length, 42.2 cm to a shin of 44.2.
  */
-const HIP = [Number(process.env.HIPX ?? 0.094), 0.92924, Number(process.env.HIPZ ?? 0.026)];
+const HIP = [Number(process.env.HIPX ?? 0.092), 0.92924, Number(process.env.HIPZ ?? 0.045)];
 for (const s of ['L', 'R']) { const p = [HIP[0] * (s === 'L' ? 1 : -1), HIP[1], HIP[2]]; bones[at[`upperleg01.${s}`]].head = p; bones[at[`pelvis.${s}`]].tail = p; }
-// how the skin round a hip is shared: `t` 0 goes with the pelvis, 1 with the thigh. Behind, the change is long, so the seat stretches out into the back
-// of the thigh; in front it is short, so there is one crease; between the legs it sits lower, so the thighs swing and he stays.
+// how the skin round a hip is shared: `t` 0 goes with the pelvis, 1 with the thigh. Behind and round the outside the change is long, so the seat stretches out into the back
+// of the thigh and the hip runs into it with no fold at the side; in front it is short, so there is one crease; between the legs it sits lower, so the thighs swing and he stays.
 // Half way between hang on a bone that turns half as far: `fold` in front, `pelvis-glute` behind, which also draws the seat in as it stretches (rig.js).
 // `pelvis-belly` takes the low belly, which the thighs push up and back out of their way.
 for (const s of ['L', 'R']) for (const name of ['fold', 'pelvis-glute', 'pelvis-belly']) { const j = bones[at[`upperleg01.${s}`]]; bones.push({ name: `${name}.${s}`, parent: `pelvis.${s}`, head: j.head, tail: j.tail }); at[`${name}.${s}`] = bones.length - 1; }
 { const trunk = new Set(['root', 'pelvis.L', 'pelvis.R', 'spine05', 'spine04'].map((n) => at[n])), legs = { L: ['upperleg01.L', 'upperleg02.L'].map((n) => at[n]), R: ['upperleg01.R', 'upperleg02.R'].map((n) => at[n]) }, SPINE = ['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01'].map((n) => at[n]), mixed = (a, b, u) => a + (b - a) * u;
   const T = new Map(), zone = bodyIds.filter((i) => Math.abs(V[i][0]) < 0.26 && Math.abs(V[i][1] - HIP[1] + 0.03) < 0.26 && Object.keys(W[i]).some((b) => trunk.has(+b) || legs.L.includes(+b) || legs.R.includes(+b)));
   for (const i of zone) {
-    const x = Math.abs(V[i][0]), y = V[i][1] - HIP[1], z = V[i][2] - HIP[2], back = 1 - step(-0.05, 0.045, z), mid = 1 - step(MID[2], MID[3], x);
+    const x = Math.abs(V[i][0]), y = V[i][1] - HIP[1], z = V[i][2] - HIP[2], side = SIDE[0] * step(SIDE[1], SIDE[2], x), back = Math.max(1 - step(-0.05, 0.045, z), side), mid = 1 - step(MID[2], MID[3], x);
     const c = mixed(mixed(FRONT[0], BACK[0], back), MID[0], mid), half = mixed(mixed(FRONT[1], BACK[1], back), MID[1], mid);
     T.set(i, 1 - step(c - half, c + half, y));
   }
