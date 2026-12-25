@@ -42,6 +42,12 @@ asking one question after another, not who the reader pretends to be. On a ride 
 **Can past corrections stand in for him on a new page?** Half of what bothered him (16 of 33) was already said about the ride page. But so
 was a third (10 of 33) of what critics said and he never mentioned. That's a lead, not a stand-in.
 
+## Does it stop a bad screen?
+A fault was planted: while lifting, the reps and the weight are gone from the screen. All 2,713 other tests passed it. The first recheck reader saw
+it and called it "slows", one line among 33, so it would have shipped. Now code lists every line and size that went or came since the version
+before, the reader settles for each whether the person is worse off, and anything worse has to be answered. The second reader put the missing reps and
+weight at the top, and the pull request went red (PR 74). One plant and one reader each: it shows the wire works, not how often it does.
+
 ## Limits
 - All readers are one family of models, so they share blind spots; a second family needs another account.
 - One evening, one person. Two runs of the same prompt differ by up to 5 finds: a change that gains less proves nothing.

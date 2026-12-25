@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
-import { glances, modeFor, readAnswer, sawTheControl, tally } from '../tools/critic/critic.mjs';
+import { changed, closest, glances, modeFor, readAnswer, sawTheControl, tally } from '../tools/critic/critic.mjs';
 import { glancePrompt, LOOKS, looksPrompt, recheckPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -131,8 +131,18 @@ test('cost: the same walk is free, a change after a whole reading costs one read
   const three = [row('K-1', 'full', 'a'), row('K-2', 'recheck', 'b'), row('K-3', 'recheck', 'c'), row('K-4', 'same', 'c'), row('K-5', 'recheck', 'd')];
   assert.equal(at(three.slice(0, 4), 'e'), 'recheck');
   assert.equal(at(three, 'e'), 'full');
+  assert.deepEqual(modeFor(three.slice(0, 4), 'p', { walk: 'e', looks: 'l' }).of.map((r) => r.id), ['K-1', 'K-2', 'K-3']);
   assert.equal(modeFor(three, 'p', { walk: 'b', looks: 'l' }).of.id, 'K-2', 'going back to an older version is free too');
   assert.equal(modeFor(three, 'p', { walk: 'b', looks: 'other' }).kind, 'full', 'the same words over another drawing are not the same');
+});
+
+test('what a change took away is worked out by code: a line that only moved in time is no change', () => {
+  const was = '0:36  ON SCREEN NOW: Go | 13 reps x 20 lb | [Done]\n0:40  IT SAYS: Go.\n1:10  IT SAYS: Go.';
+  assert.deepEqual(changed(was, '0:38  ON SCREEN NOW: Go | [Done]\n0:40  IT SAYS: Go.\n1:12  IT SAYS: Go.'), { gone: ['ON SCREEN NOW: Go | 13 reps x 20 lb | [Done]'], come: ['ON SCREEN NOW: Go | [Done]'] });
+  assert.deepEqual(changed(was, was.replace('0:36', '0:50')), { gone: [], come: [] });
+  assert.deepEqual(changed('0:01  A\n0:02  A', '0:01  A').gone, ['A'], 'said twice before, once now');
+  const walks = { 'K-1': 'a\nb\nc', 'K-2': 'x\ny\nz' };
+  assert.equal(closest([{ id: 'K-1' }, { id: 'K-2' }, { id: 'K-3' }], (id) => walks[id] ?? null, 'a\nb\nd').id, 'K-1', 'the version it came from, not the last one judged');
 });
 
 test('a glance gets one picture of a moving strip, eleven at most, first and last among them', () => {
@@ -150,8 +160,9 @@ test('the prompts: seven looks in order, every picture named, nothing about who 
   assert.deepEqual([...p.matchAll(/^\d\. ([A-Z]+)\. /gm)].map((m) => m[1]), LOOKS.map(([k]) => k));
   for (const t of [p, glancePrompt(o)]) { assert.ok(t.includes('01.png, 02.png')); assert.ok(!/eric|owner's words|gate|receipt/i.test(t)); }
   const r = recheckPrompt({ ...o, before: [{ n: 1, moment: 'the set', what: 'Nothing says how heavy.' }] });
-  assert.match(r, /"before": \{"1"[\s\S]*1\. the set: Nothing says how heavy\./);
-  assert.equal(recheckPrompt({ ...o, before: [] }), p, 'nothing to look back at: the same reading');
+  assert.match(r, /Read \/d\/changed\.txt[\s\S]*Then judge it seven ways[\s\S]*"worse": \[/);
+  assert.match(r, /1\. the set: Nothing says how heavy\.[\s\S]*"before": \{"1"/);
+  assert.ok(!recheckPrompt({ ...o, before: [] }).includes('"before"'));
 });
 
 test('the planted picture never shows up in what the readers read', () => {

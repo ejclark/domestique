@@ -66,13 +66,19 @@ Up to 25 findings; one that holds for several pictures stands once, with all the
 ${answer(out, '<which pictures, by name>')}
 `;
 
-/** After a fix: is what stopped a person gone, and did the change bring anything new? @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]}} o */
+/**
+ * After a change: what did it take away, is what stopped a person gone, and did anything new come? The first try left out the
+ * comparison: the reader saw that the reps and the weight had gone from the screen, and called it "slows" among 32 others (Dec 24).
+ * @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]}} o
+ */
 export const recheckPrompt = ({ before, ...o }) => {
-  const list = before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n');
-  const asked = before.length ? `An earlier reader of an older version said a person would stop at these points:
-${list}
-For each, say whether it is "gone" or "still" there in what you just read, in "before".
-
+  const asked = before.length ? `An earlier reader of the version before said a person would stop at these points:
+${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
+For each, say in "before" whether it is "gone" or "still" there in what you just read.
 ` : '';
-  return looksPrompt(o).replace('Worst first, each', `${asked}Worst first, each`).replace('"findings": [{', `${before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : ''}"findings": [{`);
+  return looksPrompt(o)
+    .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands in "before" or "worse" doesn't stand in "findings" again.
+${asked}
+Then judge it`)
+    .replace('"findings": [{', `${before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : ''}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);
 };

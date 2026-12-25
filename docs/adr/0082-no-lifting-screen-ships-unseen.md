@@ -11,7 +11,7 @@ A better pair finds 18 to 21 (`docs/critics.md`), which is worth nothing if it i
 
 ## Decision
 - **A receipt, checked by plain code.** `tools/critic/gate.mjs` hashes every file that can reach the page's screen or speaker. A push needs a row in
-  `metrics/critic.jsonl` for that hash, and an answer to each point where a critic says a person would stop. No model, no key and no money in CI.
+  `metrics/critic.jsonl` for that hash, and an answer to each point where a critic says a person would stop or the change made something worse. No model, no key and no money in CI.
 - **It holds where something ships**: first thing in `tools/ci/push.mjs`, and in `npm test` when CI runs it, so a pull request goes red and a release
   stops. Not on save or in a local `npm test`: a reading costs about 260,000 tokens and half-done work isn't worth one.
 - **Unchanged is free.** Every push that touches a shared file changes the hash; a scripted walk (20 s) then shows that no word and no drawing changed.

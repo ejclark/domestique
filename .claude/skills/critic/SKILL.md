@@ -13,7 +13,7 @@ owner still finds himself makes the critics better.
    it writes a free receipt, go to 4.
 2. It names one or two prompt files. Give each to a fresh helper with only the line it prints: no brief, no opinion, not
    what you changed. Then `node tools/critic/critic.mjs record`. It refuses a reader who skipped a picture.
-3. It lists what would stop a person. Fix each and go to 1 (one helper rechecks), or
+3. It lists what would stop a person, and what your change made worse. Fix each and go to 1 (one helper rechecks), or
    `critic.mjs answer K-3 2 "<why it may ship>"`: a reason somebody can disagree with. "Known" is no reason.
    The rest is in `metrics/critic/K-3.json`: take the "slows" two readers share, leave the taste.
 4. Commit `metrics/critic.jsonl` and `metrics/critic/` with the change.

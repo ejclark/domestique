@@ -47,12 +47,29 @@ export function modeFor(rows, page, sig, full = false) {
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
   if (full || whole < 0 || judged.length - 1 - whole >= MOST_RECHECKS) return { kind: 'full' };
-  return { kind: 'recheck', of: judged.at(-1) };
+  return { kind: 'recheck', of: judged };
+}
+
+/** What a person meets differently from one walk to the next: lines that went (-) and came (+), the clock times left out. */
+export function changed(was, is) {
+  const lines = (t) => t.split('\n').map((l) => l.replace(/^\d+:\d\d  /, '')).filter(Boolean);
+  const [a, b] = [lines(was), lines(is)];
+  const count = (l) => l.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map());
+  const only = (l, other) => { const left = count(other); return l.filter((x) => { const n = left.get(x) ?? 0; if (n) left.set(x, n - 1); return !n; }); };
+  return { gone: only(a, b), come: only(b, a) };
+}
+
+/** The version this one came from: of those judged, the one whose walk differs least. Several builders judge side by side, so the last row may be somebody else's. */
+export function closest(judged, walkOf, now) {
+  const far = (r) => { const t = walkOf(r.id); if (!t) return Infinity; const d = changed(t, now); return d.gone.length + d.come.length; };
+  return judged.map((r) => ({ r, d: far(r) })).sort((x, y) => x.d - y.d)[0].r;
 }
 
 /** Readers write p02 as often as p02.png. */
 const bare = (name) => name.replace(/\.png$/, '');
 const HURTS = ['stops', 'slows', 'small'];
+/** What has to be answered before it ships: what would stop a person, and whatever the change made worse. */
+const BLOCKS = ['stops', 'worse'];
 
 /**
  * Did this reader really look? @param {string} raw the answer file @param {Record<string, string>} codes picture name (as the reader knew it) to the hash of its code
@@ -60,7 +77,7 @@ const HURTS = ['stops', 'slows', 'small'];
  */
 export function readAnswer(raw, codes, hash) {
   let a;
-  try { a = JSON.parse(raw); } catch { return { ok: false, why: ['the answer is not JSON'], findings: [], before: {} }; }
+  try { a = JSON.parse(raw); } catch { return { ok: false, why: ['the answer is not JSON'], findings: [], before: {}, worse: null }; }
   const why = [];
   const given = Object.fromEntries(Object.entries(a.codes ?? {}).map(([n, c]) => [bare(n), c]));
   const wrong = Object.entries(codes).filter(([name, h]) => !given[bare(name)] || hash(name, given[bare(name)]) !== h).map(([n]) => n);
@@ -69,7 +86,7 @@ export function readAnswer(raw, codes, hash) {
   const bad = findings.filter((f) => !f.what || !f.moment || !HURTS.includes(f.hurts) || !f.seen);
   if (bad.length) why.push(`${bad.length} finding(s) without moment, what, hurts (${HURTS.join(', ')}) or seen`);
   if (!Array.isArray(a.findings)) why.push('no findings list');
-  return { ok: !why.length, why, findings, before: a.before ?? {} };
+  return { ok: !why.length, why, findings, before: a.before ?? {}, worse: Array.isArray(a.worse) ? a.worse : null };
 }
 
 /** Did the glance reader report the picture spoilt on purpose? */
@@ -106,6 +123,9 @@ async function run({ root, ledger, page, full, at }) {
     return `Every word and picture of the walk is as it was at ${mode.of.id}: free receipt ${id}. Commit metrics/critic.jsonl.`;
   }
   const pictures = seen.filter((r) => r.who === 'PICTURE');
+  const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
+  const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
+  if (mode.kind === 'recheck') mode.of = closest(mode.of, kept, heard);
   const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');
@@ -115,6 +135,8 @@ async function run({ root, ledger, page, full, at }) {
   const codes = Object.fromEntries(pictures.map((r) => [r.what, r.code]));
   const names = pictures.map((r) => r.what);
   if (mode.kind === 'recheck') {
+    const d = changed(kept(mode.of.id) ?? '', heard);
+    writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
     set('recheck', recheckPrompt({ as: s.walk, dir, pictures: names, out: join(dir, 'recheck.json'), before: mode.of.stops ?? [] }), codes);
   } else {
     set('looks', looksPrompt({ as: s.walk, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
@@ -125,6 +147,7 @@ async function run({ root, ledger, page, full, at }) {
     picked.forEach(([n], i) => { const as = `p${String(i + 1).padStart(2, '0')}.png`; copyFileSync(join(dir, n), join(dir, 'glance', as)); names2[as] = n; codes2[as] = all[n]; });
     set('glance', glancePrompt({ as: s.walk, dir: join(dir, 'glance'), pictures: Object.keys(names2), out: join(dir, 'glance.json') }), codes2, { names: names2 });
   }
+  writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
   return [`${page} changed on screen or in words. ${mode.kind === 'full' ? 'Two' : 'One'} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), 'Then: node tools/critic/critic.mjs record'].join('\n');
@@ -151,20 +174,22 @@ function record({ root, ledger, page, at }) {
       const was = rows.find((x) => x.id === job.of)?.stops?.find((x) => String(x.n) === n);
       if (was && state === 'still') found.push({ by: name, moment: was.moment, what: was.what, hurts: 'stops', seen: `still there since ${job.of}`, was: was.n });
     }
-    found.push(...a.findings.map((f) => ({ by: name, ...f })));
+    if (job.kind === 'recheck' && !a.worse) throw new Error(`${name} left out "worse": what did the change take away? Give it to a fresh helper again.`);
+    found.push(...(a.worse ?? []).map((f) => ({ by: name, ...f, hurts: 'worse' })), ...a.findings.map((f) => ({ by: name, ...f })));
   }
   const id = nextId(rows);
-  const stops = found.filter((f) => f.hurts === 'stops').map((f, i) => ({ n: i + 1, moment: f.moment, what: f.what, ...(f.was ? { was: f.was } : {}) }));
-  const count = Object.fromEntries(HURTS.map((h) => [h, found.filter((f) => f.hurts === h).length]));
+  const stops = found.filter((f) => BLOCKS.includes(f.hurts)).map((f, i) => ({ n: i + 1, moment: f.moment, what: f.what, ...(f.was ? { was: f.was } : {}) }));
+  const count = Object.fromEntries([...HURTS, 'worse'].map((h) => [h, found.filter((f) => f.hurts === h).length]));
   mkdirSync(join(ledger, 'metrics/critic'), { recursive: true });
   writeFileSync(join(ledger, `metrics/critic/${id}.json`), `${JSON.stringify({ id, page, at: job.at, findings: found }, null, 1)}\n`);
+  copyFileSync(join(dir, 'heard.txt'), join(ledger, `metrics/critic/${id}.txt`));
   const { readers, ...kept } = job;
   add(ledger, { id, ...kept, at, readers: Object.keys(readers), found: count, stops });
   for (const st of stops.filter((x) => x.was)) { // an answer given before still holds
     const old = rows.find((x) => x.id === job.of)?.answers[st.was];
     if (old) add(ledger, { id, stop: st.n, answer: old, at });
   }
-  return [`Receipt ${id}: ${count.stops} would stop a person, ${count.slows} slow them, ${count.small} small. All of it: metrics/critic/${id}.json`,
+  return [`Receipt ${id}: ${count.stops} would stop a person, ${count.worse} worse than before, ${count.slows} slow them, ${count.small} small. All of it: metrics/critic/${id}.json`,
     ...stops.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`), stops.length ? `Fix each (then run this again), or: node tools/critic/critic.mjs answer ${id} <n> "<why it may ship>"` : 'Commit metrics/critic.jsonl and metrics/critic/.'].join('\n');
 }
 
