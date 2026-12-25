@@ -36,7 +36,7 @@ export function headband(jointsAt, sec, { tuck = false, c = 'mood' } = {}) {
     return smooth(out, 3);
   };
   const cloth = (u) => 3.4 - 0.5 * Math.cos(u * 9) * u - 1.2 * Math.max(0, u - 0.8) * 5 * 0.4;
-  const line = path(brush(smooth(H.band, 5), (u) => 3.9 - 0.5 * u), c);
+  const line = path(brush(smooth(H.band, 5), (u) => 3 - 0.3 * u), c);
   if (loose < 0.05) return { behind: [], over: [line] };
   // head down (a row, a push-up): the ends hang on the far side of the head, off the face
   const down = Math.min(Math.max((H.n[1] - 0.1) / 0.35, 0), 1);

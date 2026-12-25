@@ -178,7 +178,7 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
       ...edged(H.skull, tone),
       ...(H.bow < 0.4 ? [] : [ink([H.at(9, 0), H.at(6, 0.2), H.at(2.6, 0)], 1, 0.5)]), // the crown's parting
       path(brush(smooth([H.knot, add(H.knot, [-1.7, 3.4]), add(H.knot, [-1.1, 6.6])], 4), (u) => 2.8 - 0.4 * u), 'mood', { o: 0.75 }), // one short end behind the ear
-      path(brush(smooth(H.band, 5), () => 3.8), 'mood'),
+      path(brush(smooth(H.band, 5), () => 3), 'mood'),
       { k: 'circle', at: H.knot, r: 1.9, c: 'mood' },
     ],
     nearLeg: strokes, nearArm: arms,
