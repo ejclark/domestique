@@ -53,6 +53,7 @@ export const commands = {
         if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started.'), true;
         if (cmd.reps == null && this.hardlyBegun(t)) {
           this.doubt = s.i;
+          this.doubtAt = t;
           // not its own "done" in the line: theirs would be taken for the echo
           return this.reply('Over so soon? Tell me again.'), true;
         }
@@ -316,6 +317,7 @@ export const commands = {
     const i = this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
+    if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
     this.lastSaid = reps != null ? 'reps' : 'rir';
     const limit = this.limits.follow(this.session.log[i]);
