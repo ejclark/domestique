@@ -1,0 +1,37 @@
+/** Reverse crunch on the floor: the belly rolls the pelvis up toward the ribs, one piece of the back after the other; the legs only come along. */
+import { facing, mix, clamp, rad, smooth, SIDES, sign } from './kit.js';
+import { legBy, restingAt, hipsUnder, armDown } from './family-core.js';
+
+const NECK = 0.5; // the base of the neck along the floor: it stays put
+// how the bend is shared up the back: near the pelvis first, then piece by piece higher
+const LOW = [0.25, 0.68, 0.94, 1, 1], ALL = [0.1, 0.36, 0.64, 0.88, 1];
+const legsOf = (hips, pelvis, turned, bend) => Object.fromEntries(SIDES.map((s) => {
+  const a = 90 - turned, t = [Math.cos(rad(a)), Math.sin(rad(a)), -sign(s) * 0.04], d = a + bend, shin = [Math.cos(rad(d)), Math.sin(rad(d)), -sign(s) * 0.05]; // a: the thigh's way off the floor; the shin folds back from it
+  return [s, legBy(s, hips, pelvis, t, shin, [shin[1], -shin[0], sign(s) * 0.05], 24)];
+}));
+function curled(k, push, body, y) {
+  // the pelvis leads, the thighs follow it
+  const roll = 40 * k ** 0.92, pelvis = facing(90 + roll), chest = facing(90 + 2 * k), base = { pelvis, chest, head: facing(98 + push), curve: LOW.map((v, i) => mix(v, ALL[i], k)), blades: { back: 0, up: -2 - 2 * push } };
+  const arms = Object.fromEntries(SIDES.map((s) => [s, armDown(s, NECK - 0.6, 0.275)]));
+  const legs0 = legsOf([0, 0, 0], pelvis, 0, 90), hips = hipsUnder(body, [NECK, y, 0], { ...base, arms, legs: legs0 });
+  return { ...base, hips, arms, legs: legsOf(hips, pelvis, mix(2, 32, k ** 1.12), 90) };
+}
+const lying = (body) => restingAt(body, 'on-the-floor', (y) => curled(0, 0, body, y), { bones: /spine|root|pelvis|clavicle|shoulder01/, from: [0, 0, 0], sunk: 0.006, start: 0.14 });
+export default {
+  id: 'reverse-crunch', starts: 'bottom', still: [],
+  beat: { down: 2.4, turn: 0.2, up: 1.3, top: 0.45 },
+  bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
+  track: (s) => s.joints.hips,
+  work: (s, k) => clamp(0.35 + 0.6 * smooth(0, 0.7, k)),
+  pose: (k, { push, body }) => curled(k, push, body, lying(body)),
+  camera: { front: [-1, 0.45, 0.0001] },
+  sourced: [
+    'the pelvis curls toward the ribs and the lower back rounds 38 degrees; head, shoulders and mid back stay down (ace-reverse-crunch, healthline-reverse-crunch, goodrx-reverse-crunch)',
+    'the knee bend stays at 90 and the knees stop over the hips on the way down, so nothing swings (ace-reverse-crunch, healthline-reverse-crunch)',
+  ],
+  ours: [
+    'the hips clear the floor by about 9 cm, a fist; the base of the neck does not move',
+    'the back peels off from the bottom up; the thighs trail the pelvis a little',
+    'arms along the floor, palms down, a light press; his head tips back 8 degrees to rest on the floor',
+  ],
+};
