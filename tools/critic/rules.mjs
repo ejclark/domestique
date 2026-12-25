@@ -11,6 +11,8 @@ export const LIMITS = {
   words: { set: 12, lesson: 14, rest: 40, start: 60, page: 120, plan: 120 },
   letters: 22, // the smallest letters on a screen 1080 high seen from 3 m (sized to the screen)
   seam: 3,
+  start: 0.42, // how bright (0 to 1) the working muscle's green is as the rep begins: 0.36 was too faint to tell which muscle, 0.46 and up drew no remark
+  grows: 0.08, // and by how much it has to grow from the easy part of the rep to the hard one
   switchShare: 0.6, // a color doing more than this share of its whole change in a third of a second switches, it doesn't follow
 };
 export const ROLES = Object.keys(LIMITS.words);
@@ -37,6 +39,13 @@ export function motionRules(m, role) {
   if (m.cuts.length) out.push({ rule: 'no jumps', why: `it cuts or pops at ${m.cuts.join(', ')} s: one movement leads into the next` });
   if (m.seam > LIMITS.seam) out.push({ rule: 'no jumps', why: 'its end does not meet its start: played round it jumps back' });
   if (['set', 'lesson', 'rest'].includes(role) && !m.step.some((d) => d > 0.05)) out.push({ rule: 'it moves', why: 'nothing moves in it' });
+  if (['set', 'lesson'].includes(role) && m.table.green) {
+    const row = m.table.green, first = row.slice(0, Math.ceil(m.fps / 2)), still = row.slice(0, Math.max(2, Math.round(m.fps / 7))), shown = row.filter((x) => x.part > 0.0005).map((x) => x.bright).sort((a, b) => a - b);
+    const early = first.every((x) => x.part > 0.0005) ? still.reduce((a, x) => a + x.bright, 0) / still.length : 0;
+    const span = shown[Math.floor(shown.length * 0.98)] - shown[Math.floor(shown.length * 0.05)];
+    if (early < LIMITS.start) out.push({ rule: 'the muscle shows from the start', why: early ? `the green starts at ${Math.round(early * 100)} of 100: too faint to tell which muscle this is for` : 'no green in the first half second: nobody can tell which muscle this is for' });
+    if (span < LIMITS.grows) out.push({ rule: 'color follows the load', why: `the green stays the same all along (${Math.round(span * 100)} of 100 between easy and hard)` });
+  }
   for (const [name, row] of Object.entries(m.table)) {
     const s = switches(row, m.fps);
     if (s) out.push({ rule: 'color follows the load', why: `${name} goes from ${s.lo} to ${s.hi} (of 100) in a third of a second, first at ${s.first} s: it switches on, it doesn't grow with the work` });

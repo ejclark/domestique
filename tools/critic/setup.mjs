@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Does the setup we teach match the gear? (ADR 0090.) A question no picture can answer: it reads our own words and the bench we draw against
- * what the maker and the owner say. All lifts in one go, one helper, text only.
+ * what the maker and the user say. All lifts in one go, one helper, text only.
  *
  *   node tools/critic/setup.mjs [--root <checkout>] [--facts <folder>]      writes the question, prints the one line for a fresh helper
  *   node tools/critic/setup.mjs record                                      what doesn't match, worst first
@@ -29,7 +29,7 @@ export async function setups(folder) {
 /** @param {{id: string, words: string, bench: boolean, drawn: string[], says: string[]}[]} list @param {string} facts @param {string} out */
 export const setupPrompt = (list, facts, out) => `Read only this file. Someone sets up his gear at home from the words and drawings below, alone, before each lift. Would they have him set it up right?
 
-What the maker and the owner say about the gear. Only this counts as true:
+What the maker and the user say about the gear. Only this counts as true:
 ${facts.trim()}
 
 Our lifts. "Drawn" is the bench as our drawing has it: incline is the back pad, seat the seat pad, in degrees; "flat" when it names none.
@@ -50,7 +50,7 @@ async function main(argv) {
     return [...a.findings.sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind)).map((f) => `${f.kind}  ${f.lift}: ${f.ours}  (${f.truth})`), ...(a.unknown ?? []).map((u) => `look up  ${u}`)].join('\n') || 'Every setup matches.';
   }
   const facts = opt('--facts', process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real');
-  const said = ['maker', 'his-gear'].map((n) => join(facts, `${n}.txt`)).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+  const said = ['maker', 'gear'].map((n) => join(facts, `${n}.txt`)).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
   if (!said) throw new Error(`nothing to hold it against: ${facts}/maker.txt`);
   mkdirSync(OUT, { recursive: true });
   writeFileSync(answer, '{}');

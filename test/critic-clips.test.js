@@ -94,3 +94,12 @@ test('the setup question holds our words and drawing against the maker, for ever
   assert.match(text, /decline 15 degrees/);
   assert.match(text, /- leg-curl: "Pads/);
 });
+
+test('the working muscle shows from the first half second, and grows with the load', () => {
+  const clip = (bright) => ({ cuts: [], seam: 0, step: [1], fps: 10, table: { green: bright.map((b) => ({ part: 0.005, bright: b })) } });
+  const wave = (lo, hi) => Array.from({ length: 80 }, (_, i) => lo + ((hi - lo) * (1 - Math.cos((i / 40) * 2 * Math.PI))) / 2);
+  const rules = (m) => motionRules(m, 'lesson').map((r) => r.rule);
+  assert.deepEqual(rules(clip(wave(0.5, 0.8))), []);
+  assert.deepEqual(rules(clip(wave(0.34, 0.8))), ['the muscle shows from the start']);
+  assert.deepEqual(rules(clip(wave(0.6, 0.62))), ['color follows the load']);
+});
