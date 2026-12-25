@@ -14,7 +14,6 @@
  *   lights    'L' or 'R' when only that side works and lights up
  *   still     what must not move: 'feet', 'hips', 'trunk', 'elbows'
  *   stands    true when only his feet hold him up (his balance is checked)
- *   lights    'L' or 'R' when only that side's muscle lights up
  *   turned    { by, at: [x, z] } when he works across the bench: write the pose facing -x, the whole of him is turned last (spin)
  *   camera    { side?, three?, front? } where a camera looks from, when the usual one hides something
  *   sourced, ours   what a source says and what is our own judgment, in short lines
