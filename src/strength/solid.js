@@ -7,7 +7,7 @@
  * A point is [x, y, z]: x and y as in the side view's box (y grows downward),
  * z out from the middle of the body, plus toward the lifter's own left.
  */
-import { path, EDGE } from './ink-brush.js';
+import { solid } from './ink-brush.js';
 import { smooth } from './anatomy.js';
 import { rad } from './figure.js';
 
@@ -53,8 +53,7 @@ export const ring = (cam, p, v, w) => ROUND.map(([c, d]) => cam.at([0, 1, 2].map
 
 /** Slices joined pair by pair: the outlines that make up one round body. */
 export const joined = (slices) => slices.slice(1).map((s, i) => hull([...slices[i], ...s]));
-/** Shapes that are one body: a night edge round the whole, none inside. */
-export const solid = (parts, c) => [...parts.map((p) => path(p, c, { stroke: 'bg', sw: EDGE * 2, under: true })), ...parts.map((p) => path(p, c, { stroke: c, sw: 0.4 }))]; // the thin stroke closes the hairline between neighbors
+export { solid };
 
 /** The point u of the way from a to b. */
 export const between = (a, b, u) => a.map((v, k) => v + (b[k] - v) * u);

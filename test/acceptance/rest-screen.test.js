@@ -61,8 +61,8 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   const lit = () => [...$('steps').children].find((li) => li.dataset.on === 'true')?.textContent;
   const seen = [];
   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { if (lit() && seen.at(-1) !== lit()) seen.push(lit()); await advance(1000); }
-  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: each step lit while the one figure shows it, in order, once');
-  assert.equal(lit(), undefined, 'then clean reps, the three steps beside them');
+  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: one point at a time, while the one figure shows it, in order, once');
+  assert.equal(lit(), undefined, 'then clean reps, and no line of text');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });

@@ -18,9 +18,12 @@ import { dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
-import { RepCount, LEAD, getInSec } from './count.js';
+import { RepCount, LEAD, getInSec, figureSide } from './count.js';
+import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
+import { putDown, putsDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
-import { filmFor, filmOf } from './film.js';
+import { benchChange } from './bench-set.js';
+import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -43,7 +46,7 @@ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
-import { asksUsual, setupUsual } from './usual-ui.js';
+import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
 import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
@@ -394,13 +397,18 @@ function play(events) {
 /* ---------- the count (count.js) and the pace (pace.js) ---------- */
 
 const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
+/** What the workout's own clock asks the count, in a fresh workout and in one the page closed on. */
+const clocks = (session) => Object.assign(session, { getIn, countOf: () => run?.count?.sofar(Date.now()) ?? null, reached: (less) => run?.count?.reached(Date.now(), less) ?? null });
 const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 
 /** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
 function countFor(events) {
   for (const ev of events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
+    if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
     if (ev.type === 'undone') { run.count?.off(); }
+    if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
+    if (ev.type === 'on') run.count?.goOn(Date.now());
     setBy();
   }
 }
@@ -413,9 +421,30 @@ function setBy() {
 /** Ticks for the 3, 2, 1 and the first rep, and room for the coach to finish its line. The count itself is silent. */
 function countTick(now) {
   const c = run.count;
-  if (!c || run.session.phase !== 'set') return;
+  if (run.session.phase !== 'set') return void (run.looked = null);
+  if (document.body.dataset.sheet || run.look) { // reading how it is done: nobody is lifting, so the set stands still
+    const by = now - (run.looked ?? now);
+    run.looked = now;
+    c?.slip(by);
+    run.session.slip(by);
+    return;
+  }
+  if (run.looked != null) {
+    run.looked = null;
+    c?.back(now, getInSec(run.session.step.ex)); // time to get into place again
+  }
+  if (!c) return;
   if (run.buddy && voice.active()) c.wait(now);
   const v = c.view(now);
+  const seen = run.counted?.c === c ? run.counted.v : null;
+  const word = countSay(v, seen, run.session.step.ex);
+  const then = sayAfter(v, seen, run.session.step);
+  if (v.state === 'finished' && run.counted?.v.state !== 'finished') run.countedAt = now;
+  if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
+  run.counted = { c, v };
+  if (word) buddy.beat(word);
+  if (then && run.buddy) buddy.after(then);
+  else if (then) speaker.say(then, PRIORITY.step);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -493,7 +522,7 @@ function teachDo(what) {
     store.setPrefs({ known });
     run.look = run.look === step.ex ? null : step.ex;
     if (run.look) taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
-    if (!run.look && run.session.phase === 'set' && run.count && !run.count.isOff) run.count.again(Date.now(), getInSec(step.ex)); // they looked instead of lifting: from the top
+    run.film = null; // from its beginning, each time it is asked for
   }
   draw();
   return true;
@@ -515,7 +544,7 @@ function checkFor(session) {
     draw();
   };
   return {
-    asks: asksUsual(vm.workout, store.data.usual),
+    asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {
@@ -543,6 +572,7 @@ function begin(demo, picked = null, open = null) {
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
   } else if (open) {
     const session = reopen(open, now);
+    clocks(session);
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
     run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
@@ -557,8 +587,7 @@ function begin(demo, picked = null, open = null) {
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.pace = new Pace(session.steps, now);
-    session.getIn = getIn;
-    session.countOf = () => run?.count?.sofar(Date.now()) ?? null;
+    clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
     run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
@@ -618,7 +647,8 @@ const drawAsk = askBox($('ask-box'), {
       if (!line || !run) return void draw();
       if (run.buddy) buddy.ownWords(line);
       else speaker.say(line, PRIORITY.choice);
-    } else {
+    } else if (id === 'unsure') buddy.unsure();
+    else {
       sayLine(run.limits.take(id));
       keep();
     }
@@ -641,7 +671,7 @@ function loop() {
   const now = Date.now();
   figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
-  if (evs.some((ev) => ev.type === 'go')) flashGo(now);
+  if (evs.some((ev) => ev.type === 'go' && !ev.inRest)) flashGo(now); // where the rest runs on into the count, nothing comes between the two
   play(evs);
   if (run && !run.demo) {
     if (run.session.phase === 'ready') run.pace.hold(run.session.steps, now);
@@ -675,6 +705,17 @@ const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
+/** The film moves on by so many seconds: it stands still first for what would leave its last rep unfinished at the end of the rest. */
+function filmOn(sec) {
+  const { line } = run.film;
+  const held = Math.min(line?.wait ?? 0, sec);
+  if (held) line.wait -= held;
+  run.film.t += sec - held;
+}
+
+/** The lift this rest walks away from: over for today, in a rest where things can move. */
+const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
+
 /**
  * The figure while they are not lifting: the lift that is coming (film.js), from standing the first time, or the one they asked
  * for. One film a rest, kept in run.film with how far it has played, so a question over it pauses it and nothing starts again.
@@ -683,13 +724,15 @@ function filmNow(lift, before, v, now) {
   const { level, hidden } = teach(lift.ex);
   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
   if (run.film?.key !== key) {
-    const room = v.phase === 'rest' ? v.restLeftSec : Infinity;
-    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room }) };
+    const room = v.phase === 'rest' ? v.toGoSec : Infinity;
+    const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
+    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null, down }) };
   }
   const { film, t } = run.film;
   if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
   run.film.now = now;
   if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
+  if (v.phase === 'rest' && film && !run.film.line && t >= film.sec) run.film.line = countdown(film, lift.reps, v.toGoSec);
   if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
   return run.film?.film ?? null;
 }
@@ -698,7 +741,7 @@ function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  const question = questionOf(run);
+  const question = questionOf(run, run.buddy && buddy.view().checking);
   drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
@@ -728,10 +771,16 @@ function draw() {
   const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.lesson = String(lesson);
+  const over = Boolean(film?.over?.(run.film.t)); // the lift just done is still on the screen: say that it is done, then what is next
+  $('live').dataset.over = String(over);
+  $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
+  const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
+  $('shown').textContent = counted || '';
+  $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawCount(c, v.phase === 'set' && !run.demo && !run.look);
@@ -739,10 +788,14 @@ function draw() {
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
+    $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
+    $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
-      showDemo(`${id}|${run.film.key}`, (_, by) => { run.film.t += by / 1000; return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
+      const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+      if (out) return out;
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
     } : null);
   };
@@ -752,7 +805,7 @@ function draw() {
     $('progress').textContent = '';
     $('label').textContent = `Say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
-    drawTarget($('target'), $('plates'), v.step, store.kit);
+    drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'answered']) $(id).textContent = '';
@@ -812,11 +865,11 @@ function draw() {
     const held = b ? heldWord(b) : '';
     $('clock').textContent = held || vm.clock;
     $('live').dataset.held = String(Boolean(held));
-    $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
+    $('clock').classList.toggle('st-soon', v.toGoSec <= 10);
     if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;
-    drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already

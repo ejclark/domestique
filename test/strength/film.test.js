@@ -1,11 +1,12 @@
 /** The next lift as one figure (film.js) and its time (figure-clock.js): nothing jumps, nothing races, nothing goes back (Eric, Dec 25). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filmFor, filmOf, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
+import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
 import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
 import { RepCount } from '../../src/strength/count.js';
 import { stepsNow } from '../../src/strength/teach.js';
 import { MOVES } from '../../src/strength/technique.js';
+import { viewOf } from '../../src/strength/card.js';
 
 const FPS = 30;
 /** The most any joint may move between two pictures, in the drawing's units: a person is about 160 tall. */
@@ -28,6 +29,32 @@ for (const id of Object.keys(MOVES)) {
     assert.ok(worst[0] <= JUMP, `a joint moves ${worst[0].toFixed(1)} between two pictures at ${worst[1].toFixed(2)} s`);
   });
 }
+
+test('Q: "He was lying on a bench, now he stands. What happened?" From every lift to every other he gets up and walks over: no joint jumps, and it is short', () => {
+  const STEP = 17.5; // an arm or a foot at its fastest
+  const ids = Object.keys(MOVES);
+  const pairs = ids.flatMap((id, k) => [[id, ids[(k + 7) % ids.length]], [id, 'goblet-squat'], ['db-bench', id]]).filter(([a, b]) => a !== b);
+  let walked = 0;
+  for (const [from, to] of pairs) {
+    const film = filmFor(to, { level: 1, room: Infinity, from });
+    const front = [from, to].some((id) => viewOf(MOVES[id], 'start') === 'front');
+    assert.equal(Boolean(film.over), !front, `${from} to ${to}`);
+    if (front) continue;
+    walked += 1;
+    assert.ok(film.over(0) && !film.over(2), 'first: that one is done');
+    const alone = filmFor(to, { level: 1, room: Infinity }).sec;
+    assert.ok(film.sec - alone < 8, `${from} to ${to}: ${(film.sec - alone).toFixed(1)} s more`);
+    let [was, box] = [null, null];
+    for (let k = 0; k <= (film.sec - alone + 3) * FPS; k += 1) {
+      const now = PARTS(film.joints(k / FPS));
+      const b = film.box(k / FPS);
+      if (was) now.forEach((p, i) => assert.ok(Math.hypot(p[0] - was[i][0], p[1] - was[i][1]) <= STEP, `${from} to ${to}: part ${i} jumps ${Math.hypot(p[0] - was[i][0], p[1] - was[i][1]).toFixed(1)} at ${(k / FPS).toFixed(2)} s`));
+      if (box) assert.ok(Math.abs(b[2] / box[2] - 1) < 0.06 && Math.abs(b[0] - box[0]) < 12, `${from} to ${to}: the camera jumps at ${(k / FPS).toFixed(2)} s: ${box} ${b}`);
+      [was, box] = [now, b];
+    }
+  }
+  assert.ok(walked > 80);
+});
 
 test('each step lights while the figure shows it, in order, long enough to read; then only clean reps', () => {
   for (const id of ['db-bench', 'row', 'bodyweight-squat', 'curl', 'incline-press']) {
@@ -91,4 +118,27 @@ test('a slow machine drops frames and keeps the pace; time in the background is 
   assert.deepEqual(lost, []);
   assert.equal(clock.frame(500900), AFTER_MS);
   assert.deepEqual(lost, [900 - AFTER_MS]);
+});
+
+test('pictures that stop coming, or are always slow, are no stall: the count goes on', () => {
+  for (const every of [5000, 300, 200]) {
+    const count = new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 });
+    const clock = new FigureClock((ms) => count.slip(ms));
+    for (let now = 0; now <= 60000; now += 100) { if (now % every === 0) clock.frame(now); else clock.check(now); }
+    assert.equal(count.view(60000).state, 'finished', `a picture every ${every} ms`);
+  }
+});
+
+test('Q: "It might as well count along." The clean reps in a rest are counted, and the last one ends as the rest does', () => {
+  const film = filmFor('goblet-squat', { level: 1, room: 75 });
+  for (const [reps, left] of [[13, 50], [10, 33], [5, 60]]) {
+    const line = countdown(film, reps, left);
+    const seen = [];
+    for (let t = 0; t <= left - line.wait + 1e-6; t += 0.05) { const n = repShown(film, line, reps, film.sec + t); if (n !== seen.at(-1)) seen.push(n); }
+    const most = Math.min(reps, Math.floor(left / film.rep));
+    assert.deepEqual(seen, Array.from({ length: most + 1 }, (_, k) => k), `${reps} reps, ${left} s`);
+    assert.ok(line.wait < film.rep, 'it stands still for less than a rep');
+    assert.equal(film.at(film.sec + left - line.wait), 0, 'and ends where a rep ends');
+  }
+  assert.equal(repShown(film, { skip: 0 }, 3, film.sec + 5 * film.rep), 0, 'nothing once they are done');
 });

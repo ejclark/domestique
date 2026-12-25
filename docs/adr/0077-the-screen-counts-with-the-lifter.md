@@ -14,6 +14,11 @@ long to scroll and wordy, at the moment it is needed most.
 - **One finish time** (`pace.js`), worked out from the figure's pace, the rests and the changes, then from this lifter's own.
   Well behind, it says so once and offers shorter rests, dropping the last lift, or neither. It never shortens a rest itself.
   The minutes on the start screen come from the same sum, so a day reads longer than it did; which lifts are in it is unchanged.
+- **One countdown before a set they only have to repeat** (Dec 25, `session.js` getInRest): the last seconds of the rest are the get-in, so "Rest 90" ends on
+  the first rep. A new weight or another lift keeps the whole rest, for the dials and the bench. The other way, a second countdown after 0:00, had a
+  rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
+- **The end of a side or a set says what to do with the weights** (`put-down.js`, `out-of-sight.js` sayAfter): how they come down after a press on the back, and
+  which arm is next, with 20 s to walk round. The figure does the first and is mirrored for the second.
 - **Two to four stills, one guideline of three to five words on each** (`teach.js`), while a new lift is set up. During the
   set only the figure. The coach's cues are those same words. Learned from the lifts already saved, or on the lifter's word;
   a long gap brings it back a level. The long version stays one tap away.
