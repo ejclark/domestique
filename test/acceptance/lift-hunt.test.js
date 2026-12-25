@@ -85,6 +85,7 @@ test('Q: The weight changed. Does "Go" come while I am still turning the dials?'
   await g.say('too heavy');
   await g.wait(2);
   assert.match(g.last(), /^Lighter for the next set\. Put both back in their cradles\. Dial both dumbbells to 17\.5 pounds\.$/, 'which set, and what the hands do');
+  assert.equal(g.b.view().answer, '', 'said once: the screen already shows the weight and the dials');
   await g.wait(200);
   assert.equal(g.session.phase, 'rest');
   assert.deepEqual([g.b.view().gate, g.b.view().dial], [true, true]);
@@ -152,12 +153,34 @@ test('Q: I said "done" and forgot the name. Do I find out, and how soon does it 
   assert.equal(g.session.phase, 'set');
   assert.equal(g.b.view().answer, 'Say “coach, done”.');
   assert.deepEqual(g.since(at), [], 'shown, not said over whoever it was for');
+  await g.wait(1);
   await g.wait(40);
   await g.wait(3);
   assert.match(g.last(), /^Still going\?/, 'twice the time the reps need');
   await g.call('done');
   await g.wait(1);
   assert.equal(g.session.phase, 'rest');
+  assert.equal(g.b.view().answer, '', 'and it is gone with the set');
+
+  const h = gym({ workout: BENCH, named: true });
+  await h.wait(16);
+  await h.say('ready');
+  await h.wait(1);
+  assert.equal(h.session.phase, 'ready');
+  assert.equal(h.b.view().answer, 'Say “coach, ready”.');
+  for (const t of ['are you done with that report', 'we are not ready']) {
+    const x = await started({ named: true });
+    await x.wait(20);
+    await x.say(t);
+    await x.wait(1);
+    assert.equal(x.b.view().answer, '', t);
+  }
+  const y = await started({ named: true });
+  await did(y);
+  await y.wait(20);
+  await y.say('ready');
+  await y.wait(1);
+  assert.equal(y.b.view().answer, '', 'an ordinary rest waits for no word');
 });
 
 test('Q: Am I finished? The last set says so, and the summary does not keep me standing', async () => {
@@ -165,7 +188,9 @@ test('Q: Am I finished? The last set says so, and the summary does not keep me s
   await did(g);
   await g.wait(3);
   assert.match(g.last(), /You're done\.$/);
-  await g.wait(27);
+  await g.wait(10);
+  assert.equal(g.session.phase, 'checkin', 'time to answer');
+  await g.wait(17);
   assert.equal(g.session.phase, 'done');
 });
 
