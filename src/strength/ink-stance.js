@@ -8,6 +8,7 @@
 import { FLOOR, dumbbell, ezFront, joints } from './figure.js';
 import row from './moves/row.js';
 import { rowFront } from './row-front.js';
+import { FRONT_VIEWS } from './split-front.js';
 import { wrap } from './card.js';
 import { feetWords, levelWords } from './ink-words.js';
 import { frontInk } from './ink-front.js';
@@ -25,6 +26,7 @@ export const STANCES = {
   'goblet-squat': { stance: 'squat', arms: 'hug' },
   rdl: { stance: 'hinge', arms: 'sides' },
   'ez-rdl': { stance: 'hinge', arms: 'bar' },
+  ...FRONT_VIEWS, // on one leg, or one foot ahead: split-front.js
   row: { draw: () => rowFront(joints(row.cards.top.pose)), top: 38, low: 146, w: 57, h: 60, spot: [76, 3] }, // bent over: its own picture, from in front of the head, over the back
 };
 
@@ -71,7 +73,7 @@ export function stancePanel(id, [x, y], { w = 68, h = 86 } = {}) {
   const told = STANCES[id];
   if (!told) return [];
   const squat = told.stance === 'squat';
-  const words = wrap(told.draw ? levelWords(id) : feetWords(id), 14);
+  const words = wrap(told.words ?? ((told.draw && levelWords(id)) || feetWords(id)), 14);
   const lines = words.length;
   const top = told.top ?? (squat ? 68 : 22);
   const k = (h - 6 - lines * 9) / ((told.low ?? FLOOR + 3) - top);
