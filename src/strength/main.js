@@ -41,7 +41,7 @@ import { createBuddyVoice } from './buddy-voice.js';
 import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
-import { programView, liveView, summaryView } from './render.js';
+import { programView, liveView, summaryView, SOON_SEC } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
@@ -786,7 +786,7 @@ function draw() {
     const { doneAt, behindMin } = run.pace.view(run.session, now);
     $('left').textContent = `Done by ${clockAt(doneAt)}`;
     const pace = b?.paused || b?.calm || v.phase !== 'rest' ? '' : paceWord(behindMin);
-    $('progress').textContent = (lesson || b?.waiting) && !pace.endsWith('behind') ? '' : pace;
+    $('progress').textContent = pace === 'on pace' || ((lesson || b?.waiting) && !pace.endsWith('behind')) ? '' : pace; // nothing to say is not said
     $('sets-done').textContent = vm.progress; // the marks beside it show it
     $('live').dataset.late = String(!(b?.paused || b?.calm) && paceWord(behindMin).endsWith('behind'));
   }
@@ -872,7 +872,7 @@ function footNow(v, { b, ask, said, now, step }) {
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
   const voice = Boolean(run.free && $('live').dataset.buttons === 'false'); // with buttons up the question has its own
   return restFoot({
-    ms: now - shown.at, voice, first: run.session.log.length <= 3, named: Boolean(b?.named), step: step ?? '',
+    ms: now - shown.at, voice, soon: v.restLeftSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step: step ?? '',
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? `Back in ${run.workout.name}, where you left it.` : '',
     asked, askedMs: now - run.asked.at, fixing: run.open === run.session.i && Boolean(ask),
     answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
@@ -925,7 +925,7 @@ function drawLiftCtl(v, question) {
 /** Any touch, mouse or key: the buttons are back for a while (hands-free.js). */
 let touchedAt = null;
 let listAt = 0; // when "options" was said
-for (const ev of ['pointerdown', 'pointermove', 'keydown', 'click']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
 
 /** Buttons, or the whole screen for the lift. */
 function drawHands(v, question) {
@@ -972,8 +972,8 @@ function wireLiftCtl() {
     }
     how();
   });
-  $('options').addEventListener('click', () => { if (run && settled()) restOpen('options'); });
-  $('set-was').addEventListener('click', () => { if (run && settled()) restOpen('fixset'); });
+  $('options').addEventListener('click', () => { if (run && settled()) { touchedAt = Date.now(); restOpen('options'); } }); // pressed, however: what it unfolds is seen
+  $('set-was').addEventListener('click', () => { if (run && settled()) { touchedAt = Date.now(); restOpen('fixset'); } });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
   $('drop').addEventListener('click', () => {

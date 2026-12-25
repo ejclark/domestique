@@ -180,14 +180,13 @@ export function drawCanSay(host, says, first = '') {
 }
 
 /**
- * What the hands do about the weight in this rest, in a word or two over its picture; '' when it is the one they just had.
- * The old weight isn't shown beside it: two numbers and an arrow left it open whose the first one was.
+ * What the hands have to do about the weight in this rest, over its picture; '' when it is the one they just had. The old
+ * weight isn't shown beside it: two numbers and an arrow left it open whose the first one was.
  */
-export function changeWord(from, next) {
+export function getWord(from, next) {
   if (next.load === 'body' || (from && from.load === next.load && from.weight === next.weight)) return '';
   const hands = [from?.load, next.load].every((l) => ['each', 'one'].includes(l));
-  if (hands && from.weight === next.weight) return next.load === 'one' ? 'Just one now' : 'Two now';
-  return hands || from?.load === next.load ? 'Change to' : 'Get';
+  return hands && from.weight === next.weight ? (next.load === 'one' ? 'Just one' : 'Two now') : 'Get';
 }
 
 /** Under the weight's picture, what it can't show: that the number is for each hand, or what goes on the bar. */
@@ -202,7 +201,7 @@ export function drawNext(words, step, { from = null, kit, say = null }) {
   show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
     const none = step.load === 'body';
     const pic = none ? [] : [loadMark(step, kit)];
-    for (const p of pic) Object.assign(p.dataset, { change: changeWord(from, step), note: loadNote(step, kit) });
+    for (const p of pic) Object.assign(p.dataset, { get: getWord(from, step), note: loadNote(step, kit) });
     return [
       el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
@@ -222,9 +221,8 @@ export function setupLines(from, next) {
   const change = liftChange(from, next);
   if (change === 'Same lift') return [];
   const bench = change === 'New lift' ? benchLine(from, next) : '';
-  const down = next.load === 'body' ? gearStep(from, next) : '';
   const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
-  const all = [down, bench, hold].filter(Boolean);
+  const all = [bench, hold].filter(Boolean);
   return all.join(' ').length <= ONE_LINE ? [all.join(' ')].filter(Boolean) : all;
 }
 
@@ -234,13 +232,13 @@ const ofLastSet = (question, hint) => ({ say: `Last set: ${lowerFirst(question)}
 
 /**
  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that.
- * @param {{ms: number, voice?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, fixing?: boolean,
+ * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, fixing?: boolean,
  *   answer?: string, answerMs?: number, step?: string, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
- *   hears them; asked: a question the coach put out loud askedMs ago and nobody has answered; answer: the last thing it answered, answerMs ago; step:
+ *   hears them; soon: the last seconds, when only the next set counts; asked: a question the coach put out loud askedMs ago and nobody has answered; answer: the last thing it answered, answerMs ago; step:
  *   the guideline the figure is showing; question: reps left, for a weight that was a guess; back: they just came back to a workout
  * @returns {{say: string, hint: string}} hint: what to say back
  */
-export function restFoot({ ms, voice = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, fixing = false, answer = '', answerMs = 0, step = '', question = '', setup = [] }) {
+export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, fixing = false, answer = '', answerMs = 0, step = '', question = '', setup = [] }) {
   const c = named ? 'coach, ' : '';
   if (wait) return { say: wait, hint: '' };
   const theirs = voice && asked ? ofLastSet(asked, /all\?$/.test(asked) ? `“${named ? 'Coach, yes' : 'Yes'}” or “${c}I did 8”` : `“${named ? 'Coach, ten' : 'Ten'}”`) : null;
@@ -249,7 +247,7 @@ export function restFoot({ ms, voice = false, first = false, named = false, wait
   if (voice && fixing) return { say: '', hint: `Say “${c}I did 8”, or “${c}two left”` };
   if (back) return { say: back, hint: '' };
   if (step) return { say: step, hint: '' };
-  if (voice && question && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+  if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
   if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
@@ -259,7 +257,8 @@ export function restFoot({ ms, voice = false, first = false, named = false, wait
 /** @param {HTMLElement} host @param {{say: string, hint: string}} line */
 export function drawFoot(host, { say, hint }) {
   host.hidden = !say && !hint;
-  host.dataset.long = String(say.length + hint.length > ONE_LINE + 6); // smaller, on two lines: the room for it never changes
+  const n = say.length + hint.length;
+  host.dataset.long = n <= ONE_LINE + 4 ? '' : n <= ONE_LINE + 20 ? 'line' : 'lines'; // smaller, then on two lines: the room for it never changes
   show(host, `${say}|${hint}`, () => [...(say ? [el('b', '', say)] : []), ...(hint ? [el('span', '', hint)] : [])]);
 }
 

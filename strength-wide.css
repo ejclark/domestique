@@ -82,17 +82,20 @@
   #live[data-screen="rest"] > .st-label { margin-top: 8px; }
   .st-mark { height: 11px; border-radius: 4px; }
   .st-track { gap: 4px; }
-  #live[data-screen="rest"] .st-clock { font-size: 88px; line-height: 0.95; margin: 2px 0 6px -4px; font-variant-numeric: tabular-nums; }
+  #live[data-screen="rest"] .st-clock { font-size: 88px; line-height: 0.95; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 42px; line-height: 1.1; margin: 6px 0; }
   .st-lift #live[data-screen="rest"] > .st-stage { margin: 0; }
   #live[data-screen="rest"] .st-next { margin: 8px 0 0; }
+  #live[data-screen="rest"] .st-demo-fig svg { overflow: visible; } /* a foot in the way in reaches past its picture */
+  #live[data-screen="rest"] .st-demo-fig { clip-path: inset(-10px -12px); }
   #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
-  #live[data-screen="rest"] .st-foot[data-long="true"] { display: block; font-size: 18px; line-height: 20px; white-space: normal; }
+  #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
+  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
   #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
-  #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 14px 0 0; padding: 0; border: 0; }
-  #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; grid-template-columns: 1fr 1fr; }
-  #live[data-screen="rest"] > #rest-ctl > #options { grid-column: 1 / -1; order: 1; }
-  .st-lift #live[data-screen="rest"] > #rest-ctl button { min-height: 46px; }
+  #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
+  #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+  #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
+  .st-lift #live[data-screen="rest"] > #rest-ctl button, .st-lift #live[data-screen="rest"] > .st-lift-ctl button { min-height: 40px; }
   #live[data-screen="rest"][data-options="true"] > #rest-ctl > :is(#more, #skip) { display: none; } /* what is unfolded needs their room, and "Close" gives it back */
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row { gap: 4px; }
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; border-radius: 10px; font-size: 22px; }
@@ -100,7 +103,7 @@
   #live[data-screen="rest"] > .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
   #live[data-screen="rest"] > .st-ask .st-adj { padding: 1px 0; border: 0; grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .st-lift #live[data-screen="rest"] > .st-ask .st-adj button { min-height: 40px; min-width: 44px; }
-  #live[data-screen="rest"] > .st-lift-ctl { grid-area: said; align-self: end; margin: 0 0 8px; grid-template-columns: minmax(0, 1fr); }
+  #live[data-screen="rest"] > .st-lift-ctl { grid-area: said; align-self: end; margin: 0 0 6px; gap: 6px; grid-template-columns: minmax(0, 1fr); }
   #live[data-screen="rest"] > .st-load-pick { grid-area: pick; align-self: end; margin: 0; padding: 0; border: 0; }
   #live[data-screen="rest"] .st-loads { grid-auto-flow: row; }
   .st-lift #live[data-screen="rest"] .st-loads button { min-height: 58px; padding: 6px 8px; }
@@ -111,7 +114,7 @@
   .st-lift #live[data-screen="rest"] .st-offer button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; min-height: 40px; padding: 3px 8px; line-height: 1.1; text-align: left; }
   .st-lift #live[data-screen="rest"] .st-offer button b { font-size: 14px; }
   #live[data-screen="rest"] .st-offer .st-aim { margin: 0; font-size: 13px; }
-  #live[data-screen="rest"] > .st-load-pick:has(.st-offer) { padding-bottom: 8px; }
+  #live[data-screen="rest"] > .st-load-pick:has(.st-offer) { padding-bottom: 6px; }
   #live[data-screen="rest"] > .st-load-pick .st-q { margin: 0 0 6px; font-size: 16px; }
   #live[data-screen="rest"] > .st-can-say { inset: auto auto 0 0; }
 
@@ -192,11 +195,14 @@
   .st-lift #live[data-screen="ready"] > .st-done { min-height: 50px; height: 50px; font-size: 21px; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 50px; font-size: 13px; }
   /* 330 px of height: the same three columns, less in each */
+  #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
+  .st-can-say .st-key { grid-column: 1 / -1; }
   .st-steps-3 { gap: 4px; }
   .st-steps-3 li, .st-steps-3 li::before { font-size: 14px; }
   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
-  #live[data-screen="rest"] > .st-label, #live[data-screen="rest"] .st-next { margin-top: 0; }
-  #live[data-screen="rest"] .st-clock { font-size: 68px; margin: 0 0 2px -3px; }
+  #live[data-screen="rest"] > .st-label { margin-top: 0; }
+  #live[data-screen="rest"] .st-next { margin-top: 4px; }
+  #live[data-screen="rest"] .st-clock { font-size: 68px; margin: 0 0 2px; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
@@ -207,6 +213,8 @@
   .st-lift #live[data-screen="rest"] .st-rir-row button { min-height: 40px; font-size: 20px; }
   #live[data-screen="rest"] > .st-ask { margin-top: 4px; }
   #live[data-screen="rest"] > .st-ask > :is(.st-past, #hint) { display: none; }
+  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) > #rest-ctl { grid-template-columns: 1fr 1fr; }
+  #live[data-screen="rest"][data-options="false"]:has(> .st-ask:not([hidden])) > #rest-ctl > #options, #live[data-screen="rest"][data-fix="true"] > .st-ask > :is(#question, #rir-row) { display: none; }
   #live[data-screen="rest"] > .st-ask .st-q { font-size: 14px; margin: 0 0 4px; }
   #live[data-screen="rest"] > .st-lift-ctl { grid-template-columns: 1fr 1fr; }
   #live[data-screen="rest"][data-options="true"] :is(.st-rest-line, .st-clock) { font-size: 40px; }
