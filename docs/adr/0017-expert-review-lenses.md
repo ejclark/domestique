@@ -1,6 +1,6 @@
 # 0017 Expert reviewers as lenses: a file router, one skill, checklists on demand
 
-- Status: accepted
+- Status: accepted; who reviews changed Dec 25, see the last section
 - Date: 2026-12-19
 
 ## Context
@@ -42,7 +42,7 @@ description is loaded into every session.
 Routing: one git diff, under a second, no tokens. A self-walked lens: its
 section (100-200 words) plus a pass over the diff, roughly 1-3k tokens. An
 independent lens: one subagent, roughly 5-10k tokens and a minute, only where
-the registry says.
+the registry says. (A guess, and wrong: about 200k, see the last section.)
 
 ## Consequences
 Measured by `tools/loop/research.mjs` (lap card "Reviewers" line): per lens,
@@ -63,7 +63,7 @@ keys in `test/acceptance/` routed nowhere. After: 2.1 lenses and 26% of
 commits needing an independent reviewer, all on ADRs, the task bank and
 scoring, key-handling code and workflows, on a measurement-heavy day. Watch
 that share in `metrics/reviews.jsonl`; if it stays above a quarter on
-ordinary days, narrow `independent` further.
+ordinary days, narrow `independent` further (until Dec 25: the yield below decides now, not the share).
 
 ## Narrow triggers for four quiet lenses (Dec 20)
 A same-day process audit of 57 logged reviews found dual-audience (9),
@@ -80,3 +80,39 @@ before, 1.18 after; the four fired 112 times before, 38 after. Harder: a
 change that concerns a quiet lens outside its files needs the pusher to walk
 it by hand (`--show`). Watch escapes in those areas; widen a trigger only
 with a finding that it would have caught.
+
+## One fresh reader, no self-walks (Dec 25)
+A fresh reader sent back 19 of the 23 changes they read. Builders reading their own asked for changes in 6 of 199 lens
+reviews (3%; fresh readers 29 of 38). Not a fair race, since fresh readers got the riskier files, but the gap is wide. Whether
+the checklists themselves help is not known: two changes with 24 planted faults, read once each way by helpers who built neither, came
+back 24 of 24 with and without the skill (every fault was found, so the test can't rank them; with it, one more real one).
+
+- **Nobody reviews their own change.** The router says "one fresh reader needed" or "no reader needed"; a change without a
+  reader leans on the tests and leaves no review row.
+- **One reader for the whole push**, with every lens that fired, instead of a helper per lens. A new page still gets the plain
+  question from a reader of its own (ADR 0069).
+- **Called for where a fault costs most.** Added: what is saved and synced, for rides and lifts; what leaves the phone; and
+  workflows, `tools/ci|smoke|rollback` and `sw.js`. Also the review rules themselves. Dropped: a new or edited ADR by itself. The files
+  it decides about do the calling, and a decision reversed or changed in place says so in its Status line, which does call.
+- All ten lenses stay. Product and systems never asked for a change, but systems was only ever self-walked and product
+  read by someone else once.
+- **The log tells the truth**: `close.mjs --read` wants each lens's verdict, never a pass by default; `--walked` still works
+  for older briefs, logged as a self-walk; `skills=` is `none` unless a skill was opened (it said `review` every time).
+
+**Cost.** Replayed over the 68 pushes since Dec 22: the old rule asked for 95 helpers on 54 of them, and 12 changes were read;
+this asks for 47 readers, one each. Followed to the letter it is less than the old rule and more than what we did. What one costs, one try
+each on two past changes with 16 known faults, the diff, checklists and callers handed over in one file:
+
+| Reader | Tokens | Known faults found |
+|---|---|---|
+| General helper (138k is start-up) | about 200k | the first change's 12 are its own finds |
+| Two-tool helper (73k is start-up), reads what it likes | 308k, 232k | about 9 of 12, 2 of 4 |
+| The same, at most six looks past the hand-over | 149k, 150k | about 7 of 12, 1 of 4 |
+
+So the start-up is not the whole price: a reader that can't search opens whole files, and a small one left free costs more than a general one.
+Capped, it costs a quarter less than a general one and misses more, so it isn't the default. Agent `reviewer` (four tools, can search) should start
+low and read little, but our cloud jobs can't start it yet (ADR 0070), so its price is untried. Every one of them also found real faults nobody had listed (three in the live app), so one read never proves a change clean.
+
+Harder: a fault in a file that calls nobody has only the tests in its way, and the push tool prints the router's answer without checking it was
+followed (P-459). Watch the share of changes sent back over the last 20 read (`research.mjs`, lap card): under about a third, narrow
+`independent`; a fault that got past, widen it.

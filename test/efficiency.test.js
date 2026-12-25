@@ -30,9 +30,10 @@ function fixture() {
     ],
     reviews: [
       { at: '2026-12-19T09:00:00Z', lens: 'architect', verdict: 'changes', raised: ['F-2'] },
-      ...Array.from({ length: 6 }, (_, i) => ({ at: `2026-12-19T09:0${i}:30Z`, lens: 'quiet', verdict: 'pass', raised: [] })),
-      ...Array.from({ length: 6 }, (_, i) => ({ at: `2026-12-18T09:0${i}:30Z`, lens: 'mended', verdict: 'pass', raised: [] })),
-      { at: '2026-12-19T09:30:00Z', lens: 'mended', verdict: 'pass', raised: [] },
+      ...Array.from({ length: 6 }, (_, i) => ({ at: `2026-12-19T09:0${i}:30Z`, lens: 'quiet', verdict: 'pass', raised: [], independent: true })),
+      ...Array.from({ length: 6 }, (_, i) => ({ at: `2026-12-19T09:0${i}:40Z`, lens: 'selfwalked', verdict: 'pass', raised: [], independent: false })),
+      ...Array.from({ length: 6 }, (_, i) => ({ at: `2026-12-18T09:0${i}:30Z`, lens: 'mended', verdict: 'pass', raised: [], independent: true })),
+      { at: '2026-12-19T09:30:00Z', lens: 'mended', verdict: 'pass', raised: [], independent: true },
     ],
     evals: [{ at: '2026-12-19T08:00:00Z', sha: 'e1', id: 'V-1', rate: 1 }, { at: '2026-12-19T08:00:00Z', sha: 'e1', id: 'V-2', rate: 0.5 }],
     findings: [
@@ -102,6 +103,7 @@ test('a layer with zero catches over enough runs is flagged; a corrected one is 
   const r = compute(fixture(), { since: SINCE, now: NOW, budgets: budgets() });
   const layer = (id) => r.layers.find((l) => l.layer === id);
   assert.equal(layer('lens:quiet').zero, true, '6 reviews, nothing raised');
+  assert.equal(layer('lens:selfwalked').zero, false, 'six looks by the builder are no case against a lens');
   assert.equal(layer('lens:architect').zero, false);
   assert.equal(r.lenses.find((x) => x.lens === 'mended').reviews, 7, 'all reviews still counted in the totals');
   assert.deepEqual([layer('lens:mended').runs, layer('lens:mended').zero], [1, false], 'only the review after its correction counts');

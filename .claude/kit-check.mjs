@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Measures the agent kit itself and flags waste, for the retro skill.
+ * Measures the agent kit itself and flags waste, for the retro (docs/agent-kit.md).
  *
  *   node .claude/kit-check.mjs [--days 7] [--logs <dir>] [--json]
  *
@@ -77,7 +77,7 @@ for (const s of skills) add(join(skillsDir, s, 'SKILL.md'), 'skill');
 const agentsDir = '.claude/agents';
 for (const a of existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : []) add(join(agentsDir, a), 'agent');
 
-// Skill use from stream logs: lines like "... skills=stream-pickup,scored-loop ..."
+// Skill use from stream logs: lines like "... skills=scored-loop,evals ..."
 const use = Object.fromEntries(skills.map((s) => [s, 0]));
 let logLines = 0, logLinesWithSkills = 0;
 if (existsSync(logDir)) {
@@ -85,7 +85,7 @@ if (existsSync(logDir)) {
     for (const line of read(join(logDir, f)).split('\n').filter(Boolean)) {
       logLines++;
       const m = line.match(/skills=([\w,-]+)/);
-      if (!m) continue;
+      if (!m || m[1] === 'none') continue; // none named: opened none, or didn't say
       logLinesWithSkills++;
       for (const s of m[1].split(',')) if (s in use) use[s]++;
     }
@@ -122,7 +122,7 @@ if (existsSync('metrics')) {
     const rows = read(join('metrics', f)).split('\n').filter(Boolean);
     metrics[f] = rows.length;
     if (f === 'variants.jsonl') for (const r of rows) {
-      try { const o = JSON.parse(r); tried++; if (o.shipped === true || o.kept === true || o.outcome === 'shipped') shipped++; } catch {}
+      try { const o = JSON.parse(r); tried++; if (['shipped', 'kept'].includes(o.status)) shipped++; } catch {}
     }
   }
 }
@@ -155,5 +155,5 @@ if (tried && shipped / tried > 0.8) flags.push(`variants: ${shipped}/${tried} sh
 console.log(`Kit check, last ${days} days at ${report.commit}`);
 for (const b of briefs) console.log(`  ${b.path.padEnd(42)} ${String(b.lines).padStart(4)} lines ${String(b.words).padStart(5)} words${b.growthPct ? `  ${b.growthPct > 0 ? '+' : ''}${b.growthPct}%` : ''}`);
 console.log(`  commits ${subjects.length}, rework ${report.reworkPct}%, phase ${JSON.stringify(phase)}, variants ${tried} tried / ${shipped} shipped`);
-console.log(flags.length ? `Findings:\n- ${flags.join('\n- ')}` : 'Findings: none by rule. Still walk the retro checklist.');
+console.log(flags.length ? `Findings:\n- ${flags.join('\n- ')}` : 'Findings: none by rule. Still ask the retro\'s questions (docs/agent-kit.md).');
 }

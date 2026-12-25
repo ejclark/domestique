@@ -100,10 +100,26 @@ export function reviewerStats(findingRows, reviewRows = []) {
   })).sort((a, b) => b.raised - a.raised || a.lens.localeCompare(b.lens));
 }
 
+/**
+ * How many changes came back with something to fix, read by a fresh reader or by whoever built them (ADR 0017). Counted per
+ * change, not per lens: one reader logs every lens, clean ones too. Watch the first: if under about a third of 20
+ * changes needed anything, the triggers call for a reader where nothing is wrong.
+ * @param {object[]} reviewRows
+ */
+export function secondReads(reviewRows = []) {
+  const of = (fresh, latest = Infinity) => {
+    const by = new Map();
+    for (const x of reviewRows) if (x.lens && Boolean(x.independent) === fresh) { const k = x.sha?.slice(0, 7) ?? x.at; by.set(k, by.get(k) || x.verdict === 'changes'); }
+    const reads = [...by.values()].slice(-latest);
+    return { n: reads.length, changes: reads.filter(Boolean).length };
+  };
+  return { fresh: of(true), self: of(false), recent: of(true, 20) };
+}
+
 const pc = (v) => (v === null || v === undefined ? '-' : `${Math.round(v * 100)}%`);
 
 /** Two lines for the lap card (and this CLI). */
-export function text(t, stats) {
+export function text(t, stats, reads = null) {
   const out = [`Trace: ${t.found} problems found, ${t.fixed} fixed awaiting a re-test, ${t.verified} verified (closure ${pc(t.closure)})${t.reopened ? `, ${t.reopened} reopened after a fix` : ''}`];
   if (t.retest.tuned.length) out.push(`  re-test next round: node tools/ux-eval/render.mjs --ids ${t.retest.tuned.join(',')}`);
   const banks = Object.groupBy ? Object.groupBy(t.retest.heldout, (id) => id.split('-')[0]) : { heldout: t.retest.heldout };
@@ -113,6 +129,7 @@ export function text(t, stats) {
   else {
     out.push('Reviewers (per lens: raised / reviews, real, noise, precision):');
     for (const s of stats) out.push(`  ${s.lens}: ${s.raised}/${s.reviews}, ${s.real} real, ${s.noise} noise, precision ${pc(s.precision)}`);
+    if (reads) out.push(`  changes sent back: ${reads.fresh.changes} of ${reads.fresh.n} by a fresh reader (last ${reads.recent.n}: ${reads.recent.changes}${reads.recent.n === 20 && reads.recent.changes < 7 ? '; under a third, so narrow the triggers, ADR 0017' : ''}), ${reads.self.changes} of ${reads.self.n} by their own builder`);
   }
   return out.join('\n');
 }
@@ -149,7 +166,7 @@ function main(argv) {
   }
   const t = trace(s.findings);
   const stats = reviewerStats(s.findings, s.reviews);
-  console.log(argv.includes('--json') ? JSON.stringify({ trace: t, reviewers: stats }, null, 2) : text(t, stats));
+  console.log(argv.includes('--json') ? JSON.stringify({ trace: t, reviewers: stats, reads: secondReads(s.reviews) }, null, 2) : text(t, stats, secondReads(s.reviews)));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

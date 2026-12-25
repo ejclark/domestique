@@ -4,7 +4,7 @@ Reference: the adaptive plan class (TrainerRoad AI and Adaptive Training,
 JOIN, Humango, Wahoo SYSTM's plans), chosen because "plans that bend to real
 life" and "explain the why" are themes 1 and 2 of the Dec 19 rider research
 (`docs/research-backlog.md`, "What riders ask for"). Phase: **explore**.
-Dec 19, 2026. Short pass: design only; `idea-intake` scores it (R1).
+Dec 19, 2026. Short pass: design only; to be scored in `docs/ideas.md` (R1).
 
 ## 1. Outcome
 Jobs:

@@ -30,7 +30,8 @@ it is worth, facts that explain each other standing apart, basics missing.
 - **A fresh reader gets one plain question**, two facts a screen and the pictures, no rules (the lens has the words). It fires for a
   new page or a screen laid out anew, once, with all its pictures together: starting a reader costs far more than a screen
   (about 140k tokens to start in our setup, about 2k a screen after that).
-- **The lens's lines stay** for the builder's own walk: free of a second session, and not tested here.
+- **The lens's lines stay** for the builder's own walk: free of a second session, and not tested here. (Since Dec 25 the
+  change's fresh reader uses them, ADR 0017; the plain question still goes to a reader of its own.)
 - **Scripts stay** (`tools/layout/screen-checks.mjs`, `test/screens-today.test.js`): no tokens, about 20 s. They run after each release,
   into `CHECKS.txt` beside its pictures, and nightly as a test. Not in the release gate: there they pushed the tests past their
   five minutes and stopped a release.

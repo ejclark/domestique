@@ -2,7 +2,7 @@
 /**
  * A whole builder brief from one task paragraph (P-290). Every brief used to
  * restate the same boilerplate (clone setup, off-limits files, commit
- * identity, push rule, reviewer walk, close-out, sparks, report shape), a few
+ * identity, push rule, fresh review, close-out, sparks, report shape), a few
  * hundred words an orchestrator wrote by hand per spawn. Now it writes only
  * the task; this prints the rest. The rules live here, once, and a test pins them.
  *
@@ -66,11 +66,11 @@ export function brief(o) {
     '',
     'Build and ship:',
     '- Failing test first; run `npm test` (300 s timeout).',
-    '- Walk the lenses `node tools/loop/reviewers.mjs --show` names (skill `review`).',
+    '- Before the push, `node tools/loop/reviewers.mjs`: if it asks for a fresh reader, get one (skill `review`) or hand back.',
     `- Commit with \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`: imperative subject under 72 chars naming ${idText}, a why-body, \`Phase: explore|exploit\`, and the \`Co-Authored-By\` trailer your session gives you.`,
     `- Push only with \`node tools/ci/push.mjs\`${o.pushBy ? `, before ${o.pushBy}` : ''}; never push another way, red, or forced. A conflict stops it: fix, then run it again.`,
     ...(ASKS ? ['- Before the close-out: `node tools/kit/done.mjs --ask <sha>` to one fresh helper, then `--log` its answer. No helper? Run the close-out anyway and hand back what it prints.'] : []),
-    `- Close out with the pushed sha: \`node tools/kit/close.mjs --sha <sha>${ids.length ? ` --findings ${ids.join(',')}` : ''} --stream ${stream} --note "<what changed, for a rider>" --walked <lenses you walked>\`; log 1-3 sparks (\`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>\`); commit that and push once more.`,
+    `- Close out with the pushed sha: \`node tools/kit/close.mjs --sha <sha>${ids.length ? ` --findings ${ids.join(',')}` : ''} --stream ${stream} --note "<what changed, for a rider>" [--read <lens>:pass|changes,...] [--skills <opened>]\`; log 1-3 sparks (\`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>\`); commit that and push once more.`,
     '',
     'Final message (under 200 words): pushed shas, the `npm test` pass/fail line, what is blocked, LESSONS added, spark ids, and the deploy-shots path if the site changed.',
   ].join('\n');

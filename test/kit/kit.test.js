@@ -16,7 +16,7 @@ test('the brief carries every rule an orchestrator used to type', () => {
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
     '`Co-Authored-By` trailer your session gives you',
     'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
-    'node tools/loop/reviewers.mjs --show',
+    'node tools/loop/reviewers.mjs`',
     'node tools/kit/close.mjs --sha <sha> --findings F-1,P-2 --stream kit',
     'node tools/loop/spark.mjs', 'Edit only tools/x/*', 'never src/',
     'Never open rider answers', 'held-out banks', 'mcp__hearthbot__', 'Final message (under 200 words)',
@@ -48,18 +48,23 @@ test('close appends one fixed row per finding, rerun-safe, plus the stream line 
     const reviews = join(dir, 'reviews.jsonl');
     writeFileSync(ledger, '{"id":"F-1","kind":"problem","status":"open"}\n');
     const now = new Date('2026-12-20T03:04:05.678Z');
-    const f = { sha: 'abc1234', findings: 'F-1,P-2', stream: 'kit', note: 'brief generator', walked: 'architect', ledger, reviews, 'log-dir': dir };
+    const f = { sha: 'abc1234', findings: 'F-1,P-2', stream: 'kit', note: 'brief generator', read: 'architect:changes,systems:pass', raised: 'F-1', walked: 'data', ledger, reviews, 'log-dir': dir };
     const out = close(f, now);
     const rows = readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     assert.deepEqual(rows.slice(1), [
       { id: 'F-1', at: '2026-12-20', status: 'fixed', sha: 'abc1234', note: 'brief generator' },
       { id: 'P-2', at: '2026-12-20', status: 'fixed', sha: 'abc1234', note: 'brief generator' },
     ]);
-    assert.equal(readFileSync(join(dir, 'kit.log'), 'utf8'), '2026-12-20T03:04:05Z abc1234 phase=exploit skills=review brief generator\n');
-    const rv = JSON.parse(readFileSync(reviews, 'utf8'));
-    assert.equal(rv.lens, 'architect'); assert.equal(rv.sha, 'abc1234'); assert.equal(rv.verdict, 'pass');
+    assert.equal(readFileSync(join(dir, 'kit.log'), 'utf8'), '2026-12-20T03:04:05Z abc1234 phase=exploit skills=none brief generator\n');
+    const rv = readFileSync(reviews, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual(rv.map((r) => [r.lens, r.sha, r.verdict, r.independent]), [['architect', 'abc1234', 'changes', true], ['systems', 'abc1234', 'pass', true], ['data', 'abc1234', 'pass', false]], 'a fresh read and an old brief\'s self-walk are told apart');
+    assert.deepEqual(rv.map((r) => r.raised), [['F-1'], [], []]);
+    assert.throws(() => close({ ...f, read: 'architect:pass', dry: true }, now), /F-1: no lens in --read asked/, 'an id is never dropped without a word');
+    assert.throws(() => close({ ...f, read: 'architect' }, now), /architect:pass or architect:changes/, 'a reader who wanted changes is never logged as a pass by default');
     assert.ok(out.some((l) => /appended 2 fixed row/.test(l)));
     close({ ...f, walked: undefined }, now);
+    assert.equal(readFileSync(f.reviews, 'utf8').trim().split('\n').length, 3, 'the same read closed out twice is one row');
+    close({ ...f, read: undefined, raised: undefined, walked: undefined }, now);
     assert.equal(readFileSync(ledger, 'utf8').trim().split('\n').length, 3, 'a rerun adds no duplicate rows');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -68,7 +73,7 @@ test('close refuses bad input before writing anything', () => {
   assert.throws(() => fixedRows(['F-1'], 'not-a-sha', []), /--sha/);
   assert.throws(() => fixedRows(['fix it'], 'abc1234', []), /not a finding id/);
   assert.throws(() => logLine({ sha: 'abc1234', phase: 'maybe', what: 'x' }), /--phase/);
-  assert.throws(() => close({ sha: 'abc1234', findings: 'F-1', walked: 'nolens', ledger: '/nonexistent/x', 'log-dir': '/nonexistent' }), /unknown lens/);
+  assert.throws(() => close({ sha: 'abc1234', findings: 'F-1', read: 'nolens:pass', ledger: '/nonexistent/x', 'log-dir': '/nonexistent' }), /unknown lens/);
 });
 
 test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async (t) => {
@@ -88,13 +93,15 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
     const dry = run('--dry');
     assert.match(dry, /would append 1 fixed row\(s\): F-9/);
     assert.match(dry, /stream log not written/);
-    assert.match(dry, /- systems \(walk it yourself\)/);
-    assert.match(dry, /not walked yet: .*systems/);
+    assert.match(dry, /One fresh reader needed/);
+    assert.match(dry, /^- systems: .*tools\/ci\//m);
+    assert.match(dry, /no fresh read logged here for: .*systems/);
     assert.equal(readFileSync(ledger, 'utf8'), '', 'dry run wrote no row');
-    const wet = run('--walked', 'systems', '--phase', 'explore');
+    const wet = run('--read', 'systems:pass', '--phase', 'explore');
     assert.match(wet, /appended 1 fixed row/);
-    assert.doesNotMatch(wet, /not walked yet: [^\n]*systems/, 'the walked lens is not');
-    assert.match(readFileSync(join(dir, 'kit.log'), 'utf8'), / phase=explore skills=review F-9 fixed\n$/);
+    assert.doesNotMatch(wet, /no fresh read logged here for: [^\n]*systems/, 'the lens just read is not');
+    assert.doesNotMatch(run('--dry'), /no fresh read logged here for: [^\n]*systems/, 'nor is one the ledger already holds, however it got there');
+    assert.match(readFileSync(join(dir, 'kit.log'), 'utf8'), / phase=explore skills=none F-9 fixed\n$/);
     assert.match(run(), /stream kit already has/, 'a rerun adds no second stream line');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

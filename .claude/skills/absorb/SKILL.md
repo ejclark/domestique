@@ -1,6 +1,6 @@
 ---
 name: absorb
-description: Learn from an example or reference the owner gives (screenshot, another app's feature, video, article) by reverse engineering what it achieves and rebuilding that outcome Domestique's way. Outputs rider jobs and acceptance criteria, a working theory of the black box, a Domestique-native design, and task-bank tests. Use before idea-intake whenever an idea arrives as a reference.
+description: Learn from an example or reference the owner gives (screenshot, another app's feature, video, article) by reverse engineering what it achieves and rebuilding that outcome Domestique's way. Outputs rider jobs and acceptance criteria, a working theory of the black box, a Domestique-native design, and task-bank tests. Use first, before `docs/ideas.md`, whenever an idea arrives as a reference.
 ---
 
 # Absorb
@@ -56,4 +56,4 @@ every edge. Pass: blind riders 90%+, ease 6+, no severity 3-4.
 ## 6. File and hand off
 `docs/absorb/<name>.md` with sections 1-5, what the run taught (update this
 skill if it taught something general), and sources. Phase: explore. Then
-`idea-intake` scores and slots it; link the file from the idea row.
+score it and link the file in `docs/ideas.md`.

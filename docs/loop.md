@@ -17,14 +17,14 @@ the `loop` skill; the decide step is `npm run loop`.
 
 | # | Station | What happens | Tool or skill | Leaves behind |
 |---|---|---|---|---|
-| 1 | Intake | Owner ideas, his reactions, real rides, demos, riders' feedback issues (`docs/feedback.md`), and our own ideas come in | `idea-intake`, `absorb`, `tools/loop/signal.mjs`, ride debrief (skill `loop`), skill `feedback` | `docs/ideas.md` rows, private signals |
+| 1 | Intake | Owner ideas, his reactions, real rides, demos, riders' feedback issues (`docs/feedback.md`), and our own ideas come in | `docs/ideas.md`, `absorb`, `tools/loop/signal.mjs`, ride debrief (skill `loop`), skill `feedback` | `docs/ideas.md` rows, private signals |
 | 2 | Evidence | Every source lands in a ledger, weighted by how it was formed | see the evidence ladder | `docs/ux-scores.csv`, `metrics/*.jsonl` |
 | 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
-| 4 | Build | One slice per stream (by files); open design questions get competing variants | `stream-pickup`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
+| 4 | Build | One slice per stream (by files); open design questions get competing variants | agent `builder`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
 | 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, replay, expert friction (which run and which are parked: the skill `evals` registry); a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
-| 6 | Ship | Expert lenses the diff needs (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
-| 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
-| 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, `retro` | `metrics/bar.json` |
+| 6 | Ship | One fresh reader where the diff calls for one (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
+| 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, the retro (`docs/agent-kit.md`) | history the next lap reads |
+| 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, the retro | `metrics/bar.json` |
 
 ## Decide: two lanes, both served every lap
 Friction is a good signal, but finding openings doesn't need friction (the
@@ -125,7 +125,7 @@ the loop works. Registry: `metrics/loops.json`. Board: `node tools/loop/loops.mj
 | voice | voice-alone task success | eyes-off riders, replay |
 | ship | median seconds push to live | retro, W1 |
 | panel | share of owner verdicts the panel agreed with | calibration |
-| ideas | sparks per commit | spark.mjs, idea-intake |
+| ideas | sparks per commit | spark.mjs, `docs/ideas.md` |
 | research | share of fixed findings a re-test verified | `research.mjs`, `ux-research` |
 | kit | CLAUDE.md lines | retro |
 | loops | share of running loops that are moving | retro |

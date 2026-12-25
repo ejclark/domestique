@@ -4,7 +4,7 @@ Reference: the "ask your data" class: Strava Athlete Intelligence (written
 summaries of each activity), riders' own LLM bridges to intervals.icu (e.g.
 Montis.icu), and the AI chat riders ask TrainerRoad and Zwift for. Theme 3 of
 the Dec 19 rider research (`docs/research-backlog.md`). Phase: **explore**.
-Dec 19, 2026. Short pass: design only; `idea-intake` scores it (R2).
+Dec 19, 2026. Short pass: design only; to be scored in `docs/ideas.md` (R2).
 
 ## 1. Outcome
 Jobs:
@@ -50,7 +50,7 @@ or privacy. [T1] gave the wish list and the fears, no design.
   `sources.js` for each fact. Speech input exists in the strength page
   (`src/strength/heard.js`), not on the ride.
 - **Can't support honestly yet:** a hosted language model. It needs an API
-  key, a small server and money: an owner decision (idea-intake check-in
+  key, a small server and money: an owner decision (owner check-in
   rule). Strava's API terms bar feeding its data to AI; intervals.icu data
   that came through Strava can't be read anyway.
 - **Different for our riders:** voice first; mid-ride questions must be

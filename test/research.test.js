@@ -6,14 +6,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { adjustedWald, successEstimate, meanCi, pct } from '../tools/ux-eval/stats.mjs';
 import { SEQ_STEM, SEQ_ENDS } from '../tools/ux-eval/seq.mjs';
 import { promptFor, batchHead, BATCH_HEAD, BATCH_HEAD_LEGACY } from '../tools/ux-eval/render.mjs';
 import { scoreRound, headline } from '../tools/ux-eval/score.mjs';
 import { roundsFromCsv } from '../tools/metrics/rounds.mjs';
-import { trace, reviewerStats, statusRow, text as researchText } from '../tools/loop/research.mjs';
-import { route, section, reviewRow, loadLenses, text as routeText } from '../tools/loop/reviewers.mjs';
+import { trace, reviewerStats, secondReads, statusRow, text as researchText } from '../tools/loop/research.mjs';
+import { callsFor, route, section, reviewRow, loadLenses, text as routeText } from '../tools/loop/reviewers.mjs';
 import { board } from '../tools/loop/loops.mjs';
 
 const close = (a, b, eps = 0.001) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
@@ -163,8 +163,43 @@ test('router: files and added lines pull in the right lenses', () => {
   assert.ok(added.some((r) => r.id === 'product'), 'a new page is a product surface');
   const ux = route(['test/ux/tasks.json', 'tools/ux-eval/friction.mjs'], [], registry).find((r) => r.id === 'ux-research');
   assert.deepEqual(ux.independent, ['test/ux/tasks.json'], 'only the bank change needs a fresh reviewer');
-  assert.match(routeText(route(['docs/adr/0099-x.md'], [], registry)), /architect \(independent: docs\/adr\/0099-x\.md\)/);
   assert.match(routeText([]), /none needed/);
+});
+
+test('Q: Who reviews my change? Someone who did not build it, one reader for every lens, only where the files call for it', () => {
+  const need = (files, added = [], created = []) => route(files, added, registry, created);
+  const said = (...a) => routeText(need(...a));
+  const wf = said(['.github/workflows/deploy.yml', 'src/focus.js']);
+  assert.match(wf, /^One fresh reader needed/);
+  for (const id of ['systems', 'security-privacy', 'accessibility']) assert.match(wf, new RegExp(`- ${id}\\b`), `${id}: the reader takes every lens that fired, not only the one that called for them`);
+  assert.match(wf, /called for by \.github\/workflows\/deploy\.yml/);
+  const css = said(['focus.css']);
+  assert.match(css, /^No fresh reader needed by rule/);
+  assert.match(css, /accessibility/, 'the checklist is still there for whoever wants it');
+  assert.doesNotMatch(wf + css, /walk it yourself/i, '6 of 199 self-walks asked for a change (ADR 0017)');
+});
+
+test('router: a reader is called for where a fault costs most, and an old record touched up calls nobody', () => {
+  const called = (files, created = []) => route(files, [], registry, created).filter((r) => r.independent.length).map((r) => r.id);
+  for (const f of ['.github/workflows/deploy.yml', 'tools/ci/push.mjs', 'tools/rollback.sh', 'sw.js']) assert.ok(called([f]).includes('systems'), f);
+  for (const f of ['src/home/sync.js', 'home/server.js', 'src/feedback.js', 'src/link.js', 'src/icu.js', 'src/talk-report-ui.js', 'src/strength/buddy-report.js']) assert.ok(called([f]).includes('security-privacy'), f);
+  for (const f of ['src/saved.js', 'src/history.js', 'src/ride-state.js', 'src/ride-log.js', 'src/strength/store.js', 'src/strength/body-log.js']) assert.ok(called([f]).includes('data'), f);
+  assert.deepEqual(called(['docs/adr/0099-x.md'], ['docs/adr/0099-x.md']), [], 'a new record: the files it decides about do the calling');
+  assert.deepEqual(called(['docs/adr/0008-static-site-no-build.md']), [], 'a record brought up to date');
+  const turned = route(['docs/adr/0008-static-site-no-build.md'], ['- Status: superseded by 0099'], registry);
+  assert.deepEqual(callsFor(turned), ['a decision reversed'], 'a decision reversed or changed in place says so in its status');
+  assert.ok(called(['tools/loop/reviewers.mjs']).includes('architect') && called(['.claude/skills/review/lenses.json']).includes('architect'), 'who reviews is itself reviewed');
+  assert.deepEqual(called(['src/focus.js', 'focus.css', 'metrics/findings.jsonl', 'src/share-card-draw.js', 'src/link-sim.js']), []);
+});
+
+test('the review line counts changes sent back, not lenses: one reader logs every lens, clean ones too', () => {
+  const s = secondReads([{ lens: 'a', sha: '1', independent: true, verdict: 'changes' }, { lens: 'b', sha: '1', independent: true, verdict: 'pass' }, { lens: 'c', sha: '1', independent: true, verdict: 'pass' }, { lens: 'a', sha: '2', independent: true, verdict: 'pass' }, { lens: 'a', sha: '3', independent: false, verdict: 'pass' }, { verdict: 'changes', independent: true }]);
+  assert.deepEqual(s, { fresh: { n: 2, changes: 1 }, self: { n: 1, changes: 0 }, recent: { n: 2, changes: 1 } });
+  assert.match(researchText(trace([]), reviewerStats([], [{ lens: 'a', verdict: 'pass' }]), s), /changes sent back: 1 of 2 by a fresh reader \(last 2: 1\), 0 of 1 by their own builder/);
+  const long = [...Array(9).keys()].map((i) => ({ lens: 'a', sha: `old${i}`, independent: true, verdict: 'changes' })).concat([...Array(20).keys()].map((i) => ({ lens: 'a', sha: `new${i}`, independent: true, verdict: 'pass' })));
+  assert.deepEqual(secondReads(long).recent, { n: 20, changes: 0 }, 'twenty clean reads show, whatever came before');
+  assert.match(researchText(trace([]), reviewerStats([], long), secondReads(long)), /last 20: 0; under a third, so narrow/);
+  assert.equal(secondReads([{ lens: 'a', sha: 'abc1234', independent: true, verdict: 'pass' }, { lens: 'b', sha: 'abc1234def', independent: true, verdict: 'pass' }]).fresh.n, 1, 'a short and a long sha are one read');
 });
 
 test('router: the four quiet lenses fire only on their own files (Dec 20 audit)', () => {
@@ -211,4 +246,29 @@ test("router: an untracked new file's content reaches the lenses, not only its p
   } finally {
     rmSync(path, { force: true });
   }
+});
+
+test('router: a new top-level folder calls a reader, an old one does not', async () => {
+  const { newFolders } = await import('../tools/loop/reviewers.mjs');
+  assert.deepEqual(newFolders(['zz-new/a.js', 'zz-new/b.js', 'src/zz.js', 'zz.md'], 'HEAD'), ['zz-new/']);
+  assert.deepEqual(callsFor(route(['zz-new/a.js'], [], registry, ['zz-new/a.js', 'zz-new/'])), ['zz-new/']);
+});
+
+test('router: where his words and keys go calls a reader, and a new page says it gets a second one', () => {
+  for (const f of ['src/note-filing.js', 'src/talk-log.js', 'src/key-kind.js', 'tools/feedback/gate.mjs', 'tools/rollback.sh']) assert.deepEqual(callsFor(route([f], [], registry)), [f]);
+  assert.match(routeText(route(['fuel.html'], [], registry, ['fuel.html'])), /second reader who sees only its pictures/);
+  assert.doesNotMatch(routeText(route(['sw.js'], [], registry)), /second reader/);
+});
+
+test('router: every file in src that sends a key or a sign-in along calls a reader', () => {
+  const src = new URL('../src/', import.meta.url);
+  const sends = readdirSync(src, { recursive: true }).map(String).filter((f) => f.endsWith('.js') && /authorization|x-api-key/i.test(readFileSync(new URL(f, src), 'utf8')));
+  assert.ok(sends.length >= 5);
+  for (const f of [...sends.map((f) => `src/${f}`), 'src/strength/open-lift.js', 'src/strength/watch-save.js', 'src/strength/buddy-claude.js']) assert.deepEqual(callsFor(route([f], [], registry)), [f]);
+});
+
+test('router: a decision reversed calls a reader in our records\' own words, a plain or template Status does not', () => {
+  const calls = (line) => callsFor(route(['docs/adr/0001-x.md'], [line], registry)).length;
+  for (const s of ['superseded by 0055', 'Superseded by 0099', 'accepted; Bars removed by 0068', 'accepted; its look is replaced by 0063', 'accepted; who reviews changed Dec 25']) assert.equal(calls(`- Status: ${s}`), 1, s);
+  for (const s of ['accepted', 'proposed | accepted | superseded by NNNN', 'accepted; unchanged since']) assert.equal(calls(`- Status: ${s}`), 0, s);
 });

@@ -1,7 +1,7 @@
 # Review lenses
 
 One section per lens; `node tools/loop/reviewers.mjs --show` prints only the
-sections your change needs. Each item is a question; a "no" is a finding
+sections a change needs, for the fresh reader. Each item is a question; a "no" is a finding
 (severity 0-4, the same scale as riders: 1 cosmetic, 2 slows someone, 3 they
 could get it wrong or a builder could break something, 4 harm, data loss or
 a leak). Log it in `metrics/findings.jsonl` with `source: "review"` and
@@ -11,8 +11,9 @@ a leak). Log it in `metrics/findings.jsonl` with `source: "review"` and
 performance, systems and product raised nothing on broad triggers such as
 every doc or every tool). Those four fire only on their own files, named on
 each section's "Fires on" line; ux-research, architect, data,
-security-privacy and accessibility keep their wider nets. Walk a quiet lens
-by hand when you know a change concerns it (`--show` names the section).
+security-privacy and accessibility keep their wider nets. Add a quiet lens to
+the reader's list when you know a change concerns it. All 57 were builders
+checking their own work, so a lens's "nothing raised" from then says little.
 
 ## ux-research
 Principles: a change is a hypothesis until a measure says so; the method
@@ -85,8 +86,8 @@ lanes; scope cut before quality cut; one roadmap picture, epics not stories.
 
 ## information-architecture
 Fires on: an added button, heading, fold or switch; the front door's list, Settings and its experiments, view charters; a new page.
-Principles: the words and the place do the explaining. You built it, so you know the answers: read the picture as
-someone who doesn't. A new page, or a screen laid out anew, also gets one fresh reader (ADR 0069): all its pictures in
+Principles: the words and the place do the explaining. Read the picture first, before the code tells you the answers.
+A new page, or a screen laid out anew, also gets a second reader who sees nothing else (ADR 0069): all its pictures in
 one go, two plain facts each, none of the lines below, and only this: "What is wrong with this screen's design for the
 person using it? Finding nothing is a good result: many screens are fine as they are."
 - Belongs: the group's purpose in one sentence, then each item's kind by what it does, not its label (act, preference,

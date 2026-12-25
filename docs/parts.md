@@ -7,6 +7,19 @@ from gauges or drawn whole) → template (open spaces) → page (curated, or the
 rider's own view). The contract is enforced (data, states, words, tokens);
 the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
 
+## Before you draw a number
+Start from the rider's question, not the look: `npm run info -- --json`, find the part in `parts` whose question is yours
+("Am I making the power the coach asks for?" is `gauge.power`), then `npm run parts:docs -- <id>`. Pick a variant before you add.
+| You need | Use |
+|---|---|
+| a number against a band | a gauge spec in `SPECS` (`src/part-gauges.js`), not new drawing code |
+| one subsystem | a cluster, its slots declared, children through `ctx.slot` |
+| a picture drawn whole | a bespoke organism with its full `reads` |
+| a whole screen | a page from clusters; the rider's own: a template fill |
+
+`npm run info` lists the rules and the test behind each. Two no test holds: select parts by `data-part` (with `data-variant`,
+`data-state`), never by position, since the gallery's Pick buttons carry `data-variant` too; and a new piece starts `fidelity: 'draft'`.
+
 ## For agents: the catalogue as data
 
 `npm run parts:catalog` prints every piece as JSON: level, fidelity, question, variants, states and each key it reads with that key's meaning. It comes from the same code as the gallery, so it can't drift. `--level molecule` narrows it; `--picks '<copied picks line>'` adds which variant each piece draws for that rider. Every part on a page also carries `data-part` and `data-state`, so an agent can read a screen as well as a person can.
