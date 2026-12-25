@@ -12,6 +12,7 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
 import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
+import { meets } from '../../tools/lifter3d/lifts/clear.mjs';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -96,4 +97,12 @@ test('flat on his back, his seat rests as well as his upper back: neither hangs 
     const lift = LIFTS[id], s = perform(lift, body).by(k), on = lift.rest[0].from[1];
     for (const [part, bones] of [['seat', /root|pelvis|upperleg01/], ['upper back', /spine0[12]/]]) assert.ok(low(bones, s, 0.13) - on < 0.01, `${id} at ${k}: his ${part} is ${((low(bones, s, 0.13) - on) * 100).toFixed(1)} cm up`);
   }
+});
+
+test('no dumbbell goes through the other one, the lifter or the bench at any moment, at the smallest and the largest it gets, right and wrong alike', () => {
+  const bad = []; let seen = 0; // the goblet squat is held another way on the dialed dumbbell, with a check of its own (the gym's dial-cup.js)
+  for (const id of ids) { const lift = LIFTS[id]; if (id === 'goblet-squat' || !lift.gear?.some((g) => g.kind === 'bell')) continue; seen++; for (const wrong of lift.wrong ? [false, true] : [false]) for (const m of meets(lift, { wrong, steps: 24 })) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${m}`); }
+  assert.deepEqual(bad, []); assert.ok(seen > 20, `${seen} lifts`);
+  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.93]; } }])) }; } };
+  assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 1.5 cm nearer are caught');
 });

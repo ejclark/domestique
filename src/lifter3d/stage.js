@@ -83,12 +83,12 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   };
   let turned = false;
   /** The picture will be shown the other way round (the other arm's set): the numbers on the weights are drawn so that they read right in it. */
-  const mirrored = (yes) => { turned = yes; };
+  const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. view: [left, bottom, width, height] of the canvas. */
-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1 } = {}) => {
-    lifter.load.value = load; lifter.light.value = light;
+  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. */
+  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null } = {}) => {
+    lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved);
     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));

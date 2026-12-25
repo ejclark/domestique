@@ -10,7 +10,7 @@ export default {
     const bend = mix(10, 135, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
     const ahead = mix(1, 7, k ** 1.8);
     // thumbs turn a hair to the outside at the top, as the forearm likes to
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(8, 5, k), out: mix(1, 0, k) }, bend, PALM.in - 6 * clamp(k * 1.4), { cock: 6, even: 0 });
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(11, 5, k), out: mix(1, 0, k) }, bend, PALM.in - 6 * clamp(k * 1.4), { cock: 6, even: 0 });
     return { ...body, arms };
   },
   camera: {},

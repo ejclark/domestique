@@ -2,7 +2,7 @@
 import { SIDES, sign, add, sub, mul, mix, rad, clamp, turn, about } from './kit.js';
 import { footing, leaning, breath, facing, cupWrist, cupHand, UNDER } from './family-presses.js';
 
-const SET = { incline: 75, seat: 10 }, LEAN = 3.5, HIPS = [-0.1, 0.55, 0], SIZE = 0.72; // SIZE: a small one-piece dumbbell
+const SET = { incline: 75, seat: 10 }, LEAN = 3.5, HIPS = [-0.1, 0.55, 0], SIZE = 0.65; // SIZE: a small one-piece dumbbell
 /** The wrists stay this far from the middle line, so the hands stay on the plate. */
 const IN = cupWrist('L')[2];
 /** With the arms up the dumbbell tips a few degrees with the hands, as far as wrists bend back; it hangs plumb again as it goes down. */
@@ -10,7 +10,7 @@ const tipped = (k) => about([0, 0, 1], 7 * (1 - k) ** 2);
 const cupped = (s, k) => { const c = cupHand(s), q = tipped(k); return { ...c, hand: { point: turn(q, c.hand.point), palm: turn(q, c.hand.palm) } }; };
 /** The elbow hangs in the air over the shoulder, nearly still; the forearm turns about it. k 0 up, 1 down behind the head. */
 function arm(S, { l1, l2 }, s, k) {
-  const o = sign(s), ahead = rad(mix(11, 16.5, k)), inward = rad(mix(12, 7.5, k)), back = rad(mix(-6, 73, k));
+  const o = sign(s), ahead = rad(mix(11, 16.5, k)), inward = rad(mix(12, 7.5, k)), back = rad(mix(-6, 70.5, k));
   const elbow = add(S, mul([-Math.sin(ahead) * Math.cos(inward), Math.cos(ahead) * Math.cos(inward), -o * Math.sin(inward)], l1));
   const z = (o * IN - elbow[2]) / l2, c = Math.sqrt(1 - z * z);
   return { elbow, wrist: [elbow[0] + Math.sin(back) * c * l2, elbow[1] + Math.cos(back) * c * l2 - (s === 'R' ? UNDER : 0), o * IN] };

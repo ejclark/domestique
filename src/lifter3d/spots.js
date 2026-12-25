@@ -108,7 +108,7 @@ export const SPOTS = {
   'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
   'incline-press': {
-    main: { round: 55, up: 24 },
+    main: { round: 90, up: 60 }, // square on to his chest, as the flat one is
     spots: [
       { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
       { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
@@ -123,7 +123,7 @@ export const SPOTS = {
       { when: 'far', seat: front({ round: 76, up: 7 }), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Weight between your knees', mark: betweenKnees }] },
     ],
   },
-  'bodyweight-squat': { main: { round: 10, up: 2 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
+  'bodyweight-squat': { main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
   // two dumbbells at his sides: from halfway round both weights and the depth show
   'db-squat': { main: { round: 34, up: 4 }, ours: 'the sheet is the technique job\'s to write', spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
   'split-squat': lunge(), 'reverse-lunge': lunge(),
@@ -131,7 +131,7 @@ export const SPOTS = {
   'calf-raise': { main: { round: -40, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
   // from behind: bent over, his chest hides his hips from the front
   'sl-rdl': { main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ ...whole(s), round: facingOf(s).front + 168, up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03, (s) => facingOf(s).front + 168) }] }] },
-  row: { main: { round: -38, up: 7 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
+  row: { main: { round: 16, up: 18 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
   triceps: { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.12, 0]), round: 80, up: 6, tall: 1.15, slide: 0.33 }), say: [{ line: 'Elbows point forward', mark: elbowsIn }] }] },
   'face-pull': { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   'band-pull-apart': { main: { round: 72, up: 8 }, spots: [{ when: 'far', seat: above({ round: 90, tall: 1.6, slide: 0.44 }), say: [{ line: 'Arms straight out to a T', mark: armsWide }] }] },
@@ -142,6 +142,8 @@ export const SPOTS = {
 /** Halfway round to the front, so both arms and the number on the end of a weight show (Eric could not read it from straight on). */
 for (const id of ['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl'])
   SPOTS[id] = { main: { round: 45, up: 20 }, spots: [] };
+/** Farther round and low: both biceps stay in sight all the way up, under the weights (the motion's own camera, lifts/curl.js). */
+for (const id of ['curl', 'hammer-curl']) SPOTS[id].main = { round: 65, up: 3 };
 for (const id of ['db-hip-thrust', 'rear-delt-fly']) SPOTS[id] = { main: { round: 40, up: 5 }, spots: [] };
 for (const id of ['leg-extension', 'leg-curl']) SPOTS[id] = { main: { round: 20, up: 10 }, spots: [] };
 SPOTS['lean-lateral-raise'] = { main: { round: 64, up: 5 }, spots: [] };

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts, FILES } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
+import { evened, seated } from '../../src/lifter3d/effort.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
 import { lying, settle, undersides } from '../../src/lifter3d/poses.js';
 import { JOINT, BODY } from '../../src/lifter3d/lifts/kit.js';
@@ -110,4 +111,21 @@ test('lying on the flat bench both his seat and his shoulders press into the pad
   const low = (s, a, b) => { let y = 9; for (let i = 0; i < info.points; i += 2) { const p = rest[i]; if (p[2] > 0 || Math.abs(p[0]) > 0.14 || p[1] < a || p[1] > b) continue; let h = 0; for (let k = 0; k < 4; k++) { const w = how[i * 4 + k] / 255; if (w) { const n = who[i * 4 + k]; h += (s.bones[n].p[1] + turn(s.bones[n].q, sub(p, heads[n]))[1]) * w; } } y = Math.min(y, h); } return y - BENCH.top; };
   const flat = [settle(body.rig, lying(0), (s) => undersides(body)(s, () => BENCH.top)).solved, settle(body.rig, lying(1), (s) => undersides(body)(s, () => BENCH.top)).solved, ...moments.filter((m) => m.id === 'close-press').map((m) => m.s)]; assert.ok(flat.length >= 4);
   for (const s of flat) for (const [what, a, b] of [['seat', 0.8, 0.97], ['shoulders', 1.2, 1.4]]) { const h = low(s, a, b); assert.ok(h < 0.002 && h > -0.02, `${what} ${(h * 100).toFixed(1)} cm over the pad`); }
+});
+
+test('the thigh keeps an even outline all the way down: no hump on top, no sag below, against how it stands', async () => {
+  const lift = perform((await loadLifts(['bodyweight-squat']))['bodyweight-squat'], body);
+  const { pos, who, how, rig } = body, n = body.info.points;
+  /** How far the skin lies in front of and behind the line from hip to knee, by tenths of the way down, metres. */
+  const outline = (k) => {
+    const s = lift.by(k), J = s.joints.L, a = sub(J.knee, J.hip), l = Math.hypot(a[0], a[1]), u = [a[0] / l, a[1] / l], bent = seated(s, 'L'), front = [], back = [];
+    for (let i = 0; i < n; i++) {
+      const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; if (p[0] < 0.07 || p[0] > 0.13 || p[1] > 1 || p[1] < 0.5) continue;
+      let q = [0, 0, 0]; for (let j = 0; j < 4; j++) { const w = how[i * 4 + j] / 255, b = who[i * 4 + j]; if (w) q = q.map((v, c) => v + w * add(s.bones[b].p, turn(s.bones[b].q, sub(p, rig.bones[b].head)))[c]); }
+      const d = sub(q, J.hip), t = Math.round(((d[0] * u[0] + d[1] * u[1]) / l) * 10), out = d[0] * u[1] - d[1] * u[0], ahead = p[2] > 0.03, more = evened((0.929 - p[1]) / 0.42, ahead, bent), list = ahead ? front : back;
+      list[t] = Math.max(list[t] ?? -1, (ahead ? out : -out) + more);
+    }
+    return { front, back };
+  };
+  const stands = outline(0); for (const k of [0.5, 0.75, 1]) { const now = outline(k); for (const t of [3, 4, 5, 6, 7]) for (const side of ['front', 'back']) { const more = now[side][t] - stands[side][t]; assert.ok(more < 0.006 && more > -0.02, `at ${k}, ${side}, ${t} tenths down: ${(more * 100).toFixed(2)} cm`); } }
 });

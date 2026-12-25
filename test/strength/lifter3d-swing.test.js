@@ -40,7 +40,7 @@ test('a camera and its seat say the same thing, and the short way round is taken
 const body = await readBody();
 test('every lift has one or two spots, one short line for one thing, the main view keeps up as up, and no picture cuts through his face', async () => {
   for (const [id, l] of Object.entries(SPOTS)) {
-    assert.ok(l.spots.length <= 2, id); assert.ok(l.main.up <= 25 || id === 'db-bench', `${id}: the main view must keep up as up`); /* the bench set: from high above, where the whole chest shows (Eric's rule for a set, Dec 25) */
+    assert.ok(l.spots.length <= 2, id); assert.ok(l.main.up <= 25 || ['db-bench', 'incline-press'].includes(id), `${id}: the main view must keep up as up`); /* the two bench presses: from high above, where the whole chest shows (Eric's rule for a set, Dec 25) */
     const lift = id === 'db-bench' ? null : (await loadLifts([id]).catch(() => ({})))[id]; if (!lift) continue; /* not written yet, or known to be broken: lifter3d-lifts.test.js keeps that list */ const show = perform(lift, body);
     for (const p of l.spots) {
       const s = show.by(p.when === 'start' ? 0 : 1), seat = p.seat(s), top = s.joints.crown[1] + 0.03; assert.ok(['start', 'far'].includes(p.when));
