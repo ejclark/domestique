@@ -36,13 +36,13 @@ import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight } from './ask-ui.js';
-import { liftName, FIND_LINE } from './buddy-words.js';
+import { liftName, FIND_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
-import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
+import { setupBuddy, pickLine, waitLine, heldWord, overWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
@@ -861,7 +861,10 @@ function draw() {
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
   const isSet = vm.screen === 'set';
-  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
+  const b = run.buddy ? buddy.view() : null;
+  const through = isSet && !run.demo ? overWord(b) : '';
+  $('live').dataset.through = String(Boolean(through));
+  $('label').textContent = isSet && !run.demo ? through || countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
@@ -870,7 +873,6 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  const b = run.buddy ? buddy.view() : null;
   const ask = askUp(v, b) && !question ? vm.ask : null;
   const ahead = vm.screen === 'rest' && (!ask || wide() || lesson || run.free); // a lift to set up is in the picture from the first second
   figure(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
@@ -898,9 +900,10 @@ function draw() {
   $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
   $('ask').hidden = !ask || Boolean(question); // one question at a time
   if (ask) {
-    $('question').textContent = b?.counting ? FIND_LINE : ask.question;
-    $('hint').textContent = b?.counting ? '' : ask.hint;
-    $('rir-row').hidden = Boolean(b?.counting); // the coach asks for reps done: no second question beside it
+    const reps = b?.counting ? FIND_LINE : b?.all && run.open !== run.session.i ? QUICK_LINE : ''; // what the coach asks first: no second question beside it
+    $('question').textContent = reps || ask.question;
+    $('hint').textContent = reps ? '' : ask.hint;
+    $('rir-row').hidden = Boolean(reps);
     $('logged').textContent = ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);

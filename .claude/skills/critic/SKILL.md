@@ -1,6 +1,6 @@
 ---
 name: critic
-description: Run the critics on a judged page before it ships (the lifting page now, the ride page by hand) and turn what they say into fixes. Use when the push tool or a pull request's check says "no critic has looked at this version", when a lifting screen, spoken line or drawing changed and is about to ship, when the owner finds something on a judged page that the critics should have caught, and before changing what the critics are asked.
+description: Run the critics on a judged page before it ships (the lifting page now, the ride page by hand) and turn what they say into fixes. Also judges a clip, a picture or a map before it goes on the owner's TV. Use when the push tool or a pull request's check says "no critic has looked at this version", when a lifting screen, spoken line or drawing changed and is about to ship, when the owner finds something on a judged page that the critics should have caught, when a clip or picture is about to be shown to him, and before changing what the critics are asked.
 ---
 
 # Critic
@@ -19,6 +19,17 @@ owner still finds himself makes the critics better.
 4. Commit `metrics/critic.jsonl` and `metrics/critic/` with the change.
 
 Cost: whole reading about 260k tokens, recheck about 150k, every fourth change a whole one again.
+
+## Before a clip, picture or page goes on his TV (ADR 0090)
+1. `node tools/critic/clip.mjs rules <file> --role set|lesson|rest|start|page|plan`: free. Fix those first.
+2. `node tools/critic/clip.mjs <file> [<second file>] --role … --ask "<what he must be able to do with it>" --topic <lift> --lift <id>`, one fresh helper with the line
+   it prints, then `clip.mjs record`. Two files a helper costs a third less. Tell the helper nothing.
+3. Fix the first layer that has faults (meaning, movement, body, finish) in one go, judge again, stop after two rounds that find nothing real.
+4. Setup words, a bench angle or the gear changed? `node tools/critic/setup.mjs`: all lifts against the maker's own words, one helper, text only.
+5. A lift moves wrong or like a puppet? `node tools/critic/effort.mjs old.mp4 new.mp4 --lift <id> --rep <seconds>`, blind.
+6. A 3D lift's body or pose changed? `node tools/critic/joints.mjs <lift> --root <checkout>`: free, joints and back against measured people; `--look` adds one helper.
+7. Somebody waits for a draft? `node tools/critic/quick.mjs draft.html --role start|rest|end|set --needs <requirements>`: under a minute, worst three, no receipt.
+8. The TV tools ask `clip.mjs show`: it refuses what has no receipt. Changed the questions? Raise `VERSION` in `clips.mjs`, run `clip.mjs again`, count what now fails.
 
 ## When the owner finds something
 `critic.mjs missed "<his find, reworded: this repo is public>" --kind words`, with `--caught` when the last receipt's

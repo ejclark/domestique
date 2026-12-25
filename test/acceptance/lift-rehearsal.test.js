@@ -10,6 +10,7 @@ import { RepCount, getInSec } from '../../src/strength/count.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { memoryStorage } from '../../src/strength/store.js';
+import { overWord } from '../../src/strength/buddy-ui.js';
 
 const S = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] };
 /** Named, as on the laptop, one whole set in and a quarter minute into the rest. */
@@ -282,4 +283,33 @@ test('Q: I am faster than the count and said yes on one lift. On the next I say 
   assert.equal(bench(24), true, 'as fast as the sets I said yes to: silence takes nothing away');
   assert.equal(bench(15), false, 'far shorter than those: I stopped, and the count says where');
   assert.equal(bench(24, false), false, 'never said yes: nobody knows how fast I am');
+});
+
+test('Q: I finished and forgot how to say so. Does the screen tell me the words?', async () => {
+  const g = gym({ workout: S, named: true, key: null });
+  await g.wait(16);
+  await g.say('coach ready');
+  assert.equal(overWord(g.b.view()), '', 'not while I lift');
+  await g.wait(60);
+  g.b.countedOut();
+  await g.wait(8);
+  assert.equal(overWord(g.b.view()), 'Say “coach, done”');
+  await g.say('coach done');
+  await g.wait(1);
+  assert.equal(overWord(g.b.view()), '', 'and it goes with the set');
+});
+
+test('Q: The coach asks "Did you get them all?" Does the screen ask me something else at the same time?', async () => {
+  const g = gym({ workout: S, named: true, key: null });
+  Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(20);
+  await g.say('coach done');
+  for (let n = 0; n < 20 && !/Did you get them all/.test(g.all()); n += 1) await g.wait(1);
+  await g.wait(3);
+  assert.equal(g.b.view().all, true, 'main.js puts the same question up');
+  await g.say('yes');
+  await g.wait(1);
+  assert.equal(g.b.view().all, false, 'then how many more');
 });
