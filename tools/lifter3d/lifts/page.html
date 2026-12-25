@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>a lift</title><style>body{margin:0;background:#02050b}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 // ?lift=curl  then shot(sec, 'pair' | 'side' | 'three' | 'front' | 'back' | 'all') or shotK(k, view). Views are directions; the camera backs off until the whole rep fits.
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { makeStage, fit , QUALITY } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { perform } from '/src/lifter3d/lifts/move.js';
 import { makeGear, lit, whereIs } from '/src/lifter3d/lifts/gear.js';
@@ -11,6 +11,7 @@ import { plant } from './plants.js';
 import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
 const MATTE = { ...LOOKS[LOOK], floor: { ...LOOKS[LOOK].floor, fleck: 0 } }; // pale specks on a dark floor read as stars
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift');
+QUALITY.film.bend = 'card'; // the flesh (gear.js swells) rides on the bones' own matrices
 const lift = plant((await loadLifts([id]))[id], q.get('plant')), body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H, look: MATTE });
 if (q.has('bells')) stage.set({ bells: q.get('bells') });
 { const { MOST } = await import('/src/lifter3d/lifts/brace.js'); Object.assign(MOST, JSON.parse(q.get('most') ?? '{}')); }

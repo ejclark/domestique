@@ -108,7 +108,7 @@ export const lit = (load) => FLOOR + (1 - FLOOR) * Math.min(Math.max(load, 0), 1
  * Flesh that answers: the chest and belly fill with his breath, the belly draws in as he braces, a working arm, forearm and thigh
  * thicken. Each is a bone made a little wider across its own line, laid on after the pose, so no joint moves. The most, as shares:
  */
-export const SWELL = { chest: 0.085, sides: 0.03, belly: 0.05, tight: 0.05, arm: 0.1, forearm: 0.07, thigh: 0.035, shoulder: 0.05 };
+export const SWELL = { chest: 0.17, sides: 0.07, belly: 0.09, tight: 0.07, arm: 0.17, forearm: 0.1, thigh: 0.05, shoulder: 0.09 };
 /** How much wider each bone is now: { bone name: [side to side, front to back] or one number for all round }. load and brace come from perform().at(). */
 export function swells(lift, load, brace) {
   const out = {}, fill = brace.fill - 0.4, arm = ['biceps', 'triceps'].some((m) => (lift.muscles ?? []).includes(m)) ? load : 0.5 * brace.forearms, both = (n, v) => { for (const s of ['L', 'R']) out[`${n}.${s}`] = v; };
