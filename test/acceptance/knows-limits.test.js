@@ -4,8 +4,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { nextForWorkout } from '../../src/strength/progression.js';
 import { SPEAK, QUIET } from '../strength/limits-cases.js';
 import { walk } from '../strength/limits-lifter.js';
+import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 
 for (const c of SPEAK) {
   test(`speaks up: ${c.name}`, async () => {
@@ -28,3 +30,14 @@ for (const c of QUIET) {
     for (const [ex, lb] of Object.entries(c.gets ?? {})) assert.equal(ended[ex], lb, `${ex} ends at what was asked for`);
   });
 }
+
+test('Q: "My last set went as far as it should, 1 left. Am I held back for it?" No. Hard early sets, a set with nothing left, and a missed range still hold', () => {
+  const item = (ex, weight) => ({ ex, low: 8, high: 12, reps: 12, weight, sets: 3, rir: [2, 3], assume: true }); // keeps 2 to 3 on the other sets
+  const sets = (ex, weight, left, reps = 12) => left.map((rir, k) => ({ kind: 'work', ex, set: k + 1, weight, reps: k === 2 ? reps : 12, rir }));
+  const items = [item('db-bench', 20), item('close-press', 12.5)]; // two lifts for the same part, each to 1 left at the end
+  const next = (left, reps) => nextForWorkout({ items }, items.flatMap((it) => sets(it.ex, it.weight, left, reps)), kit).map((n) => n.why ?? n.action);
+  assert.deepEqual(next([3, 2, 1]), ['up', 'up']);
+  assert.deepEqual(next([2, 1, 1]), ['too-close', 'too-close'], 'an earlier set');
+  assert.deepEqual(next([2, 2, 0]), ['too-close', 'too-close'], 'nothing left');
+  assert.deepEqual(next([3, 2, 1], 7), ['short', 'short'], 'missed the range');
+});
