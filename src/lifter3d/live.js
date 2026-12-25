@@ -41,7 +41,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   stage.set({ bells: 'dial' });
   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial'); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); }
-  let on = null, weight, size = '', fade = 1, was = null, last = null;
+  let on = null, weight, size = '', fade = 1, was = null, last = null, frame = null;
   const home = (id, w, h, room) => { const l = lifts[id], key = [w, h, ...room].join(); if (!l.seats.has(key)) l.seats.set(key, fit(camera({ at: [0, 0.8, 0], tall: 2, ...(SPOTS[id] ?? PLAIN).main }), l.keep(), w / h, room)); return l.seats.get(key); };
   const turnTo = (ex, lb) => {
     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
@@ -50,7 +50,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
   };
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-    stage.draw(l.solved(sec), home(on, width, height, room), { load: l.load(sec), held: l.held }); last = { ex: on, sec, lb: weight };
+    stage.draw(l.solved(sec), home(on, width, height, room), { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight };
   };
   const draw = (want, { width, height, room = [0.04, 0.04, 0.05, 0.04], by = 0, mirrored = false }) => {
     if (!lifts[want.ex]) throw new Error(`${want.ex} is not on the stage`);
@@ -58,8 +58,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
     if (size !== `${width}x${height}`) { size = `${width}x${height}`; stage.size(width, height); }
     if (new_ && by > 0) { fade = Math.max(0, fade - by / FADE.out); if (fade > 0) { canvas.style.opacity = fade; if (was) show(was, { width, height, room }); return; } }
     if (new_ || on === null) turnTo(want.ex, lb); else fade = Math.min(1, fade + by / FADE.back);
-    canvas.style.opacity = fade; stage.mirrored(mirrored); was = want; show(want, { width, height, room });
+    canvas.style.opacity = fade; stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
   };
+  /** The last picture once more. */
+  const again = () => was && show(was, frame);
   /** Draw every lift once, so that nothing is built or compiled during a set, then see how long a picture takes, ms. */
   const tryOut = ({ width, height, dots = null, pictures = 12 }) => {
     if (dots) stage.renderer.setPixelRatio(dots);
@@ -69,5 +71,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
     return ms.sort((a, b) => a - b)[pictures >> 1];
   };
   const away = () => { on = null; was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
-  return { draw, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { draw, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

@@ -33,6 +33,9 @@ Answer: `bones` (one `{p, q}` a bone), `joints.L/R.{shoulder, elbow, wrist, hip,
 - `repClock({ down, turn, up, top })` in `rep.js`: seconds to how far down, moving like a weight. `workAt(arm, most, push)`: the green, 0..1.
 - `MUSCLES` in `muscles.js`: each muscle is one or more heads, curves drawn on the body at rest, from the front or the back. `stage.lifter.work(["quads", "glutes"])` (or `{ quads: 1, glutes: 0.6 }`, second argument `"L"` or `"R"` for one side) lights them on the skin and through the shorts; `load` in `draw` runs them from dim to bright.
 - `makeStage(canvas, body, size)` then `stage.draw(solved, camera, { held, load })`, `stage.lifter.work('chest')`, `stage.bench.userData.set({ incline, seat })`, `fit(camera, points, aspect)` to fill the picture.
+- `stage.draw(solved, camera, { load, breath })`: `load` is how hard he works now, 0 to 1 (plain skin at rest, then shape, then fibers, then tone, never past half his skin's color). `breath` is 1 full, 0 let go; left out, he does not breathe. `perform(lift, body).at(seconds)` answers both, and `load` fades a little late on the way out.
+- `stage.lifter.worked({ biceps: 0.5 })`: sets done of sets planned, a faint trace that stays between sets, always under a third of a hard rep.
+- `stage.lifter.grown({ chest: 0.4 })`: how far each group has grown, 0 day one, 1 about three months of lifting (`growth.js` names the source). Not called, he is the body as it was made. It bends the skin once, about 50 ms, so call it before a set, not in a frame.
 
 ## The gym: gear, looks, camera pauses, lines to hold
 - `stage.set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step, lb, bells: 'round' or 'dial' })` puts the gear out; `stage.bell(lb)` makes one dumbbell for a lift that places its own.

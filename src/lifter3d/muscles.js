@@ -249,7 +249,7 @@ export function paintParts() {
     for (let k = 0; k < 3; k++) { const next = who.slice(); for (let i = w + 1; i < who.length - w - 1; i++) if (!who[i]) next[i] = who[i - 1] || who[i + 1] || who[i - w] || who[i + w]; who = next; }
     const own = who.slice(); // parts grown until they touch, so a seam runs where two meet
     for (let k = 0; k < 8; k++) { const next = who.slice(); for (let i = w + 1; i < who.length - w - 1; i++) if (!who[i]) next[i] = who[i - 1] || who[i + 1] || who[i - w] || who[i + w]; who = next; }
-    const cover = soften(all, w, h, 2), dome = soften(belly, w, h, 3), tendon = soften(pale, w, h, 2), line = new Float32Array(w * h);
+    const cover = soften(all, w, h, 6), dome = soften(belly, w, h, 3), tendon = soften(pale, w, h, 2), line = new Float32Array(w * h);
     for (let i = w; i < own.length - w; i++) for (const k of [1, w]) if (own[i] && own[i + k] && own[i] !== own[i + k]) line[i] = line[i + k] = 255;
     const seam = soften(line, w, h, 2);
     if (c === 2) for (let i = 0; i < all.length; i++) { side[i * 4] = cover[i]; side[i * 4 + 1] = dome[i]; side[i * 4 + 2] = tendon[i]; side[i * 4 + 3] = Math.min(seam[i] * 3.6, 255); }

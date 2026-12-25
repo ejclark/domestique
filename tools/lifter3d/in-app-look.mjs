@@ -12,31 +12,34 @@ import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 import { worldSource } from '../rehearse/world.js';
 
+/** While the workout is run through, the card draws nothing: only a moment that is looked at is drawn, so a whole workout takes a minute or two. */
+/* not a short name: the page's own buttons are on window by their ids */
+const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 /** On average no more than this many steps of 255 a dot, and no more than this share of dots clearly different (over 24 steps), %. */
 export const SAME = { mean: 1.5, off: 1 };
 const [out, list, size = '1512x860'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), [W, H] = size.split('x').map(Number), ids = list.split(',');
 mkdirSync(out, { recursive: true });
 const site = await serve();
 /** A workout of only these lifts comes from the day's own; the walk goes on until each has been seen in a set and in a rest. */
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: worldSource({}), ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
 const png = async (tab, clip) => Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).result.data, 'base64');
 for (let i = 0; i < 480; i++) { const s = await state(); if (s.ready) break; if (s.why) throw new Error(s.why); await new Promise((ok) => setTimeout(ok, 250)); }
-await p.run(`document.getElementById('start').click()`);
+await p.run(`window.noDrawing = true; document.getElementById('start').click()`);
 const at = async () => JSON.parse(await p.run(`(() => { const l = document.getElementById('live'), c = document.querySelector('#demo-fig canvas'), b = c?.getBoundingClientRect(); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count, side: l.dataset.side, dim: c ? +getComputedStyle(c.parentNode).opacity * +(c.style.opacity || 1) : 0, box: b && [b.x, b.y, b.width, b.height] }); })()`));
 /** The screens speed through without a picture being drawn: only the moments looked at are. */
 const step = (ms) => p.run(`rehearsal.run(${ms})`);
-const want = ids.flatMap((ex) => ['down', 'far', 'back', 'rest'].map((m) => `${ex} ${m}`)), got = new Map();
+const want = ids.flatMap((ex) => ['down', 'far', 'back', 'rest', ...(ex === 'row' ? ['other-side'] : [])].map((m) => `${ex} ${m}`)), got = new Map();
 for (let i = 0; i < 4000 && got.size < want.length; i++) {
   const v = await at(); if (!v.screen) break;
   const s = await state(), now = s.now;
   if (v.box && now && v.dim > 0.99 && ids.includes(now.ex)) {
     const { k, back } = JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.where()))`));
-    const m = v.screen === 'rest' ? (k > 0.3 && k < 0.9 ? 'rest' : null) : v.screen === 'set' && v.count === 'follow' ? (k > 0.985 ? 'far' : k > 0.3 && k < 0.7 ? (back ? 'back' : 'down') : null) : null, key = `${now.ex} ${m}`;
+    const m = v.screen === 'rest' ? (k > 0.3 && k < 0.9 ? 'rest' : null) : v.screen === 'set' && v.count === 'follow' ? (v.side === '2' ? (k > 0.985 ? 'other-side' : null) : k > 0.985 ? 'far' : k > 0.3 && k < 0.7 ? (back ? 'back' : 'down') : null) : null, key = `${now.ex} ${m}`;
     if (m && want.includes(key) && !got.has(key)) {
-      await p.run('rehearsal.held = true'); await new Promise((ok) => setTimeout(ok, 900));
+      await p.run('rehearsal.held = true; window.noDrawing = false'); await new Promise((ok) => setTimeout(ok, 300)); await p.run(`import('/src/strength/in3d.js').then((m) => m.again())`);
       const s2 = await state(), v2 = await at();
-      got.set(key, { ...s2.now, ...s2.shot, box: v2.box, side: v2.side, app: await png(p) }); await p.run('rehearsal.held = false');
+      got.set(key, { ...s2.now, ...s2.shot, box: v2.box, side: v2.side, app: await png(p) }); await p.run('rehearsal.held = false; window.noDrawing = true');
       console.error('seen', key);
     }
   }

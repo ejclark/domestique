@@ -11,7 +11,7 @@
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 export const IN_3D = false;
-export const MOVED = ['bodyweight-squat'];
+export const MOVED = ['bodyweight-squat', 'curl', 'db-bench', 'incline-press', 'row'];
 
 /** Slower than this for SLOW_FOR pictures in a row, on average, and the flat figure takes over, ms a picture: about 30 a second. */
 export const SLOW_MS = 1000 / 29;
@@ -37,7 +37,7 @@ export function asked(search = globalThis.location?.search, on = IN_3D) {
 }
 
 let mode = null; let live = null; let canvas = null; let why = ''; let ids = new Set(); let loading = null; let was = 0; let shot = null;
-const took = { loadMs: 0, frameMs: 0 };
+const took = { loadMs: 0, frameMs: 0, loads: 0 };
 const pace = slowness();
 
 /** Back to the flat figure for good (until the page opens again). The graphics card's own things are let go when there is time. */
@@ -71,6 +71,7 @@ async function load(want) {
   let ms = l.tryOut(size);
   if (ms > SLOW_MS * 0.6) ms = l.tryOut({ ...size, dots: 1 }); // a plainer picture before none
   took.frameMs = Math.round(ms * 10) / 10;
+  took.loads += 1;
   took.loadMs = Math.round(performance.now() - from);
   if (ms > SLOW_MS && mode !== 'any') { l.stop(); return stop(`a picture takes ${Math.round(ms)} ms`); }
   const old = live;
@@ -112,6 +113,8 @@ export function paint(host, want, by, { mirrored = false } = {}) {
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
+/** The picture on screen once more, for the check that takes a photo of it. */
+export const again = () => live?.again();
 /** How far the rep on screen is, 0..1, and whether it is on its way back. */
 export function where() {
   const now = live?.at(); if (!now) return { k: 0, back: false };
