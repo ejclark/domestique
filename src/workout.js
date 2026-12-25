@@ -80,6 +80,9 @@ export function goLine(step, mode, lo, hi, room = false) {
   return `Go. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
 }
 
+/** An interval with this many seconds of silent strap has no peak to go by. */
+const DEAF_REP_S = 10;
+
 /**
  * The heads-up's "then ..." for the next step: what to do, not only the numbers.
  * "then" ties the action to the change, so nobody eases off 10 s early (round 4 check);
@@ -350,6 +353,7 @@ export class Workout {
     this.repN = 0;
     this.repW = []; // this interval's power, one a second (arc.js fading)
     this.repHrMax = 0;
+    this.repDeaf = 0; // its seconds with no heart rate read
     this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
@@ -477,6 +481,8 @@ export class Workout {
       this.repN += 1;
       this.repW.push(live.watts);
     }
+    if (!moving) this.repW = []; // seconds from before a stop say nothing about fading after it
+    if (moving && step?.kind === 'work' && !Number.isFinite(live.hr)) this.repDeaf += 1;
     if (moving && step?.kind === 'work' && Number.isFinite(live.hr)) {
       this.repHrMax = Math.max(this.repHrMax, live.hr);
       this.hrPeak = Math.max(this.hrPeak, live.hr);
@@ -594,7 +600,7 @@ export class Workout {
       // coached by beats, graded in beats: the peak against the ceiling said, never watts the rider wasn't shown (A-2)
       const hi = bandOf(step, 'hr', this.coach.anchors.hr)[1];
       this.gained = '';
-      this.roomy = roomLeft(this.repHrMax, hi) && !this.mid?.fade; // told they were fading, nobody is asked for more next time
+      this.roomy = roomLeft(this.repHrMax, hi) && !this.mid?.fade && this.repDeaf < DEAF_REP_S; // a peak nobody read is no room; told they were fading, nobody is asked for more next time
       return;
     }
     this.gained = sec < 10 && vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';

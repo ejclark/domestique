@@ -47,18 +47,20 @@ export function asksFor({ band, mode, step = null }) {
 
 /**
  * The step row's facts, or null on a free ride: time left, the step's name, and what comes next with its length and,
- * told how the ride is coached, its target.
+ * told how the ride is coached, its target: the band the coach asks for now, which the rider may have moved (±), or what to ride by
+ * while the coached sensor is lost.
+ * @param {object|null} plan @param {'power'|'hr'} [mode] @param {number|null} [anchor] @param {{band?: [number, number]|null, fallback?: object|null}} [now]
  */
-export function stepFacts(plan, mode = 'power', anchor = null) {
+export function stepFacts(plan, mode = 'power', anchor = null, { band = null, fallback = null } = {}) {
   const step = plan && !plan.done ? plan.current() : null;
   if (!step) return null;
   const next = plan.next();
   const short = (s) => (s.label ? s.label : s.kind === 'work' ? `interval ${s.rep}` : stepName(s, 0)).toLowerCase();
-  const target = (n) => {
-    const [lo, hi] = bandOf(n, mode, anchor);
+  const target = (n, asked = null) => {
+    const [lo, hi] = asked ?? bandOf(n, mode, anchor);
     return `${n.kind === 'rest' ? 'under ' : `${lo}\u2013`}${hi} ${mode === 'hr' ? 'bpm' : 'W'}`;
   };
-  return { leftMs: plan.left(), ms: step.ms, name: stepName(step, plan.reps()), ...(anchor ? { target: target(step) } : {}), next: next ? { name: short(next), kind: next.kind, ms: next.ms, ...(anchor ? { target: target(next) } : {}) } : null };
+  return { leftMs: plan.left(), ms: step.ms, name: stepName(step, plan.reps()), ...(anchor ? { target: standIn(fallback) ?? target(step, band) } : {}), next: next ? { name: short(next), kind: next.kind, ms: next.ms, ...(anchor ? { target: target(next) } : {}) } : null };
 }
 
 /** A harder step starts within this: the coach has said so (workout.js heads-up), and a good rider is already on the way up. */
@@ -195,8 +197,7 @@ export function renderClusters(o) {
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
-  const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
-  if (facts && fallback) facts.target = standIn(fallback);
+  const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power, { band, fallback });
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
   const fullAt = { dial: DIAL_FULL, overview: held ? STEPS_MIN_HELD : STEPS_MIN }[view];
   const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
@@ -207,7 +208,7 @@ export function renderClusters(o) {
   if (view === 'dial') {
     put(b, '');
     const other = mode === 'hr' ? `${pw.value ?? '--'} W` : `${hc.value ?? '--'} bpm`;
-    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight) }));
+    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight), rideBy: standIn(fallback) }));
   } else if (view === 'riders') {
     put(b, '');
     // your row uses the same smoothed watts as every other view, so its number and zone never differ from theirs

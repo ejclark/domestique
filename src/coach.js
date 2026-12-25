@@ -300,12 +300,13 @@ export class Coach {
   /**
    * Back after a pause or a stop: where to go, the number the screen asks for. "Ease back in" over a screen saying "Push
    * +195 W" was two orders at once, and "ease" elsewhere means less power (critics, ADR 0094).
+   * A heart near its limit, or a band it ran at that limit in, is never one to build back up to: the pause changes nothing about that.
    * @param {number|null} [watts] ridden now: already there, there is nothing to build
    */
-  backOn(watts = null) {
-    if (this.ceilingOnly) return 'Back on. Keep it easy.';
+  backOn(watts = this.watts) {
+    if (this.ceilingOnly || this.hot?.kind === 'ease' || this.pushHeld) return 'Back on. Keep it easy.';
     if (this.mode === 'power' && this.low > 0 && watts >= this.low) return 'Back on.';
-    return this.mode === 'power' && this.low > 0 ? `Back on. Build to ${this.low} watts.` : 'Back on. Build up again.';
+    return this.mode === 'power' && this.low > 0 && Number.isFinite(watts) ? `Back on. Build to ${this.low} watts.` : 'Back on. Build up again.';
   }
 
   /** A held second that turns out to have been ridden (auto-resume.js). @param {{hr?: number|null, watts?: number|null}} s @param {number} dt */

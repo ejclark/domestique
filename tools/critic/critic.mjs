@@ -36,12 +36,12 @@ const read = (f) => readFileSync(f, 'utf8');
  */
 export function signature(rows, text, talk = null) {
   const looks = sha(rows.filter((r) => r.who === 'PICTURE').map((r) => r.look).join(' '));
-  return { walk: sha(text), looks, ...(talk === null ? {} : { talk: sha(talk) }) };
+  return { walk: sha(text), looks, ...(talk === null ? {} : { talk: sha(talk.replace(/\n\(The end\. The code is \w+\.\)\s*$/, '')) }) };
 }
 
-/** What stood on the screen in a walk: every phrase, live numbers left out (a target, 212–240 W, is not one), and which of them stayed a while. */
+/** What stood on the screen in a walk: every phrase, live numbers left out (a target, 212–240 W or under 110 W, is not one), and which of them stayed a while. */
 function phrases(text) {
-  const plain = (p) => { const q = p.trim().replace(/\d+:\d\d/g, '#'); return /\d–\d|×/.test(q) && !/\b(left|now|avg)\b/i.test(q) ? q : q.replace(/\d[\d.]*|--/g, '#'); };
+  const plain = (p) => { const q = p.trim().replace(/\d+:\d\d/g, '#'); return /\d–\d|×|\b(under|over|about|to) \d/i.test(q) && !/\b(left|now|avg)\b/i.test(q) ? q : q.replace(/\d[\d.]*|--/g, '#'); };
   const all = new Set();
   const brief = new Set();
   for (const l of text.split('\n')) {
@@ -177,7 +177,7 @@ async function run({ root, ledger, page, full, at }) {
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');
     writeFileSync(join(dir, `${name}.md`), prompt);
-    job.readers[name] = { codes, ...extra };
+    job.readers[name] = { codes, asked: (before[name] ?? []).map((x) => String(x.n)), ...extra };
   };
   const codes = Object.fromEntries(pictures.map((r) => [r.what, r.code]));
   const names = pictures.map((r) => r.what);
@@ -226,6 +226,8 @@ function record({ root, ledger, page, at }) {
     const hash = (n, code) => codeHash(r.names?.[n] ?? n, code);
     const a = readAnswer(read(join(dir, `${name}.json`)), r.codes, hash);
     if (!a.ok) throw new Error(`${name} didn't do the job: ${a.why.join('; ')}. Give it to a fresh helper again.`);
+    const open = (r.asked ?? []).filter((n) => !/^(still|gone)$/.test(a.before[n]));
+    if (open.length) throw new Error(`${name} didn't say of point ${open.join(', ')} whether it is still there. Give it to a fresh helper again.`);
     if (r.names) {
       const control = Object.keys(r.names).find((n) => r.names[n] === 'control.png');
       if (!sawTheControl(a.findings, control)) throw new Error(`glance didn't notice the picture we spoilt on purpose (${control}): it wasn't looking. Give it to a fresh helper again.`);

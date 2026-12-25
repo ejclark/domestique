@@ -218,7 +218,7 @@ test('coach key: pause and resume each say their line once, and resume eases in 
   assert.deepEqual(ride(c, 8000, 20000, { watts: 300 }), []); // pedalling hard does not end a pause
   assert.equal(c.phase, 'stopped');
   assert.equal(c.totals.stops, 0); // a pause is not counted as a stop
-  assert.match(c.resume(21000), /^Back on\. Build to 200 watts\.$/);
+  assert.equal(c.resume(21000), 'Back on.'); // already pedalling over the target: nothing to build
   assert.equal(c.resume(22000), null);
   // back into a rest there is nothing to build to; by heart rate there is no watts number on the screen
   const back = (o) => Object.assign(new Coach({ mode: 'power', low: 80, high: 110 }), o).backOn();

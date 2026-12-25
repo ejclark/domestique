@@ -115,7 +115,8 @@ export class Starter {
     const quiet = now - this.talkedAt;
     const held = now - this.since;
     if (effort === 'hard') {
-      if (f.step?.kind === 'work') return null; // in an interval the coach has a target to talk about; chat waits (critics, ADR 0094)
+      // in an interval the coach has a target to talk about, and its rest is for breathing: no cheer from one into the other (critics, ADR 0094)
+      if (f.step?.kind === 'work' || f.step?.kind === 'rest') return null;
       const over = f[f.mode === 'hr' ? 'hr' : 'watts'] > f.band[1]; // the coach is asking for less: no cheering that on
       if (held < HARD_MS || over || quiet < SETTLED_MS || now - this.cheeredAt < CHEER_GAP_MS) return null;
       return { kind: 'cheer', text: CHEERS[this.cheers % CHEERS.length] };

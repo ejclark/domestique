@@ -120,7 +120,9 @@ export const FADING_SAID = "You're fading. Push a little.";
 export function fading(watts) {
   if (watts.length < 60) return false;
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  return avg(watts.slice(-20)) < FADE * avg(watts.slice(15, 45));
+  const own = avg(watts.slice(15, 45));
+  const late = watts.slice(-20);
+  return Math.min(...late) > own / 2 && avg(late) < FADE * own; // legs that stop are a stop, not a fade
 }
 
 /**

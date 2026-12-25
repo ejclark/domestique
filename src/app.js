@@ -230,7 +230,7 @@ const surfaces = new Surfaces()
   })
   .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
-  .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost, step: stepFacts(s.plan, s.mode, coach.anchors[s.mode]) })));
+  .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost, step: stepFacts(s.plan, s.mode, coach.anchors[s.mode], shown(s)) })));
 
 /**
  * One second of the ride: sources are logged, the engines (coach, workout)

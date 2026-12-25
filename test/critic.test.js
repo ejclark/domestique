@@ -194,6 +194,8 @@ test('two walks of the same ride show the same: clocks and live watts aside, and
   const was = walk('2:58', 224, '212–240 W');
   assert.equal(alike(was, walk('2:56', 219, '212–240 W')), true);
   assert.equal(alike(was, walk('2:58', 224, '190–210 W')), false, 'another target');
+  assert.equal(alike(walk('2:58', 90, 'under 110 W'), walk('2:58', 90, 'under 190 W')), false, 'another ceiling');
+  assert.equal(signature([], '', 'Go.\n\n(The end. The code is ZAVF.)\n').talk, signature([], '', 'Go.\n\n(The end. The code is QWER.)\n').talk, 'the code at the end is new each time and says nothing');
   assert.equal(alike(was, walk('2:58', 224, '212–240 W').replace('Interval 1', 'Rest')), false, 'a word that went');
   assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride\n0:12  GONE AGAIN: "Start ride" after 1.3 s')), true);
   assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride')), false, 'one that stayed');
