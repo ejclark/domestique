@@ -242,3 +242,44 @@ test('Q: "Did you get them all?" "No." Then I ask something else and forget the 
   assert.equal(late.session.log[0].reps, 7, 'the number still answers it after a question in between');
   assert.equal((await stopped([])).session.log[0].reps, 10, 'no answer at all: a slow count is no proof');
 });
+
+test('Q: I got all my squats, faster than the count, and said yes twice. Then I stop at 6 on the bench. Is 10 written down without a word?', () => {
+  const lift = (ex) => [1, 2, 3].map((set) => ({ kind: 'work', ex, name: ex, load: 'each', set, of: 3, reps: 10, weight: 20, low: 8, high: 12, rir: [2, 3], restSec: 90 }));
+  const s = new Session([...lift('goblet-squat'), ...lift('db-bench')]);
+  Object.assign(s, { getIn: () => 10, reached: () => 4 }); // done is said while the count is at 4
+  let t = 0;
+  s.start(t);
+  const asked = (answer) => {
+    s.skipRest?.(t);
+    if (s.phase === 'rest') s.tick(t += 200_000);
+    if (s.phase !== 'set') s.go?.(t);
+    assert.equal(s.phase, 'set');
+    s.done(t += 28_000);
+    const { quick } = s;
+    if (quick) answer === 'yes' ? s.sure(true) : s.fix(s.log.length - 1, { reps: answer });
+    return quick;
+  };
+  assert.deepEqual([asked('yes'), asked('yes'), asked('yes')], [true, true, false], 'the same lift: it has learned that I am quick, and leaves me alone');
+  assert.deepEqual([asked(6), asked(6), asked(6)], [true, true, true], 'another lift: it asks again');
+});
+
+test('Q: I am faster than the count and said yes on one lift. On the next I say nothing. Are reps I did taken away?', () => {
+  const lift = (ex) => [1, 2].map((set) => ({ kind: 'work', ex, name: ex, load: 'each', set, of: 2, reps: 10, weight: 20, low: 8, high: 12, rir: [2, 3], restSec: 90 }));
+  const bench = (sec, yes = true) => {
+    const s = new Session([...lift('goblet-squat'), ...lift('db-bench')]);
+    Object.assign(s, { getIn: () => 5, reached: () => 4 });
+    s.start(0);
+    s.done(25_000);
+    s.sure(yes);
+    s.go(100_000);
+    s.done(125_000);
+    s.sure(yes);
+    s.go(200_000);
+    s.done(200_000 + sec * 1000);
+    assert.equal(s.quick, true, 'it still asks: another lift');
+    return s.couldBeAll();
+  };
+  assert.equal(bench(24), true, 'as fast as the sets I said yes to: silence takes nothing away');
+  assert.equal(bench(15), false, 'far shorter than those: I stopped, and the count says where');
+  assert.equal(bench(24, false), false, 'never said yes: nobody knows how fast I am');
+});
