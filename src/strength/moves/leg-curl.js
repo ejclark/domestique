@@ -45,7 +45,7 @@ const atRoller = standing(add(REST.pad, [4, -5]), 'roller');
 const PLATE_AT = (j) => add(j.near.wrist, [-9, 2]); // the plate held by its rim, sliding onto the near peg
 const atPeg = standing(add(pegAt(REST), [9, -2]), 'plates');
 // set-up step 3: kneeling on the bench, hands down on the pad, about to walk them forward
-const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([126, 134], 180, 1), far: leg([122, 134], 180, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
+const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([121, 134], 0, 1), far: leg([117, 134], 0, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
 /**
  * Close-up of the roller swap (top-left x, y; 88 x 104): the lever as a bar
  * from its pivot at the bench end, two holes, the roller dim at the hole

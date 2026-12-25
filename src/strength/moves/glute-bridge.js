@@ -8,7 +8,7 @@ import { leg, arm, blend, add, sub, mul } from '../figure.js';
 import { ghostPose } from '../figure-legs.js';
 
 const FEET = { near: leg([128, 177], 0, -1), far: leg([124, 177], 0, -1) };
-const ARMS = { near: arm([99, 176], -1), far: arm([95, 176], -1) };
+const ARMS = { near: arm([100, 176], -1), far: arm([99.5, 175.5], -1) };
 const lie = (hip, lean, more = {}) => ({ hip, lean, head: 18, legs: FEET, arms: ARMS, ...more });
 
 const top = lie([92, 154], -109.5);
