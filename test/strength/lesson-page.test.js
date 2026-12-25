@@ -12,7 +12,7 @@ await start();
 const kept = () => JSON.parse(storage.get(KEY));
 const heardSaid = (re, from = 0) => said.slice(from).filter((s) => re.test(s.text));
 /** One whole set, and "done". */
-const set = async () => { await wait(/lunge|Single/.test($('exercise').textContent) ? 80 : 48); await say('done'); };
+const set = async () => { await wait(/lunge|Single/.test($('exercise').textContent) ? 80 : 48); await say('done'); for (let n = 0; n < 3 && screen() === 'set'; n++) { await wait(15); await say('done'); } }; // "Over so soon?" is asked of a set that has hardly begun
 
 test('before the first set: into place, the mistake, the fix, the reason, one line at a time and the same out loud', async () => {
   await wait(30);
