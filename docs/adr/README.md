@@ -104,3 +104,4 @@ What gets easier, what gets harder, what to watch.
 | [0071](0071-asked-before-done-fixed-on-the-third.md) | A fresh reader is asked "can he now do the thing?" before a push is closed; the third miss of a kind starts its own fix | accepted, on trial to Jan 14 |
 | [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
+| [0085](0085-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
