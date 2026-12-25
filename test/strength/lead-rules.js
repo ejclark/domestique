@@ -65,21 +65,20 @@ export function leadFaults(m, way, rep) {
     const from = way.findIndex((f) => { const w = weights(f)[n]; return !w || len(sub(w.at, g.at)) > 0.3; });
     if (from < 0) { say('take', 0, `the ${g.kind} is never picked up`); return null; }
     const pair = things.length > 1;
-    const need = by;
+    const need = pair ? by.filter((h) => by.length < 2 || (h === 'far') === Boolean(e.faint)) : by; // of a pair, each hand has its own
     const f = way[Math.max(from - 1, 0)];
     const grips = need.filter((s) => len(sub(f.j[s].wrist, g.at)) <= ON(g) + 1);
-    if (pair ? !grips.length : grips.length < need.length) say('take', f.at, `the ${g.kind} leaves the floor with ${grips.length ? 'one hand' : 'no hand'} on it`);
+    if (grips.length < need.length) say('take', f.at, `the ${g.kind} leaves the floor with ${grips.length ? 'one hand' : 'no hand'} on it`);
     const low = Math.max(...g.prims.flatMap((p) => (p.pts ?? (p.a ? [p.a, p.b] : [p.at])).map((q) => q[1] + (p.r ?? 0))));
-    if (low > FLOOR - 6) {
-      const [a, b] = [tilt(f.j.hip, f.j.mid), tilt(f.j.mid, f.j.shoulder)];
-      if (Math.abs(a - b) > 16) say('back', f.at, `the back is bent ${Math.abs(a - b).toFixed(0)} degrees as the ${g.kind} comes up`);
+    if (low > FLOOR - 60) for (const q of way.slice(Math.max(from - 1, 0), from + 80)) { // off the floor or a bench end, and most of the way up
+      if (Math.abs(tilt(q.j.hip, q.j.mid) - tilt(q.j.mid, q.j.shoulder)) > 16) say('back', q.at, `the back is bent as the ${g.kind} comes up`);
     }
     return { n, from, need, pair };
   }).filter(Boolean);
   for (const t of taken) for (const f of way.slice(t.from)) {
     const g = weights(f)[t.n]; if (!g) continue;
     const on = t.need.filter((s) => len(sub(f.j[s].wrist, g.at)) <= ON(g) + 2);
-    if (!on.length) say('carry', f.at, `no hand on the ${g.kind}`);
+    if (on.length < t.need.length) say('carry', f.at, on.length ? `one hand lets go of the ${g.kind}` : `no hand on the ${g.kind}`);
   }
   // ---- ends
   if (rep && (m.way?.at(-1) ?? 'start') === 'start') { // (a rep drawn from the front can't be compared point by point)
@@ -112,15 +111,16 @@ export function leadFaults(m, way, rep) {
       if (off > 7 && off > (lean?.off ?? 0)) lean = { off, at: f.at };
     }
     for (const s of pads) {
-      const deep = [0, 0.25, 0.5, 0.75, 1].map((t) => [q.hip[0] + (q.mid[0] - q.hip[0]) * t, q.hip[1] + (q.mid[1] - q.hip[1]) * t]).filter((p) => p[0] > s.x0 + 2 && p[0] < s.x1).map((p) => p[1] + body - s.y);
-      if (Math.max(...deep, 0) > 5) say('pad', f.at, 'the hips go into the bench');
+      const deep = [[q.hip, q.mid], [q.mid, q.shoulder]].flatMap(([a, b]) => [0, 0.25, 0.5, 0.75, 1].map((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])).filter((p) => p[0] > s.x0 + 2 && p[0] < s.x1).map((p) => p[1] + body - s.y);
+      if (Math.max(...deep, 0) > 5) say('pad', f.at, 'the trunk goes into the bench');
     }
     if (q.head[1] + THICK.head > FLOOR + 3) say('head', f.at, 'the head goes into the floor');
+    if (pads.some((s) => q.head[0] > s.x0 && q.head[0] < s.x1 && q.head[1] + THICK.head > s.y + 5 && q.head[1] < s.y + 8)) say('head', f.at, 'the head goes into the bench');
     for (const g of weights(f)) {
       if (g.kind === 'db' && !g.cup && len(sub(g.at, q.head)) < THICK.head - 1) say('head', f.at, 'a dumbbell passes over the head');
       if (g.kind !== 'bar') continue;
       if (len(sub(g.at, q.head)) < THICK.head + 2) say('through', f.at, 'the bar passes through the head');
-      for (const [a, b, w, what] of [[q.hip, q.near.knee, THICK.thigh, 'thigh'], [q.near.knee, q.near.ankle, THICK.shin, 'shin'], [q.hip, q.mid, THICK.torso, 'trunk'], [q.mid, q.shoulder, THICK.torso, 'trunk']]) {
+      for (const [a, b, w, what] of [...['near', 'far'].flatMap((s) => [[q.hip, q[s].knee, THICK.thigh, `${s} thigh`], [q[s].knee, q[s].ankle, THICK.shin, `${s} shin`]]), [q.hip, q.mid, THICK.torso, 'trunk'], [q.mid, q.shoulder, THICK.torso, 'trunk']]) {
         if (toSeg(g.at, a, b) < w / 2 - 1) say('through', f.at, `the bar passes through the ${what}`);
       }
     }

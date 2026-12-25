@@ -27,11 +27,11 @@ const DOWN = 'Squat right down, fingertips on the floor';
 const WAIT = [58, ON_END];
 const dbs = () => pairAt(WAIT);
 const floorPress = () => ({
-  says: { 'setup-1': 'Bring them up onto your thighs, feet out a little', setup: 'Lie back, bringing them to your chest', start: 'Press them up to straight arms over your shoulders' },
+  says: { 'setup-1': 'Bring them up onto your thighs, feet out a little', setup: 'Lie back, bringing them to your chest', start: 'Turn your palms toward your feet, press up to straight arms' },
   steps: [
     { pose: standing(), say: 'Stand between the dumbbells, both on end just outside your heels', hold: none, kit: dbs },
     { pose: squatDown, say: DOWN, hold: none, kit: dbs },
-    { pose: sitTo(WAIT, -8, [5, -2]), say: 'Sit back between them and take one in each hand', hold: none, kit: dbs },
+    { pose: sitTo(WAIT, -8, [5, -2]), say: 'Sit down on the floor between them and take one in each hand', hold: none, kit: dbs },
   ],
 });
 
@@ -44,7 +44,7 @@ const ezFloor = () => ({
   steps: [
     { pose: standing(), say: 'Stand with the bar on the floor in front of your toes', hold: none, kit: bar },
     { pose: squatDown, say: DOWN, hold: none, kit: bar },
-    { pose: sitTo(BAR, -22, [3, -2]), say: 'Sit back, feet flat, and take the bar in both hands', hold: none, kit: bar },
+    { pose: sitTo(BAR, -22, [3, -2]), say: 'Sit down on the floor, feet flat, both hands on top of the bar', hold: none, kit: bar },
     { pose: sitTo([37, 113], 2, [3, -2], 0), say: 'Lift it up and over your knees', hold: none, kit: () => ezEnd([37, 113]) },
   ],
 });
@@ -56,7 +56,7 @@ const bridge = () => ({
   steps: [
     { pose: stand(126, BRIDGE), say: 'Stand with clear floor behind you', hold: none },
     { pose: { hip: [101, 158], lean: 45, head: -18, legs: legsOn(BRIDGE.near, BRIDGE.far, 0, -1), arms: { near: arm([128, 175], 1), far: arm([124, 174], 1) } }, say: DOWN, hold: none },
-    { pose: { hip: [94.7, 169], lean: -18, head: 6, nod: 36, legs: legsOn(BRIDGE.near, BRIDGE.far, 0, -1), arms: { near: arm([72, 175.5], 1), far: arm([70, 174.5], 1) } }, say: 'Sit back, hands on the floor behind you', hold: none },
+    { pose: { hip: [94.7, 169], lean: -18, head: 6, nod: 36, legs: legsOn(BRIDGE.near, BRIDGE.far, 0, -1), arms: { near: arm([72, 175.5], 1), far: arm([70, 174.5], 1) } }, say: 'Sit down on the floor, hands behind you', hold: none },
   ],
 });
 
@@ -92,20 +92,21 @@ const fromEdge = ({ draw, thick, pad, weight, take }) => () => {
   const lap = () => cloth([62, 121], 8, thick, { onHips: true });
   return {
     then: ['start'],
+    round: ['lead-4', 'lead-5', 'lead-6', 'start'],
     supports: [BENCH],
     says: { start: 'Hips almost to the floor, shoulder blades on the edge' },
     steps: [
-      { pose: stand(81, { near: [83, 177], far: [79, 177] }), say: `Back to the bench, ${weight} by your toes, ${pad} on the bench`, hold: none, kit: waits },
-      { pose: { ...EDGE, nod: 34, arms: hands([37, BENCH.y - thick - 2]) }, say: `Sit on the edge, hands on the ${pad} beside you`, hold: none, kit: waits },
+      { pose: stand(81, { near: [83, 177], far: [79, 177] }), say: `Bench against a wall, your back to it, the ${weight} by your toes`, hold: none, kit: waits },
+      { pose: { ...EDGE, lean: 37, nod: 24, arms: hands([47, BENCH.y - thick - 2]) }, say: `Sit on the edge, hands on the ${pad} beside you`, hold: none, kit: waits },
       { pose: { ...EDGE, arms: hands([60, 115]) }, say: `Lay the ${pad} across your hips`, hold: none, kit: () => [...lap(), ...draw(WEIGHT)] },
-      { pose: { ...EDGE, lean: 76, head: -26, round: true, arms: hands(WEIGHT) }, say: take, hold: none, kit: () => [...cloth([64, 122], 10, thick, { onHips: true }), ...draw(WEIGHT)] },
-      { pose: { ...EDGE, round: true, arms: hands(ON_LAP) }, say: `Sit up and set it on the ${pad}`, hold: none, kit: () => [...lap(), ...draw(ON_LAP)] },
-      { pose: { hip: [64, 146], lean: -40, head: 28, legs: legsOn([112, 177], [107, 177], 0, -1), arms: hands([80, 126]) }, say: 'Walk your feet out and slide down, your back on the edge', hold: none, kit: () => [...cloth([72, 135], -4, thick, { onHips: true }), ...draw([80, 126])] },
+      { pose: { ...EDGE, lean: 76, head: -26, arms: hands(WEIGHT) }, say: take, hold: none, kit: () => [...cloth([64, 122], 10, thick, { onHips: true }), ...draw(WEIGHT)] },
+      { pose: { ...EDGE, arms: hands(ON_LAP) }, say: `Sit up and set it on the ${pad}`, hold: none, kit: () => [...lap(), ...draw(ON_LAP)] },
+      { pose: { hip: [64, 146], lean: -40, head: 28, legs: legsOn([119, 177], [115, 177], 0, -1), arms: hands([80, 122]) }, say: `Hold the ${weight}, walk your feet out, slide down against the edge`, hold: none, kit: () => [...cloth([72, 135], -4, thick, { onHips: true }), ...draw([80, 122])] },
     ],
   };
 };
 const dbThrust = fromEdge({ draw: (at) => dbEnd(at, { r: 11 }), thick: 7, pad: 'towel', weight: 'dumbbell', take: 'Lean forward, back flat, a hand on each end of the dumbbell' });
-const ezThrust = fromEdge({ draw: (at) => ezEndSmall(at, { clip: true }), thick: 9, pad: 'pad', weight: 'bar', take: 'Lean forward, back flat, and take the bar in both hands' });
+const ezThrust = fromEdge({ draw: (at) => ezEndSmall(at, { clip: true }), thick: 9, pad: 'pad', weight: 'bar', take: 'Lean forward, back flat, both hands on top of the bar' });
 
 export const GROUND_LEADS = {
   'floor-press': floorPress,

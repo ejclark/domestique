@@ -86,11 +86,29 @@ test('controls: a clip that opens half way in is seen (today\'s loops)', () => {
 
 test('controls: a weight that comes up with no hand, or one of two, on it is seen', () => {
   const lift = (f) => { move(f.j, [9, 0], []); f.j.near.wrist = [f.j.near.wrist[0] + 20, f.j.near.wrist[1]]; f.j.far.wrist = [f.j.far.wrist[0] + 20, f.j.far.wrist[1]]; return f; };
-  assert.ok(planted('db-bench', lift, 1.5).has('take'), 'no hand');
+  assert.ok(planted('db-bench', (f) => (f.at < 5.5 ? lift(f) : f), 1.5).has('take'), 'no hand');
   const one = (f) => { if (f.at < 1.5) f.j.far.wrist = [f.j.far.wrist[0] - 20, f.j.far.wrist[1] - 20]; return f; };
   assert.ok(planted('goblet-squat', one, 0.5).has('take'), 'one hand on a two-hand weight');
   const off = (f) => { if (f.at < 5.5) for (const s of ['near', 'far']) f.j[s].wrist = [f.j[s].wrist[0], f.j[s].wrist[1] - 22]; return f; };
   assert.ok(planted('db-bench', off, 4.5).has('carry'), 'let go of on the way');
+});
+
+test('controls: found by a reviewer who planted them: one hand off a pair, one hand off on the way, a back that rounds later, the far leg, a head in the bench', () => {
+  const far = (f) => { f.j.far.wrist = [f.j.far.wrist[0] + 25, f.j.far.wrist[1] - 25]; return f; };
+  assert.ok(planted('incline-press', (f) => (f.at < 2.6 ? far(f) : f), 1.8).has('take'), 'one of a pair comes up by itself');
+  assert.ok(planted('goblet-squat', (f) => (f.at < 1.9 ? far(f) : f), 1.4).has('carry'), 'one hand lets go');
+  assert.ok(planted('rdl', (f) => ({ ...f, j: move(f.j, [6, -14], ['mid']) }), 1.3).has('back'), 'rounds on the way up');
+  assert.ok(planted('ez-rdl', (f) => { if (f.at < 1.8) f.j.far.knee = [...f.load[0].find((p) => p.at).at]; return f; }, 1.2).has('through'), 'the far leg');
+  assert.ok(planted('skull-crusher', (f) => ({ ...f, j: move(f.j, [0, 14], ['head']) }), 4.5).has('head'), 'the head in the bench');
+});
+
+test('the lift drawn from the derived move is the lift: every card and every tenth of the rep, and each step can be drawn still', () => {
+  for (const m of all) {
+    const old = MOVES[m.id];
+    for (const c of card.cardsOf(old)) assert.deepEqual(card.scene(m, c), card.scene(old, c), `${m.id} ${c}`);
+    for (const t of [0, 0.3, 0.6, 1]) assert.deepEqual(card.scene(m, t, { mode: 'demo' }), card.scene(old, t, { mode: 'demo' }), `${m.id} ${t}`);
+    for (const k of m.way) assert.ok(card.cardSvg(m, k).includes('<svg'), `${m.id} ${k}`);
+  }
 });
 
 test('controls: a body that sits down with its weight behind its feet, or into the bench, is seen', () => {

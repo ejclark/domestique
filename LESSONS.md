@@ -68,8 +68,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states [49, 64, 69, 70, 105, 154, 156]
+- Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67]
+- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts + words; shoot states [49, 64, 69, 70, 105, 154, 156, 157]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -649,3 +649,7 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
+## 157. The picture passed, its words didn't (Dec 25)
+Readers shown only the frames could copy nearly every new way into a lift; one shown the words under them found 36 misses, three that could
+hurt someone (a bar gripped palms up, then pressed overhead), because a side view can't show a grip.
+Rule: a picture with words gets two readers, one a half, and the words say what the picture can't (grip, which way to face, what to hold on to).

@@ -62,7 +62,8 @@ function roundLegs(w, j, gap) {
   const [d, r] = [sub(w, j.shoulder), len(sub(w, j.shoulder))];
   const at = (deg) => { const t = degOf(d) - deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
   let k = 0;
-  while (k < 45 && legGap(j, at(k)) < gap) k += 0.25;
+  const clear = (p) => Math.min(legGap(j, p), legGap({ ...j, near: j.far }, p)); // the bar is wide: it has both legs to clear
+  while (k < 45 && clear(at(k)) < gap) k += 0.25;
   return at(k);
 }
 

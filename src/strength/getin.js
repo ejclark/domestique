@@ -242,7 +242,7 @@ export function wayScene(move, at, { start = null } = {}) {
   const f = body(j);
   const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
   const P = [
-    ...still, ...move.kit(j, kitKey(key)),
+    ...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
     ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];

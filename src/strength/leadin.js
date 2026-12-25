@@ -29,7 +29,7 @@ import { SQUAT_LEADS } from './leads/squat.js';
 import { STANDING_LEADS } from './leads/standing.js';
 import { GROUND_LEADS } from './leads/ground.js';
 
-/** Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round?, kit?, says? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees. kit: what stands in the picture in place of the lift's own (the bench end a bar lies on). says: { key: words } for the lift's own steps and Start: a card's words may start further back than its step now does. */
+/** Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round?, kit?, says? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees (the keys it is held at, or true for all). kit: what stands in this loop's picture in place of the lift's own (the bench end a bar lies on). says: { key: words } for the lift's own steps and Start: a card's words may start further back than its step now does. */
 export const LEADS = { ...BENCH_LEADS, ...SQUAT_LEADS, ...STANDING_LEADS, ...GROUND_LEADS };
 
 const made = new WeakMap();
@@ -45,11 +45,11 @@ function make(move) {
   if (!lead) return null;
   const ids = lead.steps.map((_, i) => `lead-${i + 1}`);
   const then = lead.then ?? wayIn(move) ?? ['start'];
-  const cards = { ...move.cards, ...Object.fromEntries(lead.steps.map((s, i) => [ids[i], s])) };
-  if (lead.round) round(cards, [...ids, ...then]);
+  const cards = { ...move.cards, ...Object.fromEntries(lead.steps.map((s, i) => [ids[i], { title: 'Get in', ...s }])) };
+  if (lead.round) round(cards, lead.round === true ? [...ids, ...then] : lead.round);
   return {
     ...move,
-    ...(lead.kit ? { kit: lead.kit } : {}),
+    ...(lead.kit ? { wayKit: lead.kit } : {}),
     says: lead.says ?? {},
     cards,
     way: [...ids.filter((k) => !then.includes(k)), ...then], // (a step may stand between two of the lift's own: then names its place)

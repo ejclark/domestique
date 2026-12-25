@@ -12,8 +12,8 @@ import { stand, pairAt, ON_END } from './stand.js';
 const FEET = { near: [39, 177], far: [45, 177] };
 const legsAt = (feet) => ({ near: { ankle: feet.near, foot: 180, bend: 1 }, far: { ankle: feet.far, foot: 180, bend: 1 } });
 const UP = 'Sit up, the dumbbells on end on your thighs';
-const KICK = 'Lie back and let each knee kick its dumbbell up to your chest';
-const CHEST = 'Feet flat, both dumbbells at your chest';
+const KICK = 'Lie back, one knee at a time kicking its dumbbell up to your chest';
+const CHEST = 'Feet flat, both dumbbells at your chest, palms toward your feet';
 const PRESS = 'Press them up to straight arms over your shoulders';
 const SLIDE = 'Slide back to the pad, the dumbbells on end on your thighs';
 const WAIT = [27, ON_END];
@@ -38,11 +38,11 @@ const barOn = (at) => ezEndEmpty(at);
 const skull = () => ({
   round: true,
   then: ['setup', 'start'],
-  says: { setup: 'Lie back, the bar still on your chest', start: 'Press the bar up over your shoulders' },
+  says: { setup: 'Lie back, the bar still on your chest', start: 'Press the bar up to straight arms over your shoulders' },
   steps: [
     { pose: stand(42, { face: -1, ...FEET }), say: 'Back to the bench end, the bar on the floor by your toes', hold: none, kit: () => barOn(BAR) },
     { pose: sit({ nod: 34 }), say: 'Sit down on the end', hold: none, kit: () => barOn(BAR) },
-    { pose: sit({ lean: -79, head: -30, arms: { near: arm(BAR, 1), far: arm(add(BAR, [3, -2]), 1) } }), say: 'Lean forward, back flat, and take the bar in both hands', hold: none, kit: () => barOn(BAR) },
+    { pose: sit({ lean: -79, head: -30, arms: { near: arm(BAR, 1), far: arm(add(BAR, [3, -2]), 1) } }), say: 'Lean forward, back flat, both hands on top of the bar', hold: none, kit: () => barOn(BAR) },
     { pose: sit({ lean: 10, arms: { near: arm([66, 92], -1), far: arm([69, 90], -1) } }), say: 'Sit up and bring the bar to your chest', hold: none, extra: (j) => barOn(j.near.wrist) },
   ],
 });
@@ -69,16 +69,16 @@ const seatLead = ({ feet, hip, at, lean, x = (feet.near[0] + feet.far[0]) / 2, n
       kit: (j) => dumbbell(j.far.wrist, { deg: 90, faint: true }), extra: (j) => dumbbell(j.near.wrist, { deg: 90 }) }] : []),
   ] };
 };
-const OVER = 'Stand over the seat, a dumbbell on end by each foot';
+const OVER = 'Back to the pad, feet either side of the seat, a dumbbell by each';
 
 export const BENCH_LEADS = {
   'db-bench': flat,
-  'close-press': () => ({ ...flat(), says: { 'setup-1': UP, setup: KICK, start: 'Press them up together to straight arms, palms facing' } }),
+  'close-press': () => ({ ...flat(), says: { 'setup-1': UP, setup: KICK, start: 'Feet flat, press them up together, palms facing each other' } }),
   'skull-crusher': skull,
   'incline-press': () => seatLead({ says: { 'setup-1': SLIDE, 'setup-2': KICK, setup: CHEST, start: PRESS }, feet: { near: [44, 177], far: [50, 177] }, hip: [70, 124], at: [32, ON_END], lean: -76, rest: [44, 116], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
-  'seated-ohp': () => seatLead({ says: { 'setup-1': SLIDE, 'setup-2': 'Kick one knee up: its dumbbell rides to that shoulder', setup: 'Now the other knee and the other dumbbell', start: 'Both feet flat, both dumbbells at your shoulders' }, feet: { near: [52, 177], far: [58, 177] }, hip: [84, 135], at: [40, ON_END], lean: -62, rest: [57, 126], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
-  'incline-curl': () => seatLead({ feet: { near: [40, 177], far: [46, 177] }, hip: [70, 122], at: [27, ON_END], lean: -76, rest: [44, 114], back: { hip: [79, 124], hands: [51, 109] }, then: ['start'], says: { start: 'Lie back on the pad and let your arms hang' }, supports: [{ x0: 30, x1: 92, y: 132 }], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
+  'seated-ohp': () => seatLead({ says: { 'setup-1': SLIDE, 'setup-2': 'Kick one knee up: its dumbbell rides to that shoulder', setup: 'Now the other knee and the other dumbbell', start: 'Both feet flat, dumbbells at your shoulders, palms forward' }, feet: { near: [52, 177], far: [58, 177] }, hip: [84, 135], at: [40, ON_END], lean: -62, rest: [57, 126], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
+  'incline-curl': () => seatLead({ feet: { near: [40, 177], far: [46, 177] }, hip: [70, 122], at: [27, ON_END], lean: -76, rest: [44, 114], back: { hip: [79, 124], hands: [51, 109] }, then: ['start'], says: { start: 'Lie back on the pad, arms hanging, palms turned forward' }, supports: [{ x0: 30, x1: 92, y: 132 }], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
   triceps: () => seatLead({ feet: { near: [52, 177], far: [58, 177] }, hip: [84, 135], at: [40, FLOOR - 12 - 10.6], lean: -58, rest: [57, 126], one: true, scale: 0.6, then: ['setup-2', 'setup', 'start'],
-    say: ['Stand over the seat, the dumbbell on end by your foot', 'Sit down on the front of the seat', 'Lean forward, back flat, both palms under its top end'],
+    say: ['Back to the pad, feet either side of the seat, dumbbell between them', 'Sit down on the front of the seat', 'Lean forward, back flat, both palms under its top end'],
     says: { 'setup-2': 'Slide back to the pad and bring it to your chest', setup: 'Press it up in front of your face', start: 'Straighten your arms, the dumbbell over your head' } }),
 };

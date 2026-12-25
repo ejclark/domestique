@@ -16,7 +16,7 @@ const both = (wrist, off = [-3, 0]) => ({ near: arm(wrist, 1), far: arm(add(wris
 // ---- a bar off the end of the bench pad ------------------------------------------
 
 /** Three steps with a bar: stand close to it, bend the knees to it, stand tall. draw: the lift's own bar end; r: its plate, resting on the pad. */
-const offPad = ({ draw, r, tall = 'Stand tall, the bar against your thighs', start, words = 'Bend your knees, back flat, both hands on the bar' }) => (move) => {
+const offPad = ({ draw, r, tall = 'Stand tall, the bar against the front of your thighs', start, words = 'Bend your knees, back flat, both hands on top of the bar' }) => (move) => {
   const at = [136, PAD.y - r];
   const wrist = add(at, [-1, -1]);
   const legs = move.cards.start.pose.legs;
@@ -71,7 +71,7 @@ const besideBench = (draw, { left } = {}) => (move) => {
     then: ['start'],
     says: { start: left ? 'Lift it, and bring your elbow up beside your ribs' : 'Straighten that knee a little, the dumbbell hanging from a long arm' },
     steps: [
-      { pose: first, say: 'Stand beside the bench, the dumbbell on the floor to your right', hold: none, kit: () => draw(at) },
+      { pose: first, say: 'Stand with the bench along your left side, dumbbell ahead of your right foot', hold: none, kit: () => draw(at) },
       // the right foot well back: the hand goes down first, so nothing tips over
       ...(left ? [{ pose: { ...start, hip: [74, 104], lean: 85, legs: first.legs, arms: { near: arm([132, 146], 1), far: start.arms.far } }, say: 'Bend at the hips and put your left hand on the bench', hold: none, kit: () => draw(at) }] : []),
       { pose: { ...start, arms: { near: arm(add(shoulder, [2, 54]), 1), far: start.arms.far } }, say: left ? 'Put your left knee on the bench too, back flat' : 'Put your left hand and left knee on the bench, back flat', hold: none, kit: () => draw(at) },
@@ -83,8 +83,8 @@ const besideBench = (draw, { left } = {}) => (move) => {
 export const STANDING_LEADS = {
   'ez-rdl': offPad({ draw: ezEndSmall, r: 10.5, tall: null, start: 'Stand tall, the bar against your thighs' }),
   'ez-row': offPad({ draw: ezEndSmall, r: 10.5, start: 'Tip forward from the hips, back flat, arms long' }),
-  'ez-reverse-curl': offPad({ draw: ezLight, r: 10.5, tall: null, start: 'Stand tall, arms straight, knuckles forward', words: 'Bend your knees, back flat, both hands on top of the bar' }),
-  'ez-ohp': offPad({ draw: ezEnd, r: 17, start: 'Curl the bar up to your shoulders, elbows under it' }),
+  'ez-reverse-curl': offPad({ draw: ezLight, r: 10.5, tall: null, start: 'Stand tall, arms straight, knuckles forward' }),
+  'ez-ohp': offPad({ draw: ezEnd, r: 17, start: 'Bring the bar up to your shoulders, elbows under it, palms forward' }),
   ohp: () => ({ then: ['start'], says: { start: 'Curl them up to your shoulders, palms forward' }, steps: pairUp(0.7, 'Stand tall, a dumbbell at each side') }),
   'lateral-raise': () => ({ then: [], steps: pairUp(0.7, 'Stand tall, knees soft, dumbbells beside your thighs') }),
   row: besideBench((at) => dbEnd(at)),
@@ -95,9 +95,9 @@ export const STANDING_LEADS = {
     const { frames } = move.cards.setup;
     return {
       then: ['start'],
-      says: { start: 'Stand tall, the dumbbells against your thighs' },
+      says: { start: 'Stand tall, dumbbells on the front of your thighs, palms facing you' },
       steps: [
-        { pose: stand(99, FEET), say: 'Stand with the dumbbells on the floor by your feet', hold: none, kit: () => dbEnd(at) },
+        { pose: stand(99, FEET), say: 'Stand with the dumbbells on the floor, just in front of your feet', hold: none, kit: () => dbEnd(at) },
         { pose: { ...frames[1].pose, legs: move.cards.start.pose.legs, arms: both([111, 171]) }, say: 'Bend your knees, back flat, and take one in each hand', hold: move.hold },
       ],
     };

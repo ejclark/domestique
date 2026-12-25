@@ -189,7 +189,9 @@ export function caption(move, id) {
     case 'down': return `${cap1(verbs(move).down)} in ${move.tempo.down} s: ${move.down}`;
     case 'finish': return move.finish;
     case 'mistake': return `Fix: ${move.mistake.fix}.`;
-    default: throw new Error(`unknown card ${id}`);
+    default:
+      if (move.cards[id]?.say) return sentence(move.cards[id].say); // a step before the lift's own (leadin.js)
+      throw new Error(`unknown card ${id}`);
   }
 }
 
@@ -377,7 +379,7 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   if (card.behind && t === null) P.push(...card.behind(j));
   P.push(...(card.kit ?? move.kit)(j, kk));
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...f.nearLeg);
-  const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
+  const works = !mist && !isSetup(key) && key !== 'finish' && !/^lead-/.test(key); // muscles work in the rep, not the set-up or the way out
   if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
   P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
