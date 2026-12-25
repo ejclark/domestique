@@ -203,7 +203,17 @@ const shortsOf = () => {
 };
 const cloth = shortsOf(), shorts = cloth.shorts;
 const ankle = J('foot.L')[1] + 0.012; // the shoe covers everything below
-const hidden = (i) => V[i][1] < ankle - 0.03 || (underWaist(V[i]) > 0.03 && overHem(V[i]) > 0.045 && Math.abs(V[i][0]) < 0.24);
+// the socks: his own skin above the shoe, a couple of millimetres out, cut level at the top with the edge turned in
+const SOCK = { from: ankle - 0.012, to: ankle + 0.05 };
+const socks = (() => {
+  const N = normals(body), P = [], H = [], first = new Map(), take = (i) => { if (!first.has(i)) { first.set(i, P.length); P.push(V[i].map((v, a) => v + N[i][a] * 0.0022)); H.push(W[i]); } return first.get(i); }, blend = (a, b, u) => { const w = {}; for (const [m, k] of [[a, 1 - u], [b, u]]) for (const [n, x] of Object.entries(m)) w[n] = (w[n] ?? 0) + x * k; return w; };
+  let fs = body.filter((f) => f.every((i) => V[i][1] > SOCK.from) && f.some((i) => V[i][1] < SOCK.to)).map((f) => f.map(take)); const fall = new Map();
+  fs = fs.map((f) => f.flatMap((a, k) => { const b = f[(k + 1) % f.length], [p, q] = [SOCK.to - P[a][1], SOCK.to - P[b][1]], list = p >= 0 ? [a] : []; if ((p >= 0) !== (q >= 0)) { const id = a < b ? `${a},${b}` : `${b},${a}`; if (!fall.has(id)) { const u = p / (p - q); fall.set(id, P.length); P.push(along(P[a], P[b], u)); H.push(blend(H[a], H[b], u)); } list.push(fall.get(id)); } return list; })).filter((f) => f.length > 2);
+  const rim = new Set(fall.values()), mids = {}; for (const i of rim) { const s = P[i][0] > 0 ? 'L' : 'R'; (mids[s] ??= []).push(P[i]); } for (const s in mids) mids[s] = mids[s].reduce((t, p) => t.map((v, a) => v + p[a] / mids[s].length), [0, 0, 0]);
+  const id = P.map((p, i) => { V.push(p); W.push(H[i]); return V.length - 1; }), inn = new Map(), turnIn = (i) => { if (!inn.has(i)) { const m = mids[P[i][0] > 0 ? 'L' : 'R'], d = less(m, P[i]), l = Math.hypot(...d); V.push(P[i].map((v, a) => v + (a === 1 ? 0.001 : (d[a] / l) * 0.005))); W.push(H[i]); inn.set(i, V.length - 1); } return inn.get(i); };
+  return fs.flatMap((f) => { const list = []; for (let k = 1; k + 1 < f.length; k++) list.push([f[0], f[k], f[k + 1]].map((i) => id[i])); f.forEach((a, k) => { const b = f[(k + 1) % f.length]; if (rim.has(a) && rim.has(b)) list.push([id[b], id[a], turnIn(a), turnIn(b)]); }); return list; });
+})();
+const hidden = (i) => V[i][1] < ankle + 0.03 || (underWaist(V[i]) > 0.03 && overHem(V[i]) > 0.045 && Math.abs(V[i][0]) < 0.24);
 const skin = body.filter((f) => !f.every(hidden));
 
 // ---- write --------------------------------------------------------------------------------------------------------
@@ -233,7 +243,7 @@ const bandAt = wave(21, 17, 6);
 const band = shell(bandAt, (a) => bandAt(a) + 14.5, 4, bump);
 // eyes: plain balls under the lids, so nothing is hollow
 const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
-const parts = { skin: [...skin, ...eyes], shorts, hair, band: [...band, ...cloth.band] };
+const parts = { skin: [...skin, ...eyes], shorts, hair, band: [...band, ...cloth.band, ...socks] };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
 const lo = [0, 1, 2].map((a) => Math.min(...ids.map((i) => V[i][a]))), hi = [0, 1, 2].map((a) => Math.max(...ids.map((i) => V[i][a])));
