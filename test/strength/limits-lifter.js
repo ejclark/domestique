@@ -16,7 +16,7 @@ const at = (n) => new Date(2030, 0, 7 + n, 7).getTime();
 /** What the lifter does with the question once it is up: nothing, or an answer said out loud. */
 export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const now = at(day.on);
-  const mine = { ...lifts, ...Object.fromEntries(Object.entries(day.lifts ?? {}).map(([ex, weight]) => [ex, { weight, guess: false }])) };
+  const mine = { ...lifts, ...Object.fromEntries(Object.entries(day.lifts ?? {}).map(([ex, weight]) => [ex, { weight, guess: false }])), ...Object.fromEntries(Object.entries({ ...day.guess, ...day.said }).map(([ex, weight]) => [ex, { weight, guess: true }])) };
   const s = { days: 4, kit, lifts: mine, sessions, startAt: MON - 21 * 86400000, now, ease: day.full ? false : null };
   const history = historyOf(sessions, now);
   const typed = Object.entries(day.edit ?? {}).map(([ex, lb]) => {
@@ -28,6 +28,7 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const workout = dayPlan(day.day, s);
   const g = gym({ key: null, workout, superset: !workout.straight, warmup: true, at: now, history, hurt: day.hurt ?? null });
   const { session, limits } = g;
+  session.steps = session.steps.map((x) => (day.said?.[x.ex] ? { ...x, by: 'said' } : x));
   const opens = Object.fromEntries(workout.items.map((it) => [it.ex, it.weight]));
   const nth = {};
   const settle = async () => { if (limits.open) await g.say(answer); };

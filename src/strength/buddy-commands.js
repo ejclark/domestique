@@ -263,6 +263,7 @@ export const commands = {
     const set = (lb) => {
       if (lb > step.weight) this.raised.add(ex);
       s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
+      s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, by: 'said' } : x)); // their number from here on (limits.js cameFrom)
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
       if (fits && lb < just.weight) takeLoad(s, just, lb);

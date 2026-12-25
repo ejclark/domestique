@@ -1,9 +1,8 @@
 /** The edges of the rule (limits.js), number by number. The days it is for are in limits-cases.js. Made-up lifter. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NO_HISTORY, aheadOf, earned, extraFor, hardAreas, historyOf, reach, tooMuch, typedLimit, wentPast } from '../../src/strength/limits.js';
+import { NO_HISTORY, cameFrom, earned, extraFor, hardAreas, historyOf, reach, shownBy, tooMuch, typedLimit, wentPast } from '../../src/strength/limits.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
-import { SPLITS } from '../../src/strength/program.js';
 
 const DAY = 86400000;
 const NOW = new Date(2030, 0, 7, 12).getTime(); // a Monday
@@ -22,11 +21,11 @@ test('a step is earned with 4 or more left at the low end, or when the reps woul
   assert.equal(earned(null, 22.5, 8, kit), false);
 });
 
-test('two sets with 1 or none left make a hard day for a part, where the plan keeps 2; one does not, nor a warm-up', () => {
-  assert.deepEqual(hardAreas([row({ rir: 1 }), row({ rir: 0 })]), ['back']);
-  assert.deepEqual(hardAreas([row({ rir: 1 }), row({ rir: 2 })]), []);
-  assert.deepEqual(hardAreas([row({ rir: 1 }), row({ rir: 0, kind: 'warmup' })]), []);
-  assert.deepEqual(hardAreas([row({ rir: 1 }), row({ rir: null })]), []);
+test('two sets with nothing left make a hard day for a part, as 1 or 2 left is on target; one does not, nor a warm-up', () => {
+  assert.deepEqual(hardAreas([row({ rir: 0 }), row({ rir: 0 })]), ['back']);
+  assert.deepEqual(hardAreas([row({ rir: 0 }), row({ rir: 1 })]), []);
+  assert.deepEqual(hardAreas([row({ rir: 0 }), row({ rir: 0, kind: 'warmup' })]), []);
+  assert.deepEqual(hardAreas([row({ rir: 0 }), row({ rir: null })]), []);
 });
 
 test('how far without a word: one step past what is known, half as much again past a guess', () => {
@@ -38,7 +37,7 @@ test('how far without a word: one step past what is known, half as much again pa
   assert.equal(ask(22.5, { up: true, row: row({ rir: 1 }) }), 'jump', 'a second step in a day, not earned');
   assert.equal(ask(22.5, { up: true, row: row({ rir: 4 }) }), null);
   assert.deepEqual([ask(22.5, { code: 'plan' }), ask(22.5, { code: 'day' }), ask(20, { code: 'plan' })], ['plan', 'day', null]);
-  const hard = [row({ rir: 1 }), row({ rir: 0 })];
+  const hard = [row({ rir: 0 }), row({ rir: 0 })];
   assert.equal(ask(15, { log: hard }), 'hard');
   const big = { ...NO_HISTORY, most: { back: 4 } };
   assert.deepEqual([ask(22.5, { history: big, steps: work('row', 6) }), ask(22.5, { history: big, steps: work('row', 7) })], [null, 'big']);
@@ -67,13 +66,15 @@ test('what the saved days say: the heaviest of 30 days, the biggest day, and whi
   assert.deepEqual(Object.keys(historyOf([day(3 * DAY, [lift()])], NOW).past), []);
 });
 
-test('the next day a part is trained: Monday points to Thursday, not to today, and a split with no calendar points nowhere', () => {
-  const next = aheadOf({ days: 4, sessions: [], planAt: NOW - 21 * DAY, now: NOW });
-  const dow = (a) => new Date(next[a]).getDay();
-  assert.deepEqual([dow('arms'), dow('chest'), dow('legs')], [4, 4, 2]);
-  assert.ok(SPLITS[3] && !SPLITS[3].on);
-  assert.deepEqual(aheadOf({ days: 3, sessions: [], planAt: NOW, now: NOW }), {});
-  assert.deepEqual(aheadOf({ days: 4, sessions: [], planAt: null, now: NOW }), {});
+test('a jump is measured from what they lifted or said, never from our guess', () => {
+  assert.deepEqual([cameFrom({ by: 'said', guess: true }), cameFrom({ guess: true }), cameFrom({ guess: false })], ['said', 'guess', 'lifted']);
+  assert.equal(shownBy('row', []), null);
+  assert.equal(shownBy('row', [row({ rir: 4 }), row({ rir: null }), row({ kind: 'warmup' }), row({ ex: 'curl' })]), null, 'too light, unrated, warming up, another lift');
+  assert.equal(shownBy('row', [row({ rir: 3 }), row({ rir: 0, weight: 25 })]), 25);
+  const ask = (o) => tooMuch({ ex: 'row', to: 50, row: null, base: null, guess: true, up: false, low: 8, steps: work('row', 9), log: [], history: { ...NO_HISTORY, most: { back: 2 } }, kit, ...o })?.why ?? null;
+  assert.equal(ask({}), null, 'their first word on it is the start, whatever its size');
+  assert.equal(ask({ log: [row({ rir: 4 })] }), 'big', 'how much a part has had is no guess');
+  assert.equal(ask({ log: [row()], base: 20, history: NO_HISTORY }), 'jump');
 });
 
 test('the two easy sets: the one done least this week, never part of today, never where it hurts', () => {
@@ -90,7 +91,6 @@ test('typed before Start: a step past the best is kept, two are asked about, and
   assert.equal(typed(22.5), null);
   assert.deepEqual([typed(25).from, typed(25).safe, typed(25).line], [20, 22.5, '25 is a big jump from 20.']);
   assert.equal(typed(25, undefined, { row: 22.5 }), null);
-  assert.equal(typed(30, { weight: 20, guess: true }), null);
-  assert.equal(typed(35, { weight: 20, guess: true }).why, 'jump');
+  assert.equal(typed(50, { weight: 20, guess: true }), null, 'our guess is no measure');
   assert.equal(typedLimit('push-up', 40, { was: { weight: 0 }, history: NO_HISTORY, kit }), null);
 });
