@@ -182,11 +182,19 @@ export function blend(a, b, t) {
   };
 }
 
+/** The look the figure wears (look.js): { side, front, mark } or null for the plain one drawn here. */
+let skin = null;
+/** Put a look on, or take it off (null). It paints the same joints; it can't move them. */
+export const wear = (look) => { skin = look; };
+export const worn = () => skin;
+
 /**
  * A figure's body as primitive groups, drawn far side first. tone 'ghost'
  * draws the whole body in the ghost color (a faded earlier position).
+ * told: what a look may want to know (figure-ink.js): grip, load, motion.
  */
-export function body(j, { tone = 'body' } = {}) {
+export function body(j, { tone = 'body', ...told } = {}) {
+  if (skin) return skin.side(j, { tone, ...told });
   const near = tone === 'ghost' ? 'ghost' : 'body';
   const far = tone === 'ghost' ? 'ghost' : 'far';
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
