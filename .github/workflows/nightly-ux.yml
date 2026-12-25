@@ -49,7 +49,7 @@ jobs:
         run: npm run e2e -- --device all | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
 
-  # Apart, on a machine of its own: SEE
+  # Apart, since it takes its time: one page at a time, or GitHub Pages turns us away (AT_ONCE_LIVE, tools/e2e/run.mjs)
   e2e-live:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -984,10 +984,12 @@ const LONGEST_MS = 280000;
  */
 export const liveToo = (s) => !s.here && s.run.length > 1 && !/\(mock\)/.test(s.name);
 /**
- * Pages open at a time against the live site. Six opened some 150 files each, fast enough that GitHub Pages answered 429,
- * too many requests, for a while: from Dec 23 the night's run failed on that, eleven paths at a time, with nothing wrong.
+ * The live site is asked one page at a time, and once more after a minute where it said 429, too many requests. Each page
+ * is some 150 files: six at a time ran into that every night from Dec 23, eleven paths in a row with nothing wrong, and
+ * two at a time on one machine in three. A 429 is GitHub's word about us, not about the app, so it is the only second try.
  */
-const AT_ONCE_LIVE = 2;
+const AT_ONCE_LIVE = 1;
+const LIVE_REST_MS = 60000;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
@@ -1008,7 +1010,7 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
     const results = [];
-    const runOne = async ({ s, d, name }) => {
+    const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
@@ -1019,12 +1021,16 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
       } catch (err) {
+        const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
         // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
         const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
-        return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${lost}`, errors: p.errors.slice(0, 3) };
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${lost}`, errors: p.errors.slice(0, 3) };
+        console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);
       }
+      await new Promise((r) => setTimeout(r, LIVE_REST_MS));
+      return runOne({ s, d, name }, true);
     };
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);

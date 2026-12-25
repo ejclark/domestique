@@ -1,11 +1,11 @@
-# Temporary: the live run two pages at a time, on three machines. Removed in the next commit.
+# Temporary: the live run one page at a time, on four machines. Removed in the next commit.
 name: try-live
 on:
   push:
     branches: [claude/ride-chaos-yot0yb]
 jobs:
   alone:
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
