@@ -1,5 +1,8 @@
 /** Shared words for the calf raises, the two lever lifts and the two floor lifts. Shape of a lift: index.js; words for a pose: kit.js. */
-import { add, sub, mul, mix, clamp, smooth, rad, len, turn, SIDES, sign, facing, planted, way, swung, limb, reachTo, openHand, onBall, legTo, hipsAt, BODY } from './kit.js';
+import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, reachTo, openHand, onBall, legTo, BODY } from './kit.js';
+import { align } from '../maths.js';
+import { solve } from '../rig.js';
+import { skinOf, gap } from './skin.js';
 
 // ---- standing on the edge of a plate
 /** The plate's flat top over the floor, metres, and how far in from its near edge the ball of the foot stands. */
@@ -24,3 +27,32 @@ export function onWall(s, x, y, out, { tilt = 64, curl = 0.1 } = {}) {
   const tip = add(mul(point, TIPS[0]), mul(palm, TIPS[1]));
   return reachTo(sub([x, y, sign(s) * out], tip), way(s, -0.35, -1, 0.35), openHand(point, palm, curl));
 }
+
+// ---- lying or sitting on something, with legs that hang free
+const found = new WeakMap();
+/** How high the hips go so his skin just rests on a pad: make(h) is the pose with the hips at height h. Found once a body and kept. */
+export function restingAt(body, name, make, { bones, from, up = [0, 1, 0], inside, sunk = 0.012, start = 0.55 }) {
+  const seen = found.get(body) ?? found.set(body, {}).get(body); if (seen[name] !== undefined) return seen[name];
+  const skin = skinOf(body, bones); let h = start;
+  for (let n = 0; n < 5; n++) h -= (gap(skin.at(solve(body.rig, make(h))), from, up, inside) + sunk) / up[1];
+  return (seen[name] = h);
+}
+/** A foot on the end of a shin that points along `shin`, its toes toward `toe`; pointed: degrees the toes point away, 0 square to the shin. */
+export const footOn = (shin, toe, pointed = 0) => qmul(align([0, -1, 0], [0, 0, 1], shin, toe), about([1, 0, 0], pointed));
+/** Where the hip joint of side s is for these hips. */
+export const hipJoint = (s, hips, pelvis) => add(hips, turn(pelvis, [sign(s) * BODY.hipOut, -0.0069, -0.0108]));
+/** A leg by its bones' directions: thigh and shin (any length), toes toward `toe`. The knee goes where the thigh says. */
+export function legBy(s, hips, pelvis, thigh, shin, toe, pointed) {
+  const H = hipJoint(s, hips, pelvis), K = add(H, mul(unit(thigh), BODY.thigh)), A = add(K, mul(unit(shin), BODY.shin));
+  return { ankle: A, pole: sub(K, mul(add(H, A), 0.5)), foot: footOn(shin, toe, pointed) };
+}
+
+// ---- the bench's leg lever: it turns about the knees, its roller stays at one place on the shins
+/** Lever and roller from the solved legs. down: how far down the shin (0 knee, 1 ankle); side: +1 on the front of the shin, -1 on the calf's side; off: from the bone to the roller's middle; faces: -1 when he faces the head end. */
+export const leverOn = ({ down = 0.8, off = 0.09, side = 1, faces = 1, ...more } = {}) => (solved) => {
+  const { L, R } = solved.joints, mid = (n) => [(L[n][0] + R[n][0]) / 2, (L[n][1] + R[n][1]) / 2], K = mid('knee'), A = mid('ankle'), l = Math.hypot(A[0] - K[0], A[1] - K[1]), d = [(A[0] - K[0]) / l, (A[1] - K[1]) / l];
+  // the front of a shin is on the left of the way it points when he faces the foot end
+  const n = [d[1] * side * faces, -d[0] * side * faces], roller = [K[0] + d[0] * l * down + n[0] * off, K[1] + d[1] * l * down + n[1] * off];
+  const feet = [-0.1, 0.17].map((f) => [A[0] + d[0] * 0.09 + n[0] * f * side, A[1] + d[1] * 0.09 + n[1] * f * side, 0.17]); // the soles, so a picture has room for them
+  return { pivot: K, roller, feet, plates: 0.022, gap: 0.027, peg: 0.55, ...more };
+};
