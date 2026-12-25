@@ -65,8 +65,8 @@ export const MEASURES = {
   elbowBend: (S, k) => between(S[k].upper, S[k].fore),
   armOffHang: (S, k) => between(S[k].upper, DOWN),
   foreOffUpright: (S, k) => { const v = [S[k].fore[0], S[k].fore[1], 0]; return Math.min(between(v, UP), between(v, DOWN)); },
-  // a weight that lies on him between two hands is itself what must stay put, so it is read there and not at the wrist
-  handDownTorso: (S, k, first, lift, t) => { const g = (lift.gear ?? []).find((x) => x.lies), v = g ? sub(whereIs(g, S.s, t).at, S.s.joints[S.names[k]].shoulder) : S[k].hand, way = g ? [v[0] * S.face, v[1], 0] : v; return -dot(way, S.torso) / len(S.torso) ** 2; },
+  // a weight that lies on him between two hands is itself what must stay put, so it is read there and not at the wrist, and from the top of the trunk's line, where the sheet's drawing has its shoulder: this body's shoulder joint is 10 cm lower
+  handDownTorso: (S, k, first, lift, t) => { const g = (lift.gear ?? []).find((x) => x.lies), v = g ? sub(whereIs(g, S.s, t).at, S.s.joints.neck) : S[k].hand, way = g ? [v[0] * S.face, v[1], 0] : v; return -dot(way, S.torso) / len(S.torso) ** 2; },
   handFromChest: (S, k) => dot(S[k].hand, frontOf(S.torso)) / (len(S[k].upper) + len(S[k].fore)),
   handAhead: (S, k) => S[k].hand[0] / UNIT,
   elbowBehind: (S, k) => -dot(S[k].upper, frontOf(S.torso)) / UNIT,

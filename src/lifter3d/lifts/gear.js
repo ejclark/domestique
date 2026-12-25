@@ -10,6 +10,7 @@
  *   lever   at -> { pivot: [x, y], roller: [x, y], plates?, gap? }  the leg attachment, across the bench at z 0; gap: how far each plate is off the middle
  *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
  *   wall    { x, z? }     towel { at -> { at, axis } }
+ *   cloth   at -> { points: [[x, y, z], ..], axis, long, thick }   a folded towel or mat lying along a line of points, `long` across it
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
 import * as T from '../vendor/three.js';
@@ -65,6 +66,18 @@ const MAKE = {
   post: ({ x, y, z = 0 }) => {
     const g = new T.Group(), pole = rod(paint(COLOR.steel, 0.4, 0.7), 24), foot = rod(paint(COLOR.steel, 0.4, 0.7), 32), loop = solid(new T.TorusGeometry(0.052, 0.0085, 10, 32), paint(0x4f9bd8, 0.45));
     pole.userData.set([x, 0, z], [x, y + 0.35, z], 0.045); foot.userData.set([x, 0, z], [x, 0.012, z], 0.1); loop.rotation.x = Math.PI / 2; loop.position.set(x, y, z); g.add(pole, foot, loop); return { g };
+  },
+  cloth: ({ color = 0x55688f, count = 13 }) => {
+    // a closed band round the line, five slices across so its sides are round and not cut
+    const g = new T.Group(), ACROSS = [[-1, 0.35], [-0.94, 0.85], [0, 1], [0.94, 0.85], [1, 0.35]], n = count * 2, geo = new T.BufferGeometry(), pos = new Float32Array(ACROSS.length * n * 3), idx = [];
+    for (let a = 0; a < ACROSS.length - 1; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + ((i + 1) % n); idx.push(p, q, p + n, q, q + n, p + n); }
+    for (const a of [0, ACROSS.length - 1]) for (let i = 0; i < count - 1; i++) { const p = a * n + i, q = a * n + (n - 1 - i); idx.push(p, p + 1, q, p + 1, q - 1, q); }
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setIndex(idx); const m = solid(geo, paint(color, 0.95, 0, { side: T.DoubleSide })); m.frustumCulled = false; g.add(m);
+    return { g, put: ({ points, axis, long = 0.34, thick = 0.02 }) => {
+      const z = unit(axis), up = points.map((p, i) => unit(cross(z, sub(points[Math.min(i + 1, count - 1)], points[Math.max(i - 1, 0)]))));
+      ACROSS.forEach(([w, h], a) => { for (let i = 0; i < n; i++) { const k = i < count ? i : n - 1 - i, side = i < count ? 1 : -1, end = k === 0 || k === count - 1 ? 0.45 : 1, p = add(points[k], add(mul(z, (w * long) / 2), mul(up[k], (side * h * end * thick) / 2))); pos.set(p, (a * n + i) * 3); } });
+      geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+    } };
   },
   towel: () => { const g = new T.Group(), m = rod(paint(0x55688f, 0.95), 20); g.add(m); return { g, put: ({ at, axis, long = 0.34, r = 0.035 }) => m.userData.set(sub(at, mul(unit(axis), long / 2)), add(at, mul(unit(axis), long / 2)), r) }; },
 };
