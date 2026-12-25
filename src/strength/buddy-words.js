@@ -6,8 +6,9 @@
 import { finds } from './next-load.js';
 import { PAIR_MOVE } from './planner.js';
 import { BANDS, EXERCISES, platesText, hornText } from './library.js';
-import { benchLine, moveFor, sidesLine } from './technique.js';
+import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
+import { upLine } from './kick-up.js';
 import { gearStep, liftChange } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
@@ -49,7 +50,7 @@ export function loadSay(step, kit) {
 }
 
 /** How to hold it, said once, before the lift's first set. */
-export const gripSay = (step) => say([sidesLine(step), holdLine(step.ex)].filter(Boolean).join(' '));
+export const gripSay = (step) => say([sidesLine(step), holdLine(step.ex), upLine(step.ex)].filter(Boolean).join(' '));
 
 /** What the hands do before the next set, said. */
 export const gearSay = (from, next, kit) => say(gearStep(from, next, kit));
@@ -62,7 +63,7 @@ const sentence = (...bits) => bits.filter(Boolean).join(' ');
 
 /** How a lift is done, while it is set up: the guidelines it is still taught (teach.js), or how to hold it where none are written. @param {string[]|null} guide */
 const howSay = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : gripSay(step));
-export const introLine = (step, kit, first = '', guide = null) => sentence(first, `First up, ${lower(liftName(step))}${step.load === 'body' ? '' : `, ${loadSay(step, kit)}`}.`, howSay(step, guide), READY);
+export const introLine = (step, kit, first = '', guide = null, bench = '') => sentence(first, `First up, ${lower(liftName(step))}${step.load === 'body' ? '' : `, ${loadSay(step, kit)}`}.`, bench, howSay(step, guide), READY);
 
 /** One thing to think of in this set. */
 const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : formCue(step.ex, step.set));
@@ -71,7 +72,9 @@ const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ')
 export const READY = 'Say ready.';
 
 /** Asked once, before the first workout. No lift with a number in it: heard back from the speakers it would be an answer. */
-export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say start light.';
+export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say not sure.';
+/** They don't know: the plan's own starts stand, said as what they are. @param {object|null} step the first guessed set */
+export const unsureLine = (step, kit) => (step ? `${upper(lower(liftName(step)))} starts at ${loadSay(step, kit)}, a guess. Its first set settles it.` : 'The first sets settle the weights.');
 export const EASY_LINE = `A set less of each today, and one more rep left. ${READY}`;
 /** What they usually lift, said back. @param {Record<string, number>} told lb by lift, as the gear sets it */
 export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName(EXERCISES[ex])))} ${w}`).join(', ')}.`;
@@ -86,17 +89,19 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
- * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean}} o
+ * bench: which number it goes on, when it has to move (bench-set.js).
+ * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string}} o
  */
-export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '' }) {
   const name = lower(liftName(next));
-  const gear = handsSay(from, next, kit);
+  const plain = handsSay(from, next, kit);
+  // a number that isn't theirs reads as misheard, unless it says why
+  const gear = !gate ? plain : next.kind === 'warmup' ? sentence('Warm-up first.', plain) : next.light && next.told && plain ? sentence(plain, 'Light on purpose today.') : plain;
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
-  if (sec <= PAIR_MOVE) return gate || dial ? sentence(`Now ${name}${what}.`, gear, gate ? grip : '', READY) : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
-  const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
-  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(`Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(`Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
+  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
 }
 
 /**
@@ -127,9 +132,10 @@ const HOW_TWO = ['How many were left on each?'];
 export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HOW).length];
 
 /** The next set again, on request. */
-export const againLine = (step, kit, guide = null) => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
+export const againLine = (step, kit, guide = null, bench = '') => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, bench, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
 
 /** Nobody has moved the workout on in a good while (session.js, still). */
+export const PAUSED_LINE = 'Paused. Say carry on.';
 export const STILL_LINE = 'Paused. Say carry on, or finish.';
 
 /** The first set of a lift whose weight was a guess: its count, asked for once the breath is back. */

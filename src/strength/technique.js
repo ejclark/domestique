@@ -18,12 +18,6 @@ export function sidesLine(step) {
   return a ? `${step.reps} ${a}, then ${step.reps} ${b}, then Done.` : '';
 }
 
-/** How the bench has to stand for this lift, when the one before left it another way. @param {object|null} from @param {object} next */
-export function benchLine(from, next) {
-  const want = moveFor(next.ex)?.bench ?? '';
-  return from && moveFor(from.ex)?.bench === want ? '' : want;
-}
-
 const DIAL = /\bdials?\b|\bcradles?\b/i;
 const noDial = (s) => String(s ?? '').split(/(?<=\.)\s+/).filter((x) => !DIAL.test(x)).join(' ');
 /**

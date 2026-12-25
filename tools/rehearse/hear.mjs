@@ -6,7 +6,7 @@
  * ("Could you do this from what it shows and says?"), so faults of clarity turn up before the lifter meets them.
  *
  *   CHROME=/path/to/chrome node tools/rehearse/hear.mjs --out dir [--root checkout] [--day easy] [--size 1512x860] [--tidy] [--laptop]
- *   --tidy: nothing goes wrong; --laptop: through that checkout's own laptop server (ADR 0075), practice, called by name
+ *   --tidy: nothing goes wrong; --follow: they lift to the count, to its end; --laptop: through that checkout's own laptop server (ADR 0075), practice, called by name
  *   dir gets walk.txt (time, who, what), walk.jsonl (the same, ADR 0018) and numbered pictures, named in the walk.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ const ROUGH = {
 };
 
 /** In the page: turns the clock until a new screen, and does what the lifter does. State lives in window.walking. */
-async function onward({ plan: first, name }) {
+async function onward({ plan: first, name, follow }) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
   const w = (window.walking ??= { log: [], sets: 0, saysAt: 0, key: '', text: '', since: r.now(), did: {}, from: r.now(), plan: first });
@@ -105,7 +105,10 @@ async function onward({ plan: first, name }) {
       const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
       if (o.mid) slip('mid', 12, () => say(o.mid));
       const sec = o.sec ?? reps * 3.5 + 5;
-      if (once('done', sec, () => say(o.say ?? 'done'))) { w.sets += 1; w.did.saidAt = s; continue; }
+      const through = $('live').dataset.count === 'finished'; // follow: they lift to the count, put it down and say so
+      if (follow && through) w.throughAt ??= s;
+      if (!through) w.throughAt = undefined;
+      if (once('done', follow && !o.sec ? (through ? w.throughAt + 5 : sec * 2.5) : sec, () => say(o.say ?? 'done'))) { w.sets += 1; w.did.saidAt = s; continue; }
       if (w.did.done) once('again', w.did.saidAt + 15, () => { note('LIFTER THINKS', 'It did not hear me'); tap('done'); });
       continue;
     }
@@ -157,7 +160,7 @@ const scenario = {
       await p.go(`${url}strength.html?day=${day}`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
       const plan = has('--tidy') ? {} : ROUGH;
-      const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, name: has('--laptop') ? 'coach, ' : '' })})`);
+      const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, name: has('--laptop') ? 'coach, ' : '', follow: has('--follow') })})`);
       let step = await next();
       await shoot(step.at, step.key);
       await p.evaluate(`walking.log.push([Math.round((rehearsal.now() - walking.from) / 100) / 10, 'LIFTER TAPS', document.getElementById('start').textContent])`);

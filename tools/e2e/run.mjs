@@ -53,7 +53,8 @@ import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario } from './laptop.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
-import { liftScreensScenario, liftScreensKnownScenario } from './lift-screens.mjs';
+import { liftMotionScenario } from './lift-motion.mjs';
+import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -949,6 +950,9 @@ export const SCENARIOS = [
   appsScenario,
   laptopScenario,
   bigScreenScenario,
+  liftMotionScenario,
+  liftHandsScenario,
+  liftReloadScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,

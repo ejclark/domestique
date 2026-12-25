@@ -20,7 +20,7 @@ test('someone who makes every rep asked and says two left climbs a rep a week an
   const s = await season(R, draw('clockwork', STEADY), { set: (_body, step) => ({ reps: step.reps, spare: 2, says: 2 }) });
   assert.equal(s.workouts.length, 36);
   assert.deepEqual(lifted(s, 'db-bench'), ['20x10', '20x11', '20x12', '22.5x8', '22.5x9', '22.5x10', '22.5x11', '22.5x12', '25x8']);
-  assert.deepEqual(lifted(s, 'close-press'), ['12.5x11', '12.5x12', '15x10', '15x11', '15x12', '17.5x10', '17.5x11', '17.5x12', '20x10']);
+  assert.deepEqual(lifted(s, 'close-press'), ['12.5x11', '12.5x12', '12.5x12', '15x10', '15x11', '15x12', '15x12', '17.5x10', '17.5x11'], 'a big step for the triceps: the top twice');
 });
 
 test('someone who never gets stronger ends near the weight that leaves them a few reps, not above what they can lift', async () => {
