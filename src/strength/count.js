@@ -38,6 +38,18 @@ export const repSec = (ex) => {
   return t.down + t.up + 2 * HOLD;
 };
 
+/**
+ * How much of the rep's mark is drawn, 0 to 1: half on the way out and half on the way back, as far as the figure has
+ * moved. It is whole the moment the number goes up. @param {ReturnType<RepCount['view']>} v
+ */
+export function repDrawn(v, ex) {
+  if (v.state !== 'follow') return v.state === 'finished' ? 1 : 0;
+  const { tempo, starts } = moveFor(ex) ?? { tempo: { down: 2, up: 1 } };
+  const out = starts === 'bottom' ? tempo.up : tempo.down;
+  const far = repPhase(tempo, v.at, starts) / 2;
+  return v.at < out + HOLD ? far : 1 - far;
+}
+
 export class RepCount {
   /** @param {{ex: string, reps: number, side?: boolean}} step @param {{now: number, lead?: number, slow?: number}} o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
   constructor(step, { now, lead = getInSec(step.ex), slow = 1 }) {

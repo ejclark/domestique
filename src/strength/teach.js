@@ -36,6 +36,9 @@ export function stillsOf(ex) {
   return made.get(ex);
 }
 
+/** The lift in three short steps, in the order they come: the stills the coach also says, without the set-up. @returns {string[]} */
+export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
+
 /** Its days: when each session that did at least one set of it was, one a day, newest first. */
 function daysOf(ex, sessions) {
   const days = new Map();

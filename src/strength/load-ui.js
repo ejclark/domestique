@@ -1,76 +1,80 @@
 /**
- * A weight as the thing it is, with its number on it (ADR 0077): two dumbbells, one, a bar with its plates, two pegs, a band.
- * A change of weight is the old one, small and grey, an arrow, and the new one. A picture says "each hand", "fixed pair" and
- * "20 on the bar, 5 a side" without a word; the words stay in the page for a screen reader, and the coach says them (gearStep).
+ * A weight as the thing it is, with its number big beside it (ADR 0077): two dumbbells, one, a bar with its plates, two pegs, a
+ * band. A change is the old number, small and grey, an arrow, and the new one. The picture says "each hand" and "fixed pair"
+ * without a word; the words stay in the page for a screen reader, and the coach says them (gearStep).
  */
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
-const NEW = { fill: 'var(--strong)', ink: 'var(--bg)' };
-const OLD = { fill: 'var(--dim, #5f6c8f)', ink: 'var(--bg)' };
-const box = (x, y, w, h, r, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
-const word = (x, y, size, fill, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${fill}">${t}</text>`;
+const INK = 'var(--strong)';
+const box = (x, y, w, h, r, fill = INK) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+const word = (x, y, size, t, fill = INK, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="700" fill="${fill}">${t}</text>`;
 
-/** One dumbbell, its number on the handle. A fixed one has six-sided ends: nothing on it turns. */
-function dumbbell(x, n, { fill, ink }, fixed) {
+/** One dumbbell, 78 wide and 36 high: round plates getting smaller outwards, or six-sided ends on a fixed one, where nothing turns. */
+function dumbbell(x, y, fixed) {
   const ends = fixed
-    ? [x, x + 74].map((a) => `<path d="M${a + 6} 6H${a + 20}L${a + 26} 25L${a + 20} 44H${a + 6}L${a} 25Z" fill="${fill}"/>`).join('')
-    : `${box(x, 11, 9, 28, 3, fill)}${box(x + 11, 2, 15, 46, 4, fill)}${box(x + 74, 2, 15, 46, 4, fill)}${box(x + 91, 11, 9, 28, 3, fill)}`;
-  return `${box(x + 22, 10, 56, 30, 4, fill)}${ends}${word(x + 50, 33, String(n).length > 2 ? 21 : 25, ink, n)}`;
+    ? [x, x + 54].map((a) => `<path d="M${a + 5} ${y + 3}H${a + 19}L${a + 24} ${y + 18}L${a + 19} ${y + 33}H${a + 5}L${a} ${y + 18}Z" fill="${INK}"/>`).join('')
+    : [[0, 11, 5, 14], [6, 6, 7, 24], [14, 0, 9, 36], [55, 0, 9, 36], [65, 6, 7, 24], [73, 11, 5, 14]].map(([a, b, w, h]) => box(x + a, y + b, w, h, 3.5)).join('');
+  return `${box(x + 16, y + 14, 46, 8, 3)}${ends}`;
 }
 
-const TALL = { 45: 48, 25: 42, 10: 34, 5: 27, 2.5: 22 };
-const WIDE = { 45: 26, 25: 24, 10: 22, 5: 18, 2.5: 22 };
+const TALL = { 45: 50, 25: 44, 10: 36, 5: 29, 2.5: 24 };
+const WIDE = { 45: 26, 25: 24, 10: 22, 5: 18, 2.5: 24 };
 /** Plates standing on a bar from x outwards, each with its number. dir: 1 to the right, -1 to the left. */
-function plates(x, list, dir, { fill, ink }) {
+function plates(x, list, dir) {
   let at = x;
   return list.map((p) => {
     const w = WIDE[p] ?? 20;
     const left = dir > 0 ? at : at - w;
     at += dir * (w + 2);
     const h = TALL[p] ?? 30;
-    return box(left, 25 - h / 2, w, h, 4, fill) + word(left + w / 2, 30, p === 2.5 ? 12 : 14, ink, p);
+    return box(left, 26 - h / 2, w, h, 5) + word(left + w / 2, 31, p === 2.5 ? 13 : 15, p, 'var(--bg)');
   }).join('');
 }
 
-/** @returns {{svg: string, w: number}} drawn 50 high */
-function mark(step, kit, tone) {
-  const { load, weight } = step;
+/** @returns {{svg: string, w: number}} drawn 52 high */
+function gear({ load, weight }, kit) {
   const fixed = Boolean(kit.lightdb) && LIGHT_DB.includes(weight);
-  if (load === 'each') return { svg: dumbbell(0, weight, tone, fixed) + dumbbell(108, weight, tone, fixed), w: 208 };
-  if (load === 'one') return { svg: dumbbell(0, weight, tone, fixed), w: 100 };
+  if (load === 'each') return { svg: `<g opacity="0.55">${dumbbell(26, 0, fixed)}</g><g stroke="var(--bg)" stroke-width="7" stroke-linejoin="round">${dumbbell(0, 16, fixed)}</g>${dumbbell(0, 16, fixed)}`, w: 104 };
+  if (load === 'one') return { svg: dumbbell(0, 8, fixed), w: 78 };
   if (load === 'ez' || load === 'plates') {
-    const bar = load === 'ez' ? kit.ezBar ?? 20 : 0;
-    const side = perSide((weight - bar) / 2, kit.plates ?? PLATES) ?? [];
-    const reach = side.reduce((n, p) => n + (WIDE[p] ?? 20) + 2, 14);
-    const mid = 84;
-    const w = 2 * reach + mid;
-    return { svg: box(0, 22, w, 6, 3, tone.fill) + box(reach, 8, mid, 34, 6, tone.fill) + word(w / 2, 34, 26, tone.ink, weight) + plates(reach - 3, side, -1, tone) + plates(reach + mid + 3, side, 1, tone), w };
+    const side = perSide((weight - (load === 'ez' ? kit.ezBar ?? 20 : 0)) / 2, kit.plates ?? PLATES) ?? [];
+    const reach = side.reduce((n, p) => n + (WIDE[p] ?? 20) + 2, 12);
+    const mid = load === 'ez' ? 52 : 26;
+    return { svg: box(0, 23, 2 * reach + mid, 6, 3) + plates(reach, side, -1) + plates(reach + mid, side, 1), w: 2 * reach + mid };
   }
-  if (load === 'band') return { svg: `<rect x="4" y="9" width="112" height="32" rx="16" fill="none" stroke="${tone.fill}" stroke-width="${weight > 1 ? 9 : 6}"/>${weight > 2 ? `<rect x="14" y="19" width="92" height="12" rx="6" fill="none" stroke="${tone.fill}" stroke-width="5"/>` : ''}`, w: 120 };
+  if (load === 'band') return { svg: `<rect x="5" y="10" width="84" height="32" rx="16" fill="none" stroke="${INK}" stroke-width="${weight > 1 ? 9 : 6}"/>${weight > 2 ? `<rect x="15" y="20" width="64" height="12" rx="6" fill="none" stroke="${INK}" stroke-width="5"/>` : ''}`, w: 94 };
   // no weight: a dumbbell crossed out
-  return { svg: `<g opacity="0.55">${box(8, 20, 84, 10, 3, tone.fill)}${box(12, 6, 14, 38, 4, tone.fill)}${box(74, 6, 14, 38, 4, tone.fill)}</g><path d="M22 47L78 3" stroke="var(--bg)" stroke-width="12"/><path d="M22 47L78 3" stroke="${tone.fill}" stroke-width="5" stroke-linecap="round"/>`, w: 100 };
+  return { svg: `<g opacity="0.5">${dumbbell(4, 8, false)}</g><path d="M18 50L70 2" stroke="var(--bg)" stroke-width="12"/><path d="M18 50L70 2" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, w: 86 };
 }
 
 /** Is something else in the hands (or on the bar) for the next set? A lift with no weight before or after it is no change to draw. */
-const changed = (from, next) => Boolean(from) && from.load !== 'body' && next.load !== 'body' && (from.load !== next.load || from.weight !== next.weight);
+const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from.load) && !['body', 'band'].includes(next.load) && from.weight !== next.weight;
+
+/** How wide a number stands at a size. */
+const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : 0.62) * size, 0);
 
 /**
  * The weight of a set as one picture; with the set before it, what changes. @param {object} step @param {object} kit
  * @param {object|null} [from] the set just done @returns {string} an svg, for the eye alone
  */
 export function loadSvg(step, kit = DEFAULT_KIT, from = null) {
-  const now = mark(step, kit, NEW);
-  const unit = step.load === 'band' ? (BANDS[step.weight] ?? 'band').replace(/ bands?$/, '') : step.load === 'body' ? '' : 'lb';
-  let [x, out] = [0, ''];
+  const { svg, w } = gear(step, kit);
+  let [x, out] = [w + 12, svg];
   if (changed(from, step)) {
-    const was = mark(from, kit, OLD);
-    out = `<g transform="translate(0 11) scale(0.56)">${was.svg}</g>`;
-    x = was.w * 0.56 + 12;
-    out += `<path d="M${x} 25h22m-9 -9l9 9l-9 9" fill="none" stroke="var(--mark-cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-    x += 38;
+    out += word(x, 41, 30, from.weight, 'var(--muted)', 'start');
+    x += wide(from.weight, 30) + 8;
+    out += `<path d="M${x} 30h20m-8 -8l8 8l-8 8" fill="none" stroke="var(--mark-cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    x += 32;
   }
-  out += `<g transform="translate(${x} 0)">${now.svg}</g>`;
-  x += now.w;
-  if (unit) { out += `<text x="${x + 8}" y="36" font-size="22" font-weight="600" fill="var(--muted)">${unit}</text>`; x += 12 + unit.length * 12; }
-  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(x)} 50" aria-hidden="true" focusable="false" style="--wide: ${(x / 50).toFixed(2)}">${out}</svg>`;
+  if (step.load === 'band') {
+    const name = (BANDS[step.weight] ?? 'band').replace(/ bands?$/, '');
+    out += word(x, 36, 26, name, INK, 'start');
+    x += name.length * 16;
+  } else if (step.load !== 'body') {
+    out += word(x, 47, 56, step.weight, INK, 'start');
+    x += wide(step.weight, 56) + 6;
+    out += `<text x="${x}" y="47" font-size="22" font-weight="600" fill="var(--muted)">lb</text>`;
+    x += 24;
+  } else x -= 12;
+  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(x)} 52" aria-hidden="true" focusable="false">${out}</svg>`;
 }

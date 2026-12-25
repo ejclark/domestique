@@ -20,7 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
-import { teachLevel, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -46,7 +46,7 @@ import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawReps, drawStills, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawRep, drawSteps, drawStills, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -600,11 +600,12 @@ function draw() {
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.stills = String(Boolean(stills));
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
+  drawSteps($('steps'), v.phase === 'rest' && lift && !stills && teach(lift.ex).level < 3 ? stepsOf(lift.ex) : []);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawStills($('stills'), stills);
   drawCount(c, v.phase === 'set' && !run.demo && !stills);
-  drawReps(stills ? null : c);
+  drawRep(stills ? null : c, v.step?.ex);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
@@ -612,7 +613,7 @@ function draw() {
     const { level } = id && stillsOf(id) ? teach(id) : { level: 3 };
     showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
-      if (now) drawReps(now); // the rep's own mark, at every frame of the figure
+      if (now) drawRep(now, id); // the rep's own mark, at every frame of the figure
       return now ? figureNow(move, now, { level }) : { at: 0, ring: [] };
     } : null);
   };

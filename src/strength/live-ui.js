@@ -11,6 +11,7 @@ import { cardSvg, cropBox } from './card.js';
 import { loadSvg } from './load-ui.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
 import { stillsOf } from './teach.js';
+import { repDrawn } from './count.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest), 'todo'.
@@ -61,11 +62,16 @@ function show(host, key, make) {
 const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
 /** "10 reps each side × 10 lb each hand" as pieces the sheet can size. count: the reps cell while it counts, "5" then "of 13 reps". */
-function targetKids(step, count = null, { kit, from = null } = {}) {
+function targetKids(step, count = null, { kit, from = null, both = false } = {}) {
   const { reps, load, tempo } = targetParts(step);
   const pic = el('span', 'st-load-mark'); // the weight as the thing it is; its words stay for a screen reader
   pic.innerHTML = loadSvg(step, kit, from);
-  return [cell(count ? { n: String(count.n), u: ` / ${count.of} reps`, sub: count.sub } : reps), el('span', 'st-by st-off', ' × '), cell(load, 'st-cell st-off'), pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+  const n = cell(count ? { n: String(count.n), u: ` / ${count.of} reps`, sub: count.sub } : reps);
+  if (both && step.side) { // "10+10 reps": one side, then the other
+    n.children[0].dataset.both = reps.n;
+    n.children[2].className = 'st-per st-off';
+  }
+  return [n, el('span', 'st-by st-off', ' × '), cell(load, 'st-cell st-off'), pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
 }
 
 /** What the reps cell shows for a count's view: the target until the first rep, then the count. @param {ReturnType<import('./count.js').RepCount['view']>|null} v */
@@ -82,18 +88,18 @@ export function countLabel(v, step) {
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 
-/** A mark a rep. The one under way fills in step with the figure: half full at the bottom, whole when it is back. @param {ReturnType<import('./count.js').RepCount['view']>|null} v */
-export function drawReps(v) {
-  const host = document.getElementById('reps-line');
+/**
+ * One live mark at the lifter's feet: the rep under way, drawn as the weight goes down and comes back up (the other way up for a
+ * lift that starts at the bottom). One mark however many reps, with the plain count beside it. @param {ReturnType<import('./count.js').RepCount['view']>|null} v
+ */
+export function drawRep(v, ex) {
+  const host = document.getElementById('rep-mark');
   if (!host) return;
   host.hidden = !v || v.state === 'off';
   if (host.hidden) return;
-  show(host, String(v.of), () => Array.from({ length: v.of }, () => el('i', 'st-rep')));
-  const on = v.state === 'follow';
-  const now = on ? Math.floor(v.reps) : -1;
-  const done = v.state === 'finished' ? v.of : on ? now : 0;
-  [...host.children].forEach((m, k) => { const at = k < done ? 'done' : k === now ? 'now' : 'todo'; if (m.dataset.at !== at) m.dataset.at = at; });
-  host.children[now]?.setAttribute('style', `--in: ${(100 * (v.reps - now)).toFixed(0)}%`);
+  if (!host.innerHTML) host.innerHTML = `<svg viewBox="0 0 70 50" focusable="false">${['st-rep-way', 'st-rep-now'].map((c) => `<path class="${c}" pathLength="1" d="M6 6C16 20 20 42 34 42S54 22 64 4"/>`).join('')}</svg>`;
+  host.dataset.up = String(moveFor(ex)?.starts === 'bottom');
+  host.setAttribute('style', `--in: ${repDrawn(v, ex).toFixed(3)}`);
 }
 
 /** 3, 2, 1 over the figure, and the two buttons on it. */
@@ -115,16 +121,16 @@ export function drawStills(host, ex) {
   const move = ex ? moveFor(ex) : null;
   host.hidden = !stills;
   show(host, stills ? ex : '', () => (stills ?? []).map((s, _, all) => {
-    const pic = el('div', 'st-still-pic');
+    const pic = el('div', 'st-pose-pic');
     const shot = (x) => ({ mode: 'still', ring: x.on });
     pic.innerHTML = cardSvg(move, s.at, { ...shot(s), box: cropBox(move, 'stills', all.map((x) => [x.at, shot(x)])) });
-    return el('figure', 'st-still', pic, el('figcaption', 'st-off', s.say));
-  }).concat(stills ? [el('p', 'st-still-say')] : []));
+    return el('figure', 'st-pose', pic, el('figcaption', 'st-off', s.say));
+  }).concat(stills ? [el('p', 'st-pose-say')] : []));
   if (!stills) return;
   // one picture lit at a time, its few words under the row: four captions at once is a wall to read from the bench
   const lit = Math.floor(Date.now() / STILL_MS) % stills.length;
   host.setAttribute('style', `--cols: ${stills.map((_, n) => (n === lit ? 'minmax(0, 2.6fr)' : 'minmax(0, 1fr)')).join(' ')}`);
-  [...host.children].forEach((f, n) => { if (f.className === 'st-still') f.dataset.lit = String(n === lit); });
+  [...host.children].forEach((f, n) => { if (f.className === 'st-pose') f.dataset.lit = String(n === lit); });
   const say = [...host.children].at(-1);
   if (say.textContent !== stills[lit].say) say.textContent = stills[lit].say;
 }
@@ -195,12 +201,19 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
+/** The lift's three short steps, while it is still being learnt: the ones the coach says, in order. [] hides them. @param {string[]} says */
+export function drawSteps(host, says) {
+  host.hidden = !says.length;
+  show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+}
+
 /** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
 export function drawNext(words, step, { from = null, kit, say = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
+  const first = change === 'New lift'; // its pictures say it is the first
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**

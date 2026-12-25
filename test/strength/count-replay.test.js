@@ -1,7 +1,7 @@
 /** The count leads the figure, and the figure is played back from frames drawn once: the two have to agree. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RepCount } from '../../src/strength/count.js';
+import { RepCount, repDrawn, repSec } from '../../src/strength/count.js';
 import { figureNow } from '../../src/strength/teach.js';
 import { cardSvg, repBox, repPhase } from '../../src/strength/card.js';
 import { moveFor } from '../../src/strength/technique.js';
@@ -26,4 +26,26 @@ test('Q: While I watch first, slowly, is it drawn for that moment? A stop at an 
   assert.equal(w.phase(w.sec), w.at, 'the slow rep has a pace of its own');
   const plain = cardSvg(move, 0, { mode: 'demo', ring: [], box: repBox(move), sec: 0 });
   assert.notEqual(cardSvg(move, 0, { mode: 'demo', ring: ['foot'], box: repBox(move), sec: 0 }), plain, 'a ringed start is not the plain one');
+});
+
+test('Q: Which part of the rep am I in? One mark draws itself as the body moves, whole as the number goes up, at any number of reps', () => {
+  for (const ex of ['bodyweight-squat', 'db-bench', 'db-row', 'db-curl'].filter(moveFor)) {
+    const { tempo, starts } = moveFor(ex);
+    for (const reps of [6, 13, 20, 30]) {
+      const c = new RepCount({ ex, reps }, { now: 0, lead: 3 });
+      let last = { n: 0, drawn: 0 };
+      let ups = 0;
+      for (let t = 3000; t < 3000 + reps * repSec(ex) * 1000; t += 100) {
+        const v = c.view(t);
+        const drawn = repDrawn(v, ex);
+        const phase = repPhase(tempo, v.at, starts);
+        assert.ok(Math.abs((drawn <= 0.5 ? 2 * drawn : 2 - 2 * drawn) - phase) < 1e-9, `${ex}, ${reps} reps: the mark is where the body is`);
+        if (v.n > last.n) assert.ok(++ups && drawn > 0.98, `${ex}: rep ${v.n} is whole as it counts`);
+        last = { n: v.n, drawn };
+      }
+      assert.equal(ups, reps);
+      assert.deepEqual([c.view(9e6).n, repDrawn(c.view(9e6), ex)], [reps, 1]);
+    }
+  }
+  assert.equal(repDrawn(new RepCount({ ex: 'db-bench', reps: 6 }, { now: 0 }).view(0), 'db-bench'), 0, 'nothing is drawn while they get in');
 });
