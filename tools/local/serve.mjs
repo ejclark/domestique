@@ -3,7 +3,7 @@
  * The lifting app on the owner's own machine, with the coach's thinking done by Claude Code on his plan (ADR 0075).
  *
  *   npm run gym                   serve it, open to this machine only, and follow this branch on GitHub
- *   node tools/local/serve.mjs    the same, without following; --port 8765, --no-claude
+ *   node tools/local/serve.mjs    the same, without following; --day easy, --port 8765, --no-claude
  *
  * Three things are added to the page as it is served, and none is in the app: a mark that says the laptop answers for the
  * coach (src/strength/mind.js), a script that brings changes in while the lifter rests (page.js), and copies of the lifts on
@@ -239,7 +239,8 @@ async function main(argv) {
     begin();
   });
   const branch = has('--follow') ? await follow(ROOT, () => Date.now() - seen < 60_000) : null;
-  const url = `http://localhost:${port}/strength.html`;
+  const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
+  const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\nEvery lift is also saved in: ${dir}\n`);
   if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });
   const stop = () => { claude?.close(); process.exit(0); };
