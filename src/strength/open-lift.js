@@ -41,14 +41,15 @@ export const briefly = (open, now) => (open.session.phase === 'rest' && open.ses
 
 const ago = (ms) => (ms < 90000 ? 'a minute ago' : ms < 5400000 ? `${Math.round(ms / 60000)} minutes ago` : ms < 129600000 ? `${Math.round(ms / 3600000)} hours ago` : `${Math.round(ms / 86400000)} days ago`);
 
-/** What the page says about it. @param {ReturnType<typeof loadOpen>} open @param {number} now @returns {{title: string, sub: string, sets: number}} */
+/** What the page says about it. @param {ReturnType<typeof loadOpen>} open @param {number} now @returns {{title: string, sub: string, sets: number, on: object|null}} on: the set they would go on with */
 export function openLines(open, now) {
   const { steps, log, i, phase } = open.session;
   const sets = log.filter((l) => l.kind === 'work').length;
   const on = steps[phase === 'rest' ? i + 1 : i] ?? steps[i];
   return {
     sets,
+    on: phase === 'checkin' ? null : on,
     title: `${open.workout.name} is still open`,
-    sub: `${sets} of ${steps.filter((s) => s.kind === 'work').length} sets done, left ${ago(now - open.savedAt)}. ${phase === 'checkin' ? 'Every set is in.' : `Next is ${on.name}.`}`,
+    sub: `${sets} of ${steps.filter((s) => s.kind === 'work').length} sets done, left ${ago(now - open.savedAt)}.${phase === 'checkin' ? ' Every set is in.' : ''}`,
   };
 }

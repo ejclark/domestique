@@ -48,14 +48,15 @@ import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
-import { drawStill, wireStill } from './still-ui.js';
+import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, way, wireStill } from './still-ui.js';
+import { drawSummary } from './summary-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -233,19 +234,22 @@ function drawNote() {
   }));
 }
 
-const SURE_DROP = 'Tap again to delete';
-
-/** A workout the page closed on, alone on the start screen: Resume, Done or New workout (ADR 0052). */
+/** A workout the page closed on, alone on the start screen: carry on, end it, or delete it (ADR 0052). */
 function drawOpen() {
   const open = loadOpen(phone);
   $('open-lift').hidden = !open;
   $('pick').dataset.open = String(Boolean(open));
-  $('open-drop').textContent = 'New workout';
   if (!open) return;
   const l = openLines(open, Date.now());
   $('open-title').textContent = l.title;
   $('open-sub').textContent = l.sub;
-  $('open-done').hidden = !l.sets;
+  drawMarks($('open-marks'), open.session);
+  drawWhere($('open-pic'), $('open-where'), l.on, store.kit);
+  const more = Boolean(l.on); // with every set in, the way on is to end it
+  way($('open-go'), more ? ['Carry on', ''] : null);
+  way($('open-done'), l.sets ? ['End workout', keptWord(l.sets)] : null);
+  $('open-done').className = more ? '' : 'st-primary';
+  way($('open-drop'), ['Delete it', l.sets ? `Your ${l.sets === 1 ? 'set is' : `${l.sets} sets are`} lost` : '']);
 }
 
 function wireOpen() {
@@ -264,9 +268,8 @@ function wireOpen() {
     end();
   });
   $('open-drop').addEventListener('click', () => {
-    if ($('open-drop').textContent !== SURE_DROP) return void ($('open-drop').textContent = SURE_DROP); // there is no undo
-    dropOpen(phone);
-    drawPick();
+    const open = loadOpen(phone);
+    askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => { dropOpen(phone); drawPick(); } }); // there is no undo
   });
 }
 
@@ -745,7 +748,8 @@ function draw() {
   drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
-  drawStill(run.demo ? null : v);
+  drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? buddy.word('carry on') : '' });
+  if (sureAbout() && sureAbout() !== momentOf(v)) sureOff(); // the workout went on: they stayed
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
@@ -826,10 +830,6 @@ function draw() {
   }
   if (v.phase === 'done') return;
   const vm = liveView(v);
-  if (finishAt && Date.now() - finishAt >= FINISH_MS) {
-    finishAt = 0;
-    $('finish').textContent = END_WORD;
-  }
   if (run.demo || v.phase === 'checkin') {
     $('left').textContent = vm.left;
     $('progress').textContent = vm.progress;
@@ -932,6 +932,7 @@ function pickLoad(weight) {
 /** The lift the two buttons are about: the one resting for, else the one on. */
 const liftNow = (v) => (v.phase === 'rest' ? v.next : v.step);
 /** The second tap on Skip this lift has to come within this. */
+const SKIP_MS = 4000;
 const HOW = 'How to do it';
 const SKIP = 'Skip this lift';
 const SKIP_SURE = 'Tap again to skip';
@@ -943,7 +944,7 @@ let optionsAt = null;
 function drawLiftCtl(v, question) {
   const show = !run.demo && !question && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking && run.open === run.session.i); // one question at a time: they are back once it is answered
   $('lift-ctl').hidden = !show;
-  if (dropAt && (Date.now() - dropAt >= FINISH_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
+  if (dropAt && (Date.now() - dropAt >= SKIP_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
   const ex = liftNow(v)?.ex;
   $('how').textContent = $('live').dataset.lesson === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
@@ -1021,11 +1022,8 @@ function answer(n) {
   draw();
 }
 
-/** The second tap on Finish has to come within this. */
-const FINISH_MS = 4000;
-const SURE = 'Tap again to end';
-const END_WORD = 'End workout';
-let finishAt = 0;
+/** The set or rest on screen, as the question before the end remembers it. */
+const momentOf = (v) => `${v.phase}${run.session.i}`;
 
 function wireLive() {
   $('go').addEventListener('click', goOff);
@@ -1042,13 +1040,11 @@ function wireLive() {
   $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { if ($('live').dataset.wait !== 'true') teachDo('skip'); if (!run.buddy || !buddy.setUp()) play(run.session.skipRest(Date.now(), Boolean(run.buddy && buddy.view()?.gate))); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
-    if (!run.demo && !(Date.now() - finishAt < FINISH_MS)) { // it ends the workout for good, so it takes two taps
-      finishAt = Date.now();
-      return void ($('finish').textContent = SURE);
-    }
-    finishAt = 0;
-    $('finish').textContent = END_WORD;
-    play(run.session.finish(Date.now()));
+    const { session } = run;
+    const v = session.view(Date.now());
+    const over = () => { if (run?.session === session) play(session.finish(Date.now())); };
+    if (run.demo || sureAbout()) return over(); // it ends the workout for good, so it asks first; pressed again, that is a yes
+    askSure(endWords(v), { onGo: over, session, about: momentOf(v) });
   });
   for (const b of document.querySelectorAll('[data-adj]')) {
     b.addEventListener('click', () => {
@@ -1093,16 +1089,10 @@ function end() {
   buddy.drawReport();
   run = null;
   drawStill(null);
-  finishAt = 0;
-  $('finish').textContent = END_WORD;
+  sureOff();
   const vm = summaryView(sum, { demo, kept });
-  $('sum-title').textContent = vm.title;
-  factCells($('sum-facts'), vm.facts);
+  drawSummary(vm, kit);
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
-  $('sum-up').textContent = vm.up;
-  $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
-  $('sum-saved').textContent = vm.saved;
-  $('sum-why').textContent = vm.why;
   $('rir-row').replaceChildren();
   showDemo(null);
   $('live').hidden = true;

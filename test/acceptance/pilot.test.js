@@ -39,7 +39,8 @@ test('Q: Chrome closed on me between sets. Is my workout still there?', () => {
   const open = loadOpen(store);
   const lines = openLines(open, 63 * MIN);
   assert.equal(lines.title, 'Day T is still open');
-  assert.match(lines.sub, /^2 of 4 sets done, left 60 minutes ago\. Next is /);
+  assert.match(lines.sub, /^2 of 4 sets done, left 60 minutes ago\.$/);
+  assert.equal(lines.on.ex, s.next.ex, 'and which set comes next');
   const back = reopen(open, 63 * MIN);
   assert.deepEqual(back.log, s.log, 'every set, with its weight and reps');
   assert.equal(back.phase, 'rest', 'a rest to find the weights in');

@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
@@ -38,12 +39,15 @@
       <span class="gears"><button id="buddy-mic" class="gear-sw st-mic" data-gear="mic" type="button"></button></span></div>
     <section id="pick">
       <!-- A workout the page closed on (open-lift.js) stands here alone until they say what becomes of it -->
-      <div id="open-lift" class="st-open" hidden>
-        <h1 id="open-title" class="st-today"></h1>
-        <p id="open-sub" class="st-open-sub"></p>
-        <button id="open-go" class="st-primary st-huge" type="button">Resume</button>
-        <p class="st-sub">Done keeps the sets you did. New workout deletes them.</p>
-        <div class="st-row"><button id="open-done" type="button">Done</button><button id="open-drop" type="button">New workout</button></div>
+      <div id="open-lift" class="st-stopped" hidden>
+        <div id="open-pic" class="st-stop-pic" aria-hidden="true"></div>
+        <div class="st-stop-say">
+          <h1 id="open-title"></h1>
+          <p id="open-sub" class="st-stop-sub"></p>
+          <div id="open-marks" class="st-track" aria-hidden="true"></div>
+          <p id="open-where" class="st-where"></p>
+        </div>
+        <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-drop" type="button"></button></div>
       </div>
       <!-- Today first (picture first, text second): header, two compact
            Start under it, rows (the week, plan settings) that open in place, the
@@ -125,11 +129,25 @@
 
     <!-- Rest is over: the whole screen says so for a moment, to be seen from the bench (main.js) -->
     <div id="go" class="st-goflash" aria-hidden="true" hidden><b id="go-word">Go</b><span id="go-lift"></span></div>
-    <!-- Nobody has moved it on in a while: paused, what is kept, and the two ways on (still-ui.js) -->
+    <!-- Nobody has moved it on in a while: paused, where they were, and the ways on (still-ui.js) -->
     <div id="still" class="st-stopped" role="dialog" aria-modal="true" aria-labelledby="still-title" aria-describedby="still-sub" hidden>
-      <h1 id="still-title"></h1><p id="still-sub"></p>
-      <button id="still-go" class="st-primary st-huge" type="button"></button>
-      <div class="st-row"><button id="still-done" type="button"></button><button id="still-finish" type="button">Finish here</button></div>
+      <div id="still-pic" class="st-stop-pic" aria-hidden="true"></div>
+      <div class="st-stop-say">
+        <h1 id="still-title"></h1>
+        <p id="still-sub" class="st-stop-sub"></p>
+        <div id="still-marks" class="st-track" aria-hidden="true"></div>
+        <p id="still-where" class="st-where"></p>
+      </div>
+      <div class="st-ways"><button id="still-go" class="st-primary" type="button"></button><button id="still-done" type="button"></button><button id="still-finish" type="button"></button></div>
+    </div>
+    <!-- One question before a workout ends for good, or an open one is deleted (still-ui.js) -->
+    <div id="sure" class="st-stopped" role="alertdialog" aria-modal="true" aria-labelledby="sure-title" aria-describedby="sure-sub" hidden>
+      <div class="st-stop-say">
+        <h1 id="sure-title"></h1>
+        <p id="sure-sub" class="st-stop-sub"></p>
+        <div id="sure-marks" class="st-track" aria-hidden="true"></div>
+      </div>
+      <div class="st-ways"><button id="sure-go" type="button"></button><button id="sure-stay" type="button"></button></div>
     </div>
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
@@ -246,18 +264,29 @@
       <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>
 
+    <!-- What they did, big; one question; the way out. Beside it each lift and what next time brings. The rest is folded at the foot (lift-finish.css) -->
     <section id="summary" hidden>
       <h1 id="sum-title"></h1>
-      <p id="sum-facts" class="st-facts"></p>
+      <div id="sum-did" class="st-did">
+        <div id="sum-body" class="st-did-body" aria-hidden="true"></div>
+        <p id="sum-facts" class="st-did-facts"></p>
+      </div>
       <div id="energy" class="st-energy" hidden></div><!-- one tap, or none (energy-ui.js); the workout is saved before this shows -->
-      <p id="sum-up" class="st-up"></p>
-      <div id="watch-sum" class="st-report" hidden></div>
-      <div id="buddy-report" class="st-report" hidden></div>
-      <ul id="sum-lifts" class="st-lifts"></ul>
-      <p id="sum-saved" class="st-sub"></p>
-      <p id="sum-why" class="st-sub"></p>
+      <div class="st-sum-lifts">
+        <p id="sum-up" class="st-up"></p>
+        <ul id="sum-lifts" class="st-lifts"></ul>
+        <p id="sum-left" class="st-sub"></p>
+      </div>
+      <div class="st-sum-out">
+        <button id="again" class="st-primary" type="button">Back to the program</button>
+        <p id="sum-saved" class="st-saved"></p>
+      </div>
       <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
-      <button id="again" class="st-primary st-huge" type="button">Back to the program</button>
+      <div id="watch-sum" class="st-report" hidden></div>
+      <details id="sum-more"><summary>More: the rule for next time, and what you and the coach said</summary>
+        <p id="sum-why" class="st-sub"></p>
+        <div id="buddy-report" class="st-report" hidden></div>
+      </details>
     </section>
   </main>
   <p data-home hidden></p>

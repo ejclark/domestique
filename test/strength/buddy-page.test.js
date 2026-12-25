@@ -114,7 +114,7 @@ test('feedback is written down whole on screen, then in the report under the sum
   $('finish').click(); $('finish').click();
   assert.equal($('summary').hidden, false);
   assert.equal($('buddy-bar').hidden, false, 'the mic is still on, and says so');
-  assert.equal(text('buddy-mic'), 'Stop');
+  assert.equal(text('buddy-mic'), 'Nothing', 'the answer to its question, by tap');
   await advance(15000);
   await say('and I want music under it');
   $('buddy-mic').click(); // stops in the middle of it
@@ -124,7 +124,7 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
   assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
   assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
-  assert.ok(html.indexOf('id="buddy-report"') < html.indexOf('id="sum-lifts"'), 'above the long list of lifts');
+  assert.ok(html.indexOf('id="sum-more"') < html.indexOf('id="buddy-report"') && html.indexOf('id="again"') < html.indexOf('id="sum-more"'), 'folded, under the way out');
 });
 
 test('switched off, Start behaves as before: no microphone, no waiting', async () => {
