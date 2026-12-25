@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lift contest: the plumbing, not an entry</title>
+  <link rel="stylesheet" href="../../../theme.css">
+  <style>
+    body { margin: 0; height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; box-sizing: border-box; color: var(--text); overflow: hidden; }
+    .fig { height: calc(100dvh - 48px); width: 100%; }
+    #words { display: grid; align-content: center; gap: 16px; font: 700 40px/1.2 var(--font-text); }
+    button { font: 700 24px var(--font-text); padding: 12px 24px; }
+  </style>
+</head>
+<body><div id="pic"></div><div id="words"></div>
+<script type="module">
+  import { start, figure, clock } from '../core.js';
+  const pic = document.getElementById('pic');
+  const words = document.getElementById('words');
+  const btn = (what, text, n) => `<button data-do="${what}"${n == null ? '' : ` data-n="${n}"`}>${text}</button>`;
+  start({
+    draw(v) {
+      pic.innerHTML = v.phase === 'end' ? '' : figure(v.figure.ex, v.figure.t);
+      const html = {
+        setup: () => `${v.lift.long}<br>${v.gear} ${btn('ready', "I'm ready")}`,
+        learn: () => v.stills[v.learnAt].say,
+        count: () => v.countIn,
+        set: () => `${v.rep} of ${v.target} ${btn('done', 'Set done')}`,
+        finished: () => `${v.rep} ${btn('done', 'Set done')}`,
+        rest: () => `${clock(v.restLeft)} Next: ${v.next.reps} ${v.lift.name}. ${v.gear}<div>${v.askLeft ? [0, 1, 2, 3, 4].map((n) => btn('left', n, n)).join('') : ''}</div>${v.choice ? btn('shorter', 'Shorter rests') + btn('keep', 'Keep going') : ''}${v.needsReady ? btn('ready', 'Ready') : ''}${btn('show', 'Show me')}<br>${v.answer?.a ?? ''}`,
+        end: () => `Done, ${v.wall}`,
+      }[v.phase]();
+      if (words.dataset.k !== html) { words.innerHTML = html; words.dataset.k = html; }
+    },
+    events(e, w) { if (e.type === 'rest') w.say('Rest.'); if (e.type === 'answer') w.say(e.a); },
+  });
+</script></body></html>
