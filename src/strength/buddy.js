@@ -589,8 +589,8 @@ export class Buddy {
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
       r.askedAt = t;
       if (this.session.pending === null && !two) return; // already told us
-      const { assume, guess, told, set } = this.session.step;
-      if (assume && !(guess && !told && set === 1)) return; // they stop where they always do; asked only where the weight itself is a guess
+      const { assume, quiet, guess, told, set } = this.session.step;
+      if (quiet || (assume && !(guess && !told && set === 1))) return; // they stop where they always do; asked only where the weight itself is a guess
       const text = W.howLine(this.asked, two);
       this.asked += 1;
       this.queue.push({ kind: 'ask', line: () => text, ok: () => this.session.phase !== 'set' });
@@ -684,7 +684,7 @@ export class Buddy {
     const r = this.rest;
     if (this.session.phase !== 'checkin' || !r?.last || this.paused) return;
     r.quietAt ??= t;
-    if (t - r.quietAt > (r.talked || this.session.pending === null ? 5000 : this.session.step.assume ? 8000 : 15000)) this.play(this.session.finish(t));
+    if (t - r.quietAt > (r.talked || this.session.pending === null ? 5000 : this.session.step.assume || this.session.step.quiet ? 8000 : 15000)) this.play(this.session.finish(t));
   }
 
   wrap() {

@@ -76,7 +76,7 @@ export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.ite
 export function dayPlan(id, s) {
   const day = resolveDay(id, { kit: s.kit, block: weekInfo(s.startAt, s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
   const effort = effortOf(s);
-  const at = effort ? { ...day, items: day.items.map((it) => (it.light ? it : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
+  const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
   return isEased(s) ? easeDay(at, buildWeek(s)) : at;
 }
 

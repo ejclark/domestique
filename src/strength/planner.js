@@ -30,6 +30,7 @@ function workStep(it, set, kit) {
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
     ...(it.light && { light: true }), ...(it.told && { told: true }),
+    ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing
     ...(it.assume && { assume: true }), // no word after a set means it ended where they always stop
   };
 }

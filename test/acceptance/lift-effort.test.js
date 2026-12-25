@@ -100,7 +100,7 @@ test('Q: "I never said how close I go." Someone new keeps 2 to 3 and the questio
 
 test('Q: "The easy day is light on purpose." Those sets never count as close to failure', () => {
   const row = dayPlan('easy', S({ usual: { at: NOW, weights: { row: 40, 'db-bench': 35 } } })).items.find((x) => x.ex === 'row');
-  assert.equal(row.assume, undefined);
+  assert.deepEqual([row.assume, row.quiet], [undefined, true], 'and nobody asks about them');
 });
 
 test('Q: "Not my day." One phrase before the start: a set less, a rep further off, the same weights', async () => {
