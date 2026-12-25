@@ -1,6 +1,6 @@
 /** Close grip dumbbell press on a flat bench: palms facing, elbows kept by the ribs. */
 import { SIDES } from './kit.js';
-import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing } from './family-presses.js';
+import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing, mix } from './family-presses.js';
 
 const PRESS = { open: 37, dip: 6, turn: 82, sweep: 0, under: 9, inward: 5, apart: -0.052, out: 2 };
 export default {
@@ -9,11 +9,12 @@ export default {
   bench: { incline: 0, seat: 0 }, kg: 14, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['triceps'],
   rest: lyingOn(), once: true,
   work: (s) => levered(s),
-  pose(k, { push, breath }) {
+  wrong: 'His elbows flare out and it turns into a bench press.',
+  pose(k, { push, breath, wrong = 0 }) {
     const { fill, give } = braced(k, push, breath), b = pinned(k);
     return {
       hips: [0.1, 0.53, 0], ...onBack(fill), head: facing(99.5 - 0.8 * push), blades: { back: b.back + 1.5 * give, up: b.up + 1.5 * fill - 1.5 * give },
-      arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, PRESS)])), legs: footing(-0.36, 0.24),
+      arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, wrong ? { ...PRESS, open: mix(PRESS.open, 80, wrong) } : PRESS)])), legs: footing(-0.36, 0.24),
     };
   },
   sourced: [

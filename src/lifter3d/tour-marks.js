@@ -9,16 +9,21 @@ import { clamp } from './maths.js';
 export const OK = '#1fd655', BAD = '#ff1414';
 
 /** Share of the way into wrong at which the cross comes, and the word changes. */
-const TURNS = 0.5;
+export const TURNS = 0.5;
 /** How much of the word is there: it goes out as he turns, so no word ever stands beside the other picture. */
 export const wordAt = (drift) => clamp((Math.abs(drift - TURNS) - 0.2) / 0.2);
 
-/** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those. */
-export function placeWord([x, y], [w, h], [W, H], body, gap) {
+/** Points from a to b, one every few centimetres. */
+export const along = (a, b) => { const n = Math.ceil(Math.hypot(...a.map((v, i) => v - b[i])) / 0.05) + 1; return Array.from({ length: n + 1 }, (_, i) => a.map((v, j) => v + ((b[j] - v) * i) / n)); };
+/** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those.
+ * flesh: points along his limbs and the lines. With them it may also sit close by, in the open space between an arm and his side, as long as it covers none of them. */
+export function placeWord([x, y], [w, h], [W, H], body, gap, flesh = null) {
   const edge = gap * 0.6, from = edge + (W > H * 1.2 ? W * 0.2 : 0), inside = ([a, b]) => [clamp(a, from, Math.max(from, W - edge - w)), clamp(b, edge, Math.max(edge, H - edge - h))];
   const [l, r, t, b] = [Math.min(...body.map((p) => p[0])), Math.max(...body.map((p) => p[0])), Math.min(...body.map((p) => p[1])), Math.max(...body.map((p) => p[1]))];
   const places = [[Math.max(x, r) + gap, y - h / 2], [Math.min(x, l) - gap - w, y - h / 2], [x - w / 2, Math.min(t, y - gap) - gap - h], [x - w / 2, b + gap]];
-  const hits = ([a, c]) => Math.max(0, Math.min(a + w, r) - Math.max(a, l)) * Math.max(0, Math.min(c + h, b) - Math.max(c, t));
+  if (flesh) { const g = gap * 1.9; places.push([x + g, y - h / 2], [x - g - w, y - h / 2], [x - w / 2, y - g - h], [x - w / 2, y + g]); }
+  const covers = ([a, c]) => flesh.filter(([p, q]) => p > a - gap * 0.7 && p < a + w + gap * 0.7 && q > c - gap * 0.7 && q < c + h + gap * 0.7).length;
+  const hits = flesh ? covers : ([a, c]) => Math.max(0, Math.min(a + w, r) - Math.max(a, l)) * Math.max(0, Math.min(c + h, b) - Math.max(c, t));
   const off = ([a, c]) => Math.hypot(a + w / 2 - x, c + h / 2 - y);
   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
 }
@@ -26,9 +31,9 @@ export function placeWord([x, y], [w, h], [W, H], body, gap) {
 /**
  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
- * @param {{mark: object, show: number, drift: number, ok?: string, wrong?: string, cross: number[][], body: number[][], font: string, flip?: boolean}} o body: points round him
+ * @param {{mark: object, show: number, drift: number, ok?: string, wrong?: string, cross: number[][], body: number[][], by?: number[][], limbs?: number[][], font: string}} o body: points round him; limbs: points along his arms, legs and trunk; by: where the crosses end up, for the word beside them
  */
-export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, font }) {
+export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, by = cross, limbs = null, font }) {
   if (show < 0.01) return;
   const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
   // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
@@ -38,8 +43,8 @@ export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong =
   const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);
   if (o > 0.01) {
     x.globalAlpha = o; x.font = `700 ${size}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const w = x.measureText(word).width + 34 * k, h = size + 20 * k, marks = bad ? cross.map(on) : [mark.label].flat(Array.isArray(mark.label[0]) ? 1 : 0).map(on);
-    const [l, t] = placeWord(marks.reduce((a, b) => (b[0] > a[0] ? b : a)), [w, h], [W, H], [...body.map(on), ...marks], 26 * k);
+    const w = x.measureText(word).width + 34 * k, h = size + 20 * k, marks = bad ? by.map(on) : [mark.label].flat(Array.isArray(mark.label[0]) ? 1 : 0).map(on);
+    const [l, t] = placeWord(marks.reduce((a, b) => (b[0] > a[0] ? b : a)), [w, h], [W, H], [...body.map(on), ...marks], 26 * k, limbs && [...limbs, ...(mark.holds ?? []).flatMap(([a, b]) => along(a, b))].map(on).concat(bad ? marks.flatMap(([a, b]) => [-26, 0, 26].flatMap((u) => [-26, 0, 26].map((v) => [a + u * k, b + v * k]))) : marks));
     x.fillStyle = '#04070ee0'; x.strokeStyle = bad ? BAD : OK; x.lineWidth = 3 * k; x.beginPath(); x.roundRect(l, t, w, h, h / 2); x.fill(); x.stroke(); x.fillStyle = '#f2f7ff'; x.fillText(word, l + w / 2, t + h / 2 + k);
   }
   x.restore();

@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader for each [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 174]
 ### Performance
 - Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders run after first paint [66, 74]
@@ -731,3 +731,7 @@ check that the walk can show what changed; if it can't, photograph the running a
 All 48 lifts met every measured rule (joints, balance, contact, no weight through anything) and waited, unseen, while the app showed the flat figure for 43.
 Fresh readers who weren't told the lift named 12 in two minutes: open hands, an EZ bar inside the thighs (the ruler checks dumbbells only), a shoulder that caves
 in overhead, a camera that hid the back foot or the band. Rule: a drawn thing that passes its numbers goes to a fresh reader the same day; the numbers say it isn't broken, not that it reads.
+
+## 174. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
+The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
+mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.

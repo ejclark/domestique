@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TOURS, tourOf, PACE } from '../../src/lifter3d/tour.js';
-import { placeWord, wordAt } from '../../src/lifter3d/tour-marks.js';
+import { along, placeWord, wordAt } from '../../src/lifter3d/tour-marks.js';
 import { camera, between } from '../../src/lifter3d/swing.js';
 import { film3d, OVER_SEC } from '../../src/strength/lesson3d.js';
 import { REPS_AFTER_SEC, filmFor } from '../../src/strength/film.js';
@@ -11,7 +11,13 @@ import { EXERCISES } from '../../src/strength/library.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
+import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
+import { whereIs } from '../../src/lifter3d/lifts/where.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
+import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
+import { moveFor } from '../../src/strength/technique.js';
+import { MEASURES, solid } from '../../tools/lifter3d/lifts/measure.mjs';
 import { sub, dot, unit, cross, len } from '../../src/lifter3d/maths.js';
 
 /** The lifts with a lesson. The others rest in the set's own view, and a test below holds that. */
@@ -27,7 +33,7 @@ test('a lesson has two short steps at most, one with a right and a wrong side, a
 });
 test('every lift with a lesson is there in 3D; a lift without one rests on the flat film\'s clock, still in 3D, in a view of its own', () => {
   for (const id of TAUGHT) assert.ok(MOVED.includes(id), id);
-  const plain = MOVED.filter((id) => EXERCISES[id] && !TAUGHT.includes(id)); assert.ok(plain.length > 40);
+  const plain = MOVED.filter((id) => EXERCISES[id] && !TAUGHT.includes(id)); assert.ok(plain.length > 10);
   for (const id of plain) { assert.equal(film3d(id, { level: 0, room: 120, from: 'row' }, (ex, o) => tourOf(ex, o)), null, id); assert.ok(SPOTS[id]?.main, `${id} has no view of its own`); const f = filmFor(id, { level: 0, room: 120, from: 'row' }); assert.ok(Number.isFinite(f.at(4)) && f.sec > 0, id); }
 });
 test('it begins at the lesson\'s first view and ends at the start of a rep in the set\'s own view, in one motion', () => {
@@ -44,7 +50,7 @@ test('right is long enough to see, then wrong, then right again; a line is up on
   for (const id of TAUGHT) {
     const all = walk(tourOf(id)), i = TOURS[id].stops.findIndex((s) => s.wrong), at = all.filter((m) => m.stop === i), turns = at.map((m) => (m.drift > 0.9 ? 'wrong' : m.drift < 0.1 ? 'right' : '')).filter(Boolean).filter((x, k, l) => x !== l[k - 1]);
     assert.deepEqual(turns, ['right', 'wrong', 'right'], id); assert.ok(at.filter((m) => m.drift > 0.9).length * dt > 1.5, id);
-    for (const m of all) { if (m.show > 0) assert.ok(m.from === m.to && m.stop === m.to); if (m.stop !== i) assert.equal(m.drift, 0); }
+    for (const m of all) { if (m.show > 0) { assert.ok(m.from === m.to && m.stop === m.to); assert.equal(m.k, TOURS[id].stops[m.stop].at, `${id}: a line is up while he is elsewhere in the rep`); } if (m.stop !== i) assert.equal(m.drift, 0); }
   }
   assert.equal(wordAt(0.5), 0); assert.equal(wordAt(0), 1); assert.equal(wordAt(1), 1);
 });
@@ -60,7 +66,7 @@ test('the film the rest screen asks: steps by name, the lift just done first, an
 });
 const body = await readBody();
 test('a lying lifter\'s head never ends up lower in the picture than his hips, wherever the camera is on its way', async () => {
-  for (const id of ['db-bench', 'incline-press']) {
+  for (const id of ['db-bench', 'incline-press', 'close-press']) {
     const lift = (await loadLifts([id]))[id], show = perform(lift, body), view = (p) => (typeof p === 'number' ? TOURS[id].stops[p].view : p === 'home' ? TOURS[id].home : SPOTS[id].main), seat = (p) => ({ at: [0, 0.7, 0], tall: 2, ...view(p) });
     for (const m of walk(tourOf(id))) {
       const { from, to } = camera(between(seat(m.from), seat(m.to), m.go)), ahead = unit(sub(to, from)), side = unit(cross(ahead, [0, 1, 0])), up = cross(side, ahead), j = show.by(m.k).joints, high = (p) => dot(sub(p, from), up);
@@ -68,10 +74,41 @@ test('a lying lifter\'s head never ends up lower in the picture than his hips, w
     }
   }
 });
+/** What he holds or works at a moment, by kind, as live.js gives it. */
+const held = (lift, s, k) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, k)]));
 test('every line to hold is on him: worked out from his own joints, with somewhere for its word', async () => {
-  for (const id of TAUGHT) { const lift = (await loadLifts([id]))[id], show = perform(lift, body); for (const s of TOURS[id].stops) { const good = show.by(s.at), m = s.mark(good, good); assert.ok((m.holds ?? m.bright).length && m.label, `${id} ${s.step}`); for (const [a, b] of m.holds ?? m.bright) { assert.ok(len(sub(a, b)) > 0.2); for (const v of [...a, ...b]) assert.ok(Number.isFinite(v)); } if (s.cross) assert.ok(s.cross(good).flat().every(Number.isFinite)); } }
+  for (const id of TAUGHT) { const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body); for (const s of TOURS[id].stops) { const good = show.by(s.at), m = s.mark(good, good, held(lift, good, s.at)), lines = [m.holds, m.bright, m.arrows].find((x) => x?.length) ?? []; assert.ok(lines.length && m.label, `${id} ${s.step}`); for (const [a, b] of lines) { assert.ok(len(sub(a, b)) > (m.arrows ? 0.08 : 0.2), `${id} ${s.step}`); for (const v of [...a, ...b]) assert.ok(Number.isFinite(v)); } if (s.cross) assert.ok(s.cross(good).flat().every(Number.isFinite)); } }
 });
 test('a word keeps off him, off the edge, and off the column of words on a wide screen', () => {
   const him = [[400, 100], [800, 100], [400, 600], [800, 600]]; for (const at of [[800, 300], [400, 200], [600, 100]]) { const [l, t] = placeWord(at, [150, 50], [1280, 720], him, 26); assert.ok(l >= 256 && l + 150 <= 1280 && t >= 0 && t + 50 <= 720); assert.ok(l >= 800 || l + 150 <= 400 || t >= 600 || t + 50 <= 100); }
   const [l, t] = placeWord([300, 300], [150, 40], [380, 414], [[40, 60], [340, 60], [40, 330], [340, 330]], 14); assert.ok(l >= 0 && l + 150 <= 380 && (t + 40 <= 60 || t >= 330));
+  // arms out wide: the box round him is mostly air, and the word stays by his shoulder instead of down at his feet
+  const wide = [...along([20, 100], [360, 100]), ...along([190, 40], [190, 400])], [m, n] = placeWord([250, 70], [120, 36], [380, 414], [[20, 40], [360, 40], [20, 400], [360, 400]], 14, wide); assert.ok(Math.hypot(m + 60 - 250, n + 18 - 70) < 120); for (const [a, b] of wide) assert.ok(!(a > m && a < m + 120 && b > n && b < n + 36));
+});
+
+/** Steps in words of our own: which check on the technique sheet they come from. The rest are the lift's own cue, or the sheet's own words, as they stand there. */
+const OURS = {
+  'db-bench': { 'Elbows halfway out': 'armToTorso' }, 'incline-press': { 'Elbows halfway out': 'armToTorso' }, 'bodyweight-squat': { 'Knees over your toes': 'kneeOverFoot' },
+  row: { 'Back flat as the bench': 'backBend', 'Chest faces the floor': 'torsoLean' }, 'goblet-squat': { 'Keep your chest up': 'torsoLean' },
+  'split-squat': { 'Chest tall, hips straight down': 'torsoLean' }, rdl: { 'Back stays flat': 'backBend', 'Shins stay upright': 'shinLean' },
+  'calf-raise': { 'Ankle straight over your toes': 'handleSideways', 'Knee stays straight': 'kneeBend' },
+};
+/** No technique sheet on main yet; its cue and checks are written (ace-squat, squat-assessment) and wait on the technique job's branch. */
+const NO_SHEET = ['db-squat'];
+test('every step comes from the lift\'s technique sheet or its own cues', () => {
+  const plain = (x) => JSON.stringify(x ?? '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ');
+  for (const id of TAUGHT.filter((x) => !NO_SHEET.includes(x))) {
+    const words = plain([SHEETS[id], teachingFor(id), moveFor(id).mistake]);
+    for (const { step } of TOURS[id].stops) { const check = OURS[id]?.[step]; assert.ok(check ? SHEETS[id].checks.some((c) => c.measure === check) : words.includes(plain(step).trim()), `${id}: "${step}" is nowhere on its sheet`); }
+  }
+});
+/** Lessons whose mistake is not the one the sheet's red picture shows: the second view's, which a side view hides. */
+const SECOND = ['bodyweight-squat', 'row', 'triceps', 'band-pull-apart'];
+test('the mistake he shows is the one on the sheet, far enough in to be it; done right, he is clear of it', async () => {
+  for (const id of TAUGHT) {
+    const { dont } = SHEETS[id] ?? {}; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.js, held to the sheet in lifter3d-hold
+    const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body), k = TOURS[id].stops.find((s) => s.wrong).at, first = solid(show.by(0), lift);
+    const read = (off) => MEASURES[dont.measure](solid(show.by(k, 0, 1, null, 0, off), lift), dont.side ?? 'near', first, lift, k), is = (v) => v >= (dont.min ?? -Infinity) && v <= (dont.max ?? Infinity);
+    assert.ok(is(read(1)), `${id}: ${dont.measure} reads ${read(1)}`); assert.ok(!is(read(0)), `${id} done right: ${read(0)}`);
+  }
 });

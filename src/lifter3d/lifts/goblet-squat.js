@@ -19,8 +19,9 @@ export default {
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
   bench: null, kg: 11, gear: [{ kind: 'bell', at: bell, r: 0.065 }], muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
-  pose(at, { push, breath }) {
-    const k = gently(at), f = folded(k), t = trunk(mix(2, 28, f) + 2 * push * hump(k), { ...rounding(f, 9), look: 0.4, breath, push }), arms = {}, legs = {};
+  wrong: 'His chest drops over his thighs and his back rounds.',
+  pose(at, { push, breath, wrong = 0 }) {
+    const k = gently(at), f = folded(k), t = trunk(mix(2, 28, f) + 2 * push * hump(k) + 20 * wrong * f, { ...rounding(f, 9 + 13 * wrong), look: 0.4, breath, push }), arms = {}, legs = {};
     for (const s of SIDES) {
       const own = (i, u, a) => turn(t.chest, [-sign(s) * i, u, a]); // in, up, ahead
       arms[s] = { ...reachTo((S) => add(S, turn(t.chest, [-sign(s) * HOLD[0], HOLD[1], HOLD[2]])), own(0.303, -0.86, 0.412)), ...openHand(own(-0.11, 0.969, 0.223), own(0.619, 0.108, -0.778), 0.2) };
