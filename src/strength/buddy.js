@@ -20,7 +20,7 @@ import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import * as W from './buddy-words.js';
-import { Limits, limitAnswer } from './limits-live.js';
+import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { push } from './drill.js';
 import { speechMs } from '../director.js';
 
@@ -265,7 +265,7 @@ export class Buddy {
     if (this.mode === 'off') return;
     const t = this.now();
     this.partial = null;
-    const mine = this.unheard(this.echo.strip(text, { over }) || (over && (this.answers(text) || this.early(text, t)) ? text : ''), t);
+    const mine = this.unheard(this.echo.strip(text, { over }) || ((over && (this.answers(text) || this.early(text, t))) || (this.limits.open && plainAnswer(text, this.limits.open)) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
     if (!mine) return keep('echo');
@@ -402,7 +402,7 @@ export class Buddy {
     const key = this.getKey();
     if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes);
     if (key && !this.hush) this.once('ceiling', "That's my limit on chat for today. I'll still run the sets.");
-    else if (!notes.length && !this.hush) this.reply('Got it.');
+    else if (!notes.length && !this.hush) this.reply(this.unchanged(said) ?? 'Got it.');
   }
 
   async claude(key, said, notes) {
@@ -470,7 +470,8 @@ export class Buddy {
 
   /** An answer: the newest wins. */
   reply(text) {
-    this.queue = [...this.queue.filter((q) => q.kind !== 'reply'), { line: () => text, kind: 'reply', ok: () => true }];
+    const ours = Boolean(this.limits.open); // a question about the weight they just asked for comes before a load cut short: that load is what it settles
+    this.queue = [...this.queue.filter((q) => q.kind !== 'reply' && !(ours && q.again)), { line: () => text, kind: 'reply', ok: () => true }];
   }
 
   once(id, text) {

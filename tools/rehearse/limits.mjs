@@ -100,13 +100,16 @@ const scenario = (size) => ({ name: `a great day, ${size}`, long: true, async ru
     await set({ left: 3 }); await set({ left: 3 }); // to warm up
     await set({ left: 1, more: 5 });
     said.jump = await look('a-big-jump');
-    check(/^40 is a big jump from 20\./.test(said.jump), `after 40 for 20 it said: ${said.jump}`);
+    check(/^Bench press: 40 is a big jump from 20\./.test(said.jump), `after 40 for 20 it said: ${said.jump}`);
+    await pick('22.5');
+    said.more = await look('somewhere-for-the-rest');
+    check(/^Got more in you/.test(said.more), `after the lighter step it said: ${said.more}`);
     await pick('calves');
     check(!(await line()) && /22\.5/.test(await p.evaluate(`document.getElementById('next').textContent + [...document.querySelectorAll('#load-pick b')].map((b) => b.textContent)`)), 'the lighter step was not taken');
     await set({ left: 3 });
     await set({ left: 0 });
     said.hard = await look('two-near-the-end');
-    check(/big day for your chest/.test(said.hard), `after two sets near the end it said: ${said.hard}`);
+    check(/^Two hard sets for your chest/.test(said.hard), `after two sets near the end it said: ${said.hard}`);
     await pick('Okay');
     const plan = await p.evaluate(`document.getElementById('progress').textContent`);
     check(/ of 14 /.test(plan), `two sets should have come on top of 12: ${plan}`);

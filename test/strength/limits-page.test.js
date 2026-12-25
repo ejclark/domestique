@@ -44,15 +44,17 @@ test('Start, "No", and it is on: one tap more than before', () => {
 test('40 put in with the buttons: it says what that is, keeps the weight, and "anyway" is his call', () => {
   set(3); set(3); // two to warm up
   set(1, { heavier: 5 }); // 20 to 40
-  assert.match(box().textContent, /^40 is a big jump from 20\. Take 22\.5, then calves at the end\?/);
-  assert.deepEqual(buttons().map((b) => b.textContent), ['22.5 + 2 sets of calves at the end', '40 anyway']);
+  assert.match(box().textContent, /^40 is a big jump from 20\. Take 22\.5\?/);
+  assert.deepEqual(buttons().map((b) => b.textContent), ['22.5', '40 anyway']);
   assert.equal($('load-pick').hidden, true, 'not two ways to pick a weight at once');
   assert.match($('next').textContent, /20 lb each hand/, 'nothing has changed yet');
+  tap('22.5');
+  assert.deepEqual(buttons().map((b) => b.textContent), ['Add 2 sets of calves', 'No thanks'], 'the weight is settled; now somewhere for what is left');
   tap('calves');
   assert.equal(box().hidden, true);
   assert.match($('next').textContent, /22\.5 lb each hand/);
   set(1, { heavier: 5 }); // 22.5 to 45
-  assert.match(box().textContent, /^That's a big day for your chest already\. Stay at 22\.5\?/, 'the second set near the end says more than the size of the step');
+  assert.match(box().textContent, /Two hard sets for your chest already\. Chest again Thursday\. Go back to 22\.5\?/, 'the second set near the end says more than the size of the step');
   assert.doesNotMatch(box().textContent, /calves/, 'the offer was taken: not made again');
   tap('anyway');
   assert.match($('next').textContent, /45 lb each hand/, 'what was really lifted, on his word');

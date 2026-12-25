@@ -3,7 +3,8 @@
  * and the three ways talk can change the workout: numbers for a set, a step up or down, a lift dropped.
  */
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
-import { EXERCISES, atOrBelow, maxFor } from './library.js';
+import { EXERCISES, atOrBelow, maxFor, nextWeight } from './library.js';
+import { numbersIn } from './heard.js';
 import { warmWeight } from './planner.js';
 import { repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
@@ -72,6 +73,12 @@ export const commands = {
       case 'lighter':
       case 'heavier': {
         if (s.phase === 'ready') return false;
+        const first = !this.lastWork() && s.phase === 'rest' && s.next; // still warming up: it is about the lift ahead
+        if (first && cmd.type === 'heavier') {
+          const step = s.steps.slice(s.i + 1).find((x) => x.ex === first.ex && x.kind === 'work');
+          const up = step && nextWeight(EXERCISES[step.ex], this.kit, step.weight);
+          if (up) return this.reply(this.weightTo(up)), true;
+        }
         const line = this.changeWeight(cmd.type, '', { theirs: true });
         if (line) this.reply(line);
         return Boolean(line);
@@ -84,7 +91,7 @@ export const commands = {
       case 'weight': {
         // "20 pounds" right after the buddy said it is most likely the speaker, heard back
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
-        this.reply(this.weightTo(cmd.weight));
+        this.reply(this.weightTo(cmd.weight, cmd.lift));
         return true;
       }
       case 'used': {
@@ -200,14 +207,16 @@ export const commands = {
    * "Make it 20": the lift just done, or the next one while it is being set up. While a weight is still a starting
    * guess it is theirs to set, on every set of that first time; down is always theirs. A big step up, or one the program
    * would wait with, is asked about first (limits-live.js). Says the change back.
-   * @param {number} want pounds @returns {string}
+   * @param {number} want pounds @param {string} [lift] the lift they named, in a word: "curl" @returns {string}
    */
-  weightTo(want) {
+  weightTo(want, lift = '') {
     const s = this.session;
     const now = s.phase === 'ready' || s.phase === 'set';
     const ahead = s.steps.slice(now ? s.i : s.i + 1).filter((x) => x.kind === 'work');
     const last = this.lastWork()?.ex;
-    const ex = now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex; // between a warm-up and set 1 it is the lift ahead
+    const named = lift ? ahead.find((x) => EXERCISES[x.ex].name.toLowerCase().includes(lift))?.ex : null;
+    if (lift && !named) return `There's no ${lift} left today.`;
+    const ex = named ?? (now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex); // between a warm-up and set 1 it is the lift ahead
     const step = ahead.find((x) => x.ex === ex);
     if (EXERCISES[ex].load === 'body') return 'No weight on this one. Tell me when the next lift comes up.';
     if (!step) return "There's nothing left to change on that one.";
@@ -259,6 +268,15 @@ export const commands = {
     if (next) this.loads[row.ex] = next.weight;
     if (limit) return `${row.weight} for that one. ${limit}`;
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
+  },
+
+  /** A weight in a line nothing else understood: said plainly that nothing changed, and what does it. @param {string} said @returns {string|null} */
+  unchanged(said) {
+    const s = this.session;
+    const [n, ...rest] = numbersIn(said).filter((x) => x >= 5);
+    const step = s.phase === 'rest' ? s.next : null;
+    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said))) return null;
+    return `Still ${W.loadSay(step, this.kit)}. Say make it ${n} to change it.`;
   },
 
   skipLift(ex, tell = false) {

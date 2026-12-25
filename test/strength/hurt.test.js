@@ -157,3 +157,18 @@ test('nothing here claims to prevent an injury or names a condition', () => {
   }
   assert.doesNotMatch(lines.join('\n'), /injur|prevent|tend[io]n|strain|sprain|itis|safe\b|undefined|null/i);
 });
+
+test('in a great mood nothing hurts: a part of the body named with joy is not pain, and "no" is a no', () => {
+  const hear = (...lines) => { let go; const h = ask({ onClose: (o) => { go = o.go; } }); lines.forEach((l) => h.hear(l)); return { open: h.open, step: h.step, hurts: h.hurts, go }; };
+  for (const [line, go] of [["arms day, let's go", true], ["I'm great, let's go", true], ['ready to rock', true], ['haha no I slept like a rock', false], ['on my side no problems', false], ['my back is great', false], ['nothing hurts', false], ['no pain at all', false], ['not bad', false]]) {
+    assert.deepEqual(hear(line), { open: false, step: null, hurts: {}, go }, line);
+  }
+  for (const line of ["I'm back baby", 'big arms today baby', 'chest day', "don't know, my shoulder", 'not ready yet']) assert.deepEqual(hear(line), { open: true, step: 'ask', hurts: {}, go: undefined }, `${line}: asked again, nothing taken from it`);
+  for (const line of ["my shoulder isn't great", "elbow doesn't feel right", 'all good but my knee', 'no but my hip hurts', 'my left knee', 'I pulled something in my back']) assert.equal(hear(line).step, 'move', `${line}: that does hurt`);
+  for (const no of ["it doesn't hurt", "no they're great"]) assert.deepEqual(hear('my elbow', no), { open: false, step: null, hurts: {}, go: false }, no);
+  const h = ask();
+  h.tap('yes'); h.tap('arms');
+  assert.deepEqual(h.view().options.map((o) => o[1]), ['Yes', 'Only with weight', "It doesn't hurt"], 'a wrong tap has a way out');
+  h.tap('not');
+  assert.deepEqual([h.open, h.hurts], [false, {}]);
+});

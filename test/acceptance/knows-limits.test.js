@@ -9,8 +9,11 @@ import { walk } from '../strength/limits-lifter.js';
 
 for (const c of SPEAK) {
   test(`speaks up: ${c.name}`, async () => {
-    const { said, g } = (await walk(c)).at(-1);
-    assert.deepEqual(said.map((x) => x.why), Array(c.times ?? 1).fill(c.why), g.since(0).slice(0, 0).join());
+    const all = (await walk(c)).at(-1).said;
+    const said = all.filter((x) => x.why !== 'more');
+    assert.deepEqual(said.map((x) => x.why), Array(c.times ?? 1).fill(c.why));
+    assert.ok(all.filter((x) => x.extra).length <= 1, 'two easy sets are offered once a workout at most');
+    assert.ok(said.every((x) => x.to == null || !x.extra), 'and never inside the question about a weight');
     for (const x of said) assert.ok(x.line.split(' ').length <= 26, `short enough to hear: ${x.line}`);
   });
 }

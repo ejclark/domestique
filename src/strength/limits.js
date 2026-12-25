@@ -10,9 +10,9 @@
  */
 import { AREAS, setsIn, liftedItems } from './areas.js';
 import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.js';
-import { MOST, START, weeklySets } from './program.js';
+import { DAYS, MOST, START, weeklySets } from './program.js';
 import { repsAt } from './next-load.js';
-import { dayAt } from './week-plan.js';
+import { dayAt, keepsDays, planWeek } from './week-plan.js';
 
 /** After the warning the lifter may go up anyway. False: the coach holds the weight, and says so. The one line to change it. */
 export const THEIR_CALL = true;
@@ -77,6 +77,19 @@ export function historyOf(sessions, now) {
   }
   for (const items of Object.values(days)) for (const [a, n] of Object.entries(setsIn({ items }))) most[a] = Math.max(most[a] ?? 0, n);
   return { best, most, past, week: weeklySets(recent.filter((s) => s.at > now - 7 * DAY).map((s) => ({ items: liftedItems(s) }))) };
+}
+/**
+ * When each area is trained next after today, on a split that keeps a calendar. @param {{days: number, sessions: object[], planAt: number, now: number}} s week-plan.js
+ * @returns {Record<string, number>} area -> day
+ */
+export function aheadOf(s) {
+  const next = {};
+  if (!keepsDays(s.days) || s.planAt == null) return next;
+  for (const c of planWeek(s).cells) {
+    if (c.state !== 'plan' || c.at <= s.now) continue;
+    for (const it of DAYS[c.id].items) for (const a of areasOf(it.ex)) next[a] ??= c.at;
+  }
+  return next;
 }
 /** Nothing saved yet. */
 export const NO_HISTORY = historyOf([], 0);

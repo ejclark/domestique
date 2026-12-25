@@ -118,7 +118,7 @@ test('Q: "Both of these feel light." One of the arm lifts goes up in a day, by t
   const curl = setOf(x, 'hammer-curl');
   const limits = new Limits({ session: x, kit, workout: dayPlan('u4a', see(0)) });
   const up = nextLoads(x, curl, kit).find((l) => l.way === 'up');
-  assert.match(limits.pick(curl, up.weight), /^One arm lift goes up a day, and the close-grip press already did\./, 'by tap: it asks before anything changes');
+  assert.match(limits.pick(curl, up.weight), /^Hammer curl: one arm lift goes up a day, and the close-grip press already did\./, 'by tap: it asks before anything changes');
   assert.equal(x.next.ex === 'hammer-curl' ? x.next.weight : x.steps.slice(x.i + 1).find((s) => s.ex === 'hammer-curl').weight, curl.weight);
   for (const theirs of [true, false]) {
     const no = mayGoUp(x, curl, kit, x.raised, theirs);

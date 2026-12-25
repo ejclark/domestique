@@ -27,6 +27,17 @@ const WORDS = {
 /** The first part of the body a line names, or null. @param {string} t normal()'d words */
 export const areaIn = (t) => Object.keys(WORDS).find((a) => WORDS[a].test(t)) ?? null;
 
+const PAIN = /\b(hurts?|hurting|pain|pains|painful|sore|ach(e|es|ing|y)|tight|stiff|tweak(ed|y)?|pulled|strain(ed)?|sprain(ed)?|bad|bugging|bothering|acting up|off|funny|weird|pinch(es|ing)?|twinges?|injured|injury|rough|swollen|tender|jammed|numb|click(s|y|ing)|killing|(not|isnt|arent|aint|wasnt|dont feel|doesnt feel|hasnt been) (\w+ )?(great|good|right|happy|fine|ok|okay))\b/;
+const PART = new RegExp(Object.values(WORDS).map((r) => r.source).join('|'), 'g');
+const FILL = /\b(yes|yeah|yep|um|uh|well|so|a (bit|little)|maybe|just|kind of|my|the|both|left|right|lower|upper|mid|middle|inside|outside|front|top|of|and|in|on|its|it is|is|still|again|today|here|only|mostly)\b/g;
+/**
+ * Does this line say a part hurts? It needs a word for it, a bare part ("my left knee") or a "but" ("all good but my back"):
+ * "big arms today" and "I'm back" are neither. @param {string} t normal()'d words
+ */
+export const sayHurt = (t) => areaIn(t) !== null && (PAIN.test(t) || /\b(but|except|besides|apart from)\b/.test(t) || !t.replace(PART, ' ').replace(FILL, ' ').trim());
+/** In great shape, and says so. @param {string} t */
+export const sayGreat = (t) => !PAIN.test(t.replace(/\b(no|not any|without|zero) (pains?|aches?|soreness)\b/g, '').replace(/\b(nothing|dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad)\b/g, '')) && /\b(no|nope|nah|nothing|great|good|awesome|amazing|fantastic|perfect|fresh|strong|unstoppable|never better|fine|ready|lets go|lets do (it|this)|(dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad))\b/.test(t) && !/\bnot (ready|yet|sure)\b|\b(dont|not) (really )?(know|sure)\b/.test(t);
+
 const uses = (ex, a) => EXERCISES[ex].muscles.some((m) => AREAS[a].muscles.includes(m)) || Boolean(LEANS[a]?.includes(ex));
 const helps = (ex, a) => EXERCISES[ex].also.some((m) => AREAS[a].muscles.includes(m));
 

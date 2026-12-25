@@ -21,7 +21,7 @@ import { speechFor, finishLine, targetParts, startText, minLeft } from './words.
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads } from './next-load.js';
-import { historyOf } from './limits.js';
+import { aheadOf, historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight } from './ask-ui.js';
@@ -401,7 +401,7 @@ function begin(demo, picked = null, open = null) {
 }
 
 /** What is a lot today, for this workout; two easy sets taken at the end go into the workout too, so they are saved with it. */
-const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: historyOf(store.sessions, Date.now()), sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
+const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: { ...historyOf(store.sessions, Date.now()), next: aheadOf({ days: store.data.days, sessions: store.sessions, planAt: store.data.planAt, now: Date.now() }) }, sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
 
 /** Something hurts: the day changes before its first set (hurt.js). */
 function fitDay(workout, steps) {

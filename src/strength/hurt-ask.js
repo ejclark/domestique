@@ -11,7 +11,7 @@ import { normal } from '../talk.js';
 import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
 import { isJustTired } from './buddy-safety.js';
-import { areaIn, dayWith } from './hurt.js';
+import { areaIn, dayWith, sayGreat, sayHurt } from './hurt.js';
 
 const HOUR = 3600000;
 /** An answer this fresh still holds: the page was closed, or a second workout follows the first (our own rule). */
@@ -79,7 +79,7 @@ export class HurtAsk {
     const sub = was?.length ? `${longDay(last.at)} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
     if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ['yes', 'Yes']], wipe };
     if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [...Object.keys(AREAS).map((a) => [a, AREAS[a].name]), ['no', this.sore.length ? 'Nowhere else' : 'Just tired']], wipe: '' };
-    if (this.step === 'move') return { title: `Does it hurt to move your ${part(this.area)}?`, sub: '', options: [['yes', 'Yes'], ['no', 'Only with weight']], wipe: '' };
+    if (this.step === 'move') return { title: `Does it hurt to move your ${part(this.area)}?`, sub: '', options: [['yes', 'Yes'], ['no', 'Only with weight'], ['not', "It doesn't hurt"]], wipe: '' };
     if (this.step === 'more') return { title: this.said, sub: NOTE, options: this.workout.items.length ? [['no', "Let's go"], ['yes', 'Somewhere else too']] : [['leave', 'Back']], wipe: '' };
     return null;
   }
@@ -105,7 +105,11 @@ export class HurtAsk {
       this.area = id;
       if (this.again(id)) return this.found('rest');
       this.step = 'move';
-    } else if (this.step === 'move') return this.found(id === 'yes' ? 'move' : 'load');
+    } else if (this.step === 'move') {
+      if (id !== 'not') return this.found(id === 'yes' ? 'move' : 'load');
+      if (!this.sore.length) return this.close(); // a wrong tap, or a word taken the wrong way
+      this.step = 'more';
+    }
     return this.line();
   }
 
@@ -150,8 +154,9 @@ export class HurtAsk {
    */
   hear(text) {
     const t = normal(text);
-    const a = areaIn(t);
+    const a = sayHurt(t) || (this.step === 'where' && t.split(' ').length <= 3) ? areaIn(t) : null;
     if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.close(true);
+    if (!a && this.step !== 'where' && sayGreat(t) && !(this.step === 'move' && /^(no|nope|nah)$|\b(only|just)\b/.test(t))) return this.step === 'move' ? this.tap('not') : this.close(/\b(ready|lets go|lets do (it|this))\b/.test(t));
     if (this.step === 'move') {
       if (YES.test(t) || /\b(moving|all the time|even)\b/.test(t)) return this.tap('yes');
       if (NO.test(t) || /\b(only|just)\b/.test(t)) return this.tap('no');
