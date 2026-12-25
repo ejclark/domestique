@@ -69,7 +69,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey body rules, read as the lift; shoot states [49, 64, 69, 70, 105, 154, 156]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states [49, 64, 69, 70, 105, 154, 156]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
