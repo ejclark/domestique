@@ -1,24 +1,31 @@
 {
-  "before": "b15fa32bbbd368eeaf1364877489b5d2ff7c50d5",
-  "after": "643aec24f4d78de738db95d4350b5921bff46d83",
-  "paths": 5,
+  "before": "a83cb798c2aaba7af39630437db989011e101091",
+  "after": "b193f09e2852c808be9dfffd67ac02db4a49876c",
+  "paths": 46,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      ".claude/skills/evals/registry.json",
       "LESSONS.md",
-      "metrics/findings.jsonl",
-      "test/home-notes.test.js",
-      "tools/e2e/home.mjs"
+      "docs/adr/0073-gear-is-a-thing-and-moves-obey-the-body.md",
+      "docs/strength-moves.md",
+      "test/strength/lift-rules.js",
+      "test/strength/lift-rules.test.js",
+      "test/strength/moves-presses.test.js",
+      "test/strength/moves-pulls.test.js",
+      "test/strength/realism.js",
+      "test/strength/realism.test.js",
+      "test/strength/technique.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 52176,
-    "total": 52327
+    "screens": 69396,
+    "total": 69796
   },
   "skipped": [],
   "screens": [
@@ -179,19 +186,29 @@
       "screen": "free",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4347,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 76,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
     },
     {
       "screen": "reopened",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 2617,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 80,
+        "y0": 88,
+        "x1": 913,
+        "y1": 2239
+      }
     },
     {
       "screen": "track",
@@ -214,25 +231,25 @@
     {
       "screen": "lift-today",
       "theme": "day",
+      "kept": true,
+      "changed": 46398,
+      "strong": 30423,
+      "dh": 0,
+      "box": {
+        "x0": 254,
+        "y0": 5188,
+        "x1": 1026,
+        "y1": 7083
+      }
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
       "kept": false,
       "changed": 0,
       "strong": 0,
       "dh": 0,
       "box": null
-    },
-    {
-      "screen": "lift-body",
-      "theme": "day",
-      "kept": true,
-      "changed": 14820,
-      "strong": 13307,
-      "dh": 0,
-      "box": {
-        "x0": 0,
-        "y0": 1912,
-        "x1": 1081,
-        "y1": 2094
-      }
     },
     {
       "screen": "lift-ready",
@@ -283,10 +300,15 @@
       "screen": "lift-bar",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 1065,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 524,
+        "y0": 604,
+        "x1": 600,
+        "y1": 662
+      }
     },
     {
       "screen": "lift-last",
@@ -380,6 +402,6 @@
     }
   ],
   "kept": [
-    "lift-body-day:changed"
+    "lift-today-day:changed"
   ]
 }
