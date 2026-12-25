@@ -37,6 +37,7 @@ import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './tech
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
+import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines } from './open-lift.js';
 import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
@@ -66,6 +67,8 @@ const energy = setupEnergy({ storage: phone, host: $('energy') });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
+const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: () => !run });
+
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
 /** A row of radio-style buttons. */
@@ -83,7 +86,7 @@ function seg(host, items, onPick) {
 
 /** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
 let drawnOn = 0;
-const newDay = () => { if (!run && !$('pick').hidden && drawnOn !== dayAt(Date.now())) drawPick(); };
+const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
 
 function drawPick() {
   drawnOn = dayAt(Date.now());
@@ -150,6 +153,7 @@ function drawPick() {
   const last = store.sessions[0];
   $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
   body.draw();
+  progress.draw();
   drawBuddyRow();
   drawEdit();
   drawKit();
@@ -604,7 +608,9 @@ function wireLive() {
       draw();
     });
   }
-  $('again').addEventListener('click', () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); });
+  const back = () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
+  $('again').addEventListener('click', back);
+  $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
 }
 
 function end() {
@@ -660,7 +666,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'body', 'tech', 'gear'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'body', 'tech', 'gear', 'progress-sheet'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
@@ -686,6 +692,6 @@ if (linked) {
 }
 drawPick();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); } }); // a lift from another device (home/follow.js)
-takeIn(store, liftRows); // nothing on the page waits for it
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+takeIn(store, liftRows).then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
 document.documentElement.dataset.ready = 'strength';

@@ -64,6 +64,9 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
 - **Energy** after a workout (`energy-ui.js`): one tap, 1 (drained) to 5 (charged), or none; the workout is saved before it
   shows. Our own scale, for comparing with yourself. It and the tape readings live in a value of their own on this phone
   (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
+- **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
+  the plan (`LINE`), each main lift's first best set against its latest, tape typed in, energy, and hard sets for chest and
+  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.

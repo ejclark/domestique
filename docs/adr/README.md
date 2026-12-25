@@ -105,3 +105,4 @@ What gets easier, what gets harder, what to watch.
 | [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
 | [0074](0074-four-short-days-on-a-calendar.md) | Four short lifting days on a calendar that slides after a missed one; phones on the old three days move to it, one tap back | accepted |
+| [0076](0076-progress-lives-in-past-lifts-and-stays-on-the-phone.md) | Your progress is the first page of Lifting’s Past room; tape and energy never leave the phone; a judgment waits for enough data | accepted |
