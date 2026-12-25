@@ -95,6 +95,32 @@ for (let n = 0; n < 3; n++) {
   for (const i of allIds) { const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (trunk.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue; const y = V[i][1], n2 = levels.findIndex(([u]) => u > y); if (n2 <= 0) continue; const [a, b] = [levels[n2 - 1], levels[n2]], f = 1 + (a[1] + (b[1] - a[1]) * step(a[0], b[0], y) - 1) * w; V[i][0] *= f; V[i][2] = 0.01 + (V[i][2] - 0.01) * f; }
 }
 show('after');
+// ---- the hand: the pack's is splayed and thin; ours is a working hand with its fingers side by side, so it closes to a fist ----
+/** Knuckle to knuckle (metres, first finger to little), each finger's half-thickness at its three parts, and how much longer it gets. */
+const HAND = { pitch: [0.0215, 0.021, 0.0188], thick: { 2: [0.0114, 0.0103, 0.0088], 3: [0.0118, 0.0106, 0.0092], 4: [0.0114, 0.0102, 0.0088], 5: [0.0098, 0.0087, 0.0077] }, long: { 2: 1, 3: 0.96, 4: 1, 5: 1.16 }, palm: 0.92 };
+function gather(s) {
+  const unitOf = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const wr = spotOf(`wrist.${s}`), knuckle = (n) => spotOf(`finger${n}-1.${s}`), K = { 2: knuckle(2), 3: knuckle(3), 4: knuckle(4), 5: knuckle(5) }, reach = less(K[3], wr), far = Math.hypot(...reach), point = unitOf(reach);
+  const across = less(K[5], K[2]), row = unitOf(across.map((v, k) => v - point[k] * dot(across, point))), up = cross(point, row), local = (v) => { const d = less(v, wr); return [dot(d, point), dot(d, row), dot(d, up)]; }, world = ([a, b, c]) => wr.map((v, k) => v + point[k] * a + row[k] * b + up[k] * c);
+  const old = Object.fromEntries([2, 3, 4, 5].map((n) => [n, local(K[n])])), wide = { 2: -HAND.pitch[0], 3: 0, 4: HAND.pitch[1], 5: HAND.pitch[1] + HAND.pitch[2] };
+  const f = { in: wide[2] / old[2][1], out: wide[5] / old[5][1] }, palm = (v) => { const [a, b, c] = local(v), u = step(0.1, 0.85, a / far), k = b < 0 ? f.in : f.out; return world([a * (1 + (HAND.palm - 1) * u), b * (1 + (k - 1) * u), c]); };
+  const T = {}, ids = new Map(); for (const b of ['wrist', 'metacarpal1', 'metacarpal2', 'metacarpal3', 'metacarpal4']) T[at0[`${b}.${s}`]] = palm;
+  const thumb = less(palm(knuckle(1)), knuckle(1)), shove = (v) => v.map((x, k) => x + thumb[k]); for (const k of [1, 2, 3]) T[at0[`finger1-${k}.${s}`]] = shove;
+  const cube = (n, k) => [...new Set(groups[`joint-${s.toLowerCase()}-finger-${n}-${k}`].flat())]; for (const k of [1, 2, 3, 4]) for (const i of cube(1, k)) ids.set(i, shove);
+  const dirOf = (n) => local(spotOf(`finger${n}-3.${s}`)).map((v, k) => v - old[n][k]), midway = Math.atan2(dirOf(3)[1], dirOf(3)[0]);
+  for (const n of [2, 3, 4, 5]) {
+    const P = [1, 2, 3].map((k) => local(spotOf(`finger${n}-${k}.${s}`))).concat([local(spotOf(`finger${n}-3.${s}`, 'tail'))]), d = dirOf(n), a = (midway - Math.atan2(d[1], d[0])) * 0.8, [co, si] = [Math.cos(a), Math.sin(a)], home = [old[n][0] * HAND.palm, wide[n], old[n][2]];
+    const onLine = (v) => { let best = null; for (let k = 0; k < 3; k++) { const e = less(P[k + 1], P[k]), u = Math.min(Math.max(dot(less(v, P[k]), e) / dot(e, e), 0), 1), m = along(P[k], P[k + 1], u), q = Math.hypot(...less(v, m)); if (!best || q < best.q) best = { q, m, u: k + u }; } return best; };
+    const now = [1, 2, 3].map((k) => { const b = at0[`finger${n}-${k}.${s}`], r = allIds.filter((i) => (W[i][b] ?? 0) > 0.6).map((i) => onLine(local(V[i]))).filter((x) => x.u > k - 0.8 && x.u < k - 0.2).map((x) => x.q).sort((p, q) => p - q); return r[r.length >> 1]; }), grow = now.map((r, k) => HAND.thick[n][k] / r);
+    const knots = [[0, 1], [0.5, grow[0]], [1.5, grow[1]], [2.4, grow[2]], [3, grow[2]]];
+    const move = (v) => { const q = local(v), l = onLine(q), i = Math.max(knots.findIndex(([u]) => u >= l.u), 1), [x, y] = [knots[i - 1], knots[i]], g = x[1] + (y[1] - x[1]) * step(x[0], y[0], l.u), p = l.m.map((m, k) => (m + (q[k] - m) * g - old[n][k]) * HAND.long[n]); return world([home[0] + p[0] * co - p[1] * si, home[1] + p[0] * si + p[1] * co, home[2] + p[2]]); };
+    for (const k of [1, 2, 3]) T[at0[`finger${n}-${k}.${s}`]] = move; for (const k of [1, 2, 3, 4]) for (const i of cube(n, k)) ids.set(i, move);
+  }
+  const next = new Map([...ids].map(([i, m]) => [i, m(V[i])]));
+  for (const i of allIds) { const list = Object.entries(W[i]).filter(([, w]) => w > 0), sum = list.reduce((t, [, w]) => t + w, 0); if (!list.some(([b]) => T[b])) continue; const o = [0, 0, 0]; for (const [b, w] of list) { const p = T[b] ? T[b](V[i]) : V[i]; p.forEach((v, k) => { o[k] += (v * w) / sum; }); } next.set(i, o); }
+  for (const [i, v] of next) V[i] = v;
+}
+for (const s of ['L', 'R']) gather(s);
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 for (let i = 0; i < W.length; i++) W[i] = {};
@@ -188,6 +214,10 @@ ids.forEach((i, k) => {
 const index = Uint16Array.from(Object.values(tris).flat());
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how].map((a) => Buffer.from(a.buffer))));
+// how much flesh each finger part has on its palm side, near its start, middle and end: the rig keeps that between bone and handle
+for (const s of ['L', 'R']) { const dot = (a, b) => a.reduce((t, v, k) => t + v * b[k], 0), wr = J(`wrist.${s}`), X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], up = X(less(J(`finger3-1.${s}`), wr), less(J(`finger5-1.${s}`), J(`finger2-1.${s}`))).map((v) => v * (s === 'L' ? -1 : 1));
+  for (const n of [2, 3, 4, 5]) for (const k of [1, 2, 3]) { const b = bones[at[`finger${n}-${k}.${s}`]], d = less(b.tail, b.head), dd = dot(d, d), flat = up.map((v, a) => v - (d[a] * dot(up, d)) / dd), l = Math.hypot(...flat), mine = bodyIds.filter((i) => (W[i][at[b.name]] ?? 0) > 0.5).map((i) => { const v = less(V[i], b.head); return [dot(v, d) / dd, dot(v, flat) / l]; });
+    b.flesh = [0.2, 0.5, 0.8].map((u) => { const q = mine.filter((x) => Math.abs(x[0] - u) < 0.17).map((x) => x[1]); return +Math.min(q.length ? Math.max(...q) : 0.01, HAND.thick[n][k - 1] * [1, 1.25, 1.45][k - 1]).toFixed(4); }); } }
 const foot = bodyIds.filter((i) => V[i][0] > 0 && V[i][1] < ankle);
 const span = (a) => [Math.min(...foot.map((i) => V[i][a])), Math.max(...foot.map((i) => V[i][a]))].map((v) => +v.toFixed(4));
 writeFileSync(join(OUT, 'body.json'), JSON.stringify({ license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, bones }) + '\n');

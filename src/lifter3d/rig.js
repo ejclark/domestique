@@ -28,7 +28,7 @@ export function makeRig(bones) {
     const bar = unit(add(row, mul(point, dot(unit(sub(p, i)), point) * 1.2))); // a handle lies a little across the palm: high under the first finger, lower under the last
     return {
       arm: { u, f, n: unit(cross(u, f)), l1: len(sub(E, S)), l2: len(sub(W, E)) },
-      hand: { point, row, palm, bar, hold: add(mul(point, len(sub(mid, W)) * 0.95), add(mul(palm, 0.031), mul(bar, 0.009))) },
+      hand: { point, row, palm, bar, hold: add(mul(point, len(sub(mid, W)) * 0.95), add(mul(palm, 0.037), mul(bar, s === 'L' ? 0.016 : 0.002))) },
       leg: { u: unit(sub(K, H)), f: unit(sub(A, K)), n: [1, 0, 0], l1: len(sub(K, H)), l2: len(sub(A, K)) },
     };
   };
@@ -39,34 +39,31 @@ export function makeRig(bones) {
   return rig;
 }
 
-/** How far a finger's middle line stays off the middle of a handle: the handle's radius and half the finger. */
-const CLEAR = 0.0225;
+/** The handle's radius, and how far skin gives where it is pressed on it, metres. */
+export const HANDLE = 0.0145, GIVE = 0.0008;
 /** The small sideways turn that brings a spread finger in beside the others. */
 function together(rig, s, n) {
   const { point, palm, bar } = rig[s].hand, aim = unit(add(unit(square(point, bar)), mul(point, 0.6))), d = unit(square(sub(rig.head(`finger${n}-2.${s}`), rig.head(`finger${n}-1.${s}`)), palm));
   return slerp(NONE, swing(d, aim), 0.9);
 }
-/** How far each joint of a finger bends to lie on a handle without going into it, degrees: each part turns in until it touches. */
+/** How far each joint of a finger bends to lie on a handle, degrees: the three bends that leave its flesh nearest the handle all along, going in counted far worse than standing off. */
 function wrapFinger(rig, s, n) {
-  const { bar, hold } = rig[s].hand, o = sign(s), W = rig.head(`wrist.${s}`), C = add(W, hold);
-  let p = rig.head(`finger${n}-1.${s}`), q = together(rig, s, n); const bend = [];
-  for (let k = 1; k <= 3; k++) {
-    const b = rig.bones[rig.at[`finger${n}-${k}.${s}`]], bone = sub(k < 3 ? rig.head(`finger${n}-${k + 1}.${s}`) : b.tail, b.head);
-    let best = 0;
-    for (let d = 0; d <= 105; d += 1) {
-      const v = turn(qmul(about(bar, o * d), q), bone); let near = Infinity;
-      for (let i = 1; i <= 6; i++) near = Math.min(near, len(square(sub(add(p, mul(v, i / 6)), C), bar)));
-      if (near >= (n === 5 ? CLEAR - 0.003 : CLEAR)) best = d; else if (d > 12) break;
-    }
-    bend.push(best); q = qmul(about(bar, o * best), q); p = add(p, turn(q, bone));
-  }
-  return bend;
+  const { bar, hold } = rig[s].hand, o = sign(s), C = add(rig.head(`wrist.${s}`), hold), first = together(rig, s, n);
+  const part = [1, 2, 3].map((k) => { const b = rig.bones[rig.at[`finger${n}-${k}.${s}`]]; return { bone: turn(first, sub(k < 3 ? rig.head(`finger${n}-${k + 1}.${s}`) : b.tail, b.head)), flesh: b.flesh }; }), start = square(sub(rig.head(`finger${n}-1.${s}`), C), bar);
+  const cost = (bend) => {
+    let p = start, all = 0, sum = 0;
+    part.forEach(({ bone, flesh }, k) => { all += bend[k]; const v = square(turn(about(bar, o * all), bone), bar); flesh.forEach((f, i) => { if (!k && !i) return; const e = (len(add(p, mul(v, 0.2 + 0.3 * i))) - HANDLE - f + GIVE) * 1000; sum += e < 0 ? 12 * e * e : e * e; }); p = add(p, v); });
+    return sum + 0.002 * ((bend[0] - 35) ** 2 + (bend[1] - 45) ** 2 + (bend[2] - 45) ** 2);
+  };
+  let best = [35, 45, 45], least = cost(best);
+  for (const by of [12, 6, 3, 1]) for (let n2 = 0, went = true; went && n2 < 40; n2++) { went = false; for (let i = 0; i < 27; i++) { const next = best.map((v, k) => clamp(v + by * ((Math.floor(i / 3 ** k) % 3) - 1), 0, 100)), c = cost(next); if (c < least - 1e-9) { least = c; best = next; went = true; } } }
+  return best;
 }
 
 /** The thumb's three turns when the hand is closed: across the palm, under the handle, its tip up against the first two fingers. */
 function wrapThumb(rig, s) {
   const { row, palm, point, hold } = rig[s].hand, W = rig.head(`wrist.${s}`), C = add(W, hold);
-  const goal = add(C, add(mul(palm, 0.036), add(mul(point, -0.004), mul(row, -0.012)))), under = add(C, add(mul(palm, 0.02), add(mul(point, -0.034), mul(row, -0.03))));
+  const goal = add(C, add(mul(palm, 0.024), add(mul(point, -0.0155), mul(row, -0.004)))), under = add(C, add(mul(palm, 0.008), add(mul(point, -0.034), mul(row, -0.034))));
   const names = [1, 2, 3].map((k) => `finger1-${k}.${s}`), q = [NONE, NONE, NONE], bone = names.map((n, k) => sub(k < 2 ? rig.head(names[k + 1]) : rig.bones[rig.at[n]].tail, rig.head(n)));
   const ends = () => { const p = [rig.head(names[0])]; q.forEach((r, k) => p.push(add(p[k], turn(r, bone[k])))); return p; };
   for (let i = 0; i < 40; i++) for (const k of [2, 1, 0]) {
