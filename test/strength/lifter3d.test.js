@@ -15,6 +15,7 @@ import * as lessons from '../../src/lifter3d/lessons.js';
 import { makeBody } from '../../src/lifter3d/stage.js';
 import { statSync } from 'node:fs';
 import { MUSCLES, SHEET } from '../../src/lifter3d/muscles.js';
+import { STROKES } from '../../tools/lifter3d/muscle.mjs';
 import { AREAS } from '../../src/strength/areas.js';
 
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20), low = undersides(body);
@@ -140,9 +141,15 @@ test('count the fingers: four apart on the handle and a thumb under them, both h
 });
 
 test('the shorts and socks are his own skin, so no bend can lift them off or let skin through', () => {
-  assert.deepEqual(Object.keys(body.info.parts), ['skin', 'hair', 'band'], 'no cloth of its own');
+  assert.deepEqual(Object.keys(body.info.parts), ['skin', 'band'], 'no cloth and no cap of its own: the band is there for whoever wants it');
   const { waist, hem, sock } = body.info.wear, knee = body.info.bones.find((b) => b.name === 'lowerleg01.L').head[1], ankle = body.info.bones.find((b) => b.name === 'foot.L').head[1];
   assert.ok(waist > hem.at[1] + 0.25 && hem.at[1] > knee + 0.08, 'from the waist to mid-thigh'); assert.ok(sock > ankle && sock < knee - 0.2);
+});
+
+test('nothing of the belly shows below the waistband: no muscle line and no light', () => {
+  const { waist, slope } = body.info.wear, low = (z) => waist - slope * (z - 0.02), belly = STROKES.filter((s) => s.on === 'front' && s.line.some((p) => p[1] < 1.2));
+  assert.ok(belly.length > 5); for (const s of belly) for (const p of s.line) assert.ok(p[1] > low(0.1), `a line runs down to ${p[1]}`);
+  for (const h of MUSCLES.core.front) for (const [, y] of h.edge) assert.ok(y > low(0.1), `the core's light runs down to ${y}`);
 });
 
 test('he is plain between the legs: the front of the shorts has no bump', () => {
