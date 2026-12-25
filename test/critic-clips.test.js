@@ -115,3 +115,15 @@ test('effort: where a rep is fastest and what stood still come from plain code, 
   assert.match(text, /not told which is newer/);
   assert.match(text, /"better"/);
 });
+
+test('joints: a back that never bends in a squat and hips out of place are caught by plain code, a measured person passes', async () => {
+  const { against, jointsPrompt } = await import('../tools/critic/joints.mjs');
+  const person = { leans: [[0, 0, 0], [6, 14, 22], [10, 27, 38]], hips: [[0.087, 0, 0], [-0.087, 0, 0]], front: 0.068, fold: 85, stands: true };
+  assert.deepEqual(against(person), []);
+  const said = (o) => against({ ...person, ...o }).join(' ');
+  assert.match(said({ leans: [[2, 1, 0], [28, 27, 26]] }), /one block: the low back bends 0 degrees.*above the waist bends 0/);
+  assert.equal(said({ leans: [[2, 1, 0], [28, 27, 26]], fold: 20 }), '', 'the numbers are about squats, so a curl is not held to them');
+  assert.match(said({ hips: [[0.106, 0, 0], [-0.106, 0, 0]] }), /106 mm out.*too far out/);
+  assert.match(said({ front: 0.117 }), /49 mm too far back/);
+  assert.match(jointsPrompt({ id: 'goblet-squat', dir: '/x', out: '/x/a.json' }), /goblet squat[\s\S]*"knew"/);
+});
