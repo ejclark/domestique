@@ -5,7 +5,7 @@
   The flow is a metro map: each line's stops in the order they wait on each other, left to right (col 0 built, 1 now, 2 waits for that), a meeting point (col 3) and an end (col 4).
   A stop's line is solid once it is done and dashed until then. judge: what checks that piece, drawn beside the line and never in it. holding: true marks the one thing holding up the most.
   flow.settled lists the ids of touch points that are over: they leave his "next" by themselves.
-  New data never moves what someone is reading: a changed state is swapped where it stands; anything that would move things waits for a key (R), or for the map to be opened again.
+  New data changes nothing on the screen: it waits until the map is opened again, turned (T) or asked for (R). Only a change to his own layer in this browser draws at once.
   Tonight has two lanes: You, what he does or decides, and Being built. A thing with no time in the data goes under "Tonight, no set time": never invent one. by: true = done by then, so it sits above its line.
   What is his own is never in the data, which is public: his lane, his days and tonight's hours come from this browser alone,
   localStorage "map-you": { "stops": [..], "goals": [..], "at": [the column each public stop becomes], "name": "..", "flow": { "names": { "<id of an end>": ".." }, "notes": { the same }, "touch": [his touch points, soonest first: { "id", "text", "when" or "now": true, "takes", "unlocks", "blocks": true if work waits on it, "at": [line id, the stop it follows] }] }, "night": { "you": [..], "marks": [..], "quiet": { "text": ".." } } }.
@@ -67,11 +67,10 @@ footer svg.s{width:1.4em;height:1.4em}
 .hold{transform:translate(-50%,-100%);background:#fff;color:#0a0f1c;border-radius:.35em;padding:.2em .55em;font-weight:800;white-space:nowrap}
 .hold::after{content:"";position:absolute;left:50%;top:100%;margin-left:-.5em;border:.5em solid transparent;border-top-color:#fff}
 .judge{background:linear-gradient(#050a16 1.2em,transparent 0);transform:translate(-50%,-100%);white-space:nowrap;color:#c3cde4;font-weight:500;padding-bottom:.55em}.judge::after{content:"";position:absolute;left:50%;bottom:0;height:.5em;border-left:2px solid #8494bb}
-#fresh{color:#22000f;background:var(--now);border-radius:.35em;padding:0 .5em;font-weight:700}
 #now{position:absolute;left:0;right:0;border-top:4px solid var(--now);z-index:1;pointer-events:none}
 #now b{position:absolute;left:0;top:50%;transform:translateY(-50%);margin-top:-2px;background:var(--now);color:#22000f;border-radius:.35em;padding:.15em .35em;line-height:1;white-space:nowrap}
 </style></head><body>
-<header><h1></h1><span id="flip"></span><span id="fresh" hidden>Newer map: press R</span><div id="you">Needs you: <b></b></div></header>
+<header><h1></h1><span id="flip"></span><div id="you">Needs you: <b></b></div></header>
 <main style="min-height:0"></main>
 <footer></footer>
 <script>{
@@ -167,7 +166,7 @@ function draw(){
  $('footer').replaceChildren(...KEY.filter(([s])=>s!=='yours'||m.goals).map(([s,t])=>el('span','',shape(s),s==='yours'?m.name??t:t)),Object.assign(el('span','','As of '+m.asOf),{id:'at'}));
  shown={flow,tonight,week}[v](m);$('main').replaceChildren(shown);shown.place?.();shown.tick?.();
 }
-const take=()=>{if(waiting)data=waiting;waiting=null;$('#fresh').hidden=true;};
+const take=()=>{if(waiting)data=waiting;waiting=null;};
 const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}const k=e.key.toLowerCase();if(!'tr'.includes(k)||e.metaKey||e.ctrlKey||e.altKey||!data)return;take();
  if(k==='t'){const on=views();view=on[(on.indexOf(view)+1)%on.length];const w=up??window;if(/^#map/.test(w.location.hash)||!up)w.history.replaceState(null,'','#map-'+view);}draw();};
 // the pointer hides once it is still, so it never sits on the words
@@ -181,10 +180,9 @@ const withMine=(m,own)=>{let o;try{o=JSON.parse(own);}catch{return m;}
  const n=o.stops?.length??m.stops.length,to=o.at??m.stops.map((_,i)=>i===m.stops.length-1?n-1:i);
  return{...m,...(o.name&&{name:o.name}),...(m.flow&&{flow:{...m.flow,touch:o.flow?.touch,ends:m.flow.ends.map(e=>({...e,text:o.flow?.names?.[e.id]??e.text,note:o.flow?.notes?.[e.id]??e.note}))}}),...(o.needsYou&&{needsYou:o.needsYou}),...(o.stops&&{stops:o.stops}),...(o.goals&&{goals:o.goals}),
   lanes:m.lanes.map(l=>({...l,items:l.items.map(x=>({...x,at:o.stops?to[x.at]:x.at}))})),...(m.night&&{night:{...m.night,...o.night}})};};
-// what stands where, without what may change in place: a state, a note, the time it is from
-const places=m=>JSON.stringify(m,(k,v)=>['state','note','asOf','needsYou','holding','settled'].includes(k)?undefined:v);
-let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text(),own=mine();if(t+own===last)return;
+// new data shows nothing by itself, not even that it came: he reads what is up. It is there the next time the map is opened, or turned (T), or asked for (R)
+let last='',owned=null;const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text(),own=mine();if(t+own===last)return;
  const m=withMine(JSON.parse(t),own);last=t+own;
- if(!data||places(m)===places(data)){data=m;waiting=null;$('#fresh').hidden=true;draw();}else{waiting=m;$('#fresh').hidden=false;}}catch{}};
+ if(!data||own!==owned){data=m;waiting=null;owned=own;draw();}else waiting=m;}catch{}};
 load();setInterval(load,5000);setInterval(()=>shown?.tick?.(),10000);
 }</script></body></html>
