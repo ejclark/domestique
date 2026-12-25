@@ -12,10 +12,11 @@
  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
+ *             again: with no pain there, the lesson's own fix is the answer
  *             hit: the muscle the lift is for.  next: { right, why, src } the cue for next time.  joint: the area (areas.js) to ask about pain
  */
-const BACK = { id: 'low-back', name: 'Lower back', words: /\b(low(er)? back|back|spine)\b/, joint: 'back' };
-const KNEE = { id: 'knee', name: 'Knee', words: /\bknees?\b/, joint: 'legs' };
+const BACK = { id: 'low-back', name: 'Lower back', words: /\b(low(er)? back|back|spine)\b/, joint: 'back', again: true };
+const KNEE = { id: 'knee', name: 'Knee', words: /\bknees?\b/, joint: 'legs', again: true };
 
 export const LESSONS = {
   'db-hip-thrust': {
@@ -38,7 +39,7 @@ export const LESSONS = {
     ],
   },
   'sl-rdl': {
-    wrong: 'Back rounds to reach down', cue: 'avoid', why: 'Then the stretch is in your thigh, not your back.', risk: 'low back', look: 'low back',
+    wrong: 'Back rounds to reach down', right: 'Hips back, stop before back rounds', why: 'Then the stretch is in your thigh, not your back.', risk: 'low back', look: 'low back',
     src: ['ace-single-leg-rdl', 'coach-single-leg', 'outside-single-leg', 'kingma-lift-2006', 'lee-rdl-2018'],
     felt: [
       BACK,
@@ -52,7 +53,7 @@ export const LESSONS = {
     felt: [
       { id: 'belly', name: 'Belly', words: /\b(abs?|belly|stomach|core|tummy)\b/, hit: true },
       { id: 'hips', name: 'Front of hips', words: /\b(hip flexors?|hips?|thighs?)\b/, next: { right: 'Knees stay bent, over your hips', why: 'Long legs give the work to your hips.', src: ['ace-reverse-crunch'] } },
-      BACK,
+      { ...BACK, again: false },
     ],
   },
   'calf-raise': {

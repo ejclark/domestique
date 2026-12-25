@@ -85,7 +85,7 @@ for (const ex of Object.keys(LESSONS)) {
 }
 
 test('Friday\'s five cues, word for word: the ones the readers read', () => {
-  assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Stop before your back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
+  assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Hips back, stop before back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
 });
 
 test('red is one small spot on the joint at risk, only in the mistake; a ring only ever means "like this"', () => {

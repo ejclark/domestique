@@ -140,7 +140,8 @@ const scenario = (size, voice) => ({ name: `new lifts, ${size}, ${voice ? 'by vo
     }
     check(Object.keys(seen).length === 5, `lessons: ${Object.keys(seen)}`);
     for (const [id, tones] of Object.entries(seen)) check(tones.join(' ').startsWith('wrong right why right'), `${id}: ${tones}`);
-    const says = await p.evaluate('rehearsal.says.map((x) => x.text).join("\\n")');
+    const says = await p.evaluate('rehearsal.says.map((x) => `${Math.round((x.at - ' + FRI + ') / 1000)} s: ${x.text}`).join("\\n")');
+    if (opt('--shots')) writeFileSync(join(opt('--shots'), `${size}-${voice ? 'voice' : 'taps'}-said.txt`), says);
     // done twice before: nothing at all
     await open(store(voice, Object.keys(LESSONS)));
     await run(20000);

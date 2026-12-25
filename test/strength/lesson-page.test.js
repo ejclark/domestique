@@ -66,7 +66,7 @@ test('after its last set: where they felt it, by voice; the answer comes back in
   await say('mostly my thigh');
   await wait(4);
   assert.equal($('ask-box').hidden, true);
-  assert.equal(heardSaid(/^Next time: only your ankle moves\.$/).length, 1);
+  assert.equal(heardSaid(/^One-leg calf raise, next time: only your ankle moves\.$/).length, 1);
   assert.deepEqual(JSON.parse(storage.get(K.liftBody)).felt, [{ at: FRI + JSON.parse(storage.get(K.liftBody)).felt[0].at - FRI, ex: 'calf-raise', where: 'thigh' }]);
 });
 

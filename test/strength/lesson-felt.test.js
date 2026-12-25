@@ -33,7 +33,7 @@ test('the muscle it is for: said in three words, kept, and over', () => {
 test('somewhere else: what to change next time, in the words the next lesson uses', () => {
   const g = ask('db-hip-thrust');
   g.q.hear('mostly the back of my thighs');
-  assert.deepEqual(g.said, ['Next time: bring your feet closer.']);
+  assert.deepEqual(g.said, ['Hip thrust, next time: bring your feet closer.']);
   assert.equal(lastFelt(g.storage, 'db-hip-thrust').where, 'back-thigh');
 });
 
@@ -66,7 +66,11 @@ test('a joint: the pain question with the place filled in, one yes or no, and wh
   const n = ask('db-hip-thrust');
   n.q.tap('low-back');
   n.q.tap('not');
-  assert.deepEqual([n.said, n.changed], [['Okay.'], null]);
+  assert.deepEqual([n.said, n.changed], [['Hip thrust, next time: stop flat like a table.'], null], 'no pain, but the back did the work: the same fix again');
+  const c = ask('reverse-crunch');
+  c.q.tap('low-back');
+  c.q.tap('not');
+  assert.deepEqual(c.said, ['Okay.']);
 });
 
 test('what hurt this morning was fitted this morning: the same answer again changes nothing twice', () => {
