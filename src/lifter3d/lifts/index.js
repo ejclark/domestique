@@ -13,6 +13,7 @@
  *   muscles   what lights up (../muscles.js); work(solved, k) 0..1: how hard, for the green
  *   lights    'L' or 'R' when only that side works and lights up
  *   still     what must not move: 'feet', 'hips', 'trunk', 'elbows'
+ *   sideways  true when he leans to his near side (near: 'L' or 'R'), so the sheet's lean is read that way
  *   stands    true when only his feet hold him up (his balance is checked)
  *   turned    { by, at: [x, z] } when he works across the bench: write the pose facing -x, the whole of him is turned last (spin)
  *   camera    { side?, three?, front? } where a camera looks from, when the usual one hides something
@@ -20,7 +21,7 @@
  */
 export const LIFTS = {};
 const FILES = [
-  'band-pull-apart', 'band-row', 'bodyweight-squat', 'calf-raise', 'calf-raise-bw', 'close-press', 'cs-row', 'curl', 'db-bench', 'db-hip-thrust', 'dead-bug', 'ez-curl', 'ez-floor-press', 'ez-hip-thrust', 'ez-ohp', 'ez-rdl', 'ez-row', 'face-pull', 'floor-press', 'glute-bridge', 'goblet-squat', 'hammer-curl', 'incline-curl', 'incline-press', 'kickback', 'lateral-raise', 'leg-curl', 'leg-extension', 'ohp', 'push-up', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge', 'rfe-1half', 'rfe-split-squat', 'row', 'seated-ohp', 'sl-rdl', 'split-squat', 'triceps',
+  'band-curl', 'band-lateral-raise', 'band-pull-apart', 'band-row', 'bodyweight-squat', 'calf-raise', 'calf-raise-bw', 'close-press', 'cs-row', 'curl', 'db-bench', 'db-hip-thrust', 'dead-bug', 'ez-curl', 'ez-floor-press', 'ez-hip-thrust', 'ez-ohp', 'ez-rdl', 'ez-reverse-curl', 'ez-row', 'face-pull', 'floor-press', 'glute-bridge', 'goblet-squat', 'hammer-curl', 'incline-curl', 'incline-press', 'kickback', 'lateral-raise', 'lean-lateral-raise', 'leg-curl', 'leg-extension', 'ohp', 'preacher-curl', 'push-up', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge', 'rfe-1half', 'rfe-split-squat', 'row', 'seated-ohp', 'skull-crusher', 'sl-rdl', 'split-squat', 'triceps',
 ];
 /** Load every lift's file. */
 export async function loadLifts(ids = FILES) { for (const id of ids) LIFTS[id] ??= (await import(`./${id}.js`)).default; return LIFTS; }

@@ -28,6 +28,8 @@ export function edges(g, w) {
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];
   if (g.kind === 'toes') return [...w.feet, ...w.hands]; // so the picture has room for feet and empty hands in the air
   if (g.kind === 'post') return [[g.x, 0, g.z ?? 0], [g.x, g.y + 0.2, g.z ?? 0]];
+  if (g.kind === 'slope') return [[...g.from, g.wide / 2], [...g.from, -g.wide / 2], [...g.to, g.wide / 2], [g.post, 0, 0.2], [g.post, 0, -0.2]];
+  if (g.kind === 'frame') return [[g.x ?? 0, 0, g.z], [g.x ?? 0, 1.75, g.z]];
   if (g.kind === 'plate') return [-0.225, 0.225].flatMap((d) => [[w.at[0] + d, 0, w.at[2]], [w.at[0], 0, w.at[2] + d]]);
   return [];
 }
