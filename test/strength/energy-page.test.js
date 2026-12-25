@@ -34,7 +34,7 @@ test('after a workout: it is already saved, one tap rates it, another number rep
   mock.timers.tick(1000);
   tap(4);
   assert.deepEqual(rated(), [{ at: sessions()[0].at, n: 4 }]);
-  assert.match($('energy').textContent, /this phone only/);
+  assert.match($('energy').textContent, /this device only/);
   tap(2);
   assert.deepEqual(rated().map((e) => e.n), [2]);
   tap(2);

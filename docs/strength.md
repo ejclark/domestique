@@ -122,7 +122,7 @@ rest once there's breath. Talk over it any time.
   number that could be pounds or reps ("let's do 10") gets "Is that pounds or reps?", and over 20 is never taken for reps unless it says so. "20 pounds" just
   after the buddy said it is taken for the speaker, not the lifter.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
-- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
+- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and End workout (it asks once, over the whole screen) all
   still work by hand.
 
 ### Knowing the limits (ADR 0081)
@@ -195,7 +195,7 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
 
 ## Known gaps (explore)
 - A workout under way is kept on the phone (`src/strength/open-lift.js`, ADR 0052): if Chrome closes the page, it opens on
-  Resume, Done or New workout. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
+  Carry on, End workout or Delete it. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
 - `npm run audit` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
   workout, and a walk through each day that fails if a screen scrolls (`tools/deploy-shots/lift.mjs`).
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers

@@ -251,14 +251,19 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
 test('Finish saves the session by day and moves the logged lift on; after 1 set of 22 the day is still to do', () => {
   $('finish').click();
   assert.equal($('summary').hidden, true, 'one tap only asks');
-  assert.equal(text('finish'), 'Tap again to end');
-  $('finish').click();
+  assert.equal($('sure').hidden, false);
+  assert.equal(`${text('sure-title')} ${text('sure-sub')}`, 'End here? 1 of 22 sets done.');
+  assert.match(text('sure-go'), /^End workout\s*Your set is kept$/, 'the button says what becomes of the set');
+  $('sure-stay').click();
+  assert.deepEqual([$('sure').hidden, $('live').hidden], [true, false], 'Keep going: nothing happened');
+  $('finish').click(); $('sure-go').click();
+  assert.equal($('sure').hidden, true);
   assert.equal($('summary').hidden, false);
   const saved = JSON.parse(storage.get(KEY));
   assert.equal(saved.sessions.length, 1);
   assert.equal(saved.sessions[0].dayId, 'f3a');
   assert.deepEqual(saved.lifts['split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
-  assert.match(text('sum-saved'), /Saved on this phone/);
+  assert.match(text('sum-saved'), /Saved on this device/);
   $('again').click();
   assert.match(text('today-title'), /^Today · Day A/);
   assert.doesNotMatch(text('week'), /done ✓/);

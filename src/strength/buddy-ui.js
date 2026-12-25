@@ -10,6 +10,7 @@ import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
+import { WRAP_LINE } from './buddy-words.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
@@ -22,6 +23,9 @@ export function pickLine({ on, key, ears }) {
   return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
 }
 
+/** After the workout the coach asks what should change: the button that says nothing should. */
+const WRAP_NO = 'Nothing';
+
 const TROUBLE = {
   blocked: 'Mic blocked. Allow it for this page in Chrome. The buttons still work.',
   'no-mic': "Chrome can't get the mic. A call or another app may have it. The buttons still work.",
@@ -33,6 +37,7 @@ const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
+  if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: `Say it, like “${v.named ? 'coach, ' : ''}the rests are too long”` }; // the summary says the rest: this is the one thing it asks
   const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says'}. Not your day? “Go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
@@ -110,13 +115,13 @@ export function setupBuddy({ storage, voice, wanted }) {
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
     const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
-    b.textContent = wrap ? 'Stop' : '';
+    b.textContent = wrap ? WRAP_NO : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
     const m = micSwitch(buddy.view(), mic);
     b.dataset.state = m.state;
     b.dataset.sign = m.sign;
     b.title = wrap ? '' : m.label;
-    b.setAttribute('aria-label', wrap ? 'Stop' : m.label);
+    b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
     const { heardAt } = buddy.view();
     if (heardAt !== pulsed) b.classList.toggle('ping', heardAt !== null && Date.now() - heardAt < 1000); // got that
     if (heardAt !== null && Date.now() - heardAt >= 1000) pulsed = heardAt;

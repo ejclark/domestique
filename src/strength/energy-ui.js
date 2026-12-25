@@ -33,7 +33,7 @@ export function setupEnergy({ storage, host }) {
         const kept = rateEnergy(storage, workout.at, next);
         if (kept) picked = next;
         for (const [i, x] of buttons.entries()) x.setAttribute('aria-pressed', String(ENERGY.steps[i] === picked));
-        said.textContent = !kept ? 'Not saved: this phone has no room for it.' : picked ? 'Kept on this phone only. Tap it again to take it off.' : 'Taken off.';
+        said.textContent = !kept ? 'Not saved: this device has no room for it.' : picked ? 'Kept on this device only. Tap it again to take it off.' : 'Taken off.';
       });
       b.setAttribute('aria-pressed', 'false');
       return b;

@@ -194,7 +194,7 @@ export const WALKS = [
     await h.run(3);
     await h.tap('finish');
     await snap('end-sure', 'You have to stop early and pressed End workout.');
-    await h.tap('finish'); await h.run(2);
+    await h.tap('sure-go'); await h.run(2);
     await snap('finish-early', 'You stopped after a few sets.');
   } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
@@ -233,8 +233,11 @@ export const WALKS = [
     await h.run(8);
     await p.again(3 * 3600);
     await snap('left-open', 'The page closed in the middle of a workout three hours ago. You open it again.');
+    await h.tap('open-drop');
+    await snap('left-open-delete', 'You pressed Delete it.');
+    await h.tap('sure-stay');
     await h.tap('open-go'); await h.run(3);
-    await snap('resumed', 'You pressed Resume.');
+    await snap('resumed', 'You pressed Carry on.');
   } },
 ];
 

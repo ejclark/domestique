@@ -1,0 +1,143 @@
+/* The workout stops (src/strength/still-ui.js) and the workout is over (src/strength/summary-ui.js), in the lifting page's language: strength.css.
+   (finish.css is the ride's.) Lime = good work and the button to press first, cyan = what next time brings, amber = lost, or lighter next time. */
+
+/* ---------- it stops: paused, "End here?", a workout left open ---------- */
+/* One screen: where they were on the left, as its picture; on the right the words, the sets as marks, and a button for each way on, which says what it does */
+.st-stopped { position: fixed; inset: 0; z-index: 29; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; padding: 20px 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); overflow: auto; }
+.st-stopped[hidden] { display: none; }
+.st-lift .st-stopped h1 { margin: 0; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; }
+.st-stop-sub { margin: 10px 0 0; font: 600 18px/1.35 var(--font-text); }
+.st-stop-sub:empty { display: none; }
+.st-stopped .st-track { height: 14px; margin: 14px 0 0; }
+.st-stopped .st-mark { height: 12px; border-radius: 4px; }
+.st-stop-pic { grid-row: 2; min-height: 0; }
+.st-stop-pic svg { display: block; width: 100%; height: 100%; }
+.st-stop-pic svg > rect:first-child { fill: none; stroke: none; }
+.st-where { display: grid; margin: 18px 0 0; }
+.st-where-set { font: 600 17px/1.2 var(--font-text); color: var(--text); }
+.st-where-name { font: 700 28px/1.1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.st-where-do { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.st-where-do .st-n { font-size: 46px; line-height: 1; letter-spacing: -0.03em; }
+.st-where-do .st-load-mark { --tall: 42px; align-self: end; margin-left: 14px; }
+.st-ways { grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.st-lift .st-ways button { display: grid; align-content: center; gap: 2px; min-height: 68px; padding: 8px 10px; border-radius: 18px; line-height: 1.15; font-size: 19px; }
+.st-lift .st-ways button.st-primary { grid-column: 1 / -1; min-height: 80px; font: 700 26px/1.1 var(--font-num); }
+.st-lift .st-ways:has(> button[hidden]) > button:last-child, .st-lift #sure button { grid-column: 1 / -1; } /* one quiet button has the row to itself */
+.st-ways small { font: 600 15px/1.2 var(--font-text); color: var(--text); }
+.st-ways .st-primary small { color: inherit; }
+/* Something is thrown away: staying is the big one, and what it costs is in the caution colour */
+.st-ways #open-drop small, .st-lift #sure[data-loses="true"] #sure-go { color: var(--warn); }
+.st-lift #sure[data-loses="true"] #sure-go { order: 2; border-color: var(--warn); }
+.st-stopped:not(:has(> .st-stop-pic:not([hidden]))) { grid-template-rows: minmax(0, 1fr) auto; row-gap: 24px; }
+.st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > .st-stop-say { align-self: end; } /* no picture: the words stand by the buttons */
+.st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > .st-ways { grid-row: 2; }
+/* The microphone still stands where it always does: it can carry the workout on */
+.st-lift main:has(> #still:not([hidden])) > .st-buddy { position: relative; z-index: 30; background: var(--bg); }
+.st-lift main:has(> .st-buddy:not([hidden])) > #still { bottom: 72px; }
+
+/* A workout the page closed on stands alone on the start screen until they say what becomes of it. A part of the page, not over it, so word of a new version stays in reach */
+#pick[data-open="true"] > :not(#open-lift) { display: none; }
+#open-lift { position: static; padding: 0; background: none; height: calc(100dvh - 54px); }
+body.st-lift:has(#open-lift:not([hidden])):has(#pick:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
+
+/* ---------- it is over ---------- */
+#summary[data-any="false"] > :is(.st-did, .st-sum-lifts) { display: none; }
+.st-did { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 22px; margin: 14px 0 18px; }
+.st-did-body { display: flex; gap: 6px; height: 176px; }
+.st-did-body .st-bm { width: auto; }
+.st-did-body .st-bm [data-tone="full"] { fill: var(--ok); }
+.st-did-body .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--ok) 45%, var(--bg)); }
+.st-did-facts { display: grid; margin: 0; }
+.st-did-facts .st-cell { display: block; white-space: nowrap; }
+.st-did-facts .st-n { font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; }
+.st-did-facts .st-cell:first-child .st-n { font-size: 64px; line-height: 0.95; }
+#sum-left { color: var(--text); }
+#sum-up { margin: 20px 0 8px; font: 700 19px/1.3 var(--font-text); color: var(--strong); }
+#sum-up:empty, #sum-left:empty { display: none; }
+#sum-lifts { list-style: none; padding: 0; margin: 0; }
+/* A lift a line: what it is, what was done, and the mark for next time */
+#sum-lifts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; padding: 9px 0; border-top: 1px solid var(--rule); }
+#sum-lifts b { grid-column: 1 / 3; color: var(--strong); font: 700 17px/1.15 var(--font-num); }
+.st-lift-reps { grid-row: 2; font: 700 19px/1.2 var(--font-num); color: var(--text); }
+#sum-lifts .st-load-mark { grid-row: 2; justify-self: start; --tall: 26px; }
+#sum-lifts .st-load-pic { overflow: visible; }
+.st-lift-next { grid-area: 1 / 3 / 3 / 4; display: flex; align-items: center; gap: 7px; font: 700 20px/1.1 var(--font-num); color: var(--mark-cyan); }
+.st-lift-next svg { flex: none; width: 20px; height: 20px; }
+.st-lift-next[data-to="up"] { color: var(--ok); }
+.st-lift-next[data-to="same"] { color: var(--text); }
+.st-lift-next[data-to="down"] { color: var(--warn); }
+.st-lift .st-sum-out { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 6px; }
+.st-lift .st-sum-out button { width: 100%; min-height: 68px; font: 700 24px var(--font-num); border-radius: 18px; }
+.st-saved { margin: 6px 0 0; text-align: center; font: 600 15px/1.35 var(--font-text); color: var(--text); }
+.st-saved[data-failed="true"] { color: var(--warn); font-size: 18px; text-align: left; }
+.st-lift #buddy-report button.st-primary { background: transparent; color: var(--strong); border-color: var(--rule); } /* one filled button a screen */
+#sum-more { margin-top: 10px; }
+#summary[data-any="false"] > #sum-more:not(:has(> #buddy-report:not([hidden]))) { display: none; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  .st-stopped { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 34px; padding: 26px 30px 24px; }
+  .st-stop-say { grid-column: 2; align-self: center; }
+  .st-stop-pic { grid-area: 1 / 1 / 3 / 2; }
+  .st-ways { grid-column: 2; grid-row: 2; }
+  .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) { grid-template-columns: minmax(0, 560px); justify-content: center; align-content: center; grid-template-rows: auto auto; row-gap: 26px; }
+  .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > * { grid-column: 1; }
+  .st-lift .st-stopped h1 { font-size: 48px; }
+  .st-lift #open-lift h1 { font-size: 40px; }
+  .st-lift .st-stopped:has(> .st-stop-pic) .st-ways button { min-height: 58px; }
+  .st-lift .st-stopped:has(> .st-stop-pic) .st-ways button.st-primary { min-height: 68px; }
+  .st-stop-sub { margin-top: 6px; }
+  .st-where { margin-top: 14px; }
+  .st-where-do { margin-top: 4px; }
+  .st-lift main:has(> #still:not([hidden])) > .st-buddy { position: absolute; background: none; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #still { bottom: 0; }
+  .st-lift main:has(> #pick:not([hidden]) > #open-lift:not([hidden])) { padding-bottom: 10px; }
+  #open-lift { height: calc(100 * var(--dvh) - 24px); padding: 16px 6px 14px; }
+
+  /* What you did on the left, with the question and the way out; each lift on the right, all of them at once */
+  .st-lift main:has(> #summary:not([hidden])) { max-width: none; box-sizing: border-box; min-height: calc(100 * var(--dvh) - 1px); padding: 10px 20px 8px; }
+  body.st-lift:has(#summary:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; } /* one place that scrolls, not the page around it too */
+  .st-lift #summary:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.26fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 34px; align-items: start; }
+  .st-lift #summary > * { grid-column: 1 / -1; }
+  .st-lift #summary > :is(#sum-title, .st-did, .st-energy, .st-sum-out) { grid-column: 1; }
+  #summary > .st-sum-lifts { grid-area: 1 / 2 / 5 / 3; }
+  .st-lift #summary > #sum-title { font-size: 34px; margin: 0; }
+  .st-did { margin: 10px 0 14px; }
+  .st-did-body { height: 158px; }
+  .st-lift .st-energy h2 { margin: 0 0 6px; font-size: 17px; }
+  .st-lift .st-energy-row button { min-height: 46px; font-size: 22px; }
+  .st-lift .st-energy .st-sub { display: none; }
+  .st-lift .st-sum-out { position: static; padding: 10px 0 0; align-self: end; }
+  #sum-more { margin-top: 6px; }
+  .st-lift #sum-more > summary { padding: 10px 4px 0; }
+  .st-lift .st-sum-out button { min-height: 54px; }
+  #sum-up { margin: 4px 0 8px; }
+  #sum-lifts li { grid-template-columns: minmax(0, 1fr) auto 104px 92px; column-gap: 12px; min-height: 58px; box-sizing: border-box; padding: 3px 0; }
+  #sum-lifts[data-many="true"] li { min-height: 43px; }
+  #sum-lifts[data-many="false"] :is(b, .st-lift-reps) { font-size: 19px; }
+  #sum-lifts :is(b, .st-lift-reps, .st-load-mark, .st-lift-next) { grid-area: auto; margin: 0; }
+  #sum-lifts .st-load-mark { --tall: 27px; }
+  .st-lift main:has(> #summary:not([hidden])) > .st-buddy { flex-basis: 52px; height: 52px; margin: 4px -20px 0; padding: 4px 20px 0; }
+}
+/* A phone on its side: a third of the height, so the marks go and everything is a size smaller */
+@media (orientation: landscape) and (max-height: 420px) {
+  .st-stopped, #open-lift { padding: 10px 16px; row-gap: 8px; }
+  #open-lift { padding: 0; height: calc(100 * var(--dvh) - 20px); }
+  .st-stopped:has(> .st-stop-pic:not([hidden])) .st-track { display: none; }
+  .st-lift .st-stopped h1, .st-lift #open-lift h1 { font-size: 30px; }
+  .st-stop-sub { margin-top: 2px; font-size: 16px; }
+  .st-where { margin-top: 6px; }
+  .st-where-name { font-size: 22px; }
+  .st-where-do .st-n { font-size: 34px; }
+  .st-where-do .st-load-mark { --tall: 32px; }
+  .st-lift .st-stopped .st-ways button { min-height: 48px; padding: 4px 8px; font-size: 17px; }
+  .st-lift .st-stopped .st-ways button.st-primary { min-height: 54px; font-size: 21px; }
+  .st-ways small { font-size: 14px; }
+  .st-lift #summary > #sum-title { font-size: 28px; }
+  .st-did { margin: 4px 0 6px; }
+  .st-did-body { height: 88px; }
+  .st-did-facts .st-n { font-size: 22px; }
+  .st-did-facts .st-cell:first-child .st-n { font-size: 40px; }
+  .st-lift .st-sum-out { padding: 4px 0 0; }
+  .st-lift .st-sum-out button { min-height: 48px; }
+  .st-saved { margin: 2px 0 0; }
+}

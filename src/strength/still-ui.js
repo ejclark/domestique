@@ -1,18 +1,84 @@
 /**
- * Nobody has finished the set, or come back from the rest, in a good while (session.js, still): the whole screen says it is
- * paused and what it kept, with the two ways on. The same two by voice: buddy-commands.js.
+ * The workout stops, and one screen says where it stands and what each way on does: "Paused" when nobody has finished the set
+ * or come back from the rest in a good while (session.js, still), "End here?" before a workout ends for good, and a workout the
+ * page closed on (open-lift.js, drawn by main.js with the same parts). Three screens, one look, one word for each way: Carry on, End workout.
+ * The same two by voice: buddy-commands.js.
  */
-const $ = (id) => document.getElementById(id);
+import { cardSvg, repBox } from './card.js';
+import { moveFor } from './technique.js';
+import { loadSvg } from './load-ui.js';
+import { setMarks } from './live-ui.js';
+import { targetText } from './words.js';
 
-/** What stands on it. @param {{setsDone: number, setsTotal: number, phase: string}} v session.view() */
-export function stillWords(v) {
-  const kept = v.setsDone === 0 ? 'Nothing is lost.' : `Your ${v.setsDone === 1 ? 'set is' : `${v.setsDone} sets are`} kept.`;
+const $ = (id) => document.getElementById(id);
+const el = (tag, className, ...kids) => {
+  const n = Object.assign(document.createElement(tag), { className });
+  n.append(...kids);
+  return n;
+};
+
+const sets = (n) => `${n} set${n === 1 ? '' : 's'}`;
+/** What ending does with the sets so far, on the button that does it. */
+export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets are`} kept` : 'No sets to keep yet');
+
+/** What stands on Paused. @param {{setsDone: number, setsTotal: number, phase: string, step: object, next: object|null}} v session.view() @param {string} [say] what the microphone waits for, when it hears */
+export function stillWords(v, say = '') {
+  const set = v.phase === 'set';
   return {
     title: 'Paused',
-    sub: `Nothing moved for a while, so the clock stopped. ${kept}`,
-    go: v.phase === 'set' ? 'Carry on: this set again' : 'Carry on',
-    done: v.phase === 'set' ? 'I did this set' : '',
+    sub: `Nothing moved, so the clock stopped.${say ? ` Say “${say}”.` : ''}`,
+    go: ['Carry on', set ? 'This set again' : ''],
+    done: set ? ['I did this set', `All ${v.step.reps} reps`] : null,
+    end: ['End workout', keptWord(v.setsDone)],
   };
+}
+
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v */
+export const endWords = (v) => ({
+  title: 'End here?',
+  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.`,
+  go: ['End workout', keptWord(v.setsDone)],
+  stay: ['Keep going', ''],
+});
+
+/** Before the sets of an open workout are thrown away. @param {number} n */
+export const dropWords = (n) => ({
+  title: n ? `Delete ${sets(n)}?` : 'Delete it?',
+  sub: n ? 'They are gone for good, and your weights stay as they were.' : 'Nothing was lifted in it yet.',
+  go: ['Delete', ''],
+  stay: ['Keep it', ''],
+});
+
+/** A way on: what it is, and small under it what it does. @param {HTMLElement} b @param {[string, string]|null} words */
+export function way(b, words) {
+  b.hidden = !words;
+  if (words) b.replaceChildren(el('b', '', words[0]), ...(words[1] ? [el('small', '', words[1])] : []));
+}
+
+/** The sets as marks, those done filled in. The same marks as over the lift. */
+export function drawMarks(host, { steps, i, phase }) {
+  host.replaceChildren(...setMarks(steps, i, phase).map((g) => el('span', 'st-marks', ...g.map((m) => {
+    const mark = el('i', 'st-mark');
+    mark.dataset.at = m;
+    return mark;
+  }))));
+}
+
+/** Which lift, which set, how many and how heavy: what "carry on" goes back to, with its picture. @param {HTMLElement} pic @param {HTMLElement} words @param {object|null} step */
+export function drawWhere(pic, words, step, kit) {
+  const move = step && moveFor(step.ex);
+  pic.hidden = !move;
+  pic.innerHTML = move ? cardSvg(move, 0.5, { mode: 'demo', clean: true, box: repBox(move) }) : '';
+  words.hidden = !step;
+  if (!step) return;
+  const load = el('span', 'st-load-mark');
+  load.innerHTML = loadSvg(step, kit);
+  words.replaceChildren(
+    el('span', 'st-where-set', `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`),
+    el('b', 'st-where-name', step.name.replace(/ \(.*/, '')),
+    el('span', 'st-where-do', el('b', 'st-n', String(step.reps)), el('span', 'st-u', step.side ? 'reps each side' : 'reps'), load),
+    el('span', 'st-off', targetText(step)),
+  );
 }
 
 /** @param {{carryOn: () => void, done: () => void, finish: () => void}} act */
@@ -20,19 +86,48 @@ export function wireStill(act) {
   $('still-go').addEventListener('click', act.carryOn);
   $('still-done').addEventListener('click', act.done);
   $('still-finish').addEventListener('click', act.finish);
+  $('sure-go').addEventListener('click', () => { const go = sure?.onGo; sureOff(); go?.(); });
+  $('sure-stay').addEventListener('click', sureOff);
 }
 
-/** @param {object|null} v session.view(), or null: no workout on */
-export function drawStill(v) {
+/** @param {object|null} session or null: no workout on @param {object|null} v session.view() @param {{kit: object, say: string}} [o] say: the words that carry it on, when the microphone hears */
+export function drawStill(session, v = null, { kit, say = '' } = {}) {
   const on = Boolean(v?.still);
+  if (on && sure) sureOff();
+  if (on && $('still-sub').textContent !== stillWords(v, say).sub) $('still-sub').textContent = stillWords(v, say).sub; // the microphone may come or go meanwhile
   if ($('still').hidden === !on) return;
   $('still').hidden = !on;
   if (!on) return;
-  const w = stillWords(v);
+  const w = stillWords(v, say);
   $('still-title').textContent = w.title;
-  $('still-sub').textContent = w.sub;
-  $('still-go').textContent = w.go;
-  $('still-done').textContent = w.done;
-  $('still-done').hidden = !w.done;
+  drawMarks($('still-marks'), session);
+  drawWhere($('still-pic'), $('still-where'), v.phase === 'rest' ? v.next : v.phase === 'set' ? v.step : null, kit);
+  way($('still-go'), w.go);
+  way($('still-done'), w.done);
+  way($('still-finish'), w.end);
   $('still-go').focus({ preventScroll: true });
 }
+
+/** The question before something that can't be taken back: { onGo, about }, or null. */
+let sure = null;
+/** @param {ReturnType<typeof endWords>} words @param {{onGo: () => void, session?: object|null, about?: string, loses?: boolean}} o about: the moment it was asked in; loses: something is thrown away, so staying is the button to press first */
+export function askSure(words, { onGo, session = null, about = '', loses = false }) {
+  sure = { onGo, about };
+  $('sure-title').textContent = words.title;
+  $('sure-sub').textContent = words.sub;
+  $('sure-marks').hidden = !session;
+  if (session) drawMarks($('sure-marks'), session);
+  way($('sure-go'), words.go);
+  way($('sure-stay'), words.stay);
+  $('sure').dataset.loses = String(loses);
+  $('sure-go').className = loses ? '' : 'st-primary';
+  $('sure-stay').className = loses ? 'st-primary' : '';
+  $('sure').hidden = false;
+  $('sure-stay').focus?.({ preventScroll: true }); // a key pressed twice stays
+}
+export function sureOff() {
+  sure = null;
+  $('sure').hidden = true;
+}
+/** What it was asked about, or null when it isn't up. */
+export const sureAbout = () => sure?.about ?? null;

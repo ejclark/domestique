@@ -283,22 +283,30 @@ export function liveView(v) {
   return { screen: v.phase, progress };
 }
 
-/** Is it on the phone? Said only when it is. */
+/** Is it kept? Said only when it is. */
 function savedLine(sum, { demo, kept }) {
   if (demo) return 'Made-up workout: not saved.';
   if (!sum.setsDone) return 'Nothing to save: no sets were done.';
-  if (!kept) return 'Not saved: this phone has no room for it. The lift is still open: free some space, go back to the program and tap Done.';
-  return 'Saved on this phone. Next time starts at these weights.';
+  if (!kept) return 'Not saved: this device has no room for it. The workout is still open: free some space, go back to the program and press End workout.';
+  return 'Saved on this device.';
 }
+
+/** "3 × 10" when every set was the same, else each set's reps: "12, 12, 11". */
+const repsText = (reps) => (reps.every((r) => r === reps[0]) ? `${reps.length} × ${reps[0]}` : reps.join(', '));
+const short = (name) => name.replace(/ \(.*/, '');
 
 /** After the workout. @param {object} sum @param {{demo?: boolean, kept?: boolean}} [o] kept: it read back from the phone (store.js); if not, the lift is still open */
 export function summaryView(sum, { demo = false, kept = true } = {}) {
   return {
     screen: 'summary',
-    title: `${sum.name} done`,
-    facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
+    title: !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : `${sum.name} done`,
+    any: sum.setsDone > 0,
+    facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${sum.reps} reps`, `${sum.minutes} min`],
+    worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || 'Same weights next time, a rep more',
-    lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
+    lifts: sum.lifts.filter((l) => l.done).map((l) => ({ name: short(l.name), sets: l.sets, reps: repsText(l.reps), last: l.last, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText, mark: l.mark })),
+    left: sum.setsDone && sum.lifts.some((l) => !l.done) ? `Not today: ${sum.lifts.filter((l) => !l.done).map((l) => short(l.name)).join(', ')}.` : '',
+    failed: !demo && !kept,
     saved: savedLine(sum, { demo, kept }),
     why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice). The last set of a lift is as many as you can: two past the top takes the step too. Every set short of the range, and it starts a step lighter.',
   };
@@ -402,6 +410,7 @@ export function toText(vm, { open = [] } = {}) {
     push(vm.facts.join(' · '));
     push(vm.up);
     for (const l of vm.lifts) push(`- ${l.name}: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`);
+    push(vm.left);
     push(vm.saved);
     push(vm.why);
     push('[Big button] Back to the program');
