@@ -2,7 +2,7 @@
 import { limb, swung, way, facing, mix, clamp, planted, add } from './kit.js';
 import { PLATE, plateAt, calfLeg, onWall, palmsOnWall } from './family-core.js';
 
-const WALL = -0.54, OUT = 0.03, HIP = 0.0145; // the wall; the standing foot, out from the middle line; the hip joint, behind the ball of the foot
+const WALL = -0.54, OUT = 0.03, HIP = 0.009; // the wall; the standing foot, out from the middle line; the hip joint, behind the ball of the foot
 export default {
   id: 'calf-raise', starts: 'bottom', stands: true, ground: PLATE.top, near: 'L', lights: 'L', still: [],
   beat: { down: 2.2, turn: 0.3, up: 1.2, top: 0.6 },

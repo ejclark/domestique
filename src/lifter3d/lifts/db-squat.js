@@ -1,7 +1,7 @@
 /** Dumbbell squat, one in each hand: arms hang long and still beside the legs, the hips sit down between the feet to level thighs. */
 import { rounding, through, hump, gently, folded, trunk, riding, hangs, mix, clamp, flat, legTo, hipsAt, SIDES, TWO_BELLS } from './family-squats.js';
 
-const OUT = 0.215, TOES = 10;
+const OUT = 0.215, TOES = 8;
 /** The hip joint against the ankle: how far behind it, how high. */
 const HIP = through([[0, [0.012, 0.931]], [0.1, [0.052, 0.884]], [0.25, [0.09, 0.812]], [0.5, [0.137, 0.692]], [0.75, [0.168, 0.574]], [1, [0.19, 0.46]]]);
 export default {
@@ -14,7 +14,7 @@ export default {
   pose(at, { push, breath, wrong = 0 }) {
     const k = gently(at), f = folded(k), t = trunk(mix(2, 34, f) + 2 * push * hump(k) + 20 * wrong * f, { ...rounding(f, 10 + 10 * wrong), look: 0.42, breath, push }), arms = {}, legs = {};
     for (const s of SIDES) {
-      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8) + 8 * wrong * f, wide: mix(12, 18.5, f), soft: 5 });
+      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8) + 8 * wrong * f, wide: mix(12, 20, f), soft: 5 });
       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.23 });
     }
     return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: 1, up: -2, push }), arms, legs };
@@ -27,7 +27,7 @@ export default {
   ],
   ours: [
     'the dumbbells hang straight under the shoulders, palms in, and drift forward only as far as the chest leans',
-    'the arms open 5 degrees more at the bottom, so the weights pass outside the legs',
+    'the arms open 8 degrees more at the bottom, so the weights pass outside the legs',
     'feet a little narrower than in the plain squat: wider, and the knees stand where the dumbbells hang',
   ],
 };

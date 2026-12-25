@@ -63,7 +63,8 @@ export function middle(S, lift, k = 0) {
 /** How far that middle is outside his feet, front to back and side to side: [{ by, n }], empty while he stands. */
 export function tipping(S, lift, k) {
   const { mid, floor } = middle(S, lift, k); if (!floor.length) return [];
-  return [[0, 'front to back', 0.02], [2, 'side to side', 0]].map(([a, n, m]) => { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0); return { by: Math.max(lo + m - mid[a], mid[a] - hi + m), n }; }).filter((t) => t.by > 0);
+  const caught = (lift.gear ?? []).some((g) => g.kind === 'wall') ? 0.05 : 0; // a palm on the wall ahead of him catches a small tip forward, never one back
+  return [[0, 'front to back', 0.02], [2, 'side to side', 0]].map(([a, n, m]) => { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0); return { by: Math.max(lo + m - (a === 0 ? caught : 0) - mid[a], mid[a] - hi + m), n }; }).filter((t) => t.by > 0);
 }
 export const MEASURES = {
   armToTorso: (S, k) => between(S[k].upper, mul(S.torso, -1)),

@@ -9,7 +9,7 @@ export default {
   pose(k, { push, wrong = 0 }) {
     const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 18, wrong * Math.sin(Math.PI * Math.min(k * 1.15, 1) * 0.62)) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2) + 26 * wrong * k;
+    const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2) + 26 * wrong * k;
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(5, 4, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
@@ -22,7 +22,7 @@ export default {
   ],
   ours: [
     'a hand turned all the way up would put the inner plate in the thigh, so the arms hang 8 ahead and the plates sit just in front of the legs',
-    'the upper arm is turned out 15 at the bottom and 5 at the top, the palm finishes turning up in the first half',
+    'the upper arm is turned out 15 at the bottom and 5 at the top, the palm finishes turning up in the first half and stops 5 short of all the way, where the forearm still has room',
     'he tips back about half a degree from the ankles and 2 more through the ribs as the weight moves ahead of him',
   ],
 };

@@ -9,7 +9,7 @@ export default {
   work: (s, k) => clamp(0.25 + 0.75 * k),
   pose(k, { push }) {
     const bend = mix(7, 134, k), arms = {}, body = standing({ ahead: 0.15 * k, push: push * (0.4 + 0.6 * k), knee: 11 });
-    for (const s of SIDES) arms[s] = hinged(s, { ahead: mix(5, 9, k), wide: mix(8, 6, k), out: mix(8, 4, k) }, bend, mix(14, 2, clamp(k * 2)), { cock: 7 });
+    for (const s of SIDES) arms[s] = hinged(s, { ahead: mix(5, 9, k), wide: mix(8, 6, k), out: mix(8, 4, k) }, bend, mix(14, 6, clamp(k * 2)), { cock: 7 });
     return { ...body, arms };
   },
   camera: { three: [-0.58, 0.2, 0.8] },
