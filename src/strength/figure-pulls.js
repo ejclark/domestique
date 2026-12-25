@@ -10,7 +10,7 @@
  * which a side view can't show. Same primitives and colors as figure.js.
  */
 import { gear, unmarked } from './rig.js';
-import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body, bench, leg, arm } from './figure.js';
+import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -170,13 +170,12 @@ export const hingeHip = (deg) => [HINGE_KNEE[0] - 39.95 * Math.sin(rad(deg)), HI
  */
 export function onLegs(pose, gap = 3) {
   const j = joints({ ...pose, arms: { near: arm([0, 0], 1), far: arm([0, 0], 1) } });
-  const clear = (w) => Math.min(toSeg(w, j.hip, j.near.knee) - THICK.thigh / 2, toSeg(w, j.near.knee, j.near.ankle) - THICK.shin / 2) - gap;
+  const clear = (w) => legGap(j, w) - gap;
   const at = (a) => add(j.shoulder, [54.5 * Math.sin(rad(a)), 54.5 * Math.cos(rad(a))]);
   let a = 60; // from out in front, back toward the legs, until it touches them
   while (a > -25 && clear(at(a - 0.25)) >= 0) a -= 0.25;
   return at(a);
 }
-const toSeg = (p, a, b) => { const d = sub(b, a); const t = Math.min(Math.max(((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0), 1); const q = sub(p, add(a, mul(d, t))); return Math.hypot(q[0], q[1]); };
 
 /** A numbered step badge (1, 2) for a set-up card drawn as two moments in one picture. */
 export function stepBadge(x, y, n) {

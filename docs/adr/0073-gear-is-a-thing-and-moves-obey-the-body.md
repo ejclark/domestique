@@ -33,7 +33,9 @@ feet drawn backward on every bench lift, curls whose elbows swung out and back, 
   curl shows the end of the dumbbell, so it no longer looks like a hammer curl), `onLegs()` (a hinge's weight rests against the legs).
 
 ## Consequences
-- A new lift gets the rules for free, and fails the push if it breaks one.
+- A new lift gets the rules for free, and fails the push if it breaks one. One rule needs a line from you: `STILL` in `lift-rules.js` names
+  the joint a lift keeps still.
+- `hold()` may return `over`: gear drawn in front of the near fist (a raise seen from the front).
 - Gear drawn by hand inside a move file, not by a helper, isn't carried until it is wrapped in `gear()`.
 - The rules see geometry, not whether a lift looks natural; that stays with the reader and Eric.
 - Readers earn their trust: every set mixes in planted faults and known good clips (16 of 16 plants caught by the readers of Dec 24, no

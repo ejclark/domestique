@@ -136,6 +136,11 @@ export function joints(pose) {
   return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
 }
 
+/** From a point to the segment a-b. */
+const toSeg = (p, a, b) => { const d = sub(b, a); const t = Math.min(Math.max(((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0), 1); return len(sub(p, add(a, mul(d, t)))); };
+/** How far a point is from the near leg's surface (under 0: inside it). */
+export const legGap = (j, w) => Math.min(toSeg(w, j.hip, j.near.knee) - THICK.thigh / 2, toSeg(w, j.near.knee, j.near.ankle) - THICK.shin / 2);
+
 /** The belly side of the torso (unit vector). */
 export function front(j) {
   const d = unit(sub(j.shoulder, j.hip));

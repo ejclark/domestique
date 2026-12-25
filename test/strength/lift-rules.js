@@ -15,6 +15,7 @@
  *   lands    a foot that steps back lands before the body drops onto it
  *   toes     a foot that stays down turns on its toes; the toes don't creep
  *   taut     a stretched band is a straight line
+ *   drift    a hinge's weight stays against the legs
  *   path     a weight pressed overhead goes up, not out in front
  *   target   the dashed "how far" line is where something gets to at the far end
  *
@@ -55,8 +56,12 @@ export const carries = (id) => loaded(id) && LEGS.has(EXERCISES[id].muscles[0]) 
 const STILL = {
   'leg-extension': ['thigh', 4], 'leg-curl': ['thigh', 4], 'push-up': ['knee', 10],
   'lateral-raise': ['elbow', 15], 'band-lateral-raise': ['elbow', 15], 'lean-lateral-raise': ['elbow', 15], 'rear-delt-fly': ['elbow', 15], 'band-pull-apart': ['elbow', 15],
+  kickback: ['upper arm', 6], 'preacher-curl': ['upper arm', 6],
 };
 const OVERHEAD = /ohp$/;
+/** Hinges whose weight slides down the legs. */
+const HINGE = /rdl$/;
+const GAP = 5;
 
 export function liftFaults(m, list) {
   const id = m.id;
@@ -75,7 +80,7 @@ export function liftFaults(m, list) {
     if (loaded(id)) {
       if (!gear.length) { say('empty', f.at, 'a loaded lift with no load in the picture'); }
       for (const [n, g] of gear.entries()) {
-        if (onHips(id)) continue;
+        if (onHips(id)) { if (len(sub(g.at, j.near.wrist)) > 4) say('grip', f.at, `the hands are off the ${g.kind} on the hips`); continue; }
         first[n] ??= { s: ['near', 'far'].map((q) => [len(sub(g.at, j[q].wrist)), q]).sort((a, b) => a[0] - b[0])[0][1] };
         const { s } = first[n];
         const w = len(sub(g.at, j[s].wrist));
@@ -112,11 +117,15 @@ export function liftFaults(m, list) {
       const [what, give] = STILL[id];
       for (const s of ['near', 'far']) {
         if (what === 'knee' && bend(j.hip, j[s].knee, j[s].ankle) > give) say('still', f.at, `the ${s} knee is bent in a straight-body lift`);
-        const now = what === 'thigh' ? deg(sub(j[s].knee, j.hip)) : bend(root(j, s), j[s].elbow, j[s].wrist);
+        const now = what === 'thigh' ? deg(sub(j[s].knee, j.hip)) : what === 'upper arm' ? deg(sub(j[s].elbow, root(j, s))) : bend(root(j, s), j[s].elbow, j[s].wrist);
         first[s + what] ??= now;
         // (arms that come straight at you look shorter, elbow on the line: nothing to measure)
         if (what !== 'knee' && Math.abs(short(now - first[s + what])) > give) say('still', f.at, `the ${s} ${what} moves in a lift that keeps it still`);
       }
+    }
+    if (HINGE.test(id)) for (const g of gear) {
+      const gap = Math.min(...['near', 'far'].flatMap((s) => [toSeg(g.at, j.hip, j[s].knee) - THICK.thigh / 2, toSeg(g.at, j[s].knee, j[s].ankle) - THICK.shin / 2]));
+      if (gap > GAP) say('drift', f.at, 'the weight drifts away from the legs');
     }
     if (OVERHEAD.test(id)) {
       const [a, b] = ends.map((e) => e.j.near.wrist[0]);

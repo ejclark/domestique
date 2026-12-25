@@ -117,7 +117,7 @@ function drawnAt(move, key, j) {
   const h = (card.hold ?? move.hold)(j, kk);
   const own = card.kit ? card.kit(j, kk) : [];
   const extra = card.extra ? card.extra(j) : [];
-  return [...gearIn([...own, ...h.far, ...h.near]).map((g) => ({ ...g, top: false })), ...gearIn(extra).map((g) => ({ ...g, top: true }))];
+  return [...gearIn([...own, ...h.far, ...h.near]).map((g) => ({ ...g, top: false })), ...gearIn([...(h.over ?? []), ...extra]).map((g) => ({ ...g, top: true }))];
 }
 
 /** Every point of a primitive list. */

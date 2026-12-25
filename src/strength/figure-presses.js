@@ -212,7 +212,7 @@ export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () 
   const j = joints(pose);
   const b = body(j);
   const h = hold(j);
-  const P = [...kit(j), ...b.farArm, ...h.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...h.near, ...b.nearArm];
+  const P = [...kit(j), ...b.farArm, ...h.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...h.near, ...b.nearArm, ...(h.over ?? [])];
   const T = (pt) => [to[0] + (pt[0] - from[0]) * k, to[1] + (pt[1] - from[1]) * k];
   return [
     { k: 'rect', x: box.x, y: box.y, w: box.w, h: box.h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
