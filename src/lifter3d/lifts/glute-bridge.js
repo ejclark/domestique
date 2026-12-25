@@ -9,7 +9,7 @@ function bridge(k, push, breath, body) {
   const b = brace(breath, push * (1 - k)), lean = mix(94, 117.5, k);
   const trunk = { pelvis: facing(lean + 1 + 1.5 * k), chest: facing(lean - 6 * k + 0.8 * b.ribs - 1 - 0.6 * b.give), head: facing(mix(96, 79, k ** 0.9) + 0.7 * push), blades: { back: mix(2, 9, k), up: -4 - 2 * push } };
   const arms = {}, legs = {};
-  for (const s of SIDES) { arms[s] = armDown(s, NECK - 0.6, 0.275); legs[s] = legTo(s, flat(s, FEET, 0.135, s === 'L' ? 8 : 10), { ahead: 0.5, up: 1, apart: 0.05 }); }
+  for (const s of SIDES) { arms[s] = armDown(s, NECK - 0.6, 0.275, { y: 0.05 }); legs[s] = legTo(s, flat(s, FEET, 0.135, s === 'L' ? 8 : 10), { ahead: 0.5, up: 1, apart: 0.05 }); }
   return { ...trunk, hips: hipsUnder(body, [NECK, 0.1, 0], { ...trunk, arms, legs }), arms, legs };
 }
 export default {
