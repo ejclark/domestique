@@ -30,6 +30,7 @@ const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: re
 const raf = (fn) => (globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(fn) : 0);
 const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
+const DRY_MS = 700;
 
 /**
  * A lift of today's list ({id, tag, name, line, note}) as a picture card.
@@ -185,13 +186,16 @@ export function showDemo(id, where = null) {
   const t0 = performance.now();
   let last = 0;
   let was = '';
+  let moved = 0;
   const frame = (now) => {
     if (demo !== mine) return;
     if (now - last >= FPS_MS) {
       last = now;
       const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [], sec: (now - t0) / 1000 };
       const key = `${w.at.toFixed(3)}|${w.ring}`;
-      if (key !== was) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase, box: repBox(move) });
+      if (key !== was) moved = now;
+      // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
+      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

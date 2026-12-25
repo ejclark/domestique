@@ -23,6 +23,7 @@ import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import * as W from './buddy-words.js';
 import { followSet } from './next-load.js';
+import { setMs } from './session.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -51,8 +52,6 @@ export const WRAP_MS = 15000;
 export const MAX_CALLS = 120;
 /** A rest shorter than this has no room for a question. */
 const LONG_REST = 60;
-/** The time a set's reps need, both sides, at the pace the figure moves (card.js). A "done" in under a third of it is asked about, never refused. */
-export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
 /** Mid-set, this many words is talk, so they aren't lifting. */
 const TALK_WORDS = 8;
 
@@ -94,7 +93,7 @@ export class Buddy {
     this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
     this.confirm = null;
     this.wantReps = false; // a number now is how many were done
-    this.quick = false; // asked about a done that came too soon (rushed)
+    this.hurried = false; // because the last set came too soon (rushed)
     this.askedCount = false; // and it was for a count of reps
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
     this.hush = false;
@@ -173,7 +172,6 @@ export class Buddy {
       this.rest = null;
       this.setAt = t;
       this.nudged = false;
-      this.whole = false; // said with its count, or gone back to: a quick done is no surprise
       this.wantReps = false;
       this.seen.add(step.ex);
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
@@ -193,7 +191,7 @@ export class Buddy {
       if (this.rest.work && this.rest.long) this.rests += 1;
       this.queue = [];
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
-      this.rushed(step, t);
+      this.rushed();
     } else if (ev.type === 'rest-call') {
       if (!this.rest?.gate && t - this.wordsAt > 8000 && !this.saying && !this.queue.length) this.cue(() => `${ev.sec} seconds.`);
     } else if (ev.type === 'heads-up') {
@@ -208,13 +206,12 @@ export class Buddy {
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.cue(() => W.LAST_LINE);
-      this.rushed(ev.step, t);
+      this.rushed();
     } else if (ev.type === 'rest-added') this.reply('30 more seconds.', { passing: true });
     else if (ev.type === 'undone') {
       this.rest = null;
       this.queue = [];
       this.setAt = t;
-      this.whole = true;
       this.wantReps = false;
       this.reply('Back to the set.', { passing: true });
     } else if (ev.type === 'lift-back') {
@@ -231,15 +228,22 @@ export class Buddy {
     return this.canHear && did && next.load !== 'body' && did.weight !== next.weight ? next.weight : 0;
   }
 
-  /** A working set done far too soon for its reps: a slip, or stopped short. It counts as said until they say otherwise. */
-  rushed(step, t) {
-    if (!this.canHear || this.whole || step.kind !== 'work' || t - this.setAt >= setMs(step) / 3) return;
+  /** The set came too soon for its reps (session.js, quick): asked about, never refused, and not aloud when nobody can answer. */
+  rushed() {
+    if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
-    this.quick = true;
-    this.confirm = () => { this.wantReps = false; this.reply('Got it.'); };
+    this.hurried = true;
+    this.confirm = () => { this.settled(); this.reply('Got it.'); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
-    this.quickBy = t + 2 * BREATH_MS;
-    this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.wantReps });
+    this.quickBy = this.now() + 2 * BREATH_MS;
+    this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.session.quick });
+  }
+
+  /** Answered, by voice or on the screen, or let go by: a number is what was left in the tank again. */
+  settled() {
+    this.session.sure();
+    this.hurried = this.wantReps = false;
+    this.confirm = null;
   }
 
   /** "Ready" with rest still to run, before a lift that waits for them: set up, not rested. Said again, it starts. @returns {boolean} handled */
@@ -561,10 +565,7 @@ export class Buddy {
   start(t) {
     const r = this.rest;
     if (!r || this.hush || this.paused || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
-    if (this.quick && t >= this.quickBy && t - this.wordsAt > 3000) { // no answer: the count stands, and a number is what was left again
-      this.quick = this.wantReps = false;
-      this.confirm = null;
-    }
+    if (this.hurried && t >= this.quickBy && t - this.wordsAt > 3000) this.settled(); // no answer: the count stands
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';

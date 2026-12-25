@@ -20,9 +20,9 @@ import { Session } from './session.js';
 import { speechFor, effortText, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
-import { holdLine } from './hold-line.js';
 import { teachLevel, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
+import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads, takeLoad, followSet } from './next-load.js';
@@ -96,6 +96,10 @@ const sayFor = (step) => {
 
 /* ---------- program ---------- */
 
+/** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
+let drawnOn = 0;
+const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
+
 /** When it would be over, starting now: the number a morning is planned on. */
 function drawDoneBy() {
   if (run || $('pick').hidden || !vm) return;
@@ -103,10 +107,6 @@ function drawDoneBy() {
   $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
-
-/** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
-let drawnOn = 0;
-const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
 
 function drawPick() {
   drawnOn = dayAt(Date.now());

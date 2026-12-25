@@ -4,9 +4,9 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
+import { PAIR_MOVE } from './planner.js';
 import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
-import { PAIR_MOVE } from './planner.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
@@ -150,8 +150,9 @@ export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec)
  */
 export function restWhy(sec, { warm = false, pair = false } = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
-  if (sec < PAIR_MOVE || (sec < 75 && !pair)) return ''; // a short one after a set with no weight on it, or by their own choice
+  if (sec < PAIR_MOVE) return '';
   if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.js DIAL)
+  if (sec < 75 && !pair) return ''; // a short one after a set with no weight on it, or by their own choice
   if (pair) return 'Enough: this muscle also rested while you did the other lift.';
   if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
   return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';

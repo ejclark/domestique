@@ -1,5 +1,5 @@
 /**
- * The workout counts with the lifter and keeps their pace (ADR 0076). The cases, and what should happen in each, written before
+ * The workout counts with the lifter and keeps their pace (ADR 0077). The cases, and what should happen in each, written before
  * the rules. A made-up lifter and made-up times throughout.
  */
 import test from 'node:test';

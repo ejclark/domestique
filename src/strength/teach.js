@@ -99,7 +99,7 @@ function slowRep(move, holds) {
  * What the figure does for a count's view (count.js): slow and stopping at the lift's points while they watch, then in step
  * with the count; as it passes each, a ring round what that still is about. Nothing is ringed on a lift they know.
  * @param {object} move @param {ReturnType<import('./count.js').RepCount['view']>} v @param {{level: number}} o
- * @returns {{at: number, ring: string[], sec: number|null, phase: (sec: number) => number}} sec and phase: for a look that shows which way it moves (card.js)
+ * @returns {{at: number, ring: string[], sec?: number, phase?: (sec: number) => number}} sec and phase: for a look that shows which way it moves (card.js)
  */
 export function figureNow(move, v, { level }) {
   const watching = ['watch', 'switch'].includes(v.state) && level < 3;
@@ -108,5 +108,5 @@ export function figureNow(move, v, { level }) {
   const at = v.moving ? phase(v.at) : 0;
   const going = v.moving && phase(v.at + 0.05) - at;
   const here = v.moving && holds.find(({ hold }) => Math.abs(hold.t - at) < NEAR && (hold.t === 0 || hold.t === 1 || !going || (hold.way === 'out') === going > 0));
-  return { at, ring: here ? here.on : [], sec: v.moving ? v.at : null, phase };
+  return { at, ring: here ? here.on : [], ...(v.moving && { sec: v.at }), ...(watching && { phase }) }; // in step with the plain loop, a frame drawn once is played back (card.js); a slow rep has a pace of its own
 }

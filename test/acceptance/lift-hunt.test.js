@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
+import { Session } from '../../src/strength/session.js';
 import { nextTime } from '../../src/strength/progression.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 
@@ -51,6 +52,17 @@ test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved
     await h.wait(3);
     assert.equal(h.session.log.at(-1).reps, 10, `${answer ?? 'silence'}: it stands`);
   }
+});
+
+test('Q: I fixed the count on the screen instead. Is the next thing I say what I had left?', async () => {
+  const g = await started();
+  await did(g, 9);
+  await g.wait(4);
+  g.session.adjust({ reps: 7 });
+  await g.say('two');
+  await g.wait(1);
+  const { reps, rir } = g.session.log.at(-1);
+  assert.deepEqual([reps, rir], [7, 2]);
 });
 
 test('Q: I let "did you get them all" go by. Is my next number still what I had left?', async () => {
@@ -213,4 +225,29 @@ test('Q: Is the weight said once, and how to hold it once?', async () => {
   for (let n = 0; n < 3; n++) { if (g.session.phase === 'rest') await g.wait(95); await did(g); }
   await g.wait(8);
   assert.match(g.all(), /Rest 90\. One-arm row next\. Put both back in their cradles\. Dial one dumbbell to 15 pounds\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
+});
+
+test('Q: No microphone, and I tapped Done by mistake. Can the screen ask me too, and take my answer?', () => {
+  const steps = [1, 2].map((set) => ({ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'each', set, of: 2, reps: 10, weight: 20, low: 8, high: 12, rir: [2, 3], restSec: 90 }));
+  const quick = (at, o) => { const s = new Session(steps); s.start(0); s.done(at, o); return s; };
+  assert.equal(quick(4000).view(4000).quick, true);
+  assert.equal(quick(13333).view(13333).quick, true, 'a third of 40 seconds');
+  assert.equal(quick(13334).view(13334).quick, false);
+  assert.equal(quick(4000, { counted: true }).view(4000).quick, false);
+  const yes = quick(4000);
+  yes.sure();
+  assert.deepEqual([yes.view(5000).quick, yes.log[0].reps], [false, 10]);
+  const no = quick(4000);
+  no.fix(0, { rir: 2 });
+  assert.equal(no.view(5000).quick, true, 'how hard it was is another question');
+  no.fix(0, { reps: 4 });
+  assert.deepEqual([no.view(5000).quick, no.log[0].reps], [false, 4]);
+  const back = quick(4000);
+  back.undo(5000);
+  back.callBack(5250);
+  back.done(7000);
+  assert.equal(back.view(7000).quick, false, 'gone back to, its time is not known');
+  const next = quick(4000);
+  next.skipRest();
+  assert.equal(next.view(9000).quick, false, 'gone with the next set');
 });

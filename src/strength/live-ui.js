@@ -121,7 +121,8 @@ export function drawGrip(host, step, say = null) {
   if (!host) return;
   const m = step ? moveFor(step.ex) : null;
   // the first set of a lift: how they get into it; after that, what to think of
-  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), holdLine(step.ex), !holdLine(step.ex) || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
+  const grip = step ? holdLine(step.ex) : '';
+  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), grip, !grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
   show(host, lines.join('|'), () => lines.map((l) => el('span', 'st-line', l)));
 }
 
