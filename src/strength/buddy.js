@@ -1074,6 +1074,7 @@ export class Buddy {
       waiting: Boolean(this.rest?.waiting) && this.session.phase === 'rest',
       paused: this.paused?.why ?? null,
       wrap: this.mode === 'wrap',
+      rating: this.mode === 'wrap' && Boolean(this.how) && !this.how.rated?.(), // it has just asked how hard: the screen asks that too, and what to change only after
     };
   }
 }

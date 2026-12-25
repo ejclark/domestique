@@ -79,6 +79,8 @@ export function wireFinish({ storage, rows, store, hosts }) {
 
   return {
     rate,
+    /** Is it answered, by voice or by tap? */
+    rated: () => Boolean(shown?.n),
     /**
      * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>}|null} w the workout just ended; null: a made-up one, or nothing done
      */

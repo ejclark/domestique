@@ -39,6 +39,7 @@ export const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
+  if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: `Say a number, like “${v.named ? 'coach, ' : ''}seven”` };
   if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: `Say it, like “${v.named ? 'coach, ' : ''}the rests are too long”` }; // the summary says the rest: this is the one thing it asks
   const learn = v.first && v.state === 'listening' ? `Bad day? Say “${v.named ? 'coach, ' : ''}go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;

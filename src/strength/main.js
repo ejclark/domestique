@@ -1227,7 +1227,7 @@ function end() {
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate } : null); // it stays on a little: how hard it was, and what should change next time
+  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, rated: finish.rated } : null); // it stays on a little: how hard it was, and what should change next time
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;

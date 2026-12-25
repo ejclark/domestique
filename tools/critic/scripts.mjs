@@ -31,6 +31,14 @@ export async function LIFT(w) {
   // looking round before the first workout, as anyone would: how a lift is done, what the plan asks. On a laptop both wait behind one button
   const more = await tap('day-more');
   if (more) { await pass(2); await take('the plan and the settings'); }
+  for (const [row, opens, why, closes] of [['week-row', 'week-panel', 'the week ahead', 'week-close'], ['settings-row', 'settings-panel', 'how the plan is set up', 'settings-close']]) {
+    if (!await tap(row)) throw new Error(`the walk found no way to "${opens}" (tools/critic/scripts.mjs)`);
+    await pass(2);
+    await take(why);
+    await pass(3);
+    await tap(closes);
+    await pass(1);
+  }
   for (const [opens, by, closes, why] of [['tech', "[...document.querySelectorAll('#lead button, #plan button')]", 'tech-close', 'how to do the first lift'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
     let named = '';
     for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
