@@ -13,9 +13,12 @@ export const laptopScenario = {
   name: 'lifting from the laptop',
   async run(p) {
     const dir = mkdtempSync(join(tmpdir(), 'e2e-lifts-'));
-    const port = 30000 + Math.floor(Math.random() * 20000);
-    const local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
-    await local.listen();
+    let port, local;
+    for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
+      port = 20000 + Math.floor(Math.random() * 10000);
+      local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
+      try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
+    }
     try {
       await p.go(`http://localhost:${port}/strength.html?day=easy`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
