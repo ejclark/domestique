@@ -75,6 +75,10 @@ purpose 4 to 3 of 6. A fresh checker found 31 of 43 remarks real, 9 petty, 3 fal
 bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which plain code now finds.
 
 - **Dropped, they caught next to nothing:** "guess what he will say" as a job of its own, "what isn't there?" on clips, distance as a question (code measures it).
+- **Tried and taken back:** version 5 asked more in the same breath (the fold at the hips, how the arm joins the chest, the tilt of the bench). Same exam, same matchers: 26 of 52
+  against 31, hidden 8 against 11. So version 4 stayed, and what is known about a lift and his own gear goes along as facts (`--lift`), not as more questions.
+- **One reading is enough:** the two versions agreed on 25, and the second reading added one catch the first had missed.
+- **On words said after it had judged:** four remarks on two clips it read before a word about them was heard; it had two of them (the hands, the shorts).
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
   had heard. The one blind read, before his words arrived: 3 of 7 for sure, a fourth in part.
 - **Limits:** whoever wrote the questions had read all 52. One reading a file; matchers differ by about 4 of 30. Never caught: a number that dominates, an unfortunate likeness.

@@ -2,7 +2,7 @@
 /**
  * The judge for one clip, picture or page, before the owner sees it (ADR 0090). Plain code first, free; then one fresh helper.
  *
- *   node tools/critic/clip.mjs press.mp4 [row.mp4] --ask "Could you copy this?" [--role set|lesson|rest|start|page|plan] [--topic bench] [--real "sourced numbers"]
+ *   node tools/critic/clip.mjs press.mp4 [row.mp4] --ask "Could you copy this?" [--role set|lesson|rest|start|page|plan] [--topic bench] [--lift db-bench,row] [--real "sourced numbers"]
  *   node tools/critic/clip.mjs rules press.mp4 [--role set]        only the settled rules: free, a second
  *   node tools/critic/clip.mjs record press.mp4 [row.mp4]          check the helper's answer, print the faults worst first, keep the receipt
  *   node tools/critic/clip.mjs answer press.mp4 2 "why he may see it anyway"
@@ -123,6 +123,9 @@ async function main(argv) {
   const opt = (k, d) => { const i = argv.indexOf(k); return i < 0 ? d : argv.splice(i, 2)[1]; };
   const asks = []; for (let q = opt('--ask'); q !== undefined; q = opt('--ask')) asks.push(q);
   const o = { role: opt('--role', 'page'), topic: opt('--topic', ''), about: opt('--about'), real: opt('--real', '') };
+  const facts = (name) => { const p = join(process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real', `${name}.txt`); return existsSync(p) ? readFileSync(p, 'utf8').trim() : ''; };
+  const lifts = opt('--lift', '').split(',').filter(Boolean); // what is known about them, and about his own gear, goes along by itself
+  o.real = [o.real, ...lifts.map(facts), lifts.length ? facts('his-gear') : ''].filter(Boolean).join(' ');
   const unseen = opt('--unseen');
   const verb = ['rules', 'record', 'answer', 'gate', 'show', 'again'].includes(argv[0]) ? argv.shift() : 'judge';
   if (verb === 'again') return olderPasses(rows()).map((r) => `${r.path ?? r.file}  passed the questions of version ${r.version ?? 1}`).join('\n') || `Everything that passed has met the questions of version ${VERSION}.`;

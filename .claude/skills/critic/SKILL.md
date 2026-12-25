@@ -22,7 +22,7 @@ Cost: whole reading about 260k tokens, recheck about 150k, every fourth change a
 
 ## Before a clip, picture or page goes on his TV (ADR 0090)
 1. `node tools/critic/clip.mjs rules <file> --role set|lesson|rest|start|page|plan`: free. Fix those first.
-2. `node tools/critic/clip.mjs <file> [<second file>] --role … --ask "<what he must be able to do with it>" --topic <lift> --real "<sourced numbers>"`, one fresh helper with the line
+2. `node tools/critic/clip.mjs <file> [<second file>] --role … --ask "<what he must be able to do with it>" --topic <lift> --lift <id>`, one fresh helper with the line
    it prints, then `clip.mjs record`. Two files a helper costs a third less. Tell the helper nothing.
 3. Fix the first layer that has faults (meaning, movement, body, finish) in one go, judge again, stop after two rounds that find nothing real.
 4. The TV tools ask `clip.mjs show`: it refuses what has no receipt. Changed the questions? Raise `VERSION` in `clips.mjs`, run `clip.mjs again`, count what now fails.
