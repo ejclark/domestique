@@ -69,7 +69,7 @@ all come from one place, `weight.js`: `stage.set({ lb })` loads every dumbbell a
 dumbbell on end, so there only the words carry it.
 
 ## Holding the dialed dumbbell on end
-`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms half under the top one, fingers up round its
+`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms side by side under the top one, fingers up round its
 front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
 `tools/lifter3d/cup.mjs` is the search that found it.
 

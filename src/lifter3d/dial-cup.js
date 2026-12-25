@@ -1,6 +1,6 @@
 /**
- * The goblet hold that works on a dialed dumbbell. Its plates are thin and wide, so there is no thick head to cup: the palms go about
- * half under the top one's edge from both sides, the fingers wrap up round its front, and the near edge rests on his breastbone.
+ * The goblet hold that works on a dialed dumbbell. Its plates are thin and wide, so there is no thick head to cup: the palms go
+ * side by side under the top one, heels together, the fingers wrap up round its front, and the near edge rests on his breastbone.
  * Fitted to his skin and the plates (tools/lifter3d/cup.mjs): hands and arms touch metal, none goes in. Ours, no source: Eric's own words for his
  * weights were that only one hand fits on the handle and that the palms get about half under the plates.
  */
@@ -10,7 +10,7 @@ import { fingers } from './lifts/hands.js';
 import { SLOTS } from './dial-stack.js';
 
 /** In the chest's own terms, from the middle between his shoulders. bell: up and ahead, lean: its top back toward him, degrees. hand: how far to the side, along the fingers and under the plate the wrist sits, which way the fingers point (in: toward the middle), tilt, elbow: which way it points. */
-export const CUP = { bell: [-0.1123, 0.2116], lean: 6, side: 0.0823, along: -0.006, under: 0.0286, turn: 3.3, tilt: -0.7, elbow: [0.18, -1.44, 0.09], bend: [15, 50, 58], thumb: 0.46, flat: 30 };
+export const CUP = { bell: [-0.1515, 0.2216], lean: 6, side: 0.0394, along: 0.0099, under: 0.0372, turn: 15.1, tilt: 8.3, elbow: [0.65, -1.165, -0.525], bend: [32, 59.5, 32.6], thumb: 0.89, flat: 83.4, beside: 12.9 };
 /** Where the dumbbell and each hand go for a chest turned like this, from the middle between the shoulders. */
 export function cupAt(chest, c = CUP) {
   const own = (o, u, a) => turn(chest, [o, u, a]), l = rad(c.lean), f = rad(c.turn), t = rad(c.tilt), axis = own(0, Math.cos(l), -Math.sin(l)), ahead = own(0, Math.sin(l), Math.cos(l)), at = own(0, ...c.bell);
@@ -29,7 +29,7 @@ export function dialCup(lift, c = CUP) {
       return { ...p, arms };
     },
     gear: lift.gear.map((g) => (g.kind === 'bell' ? { ...g, r: SLOTS[0].r, at: (s) => { const { chest } = s, cup = cupAt(chest, c), J = s.joints, m = mul(add(J.L.wrist, J.R.wrist), 0.5), h = mul(add(cup.L.wrist, cup.R.wrist), 0.5); return { at: add(m, sub(cup.at, h)), axis: cup.axis }; } } : g)),
-    hands: (rig, solved) => ({ ...SIDES.reduce((b, s) => fingers(rig, b, s, { bend: c.bend, near: 1, thumb: c.thumb, flat: c.flat }), solved), chest: solved.bones[rig.at.spine01].q }),
+    hands: (rig, solved) => ({ ...SIDES.reduce((b, s) => fingers(rig, b, s, { bend: c.bend, near: 1, thumb: c.thumb, flat: c.flat, beside: c.beside }), solved), chest: solved.bones[rig.at.spine01].q }),
   };
 }
 /** Half his shoulders' width, joint to joint. */
