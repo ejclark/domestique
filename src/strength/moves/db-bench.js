@@ -44,7 +44,7 @@ const seated = {
 const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) });
 // lying back with them: both knees up, the dumbbells on end on the knees, about to go to the chest
 // thighs pulled up toward the chest (knee above the hip), dumbbells standing on the front of the thighs by the knees,
-// elbows tucked by the ribs: drawn in front (inFront) so the thigh and forearm don't hide them
+// elbows by the ribs, only to lie back: drawn in front (inFront) so the thigh and forearm don't hide them
 const lieBack = kneesUp(lying([0, 0], [0, 0]), [99, 108], { ankle: [48, 112], foot: 150, bend: -1 });
 // Get in 2: lying back, the right (near) knee kicked up so its dumbbell rides up to the chest; the left one next
 const kick = kneeDrive(lying([0, 0], [0, 0]), [100, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
