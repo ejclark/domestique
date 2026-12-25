@@ -1,5 +1,5 @@
 {
- "asOf": "11:17 PM",
+ "asOf": "11:34 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -28,12 +28,12 @@
     {
      "at": 1,
      "text": "Getting into each lift",
-     "state": "built"
+     "state": "building"
     },
     {
      "at": 0,
      "text": "Leg lifts redrawn",
-     "state": "building"
+     "state": "live"
     },
     {
      "at": 2,
@@ -171,7 +171,8 @@
    },
    {
     "text": "Leg lifts redrawn",
-    "state": "building"
+    "state": "live",
+    "t": "23:26"
    },
    {
     "text": "Four-day plan on the laptop",
