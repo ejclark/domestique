@@ -105,6 +105,7 @@ export class Buddy {
     this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
     this.confirm = null;
     this.wantReps = false; // a number now is how many were done
+    this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
     this.askedCount = false; // and it was for a count of reps
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -233,6 +234,7 @@ export class Buddy {
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
       this.saidDone = true;
+      this.fewer = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
       this.rushed();
@@ -250,6 +252,7 @@ export class Buddy {
       this.over();
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
+      this.fewer = false;
       this.wantReps = Boolean(ev.step.open);
       this.cue(() => W.LAST_LINE);
       this.rushed();

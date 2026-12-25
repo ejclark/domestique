@@ -134,3 +134,20 @@ test('Q: The laptop heard "Koch, ready". Is that my "coach, ready"?', async () =
   await g.wait(3);
   assert.equal(g.session.phase, 'set');
 });
+
+test('Q: After a whole last set it asks how many I got, and I say "two", meaning two left. Is that ever saved as two reps?', async () => {
+  const workout = { name: 'S', items: [{ ...S.items[0], sets: 1, open: true }, { ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 15 }] };
+  const g = gym({ workout, named: true, key: null });
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(60);
+  await g.say('coach done');
+  await g.wait(14);
+  assert.match(g.last(), /How many did you get\?/);
+  await g.say('coach two');
+  await g.wait(2);
+  assert.deepEqual(row(g), [10, 2]);
+  await g.say('coach thirteen');
+  await g.wait(2);
+  assert.deepEqual(row(g), [13, 2], 'and the count still lands after it');
+});
