@@ -109,27 +109,8 @@ export function records(kind, { rows, now = Date.now } = {}) {
     ids: kept.ids,
     get,
     all,
-    /**
-     * Every row that can be read. The browser fails the whole list for one that can't: then each is read by itself. Whoever writes a row
-     * because it isn't in here must look at `unread` first. @returns {Promise<{rows: object[], unread: number}>} unread: how many are there and can't be read
-     */
-    async readable() {
-      try {
-        return { rows: await all(), unread: 0 };
-      } catch {
-        const got = [];
-        let unread = 0;
-        for (const id of await kept.ids()) {
-          try {
-            const row = await get(id);
-            if (row) got.push(row);
-          } catch {
-            unread += 1;
-          }
-        }
-        return { rows: got, unread };
-      }
-    },
+    /** readable(), below. */
+    readable: () => readable({ all, ids: kept.ids, get }),
     /** @param {{id: number}} row @param {{changed?: number, came?: boolean}} [o] changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns {Promise<object>} the row as kept */
     async put(row, { changed, came = false } = {}) {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
@@ -138,4 +119,27 @@ export function records(kind, { rows, now = Date.now } = {}) {
       return marked;
     },
   };
+}
+
+/**
+ * Every row that can be read. The browser fails the whole list for one that can't: then each is read by itself. Whoever writes a row
+ * because it isn't in here must look at `unread` first. @param {{all: Function, ids: Function, get: Function}} rows records() or what is under it
+ * @returns {Promise<{rows: object[], unread: number}>} unread: how many are there and can't be read
+ */
+export async function readable({ all, ids, get }) {
+  try {
+    return { rows: await all(), unread: 0 };
+  } catch {
+    const rows = [];
+    let unread = 0;
+    for (const id of await ids()) {
+      try {
+        const row = await get(id);
+        if (row) rows.push(row);
+      } catch {
+        unread += 1;
+      }
+    }
+    return { rows, unread };
+  }
 }
