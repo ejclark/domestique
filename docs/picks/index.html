@@ -45,14 +45,15 @@ footer{padding:1.5vh 2vw 2.4vh;text-align:center;font-size:clamp(17px,1.9vw,38px
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const rounds = []; // [cards], as they came
+let up = 0; // the newest round meant to be seen at once; one queued quietly waits for the right arrow, or its number in the address
 const picks = {};
 let timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-/** Where the address says: #3 is round 3, #3-2 its second card, #3-2-4 that card's picture 4, big. Nothing, or a round that isn't here: the newest. */
+/** Where the address says: #3 is round 3, #3-2 its second card, #3-2-4 that card's picture 4, big. Nothing, or a round that isn't here: the newest shown. */
 function where() {
   const [, r, c, big] = /^#(\d+)(?:-(\d+))?(?:-(\d+))?$/.exec(location.hash) ?? [];
-  const round = rounds[r - 1] ? Number(r) : rounds.length;
+  const round = rounds[r - 1] ? Number(r) : up;
   const cards = rounds[round - 1] ?? [];
   return { round, cards, at: rounds[r - 1] ? Math.min(cards.length, Math.max(1, Number(c) || 1)) : 1, big: Number(big) || 0 };
 }
@@ -180,6 +181,7 @@ async function next() {
     if (!res.ok) return false;
     const got = await res.json();
     rounds.push([got].flat());
+    if (!rounds.at(-1).some((c) => c.quiet)) up = rounds.length;
     return true;
   } catch { return false; } // the server is off, or the file is half written: ask again
 }
@@ -188,9 +190,9 @@ while (await next());
 show();
 for (;;) {
   await new Promise((ok) => setTimeout(ok, 1000));
-  let came = false;
-  while (await next()) came = true;
-  if (!came) continue;
+  const was = up;
+  while (await next());
+  if (up === was) continue;
   if (location.hash) location.hash = ''; // back to the newest, wherever they were looking
   else show();
 }
