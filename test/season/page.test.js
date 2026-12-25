@@ -4,11 +4,21 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { byId, extra, startWell, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { loadRules } from '../../tools/season/rules.js';
 import { season } from '../../tools/season/season.js';
 import { draw } from '../../tools/season/lifter.js';
+
+/**
+ * The page looks for room for each arrow's words, four pixels at a time: a lot of work for pictures nobody sees here. In this
+ * test it takes big steps. Its own tests check where the words land.
+ */
+registerHooks({ load(url, context, next) {
+  const file = next(url, context);
+  return url.endsWith('/arrow-words.js') ? { ...file, source: String(file.source).replace('const STEP = 4;', 'const STEP = 100;') } : file;
+} });
 
 const OPENED = new Date(2026, 11, 25, 20).getTime();
 const $ = (id) => byId[id];
@@ -34,7 +44,7 @@ test('two weeks through the real page and through the season leave the same weig
   assert.equal(s.workouts.length, 8);
   const sets = n;
 
-  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known
+  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, count: false, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known; the count is off, since it takes an open set's reps from the clock and every set here is 70 s
   mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   clock = OPENED;
   globalThis.Date = PageDate;

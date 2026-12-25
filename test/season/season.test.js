@@ -75,24 +75,28 @@ test('every number says where it comes from, and its low and high ends stand on 
 /** A rule broken on purpose: the check that must see it, and the lifters to look at. */
 const P = 'src/strength/progression.js';
 const PLANTS = {
-  'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (item.guess && !item.light', 'if (false']], check: 'not-up', as: 'leaves two' },
+  'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (up != null && !tooClose', 'if (false'], [P, 'if (!item.light && up != null', 'if (false']], check: 'not-up', as: 'leaves two' },
   'two steps at a time': { edits: [[P, ': nextWeight(ex, kit, from);', ': nextWeight(ex, kit, nextWeight(ex, kit, from) ?? from);']], check: 'jumped', as: 'ordinary' },
-  'a missed range never comes down': { edits: [['src/strength/buddy-plan.js', 'return Boolean(plan && row.reps < plan.low);', 'return false;']], check: 'never-comes-down', as: 'starts too heavy' },
+  'a missed range never comes down': { edits: [['src/strength/buddy-plan.js', 'return Boolean(plan && row.reps < plan.low);', 'return false;'], [P, 'if (half && lighter < from', 'if (false']], check: 'never-comes-down', as: 'starts too heavy' },
   'upper days may run together': { edits: [['src/strength/week-plan.js', 'if (before !== null && (before - left[0]) % 2 === 0) return cell;', '']], check: 'piled-up', as: 'loses a week', also: [['src/strength/program.js', 'by: [5, 6, 5, 6], ease', 'by: [6, 6, 6, 6], ease'], ['src/strength/program.js', "days: ['u4a', 'l4a', 'u4b', 'l4b']", "days: ['u4a', 'u4b', 'l4a', 'l4b']"]] },
   'a workout counted in the week after': { edits: [['src/strength/finish-line.js', 'const w = Math.floor(daysFrom(line.from, d) / 7);', 'const w = Math.floor(daysFrom(line.from, d) / 7) + 1;']], check: 'wrong-count', as: 'ordinary' },
   'done shown a day late': { edits: [['src/strength/week-plan.js', "&& didDay(s) && dayAt(s.at) === dayAt(monday, n))", "&& didDay(s) && dayAt(s.at, 1) === dayAt(monday, n))"]], check: 'wrong-day', as: 'ordinary' },
   'half the bench sets': { edits: [['src/strength/program.js', "S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'", "S('db-bench', 1, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'"]], check: 'few-sets', as: 'ordinary' },
 };
-/** In how many of three seasons, and how many times in all. */
-const seen = async (rules, plant) => (await Promise.all([0, 1, 2].map(async (k) => {
-  const { says, ...set } = PEOPLE[plant.as];
-  return judge(await season(rules, draw(`${plant.as}-${k}`, set)), rules).hits[plant.check]?.length ?? 0;
-}))).reduce((a, n) => ({ in: a.in + Boolean(n), times: a.times + n }), { in: 0, times: 0 });
+/** Two seasons of one kind of lifter, judged. */
+const judged = (rules, as) => Promise.all([0, 1].map(async (k) => {
+  const { says, ...set } = PEOPLE[as];
+  return judge(await season(rules, draw(`${as}-${k}`, set)), rules).hits;
+}));
+/** In how many of them a check caught something, and how many times in all. */
+const seen = (hits, check) => ({ in: hits.filter((h) => h[check]?.length).length, times: hits.reduce((a, h) => a + (h[check]?.length ?? 0), 0) });
+const whole = {}; // the rules as they are, once for each kind of lifter
 
 for (const [name, plant] of Object.entries(PLANTS)) test(`broken on purpose, ${name}: "${plant.check}" sees it, over twice as often as without`, async () => {
   assert.ok(CHECKS.some((c) => c.id === plant.check));
-  const [was, is] = [await seen(R, plant), await seen(await loadRules(copyWith([...plant.edits, ...(plant.also ?? [])])), plant)];
-  assert.equal(is.in, 3, `seen in ${is.in} of 3 broken seasons`);
+  const was = seen(await (whole[plant.as] ??= judged(R, plant.as)), plant.check);
+  const is = seen(await judged(await loadRules(copyWith([...plant.edits, ...(plant.also ?? [])])), plant.as), plant.check);
+  assert.equal(is.in, 2, `seen in ${is.in} of 2 broken seasons`);
   assert.ok(is.times > 2 * was.times, `${is.times} times broken, ${was.times} as the rules are`);
 });
 

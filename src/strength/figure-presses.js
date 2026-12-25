@@ -46,6 +46,8 @@ export function delts(j, c = 'lime') {
 
 /** Back of the near upper arm in lime (the triceps), drawn over the arm. */
 export function triceps(j, c = 'lime') {
+  const own = worn()?.muscle(j, 'triceps', c);
+  if (own) return own;
   const n = j.near;
   const d = unit(sub(n.elbow, j.shoulder));
   // the triceps sits on the side of the upper arm away from the forearm's bend

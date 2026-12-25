@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/**
+ * Live through a workout as a lifter or rider would, and write down what they'd meet, in order: every line said out loud,
+ * every change on the screen with how long it stayed up, and a picture at each new moment. No tokens: a clock turned by
+ * hand (tools/rehearse/world.js), so half an hour takes about a minute. The critics (critic.mjs) read what this leaves.
+ *
+ *   node tools/critic/walk.mjs --out <dir>                       this checkout, the lifting page
+ *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
+ *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
+ *
+ * Leaves walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes) and NN.png beside them;
+ * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
+ */
+import { createHash, randomInt } from 'node:crypto';
+import { mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
+import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
+import { worldSource } from '../rehearse/world.js';
+import { LIFT, RIDE } from './scripts.mjs';
+import { looker } from './look.js';
+import { sizesText, toText } from './text.mjs';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+
+/** The device a size stands for: a phone under 600 px wide, else a laptop window. */
+function deviceFor(size) {
+  const [width, height] = size.split('x').map(Number);
+  const base = width < 600 ? PIXEL_6 : MAC_LAPTOP;
+  return { ...base, metrics: { ...base.metrics, width, height, deviceScaleFactor: width < 600 ? 2 : 1 } };
+}
+
+/** The day every walk happens on: one clock, so the same page gives the same walk. A Monday, 3 PM UTC, in 2035. */
+const DAY = Date.UTC(2035, 0, 1, 15);
+
+/** Four letters drawn into each picture and written down nowhere but as a hash: only somebody who opened it can name them (gate.mjs). */
+const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[randomInt(23)]).join('');
+export const codeHash = (picture, code) => createHash('sha256').update(`${picture}:${String(code).toUpperCase()}`).digest('hex').slice(0, 16);
+
+/** The lifting page as the owner's laptop serves it, with somebody made up to think for the coach. */
+async function laptop(root) {
+  const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')).href);
+  const port = 30000 + Math.floor(Math.random() * 20000);
+  const say = "Here I answer you in my own words.";
+  const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({ kept: [], open: false }) }, ask: async () => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 1900 } }) });
+  await local.listen();
+  return { url: `http://localhost:${port}/`, close: () => { local.server.closeAllConnections(); local.server.close(); } };
+}
+
+/** @param {{root?: string, out: string, as?: 'lift'|'ride', size?: string, onLaptop?: boolean, minutes?: number, chrome?: string|null}} o @returns {Promise<{moments: number, pictures: number, seconds: number}>} */
+export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, chrome = findChrome() }) {
+  if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
+  const from = Date.now();
+  const device = deviceFor(size ?? (as === 'lift' && onLaptop ? '1512x860' : `412x${PAGE_HEIGHT}`));
+  if (existsSync(out)) rmSync(join(out, 'walk.jsonl'), { force: true });
+  mkdirSync(out, { recursive: true });
+  const site = onLaptop ? await laptop(root) : await serve(root);
+  const browser = await launch(chrome);
+  const cdp = await Cdp.open(browser.ws);
+  const rows = [];
+  let pics = 0;
+  try {
+    const p = await cdp.page(device);
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${looker})()` });
+    const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
+    const add = (row) => { rows.push(row); return row; };
+    const take = async (why, { spoilt = false } = {}) => {
+      await p.evaluate('rehearsal.held = true');
+      await p.evaluate('looker.loaded()');
+      const drawn = await p.evaluate('looker.drawnAs()');
+      const sizes = await p.evaluate('looker.sizes()');
+      const code = newCode();
+      const name = `${String((pics += 1)).padStart(2, '0')}.png`;
+      await p.evaluate(`looker.mark('${code}')`);
+      writeFileSync(join(out, name), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+      await p.evaluate("looker.mark('')");
+      add({ s: await sec(), who: 'PICTURE', what: name, why, sizes, look: createHash('sha256').update(drawn).digest('hex').slice(0, 16), code: codeHash(name, code), sections: await p.evaluate('looker.sections()') });
+      if (spoilt) {
+        const c = newCode();
+        await p.evaluate(`looker.cover(true), looker.mark('${c}')`);
+        writeFileSync(join(out, 'control.png'), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+        await p.evaluate("looker.cover(false), looker.mark('')");
+        add({ s: await sec(), who: 'CONTROL', what: 'control.png', code: codeHash('control.png', c) });
+      }
+      return name;
+    };
+    /** Let time pass; everything heard or seen meanwhile is written down. Stops at `until` (in the page), or when the screen changes. */
+    const pass = async (sec, { until = 'false' } = {}) => {
+      const got = await p.evaluate(`looker.pass(${sec * 1000}, () => (${until}))`);
+      rows.push(...got.rows);
+      return got.stopped;
+    };
+    /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
+    const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
+    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop });
+    const errors = await p.evaluate('rehearsal.errors');
+    if (errors.length || p.errors.length) add({ s: 0, who: 'PAGE ERROR', what: [...errors, ...p.errors][0] });
+  } finally {
+    await browser.stop();
+    site.close();
+  }
+  rows.sort((a, b) => a.s - b.s);
+  writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
+  writeFileSync(join(out, 'sizes.txt'), sizesText(rows));
+  return { moments: rows.length, pictures: pics, seconds: Math.round((Date.now() - from) / 1000) };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const a = process.argv.slice(2);
+  const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+  if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
+  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), minutes: Number(opt('--minutes', 14)) })
+    .then((r) => { console.log(JSON.stringify(r)); process.exit(0); }, (e) => { console.error(e.message); process.exit(1); });
+}

@@ -62,6 +62,8 @@ export class Session {
     this.setAt = null; // when the set on screen began
     this.clocked = false;
     this.quick = false;
+    this.countOf = () => null; // the reps on the page's own count, for an open set nobody gave a number for
+    this.getIn = () => 0; // seconds before a set's first rep, where the page counts the reps (count.js): no part of how long the reps took
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -89,7 +91,7 @@ export class Session {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
-    s.restAt = now;
+    s.restAt = s.aliveAt = now; // that time is counted: not once more when they carry on
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
@@ -167,6 +169,12 @@ export class Session {
     return [{ type: 'set-long', step: this.step }];
   }
 
+  /** An open set's reps when no number came with it: the count on the screen, if it went past the plan's; short of it, silence means what it always does. */
+  counted(step, said) {
+    const n = said ? null : this.countOf(step);
+    return { open: true, ...(n > step.reps && { reps: n, byCount: true }) };
+  }
+
   /**
    * The set on screen is finished. A working set done in under a third of the time its reps need is a slip, or stopped
    * short: it is logged as said, and `quick` stays true until they answer (fix, adjust, sure) or the next set begins.
@@ -176,10 +184,10 @@ export class Session {
     if (this.phase !== 'set') return [];
     this.alive(now);
     const s = this.step;
-    this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < setMs(s) / 3;
+    this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < this.getIn(s) * 1000 + setMs(s) / 3;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), t: now, ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;

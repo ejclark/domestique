@@ -6,7 +6,7 @@ import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight } from './library.js';
 import { numbersIn } from './heard.js';
 import { warmWeight } from './planner.js';
-import { repsAt, takeLoad } from './next-load.js';
+import { followSet, found, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
 import { isOffDay, parseHeard, startsLight, usualIn } from './heard.js';
@@ -19,13 +19,16 @@ export const commands = {
     const t = this.now();
     const s = this.session;
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
-    const numbers = cmd.type === 'number' ? (s.phase === 'set' ? null : this.wantReps ? { reps: cmd.n } : s.pending !== null && cmd.n <= 4 ? { rir: cmd.n } : null) : { reps: cmd.reps, rir: cmd.rir };
+    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
-      else if (this.wantReps) this.reply('How many did you get?', { asks: true });
-      else this.reply('Okay, carrying on.');
+      else if (this.wantReps) {
+        this.fewer = true;
+        this.reply(W.FIND_LINE, { asks: true });
+      }
+      else this.reply('Okay.');
       return true;
     }
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -33,7 +36,7 @@ export const commands = {
     if (unit != null && cmd.type === 'pounds') cmd = { type: 'weight', weight: unit };
     if (unit != null && cmd.type === 'reps') {
       if (s.pending != null) return this.numbers({ reps: unit }, text);
-      this.reply('Okay, reps. The weight stays.');
+      this.reply('Reps. The weight stays.');
       return true;
     }
     if (cmd.type === 'number' && !numbers && cmd.n > 4 && s.phase !== 'set') cmd = { type: 'unclear', n: cmd.n };
@@ -44,7 +47,8 @@ export const commands = {
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);
-          this.limitSays(this.limits.follow(s.log.at(-1)));
+          const limit = this.limits.follow(s.log.at(-1));
+          if (limit || cmd.reps == null || !this.settles(s.log.at(-1))) this.limitSays(limit);
         }
         this.log.sets(s.log);
         return true;
@@ -67,7 +71,7 @@ export const commands = {
         return true;
       case 'more':
         if (s.phase === 'rest') this.play(s.addRest(30, t));
-        else this.reply('Take your time.');
+        else this.reply('Okay.');
         return true;
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
@@ -99,7 +103,7 @@ export const commands = {
       }
       case 'known':
         if (!this.teach('known')) return false;
-        this.reply("Okay. Say show me if you want it back.");
+        this.reply('Okay. Say show me for it.');
         return true;
       case 'shortrests':
       case 'droplast': {
@@ -158,7 +162,7 @@ export const commands = {
       case 'unclear':
         if (s.phase === 'set' || s.phase === 'checkin' || this.mode === 'wrap') return false;
         this.wantUnit = cmd.n;
-        this.reply('Is that pounds or reps?');
+        this.reply('Pounds or reps?');
         return true;
       case 'undo':
         if (s.phase === 'set' || !s.log.length) return false;
@@ -171,7 +175,7 @@ export const commands = {
       case 'quiet':
         this.hush = true;
         if (this.rest) this.rest.askAt = null;
-        this.reply('Quiet it is. Say talk to me when you want me back.');
+        this.reply('Quiet. Say talk to me to undo it.');
         return true;
       case 'chat':
         this.hush = false;
@@ -180,6 +184,20 @@ export const commands = {
       default:
         return false; // yes, no with nothing to answer
     }
+  },
+
+  /**
+   * A bare number after a set. It is how many they did only once that was asked ("How many did you get?"): the screen asks how
+   * many were left all the while, so a small one is that, and anything over 4 can only be the count. After a whole set "two"
+   * is what was left even then: nobody who did a set of 12 did two, and a set cut short was asked about first (fewer).
+   */
+  meant(n) {
+    const s = this.session;
+    if (s.phase === 'set') return null;
+    const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
+    if (this.wantReps && whole && s.pending !== null) return { rir: n };
+    if (this.wantReps && (this.askedCount || n > 4)) return { reps: n };
+    return s.pending !== null && n <= 4 ? { rir: n } : null;
   },
 
   /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */
@@ -191,23 +209,27 @@ export const commands = {
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
-      this.check.onUsual(told);
+      this.told = { ...this.told, ...told };
+      this.check.onUsual(this.told);
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(told)} ${first()}`);
+      this.reply(`${W.toldLine(this.told)} ${first()}`);
+      this.noKey();
       return true;
     }
     if (isOffDay(text)) {
       this.checking = false;
       this.check.onEasy();
       this.reply(W.EASY_LINE);
+      this.noKey();
       return true;
     }
     const light = startsLight(text);
     if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
     this.checking = false;
     if (light) this.check.onUsual({});
-    this.reply(`Light it is, and we find your weights as we go. ${first()}`);
+    this.reply(`${W.unsureLine(this.session.steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, this.kit)} ${first()}`);
+    this.noKey();
     return true;
   },
 
@@ -221,7 +243,16 @@ export const commands = {
     }
     if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
     this.play(s.carryOn(this.now()));
-    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit, this.guide(s.next, false))} Say ready when you're set.`);
+    if (s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
+    return true;
+  },
+
+  /** A guessed weight, found by the count of its first set: the next sets are at the right one, the same day. @returns {boolean} it said so */
+  settles(row) {
+    const to = found(this.session, row, this.kit);
+    if (to == null) return false;
+    takeLoad(this.session, row, to);
+    this.reply(W.foundLine({ reps: row.reps, load: { load: row.load, weight: to } }, this.kit));
     return true;
   },
 
@@ -232,14 +263,15 @@ export const commands = {
     if (reps == null && rir == null) return false;
     this.session.fix(i, { reps, rir });
     const limit = this.limits.follow(this.session.log[i]);
-    this.wantReps = false;
+    this.wantReps = (this.hurried && this.session.quick) || (reps == null && this.wantReps && !this.hurried); // how hard it was is another question than how many
     this.log.sets(this.session.log);
     const row = this.session.log[i];
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
     if (limit) return this.limitSays(limit);
+    if (reps != null && this.settles(row)) return true;
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
-      if (line) return this.reply(`That missed the range. ${line}`, { passing: true }), true;
+      if (line) return this.reply(`Under the range. ${line}`, { passing: true }), true;
     }
     if (this.hush) return true;
     const more = rir == null && / (and|with|but) /.test(normal(text)); // "got eight and that was heavy" is worth an answer

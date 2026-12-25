@@ -19,6 +19,7 @@ import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
+import { countSay, DONE_SEC } from './out-of-sight.js';
 import { Pace, planSec } from './pace.js';
 import { teachLevel, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -30,7 +31,7 @@ import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight } from './ask-ui.js';
-import { liftName } from './buddy-words.js';
+import { liftName, FIND_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
@@ -386,6 +387,7 @@ function play(events) {
 
 /* ---------- the count (count.js) and the pace (pace.js) ---------- */
 
+const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
 const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 
 /** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
@@ -402,6 +404,11 @@ function countTick(now) {
   if (!c || run.session.phase !== 'set') return;
   if (run.buddy && voice.active()) c.wait(now);
   const v = c.view(now);
+  const word = countSay(v, run.counted?.c === c ? run.counted.v : null, run.session.step.ex);
+  if (v.state === 'finished' && run.counted?.v.state !== 'finished') run.countedAt = now;
+  if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
+  run.counted = { c, v };
+  if (word) buddy.beat(word);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -530,6 +537,8 @@ function begin(demo, picked = null, open = null) {
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.pace = new Pace(session.steps, now);
+    session.getIn = getIn;
+    session.countOf = () => run?.count?.sofar(Date.now()) ?? null;
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
     run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
@@ -589,7 +598,8 @@ const drawAsk = askBox($('ask-box'), {
       if (!line || !run) return void draw();
       if (run.buddy) buddy.ownWords(line);
       else speaker.say(line, PRIORITY.choice);
-    } else {
+    } else if (id === 'unsure') buddy.unsure();
+    else {
       sayLine(run.limits.take(id));
       keep();
     }
@@ -648,7 +658,7 @@ function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  const question = questionOf(run);
+  const question = questionOf(run, run.buddy && buddy.view().checking);
   drawAsk(question);
   drawLiftCtl(v, question);
   drawStill(run.demo ? null : v);
@@ -749,7 +759,7 @@ function draw() {
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
   const b = run.buddy ? buddy.view() : null;
-  const ask = askUp(v, b) ? vm.ask : null;
+  const ask = askUp(v, b) && !question ? vm.ask : null;
   const ahead = vm.screen === 'rest' && (!ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
   figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
@@ -776,8 +786,9 @@ function draw() {
   $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
   $('ask').hidden = !ask || Boolean(question); // one question at a time
   if (ask) {
-    $('question').textContent = ask.question;
-    $('hint').textContent = ask.hint;
+    $('question').textContent = b?.counting ? FIND_LINE : ask.question;
+    $('hint').textContent = b?.counting ? '' : ask.hint;
+    $('rir-row').hidden = Boolean(b?.counting); // the coach asks for reps done: no second question beside it
     $('logged').textContent = ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);

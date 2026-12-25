@@ -26,11 +26,18 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
   "out": the bench read as tucked, weights over the stomach, and the owner saw it where no check had. `figure.js` now solves that arm in
   depth, `solid.js` is a small camera with round shapes, and `angled.js` draws the bench from the feet, a little above, from the same joints.
   Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
-- The headband is the Strength line's own raspberry, never a status color.
+- **One body, no parts** (Dec 25). Each near limb is one outline, hip to toe and shoulder to hand (`solid()`); a knee or elbow is told by its shape
+  and a crease, never by a ring. The owner had read the rings as prosthetics.
+- **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), dim to bright with its
+  load. Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
+- **The load comes from the pose, not a clock** (`load.js`): the weight's lever about the joint against the longest in the rep, a quarter less
+  while lowering. Solid as mechanics; for a barbell, Elliott 1989 watched the lever shrink all the way up. Lowering dimmer rests on one small dumbbell study.
+  No source we found measures a dumbbell press by joint angle. Where the lever says nothing (bands, hip lifts, triceps in a press) it stays steady.
+- **The feet camera stands low** (36°), so up is up the screen; from higher up a press read as going toward the head.
 
 ## Consequences
 - A new lift needs one line in `grips.js`, or a test fails. A new look is one file with the same hooks.
-- A frame is about 20 kB of drawing against 5. In a real browser slowed four times it takes 5.8 ms (95% under 7.9) against 2.5, of the
+- A frame is about 30 kB of drawing against 5 (20 when timed; not timed again since the one-outline limbs). In a real browser slowed four times it takes 5.8 ms (95% under 7.9) against 2.5, of the
   33 ms there are, and no frame was late (GitHub's machine, Dec 25 03:34 UTC). `node tools/strength/draw-speed.mjs` times it again.
 - Readers were models, one a round: a filter, not proof. A squat's direction still leans on the headband alone, and a reader missed it on the way up.
 - Tests that read the plain figure's own shapes put the plain look on first.

@@ -205,7 +205,7 @@ test('the program table matches the owner\'s one-page program, and target reps s
 });
 
 test('block 2 swap guesses', () => {
-  assert.deepEqual(ROTATION, { 'ez-curl': ['incline-curl', 20], 'hammer-curl': ['curl', 12.5], curl: ['hammer-curl', 12.5], 'lateral-raise': ['lean-lateral-raise', 15], 'skull-crusher': ['close-press', 35], triceps: ['kickback', 8], 'face-pull': ['rear-delt-fly', 8] });
+  assert.deepEqual(ROTATION, { 'ez-curl': ['incline-curl', 20], 'hammer-curl': ['curl', 12.5], curl: ['hammer-curl', 12.5], 'lateral-raise': ['lean-lateral-raise', 5], 'skull-crusher': ['close-press', 35], triceps: ['kickback', 5], 'face-pull': ['rear-delt-fly', 8] });
 });
 
 test('suggested weekdays per split', () => {
