@@ -24,6 +24,7 @@ import { putDown, putsDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
+import { film3d } from './lesson3d.js';
 import { prepare as prepare3d, undim } from './in3d.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
@@ -740,7 +741,9 @@ function filmNow(lift, before, v, now) {
   if (run.film?.key !== key) {
     const room = v.phase === 'rest' ? v.toGoSec : Infinity;
     const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
-    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null, down }) };
+    const from = before ? leaving(v) : null;
+    const solid = standsStill() ? null : film3d(lift.ex, run.look ? {} : { level, hidden, room, from, same: !before }); // the camera goes round to the technique; else the flat film
+    run.film = { key, t: 0, hidden, film: solid ?? (run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from, down })) };
   }
   const { film, t } = run.film;
   if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
@@ -789,9 +792,9 @@ function draw() {
   $('live').dataset.over = String(over);
   $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
-  const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  const steps = film?.steps ?? (run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps, film ? stepLit(lift.ex, film.step(run.film.t)) : -1);
+  drawSteps($('steps'), steps, !film ? -1 : film.steps ? film.step(run.film.t) : stepLit(lift.ex, film.step(run.film.t)));
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
   $('shown').textContent = counted ? `${counted}/${lift.reps}` : '';
   $('shown').hidden = !counted;
@@ -807,7 +810,7 @@ function draw() {
     $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
       const was = v.step; // the lift this rest walks away from
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;

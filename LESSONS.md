@@ -63,7 +63,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
-- Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
+- Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader each for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167]
 ### Performance
@@ -721,3 +721,8 @@ will: his address, his server, his calendar day, nothing in the link.
 Stopping a `claude` that had never started sent the stop signal to a number left over in memory. Here that number was nobody; on GitHub it was at times
 the whole run, nine times in a day, with no failing test to show for it. Rule: a run cut off at the same place twice is a fault of ours, not bad luck:
 trace the signals (`strace -f -e trace=kill`), don't press retry. And stop only a program that has a process number.
+
+## 172. The critics never saw the 3D (Dec 25, the camera swing)
+The walk that makes the critics' pictures runs with no graphics card, so it draws the flat figure, and a new camera swing got a free "nothing changed"
+receipt. A fresh reader with pictures from the running 3D app found the cross that hid the very knees it was about. Rule: before trusting a free receipt,
+check that the walk can show what changed; if it can't, photograph the running app and have those pictures read.

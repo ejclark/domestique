@@ -86,6 +86,16 @@ From the maker's size drawing: roller 0.14 across and 0.24 long, horns 0.177 lon
 photographs, so about right: where the axle sits, the angles between the three arms, the base. Ours: plate thicknesses, colors.
 Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files still use on their own.
 
+## The lesson in a rest
+
+`tour.js` holds it: for each lift where the lesson begins (`home`), and one or two stops. At a stop he stands still, the camera waits at the angle that shows the step, and
+`tour-marks.js` draws the line or angle to keep, a word with a check, then a cross and a word while he drifts into the lift's own mistake (`wrong` in its pose) and back. It ends
+in the set's view, and the clean reps follow. Rules the tests hold: a lying lifter's head never lower in the picture than his hips, he moves only while the camera stands, no cut.
+- Look at one: `tools/lifter3d/tour.html?lift=row&play` (add `&one` for the short one between two sets).
+- In the app: `src/strength/lesson3d.js` puts it in the rest as a film (`film.js`); before a new lift all of it, between two sets of a lift still new only the step that matters most,
+  none once the lift is known. No room, no 3D, or "Got it": the flat film as before.
+- A new lift: a line in `TOURS`, once it is in `MOVED`.
+
 ## In the running workout
 
 `src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
