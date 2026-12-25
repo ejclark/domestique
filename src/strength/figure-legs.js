@@ -36,11 +36,12 @@ export function lever({ pivot, pad, post, plate = true, side = 1, both = false }
   if (post) p.push({ k: 'line', pts: [post, pivot], w: 5, c: 'kit' });
   // both: the far peg's plate, a little behind the near one (a peg on each side, loaded the same)
   if (plate && both) p.push({ k: 'circle', at: add(horn, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 });
-  p.push({ k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
-  if (plate) p.push({ k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
+  // dark edges: the arm runs along a leg of the same light color, and without them the plate seems to float
+  p.push({ k: 'line', pts: [pivot, pad], w: 8, c: 'panel' }, { k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
+  if (plate) p.push({ k: 'line', pts: [mid, horn], w: 6, c: 'panel' }, { k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
   p.push({ k: 'circle', at: pad, r: 6, c: 'panel', stroke: 'kit', sw: KIT_W });
   p.push({ k: 'circle', at: pivot, r: 3.5, c: 'kit' });
-  return p;
+  return p.map((q) => ({ ...q, lever: true })); // lever: hinged to the bench, moved by the leg, not a hand (realism.js)
 }
 
 /** A plate held edge-on in the hands (being slid onto a peg): a ring with its 2-inch hole. */
@@ -209,8 +210,8 @@ export function towel(j, r = 13) {
   const c = add(j.hip, mul(f, r));
   const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
   // on the belly side of the hips, longer than the bar end is wide so it shows past it
-  return gear([{ k: 'poly', pts: [corner(-12, -3.5), corner(22, -3.5), corner(22, 3.5), corner(-12, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
-    { k: 'line', pts: [corner(-12, 0), corner(22, 0)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(5, 0), deg: degOf(along) });
+  return gear([{ k: 'poly', pts: [corner(-17, -3.5), corner(17, -3.5), corner(17, 3.5), corner(-17, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-17, 0), corner(17, 0)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(0, 0), deg: degOf(along) });
 }
 
 /** A cyan ring on the attachment's pivot, with its name: "line your knee up with this". */
@@ -270,8 +271,8 @@ export function thickPad(j, r = 17, thick = 9) {
   const c = add(j.hip, mul(f, r));
   const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
   const h = thick / 2;
-  return gear([{ k: 'poly', pts: [corner(-13, -h), corner(20, -h), corner(20, h), corner(-13, h)], c: 'panel', stroke: 'kit', sw: 1.8 },
-    { k: 'line', pts: [corner(-13, -h / 3), corner(20, -h / 3)], w: 1, c: 'kit' }, { k: 'line', pts: [corner(-13, h / 3), corner(20, h / 3)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(3.5, 0), deg: degOf(along) });
+  return gear([{ k: 'poly', pts: [corner(-17, -h), corner(17, -h), corner(17, h), corner(-17, h)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-17, -h / 3), corner(17, -h / 3)], w: 1, c: 'kit' }, { k: 'line', pts: [corner(-17, h / 3), corner(17, h / 3)], w: 1, c: 'kit' }], { kind: 'towel', onHips: true, at: corner(0, 0), deg: degOf(along) });
 }
 
 /** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */

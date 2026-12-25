@@ -212,7 +212,7 @@ export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () 
   const j = joints(pose);
   const b = body(j);
   const h = hold(j);
-  const P = [...kit(j), ...b.farArm, ...h.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...h.near, ...b.nearArm];
+  const P = [...kit(j), ...b.farArm, ...h.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...h.near, ...b.nearArm, ...(h.over ?? [])];
   const T = (pt) => [to[0] + (pt[0] - from[0]) * k, to[1] + (pt[1] - from[1]) * k];
   return [
     { k: 'rect', x: box.x, y: box.y, w: box.w, h: box.h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
@@ -251,11 +251,12 @@ export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = nul
 /**
  * A short dumbbell hanging straight down from the hands: both palms cupped
  * flat under its top end, the handle and lower end below them. On the
- * near hand at j.near.wrist; faint draws it dim (behind the head).
+ * near hand at j.near.wrist; faint draws it dim (behind the head). tilt:
+ * degrees its lower end swings out toward +x (away from the head).
  */
-export function cupped(at, { scale = 0.6, faint = false } = {}) {
-  const half = 10 * scale + Math.max(2.6, 4 * scale);
-  return dumbbell(add(at, [0, half + 2]), { deg: 90, scale, faint });
+export function cupped(at, { scale = 0.6, faint = false, tilt = 0 } = {}) {
+  const half = 10 * scale + Math.max(2.6, 4 * scale) + 2;
+  return dumbbell(add(at, [half * Math.sin(rad(tilt)), half * Math.cos(rad(tilt))]), { deg: 90 - tilt, scale, faint, cup: true });
 }
 
 /**
@@ -354,16 +355,15 @@ export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' 
 
 /**
  * The EMPTY EZ bar end-on (no plates, no clips: skull crusher at its start
- * load, fix list r5). A bar seen exactly end-on is a dot the fist hides,
- * so a short stub of the bar pokes out toward the viewer (3/4), ending in
- * the plain sleeve.
+ * load, fix list r5): the sleeve's collar as a ring round the fist, smaller
+ * than any plate. (A stub poking out on one side read as a hook floating
+ * beside an empty hand.)
  */
 export function ezEndEmpty(at, { faint = false } = {}) {
   const c = faint ? 'far' : 'kit';
-  const end = add(at, [8, 6]);
   return gear([
-    { k: 'line', pts: [at, end], w: 4, c },
-    { k: 'circle', at: end, r: 4.2, c: 'panel', stroke: c, sw: 2.2 },
+    { k: 'circle', at, r: 8.8, c: 'none', stroke: c, sw: 2.6 },
+    { k: 'circle', at, r: 3.2, c },
   ], { kind: 'bar', at, faint });
 }
 

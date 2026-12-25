@@ -13,8 +13,10 @@
 import { leg, add, dumbbell } from '../figure.js';
 import { gear } from '../rig.js';
 import { dbEnd, ghostPose, towel, kitNote } from '../figure-legs.js';
-import { thrust, onHips, top, low, repCards, benchKit, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
+import { thrust, onHips, ends, repCards, benchKit, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
 
+const { top, low } = ends(16); // hands on the dumbbell's end plates
+const cardsOf = repCards({ top, low });
 // sitting on the floor, back to the bench, the dumbbell on the thighs just behind the knees
 const ON_THIGHS = [90, 135];
 const sitting = (hands) => thrust(Object.assign([62, 168], { thighs: true }), -10, hands, { head: 5 });
@@ -77,11 +79,11 @@ export default {
         { pose: low, say: 'Pad edge just under your shoulder blades' },
       ],
     },
-    ...repCards,
+    ...cardsOf,
     start: {
-      ...repCards.start,
+      ...cardsOf.start,
       say: 'Hips down, towel under the dumbbell, hands on the end plates. Feet hip-width, shins upright at the top.',
-      cues: [...repCards.start.cues, { word: 'Hands on\nend plates', part: 'hands', at: [96, 104] }],
+      cues: [...cardsOf.start.cues, { word: 'Hands on\nend plates', part: 'hands', at: [96, 104] }],
     },
     finish: {
       pose: sitting(add(ON_THIGHS, [-9, 3])),

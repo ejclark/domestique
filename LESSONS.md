@@ -29,7 +29,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Why a source leads [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, cold reader [4, 10, 156]
+- Test the shortest real case, both modes live, his window, cold reader [4, 10, 157]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
@@ -69,7 +69,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; every frame obeys body and gear rules; shoot each state [49, 64, 69, 70, 105, 154]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states [49, 64, 69, 70, 105, 154, 156]
 ### Performance
 - Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -645,7 +645,12 @@ Every lifting screen was walked upright only. On the wall TV he turned the phone
 Fresh readers of the first wide layout then took a huge "Done" for "you have finished", because no word said go.
 Rule: walk a screen the ways it is really held and shown, sideways and mirrored too, and let the word for now lead, not the button.
 
-## 156. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
+## 156. Possible is not the same as right (Dec 24, the lift animations again)
+All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
+raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
+Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
+
+## 157. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
 The laptop coach passed every check, and he hit ten things in twenty minutes: a 560 px column, a coach that wasn't signed in, an answer gone
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.

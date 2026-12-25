@@ -4,6 +4,7 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
+import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
@@ -155,7 +156,7 @@ export function restWhy(sec, { warm = false, pair = false } = {}) {
 export const minLeft = (sec) => `${Math.max(1, Math.ceil(sec / 60))} min left`;
 
 /** A clock time as said: "7:28". @param {number} ms */
-export const clockAt = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+export const clockAt = (ms) => clockLabel(ms).replace(/\s?[AP]M$/i, '');
 
 /** On the promise, or how far from it, in a few words. @param {number} min behind it; below 0: early */
 export const paceWord = (min) => (min >= ON_PACE_MIN ? `${min} min behind` : min <= -ON_PACE_MIN ? `${-min} min early` : 'on pace');

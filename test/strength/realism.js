@@ -108,7 +108,7 @@ export function clips(m, { card, getin }, step = 0.01) {
     const t = ease(i * step); const j = card.jointsOf(m, t);
     const key = t < 0.5 ? 'start' : card.farCard(m);
     const h = (m.cards[key].hold ?? m.hold)(j, key, { loop: true });
-    rep.push({ at: t, prims: card.scene(m, t, { mode: 'demo' }), j, load: [h.near, h.far] });
+    rep.push({ at: t, prims: card.scene(m, t, { mode: 'demo' }), j, load: [[...h.near, ...(h.over ?? [])], h.far] });
   }
   out.push({ clip: 'rep', frames: rep });
   const keys = getin.wayIn(m);
@@ -177,7 +177,7 @@ export function judge(m, list, engine) {
         });
         // gear moves only with a hand or the hips
         f.load.forEach((L, s) => {
-          const gear = L.filter((p) => !isBody(p) && !isMark(p)); const was = frames[n - 1].load[s].filter((p) => !isBody(p) && !isMark(p));
+          const loose = (p) => !isBody(p) && !isMark(p) && !p.lever; const gear = L.filter(loose); const was = frames[n - 1].load[s].filter(loose);
           if (!gear.length || bands) return;
           const touch = (pt) => Math.min(...gear.map((p) => reach(pt, p)));
           const hand = Math.min(touch(j.near.wrist), touch(j.far.wrist));

@@ -10,7 +10,7 @@
  * which a side view can't show. Same primitives and colors as figure.js.
  */
 import { gear, unmarked } from './rig.js';
-import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body, bench, leg, arm } from './figure.js';
+import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -147,11 +147,34 @@ export function benchEnd(x, y) {
  */
 export function ezEndSmall(at, { faint = false, r = 10.5 } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  return gear([
     { k: 'circle', at, r, c: 'none', stroke: c, sw: 3.2 },
     { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.2 },
     { k: 'circle', at, r: 3.4, c },
-  ];
+  ], { kind: 'bar', at, faint });
+}
+
+/**
+ * A hinge's hips: the knee stays put, a small bend forward of the ankle
+ * (HINGE_FEET), and the hips swing back round it by deg (from straight up).
+ */
+export const HINGE_FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
+const HINGE_KNEE = [101 + 40 * Math.sin(rad(8.8)), 177 - 40 * Math.cos(rad(8.8))];
+export const hingeHip = (deg) => [HINGE_KNEE[0] - 39.95 * Math.sin(rad(deg)), HINGE_KNEE[1] - 39.95 * Math.cos(rad(deg))];
+
+/**
+ * Where the hands are when a weight hangs in front of the legs (a hinge):
+ * arms long, the weight as close to straight under the shoulders as the
+ * legs let it, resting against them. pose: the hip, lean and legs; gap: from
+ * the leg's surface to the hand's middle.
+ */
+export function onLegs(pose, gap = 3) {
+  const j = joints({ ...pose, arms: { near: arm([0, 0], 1), far: arm([0, 0], 1) } });
+  const clear = (w) => legGap(j, w) - gap;
+  const at = (a) => add(j.shoulder, [54.5 * Math.sin(rad(a)), 54.5 * Math.cos(rad(a))]);
+  let a = 60; // from out in front, back toward the legs, until it touches them
+  while (a > -25 && clear(at(a - 0.25)) >= 0) a -= 0.25;
+  return at(a);
 }
 
 /** A numbered step badge (1, 2) for a set-up card drawn as two moments in one picture. */

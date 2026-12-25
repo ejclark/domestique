@@ -46,7 +46,7 @@ function restyle(paths, version) {
 }
 
 /** M: the microphone off and on. The buttons go on working. */
-const deaf = () => !$('buddy-bar').hidden && $('buddy-mic').textContent === 'Mic on';
+const deaf = () => !$('buddy-bar').hidden && $('buddy-mic').dataset.state === 'off';
 addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'm' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if (!$('buddy-bar').hidden && $('live').hidden === false) $('buddy-mic').click();
@@ -131,7 +131,7 @@ if (document.querySelector('meta[name="local-practice"]')) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
   document.body.append(tag);
-  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(#live:not([hidden])) > #practice { display: none }' })); // it would sit on a button there
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(:is(#live, #summary):not([hidden])) > #practice { display: none } #sum-title::before { content: "Practice: nothing is saved"; display: block; font: 600 15px/1.6 var(--font-text); letter-spacing: 0; color: var(--muted) }' })); // it would sit on a button there, and on the coach's words at the end
 }
 follow();
 try {

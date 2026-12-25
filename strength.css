@@ -259,20 +259,19 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 .st-buddy-row[data-tone="warn"]::before { background: var(--warn); border-color: var(--warn); }
 .st-lift button.st-buddy-row span { font-size: 14px; }
 /* always in sight, so "is it hearing me" is never a question */
-.st-buddy { order: 9; flex: 0 0 72px; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px; height: 72px; box-sizing: border-box; margin: 10px -16px 0; padding: 4px 16px 0; border-top: 1px solid var(--rule); }
-.st-buddy-dot { width: 14px; height: 14px; border-radius: 50%; background: transparent; border: 2px solid var(--muted); box-sizing: border-box; }
-.st-buddy:is([data-state="listening"], [data-state="hearing"], [data-state="feedback"], [data-state="thinking"], [data-state="talking"]) .st-buddy-dot { background: var(--strong); border-color: var(--strong); }
+.st-buddy { order: 9; flex: 0 0 72px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; height: 72px; box-sizing: border-box; margin: 10px -16px 0; padding: 4px 16px 0; border-top: 1px solid var(--rule); }
 .st-buddy:is([data-state="hearing"], [data-state="feedback"]) { border-top: 3px solid var(--strong); }
-.st-buddy:is([data-state="hearing"], [data-state="feedback"]) .st-buddy-dot { animation: st-hear 0.9s ease-in-out infinite alternate; }
 .st-buddy[data-state="trouble"] { border-top: 3px solid var(--warn); }
-.st-buddy[data-state="trouble"] .st-buddy-dot { border-color: var(--warn); }
-@keyframes st-hear { to { transform: scale(1.35); } }
-@media (prefers-reduced-motion: reduce) { .st-buddy-dot { animation: none !important; } .st-rest-line::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .st-rest-line::after { transition: none; } }
 .st-buddy-text { margin: 0; min-width: 0; display: grid; gap: 1px; }
 .st-buddy-text b { color: var(--strong); font: 700 16px/1.25 var(--font-text); }
 /* two lines of what was heard or said, never more: the lift stays the biggest thing on screen */
 .st-buddy-text span { color: var(--text); font: 500 15px/1.3 var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .st-lift .st-buddy button { font-size: 14px; padding: 6px 12px; }
+.st-lift .st-buddy button.st-mic { width: 48px; height: 48px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--text); color: var(--bg); }
+.st-lift .st-buddy button.st-mic[data-state="off"] { background: none; border-color: var(--text); color: var(--text); }
+.st-lift .st-buddy button.st-mic[data-state="lost"] { background: none; border-color: var(--warn); color: var(--warn); }
+.st-lift .st-buddy button.st-mic:is([data-sign="working"], [data-sign="answering"]) { background: var(--mark-cyan); color: var(--bg); }
 
 /* The coach's last answer: upright there is no room for it, and the strip keeps it; on its side and on a laptop it is big (strength-wide.css) */
 #live > .st-said { display: none; }
@@ -287,5 +286,6 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 
 /* A workout the page closed on (src/strength/open-lift.js) stands alone on the start screen until it is resumed, kept or deleted */
 #pick[data-open="true"] > :not(#open-lift) { display: none; }
+.st-lift .st-open h1.st-today { display: block; } /* the stroke stays under the words, however wide the page */
 .st-open-sub { font-size: 18px; color: var(--text); margin: 14px 0 18px; }
 .st-open .st-row button { min-height: 60px; }

@@ -9,24 +9,49 @@
  *   straight to its mark;
  * - a foot that changes place steps: it lifts, travels and lands, and
  *   when both change place they go one after the other;
- * - a foot flat at both ends stays flat; any other turns at the ankle.
+ * - a foot that steps back to take a lunge lands before the body drops onto it;
+ * - a foot flat at both ends stays flat; a heel that rises turns on its
+ *   toes, which stay put; any other foot turns at the ankle;
+ * - an arm that hangs long at both ends stays long (a deadlift's elbows
+ *   don't fold on the way down);
+ * - a weight pressed overhead goes up past the face, not out in front of it.
  *
- * Both ends are exactly the two poses. Side views only: a front view's
- * joints (figure-views.js) are drawn flat, so it keeps blend().
+ * Both ends are exactly the two poses. tween() is for side views;
+ * tweenFront() moves a front view, its arms on arcs about the shoulders.
  */
-import { add, sub, len, lerp, lerp2, rad, blend, joints, footOff, FLOOR } from './figure.js';
+import { add, sub, len, lerp, lerp2, rad, blend, joints, legGap, footOff, FLOOR, SEG } from './figure.js';
+import { frontJoints } from './figure-views.js';
 
 const SIDES = ['near', 'far'];
 /** How far a shoulder may travel and still count as staying put. */
 const STILL = 6;
 /** A foot moved less than this doesn't step. */
 const STEP = 4;
+/** How far an elbow may be bent (degrees) and still be a long, hanging arm. */
+const LONG = 22;
+/** A weight this close to the front of the legs at both ends slides along them (a Romanian deadlift). */
+const REST = 5;
+/** A drop of the hips this deep onto a foot that steps is a lunge: the foot lands at LAND of the way. */
+const LUNGE = 15;
+const LAND = 0.55;
+/** How straight up a press overhead goes (0: the arc about the shoulder, 1: a straight line). */
+const UPRIGHT = 0.55;
 /** How high a stepping foot lifts at most. */
 const LIFT = 11;
 
 const degOf = (d) => (Math.atan2(d[1], d[0]) * 180) / Math.PI;
 const short = (d) => ((((d % 360) + 540) % 360) - 180);
 const smooth = (x) => x * x * (3 - 2 * x);
+
+/** A hanging hand kept against the legs when it is there at both ends (gaps): the long arm turns back until it is. */
+function alongLegs(w, j, gaps, u) {
+  if (Math.min(...gaps) < 0 || Math.max(...gaps) > REST) return w;
+  const [d, r, want] = [sub(w, j.shoulder), len(sub(w, j.shoulder)), lerp(...gaps, u)];
+  const at = (deg) => { const t = degOf(d) + deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
+  let k = 0;
+  while (k < 20 && legGap(j, at(k + 0.25)) >= want) k += 0.25;
+  return at(k);
+}
 
 /** The end of a limb (from root through mid to end) swung part way (u) between its angles in two poses, from this root. */
 function swing(A, B, root, u) {
@@ -48,17 +73,44 @@ function step(a, b, x) {
   return [p[0], p[1] - high * Math.max(Math.sin(Math.PI * x), 0) ** 0.7];
 }
 
+/** How far an arm is bent off straight, in degrees. */
+const bent = (j, s) => Math.abs(short(degOf(sub(j[s].wrist, j[s].elbow)) - degOf(sub(j[s].elbow, j.shoulder))));
+
+/** Is this a press overhead: a hand by the shoulder at one end, well above the head at the other? */
+function overhead(ja, jb, s) {
+  const [lo, hi] = ja[s].wrist[1] > jb[s].wrist[1] ? [ja, jb] : [jb, ja];
+  return hi[s].wrist[1] < hi.head[1] - 20 && len(sub(lo[s].wrist, lo.shoulder)) < 30 && Math.abs(hi[s].wrist[0] - hi.shoulder[0]) < 12;
+}
+
 /** Is a foot on (or near) the floor in a solved pose? */
 const onFloor = (f) => Math.max(f.toe[1], f.heel[1]) > FLOOR - 9;
+
+/** Does the body drop onto one foot that steps (a lunge)? */
+function lunges(ja, jb) {
+  if (jb.hip[1] < ja.hip[1] + LUNGE) return false;
+  return SIDES.filter((s) => onFloor(ja[s]) && onFloor(jb[s]) && Math.abs(jb[s].ankle[0] - ja[s].ankle[0]) > STEP).length === 1;
+}
 
 /** The pose part way (u 0..1) from pose a to pose b. */
 export function tween(a, b, u) {
   if (u <= 0) return a;
   if (u >= 1) return b;
-  const p = blend(a, b, u);
   const [ja, jb] = [joints(a), joints(b)];
-  for (const s of SIDES) p.legs[s].foot = u < 0.5 ? ja[s].foot : jb[s].foot;
+  if (jb.hip[1] < ja.hip[1] - LUNGE && lunges(jb, ja)) return tween(b, a, 1 - u); // standing up out of a lunge: the way down, backwards
   const still = (part) => len(sub(jb[part], ja[part])) <= STILL;
+  const p = blend(a, b, u);
+  const lunge = lunges(ja, jb);
+  if (SIDES.every((s) => len(sub(ja[s].ankle, jb[s].ankle)) < 1 && len(sub(ja.hip, ja[s].ankle)) > 79 && len(sub(jb.hip, jb[s].ankle)) > 79) && !still('hip')) {
+    // a stiff body tipping over its feet (a push-up): the hips go round the ankle, so the knees stay straight
+    const [x, y] = [sub(ja.hip, ja.near.ankle), sub(jb.hip, jb.near.ankle)];
+    const [at, r] = [degOf(x) + short(degOf(y) - degOf(x)) * u, lerp(len(x), len(y), u)];
+    p.hip = add(ja.near.ankle, [Math.cos(rad(at)) * r, Math.sin(rad(at)) * r]);
+  }
+  if (lunge) { // the step first, then the weight onto it
+    const down = u ** 1.7;
+    p.hip = [p.hip[0], lerp(ja.hip[1], jb.hip[1], down)];
+  }
+  for (const s of SIDES) p.legs[s].foot = u < 0.5 ? ja[s].foot : jb[s].foot;
   const both = (s) => onFloor(ja[s]) && onFloor(jb[s]);
   // feet that change place step (from the floor, or up onto a bench), one after the other: the one ahead, the way they travel, goes first
   const steps = SIDES.filter((s) => (both(s) || (!still('hip') && (onFloor(ja[s]) || onFloor(jb[s])))) && Math.abs(jb[s].ankle[0] - ja[s].ankle[0]) > STEP);
@@ -66,7 +118,7 @@ export function tween(a, b, u) {
   const first = steps.length === 2 && (ja.far.ankle[0] > ja.near.ankle[0]) === right ? 'far' : 'near';
   const ways = {};
   for (const s of SIDES) {
-    ways[s] = steps.includes(s) ? turnOf(u, steps.length === 2 ? (s === first ? 0 : 1) : null) : u;
+    ways[s] = steps.includes(s) ? turnOf(lunge ? Math.min(u / LAND, 1) : u, steps.length === 2 ? (s === first ? 0 : 1) : null) : u;
     if (steps.includes(s)) p.legs[s].ankle = step(ja[s].ankle, jb[s].ankle, ways[s]);
     else if (still('hip') && !both(s) && !a.legs[s].free && !b.legs[s].free) {
       p.legs[s].ankle = swing([ja.hip, ja[s].knee, ja[s].ankle], [jb.hip, jb[s].knee, jb[s].ankle], p.hip, u);
@@ -77,7 +129,15 @@ export function tween(a, b, u) {
     for (const s of SIDES) {
       // an arm raised out of the side view at one end (free) swings toward you: seen from the side, straight across
       if (a.arms[s].free || b.arms[s].free) { Object.assign(p.arms[s], { free: true, elbow: lerp2(ja[s].elbow, jb[s].elbow, u), wrist: lerp2(ja[s].wrist, jb[s].wrist, u) }); continue; }
-      p.arms[s].wrist = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], shoulder, u);
+      const arc = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], shoulder, u);
+      p.arms[s].wrist = overhead(ja, jb, s) ? lerp2(arc, p.arms[s].wrist, UPRIGHT) : arc;
+    }
+  } else {
+    // the body moves and the arms only hang: they stay long
+    const now = joints(p);
+    for (const s of SIDES) if (!a.arms[s].free && !b.arms[s].free && Math.max(bent(ja, s), bent(jb, s)) < LONG) {
+      const w = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], now.shoulder, u);
+      p.arms[s].wrist = alongLegs(w, now, [legGap(ja, ja[s].wrist), legGap(jb, jb[s].wrist)], u);
     }
   }
   // a foot flat at both ends stays flat; any other turns at the ankle as the shin swings
@@ -85,8 +145,28 @@ export function tween(a, b, u) {
   for (const s of SIDES) {
     const [f, t] = [ja[s].foot, jb[s].foot];
     if (Math.abs(short(t - f)) < 1) { p.legs[s].foot = f; continue; }
+    if (both(s) && len(sub(ja[s].toe, jb[s].toe)) < 1) { // the heel rises: the foot turns on its toes
+      const foot = f + short(t - f) * u;
+      p.legs[s] = { ...p.legs[s], foot, ankle: sub(lerp2(ja[s].toe, jb[s].toe, u), [Math.cos(rad(foot)) * SEG.foot, Math.sin(rad(foot)) * SEG.foot]) };
+      continue;
+    }
+    if (lunge && steps.includes(s)) { p.legs[s].foot = f + short(t - f) * smooth(ways[s]); continue; } // it lands on its toes and stays so
     const off = lerp(footOff(f, ja[s].knee, ja[s].ankle, ja.face), footOff(t, jb[s].knee, jb[s].ankle, jb.face), steps.includes(s) ? smooth(ways[s]) : u);
     p.legs[s].foot = degOf(sub(j[s].ankle, j[s].knee)) - j.face * off;
+  }
+  return p;
+}
+
+/** A front view part way (u 0..1): as blend(), but each hand goes round its own shoulder, so an arm raised to the side keeps its length. */
+export function tweenFront(a, b, u) {
+  const p = blend(a, b, u);
+  if (u <= 0 || u >= 1) return p;
+  const [ja, jb, j] = [frontJoints(a), frontJoints(b), frontJoints(p)];
+  for (const s of SIDES) {
+    const [x, y] = [sub(ja[s].wrist, ja[s].shoulder), sub(jb[s].wrist, jb[s].shoulder)];
+    if (Math.min(len(x), len(y)) < 45) continue; // an arm that points at you at one end opens straight across
+    const [at, r] = [degOf(x) + short(degOf(y) - degOf(x)) * u, lerp(len(x), len(y), u)];
+    p.arms[s].wrist = add(j[s].shoulder, [Math.cos(rad(at)) * r, Math.sin(rad(at)) * r]);
   }
   return p;
 }
