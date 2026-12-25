@@ -104,7 +104,13 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   const at = (n, h = 7, min = 0) => new Date(y, m - 1, d + n, h, min).getTime();
   const days = line.weeks * 7;
   const opened = at(-who.openedBefore, 20);
-  const store = new R.StrengthStore(R.memoryStorage(), opened);
+  const phone = R.memoryStorage();
+  if (who.openedBefore >= 3) { // had the app before the four-day plan came: three days saved, then the update on the weekend before
+    new R.StrengthStore(phone, opened).setPrefs({ gearSeen: true }, opened);
+    const saved = JSON.parse(phone.getItem(R.KEY));
+    phone.setItem(R.KEY, JSON.stringify({ ...saved, planAt: undefined }));
+  }
+  const store = new R.StrengthStore(phone, Math.max(opened, at(-3, 20)));
   if (store.data.days !== 4) store.setPrefs({ days: 4 }, opened);
   if (who.kit) store.setKit(who.kit);
   if (who.ease === false) store.setPrefs({ ease: false }, opened);

@@ -3,7 +3,7 @@
  * One picture of three seasons: the dumbbells the plan asks for beside the dumbbells that would fit, for a good, an average and
  * a messy nine weeks. The middle of 60 made-up lifters each. Writes an SVG.
  *
- *   node tools/season/picture.mjs out.svg [--lift db-bench] [--at <ref> | --try room+keep]
+ *   node tools/season/picture.mjs out.svg [--lift db-bench] [--at <ref> | --try room]
  */
 import { writeFileSync } from 'node:fs';
 import { draw } from './lifter.js';
