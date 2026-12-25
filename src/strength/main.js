@@ -21,6 +21,8 @@ import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, cloc
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
 import { filmFor, filmOf } from './film.js';
+import { Lessons } from './lesson/live.js';
+import { speechMs } from '../director.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -385,8 +387,10 @@ function play(events) {
     if (out.chime) chime(out.chime);
     if (out.buzz) buzz(out.buzz);
     if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
+    if (out.say && run) run.saying = Date.now() + speechMs(out.say);
   }
   if (run?.buddy) buddy.events(events);
+  run?.lessons?.events(events);
   keep();
   if (events.some((ev) => ev.type === 'finished')) end();
 }
@@ -491,6 +495,7 @@ function teachDo(what) {
     if (!stillsOf(step.ex)) return false;
     const { [step.ex]: _, ...known } = store.data.known ?? {};
     store.setPrefs({ known });
+    if (run.lessons.again(run.film)) return true; // it is playing: from the top
     run.look = run.look === step.ex ? null : step.ex;
     if (run.look) taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
     if (!run.look && run.session.phase === 'set' && run.count && !run.count.isOff) run.count.again(Date.now(), getInSec(step.ex)); // they looked instead of lifting: from the top
@@ -545,6 +550,7 @@ function begin(demo, picked = null, open = null) {
     const session = reopen(open, now);
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
+    run.lessons = lessonsFor(session, now);
     run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
     run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
@@ -556,6 +562,7 @@ function begin(demo, picked = null, open = null) {
     const workout = hurt.workout; // an answer from a moment ago already counts
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
+    run.lessons = lessonsFor(session, now);
     run.pace = new Pace(session.steps, now);
     session.getIn = getIn;
     session.countOf = () => run?.count?.sofar(Date.now()) ?? null;
@@ -566,7 +573,7 @@ function begin(demo, picked = null, open = null) {
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
       speaker.retry(`${workout.name}. ${hurt.open ? hurt.view().title : run.watch ? START_LINE : 'Here we go.'}`);
-      if (!hurt.open) setTimeout(go, 1800);
+      if (!hurt.open) startAlone(go);
     }
   }
   $('pick').hidden = true;
@@ -581,6 +588,16 @@ function begin(demo, picked = null, open = null) {
 
 /** What is a lot today, for this workout; two easy sets taken at the end go into the workout too, so they are saved with it. */
 const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: historyOf(store.sessions, Date.now()), sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
+
+/** Teaching each new lift in the rest before it, and one question after it (lesson/, ADR 0089). */
+const lessonsFor = (session, at) => new Lessons({ session, sessions: store.sessions, storage: phone, kit: store.kit, at, still: standsStill(), asking: () => { const v = session.view(Date.now()); return canFix(v) && checksGuess(v.step) && v.asking.rir == null; }, drop: (ex) => play(session.skipLift(ex, Date.now())), voice: {
+  say: (line, own) => (run.buddy ? buddy.teach(line, own) : speaker.say(line, PRIORITY.choice)),
+  last: (line) => (run.buddy ? buddy.teach(line, true, true) : speaker.say(line, PRIORITY.choice)),
+  ask: (q) => { run.hurt = q; if (run.buddy) buddy.asks(q); else speaker.say(q.line(), PRIORITY.choice); },
+  free: () => (run.buddy ? buddy.free() : Date.now() >= (run.saying ?? 0)),
+} });
+/** With no microphone the first set begins by itself, unless its lift has a lesson: then it waits for a tap. */
+const startAlone = (go) => { if (!run.lessons.waits(run.session.step.ex, teach(run.session.step.ex).hidden)) setTimeout(go, 1800); };
 
 /** Something hurts: the day changes before its first set (hurt.js). */
 function fitDay(workout, steps) {
@@ -603,7 +620,7 @@ function hurtOver({ go, off }) {
   }
   if (run.buddy) return buddy.hurtDone(go);
   speaker.say(run.watch ? START_LINE : 'Here we go.', PRIORITY.step);
-  setTimeout(run.go, 1800);
+  startAlone(run.go);
 }
 
 /** A line out loud, by whichever voice runs this workout. */
@@ -639,6 +656,7 @@ function loop() {
   if (!run) return;
   run.limits?.tick();
   const now = Date.now();
+  if (run.lessons?.tick(!run.limits.open && !(run.buddy && buddy.view()?.asks))) draw();
   figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
   if (evs.some((ev) => ev.type === 'go')) flashGo(now);
@@ -684,11 +702,12 @@ function filmNow(lift, before, v, now) {
   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
   if (run.film?.key !== key) {
     const room = v.phase === 'rest' ? v.restLeftSec : Infinity;
-    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room }) };
+    run.film = { key, t: 0, hidden, film: run.lessons.film({ ex: lift.ex, look: Boolean(run.look), before: Boolean(before), hidden, room }) ?? (run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room })) };
   }
   const { film, t } = run.film;
-  if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
+  if (standsStill()) run.film.t = run.lessons.move(run.film, Math.max(0, now - (run.film.now ?? now)) / 1000); // no frame moves it on: the steps still light one by one
   run.film.now = now;
+  if (run.lessons.need(run.film)) run.session.hold(now, run.lessons.need(run.film)); // no set begins over a lesson
   if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
   if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
   return run.film?.film ?? null;
@@ -706,6 +725,7 @@ function draw() {
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
+  $('live').dataset.felt = String(Boolean(question && run.hurt?.open && run.hurt.inRest)); // where they felt it: in the figure's place where that is beside the clock (strength-lesson.css)
   if (v.phase === 'ready' && question) {
     for (const id of ['label', 'rir', 'note', 'answered', 'progress', 'left']) $(id).textContent = '';
     drawTarget($('target'), $('plates'), null);
@@ -722,14 +742,17 @@ function draw() {
   const now = Date.now();
   const c = v.phase === 'set' && run.count ? run.count.view(now) : null;
   const lift = run.demo ? null : liftNow(v);
-  const before = lift && ((v.phase === 'ready' && run.buddy) || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)); // a lift is coming that isn't the one just done
+  const setUp = v.phase === 'ready' && !run.demo && (run.buddy || run.lessons.waits(v.step.ex, teach(v.step.ex).hidden)); // the first lift waits for them
+  const before = lift && ((v.phase === 'ready' && setUp) || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)); // a lift is coming that isn't the one just done
   if (run.look && run.look !== lift?.ex) run.look = null;
   const film = lift && (v.phase !== 'set' || run.look) ? filmNow(lift, before, v, now) : null;
   const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.lesson = String(lesson);
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
-  const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  const one = lift && run.lessons.has(lift.ex) ? run.lessons.line(film && run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time
+  const steps = lift && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  $('steps').dataset.tone = one?.tone ?? '';
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
@@ -740,17 +763,17 @@ function draw() {
     $('stage').hidden = !id;
     const move = id && moveFor(id);
     if (id && film) {
-      showDemo(`${id}|${run.film.key}`, (_, by) => { run.film.t += by / 1000; return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+      showDemo(`${id}|${run.film.key}`, (_, by) => { run.film.t = run.lessons.move(run.film, by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
     } : null);
   };
-  if (v.phase === 'ready' && run.buddy) {
+  if (setUp) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
     $('progress').textContent = '';
-    $('label').textContent = `Say “${buddy.word('ready')}”`;
+    $('label').textContent = run.buddy ? `Say “${buddy.word('ready')}”` : '';
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
@@ -803,7 +826,7 @@ function draw() {
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
   const b = run.buddy ? buddy.view() : null;
-  const ask = askUp(v, b) && !question ? vm.ask : null;
+  const ask = askUp(v, b) && !question && !run.lessons?.on(run.film) ? vm.ask : null;
   const ahead = vm.screen === 'rest' && (!ask || wide() || lesson); // a lift to set up is in the picture from the first second
   figure(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';

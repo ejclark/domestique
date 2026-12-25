@@ -38,8 +38,8 @@ export const LESSONS = {
     ],
   },
   'sl-rdl': {
-    wrong: 'Back rounds to reach down', cue: 'avoid', why: 'Then no one spot in your back takes it all.', risk: 'low back', look: 'low back',
-    src: ['ace-single-leg-rdl', 'coach-single-leg', 'outside-single-leg'],
+    wrong: 'Back rounds to reach down', cue: 'avoid', why: 'Then the stretch is in your thigh, not your back.', risk: 'low back', look: 'low back',
+    src: ['ace-single-leg-rdl', 'coach-single-leg', 'outside-single-leg', 'kingma-lift-2006', 'lee-rdl-2018'],
     felt: [
       BACK,
       { id: 'back-thigh', name: 'Back of thigh', words: /\b(hamstrings?|hammies|back of (my |the )?(thighs?|legs?)|glutes?|butt)\b/, hit: true },

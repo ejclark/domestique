@@ -50,7 +50,7 @@ export function askBox(host, { onPick, onWipe }) {
 /** What the screen asks now, if anything. @param {{hurt?: object|null, limits?: object|null}} run */
 export function questionOf({ hurt = null, limits = null }) {
   const h = hurt?.view();
-  if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: true, plain: hurt.step === 'move' };
+  if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: !hurt.inRest, plain: hurt.inRest || hurt.step === 'move' };
   return limits?.view() ?? null;
 }
 

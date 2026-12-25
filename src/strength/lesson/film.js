@@ -67,8 +67,8 @@ function withMistake(move) {
 const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
 /** One mark over the picture. */
 const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
-/** The whole picture, fainter. */
-const faint = (svg, o) => svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
+/** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
+const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
 /** Where a mark goes: a part of the figure, or the low back. */
 function placeOf(j, risk) {
   if (risk !== 'low back') return partPoint(j, risk);
@@ -122,7 +122,7 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
   if (was < 1) go({ to: 1, sec: slow(was, 1), tone: 'why' });
   go({ to: 0, sec: slow(was, 0), tone: 'why' });
   if (segs.at(-1)?.b === 0 && whySec > back && t <= cut) { segs.at(-1).t2 += whySec - back; t = segs.at(-1).t2; }
-  if (cut < Infinity && segs.length) t = home(segs, { bad, tw, slow });
+  if (cut < Infinity && segs.length) t = home(segs, { bad, tw, slow, cut });
   const sec = t;
 
   const segAt = (s) => (s < inSec || s >= sec ? null : segs.find((g) => s < g.t2) ?? null);
@@ -138,7 +138,7 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
     return risk ? marked(dim, { ...spot(wayFrame(bad, x).j, risk), r: 5.5, c: 'risk', o }) : dim; // no ring here: it means "like this", and readers copied what wore it
   };
   return {
-    ex, sec, says, at: rep,
+    ex, lesson, sec, says, at: rep,
     step: (s) => (s < inSec ? -1 : 0),
     line: (s) => { const g = segAt(s); return s < inSec || (g?.tone === 'wrong' && s < g.t0 + (g.t1 - g.t0) * WORDS_AT) ? null : g?.tone ? { text: line[g.tone], tone: g.tone } : g ? null : { text: right, tone: 'right' }; },
     pose: (s) => { const g = segAt(s); if (!g) return { from: rep(s), to: rep(s), u: 0 }; const ends = (v) => (g.kind === 'rep' ? v : ['start', 'mistake', tw][v]); return { from: ends(g.a), to: ends(g.b), u: ease((s - g.t0) / (g.t1 - g.t0 || 1)) }; },
@@ -157,9 +157,9 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
 }
 
 /** Sent away: the move it is in is finished, a mistake is put right first, and it goes back to where a rep starts. No more words. */
-function home(segs, { bad, tw, slow }) {
+function home(segs, { bad, tw, slow, cut }) {
   let last = segs.at(-1);
-  Object.assign(last, { t2: last.t1 });
+  last.t2 = Math.max(last.t1, Math.min(last.t2, cut));
   const add = (g) => { segs.push({ tone: null, ring: false, ...g, t0: last.t2, t1: last.t2 + g.sec, t2: last.t2 + g.sec }); last = segs.at(-1); };
   if (bad && last.kind === 'way' && last.b === 1) add({ kind: 'way', a: 1, b: 2, sec: FIX_SEC });
   const at = last.kind === 'way' ? tw : last.b;
@@ -168,6 +168,6 @@ function home(segs, { bad, tw, slow }) {
 }
 
 /** The film there is time for: with the way in when it fits, else the lesson alone, else null (the page then makes the rest long enough). @param {object} lesson @param {{first: boolean, room: number}} o */
-export function lessonFor(lesson, { first, room }) {
-  return [...(first ? [{ lead: true }] : []), {}].map((o) => lessonFilm(lesson, o)).find((f) => f && f.sec <= room - REPS_AFTER_SEC) ?? null;
+export function lessonFor(lesson, { first, room, way = 'mend' }) {
+  return [...(first ? [{ lead: true }] : []), {}].map((o) => lessonFilm(lesson, { ...o, way })).find((f) => f && f.sec <= room - REPS_AFTER_SEC) ?? null;
 }

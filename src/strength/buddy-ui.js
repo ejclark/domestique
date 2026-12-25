@@ -212,6 +212,12 @@ export function setupBuddy({ storage, voice, wanted }) {
     ownWords: (line) => buddy?.ownWords(line),
     hurtDone: (go) => buddy?.hurtDone(go),
     tell: (line) => buddy?.tell(line),
+    /** A line of a lesson, in step with its picture (lesson/live.js). @param {string} line @param {boolean} [own] never written down @param {boolean} [first] before what else is waiting */
+    teach: (line, own = false, first = false) => buddy?.queue[first ? 'unshift' : 'push']({ line: () => line, kind: 'cue', own, ok: () => true }),
+    /** A question that is heard and drawn the way the one about what hurts is. */
+    asks: (q) => { if (buddy) { buddy.hurt = q; buddy.ownWords(q.line()); } },
+    /** Nothing being said, about to be said, or heard? */
+    free: () => !buddy || buddy.idle(Date.now()),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */

@@ -33,7 +33,7 @@ export function mainLesson(ex) {
 /** The cue that answers "I felt it there", or null when that was the right place, or nobody has one. */
 export function feltLesson(ex, spot) {
   const next = LESSONS[ex]?.felt.find((f) => f.id === spot)?.next;
-  return next ? { ex, wrong: null, right: next.right, why: next.why, risk: null, look: next.look ?? null } : null;
+  return next ? { ex, wrong: null, right: next.right, why: next.why, risk: null, look: next.look ?? null, felt: true } : null;
 }
 
 /**

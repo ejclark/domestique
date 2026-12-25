@@ -420,7 +420,7 @@ export class Buddy {
       if (!mine) return keep('name');
     }
     const risk = danger(mine, { lifting });
-    if (this.hurt?.open && risk !== 'unwell') { // before the first lift: about to say what hurts, not hurt just now
+    if (this.hurt?.open && risk !== 'unwell' && this.hurt.mine?.(mine) !== false) { // before the first lift: about to say what hurts, not hurt just now
       this.log.add('heard', { text: OWN, phase, act: 'asked' });
       this.wordsAt = -Infinity;
       if (over) this.voice.cut();
@@ -495,7 +495,7 @@ export class Buddy {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
     if (this.checking && startsLight(text)) return true;
     if (t - this.askedAt > ANSWER_MS || normal(text).split(' ').length > 4) return false;
-    if (this.hurt?.open) return plainHurt(text);
+    if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text);
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;
     const cmd = parseHeard(text);
     if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
@@ -694,7 +694,7 @@ export class Buddy {
   /** Ask how it went, or open an easy subject, when it's time. */
   start(t) {
     const r = this.rest;
-    if (!r || this.hush || this.paused || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
+    if (!r || this.hush || this.paused || this.hurt?.open || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
     if (this.hurried && t >= this.quickBy && t - this.wordsAt > 3000) this.settled(); // no answer: the count stands
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
@@ -793,7 +793,7 @@ export class Buddy {
       return;
     }
     const r = this.rest;
-    if (this.session.phase !== 'checkin' || !r?.last || this.paused) return;
+    if (this.session.phase !== 'checkin' || !r?.last || this.paused || this.hurt?.open) return;
     r.quietAt ??= t;
     if (t - r.quietAt > (r.talked || this.session.pending === null ? 5000 : this.session.step.assume || this.session.step.quiet ? 8000 : 15000)) this.play(this.session.finish(t));
   }
@@ -852,6 +852,7 @@ export class Buddy {
       nudge: Boolean(this.answer?.nudge), // not an answer: how to say the word that is due
       calm: this.calm,
       named: this.named,
+      asks: this.wantReps && this.session.phase !== 'set', // still waiting for a count
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
