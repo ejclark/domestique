@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
+- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; views [60, 76, 82, 134, 136, 155, 157]
 - Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
@@ -649,3 +649,8 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 All 46 lifts passed rules for what a body and its gear can do, and four fresh readers then found real faults in most of them: a lateral
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
+
+## 157. "Not on main" from a clone that only holds the newest commits (Dec 25, the proof check)
+The check behind "done" asked git whether a commit is on main. A cloud clone holds about the last 60 commits, so git answered no
+for changes that had been live for days, with the same exit code as a real no.
+Rule: before trusting a git "no" about history, ask whether the clone is whole (`git rev-parse --is-shallow-repository`).
