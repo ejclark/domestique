@@ -7,7 +7,7 @@ import { RepCount } from '../../src/strength/count.js';
 import { taughtIn, stepsOf, stepLit } from '../../src/strength/teach.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { putDown } from '../../src/strength/put-down.js';
-import { onCard } from '../../src/strength/passage.js';
+import { onCard, passage } from '../../src/strength/passage.js';
 import { wayFrame } from '../../src/strength/getin.js';
 import { viewOf } from '../../src/strength/card.js';
 
@@ -57,6 +57,23 @@ test('Q: "He was lying on a bench, now he stands. What happened?" From every lif
     }
   }
   assert.ok(walked > 80);
+});
+
+test('Q: "Where did his foot go?" Walking over to the next lift, every part of him stays in the picture', () => {
+  const points = (j) => Object.values(j).flatMap((v) => (Array.isArray(v) && typeof v[0] === 'number' ? [v] : v && typeof v === 'object' && !Array.isArray(v) ? points(v) : []));
+  const ids = Object.keys(MOVES);
+  const easy = ['bodyweight-squat', 'db-bench', 'row', 'incline-press', 'curl'];
+  const pairs = [...easy.slice(1).map((id, k) => [easy[k], id]), ...ids.flatMap((id, k) => [[id, ids[(k + 7) % ids.length]], ['band-row', id], ['ez-row', id]])];
+  for (const [from, to] of pairs) {
+    for (const down of [0, 1, 2]) {
+      const way = passage(from, to, down);
+      if (!way) continue;
+      for (let t = 0; t <= way.sec; t += 1 / FPS) {
+        const [x, y, w, h] = way.box(t);
+        for (const [px, py] of points(way.joints(t))) assert.ok(px >= x && px <= x + w && py >= y && py <= y + h, `${from} to ${to}, ${down} steps up already: out of the picture at ${t.toFixed(2)} s`);
+      }
+    }
+  }
 });
 
 test('each step lights while the figure shows it, in order, long enough to read; then only clean reps', () => {
