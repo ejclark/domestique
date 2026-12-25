@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, roomIn, edges } from '../../src/strength/in3d.js';
+import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, roomIn, undim } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -41,8 +41,8 @@ test('a machine that would draw 3D with its processor is told apart before anyth
   assert.equal(noCard(card('ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)')), '');
   assert.match(noCard(card('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')), /processor/); assert.match(noCard(card(null)), /no graphics card/);
 });
-test('on an upright phone his picture never reaches past the screen, and a page in daylight gets a clean edge, not a dark smudge', () => {
+test('on an upright phone his picture never reaches past the screen', () => {
   assert.equal(roomIn(380, 414).over, 0); assert.ok(roomIn(1512, 700).over > 0);
   for (const [w, h] of [[380, 414], [1512, 700]]) { const { room } = roomIn(w, h); assert.ok(room.every((v) => v > 0 && v < 0.5), `${w}`); }
-  assert.equal(edges(true).maskImage, 'none'); assert.match(edges(false).maskImage, /gradient/);
 });
+test('a page he never darkened stays as it is when the workout ends', () => { const root = { dataset: { theme: 'day' } }; undim(root); assert.equal(root.dataset.theme, 'day'); });

@@ -24,7 +24,7 @@ import { putDown, putsDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
-import { prepare as prepare3d } from './in3d.js';
+import { prepare as prepare3d, undim } from './in3d.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -640,6 +640,7 @@ function hurtOver({ go, off }) {
     releaseWakeLock();
     buddy.stop();
     $('live').hidden = true;
+    undim();
     $('pick').hidden = false;
     return drawPick();
   }
@@ -1125,6 +1126,7 @@ function end() {
   $('rir-row').replaceChildren();
   showDemo(null);
   $('live').hidden = true;
+  undim();
   $('summary').hidden = false;
   updates.look(); // nothing looked during the lift
 }
