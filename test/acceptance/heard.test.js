@@ -212,3 +212,108 @@ test('a long stretch with no words says whether the phone heard anything at all'
 test('the ride asks whether he could tell he was heard', () => {
   const c = CHECKS.find((x) => x.id === 'heard'); assert.ok(c.ask.endsWith('?')); assert.ok(c.used('talk:answered', { ms: 1 })); assert.ok(!c.used('talk:heard', {})); assert.equal(CHECKS.find((x) => x.id === 'quick').v, 2);
 });
+
+// ---- the coach's own cues take the answer away (chaos rides, Dec 24: about one asked line in ten) ----
+
+const HEADS = 'Interval 2 of 3 in 10 seconds, then build to 190 to 210 watts.';
+
+test('a cue that cuts an answer off as it begins gives it back: he hears it after the cue, once', async () => {
+  const r = wired({ ms: 1000, reply: () => 'You are doing well so hold it there and let it settle.' });
+  await r.talks('should I ease off a little now');
+  while (!r.spoken.length) await r.wait(100);
+  await r.wait(500);
+  assert.equal(r.director.say(HEADS, 'step'), true);
+  await r.wait(20000);
+  assert.deepEqual(r.said(), ['You are doing well so hold it there and let it settle.', HEADS, 'You are doing well so hold it there and let it settle.']);
+  assert.ok(!r.spoken.at(-1).cut);
+});
+
+test('an answer he has heard most of is not said again after a cue', async () => {
+  const r = wired({ ms: 1000, reply: () => 'You are doing well so hold it there.' });
+  await r.talks('should I ease off a little now');
+  while (!r.spoken.length) await r.wait(100);
+  await r.wait(2600);
+  r.director.say(HEADS, 'step');
+  await r.wait(20000);
+  assert.equal(r.said().length, 2);
+});
+
+test('an answer waits out a long line of the coach\'s own, and is said after it', async () => {
+  const r = wired({ ms: 500 });
+  const LONG = 'Rest. Ease under 110 watts. That one averaged 192 watts, on target. It added 55 seconds of VO2 work, so spin easy now and let your heart rate come all the way down.';
+  await r.talks('should I ease off a little');
+  r.talk.riderAt = -Infinity;
+  r.director.yielding = () => false;
+  assert.equal(r.director.say(LONG, 'step'), true);
+  await r.wait(25000);
+  assert.deepEqual(r.said(), [LONG, 'Nice.']);
+});
+
+test('an answer that never gets its turn is written where he can read it, and not dropped without a sign', async () => {
+  const r = wired({ ms: 500 });
+  const how = [];
+  const { show } = r.talk;
+  r.talk.show = (text, state, o) => { if (text) how.push([text, o?.mute ?? false]); show(text, state, o); };
+  r.talk.busy = () => true; // a voice that never says it is done
+  await r.talks('should I ease off a little now');
+  await r.wait(25000);
+  assert.deepEqual(r.said(), []);
+  assert.deepEqual(how.at(-1), ['Nice.', true]);
+});
+
+test('"stop" during the cue lets the old answer go, and so does a tap to talk', async () => {
+  const give = async () => {
+    const r = wired({ ms: 1000, reply: onlyAsked });
+    await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(400);
+    return r;
+  };
+  const a = await give(); a.director.say(HEADS, 'step'); await a.wait(1200); await a.talks('stop'); await a.wait(20000);
+  assert.equal(a.said().filter((x) => x === LONG).length, 1);
+  const b = await give(); b.talk.attend(); await b.wait(20000);
+  assert.equal(b.said().length, 1);
+});
+
+test('an answer that comes back after a step change is worked out again, not the one from before', async () => {
+  const r = wired(); let target = '190 to 210 watts, so hold it right there for me.';
+  r.talk.say(() => target); await r.wait(500);
+  target = 'Under 110 watts.'; r.director.say('Rest. Ease under 110 watts.', 'step'); await r.wait(20000);
+  assert.equal(r.said().at(-1), 'Under 110 watts.');
+});
+
+test('near max heart rate a warning that cuts an answer off is said once, and the answer stays gone', async () => {
+  const r = wired({ ms: 1000, reply: onlyAsked }); await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(400);
+  r.s.hot = { kind: 'ease', hr: 186, over: false }; r.director.say('Heart rate 186, near your max. Ease off.', 'warn'); await r.wait(20000);
+  assert.equal(r.said().length, 2);
+});
+
+test('no way to reach Claude: called by name, the coach says so aloud once, then only on the screen until one gets through', async () => {
+  const r = wired();
+  const how = [];
+  r.talk.show = (text, state) => { if (text) how.push([text, state]); };
+  const { ask } = r.talk;
+  r.talk.ask = async () => ({ error: 'offline' });
+  await r.talks('coach how is my ride going so far'); await r.wait(9000);
+  assert.equal(r.said().length, 1); assert.match(r.said()[0], /reach Claude/);
+  await r.talks('coach should I ease off a little'); await r.wait(9000);
+  assert.equal(r.said().length, 1, 'once an outage'); assert.deepEqual(how.at(-1), [r.said()[0], 'error']);
+  r.talk.ask = ask; await r.talks('should I push a little now'); await r.wait(9000);
+  assert.equal(r.said().at(-1), 'Nice.');
+  assert.match(r.asked[0].messages.at(-1).content, /how is my ride going so far/, 'what went unanswered goes along with the next one');
+  r.talk.ask = async () => ({ error: 'slow' }); await r.talks('coach should I ease off again now'); await r.wait(9000);
+  assert.match(r.said().at(-1), /too long/);
+});
+
+test('no way to reach Claude: a question the ride itself cannot answer is not met with nothing', async () => {
+  const r = wired(); const how = []; r.talk.show = (text, state) => { if (text) how.push([text, state]); };
+  r.talk.ask = async () => ({ error: 'offline' });
+  await r.talks('how much time is left'); await r.wait(9000);
+  assert.equal(how.at(-1)?.[1], 'error');
+});
+
+test('no way to reach Claude: what may be a class is at most written, never said', async () => {
+  for (const line of ['what do we do on hills', 'can I get ten more seconds out of you', 'how am I doing on time team', 'your coach is right here with you']) {
+    const r = wired(); r.talk.ask = async () => ({ error: 'offline' });
+    await r.talks(line); await r.wait(9000);
+    assert.deepEqual(r.said(), [], line);
+  }
+});
