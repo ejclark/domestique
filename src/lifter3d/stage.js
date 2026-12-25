@@ -46,16 +46,36 @@ export const MUSCLES = {
 };
 const EDGE = 10; // the most corners an outline may have
 const WEAR = { skin: () => paint(COLOR.skin, 0.58), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
+/**
+ * Bends the skin here instead of on the graphics card: with no card a point is worked out once, not once a triangle and
+ * again for the shadow, which is about a third off a frame. The same sums, so the same picture.
+ */
+function bender({ info, pos, who, how }) {
+  const n = info.points, heads = info.bones.map((b) => b.head), at = new T.BufferAttribute(new Float32Array(n * 3), 3), rest = new T.BufferAttribute(pos, 3), parts = [], M = new Float32Array(heads.length * 12);
+  const mesh = (g, material) => { const normal = g.attributes.normal, used = new Uint8Array(n); for (const i of g.index.array) used[i] = 1; g.setAttribute('rest', rest); g.setAttribute('restN', normal); g.setAttribute('position', at); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3)); parts.push({ from: normal.array, to: g.attributes.normal, used }); return new T.Mesh(g, material); };
+  const pose = (solved) => {
+    solved.bones.forEach(({ p, q: [x, y, z, w] }, i) => { const h = heads[i], r = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]; for (let k = 0; k < 3; k++) { const a = r[k * 3], b = r[k * 3 + 1], c = r[k * 3 + 2]; M[i * 12 + k * 4] = a; M[i * 12 + k * 4 + 1] = b; M[i * 12 + k * 4 + 2] = c; M[i * 12 + k * 4 + 3] = p[k] - a * h[0] - b * h[1] - c * h[2]; } });
+    const out = at.array, m = new Float32Array(12);
+    for (let i = 0; i < n; i++) {
+      m.fill(0); for (let k = 0; k < 4; k++) { const w = how[i * 4 + k] / 255; if (w) { const o = who[i * 4 + k] * 12; for (let j = 0; j < 12; j++) m[j] += M[o + j] * w; } }
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; for (let k = 0; k < 3; k++) out[i * 3 + k] = m[k * 4] * x + m[k * 4 + 1] * y + m[k * 4 + 2] * z + m[k * 4 + 3];
+      for (const { from, to, used } of parts) if (used[i]) { const a = from[i * 3], b = from[i * 3 + 1], c = from[i * 3 + 2]; for (let k = 0; k < 3; k++) to.array[i * 3 + k] = m[k * 4] * a + m[k * 4 + 1] * b + m[k * 4 + 2] * c; }
+    }
+    at.needsUpdate = true; for (const p of parts) p.to.needsUpdate = true;
+  };
+  return { mesh, pose };
+}
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
-export function makeBody(body) {
+export function makeBody(body, { bend = 'card' } = {}) {
   const { info, pos, index, who, how } = body, n = info.points, group = new T.Group();
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
+  const own = bend === 'own' ? bender(body) : null;
   const meshes = {}; let from = 0;
   for (const [name, count] of Object.entries(info.parts)) {
-    const m = new T.SkinnedMesh(geo(from, count), WEAR[name]());
-    from += count; m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; meshes[name] = m; group.add(m);
+    const m = own ? own.mesh(geo(from, count), WEAR[name]()) : new T.SkinnedMesh(geo(from, count), WEAR[name]());
+    from += count; if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; meshes[name] = m; group.add(m);
   }
   // the working muscle: green over the skin and lit a little from inside, as much as the load (0..1). Worked out for
   // every dot on screen from where that skin is at rest, so its edge is a clean line however few points the body has.
@@ -64,7 +84,7 @@ export function makeBody(body) {
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
   meshes.skin.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { load, green, outline, corners, front, root, sore, hurt, red });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying vec3 vRestN;${own ? ' attribute vec3 rest; attribute vec3 restN;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own ? 'rest' : 'position'}; vRestN = ${own ? 'restN' : 'normal'};`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRest; varying vec3 vRestN; uniform float load; uniform vec3 green; uniform vec2 outline[${EDGE}]; uniform int corners; uniform float front; uniform vec2 root; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 float inside() { vec2 p = vec2(abs(vRest.x), vRest.y); float d = 9.0, s = 1.0; vec2 a = outline[0]; for (int i = 0; i < ${EDGE}; i++) if (i == corners - 1) a = outline[i];
@@ -86,7 +106,7 @@ float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y
   const shoes = { L: shoe(1), R: shoe(-1) }, idx = Object.fromEntries(info.bones.map((b, i) => [b.name, i])); group.add(shoes.L, shoes.R);
   const v = new T.Vector3(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
   const pose = (solved) => {
-    solved.bones.forEach((b, i) => bones[i].matrixWorld.compose(v.set(...b.p), q.set(...b.q), one));
+    solved.bones.forEach((b, i) => bones[i].matrixWorld.compose(v.set(...b.p), q.set(...b.q), one)); own?.pose(solved);
     for (const s of SIDES) { const b = solved.bones[idx[`foot.${s}`]]; shoes[s].position.set(...b.p); shoes[s].quaternion.set(...b.q); }
   };
   return { group, meshes, pose, load, work, sore, hurt, material: meshes.skin.material };
@@ -94,7 +114,7 @@ float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y
 void sign;
 
 /** How hard the picture works, by machine: shadow map size, smoothed edges, dots a point of screen. */
-export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1 }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1 } };
+export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
  * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
  * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb }) puts the gear out.
@@ -104,9 +124,9 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
-  const { key, all, reflect } = makeLights(r, scene, L, q), floor = makeFloor(L); scene.add(floor);
+  const { key, all, reflect } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
-  const lifter = makeBody(body), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), bells = { L: new T.Group(), R: new T.Group() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
+  const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), bells = { L: new T.Group(), R: new T.Group() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let lb = 0, still = [];
   const set = (want = {}) => {

@@ -1,0 +1,67 @@
+/**
+ * The camera that shows what one side view can't: the lift moves in its main view, stops at the moment that matters,
+ * the camera goes round him and closes in on the spot, waits while one line is read, comes back, and the reps go on.
+ * One unbroken path, the floor always level, and he only moves while the camera is home, so up never turns into another way.
+ * A lift gives data only (spots.js). Nothing here draws.
+ *
+ * A place to look from, "seat" below: { at: the point looked at [x, y, z], round: degrees round him (0 his left side, 90 his
+ * front or the foot end, 180 his right), up: degrees above level, tall: how many metres fill the height of the picture }.
+ */
+import { clamp, mix, rad, deg, sub, len } from './maths.js';
+
+export const FOV = 28;
+/** Seconds: getting there, reading, coming back; and how long he takes to come to a stop and to start again. */
+export const PACE = { go: 1.7, hold: 3, back: 1.6, ease: 0.35 };
+/** A move that starts and ends with no push at all. */
+const glide = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
+
+/** The camera for a seat: { from, to, fov }. */
+export function camera({ at, round, up, tall, fov = FOV }) {
+  const d = tall / 2 / Math.tan(rad(fov / 2)), [r, u] = [rad(round), rad(up)];
+  return { from: [at[0] - Math.sin(r) * Math.cos(u) * d, at[1] + Math.sin(u) * d, at[2] + Math.cos(r) * Math.cos(u) * d], to: [...at], fov };
+}
+/** The seat a camera is already in, looking at the point of its own line that is nearest his middle. */
+export function seatOf({ from, to, fov = FOV }) {
+  const v = sub(from, to), d = len(v); return { at: [...to], round: deg(Math.atan2(-v[0], v[2])), up: deg(Math.asin(v[1] / d)), tall: 2 * d * Math.tan(rad(fov / 2)), fov };
+}
+/** u of the way from one seat to another: it goes round first and closes in a little later, and sizes change by the same share each moment. */
+export function between(a, b, u) {
+  const go = glide(u / 0.9), near = glide((u - 0.1) / 0.9), way = ((b.round - a.round + 540) % 360) - 180;
+  return { at: a.at.map((v, i) => mix(v, b.at[i], go * 0.5 + near * 0.5)), round: a.round + way * go, up: mix(a.up, b.up, go), tall: Math.exp(mix(Math.log(a.tall), Math.log(b.tall), near)), fov: mix(a.fov ?? FOV, b.fov ?? FOV, near) };
+}
+
+/**
+ * The lesson as a clock.
+ *   rep     seconds of one rep
+ *   spots   [{ when: seconds into the rep, line, hold }], in the order they come up; one or two
+ *   before  whole reps first; after: whole reps at the end
+ * at(sec) answers { rep: seconds into the lift since the start (whole reps go on counting), go: 0..1 how far the camera
+ * is from home, spot: which, line, show: 0..1 how much of the line is there }.
+ */
+export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
+  const beats = []; let clock = 0, lift = 0;
+  const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
+  spots.forEach((s, i) => {
+    let to = before * rep + s.when; while (to < lift - 1e-6) to += rep; run(to);
+    const hold = s.hold ?? pace.hold; beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, line: s.line }); clock += pace.go + hold + pace.back;
+  });
+  run((Math.ceil(lift / rep - 1e-6) + after) * rep);
+  const length = clock;
+  const at = (sec) => {
+    const t = clamp(sec, 0, length), b = beats.find((x) => t < x.to) ?? beats[beats.length - 1];
+    if (b.kind === 'move') { // he eases out of a stop and into the next one, and the clock makes up for it in between
+      const T = b.to - b.from, u = t - b.from, i = beats.indexOf(b), e0 = beats[i - 1] ? Math.min(pace.ease, T / 3) : 0, e1 = beats[i + 1] ? Math.min(pace.ease, T / 3) : 0, top = T / (T - e0 / 2 - e1 / 2);
+      const gone = u < e0 ? (u * u) / (2 * e0) : u > T - e1 ? T - e0 / 2 - e1 / 2 - (T - u) ** 2 / (2 * e1) : u - e0 / 2;
+      return { rep: b.lift + gone * top, go: 0, spot: null, line: null, show: 0 };
+    }
+    const u = t - b.from, there = pace.go + b.hold, go = u < pace.go ? u / pace.go : u > there ? 1 - (u - there) / pace.back : 1;
+    return { rep: b.lift, go: clamp(go), spot: b.spot, line: b.line, show: clamp((u - pace.go * 0.75) / 0.3) * (1 - clamp((u - there) / 0.25)) };
+  };
+  return { length, at, beats };
+}
+
+/** Where the camera is at a moment: home, a spot, or on the way. home and every spot are seats; a spot's `at` may ask the solved body. */
+export function swingAt(moment, home, spots, solved) {
+  if (moment.spot == null || moment.go <= 0) return camera(home);
+  const s = spots[moment.spot].seat, there = { fov: FOV, ...s, at: typeof s.at === 'function' ? s.at(solved) : s.at }; return camera(between(home, there, moment.go));
+}

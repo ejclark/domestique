@@ -13,32 +13,32 @@ export function backdrop({ mid, edge, at }) {
   const t = new T.CanvasTexture(canvas(512, 288, (x, w, h) => { const g = x.createRadialGradient(w * at[0], h * at[1], 0, w * at[0], h * at[1], w * 0.62); g.addColorStop(0, css(mid)); g.addColorStop(1, css(edge)); x.fillStyle = g; x.fillRect(0, 0, w, h); grain(x, w, h, 5); }));
   t.colorSpace = T.SRGBColorSpace; return t;
 }
-/** Rubber flooring seen from standing height: flecks, and the joints between tiles. White is the floor's own color. */
-function flooring({ fleck, tile }) {
-  const n = 512, t = new T.CanvasTexture(canvas(n, n, (x) => {
-    x.fillStyle = '#bdbdbd'; x.fillRect(0, 0, n, n); const roll = dice(11);
-    for (let i = 0; i < 2600 * fleck; i++) { const s = 1 + roll() * 2.6, v = roll() < 0.35 ? 255 : 95 + roll() * 60; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(roll() * n, roll() * n, s, s * (0.5 + roll())); }
-    grain(x, n, n, 26); if (tile) { x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(0, 0, n, 3); x.fillRect(0, 0, 3, n); }
-  }));
-  t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(9 / (tile || 1.3), 9 / (tile || 1.3)); return t;
+/**
+ * The floor's picture, light and all: flecked rubber, the joints between tiles, and a pool of light that dies into the
+ * backdrop. Its light is painted in, so a phone (or this machine, with no graphics card) only has to lay it down.
+ */
+function flooring({ color, fleck, tile, near, far }) {
+  const n = 2048, size = FLOOR, a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d'), roll = dice(11), m = n / size;
+  x.fillStyle = css(color); x.fillRect(0, 0, n, n);
+  for (let i = 0; i < 26000 * fleck; i++) { const v = roll() < 0.4; x.fillStyle = v ? `rgba(255,255,255,${0.1 + roll() * 0.25})` : `rgba(0,0,0,${0.15 + roll() * 0.3})`; const s = 1 + roll() * 2.2; x.fillRect(roll() * n, roll() * n, s, s); }
+  if (tile) { x.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 0; k <= size / tile; k++) { x.fillRect(k * tile * m, 0, 2, n); x.fillRect(0, k * tile * m, n, 2); } }
+  grain(x, n, n, 9);
+  x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(n / 2, n / 2, near * m, n / 2, n / 2, far * m); for (let i = 0; i <= 10; i++) { const u = i / 10; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, n, n);
+  const t = new T.CanvasTexture(a); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-/** The floor: lit and shadowed, melting into the backdrop, with a soft dark patch where something stands on it. */
-export function makeFloor({ floor, under }) {
-  const mat = new T.MeshLambertMaterial({ color: floor.color, map: flooring(floor), transparent: true, dithering: true }), touch = { value: Array.from({ length: SPOTS }, () => new T.Vector4(0, 0, 1, 0)) }, long = { value: Array.from({ length: SPOTS }, () => new T.Vector2(1, 0)) };
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { touch, lie: long, fade: { value: new T.Vector2(floor.near, floor.far) } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = vec2(position.x, -position.y);');
-    // each spot is an ellipse: middle, half length, how dark; and which way it lies times how thin it is
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt; uniform vec2 fade; uniform vec4 touch[${SPOTS}]; uniform vec2 lie[${SPOTS}];
-float dark() { float k = 1.0; for (int i = 0; i < ${SPOTS}; i++) { vec4 s = touch[i]; if (s.w <= 0.0) continue; vec2 d = vAt - s.xy, u = normalize(lie[i]); float thin = length(lie[i]); vec2 q = vec2(dot(d, u), dot(d, vec2(-u.y, u.x)) / thin) / s.z; float r = dot(q, q); if (r < 4.0) k *= 1.0 - s.w * exp(-r * 1.6); } return k; }`)
-      .replace('#include <opaque_fragment>', 'outgoingLight *= dark(); diffuseColor.a *= 1.0 - smoothstep(fade.x, fade.y, length(vAt - vec2(0.2, 0.0)));\n#include <opaque_fragment>');
-  };
-  const m = new T.Mesh(new T.PlaneGeometry(9, 9), mat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+const FLOOR = 9, SPOTS = 6;
+/** The floor: its picture, the lamp's shadow on it, and a soft dark patch under whatever stands there. */
+export function makeFloor({ floor, under, shade = 0.62 }, { fine = true } = {}) {
+  const g = new T.Group(), flat = (w, h, mat, y, order) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; return m; };
+  const map = flooring(floor); if (!fine) map.anisotropy = 1;
+  const ground = flat(FLOOR, FLOOR, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), 0, -3); ground.position.x = 0.2;
+  const shadow = flat(4.4, 4.4, new T.ShadowMaterial({ opacity: shade, depthWrite: false }), 0.0005, -2); shadow.receiveShadow = true; g.add(ground, shadow);
+  const blob = new T.CanvasTexture(canvas(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const u = i / 12; r.addColorStop(u, `rgba(0,0,0,${(Math.exp(-u * u * 5) * (1 - u ** 4)).toFixed(3)})`); } x.fillStyle = r; x.fillRect(0, 0, 128, 128); }));
+  const patches = Array.from({ length: SPOTS }, () => { const h = new T.Group(), m = flat(4, 4, new T.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }), 0.001, -1); h.add(m); g.add(h); return h; });
   /** Where things touch: [{ at: [x, z], half: metres, thin: 0..1, way: [x, z], dark: 0..1 }]. */
-  m.userData.touch = (spots) => { for (let i = 0; i < SPOTS; i++) { const s = spots[i]; if (!s) { touch.value[i].w = 0; continue; } touch.value[i].set(s.at[0], s.at[1], s.half, s.dark * under); const l = Math.hypot(...s.way) || 1; long.value[i].set((s.way[0] / l) * s.thin, (s.way[1] / l) * s.thin); } };
-  return m;
+  g.userData.touch = (spots) => patches.forEach((p, i) => { const s = spots[i], dark = (s?.dark ?? 0) * under; p.visible = dark > 0.01; if (!p.visible) return; p.position.set(s.at[0], 0, s.at[1]); p.rotation.y = -Math.atan2(s.way[1], s.way[0]); p.scale.set(s.half, 1, s.half * s.thin); p.children[0].material.opacity = dark; });
+  return g;
 }
-const SPOTS = 6;
 
 /** The lamps, and what the steel reflects. Answers { key, all }. */
 export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
