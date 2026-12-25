@@ -19,6 +19,7 @@ import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
+import { countSay, DONE_SEC } from './out-of-sight.js';
 import { Pace, planSec } from './pace.js';
 import { teachLevel, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -403,6 +404,11 @@ function countTick(now) {
   if (!c || run.session.phase !== 'set') return;
   if (run.buddy && voice.active()) c.wait(now);
   const v = c.view(now);
+  const word = countSay(v, run.counted?.c === c ? run.counted.v : null, run.session.step.ex);
+  if (v.state === 'finished' && run.counted?.v.state !== 'finished') run.countedAt = now;
+  if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
+  run.counted = { c, v };
+  if (word) buddy.beat(word);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -592,7 +598,8 @@ const drawAsk = askBox($('ask-box'), {
       if (!line || !run) return void draw();
       if (run.buddy) buddy.ownWords(line);
       else speaker.say(line, PRIORITY.choice);
-    } else {
+    } else if (id === 'unsure') buddy.unsure();
+    else {
       sayLine(run.limits.take(id));
       keep();
     }
@@ -651,7 +658,7 @@ function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  const question = questionOf(run);
+  const question = questionOf(run, run.buddy && buddy.view().checking);
   drawAsk(question);
   drawLiftCtl(v, question);
   drawStill(run.demo ? null : v);
