@@ -1,7 +1,7 @@
 /** The rehearsal's own arithmetic (tools/rehearse/first-lift-faults.mjs): does it see a wrong record, and stay quiet about a right one? */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { faults, minutes, waitsIn } from '../../tools/rehearse/first-lift-faults.mjs';
+import { changeovers, faults, minutes, waitsIn } from '../../tools/rehearse/first-lift-faults.mjs';
 
 const did = (more = {}) => ({ k: 1, lift: 'Dumbbell row', set: 'set 1', asked: 10, sides: 1, did: 10, lb: 20, left: 2, ...more });
 const kept = (more = {}) => ({ kind: 'work', name: 'Dumbbell row', set: 1, reps: 10, weight: 20, rir: null, ...more });
@@ -26,4 +26,17 @@ test('the minutes add up, and only what goes past the rest it asked for counts a
   assert.deepEqual(minutes(log), { lift: 40, rest: 90, questions: 30, setUp: 10, countIn: 10, putDown: 6, end: 0 });
   assert.equal(Object.values(minutes(log)).reduce((a, b) => a + b, 0), 186);
   assert.equal(waitsIn([log[3], { s: 130, who: 'COACH', what: 'Still going?' }])[0].what, '50 s after the last rep with nothing said or shown');
+});
+
+test('weights nobody says how to put down, a silent change of arm and a second countdown are each seen, and a good one is not', () => {
+  const press = (say, first) => [
+    { s: 0, who: 'LIFTER', what: 'set 1 begins: Bench press, set 1, 10 at 20 lb' }, { s: 50, who: 'SCREEN', came: ["Set 1 of 3 · that's 10"], is: 'set' }, ...(say ? [{ s: 51, who: 'COACH', what: say }] : []),
+    { s: 60, who: 'SCREEN', came: ['Rest'], is: 'rest' }, { s: 60, who: 'COACH', what: 'Rest 90.' }, { s: first - 15, who: 'LIFTER', what: 'set 2 begins: Bench press, set 2, 10 at 20 lb' }, { s: first, who: 'LIFTER', what: 'first rep' },
+  ];
+  const kinds = (log) => changeovers(log).map((f) => f.kind);
+  assert.deepEqual(kinds(press('', 165)), ['down', 'twice']);
+  assert.deepEqual(kinds(press('Weights to your chest. Knees up. Sit up with them.', 150)), []);
+  const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm · start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
+  assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
+  assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
 });

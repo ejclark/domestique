@@ -18,8 +18,9 @@ import { dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
-import { RepCount, LEAD, getInSec } from './count.js';
-import { countSay, DONE_SEC } from './out-of-sight.js';
+import { RepCount, LEAD, getInSec, figureSide } from './count.js';
+import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
+import { putDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
 import { teachLevel, cueFor, stepsOf, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -404,11 +405,15 @@ function countTick(now) {
   if (!c || run.session.phase !== 'set') return;
   if (run.buddy && voice.active()) c.wait(now);
   const v = c.view(now);
-  const word = countSay(v, run.counted?.c === c ? run.counted.v : null, run.session.step.ex);
+  const seen = run.counted?.c === c ? run.counted.v : null;
+  const word = countSay(v, seen, run.session.step.ex);
+  const then = sayAfter(v, seen, run.session.step);
   if (v.state === 'finished' && run.counted?.v.state !== 'finished') run.countedAt = now;
   if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
   run.counted = { c, v };
   if (word) buddy.beat(word);
+  if (then && run.buddy) buddy.after(then);
+  else if (then) speaker.say(then, PRIORITY.step);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -620,7 +625,7 @@ function loop() {
   run.limits?.tick();
   const now = Date.now();
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
-  if (evs.some((ev) => ev.type === 'go')) flashGo(now);
+  if (evs.some((ev) => ev.type === 'go' && !ev.inRest)) flashGo(now); // where the rest runs on into the count, nothing comes between the two
   play(evs);
   if (run && !run.demo) {
     if (run.session.phase === 'ready') run.pace.hold(run.session.steps, now);
@@ -698,9 +703,12 @@ function draw() {
     $('stage').hidden = !id;
     const move = id && moveFor(id);
     const { level } = id && stillsOf(id) ? teach(id) : { level: 3 };
+    $('demo-fig').setAttribute('style', `${figureSide(c) === 2 ? 'transform: scaleX(-1);' : ''}${c?.state === 'finished' && putDown(id, 0) ? 'opacity: 1;' : ''}`); // the other arm is the same picture the other way round; the way down is worth seeing
     showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       if (now) drawRep(now, id); // the rep's own mark, at every frame of the figure
+      const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+      if (out) return out;
       return now ? figureNow(move, now, { level }) : { at: 0, ring: [] };
     } : null);
   };
@@ -768,7 +776,7 @@ function draw() {
     const held = b ? heldWord(b) : '';
     $('clock').textContent = held || vm.clock;
     $('live').dataset.held = String(Boolean(held));
-    $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
+    $('clock').classList.toggle('st-soon', v.toGoSec <= 10);
     if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;

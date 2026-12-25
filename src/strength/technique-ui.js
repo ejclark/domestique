@@ -19,6 +19,7 @@
 import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
+import { outBox } from './put-down.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -192,10 +193,10 @@ export function showDemo(id, where = null) {
     if (now - last >= FPS_MS) {
       last = now;
       const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [], sec: (now - t0) / 1000 };
-      const key = `${w.at.toFixed(3)}|${w.ring}`;
+      const key = w.way == null ? `${w.at.toFixed(3)}|${w.ring}` : `way ${w.way.toFixed(3)}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
-      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
+      if (now - moved < DRY_MS) host.innerHTML = w.way != null ? waySvg(move, w.way, { box: outBox(move, w.sec ?? 0) }) : cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

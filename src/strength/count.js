@@ -31,8 +31,10 @@ export function getInSec(ex) {
   const steps = (move && wayIn(move)?.length - 1) || 0;
   return Math.max(10, 6 + 3 * steps);
 }
+/** One hand and one knee on the bench: the other side means putting it down, walking round and kneeling again. */
+export const WALK_ROUND = new Set(['row', 'kickback']);
 /** From one side's last rep to the other side's first. */
-export const switchSec = (ex) => getInSec(ex) + 2;
+export const switchSec = (ex) => Math.max(WALK_ROUND.has(ex) ? 20 : 0, getInSec(ex) + 2);
 
 /** One rep at the figure's pace, seconds. */
 export const repSec = (ex) => {
@@ -137,6 +139,9 @@ export class RepCount {
     this.isOff = true;
   }
 }
+
+/** Which side the figure works: 2 from the moment the first is done. It is drawn on side 1, and side 2 is its mirror image. */
+export const figureSide = (v) => (v?.side > 1 ? 2 : 1);
 
 /** Where the figure is in its rep for a count's view, 0 (start) to 1 (the far end). */
 export const figureAt = (move, v) => (v.moving ? repPhase(move.tempo, v.at, move.starts) : 0);

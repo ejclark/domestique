@@ -12,6 +12,7 @@ import { loadSvg } from './load-ui.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
 import { stillsOf } from './teach.js';
 import { repDrawn } from './count.js';
+import { putsDown, DOWN_LABEL } from './put-down.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest), 'todo'.
@@ -85,6 +86,7 @@ export function countLabel(v, step) {
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
   if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
+  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // one line: the marks above say which set
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 

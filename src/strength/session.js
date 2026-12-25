@@ -39,6 +39,15 @@ export const STILL_SEC = 360;
 /** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 
+/** A rest gives at least this much before the getting in starts, seconds. */
+const REST_FIRST = 20;
+/** How much of a rest is the getting in: the next set's own time for it, where nothing has to be set up. @param {object|null} from @param {object|null} next @param {(step: object) => number} getIn */
+export function getInRest(from, next, getIn, sec = from?.restSec ?? 0) {
+  if (!from || !next || from.ex !== next.ex || from.weight !== next.weight) return 0;
+  const lead = getIn(next);
+  return sec - lead >= REST_FIRST ? lead : 0;
+}
+
 /** The time a set's reps need, both sides, at the pace the figure moves (card.js). */
 export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
 
@@ -95,6 +104,19 @@ export class Session {
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
+  }
+
+  /**
+   * One clock before a set they only have to repeat: the last seconds of the rest are the ones to get in, so the rest it told them ends
+   * on the first rep, not on another countdown. A new weight or another lift keeps the whole rest: the dials and the bench come first.
+   */
+  get leadSec() {
+    return this.phase === 'rest' ? getInRest(this.step, this.next, this.getIn, this.restSec) : 0;
+  }
+
+  /** Seconds until the next set comes on, which is `leadSec` before the rest it told them is over. */
+  toGo(now) {
+    return (this.restEnd - now) / 1000 - this.leadSec;
   }
 
   get step() {
@@ -263,15 +285,16 @@ export class Session {
     }
     if (this.phase === 'set') return this.callBack(now);
     if (this.phase !== 'rest') return [];
-    const left = this.restEnd - now;
+    const left = this.toGo(now) * 1000;
     const { callSec, headsUpSec, ticks } = this.calls;
     const marks = [];
-    if (this.restSec >= callSec + 15) marks.push(['call', callSec]);
-    if (this.restSec > headsUpSec * 2) marks.push(['heads-up', headsUpSec]);
+    const { leadSec } = this;
+    if (this.restSec - leadSec >= callSec + 15) marks.push(['call', callSec]);
+    if (this.restSec - leadSec > headsUpSec * 2) marks.push(['heads-up', headsUpSec]);
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go(now, true);
+      return this.go(now, true, leadSec);
     }
     let latest = null;
     for (const [k, sec] of marks) {
@@ -282,18 +305,18 @@ export class Session {
     }
     if (!latest) return [];
     if (latest.k === 'call') return [{ type: 'rest-call', sec: latest.sec }];
-    if (latest.k === 'heads-up') return [{ type: 'heads-up', next: this.next, sec: latest.sec }];
+    if (latest.k === 'heads-up') return [{ type: 'heads-up', next: this.next, sec: latest.sec + leadSec }];
     return [{ type: 'tick', n: latest.sec }];
   }
 
-  /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. */
-  go(now = null, ranOut = false) {
+  /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. inRest: that many seconds of the rest are still on the clock, and the count goes on from them. */
+  go(now = null, ranOut = false, inRest = 0) {
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
     this.phase = 'set';
     this.begun(now);
-    return [{ type: 'go', step: this.step, from: this.steps[this.i - 1], ranOut }];
+    return [{ type: 'go', step: this.step, from: this.steps[this.i - 1], ranOut, inRest }];
   }
 
   /** Add time to the rest. */
@@ -302,7 +325,7 @@ export class Session {
     this.alive(now);
     this.restEnd += sec * 1000;
     this.restSec += sec;
-    const left = this.restEnd - now;
+    const left = this.toGo(now) * 1000;
     const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
     for (const k of [...this.fired]) if (left > (at[k] ?? Number(k.slice(5))) * 1000) this.fired.delete(k);
     return [{ type: 'rest-added', sec }];
@@ -313,8 +336,8 @@ export class Session {
    * starts over them. Calls the clock had passed fire again on the way back down.
    */
   hold(now, sec) {
-    if (this.phase !== 'rest' || this.restEnd - now >= sec * 1000) return;
-    this.restEnd = now + sec * 1000;
+    if (this.phase !== 'rest' || this.toGo(now) >= sec) return;
+    this.restEnd = now + (sec + this.leadSec) * 1000;
     const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
     for (const k of [...this.fired]) if (sec > (at[k] ?? Number(k.slice(5)))) this.fired.delete(k);
   }
@@ -443,6 +466,7 @@ export class Session {
       next: this.next,
       restLeftSec: this.phase === 'rest' ? Math.max(0, Math.ceil((this.restEnd - now) / 1000)) : 0,
       restSec: this.restSec,
+      toGoSec: this.phase === 'rest' ? Math.max(0, Math.ceil(this.toGo(now))) : 0, // until the set comes on: less than the clock shows where the get-in is part of the rest
       long: this.phase === 'set' && this.calledBack > 0,
       leftSec: leftSec(this, now),
       still: this.stillFrom != null, // nobody there: say so, with carryOn() and finish()

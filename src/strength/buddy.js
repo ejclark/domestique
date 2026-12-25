@@ -14,6 +14,7 @@ import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
+import { putsDown, DOWN_FIRST } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
@@ -222,7 +223,7 @@ export class Buddy {
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
       const cue = this.guide(step, false); // null: the lift's own form cue
       const go = this.counting() ? '' : 'Go.'; // the figure's 3, 2, 1 says go
-      const follow = this.follows(step);
+      const follow = this.follows(step) + (step.open && this.counting() && putsDown(step.ex) ? ` ${DOWN_FIRST}` : '');
       if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ' Say done.'}${follow}`);
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
@@ -327,7 +328,7 @@ export class Buddy {
 
   /** "Ready" with rest still to run, before a lift that waits for them: set up, not rested. Said again, it starts. @returns {boolean} handled */
   setUp() {
-    const left = this.session.view(this.now()).restLeftSec;
+    const left = this.session.view(this.now()).toGoSec;
     if (this.session.phase !== 'rest' || !this.rest?.gate || left <= HOLD_SEC) return false;
     this.rest.gate = false;
     this.session.times.ready = this.now(); // kept with the set to come, as when "ready" starts it
@@ -700,6 +701,13 @@ export class Buddy {
     this.voice.say(text);
   }
 
+  /** A side or the whole set is counted through: what to do with the weights now (out-of-sight.js sayAfter), once the number has been said. */
+  after(text) {
+    if (!text || this.mode === 'off' || this.hush || this.paused) return;
+    const { i } = this.session;
+    this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
+  }
+
   /** The count is through and nobody has said done. */
   countedOut() {
     if (this.nudged || this.now() - this.wordsAt < 5000) return;
@@ -794,7 +802,7 @@ export class Buddy {
     }
     const busy = this.talking(t) || this.asking || (speaking && this.saying?.kind !== 'cue') || this.queue.some((q) => q.kind !== 'cue');
     const waiting = r.gate; // for as long as it takes: a set that starts to an empty room is a wrong set
-    const low = this.session.view(t).restLeftSec <= HOLD_SEC;
+    const low = this.session.view(t).toGoSec <= HOLD_SEC;
     if (low && (busy || waiting)) r.held += t - r.heldAt;
     r.heldAt = t;
     r.waiting = Boolean(this.paused || (low && (waiting || busy)));
