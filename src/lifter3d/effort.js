@@ -7,12 +7,12 @@ import { NAMES } from './muscles.js';
 import { SIDES, sign } from './rig.js';
 
 /** How far a belly stands out at full effort and fully short, metres. */
-const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.021, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
+const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.015, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
 const kind = (name) => name.split('-')[0];
 /** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
 const BELOW = { brachialis: 0.6 };
 /** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past 0.6: what is left is his own skin. */
-export const TONE = (work) => 0.22 * smooth(0.1, 0.45, work) + 0.38 * smooth(0.4, 1, work);
+export const TONE = (work) => 0.22 * smooth(0.1, 0.45, work) + 0.34 * smooth(0.4, 1, work);
 /** The most color that stays in a muscle after its sets are done: always well under what a hard rep shows. */
 export const STAYS = 0.13;
 /** A share under this only braces: it tightens and is never tinted. */
