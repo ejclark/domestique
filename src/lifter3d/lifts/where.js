@@ -25,10 +25,12 @@ export function edges(g, w) {
   if (g.kind === 'legs') return [...w.points, [1.42, 0, 0.15], [-0.34, 0.3, 0.15], [-0.34, 0, 0.1]];
   if (g.kind === 'bell') { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), n = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => { const d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return sub(v, mul(a, d)); }); return [-0.15 * z, 0.15 * z].flatMap((e) => n.flatMap((v) => [-r, r].map((h) => add(add(w.at, mul(a, e)), mul(v, h))))); }
   if (g.kind === 'bar') return [-0.6, 0.6].map((e) => add(w.at, mul(w.axis, e)));
-  if (g.kind === 'band') return w.points;
+  if (g.kind === 'band' || g.kind === 'cloth') return w.points;
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];
   if (g.kind === 'toes') return [...w.feet, ...w.hands]; // so the picture has room for feet and empty hands in the air
   if (g.kind === 'post') return [[g.x, 0, g.z ?? 0], [g.x, g.y + 0.2, g.z ?? 0]];
+  if (g.kind === 'slope') return [[...g.from, g.wide / 2], [...g.from, -g.wide / 2], [...g.to, g.wide / 2], [g.post, 0, 0.2], [g.post, 0, -0.2]];
+  if (g.kind === 'frame') return [[g.x ?? 0, 0, g.z], [g.x ?? 0, 1.75, g.z]];
   if (g.kind === 'plate') return [-0.225, 0.225].flatMap((d) => [[w.at[0] + d, 0, w.at[2]], [w.at[0], 0, w.at[2] + d]]);
   return [];
 }

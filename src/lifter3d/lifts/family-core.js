@@ -3,6 +3,7 @@ import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, rea
 import { align } from '../maths.js';
 import { solve } from '../rig.js';
 import { skinOf, gap } from './skin.js';
+import { fingers } from './hands.js';
 import { settleOn } from './move.js';
 
 // ---- standing on the edge of a plate
@@ -13,21 +14,26 @@ export const plateAt = (z = 0) => [-(PLATE.r - PLATE.in), 0, z];
 /** The heel's tilt through a calf raise, degrees: below the ball of the foot at 0, as high as it goes at 1. */
 export const heelTilt = (k) => mix(-8, 36, k);
 
+/** Thigh and shin of this body, metres, to a tenth of a millimetre: a leg this near to straight turns 1 mm into 5 degrees of knee. */
+const LEG = [0.4222, 0.4419];
 /** The straight leg he stands on: the ball stays put, the ankle turns over it, the knee keeps the same small bend. Answers the foot and the hips that go with it. */
 export function calfLeg(s, k, pelvis, { out, hipX, hipsZ = 0, knee = 8, toes = 6 }) {
   const foot = onBall(s, 0, out, heelTilt(k), { toes, height: PLATE.top }), a = foot.ankle, j = turn(pelvis, [sign(s) * BODY.hipOut, JOINT[1], JOINT[2]]);
-  const D = Math.sqrt(BODY.thigh ** 2 + BODY.shin ** 2 + 2 * BODY.thigh * BODY.shin * Math.cos(rad(knee)));
+  const D = Math.sqrt(LEG[0] ** 2 + LEG[1] ** 2 + 2 * LEG[0] * LEG[1] * Math.cos(rad(knee)));
   const y = a[1] + Math.sqrt(D * D - (a[0] - hipX) ** 2 - (a[2] - hipsZ - j[2]) ** 2);
   return { leg: legTo(s, foot, { ahead: 1, up: 0, apart: 0.1 }), hips: [hipX - j[0], y - j[1], hipsZ] };
 }
-/** How far the tips of the middle fingers are from the wrist, along and out of the palm, when a hand rests like this. */
-const TIPS = [0.206, 0.066];
-/** Fingertips on a wall at x, at height y: the hand tilts toward it, elbow down and a little out. The tips stay put while he rises. */
-export function onWall(s, x, y, out, { tilt = 64, curl = 0.1 } = {}) {
-  const c = Math.cos(rad(tilt)), n = Math.sin(rad(tilt)), point = way(s, c, n, 0), palm = way(s, n, -c, 0);
-  const tip = add(mul(point, TIPS[0]), mul(palm, TIPS[1]));
-  return reachTo(sub([x, y, sign(s) * out], tip), way(s, -0.35, -1, 0.35), openHand(point, palm, curl));
+/** A palm lying on a wall: how far the wrist joint stands off it, metres, and how far the hand tips from upright, degrees, so that heel of the hand, fingers and thumb all touch. */
+const PALM = { off: 0.047, tip: 10 };
+/** The four fingers opened flat and the thumb beside the hand, fitted to his skin so each pad lies within 2 mm of the wall. */
+const SPREAD = { bend: [[-14, -18, -8], [-16, -12, -7], [-12, -12, -9], [-10, -28, -15]], near: 0.5, thumb: 0, flat: -40 };
+/** A palm flat on a wall at x, its wrist at height y, fingers up, elbow down and a little out. It stays put while he rises. Goes with palmsOnWall. */
+export function onWall(s, x, y, out) {
+  const c = Math.sin(rad(PALM.tip)), n = Math.cos(rad(PALM.tip));
+  return reachTo([x + PALM.off, y, sign(s) * out], way(s, -0.35, -1, 0.35), openHand(way(s, c, n, 0.08), way(s, n, -c, 0), 0));
 }
+/** A lift's `hands`: opens the hands of these sides flat on the wall. */
+export const palmsOnWall = (...sides) => (rig, solved) => sides.reduce((b, s) => fingers(rig, b, s, SPREAD), solved);
 
 // ---- lying or sitting on something, with legs that hang free
 const found = new WeakMap();

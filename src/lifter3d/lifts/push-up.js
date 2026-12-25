@@ -1,0 +1,34 @@
+/** Push-up: one straight line from heels to head turns about the toes; the elbows go back at about 45 degrees and the chest stops a fist above the floor. */
+import { SIDES, sign, way, reachTo, openHand, onBall, hipsAt, facing, mix, rad, clamp } from './kit.js';
+import { braced } from './family-presses.js';
+import { fingers } from './hands.js';
+
+const TOP = 71.7, LOW = 86.8; // the line's tip from upright at straight arms and at the bottom, degrees
+const LEG = 0.8638; // hip to ankle with the knees a hair off locked
+const HAND = { x: -1.337, y: 0.045, out: 0.255 };
+const PALM = { bend: [2, 10, 8], near: 0.55, thumb: -0.4 };
+export default {
+  id: 'push-up', starts: 'top', still: ['feet'],
+  beat: { down: 2.1, turn: 0.2, up: 1.25, top: 0.45 },
+  bench: null, kg: 0, gear: [{ kind: 'toes' }], muscles: ['chest', 'triceps'],
+  track: (s) => s.joints.neck,
+  work: (s) => clamp(0.3 + s.off.L.elbowBend / 130),
+  pose(k, { push, breath }) {
+    // the ribs lead by a degree on the way up and the hips follow; low down the hips give a degree to the pull and come back
+    const { fill, give } = braced(k, push, breath), tip = mix(TOP, LOW, k), d = [-Math.sin(rad(tip)), Math.cos(rad(tip)), 0], legs = {}, arms = {};
+    for (const s of SIDES) {
+      const foot = onBall(s, 0, 0.1, mix(66, 74, k), { toes: 2 });
+      legs[s] = { ...foot, pole: [d[1] * -1, d[0], sign(s) * 0.05] };
+      arms[s] = { ...reachTo([HAND.x, HAND.y, sign(s) * HAND.out], way(s, -0.7, 0.35, 0.72)), ...openHand(way(s, 1, 0.05, 0.06), way(s, 0.05, -1, 0), 0.05) };
+    }
+    const A = legs.L.ankle, pelvis = facing(-tip + 0.9 * give), hip = [A[0] + d[0] * LEG, A[1] + d[1] * LEG];
+    return { hips: hipsAt(hip, pelvis), pelvis, chest: facing(-tip + 1.2 * push - 0.8 * fill), head: facing(-tip + 6 + 1.5 * push), blades: { back: mix(-6, 12, k), up: 1 - 2 * give }, legs, arms };
+  },
+  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, PALM), solved),
+  camera: {},
+  sourced: [],
+  ours: [
+    "Hands a bit wider than the shoulders, on the toes, one straight line, elbows back about 45 degrees, chest about a fist above the floor, hips rise with the chest: the app's own words (moves/push-up.js). No technique sheet yet.",
+    'The shoulder blades draw together on the way down and spread at the top; hips and ribs stay within 2 degrees of one line.',
+  ],
+};

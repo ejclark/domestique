@@ -1,19 +1,20 @@
 /** Dumbbell curl, standing, palms up: the elbows hang by the ribs and only the forearms turn round them. */
-import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './family-arms.js';
+import { hinged, standing, reachAhead, curlWork, mix, clamp, smooth, SIDES } from './family-arms.js';
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
-  beat: { down: 2.1, turn: 0.2, up: 1.25, top: 0.3 },
+  beat: { down: 2.6, turn: 0.5, up: 1.7, top: 0.5 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
-  pose(k, { push }) {
-    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
+  pose(k, { push, wrong = 0 }) {
+    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 22, wrong * smooth(0, 0.22, k) * (1 - 0.15 * smooth(0.6, 1, k))) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(8.4, 11, k ** 2.2);
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 6, k), out: mix(24, 8, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
+    const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
-  camera: {},
+  wrong: 'He leans back and swings his elbows forward to get the weight up.',
+  camera: { three: [0.1, 0.3, 0.97] }, // from beside him and a little above, so the near arm stays in sight at the top,
   sourced: [
     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',
     'elbow 125 to 145 at the top, near the front of the shoulders (ace-hammer-curl, ace-seated-curl, cdc-elbow-range)',
@@ -21,7 +22,7 @@ export default {
   ],
   ours: [
     'a hand turned all the way up would put the inner plate in the thigh, so the arms hang 8 ahead and the plates sit just in front of the legs',
-    'the upper arm is turned out 24 at the bottom and 8 at the top, the palm finishes turning up in the first half',
+    'the upper arm is turned out 15 at the bottom and 5 at the top, the palm finishes turning up in the first half and stops 5 short of all the way, where the forearm still has room',
     'he tips back about half a degree from the ankles and 2 more through the ribs as the weight moves ahead of him',
   ],
 };

@@ -10,8 +10,8 @@ export default {
   pose(k, { push }) {
     const up = mix(11, 87, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.25 * out, push, knee: 10 });
     // the shoulder blade starts to turn up once the arm is a third of the way, and never hikes
-    const blade = { back: mix(4, 2, k), up: mix(-6, 8, clamp((up - 30) / 57) ** 1.2) };
-    for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 21, k), bend: 15, droop: mix(8, 24, k) + 8 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
+    const blade = { back: mix(4, 2, k), up: mix(-6, 3, clamp((up - 30) / 57) ** 1.2) };
+    for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 17, k), bend: 14, droop: mix(20, 42, k) + 8 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
     return { ...body, arms };
   },
   camera: {},
@@ -22,8 +22,8 @@ export default {
     'starts by the thighs, body still, neck long (larsen-raise-growth, ace-lateral-raise, hk-band-raise)',
   ],
   ours: [
-    'the forearm hangs 24 degrees below the elbow line at the top, a little more while he pulls, so the elbow leads',
-    'the shoulder blades turn up only after the first third and by 14 degrees: more reads as a shrug',
+    'the forearm turns 42 degrees down of straight ahead in its socket at the top, a little more while he pulls, so the elbow leads',
+    'the shoulder blades turn up only after the first third and by 9 degrees: more reads as a shrug',
     'light dumbbells, so their plates are small',
   ],
 };

@@ -64,9 +64,37 @@ export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.01
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
 export const pinned = (k, { back = 13, give = 5, up = -3 } = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
 /** The blades of an overhead press: they turn up with the arm, about a third of the way it goes, and settle back by the shoulders. k: how high. */
-export const reaching = (k) => ({ back: 4 - 6 * k, up: 18 * smooth(0.05, 1, k) });
+export const reaching = (k) => ({ back: 4 - 6 * k, up: 14 * smooth(0.05, 1, k) });
 /** The trunk's breath over a rep, -1..1: ribs fill on the way down, brace to push. */
 export const breath = (k, push) => clamp(k) * (1 - 0.6 * push);
+/**
+ * What a braced body gives, 0..1 parts of a degree or a few millimetres, all small and slow: `fill` the ribs filling before the weight comes down
+ * and emptying on the way up, `give` the shoulders sinking as the weight lands low, taken back by the push.
+ */
+export const braced = (low, push, full = 1) => ({ fill: full * (0.4 + 0.6 * low), give: low * (1 - 0.7 * push) });
+/** A trunk on its back, seat and shoulders both down: as the ribs fill (0..1) the back arches a degree at each end, so neither end lifts. */
+export const onBack = (fill, { pelvis = 83.5, chest = 91, by = 1.1 } = {}) => ({ pelvis: facing(pelvis - by * fill), chest: facing(chest + by * fill) });
+/**
+ * Both hands on one bar: they can't slide along it, so they stay `wide` from the middle while the bar goes up and down. Seen from the side
+ * the forearm is upright all the way, which with the two bone lengths says where the elbow is.
+ *   low: { x, y } the elbow from the shoulder joint at the bottom, metres (x < 0 the way a sitter faces)   topX: the hand from the shoulder at the top
+ *   way: how far over from low.x to topX the bar is at q, 0 low to 1 high      short: metres short of a straight arm
+ */
+export function barPath(s, k, { low, topX = 0, wide, way = (q) => q, short = 0.002 }) {
+  const o = sign(s), q = 1 - clamp(k);
+  return (S, { l1, l2 }) => {
+    const over = wide - Math.abs(S[2]), high = (x) => { const r = Math.sqrt(l1 * l1 - x * x); return { r, y: Math.sqrt((r + l2 - short) ** 2 - over ** 2) }; };
+    const z0 = Math.sqrt(Math.max(l1 * l1 - low.x ** 2 - low.y ** 2, 0)), y0 = low.y + Math.sqrt(l2 * l2 - (z0 - over) ** 2);
+    const x = mix(low.x, topX, way(q)), { r, y: most } = high(x), y = Math.min(mix(y0, high(topX).y, q), most), D = Math.hypot(y, over), a = (D * D + r * r - l2 * l2) / (2 * D), h = Math.sqrt(Math.max(r * r - a * a, 0));
+    const elbow = [x, (y * a - over * h) / D, (over * a + y * h) / D], put = (v) => add(S, [v[0], v[1], v[2] * o]);
+    return { elbow: put(elbow), wrist: put([x, y, over]) };
+  };
+}
+/** That arm on an EZ bar, palms away from him or toward the feet. */
+export function pressingBar(s, k, how, more = {}) {
+  const path = barPath(s, k, how);
+  return { wrist: (S, arm) => path(S, arm).wrist, pole: (S, arm) => { const p = path(S, arm); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); }, handle: across(s, 0), level: 1, curl: 1, ...more };
+}
 /** How hard a press is at this moment: the way the elbow hangs outside the line of the weight. */
 export const levered = (s, side = 'L') => { const j = s.joints[side]; return clamp(Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / 0.235); };
 export { mix, facing };

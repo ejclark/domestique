@@ -19,15 +19,21 @@ export const hump = (k) => 4 * clamp(k) * (1 - clamp(k));
 export const gently = (k, over = 0.09) => (k * k * (1 + over)) / (k + over);
 /** How far the joints have bent when the hips have come k of the way down: they fold fast near the top and slower near level, as a leg's height goes with the cosine. */
 export const folded = (k, from = 14, to = 88) => { const [a, b] = [Math.cos(rad(from)), Math.cos(rad(to))]; return (deg(Math.acos(mix(a, b, clamp(k)))) - from) / (to - from); };
-/** The trunk from its lean: the low back stays long, the head comes only part of the way so the eyes stay ahead. turn: his hips to the left; breath: 1 a full chest, which lifts it a degree and a half. */
-export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0, breath = 1 } = {}) => ({ pelvis: facing(-(lean + low), { twist: turn, roll: tip }), chest: facing(-(lean + high + 1.5 * (1 - breath)), { twist: turn * 0.25 }), head: facing(-lean * look) });
+/** The trunk from its lean: the low back stays long, the head comes only part of the way so the eyes stay ahead. turn: his hips to the left; breath: 1 a full chest, which lifts it two and a half degrees; the head goes part of the way with it. push: the ribs give a degree to the weight as he drives. */
+export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0, breath = 1, push = 0 } = {}) => ({ pelvis: facing(-(lean + low), { twist: turn, roll: tip }), chest: facing(-(lean + high + 2.5 * (1 - breath) + push), { twist: turn * 0.25 }), head: facing(-(lean * look + 2 * (1 - breath) - 1.5 * push)) });
 
+/**
+ * The lower back gives as he sits down, however straight he tries to hold it: the pelvis tips less than the chest, so the trunk curves a little.
+ * Experienced lifters gave 18 degrees between the second and the lowest lumbar level at 70% of their best (range 9 to 28, PMC11368446); ours
+ * stays near the low end so it never looks rounded. Answers trunk()'s low and high: degrees the pelvis and the chest lean past the trunk's own line.
+ */
+export const rounding = (f, bend = 11) => ({ low: mix(1, -0.55 * bend, smooth(0.15, 1, f)), high: mix(-1.5, 0.45 * bend - 1.5, smooth(0.15, 1, f)) });
 /** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
 export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
 export { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
 
-/** Shoulders riding on the breath: they sink as it goes out. */
-export const riding = (breath, { back = 2, up = -1 } = {}) => ({ back: back - 1.5 * (1 - breath), up: up - 2.5 * (1 - breath) });
+/** Shoulders riding on the breath and the weight: they sink as it goes out, and the weights pull them down a touch as he drives. */
+export const riding = (breath, { back = 2, up = -1, push = 0 } = {}) => ({ back: back - 1.5 * (1 - breath), up: up - 3 * (1 - breath) - 2 * push });
 /** Two dumbbells and shoes that bend at the ball. */
 export const TWO_BELLS = [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }, { kind: 'toes' }];
 /** The back leg: up on its ball, knee hanging down and forward. x is where the ball stands. */
