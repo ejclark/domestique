@@ -28,7 +28,6 @@
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
   <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
-  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
@@ -229,7 +228,7 @@
         <h2>During a workout</h2>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
-        <p class="st-sub st-set-under">Chrome sends the sound to Google to turn it into words. What you say between sets goes to Claude with your own key. The full record stays on this device.</p>
+        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what you tell the coach, and your sets.<br><b>Stays here:</b> the full record of what was said, and your answers about pain before the first set.</p>
         <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
       </div>
       <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
@@ -283,7 +282,7 @@
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><p id="tech-clock" class="st-tech-clock" hidden>Rest <b id="tech-left"></b></p><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><p id="tech-say" class="st-tech-say"></p><p id="tech-clock" class="st-tech-clock" hidden>Rest <b id="tech-left"></b></p><button id="tech-close" class="st-ghost" type="button">Close</button></div>
       <p id="tech-meta" class="st-sub"></p>
       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
       <p id="tech-steps" class="st-tech-side"></p>
@@ -296,7 +295,7 @@
       <p id="gear-meta" class="st-sub"></p>
       <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
       <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
-      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
+      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the program</button></div>
     </section>
 
     <!-- What they did, big; one question; the way out. Beside it each lift and what next time brings. The rest is folded at the foot (lift-finish.css) -->
@@ -314,6 +313,7 @@
       </div>
       <div class="st-sum-out">
         <button id="again" class="st-primary" type="button">Back to the program</button>
+        <p id="sum-next" class="st-sum-next"></p>
         <p id="sum-saved" class="st-saved"></p>
       </div>
       <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>

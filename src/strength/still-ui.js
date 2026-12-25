@@ -9,6 +9,7 @@ import { moveFor } from './technique.js';
 import { loadSvg } from './load-ui.js';
 import { setMarks } from './live-ui.js';
 import { targetText } from './words.js';
+import { didDay } from './program.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, className, ...kids) => {
@@ -33,10 +34,18 @@ export function stillWords(v, say = '') {
   };
 }
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v */
-export const endWords = (v) => ({
+/** What ending does with the sets not done: skipped, unless too few were done for the plan to call the day done (program.js didDay). @param {string} day the plan's workout, '' when it is none */
+function restWord({ setsDone, setsTotal }, day) {
+  const rest = setsTotal - setsDone;
+  if (!rest) return '';
+  if (day && !didDay({ setsDone, setsPlanned: setsTotal })) return ` Under half, so ${day} is still to do.`;
+  return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
+}
+
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] */
+export const endWords = (v, day = '') => ({
   title: 'End here?',
-  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.`,
+  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}`,
   go: ['End workout', keptWord(v.setsDone)],
   stay: ['Keep going', ''],
 });
@@ -44,7 +53,7 @@ export const endWords = (v) => ({
 /** Before the sets of an open workout are thrown away. @param {number} n */
 export const dropWords = (n) => ({
   title: n ? `Delete ${sets(n)}?` : 'Delete it?',
-  sub: n ? 'They are gone for good, and your weights stay as they were.' : 'Nothing was lifted in it yet.',
+  sub: n ? 'You can\u2019t get them back. Next time\u2019s weights stay as they are.' : 'Nothing was lifted in it yet.',
   go: ['Delete', ''],
   stay: ['Keep it', ''],
 });
@@ -72,7 +81,7 @@ export function drawWhere(pic, words, step, kit) {
   words.hidden = !step;
   if (!step) return;
   const load = el('span', 'st-load-mark');
-  load.innerHTML = loadSvg(step, kit);
+  load.innerHTML = loadSvg(step, kit, null, { each: true });
   words.replaceChildren(
     el('span', 'st-where-set', `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`),
     el('b', 'st-where-name', step.name.replace(/ \(.*/, '')),
@@ -110,7 +119,7 @@ export function drawStill(session, v = null, { kit, say = '' } = {}) {
 
 /** The question before something that can't be taken back: { onGo, about }, or null. */
 let sure = null;
-/** @param {ReturnType<typeof endWords>} words @param {{onGo: () => void, session?: object|null, about?: string, loses?: boolean}} o about: the moment it was asked in; loses: something is thrown away, so staying is the button to press first */
+/** @param {ReturnType<typeof endWords>} words @param {{onGo: () => void, session?: object|null, about?: string, loses?: boolean}} o about: the moment it was asked in; loses: something is thrown away, so its button is in the caution colour. Staying is the bright one either way: green never ends anything */
 export function askSure(words, { onGo, session = null, about = '', loses = false }) {
   sure = { onGo, about };
   $('sure-title').textContent = words.title;
@@ -120,8 +129,8 @@ export function askSure(words, { onGo, session = null, about = '', loses = false
   way($('sure-go'), words.go);
   way($('sure-stay'), words.stay);
   $('sure').dataset.loses = String(loses);
-  $('sure-go').className = loses ? '' : 'st-primary';
-  $('sure-stay').className = loses ? 'st-primary' : '';
+  $('sure-go').className = '';
+  $('sure-stay').className = 'st-primary';
   $('sure').hidden = false;
   $('sure-stay').focus?.({ preventScroll: true }); // a key pressed twice stays
 }

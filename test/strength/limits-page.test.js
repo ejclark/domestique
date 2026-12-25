@@ -33,7 +33,7 @@ const set = (left, { heavier = 0 } = {}) => {
 test('Start, "No", and it is on: one tap more than before', () => {
   $('start').click();
   advance(750);
-  assert.match(box().textContent, /^Anything hurting, not just tired\?NoBackShouldersChestArmsCoreLegs$/);
+  assert.match(box().textContent, /^Anything hurting, not just tired\?NoBackupper, lowerShouldersneckChestribsArmselbow, wristCorestomach, sideLegship, knee, ankle$/);
   assert.equal($('done').hidden, true, 'one question at a time');
   advance(20000);
   assert.equal($('live').dataset.screen, 'ready', 'nothing starts by itself behind the question');

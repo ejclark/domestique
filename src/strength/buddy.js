@@ -15,7 +15,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST } from './put-down.js';
-import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn, usualNumber } from './heard.js';
+import { parseHeard, isFeedback, isFeedbackEnd, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
 import { speechMs } from '../director.js';
@@ -56,8 +56,7 @@ export const SHORT_NUDGE_MS = 75000;
 export const ANSWER_MS = 8000;
 /** "End the workout here?" waits this long for a bare yes. */
 const ENDING_MS = 30000;
-/** What they usually lift stays up this long once it is said, to be checked; and so does "once more" after a "ready" that wasn't taken. */
-export const TOLD_MS = 2500;
+/** "Once more" stays up this long after a "ready" that wasn't taken. */
 const AGAIN_MS = 6000;
 /** After the workout, quiet for this long closes the microphone. */
 export const WRAP_MS = 15000;
@@ -468,7 +467,7 @@ export class Buddy {
 
   /** Did its last line teach these very words, whole ("say ready", "say coach, not sure")? */
   offered(word) {
-    const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase();
+    const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase().replace(/['’]/g, ''); // as normal() writes "that's all"
     return Boolean(word) && new RegExp(`\\bsay (“coach, )?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)`).test(line);
   }
 
@@ -576,7 +575,7 @@ export class Buddy {
   /** Only an answer, just after the coach's own question: "two", "about three left", "yes". On a call it would come with more around it. */
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
-    if (this.checking && !this.hurt?.open && (startsLight(text) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
+    if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (normal(text).split(' ').length > 4) return false;
     if (this.hurt?.open) return plainHurt(text); // alone on the screen, however long they think
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
@@ -866,6 +865,7 @@ export class Buddy {
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
+    if (this.checking && this.usual) this.noMore(t);
     if (!this.session.asked) this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
       this.nudged = true;
@@ -972,9 +972,8 @@ export class Buddy {
   view() {
     const t = this.now();
     const f = this.turn?.kind === 'feedback';
-    const told = this.usual && t - this.usualAt < TOLD_MS;
     return {
-      usual: this.checking || told ? { open: this.checking, told: this.usual ?? {} } : null, // "What do you usually lift?": asked, or just answered
+      usual: this.checking ? { told: this.usual ?? {} } : null, // "What do you usually lift?": asked, and what they have said so far
       hearing: this.hearing && t - this.hearing.at < PARTIAL_MS ? this.hearing.text : '',
       again: t - this.missedAt < AGAIN_MS,
       state: this.mode === 'off' ? 'off' : f ? 'feedback' : this.voice.active() ? 'talking' : this.talking(t) ? 'hearing' : this.asking ? 'thinking' : 'listening',

@@ -27,13 +27,13 @@ const fact = (t) => {
 /** One lift: its name, what was done, what next time brings. */
 function liftRow(l, kit) {
   const load = el('span', 'st-load-mark');
-  load.innerHTML = l.last.load === 'body' ? '' : loadSvg(l.last, kit); // no weight in a list of weights: an empty place says it
+  load.innerHTML = l.last.load === 'body' ? '' : loadSvg(l.last, kit, null, { each: true }); // no weight in a list of weights: an empty place says it
   const next = el('span', 'st-lift-next');
   next.dataset.to = l.mark.to;
   next.innerHTML = markSvg(l.mark.to);
   next.append(el('span', '', l.mark.word));
   next.setAttribute('aria-hidden', 'true');
-  return el('li', '', el('b', '', l.name), el('span', 'st-off', `: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`), el('span', 'st-lift-reps', l.reps), load, next);
+  return el('li', '', el('b', '', l.name), el('span', 'st-off', `: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`), el('span', 'st-lift-reps', l.reps, ...(l.each ? [el('small', '', l.each)] : [])), load, next);
 }
 
 /** @param {ReturnType<import('./render.js').summaryView>} vm @param {object} kit */
@@ -47,6 +47,7 @@ export function drawSummary(vm, kit) {
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => liftRow(l, kit)));
   $('sum-lifts').dataset.many = String(vm.lifts.length > 5);
   $('sum-left').textContent = vm.left;
+  $('sum-next').textContent = vm.next;
   $('sum-saved').textContent = vm.saved;
   $('sum-saved').dataset.failed = String(vm.failed);
   $('sum-why').textContent = vm.why;

@@ -48,7 +48,7 @@ export function liftCard(l, kit) {
     : el('span', { className: 'st-tile-pic st-ph', textContent: 'Picture coming' });
   const bare = l.load.load === 'body';
   const dose = el('span', { className: 'st-tile-dose' }, el('b', { textContent: l.sets }), l.each ? el('span', { textContent: l.each }) : null);
-  const load = el('span', { className: 'st-tile-load', ...(bare ? { textContent: 'no weight' } : { innerHTML: loadSvg(l.load, kit) }) });
+  const load = el('span', { className: 'st-tile-load', ...(bare ? { textContent: 'no weight' } : { innerHTML: loadSvg(l.load, kit, null, { each: true }) }) });
   dose.setAttribute('aria-hidden', 'true');
   load.setAttribute('aria-hidden', 'true');
   const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
@@ -67,7 +67,9 @@ export function liftCard(l, kit) {
 
 let playing = null; // { node, move, card, start, raf, t0 }
 const tag = (words, on = false) => `<span class="st-play-tag${on ? ' st-on' : ''}">${words}</span>`;
-const TAG = tag('▶');
+const TAG = tag('▶ Rep');
+/** What a step's button plays, on it: getting there, the rep, or getting out. */
+const tagFor = (move, card) => ({ in: tag('▶ Way in'), out: tag('▶ Way out') }[wayCard(move, card)] ?? TAG);
 
 /** The part of the picture every step of a lift needs, the same for all, so the lifter keeps one size and one place. */
 const sheetBox = (move) => cropBox(move, 'sheet', cardsOf(move).map((c) => [c, { mode: 'still' }]));
@@ -92,7 +94,7 @@ const stillOf = (move, card) => cardSvg(move, card, { mode: 'still' });
 function stopCard() {
   if (!playing) return;
   unraf(playing.raf);
-  playing.node.innerHTML = face(playing, stillOf(playing.move, playing.card), TAG);
+  playing.node.innerHTML = face(playing, stillOf(playing.move, playing.card), tagFor(playing.move, playing.card));
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
 }
@@ -161,8 +163,8 @@ function watchRest() {
   now();
 }
 
-/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). */
-export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
+/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; say: the words that close it, while the microphone hears). */
+export function openSheet(id, { start = null, live = false, fixed = '', say = '' } = {}) {
   const drawn = moveFor(id);
   const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
@@ -170,12 +172,14 @@ export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
   stopCard();
   $('tech-title').textContent = move.name;
   $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
+  $('tech-say').textContent = live && say ? `Say “${say}”` : '';
+  $('tech-done').textContent = live ? 'Back to the workout' : 'Back to the program';
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
     const dir = wayCard(move, card); // 'in' (a Set up step), 'out' (Finish) or null
     const plays = reps.includes(card) || Boolean(dir);
-    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: face({ move, card, start }, stillOf(move, card), plays ? TAG : '') });
+    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: face({ move, card, start }, stillOf(move, card), plays ? tagFor(move, card) : '') });
     node.dataset.card = card;
     if (plays) {
       node.type = 'button';

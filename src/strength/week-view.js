@@ -92,7 +92,7 @@ export function settingsScreen({ s, today, when, steps, days, shortMin, saved, p
     next: `${today.name}, ${inLine(when)}, about ${today.minutes} min, ${workSets(steps)} sets`,
     counts: 'Changes count from here on. Past workouts and weights stay.',
     days: days.map(({ n, minutes }) => ({ n, label: `${n} days`, note: n === 4 ? 'upper, lower' : 'full body', minutes: `${minutes} min`, on: n === s.days })),
-    short: `Main lifts only, about ${shortMin} min. On until you turn it off.`,
+    short: `Every workout from now on: main lifts only, about ${shortMin} min.`,
     superset: `Two lifts take turns, so one muscle rests while the other works. ${s.superset ? 'Saves' : 'Would save'} about ${saved} min.`,
     ease: `Fewer sets in the first ${EASE_WEEKS} weeks, and again after ${EASE_WEEKS} weeks away.${past ? ' You are past them now.' : ''}`,
     usual: told ? `${told} ${told === 1 ? 'lift' : 'lifts'} filled in. Change them here.` : 'Nothing filled in: new lifts start light.',

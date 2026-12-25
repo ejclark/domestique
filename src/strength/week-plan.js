@@ -119,8 +119,8 @@ const TWICE_WITHIN = 28 * 86400000;
 
 /** The answer to a reason, the first time and once it has come up before. Our own words and our own rules of thumb. */
 const ANSWERS = {
-  tired: ['Rough night. The short version is in Plan settings if you need it today.', "Twice now it was sleep, so that's what to fix: pick tonight's lights-out time now, and keep the evening as your makeup slot."],
-  time: ['It happens. No morning? The evening is your makeup slot.', 'Twice now it was time. Turn on the short day in Plan settings, about 25 minutes, until things calm down.'],
+  tired: ['Rough night. If you need less today, turn on Shorter workouts in Plan settings, and off again tomorrow.', "Twice now it was sleep, so that's what to fix: pick tonight's lights-out time now, and keep the evening as your makeup slot."],
+  time: ['It happens. No morning? The evening is your makeup slot.', 'Twice now it was time. Turn on Shorter workouts in Plan settings, about 25 minutes, until things calm down.'],
   sore: ['Go a step lighter, and skip any lift that hurts. If it hurts at rest, give it the day and get it looked at.', 'Twice now it was soreness. Drop the weight one step on the lifts that set it off, and get it looked at if it hurts at rest.'],
   start: ['Fair. Today, just promise yourself the first set.', 'Twice now it was getting going. Lay your gear out tonight, then promise yourself only the first set.'],
 };

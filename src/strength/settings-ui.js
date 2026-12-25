@@ -2,7 +2,7 @@
  * Plan settings on their own screen (strength.html#settings). On top stands the next workout as the settings make it, so every
  * choice shows what it did the moment it is made. Words: week-view.js and render.js.
  */
-import { SWITCHES } from './render.js';
+import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ export function wireSettings({ store, onChange }) {
     choices($('days'), s.days.map((d) => ({ label: d.label, notes: [d.note, d.minutes], on: d.on, value: d.n })), setDays);
     choices($('phase'), vm.phases.map((p) => ({ label: p.name, notes: [GOAL[p.id]], on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); onChange(); });
     $('phase-line').textContent = vm.phaseLine;
-    say('short', 'Short day', s.short);
+    say('short', SHORTER, s.short);
     say('superset', 'Supersets', s.superset);
     say('ease', 'Lighter start', s.ease);
     $('short').checked = vm.short;

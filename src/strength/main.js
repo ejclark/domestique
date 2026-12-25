@@ -14,7 +14,7 @@ import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
 import { EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
 import { buildSteps, checksGuess } from './planner.js';
-import { dayFromQuery } from './program.js';
+import { DAYS, dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
@@ -471,6 +471,7 @@ const teaching = () => !$('steps').hidden;
 function teachDo(what) {
   const step = run && !run.demo && liftNow(run.session.view(Date.now()));
   if (!step) return false;
+  if (what === 'options' && document.body.dataset.sheet) return closeSheet(), true; // "close", said over the how-to sheet
   if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
   if (what === 'options' || what === 'fixset') return restOpen(what);
   if (what !== 'show') {
@@ -508,6 +509,7 @@ function checkFor(session) {
   return {
     asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...run?.picks, ...weights }); again(); },
+    picking: () => Object.keys(run?.picks ?? {}).length > 0,
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {
       const was = effortOf(store.data) ?? RIR.compound;
@@ -1043,7 +1045,7 @@ function restOpen(what) {
 function wireLiftCtl() {
   const how = () => {
     const step = run && !run.demo && liftNow(run.session.view(Date.now()));
-    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true, fixed: fixedLine(step, run.kit) });
+    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true, fixed: fixedLine(step, run.kit), say: buddy.hears() ? buddy.word('close') : '' });
   };
   $('how').addEventListener('click', () => { // first the lift's own few stills, then everything
     const step = run && !run.demo && liftNow(run.session.view(Date.now()));
@@ -1104,7 +1106,7 @@ function wireLive() {
     const v = session.view(Date.now());
     const over = () => { if (run?.session === session) play(session.finish(Date.now())); };
     if (run.demo || sureAbout()) return over(); // it ends the workout for good, so it asks first; pressed again, that is a yes
-    askSure(endWords(v), { onGo: over, session, about: momentOf(v) });
+    askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : ''), { onGo: over, session, about: momentOf(v) });
   });
   for (const b of document.querySelectorAll('[data-adj]')) {
     b.addEventListener('click', () => {
@@ -1150,7 +1152,7 @@ function end() {
   run = null;
   drawStill(null);
   sureOff();
-  const vm = summaryView(sum, { demo, kept });
+  const vm = summaryView(sum, { demo, kept, dayId, next: demo ? '' : view().after });
   drawSummary(vm, kit);
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('rir-row').replaceChildren();

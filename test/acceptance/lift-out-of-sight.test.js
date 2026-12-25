@@ -75,10 +75,10 @@ test('Q: It asks what I usually lift. Is the question on the screen, and what if
   assert.match(g.all(), /What do you usually lift for ten reps\?/);
   const ready = { session: { phase: 'ready' }, kit: DEFAULT_KIT };
   const q = questionOf(ready, { view: g.b.view(), hears: true });
-  assert.equal(q.line, 'What do you usually lift for 10 reps?');
-  assert.deepEqual(q.buttons, [['usual', 'Not sure? Start light']]);
+  assert.equal(q.line, 'What do you usually lift for 10 reps, in each hand?');
+  assert.deepEqual(q.buttons, [['usual', 'Not sure, start light']]);
   g.b.checked('not sure');
   await g.wait(4);
-  assert.match(g.all(), /Bench press starts at 20 .*a guess\. Its first set settles it\./);
+  assert.match(g.all(), /The weight is a light guess\. Its first set settles it\. First up, bench press, 20 pounds each hand/);
   assert.equal(questionOf(ready, { view: g.b.view(), hears: true }), null);
 });

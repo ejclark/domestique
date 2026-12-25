@@ -4,6 +4,7 @@ import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { nextMark, summarize } from '../../src/strength/summary.js';
 import { nextTime } from '../../src/strength/progression.js';
 import { summaryView } from '../../src/strength/render.js';
+import { endWords } from '../../src/strength/still-ui.js';
 
 const w = { name: 'Test', items: [
   { ex: 'goblet-squat', sets: 2, low: 8, high: 12, reps: 12, weight: 35 },
@@ -57,10 +58,24 @@ test('Q: I stopped after a few sets. Does it say I finished, and are the lifts I
   assert.equal(early.title, 'Test, ended early');
   assert.deepEqual(early.facts, ['4 of 6 sets', '43 reps', '1 min']);
   assert.deepEqual(early.lifts.map((l) => l.name), ['Goblet squat', 'Push-up']);
-  assert.equal(early.left, 'Not today: Dumbbell curl.');
+  assert.equal(early.left, 'Not today: Dumbbell curl.', 'lifts picked on the body: no plan to go back to');
+  const planned = (rows, n) => summaryView(summarize(w, rows, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }), { dayId: 'u4b' }).left;
+  assert.equal(planned(log, 6), 'Not today: Dumbbell curl. It comes back with the next Test.');
+  assert.equal(planned(log, 20), 'Not today: Dumbbell curl. Under half is done, so Test is still to do.', 'and that is what the calendar does (didDay)');
+  assert.deepEqual([endWords({ setsDone: 3, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 12, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 3, setsTotal: 20 }).sub],
+    ['3 of 20 sets done. Under half, so Upper 2 is still to do.', '12 of 20 sets done. The other 8 are skipped.', '3 of 20 sets done. The other 17 are skipped.']);
   const all = sum(log, 4);
   assert.deepEqual([all.title, all.facts[0]], ['Test done', '4 sets']);
   assert.equal(sum([], 6).title, 'Test, not started');
+});
+
+test('Q: Ten rows with each arm. Is that ten or twenty? The screen counts both arms and says so; what is saved stays a side', () => {
+  const one = { name: 'Test', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
+  const sum = summarize(one, [1, 2].map((set) => ({ kind: 'work', ex: 'row', set, reps: 10, weight: 20, rir: 2 })), DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: 2 });
+  const vm = summaryView(sum);
+  assert.equal(sum.reps, 20);
+  assert.equal(vm.facts[1], '40 reps');
+  assert.deepEqual([vm.lifts[0].reps, vm.lifts[0].each], ['2 × 10', 'each side']);
 });
 
 test('Q: Which parts of me did it work? The most worked is full, one not touched is nothing', () => {

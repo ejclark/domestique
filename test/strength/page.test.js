@@ -44,7 +44,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.match(text('plan'), /1BOne-arm dumbbell row/);
   assert.equal($('show').hidden, true, 'the look round is by Start until the first workout');
   assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
-  assert.match(text('week-sub'), /Day A next/);
+  assert.match(text('week-sub'), /Day A today/);
   assert.match(text('settings-sub'), /3 days · Build · supersets/);
   assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
@@ -53,7 +53,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal($('strip').hidden, true, 'no calendar on three days');
   assert.equal($('week-note').hidden, true);
   assert.equal($('superset').checked, true);
-  assert.equal($('rules').childElementCount, 3);
+  assert.equal($('rules').childElementCount, 4);
   assert.match(text('weekly'), /quads 14/);
 });
 
@@ -200,7 +200,7 @@ test('the 25-minute switch keeps the main lifts and says what it skipped', () =>
   $('short').checked = true;
   $('short').change();
   assert.equal($('plan').childElementCount, 2);
-  assert.match(text('dropped'), /skipped Leg extension/);
+  assert.match(text('dropped'), /^Shorter workouts are on, so these are left out: Leg extension/);
   $('short').checked = false;
   $('short').change();
   assert.equal($('plan').childElementCount, 4);
@@ -279,7 +279,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   $('finish').click();
   assert.equal($('summary').hidden, true, 'one tap only asks');
   assert.equal($('sure').hidden, false);
-  assert.equal(`${text('sure-title')} ${text('sure-sub')}`, 'End here? 1 of 22 sets done.');
+  assert.equal(`${text('sure-title')} ${text('sure-sub')}`, 'End here? 1 of 22 sets done. Under half, so Day A is still to do.');
   assert.match(text('sure-go'), /^End workout\s*Your set is kept$/, 'the button says what becomes of the set');
   $('sure-stay').click();
   assert.deepEqual([$('sure').hidden, $('live').hidden], [true, false], 'Keep going: nothing happened');
@@ -307,7 +307,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.equal(JSON.stringify(saved.lifts), before);
   assert.equal(text('today-title'), 'Today · Done');
   assert.equal(text('today-did'), 'Day A, marked done.');
-  assert.match(text('today-next'), /^Next: Day B, about \d+ min\.$/);
+  assert.match(text('today-next'), /^Next: Day B after a day off, about \d+ min\.$/);
   assert.equal(text('done-by'), '');
   assert.equal($('show-row').hidden, true);
   assert.match(text('week'), /done ✓/);

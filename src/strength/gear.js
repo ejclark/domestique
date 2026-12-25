@@ -39,13 +39,13 @@ export const GEAR = [
     // r7: the light lifts name "the fixed 5 lb dumbbells"; a card shows which ones those are
     id: 'light-dumbbells', title: 'Fixed dumbbells', kit: 'the fixed 3, 5 and 8 lb dumbbells', draw: lightCard,
     parts: [],
-    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair the start line names.'],
+    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair shown on the lift.'],
   },
   {
     id: 'bench', floor: true, title: 'Bench notches', kit: 'the bench (back pad and seat)', draw: benchCard,
     parts: [
       { word: 'back pad', at: [126, 160], to: BENCH.back },
-      { word: 'seat', at: [52, 160], to: BENCH.seat },
+      { word: 'seat', at: [74, 172], to: BENCH.seat },
     ],
     lines: ['Back pad: count up from flat (0°); the 2nd notch up is 30°.', 'Seat: one notch up is 10°.'],
   },
