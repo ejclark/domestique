@@ -10,7 +10,7 @@ import { KEY } from '../../src/strength/store.js';
 globalThis.fetch = async () => { throw new Error('offline'); };
 const MON = new Date(2030, 0, 7, 7).getTime();
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: MON });
-storage.set(KEY, JSON.stringify({ startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, superset: false, lifts: {}, sessions: [] }));
+storage.set(KEY, JSON.stringify({ startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, superset: false, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false }, 'leg-curl': { weight: 20, reps: 12, guess: false } }, sessions: [] }));
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const saved = () => JSON.parse(storage.get(KEY));
@@ -43,7 +43,7 @@ test('Start, "No", and it is on: one tap more than before', () => {
 
 test('40 put in with the buttons: it says what that is, keeps the weight, and "anyway" is his call', () => {
   set(3); set(3); // two to warm up
-  set(1, { heavier: 5 }); // 20 to 40
+  set(0, { heavier: 5 }); // 20 to 40
   assert.match(box().textContent, /^40 is a big jump from 20\. Take 22\.5\?/);
   assert.deepEqual(buttons().map((b) => b.textContent), ['22.5', '40 anyway']);
   assert.equal($('load-pick').hidden, true, 'not two ways to pick a weight at once');
@@ -53,8 +53,8 @@ test('40 put in with the buttons: it says what that is, keeps the weight, and "a
   tap('calves');
   assert.equal(box().hidden, true);
   assert.match($('next').textContent, /22\.5 lb each hand/);
-  set(1, { heavier: 5 }); // 22.5 to 45
-  assert.match(box().textContent, /Two hard sets for your chest already\. Chest again Thursday\. Go back to 22\.5\?/, 'the second set near the end says more than the size of the step');
+  set(0, { heavier: 5 }); // 22.5 to 45
+  assert.match(box().textContent, /Two all-out sets for your chest\. Go back to 22\.5\?/, 'the second set near the end says more than the size of the step');
   assert.doesNotMatch(box().textContent, /calves/, 'the offer was taken: not made again');
   tap('anyway');
   assert.match($('next').textContent, /45 lb each hand/, 'what was really lifted, on his word');
