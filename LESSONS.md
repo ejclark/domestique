@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
-- Flaky = a bug: force its moment; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
@@ -716,3 +716,8 @@ show it refuse a planted fault. One reader with seven questions finds more than 
 Six kinds of made-up lifter and three whole walks opened `?day=easy`. Opened as he would, two days before the plan starts, the page said "No workout
 today". The laptop's own server also refused a new file type that the test server gave out. Rule: once before a release, open it the way he
 will: his address, his server, his calendar day, nothing in the link.
+
+## 171. A stop with no program behind it stopped the test run (Dec 25, the lifting page's release)
+Stopping a `claude` that had never started sent the stop signal to a number left over in memory. Here that number was nobody; on GitHub it was at times
+the whole run, nine times in a day, with no failing test to show for it. Rule: a run cut off at the same place twice is a fault of ours, not bad luck:
+trace the signals (`strace -f -e trace=kill`), don't press retry. And stop only a program that has a process number.
