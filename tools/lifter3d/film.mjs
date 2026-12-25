@@ -54,7 +54,7 @@ export async function drawAll({ page, call, times, w, h, dir, kind = 'jpeg', job
   const one = async () => {
     const tab = await open(site.url + page.replace(/^\//, ''), w, h);
     try {
-      names ??= tab.run(`window.nameOf ? JSON.stringify(${JSON.stringify(times)}.map(nameOf)) : null`).then((n) => { const list = n ? JSON.parse(n) : null; same = times.map((_, i) => (list ? list.indexOf(list[i]) : i)); todo = same.map((_, i) => i).filter((i) => same[i] === i); });
+      names ??= tab.run(`${kind !== "png"} && window.nameOf ? JSON.stringify(${JSON.stringify(times)}.map(nameOf)) : null`).then((n) => { const list = n ? JSON.parse(n) : null; same = times.map((_, i) => (list ? list.indexOf(list[i]) : i)); todo = same.map((_, i) => i).filter((i) => same[i] === i); });
       await names;
       while (next.i < todo.length) {
         const which = todo.slice(next.i, next.i += STACK), mine = which.map((i) => times[i]);

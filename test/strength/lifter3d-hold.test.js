@@ -1,17 +1,17 @@
 /** The line or angle to hold is where he really is, is up one at a time, and only the sheet gives it a number. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { HOLD, holdTime, sourcedRange } from '../../src/lifter3d/hold.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
 import { swingClock } from '../../src/lifter3d/swing.js';
-import { unpack } from '../../src/lifter3d/body.js';
+import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../src/lifter3d/lifts/where.js';
 import { sub, unit, dot, deg } from '../../src/lifter3d/maths.js';
 
-const at = (p) => new URL(`../../src/${p}`, import.meta.url), raw = readFileSync(at('lifter3d/body/body.bin')), body = unpack(JSON.parse(readFileSync(at('lifter3d/body/body.json'), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+const at = (p) => new URL(`../../src/${p}`, import.meta.url), body = await readBody();
 const goes = async (id) => { const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = (k) => { const s = show.by(k); return Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, k)])); }; return { show, gear, all: { start: show.by(0), far: show.by(1), gear: { start: gear(0), far: gear(1) } } }; };
 
 test('every lift says what to hold, and a number comes only from a sheet with a source', async () => {

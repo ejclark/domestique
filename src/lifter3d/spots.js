@@ -11,7 +11,7 @@
  */
 import { SIDES, sign } from './rig.js';
 import { add, sub, mul, unit, dot, deg } from './maths.js';
-import { angle } from './hold.js';
+import { angle, levelAt } from './hold.js';
 
 const mid = (...p) => [0, 1, 2].map((i) => p.reduce((a, v) => a + v[i], 0) / p.length);
 const both = (s, name) => mid(s.joints.L[name], s.joints.R[name]);
@@ -53,8 +53,8 @@ const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.gri
 const tracks = (s) => { const { ahead } = facingOf(s), feet = SIDES.map((d) => [s.joints[d].ankle[0], 0.005, s.joints[d].ankle[2]]), m = mid(...feet), ends = feet.map((p) => { const back = dot(sub(p, m), ahead), base = sub(p, mul(ahead, back)); return [add(base, mul(ahead, -0.5)), add(base, mul(ahead, 0.62))]; }); return { holds: ends, dots: [], label: ends.map((e) => e[1]) }; };
 /** From each knee (or the front one) down to the toes under it. */
 const kneesOverToes = (s) => { const { ahead, left } = facingOf(s), reach = (d) => dot(s.joints[d].ankle, ahead), apart = Math.abs(reach('L') - reach('R')) > 0.25, legs = SIDES.filter((d) => !apart || reach(d) === Math.max(reach('L'), reach('R'))); return { holds: legs.map((d) => { const a = s.joints[d].ankle; return [s.joints[d].knee, add([a[0], 0.05, a[2]], add(mul(ahead, 0.14), mul(left, sign(d) * 0.025)))]; }), dots: legs.map((d) => s.joints[d].knee), label: legs.map((d) => s.joints[d].knee) }; };
-/** A line across him, a little past both sides, to see that it is level. */
-const level = (name, up = 0) => (s) => { const [l, r] = SIDES.map((d) => add(s.joints[d][name], [0, up, 0])), v = mul(unit(sub(l, r)), 0.13); return { holds: [[sub(r, v), add(l, v)]], dots: [], label: [sub(r, v), add(l, v)] }; };
+/** A line across him, a little past both sides, to see that he is level. round: where that camera stands, so the line is level in the picture too. */
+const level = (name, up, round) => (s) => levelAt(add(both(s, name), [0, up, 0]), typeof round === 'function' ? round(s) : round, Math.abs(s.joints.L[name][2] - s.joints.R[name][2]) / 2 + 0.13);
 /** How far in front of his sides the arms are, from above. */
 const inFront = (s) => ({ slices: SIDES.map((d) => { const S = s.joints[d].shoulder, a = [0, 0, sign(d)], b = unit(sub(s.joints[d].wrist, S)), flat = unit([b[0], 0, b[2]]); return [S, ...Array.from({ length: 9 }, (_, i) => add(S, mul(unit(add(mul(a, 1 - i / 8), mul(flat, i / 8))), 0.5)))]; }), dots: SIDES.map((d) => s.joints[d].wrist), label: SIDES.map((d) => s.joints[d].wrist) });
 /** Straight out from the shoulders. */
@@ -70,13 +70,15 @@ const HEAD_END = { round: -90, up: 87 };
 const front = (more = {}) => (s) => ({ ...whole(s), round: facingOf(s).front - 12, up: 8, ...more });
 /** Shoulders, elbows and hands from straight above his chest. */
 const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02, 0]), ...HEAD_END, tall: 1.24, slide: 0.32, ...more });
+/** From straight above a lifter on his back, all of him from the knees and shoes to the top of the head. */
+const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 0.08, s.joints[d].ankle[0] - 0.24]), lo = Math.min(...x), hi = s.joints.crown[0] + 0.05; return { at: [(lo + hi) / 2, both(s, 'shoulder')[1], 0], ...HEAD_END, tall: hi - lo + 0.12, slide: 0.36 }; };
 const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
   // high enough to see the chest work, not so high that up stops reading as up
-  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }, { line: 'Weights beside your chest', mark: beside }] }] },
-  'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
-  'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
+  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }, { line: 'Weights beside your chest', mark: beside }] }] },
+  'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
+  'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
   'incline-press': { main: { round: 34, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 60 }), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
@@ -92,8 +94,8 @@ export const SPOTS = {
   'split-squat': lunge(), 'reverse-lunge': lunge(),
   'rfe-split-squat': { ...lunge(), main: { round: -90, up: 6 } }, 'rfe-1half': { ...lunge(), main: { round: -90, up: 6 } },
   'calf-raise': { main: { round: 0, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
-  'sl-rdl': { main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front({ up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03) }] }] },
-  row: { main: { round: -14, up: 7 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02) }] }] },
+  'sl-rdl': { main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front({ up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03, (s) => facingOf(s).front - 12) }] }] },
+  row: { main: { round: -14, up: 7 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
   triceps: { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.12, 0]), round: 80, up: 6, tall: 1.15, slide: 0.33 }), say: [{ line: 'Elbows point forward', mark: elbowsIn }] }] },
   'face-pull': { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   'band-pull-apart': { main: { round: 72, up: 8 }, spots: [{ when: 'far', seat: above({ round: 90 }), say: [{ line: 'Arms straight out to a T', mark: armsWide }] }] },
@@ -101,5 +103,8 @@ export const SPOTS = {
   'seated-ohp': { main: { round: 24, up: 6 }, ours: 'no sheet yet: from the side a hand that drifts in or out over the elbow does not show', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
   ohp: { main: { round: 24, up: 6 }, ours: 'as the seated one', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
 };
+/** From nearly in front, so both biceps show at the top and the plates pass under his chin, not over his face. */
+for (const id of ['curl', 'hammer-curl']) // ez-curl too, once lifts/ez-curl.js loads: it asks family-arms.js for a barCurl nobody wrote yet
+  SPOTS[id] = { main: { round: 80, up: 5 }, spots: [] };
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };

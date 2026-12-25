@@ -9,7 +9,7 @@ const mid = (a, b) => mul(add(a, b), 0.5);
 /** A straight up-and-down line through where the weight goes, a little past both ends. words: see spots.js. */
 export const plumb = (high, low, words) => { const x = (high[0] + low[0]) / 2, z = (high[2] + low[2]) / 2; return { holds: [[[x, high[1] + 0.02, z], [x, low[1] - 0.16, z]]], label: [x, mix(low[1], high[1], 0.35), z], words }; };
 /** A line through a point that is level in the room and drawn level too: it lies across the picture, so seeing it from a little above can't tilt it. */
-export const levelAt = (middle, round, half, words) => { const r = rad(round), v = [Math.cos(r) * half, 0, Math.sin(r) * half], ends = [sub(middle, v), add(middle, v)]; return { holds: [ends], label: ends[0], words }; };
+export const levelAt = (middle, round, half, words) => { const r = rad(round), v = [Math.cos(r) * half, 0, Math.sin(r) * half], ends = [sub(middle, v), add(middle, v)]; return { holds: [ends], label: ends[words ? 0 : 1], words }; };
 /** An angle at a joint: two dotted arms and a faint slice between them. */
 export const angle = (at, one, other, r = 0.23) => {
   const a = unit(one), b = unit(other), arc = Array.from({ length: 13 }, (_, i) => add(at, mul(unit(add(mul(a, 1 - i / 12), mul(b, i / 12))), r)));

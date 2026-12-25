@@ -11,7 +11,7 @@ import { paint } from '/src/lifter3d/lifter.js';
 const L = LOOKS[LOOK], W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
 const scene = new T.Scene(); scene.background = backdrop(L.back); const { reflect, front } = makeLights(r, scene, L, { shadow: 2048 }); scene.add(makeFloor(L));
 const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [c, a, m = 0]]) => [k, paint(c, a, m, { envMap: reflect, envMapIntensity: L.room.power })])), cam = new T.PerspectiveCamera(24, W / H, 0.05, 40), all = new T.Group(); scene.add(all);
-const up = 0.014 + DIAL.high / 2; const add = (g, x, y, z, flat = true) => { if (flat) g.rotation.z = -Math.PI / 2; g.position.set(x, y, z); all.add(g); };
+const up = 0.014 + DIAL.stand; const add = (g, x, y, z, flat = true) => { if (flat) g.rotation.z = -Math.PI / 2; g.position.set(x, y, z); all.add(g); };
 const look = (from, to) => { cam.position.set(...from); cam.lookAt(...to); front?.position.set(...from); front?.target.position.set(...to); };
 const kept = new Map(), one = (name, make) => { if (!kept.has(name)) kept.set(name, make()); return kept.get(name); }; // built once: a film asks for hundreds of pictures
 const dial = (lb) => one(`d${lb}`, () => makeDialBell(lb, wear)), stand = (lb) => one(`s${lb}`, () => makeStand(lb, wear));

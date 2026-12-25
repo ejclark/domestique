@@ -26,7 +26,7 @@ test('the dialed kind picks up exactly the plates that make the weight, and stay
   assert.deepEqual(stackFor(5).on, [false, false, false, false, false]); assert.deepEqual(stackFor(52.5).on, [true, true, true, true, true]); assert.deepEqual(stackFor(25).on, [true, false, false, true, false]);
   assert.equal(stackFor(26).lb, 25); 
   let at = DIAL.clear; for (const s of SLOTS) { assert.ok(s.at - at > 0.003, 'no gap between two plates'); at = s.at + s.thick; } assert.ok(at < DIAL.half - DIAL.knob);
-  assert.ok(DIAL.wide / 2 > bellSize(25).r * 1.4, 'its head is wider than a round one of the same weight'); assert.ok(DIAL.half * 2 < 0.43, 'no longer than published');
+  assert.ok(DIAL.r > bellSize(25).r * 1.4, 'its head is wider than a round one of the same weight'); assert.ok(DIAL.half * 2 < 0.43, 'no longer than published');
 });
 test('every look has all its parts, on a dark base, and none changes the green', () => {
   assert.ok(LOOKS[LOOK]); const light = (c) => Math.max(c >> 16, (c >> 8) & 255, c & 255);

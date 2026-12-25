@@ -5,10 +5,9 @@ import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
 import { HOLD, sourcedRange } from '../../src/lifter3d/hold.js';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
-import { unpack } from '../../src/lifter3d/body.js';
-import { readFileSync } from 'node:fs';
+import { readBody } from './body.mjs';
 
-const dir = new URL('../../src/lifter3d/', import.meta.url), raw = readFileSync(new URL('body/body.bin', dir)), body = unpack(JSON.parse(readFileSync(new URL('body/body.json', dir), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+const dir = new URL('../../src/lifter3d/', import.meta.url), body = await readBody();
 const ids = ['db-bench', ...readdirSync(new URL('lifts/', dir)).filter((f) => /^[a-z-]+[a-z0-9]*\.js$/.test(f) && !/^(family|index|kit|move|gear|where|skin|hands)/.test(f)).map((f) => f.slice(0, -3))];
 export const facing = (round) => { const r = ((round + 540) % 360) - 180; return Math.abs(r) < 30 ? 'side' : r > 0 ? (r < 60 ? 'side, turned to the front' : r < 105 ? 'front or foot end' : 'front, other side') : r > -60 ? 'side, turned to the head end' : 'back or head end'; };
 const rows = [];

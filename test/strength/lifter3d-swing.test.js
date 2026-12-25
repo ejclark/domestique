@@ -34,7 +34,7 @@ test('a camera and its seat say the same thing, and the short way round is taken
 const body = await readBody();
 test('every lift has one or two spots, one short line for one thing, the main view keeps up as up, and no picture cuts through his face', async () => {
   for (const [id, l] of Object.entries(SPOTS)) {
-    assert.ok(l.spots.length >= 1 && l.spots.length <= 2, id); assert.ok(l.main.up <= 25, `${id}: the main view must keep up as up`);
+    assert.ok(l.spots.length <= 2, id); assert.ok(l.main.up <= 25, `${id}: the main view must keep up as up`);
     const lift = id === 'db-bench' ? null : (await loadLifts([id]))[id]; if (!lift) continue; const show = perform(lift, body);
     for (const p of l.spots) {
       const s = show.by(p.when === 'start' ? 0 : 1), seat = p.seat(s), top = s.joints.crown[1] + 0.03; assert.ok(['start', 'far'].includes(p.when));

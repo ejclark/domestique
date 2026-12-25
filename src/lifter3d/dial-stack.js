@@ -8,9 +8,10 @@
 export const HANDLE_LB = 5;
 export const SETTINGS = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
 /** Places on each end, from the hand outward: pounds, and how thick the plate is (steel of that weight at this size, plus its coat). */
-const STEEL = 0.00165, COAT = 0.003; // metres a pound for a plate this wide and high; the coat on both faces
+const STEEL = 0.0018, COAT = 0.003; // metres a pound for a plate this wide and high; the coat on both faces
 export const SLOTS = [7.5, 7.5, 5, 2.5, 1.25].map((lb) => ({ lb, thick: lb * STEEL + COAT }));
-export const DIAL = { wide: 0.2, high: 0.206, corner: 0.05, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
+/** r: a plate's radius; stand: from its middle down to the flat it stands on; clear: from the middle of the hand to the first plate. */
+export const DIAL = { r: 0.103, stand: 0.096, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
 const free = (DIAL.half - DIAL.knob - DIAL.clear - SLOTS.reduce((a, s) => a + s.thick, 0)) / SLOTS.length;
 /** Where each place starts, from the middle of the hand. The gap after a plate is where the next one's hook turns. */
 SLOTS.reduce((at, s) => { s.at = at + free / 2; return s.at + s.thick + free / 2; }, DIAL.clear);

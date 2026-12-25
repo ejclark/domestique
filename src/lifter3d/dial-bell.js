@@ -1,5 +1,5 @@
 /**
- * The adjustable dumbbell and the stand it lives in: thin plates with gaps between them, a dial on each end with the number
+ * The adjustable dumbbell and the stand it lives in: thin round plates with gaps between them, a dial on each end with the number
  * on it, and the plates you didn't pick left standing. Our own plain shapes, no maker's art, name or mark (sizes: dial-stack.js).
  * Its handle lies along its own z; the open side of the plates, where the handle drops in, looks along -x.
  */
@@ -7,14 +7,15 @@ import * as T from './vendor/three.js';
 import { SLOTS, DIAL, SETTINGS, stackFor } from './dial-stack.js';
 import { rod, slab, turned, moved, mesh, tube } from './shapes.js';
 
-const twice = (list) => list.flatMap((g) => [g, g.clone().rotateY(Math.PI)]);
-/** A plate standing across the handle from z = at outward: soft cut corners, and a slot from the open side to the middle. */
+/** The same shapes on the other end too, turned over so the slots still open the same way. */
+const twice = (list) => list.flatMap((g) => [g, g.clone().rotateX(Math.PI)]);
+/** A round plate standing across the handle from z = at outward, a little flat where it stands, with a slot from the open side to the middle. */
 function plate({ at, thick }) {
-  const [h, w, c, s, e] = [DIAL.high / 2, DIAL.wide / 2, DIAL.corner, DIAL.slot, Math.min(0.0016, thick * 0.3)], p = new T.Shape(), H = h - e, W = w - e;
-  p.moveTo(-H, -s - 0.008); p.lineTo(-H, -W + c * 0.75); p.quadraticCurveTo(-H, -W + c * 0.3, -H + c * 0.35, -W + c * 0.1); p.quadraticCurveTo(-H + c * 0.7, -W, -H + c * 1.1, -W); p.lineTo(H - c * 1.1, -W); p.quadraticCurveTo(H - c * 0.2, -W, H - c * 0.1, -W + c * 0.8); p.quadraticCurveTo(H, -W + c * 1.1, H, -W + c * 1.5);
-  p.lineTo(H, W - c * 1.5); p.quadraticCurveTo(H, W - c * 1.1, H - c * 0.1, W - c * 0.8); p.quadraticCurveTo(H - c * 0.2, W, H - c * 1.1, W); p.lineTo(-H + c * 1.1, W); p.quadraticCurveTo(-H + c * 0.7, W, -H + c * 0.35, W - c * 0.1); p.quadraticCurveTo(-H, W - c * 0.3, -H, W - c * 0.75); p.lineTo(-H, s + 0.008);
-  p.quadraticCurveTo(-H + 0.012, s, -H + 0.03, s); p.lineTo(0, s); p.absarc(0, 0, s, Math.PI / 2, -Math.PI / 2, true); p.lineTo(-H + 0.03, -s); p.quadraticCurveTo(-H + 0.012, -s, -H, -s - 0.008);
-  const g = new T.ExtrudeGeometry(p, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, at + e); return g;
+  const e = Math.min(0.0018, thick * 0.3), r = DIAL.r - e, s = DIAL.slot, p = new T.Shape(), open = Math.asin((s + 0.008) / r), foot = Math.acos((DIAL.stand - e) / r);
+  // round from one lip of the slot (at -x) to the flat foot (at +x), along it, and round to the other lip; then down into the slot and back out
+  p.moveTo(-r * Math.cos(open), -r * Math.sin(open)); p.absarc(0, 0, r, Math.PI + open, 2 * Math.PI - foot, false); p.absarc(0, 0, r, foot, Math.PI - open, false);
+  p.quadraticCurveTo(-r + 0.011, s, -r + 0.028, s); p.lineTo(0, s); p.absarc(0, 0, s, Math.PI / 2, -Math.PI / 2, true); p.lineTo(-r + 0.028, -s); p.quadraticCurveTo(-r + 0.011, -s, -r * Math.cos(open), -r * Math.sin(open));
+  const g = new T.ExtrudeGeometry(p, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 36 }); g.translate(0, 0, at + e); return g;
 }
 /** The face of the dial: every weight round the edge, the one it is set to big in the middle. */
 function face(lb) {
@@ -41,7 +42,7 @@ export function makeDialBell(want, paint) {
 /** The stand, its middle on the floor at the origin, with the plates that stayed behind. */
 export const STAND = { floor: 0.014, wall: 0.045 };
 export function makeStand(want, paint) {
-  const g = new T.Group(), { on } = stackFor(want), { half, wide, high } = DIAL, { floor, wall } = STAND, long = half * 2 + 0.03, out = wide + 0.03, rest = SLOTS.filter((_, i) => !on[i]), up = floor + high / 2;
+  const g = new T.Group(), { on } = stackFor(want), { half, r, stand } = DIAL, wide = r * 2, { floor, wall } = STAND, long = half * 2 + 0.03, out = wide + 0.03, rest = SLOTS.filter((_, i) => !on[i]), up = floor + stand;
   // slab lies flat, x along its length: turned so the length runs with the handle
   const flat = moved(slab(long, out, floor, { r: 0.005, soft: 0.003, steps: 2 }), 0, floor, 0).rotateY(Math.PI / 2), low = [];
   for (const s of [1, -1]) { low.push(tube([(s * (out - 0.008)) / 2, wall / 2, -long / 2], [(s * (out - 0.008)) / 2, wall / 2, long / 2], 0.008, wall, [1, 0, 0]), tube([-out / 2, wall * 0.6, (s * (long - 0.008)) / 2], [out / 2, wall * 0.6, (s * (long - 0.008)) / 2], 0.008, wall * 1.2)); }
