@@ -215,7 +215,8 @@ test('feet stand on the floor or on the bench, never in it or floating', () => {
         const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
         const x = (s.heel[0] + s.toe[0]) / 2;
         const onFloor = low <= FLOOR + 0.5 && low >= FLOOR - 4;
-        const onBench = (m.supports ?? []).some((b) => x >= b.x0 && x <= b.x1 && low <= b.y + 1 && low >= b.y - 4);
+        // flat on it, or the ball of the foot on its edge with the heel hanging off (a calf raise on a plate)
+        const onBench = (m.supports ?? []).some((b) => [x, s.toe[0]].some((q) => q >= b.x0 && q <= b.x1) && low <= b.y + 1 && low >= b.y - 4);
         // a rep that changes a foot's place steps it (realism.test.js: it never slides), so mid-rep that foot is in the air
         const steps = typeof c === 'number' && c > 0 && c < 1 && Math.abs(m.cards.start.pose.legs[side].ankle[0] - m.cards[farCard(m)].pose.legs[side].ankle[0]) > 4 && low <= FLOOR && low > FLOOR - 20;
         assert.ok(onFloor || onBench || steps, `${id} ${c} ${side}: foot bottom at ${low.toFixed(1)}`);
