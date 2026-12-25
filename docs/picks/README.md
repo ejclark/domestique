@@ -17,11 +17,14 @@ node tools/local/pick.mjs "Start an easy day" --open "/strength.html?day=easy"  
 node tools/local/pick.mjs --round cards.json                           # several at once: a list of the cards below
 ```
 
+`--quiet` with any of these queues it behind what is up: nothing on the screen changes until the right arrow, or its address.
+
 It adds one folder, `docs/picks/<next number>/`, and pushes that and nothing else to the branch the laptop follows. `--dry`
 says what it would do. The repo is public: nothing personal in a picture, and tag made-up readings.
 
 Anywhere a picture goes, a moving page goes too: a 16 by 9 `.html` with everything it needs inside it. It plays from its start
-each time it is shown. A clip works as an animated PNG (`ffmpeg -i in.webm -plays 0 -f apng out.png`).
+each time it is shown. An `.mp4` is made into such a page by itself: loaded
+whole before it starts, its last frame held a second, a fade before it goes round.
 
 ## Show the map
 
@@ -39,8 +42,8 @@ round, carry no code, so they need no test run.
 ## Move around
 
 Arrow keys, or the address: `#3` is round 3, `#3-2` its second card, no `#` is the newest.
-With three pictures or more, a number key or `#3-2-4` shows that one big, and 0 shows them all again. A new round always takes the
-screen back to the newest.
+With three pictures or more, a number key or `#3-2-4` shows that one big, and 0 shows them all again. A new round takes the
+screen, unless it was queued with `--quiet`.
 
 ## A card
 

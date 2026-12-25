@@ -1,5 +1,5 @@
 {
- "asOf": "11:02 PM",
+ "asOf": "11:07 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -18,7 +18,7 @@
     {
      "at": 0,
      "text": "Bench and rest screens",
-     "state": "building"
+     "state": "live"
     },
     {
      "at": 1,
@@ -51,19 +51,19 @@
      "state": "next"
     },
     {
-     "at": 1,
+     "at": 0,
      "text": "Your real weights",
-     "state": "built"
+     "state": "live"
     },
     {
      "at": 0,
      "text": "Four days, lighter start",
-     "state": "building"
+     "state": "live"
     },
     {
-     "at": 1,
+     "at": 0,
      "text": "Your limits",
-     "state": "built"
+     "state": "live"
     },
     {
      "at": 2,
@@ -133,9 +133,9 @@
     "state": "building"
    },
    {
-    "t": "23:30",
+    "t": "23:06",
     "text": "Bench and rest",
-    "state": "building"
+    "state": "live"
    },
    {
     "t": "23:30",
@@ -175,7 +175,7 @@
    },
    {
     "text": "Four-day plan on the laptop",
-    "state": "building"
+    "state": "live"
    },
    {
     "text": "Five worst faults fixed",
@@ -189,8 +189,8 @@
  },
  "flow": {
   "fresh": [
-   "Five pieces joined",
-   "Finish tap fixed"
+   "Bench, rest screens, limits",
+   "Your real weights, asked once"
   ],
   "see": [
    "Bench set-up",
@@ -227,7 +227,7 @@
      {
       "col": 0,
       "text": "Four-day plan",
-      "state": "built"
+      "state": "live"
      },
      {
       "col": 1,

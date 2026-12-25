@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { cardsFrom, pack, pictures, wrong, wrongMap } from '../../tools/local/pick.mjs';
+import { cardsFrom, clipPage, pack, pictures, wrong, wrongMap } from '../../tools/local/pick.mjs';
 import { appPath } from '../../tools/local/serve.mjs';
 
 const dir = fileURLToPath(new URL('../../docs/picks/', import.meta.url));
@@ -29,6 +29,7 @@ test('a question and its pictures from the command line make a card', () => {
   assert.deepEqual(cardsFrom(['More or less?', '/x/a.png', '/y/a.png']), [{ ask: 'More or less?', pair: ['/x/a.png', '/y/a.png'] }]);
   assert.deepEqual(cardsFrom(['What was it for?', '/x/a.png', '--seconds', '5', '--dry']), [{ ask: 'What was it for?', picture: '/x/a.png', seconds: 5 }]);
   assert.deepEqual(cardsFrom(['Start an easy day', '--open', '/strength.html?day=easy']), [{ ask: 'Start an easy day', open: '/strength.html?day=easy' }]);
+  assert.deepEqual(cardsFrom(['Later?', '/x/a.png', '--quiet']), [{ ask: 'Later?', picture: '/x/a.png', quiet: true }]);
   assert.deepEqual(cardsFrom(['--round', '/r/c.json'], () => [{ ask: 'x', both: 'p.png' }]), [{ ask: 'x', both: '/r/p.png' }]);
 });
 
@@ -39,7 +40,7 @@ test('two pictures with one name keep both', () => {
 });
 
 test('a card that could not be shown is refused', () => {
-  for (const c of [{}, { ask: 'x', pair: ['a.png'] }, { ask: 'x', picture: 'a.mp4' }, { ask: 'x', picture: 'a.png', both: 'b.png' }, { ask: 'x', open: '//elsewhere.example' }, { ask: 'x', pair: ['a.png', 'b.png'], seconds: 5 }]) assert.ok(wrong(c), JSON.stringify(c));
+  for (const c of [{}, { ask: 'x', pair: ['a.png'] }, { ask: 'x', picture: 'a.webm' }, { ask: 'x', picture: 'a.png', both: 'b.png' }, { ask: 'x', open: '//elsewhere.example' }, { ask: 'x', pair: ['a.png', 'b.png'], seconds: 5 }]) assert.ok(wrong(c), JSON.stringify(c));
   assert.equal(wrong({ ask: 'Just a question' }), null);
 });
 
@@ -53,4 +54,10 @@ test('the map can be drawn from what is there, and data it could not draw is ref
 test('no page here puts another inside it by its address: the laptop would leave that blank', () => {
   const pages = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html'));
   for (const f of pages) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /<iframe[^>]*\ssrc=/, `${f}: fetch the page and set srcdoc, as round-3/index.html does`);
+});
+
+test('a clip becomes a page the laptop can serve', () => {
+  const { cards } = pack([{ ask: 'x', picture: '/x/bench press.mp4' }]);
+  assert.equal(cards[0].picture, '1a-bench-press.html');
+  assert.match(clipPage('a <b>', Buffer.from('xyz')), /<title>a b><\/title>.*data:video\/mp4;base64,eHl6"/s);
 });
