@@ -46,6 +46,8 @@ export function makeDeck(was = {}) {
     /** What next() would bring, then the rest of the line. */
     coming: () => [...up.slice(at + 1), ...line],
     state: () => ({ up: [...up], at, line: [...line], held }),
+    /** Back to how it was, when what was asked for could not be put up. */
+    restore(s) { up = [...s.up]; at = s.at; line = [...s.line]; held = s.held; },
   };
 }
 
@@ -72,6 +74,13 @@ export function wrongCard(c) {
 /** The pictures a card names, leaving out pages written into the card itself. @returns {string[]} */
 export const named = (c) => [c.pair, c.both, c.picture].flat().filter((p) => p && !isPage(p));
 
+/** What is left of a saved deck when some of what it names is gone. */
+export function without(was, here) {
+  const up = (was.up ?? []).filter(here);
+  const on = was.up?.[was.at];
+  return { ...was, up, at: on !== undefined && here(on) ? up.lastIndexOf(on) : up.length - 1, line: (was.line ?? []).filter(here) };
+}
+
 /** Few words for the strip. */
 export const title = (card) => {
   const t = card?.map ? 'The map' : (card?.name ?? card?.ask ?? '').trim();
@@ -93,7 +102,7 @@ export function reaction({ id, at, words, tapped = null, show, before = {} }) {
   const fair = (x) => (x && Date.parse(x.at) <= first ? x : null);
   return {
     type: 'reaction', id, at, words: words ?? null, tapped,
-    on: { id: show.id, version: show.version, ask: show.ask, since: show.from, seconds: Math.max(0, Math.round((Date.parse(at) - Date.parse(show.from)) / 1000)), ...(show.mock && { mock: show.mock }) },
+    on: { id: show.name ?? show.id, version: show.version, ask: show.ask, since: show.from, seconds: Math.max(0, Math.round((Date.parse(at) - Date.parse(show.from)) / 1000)), ...(show.mock && { mock: show.mock }) },
     guess: fair(before.guess), critics: fair(before.critics),
   };
 }
