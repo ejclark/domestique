@@ -31,13 +31,15 @@ export const LOOK = `(() => {
   /** Something else lies over it: a word nobody can read. */
   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
-  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && Number(getComputedStyle(e).opacity) > 0.05).length; // the next one waits, unseen, until the last is gone
+  const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
+  /** Each of the lift's three short steps stays on one line. */
+  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > 1; })()).length;
   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #steps, #talk') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
   /** A question and its answers are no controls. */
   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
-  return { under, onto, lines, steps, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+  return { under, onto, lines, lit, steps, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -49,7 +51,8 @@ export const faults = (v) => [
   ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !(/finished/.test(v.screen) && /press/i.test(v.lift)) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > STEP_WORDS) ? [`steps: ${v.steps.join(', ')}`] : []),
   ...(v.buttons.length && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
-  ...(v.lines > 1 ? [`${v.lines} lines of teaching at once`] : []),
+  ...(v.lit > 1 ? [`${v.lit} steps lit at once`] : []),
+  ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
   ...(v.onto.length ? [`over the lifter: ${v.onto.join(', ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),

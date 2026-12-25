@@ -25,7 +25,7 @@ import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -777,7 +777,7 @@ function draw() {
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
+  drawSteps($('steps'), steps, film ? stepLit(lift.ex, film.step(run.film.t)) : -1);
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
   $('shown').textContent = counted ? `${counted}/${lift.reps}` : '';
   $('shown').hidden = !counted;

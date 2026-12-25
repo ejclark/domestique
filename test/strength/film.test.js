@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
 import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
 import { RepCount } from '../../src/strength/count.js';
-import { stepsNow } from '../../src/strength/teach.js';
+import { taughtIn, stepsOf, stepLit } from '../../src/strength/teach.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { putDown } from '../../src/strength/put-down.js';
 import { onCard } from '../../src/strength/passage.js';
@@ -64,7 +64,7 @@ test('each step lights while the figure shows it, in order, long enough to read;
     const film = filmFor(id, { level: 1, room: Infinity });
     const seen = new Map();
     for (let t = 0; t < film.sec + 6; t += 0.1) { const k = film.step(t); if (k >= 0) seen.set(k, (seen.get(k) ?? 0) + 0.1); }
-    assert.deepEqual([...seen.keys()], stepsNow(id, { level: 1, hidden: false }).map((_, k) => k), id);
+    assert.deepEqual([...seen.keys()], taughtIn(id).map((_, k) => k), id);
     for (const sec of seen.values()) assert.ok(sec > LOOK_SEC - 0.2, `${id}: a step shows for ${sec.toFixed(1)} s`);
     assert.equal(film.step(film.sec + 0.1), -1);
   }
@@ -174,5 +174,15 @@ test('Q: "I had put them down already": getting up goes on from where the weight
       for (const part of ['shoulder', 'head']) assert.ok(Math.hypot(after[part][0] - by[0] - before[part][0], after[part][1] - by[1] - before[part][1]) < 1, `${ex} at ${sec} s: ${part}`);
       for (const s of ['near', 'far']) for (const part of ['wrist', 'ankle']) assert.ok(Math.hypot(after[s][part][0] - by[0] - before[s][part][0], after[s][part][1] - by[1] - before[s][part][1]) < 1, `${ex} at ${sec} s: ${s} ${part}`);
     }
+  }
+});
+
+test('Q: "What are the steps?" Every lift lists up to three, and each one the figure shows is one of them', () => {
+  for (const id of Object.keys(MOVES)) {
+    const all = stepsOf(id);
+    assert.equal(all.length, 3, id);
+    assert.deepEqual(taughtIn(id).map((s, k) => all[stepLit(id, k)]), taughtIn(id).map((s) => s.say), id);
+    assert.equal(stepLit(id, -1), -1);
+    assert.ok(all.every((s) => s.length <= 32), `${id}: one line each`);
   }
 });
