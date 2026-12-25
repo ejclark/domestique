@@ -36,7 +36,7 @@ import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './tech
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
-import { keepOpen, loadOpen, dropOpen, reopen, openLines } from './open-lift.js';
+import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
 import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
@@ -290,7 +290,7 @@ function play(events) {
 }
 
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
-const keep = () => run && !run.demo && keepOpen(phone, { ...run, paused: run.buddy ? buddy.paused() : null, calm: Boolean(run.buddy && buddy.view()?.calm) }, Date.now());
+const keep = () => run && !run.demo && keepOpen(phone, { ...run, paused: run.buddy ? buddy.paused() : null, calm: Boolean(run.buddy && buddy.view()?.calm), gate: Boolean(run.buddy && buddy.view()?.gate) }, Date.now());
 
 /**
  * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
@@ -306,7 +306,7 @@ function begin(demo, picked = null, open = null) {
   } else if (open) {
     const session = reopen(open, now);
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
-    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm } });
+    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) } });
     if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
     else speaker.retry(`${open.workout.name}, where you left it.`);
   } else {

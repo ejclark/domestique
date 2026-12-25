@@ -26,6 +26,9 @@ export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
  */
 export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 3 };
 
+/** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
+export const wasBrief = (now, savedAt) => now - savedAt < 8000;
+
 export class Session {
   /**
    * @param {object[]} steps from planner.buildSteps
@@ -54,8 +57,8 @@ export class Session {
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised] };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, restSec, restEnd } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -66,6 +69,7 @@ export class Session {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised) });
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
+    if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
   }
 

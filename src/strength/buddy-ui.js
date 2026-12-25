@@ -152,7 +152,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       micOff = false;
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight });
-      if (again) buddy.again(again.paused, again.calm);
+      if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();
       openEar();
       clearInterval(timer);

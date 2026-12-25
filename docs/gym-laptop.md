@@ -7,7 +7,7 @@ For the owner's own Mac, with Claude Code signed in. Nothing here is on the publ
 2. Paste this and press Return. Chrome opens on Lifting:
 
    ```sh
-   git clone --filter=blob:none -b claude/local-coach-plug-dyimj4 https://github.com/ejclark/domestique.git ~/domestique-gym && cd ~/domestique-gym && npm run gym
+   mkdir -p ~/Developer && git clone --filter=blob:none -b claude/local-coach-plug-dyimj4 https://github.com/ejclark/domestique.git ~/Developer/domestique-gym && cd ~/Developer/domestique-gym && npm run gym
    ```
 3. Click **Start** and allow the microphone.
 4. Press **Command** and **+** until the lift is on the left and a big **Done** is on the right (about 175%). Chrome remembers it.
@@ -17,19 +17,19 @@ Leave Terminal open while you lift. Control and C stops it.
 
 ## After that
 ```sh
-cd ~/domestique-gym && npm run gym
+cd ~/Developer/domestique-gym && npm run gym
 ```
 
 ## How fast it answers
 Fifteen short questions on your plan, about two minutes:
 ```sh
-cd ~/domestique-gym && npm run gym:measure
+cd ~/Developer/domestique-gym && npm run gym:measure
 ```
 
 ## A practice run
 Saves nothing, on an address of its own, and starts empty every time. Control and C ends it:
 ```sh
-cd ~/domestique-gym && npm run gym -- --day easy --practice
+cd ~/Developer/domestique-gym && npm run gym -- --day easy --practice
 ```
 
 ## Talking to it

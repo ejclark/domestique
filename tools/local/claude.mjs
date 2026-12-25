@@ -25,7 +25,7 @@ export const claudeArgs = ({ system, schema, model }) => [
 ];
 
 /** What Claude Code inherits: everything but what would bill an API key or send it to another provider. @param {NodeJS.ProcessEnv} env */
-export const planEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k)));
+export const planEnv = (env) => ({ ...Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k))), CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' }); // or some versions ask Claude for a title beside every answer
 
 /** Claude Code's own error words as the few the coach knows (WHY in talk-claude.js, LAPTOP_WHY in mind.js). */
 export function reason(text = '') {

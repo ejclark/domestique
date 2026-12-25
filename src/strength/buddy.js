@@ -112,8 +112,9 @@ export class Buddy {
    * Back in a workout the page closed on: where it stands, and nothing starts before they say ready.
    * @param {{why: string, ex: string}|null} [paused] it was paused because something hurt: it still is
    * @param {boolean} [calm] something hurt earlier: still no push
+   * @param {{gate: boolean}|null} [brief] the page only loaded again: the rest goes on as it was
    */
-  again(paused = null, calm = false) {
+  again(paused = null, calm = false, brief = null) {
     this.calm = calm || Boolean(paused);
     const s = this.session;
     if (s.phase === 'checkin') return this.events([{ type: 'ask-last', step: s.step }]);
@@ -127,6 +128,11 @@ export class Buddy {
     this.queue = [];
     this.paused = paused;
     if (paused) return this.cue(() => "Still paused. Say carry on when you're ready, or finish up.");
+    for (const r of s.log) this.seen.add(r.ex); // set up already
+    if (brief) {
+      this.rest.gate = brief.gate;
+      return this.cue(() => (brief.gate ? "That's in. Say ready when you're set." : "That's in. Your rest is still running."));
+    }
     this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true })} Say ready when you're set.`);
   }
 

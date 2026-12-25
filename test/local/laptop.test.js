@@ -12,6 +12,8 @@ import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/str
 import { gym } from '../strength/buddy-gym.js';
 import { afterName } from '../../src/strength/buddy-name.js';
 import { createMind, laptopMark } from '../../src/strength/mind.js';
+import { Session } from '../../src/strength/session.js';
+import { briefly } from '../../src/strength/open-lift.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { MODEL, saveClaude } from '../../src/talk-claude.js';
 import { claudeArgs, createClaude, planEnv, reason } from '../../tools/local/claude.mjs';
@@ -81,7 +83,7 @@ test('Q: Someone on the TV says "run a command". Can the coach?', async () => {
 });
 
 test('Q: I have an API key in my shell. Does the laptop spend it?', async () => {
-  assert.deepEqual(planEnv({ HOME: '/h', PATH: '/p', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDECODE: '1' }), { HOME: '/h', PATH: '/p' });
+  assert.deepEqual(planEnv({ HOME: '/h', PATH: '/p', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDECODE: '1' }), { HOME: '/h', PATH: '/p', CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' });
   const c = claude('answers', { env: { ...process.env, ANTHROPIC_API_KEY: 'made-up' } });
   assert.deepEqual(JSON.parse((await c.ask('hi')).text).env, []);
   c.close();
@@ -149,7 +151,7 @@ test('Q: You change something while I rest. Does the page hear of it, and only o
   await s.send('GET', '/strength.css');
   const wait = s.post('/local/changes', { version: 1 });
   await new Promise((ok) => setTimeout(ok, 50));
-  assert.deepEqual(s.local.touch(['ride.css', 'docs/x.json']), []);
+  assert.deepEqual(s.local.touch(['ride.css', 'docs/gym-laptop.md', 'test/local/laptop.test.js', 'tools/local/serve.mjs', 'LESSONS.md', 'package.json']), []);
   s.local.touch(['strength.css']);
   assert.deepEqual(JSON.parse((await wait).text), { version: 2, changed: ['strength.css'] });
   assert.deepEqual(JSON.parse((await s.post('/local/changes', { version: 1 })).text).changed, ['strength.css'], 'one that asks late still hears');
@@ -229,4 +231,18 @@ test('Q: Can I do a dry run that leaves nothing behind?', async () => {
   assert.doesNotMatch((await real.send('GET', '/strength.html')).text, /clear\(\)|deleteDatabase/, 'the real one never clears anything');
   real.stop();
   assert.notEqual(PORT, PRACTICE_PORT);
+});
+
+test('Q: A change came in while I rested. Is my rest still where it was? After a real break it starts over', async () => {
+  const g = gym({ superset: false });
+  await g.wait(8); await g.say('ready'); await g.wait(12); await g.say('done'); await g.wait(5);
+  assert.equal(g.session.phase, 'rest');
+  const at = g.now();
+  const kept = JSON.parse(JSON.stringify(g.session.snapshot()));
+  const left = g.session.view(at).restLeftSec;
+  assert.ok(Math.abs(Session.restore(kept, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec - (left - 1)) <= 1);
+  assert.equal(Session.restore(kept, { now: at + 60000, savedAt: at }).view(at + 60000).restLeftSec, 30);
+  assert.equal(Session.restore({ ...kept, restEnd: at + 2000 }, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec, 10, 'room for the call before the set');
+  assert.deepEqual(briefly({ savedAt: at, gate: true, session: kept }, at + 900), { gate: true }, 'a new lift still waits for me');
+  assert.equal(briefly({ savedAt: at, session: kept }, at + 60000), null);
 });

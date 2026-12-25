@@ -19,7 +19,7 @@ The hosted app stays on API keys. The trap he was warned of: a coach that leans 
 - **Only this machine.** It listens on 127.0.0.1, answers to one host name, and takes a question only from the page it served (origin, a fresh mark each start). It serves the app's own files, nothing hidden.
 - **One fixed address** (`http://localhost:8765`). A browser keeps what it saves by address, port and all, so a second port would look like lost lifts. A taken port stops it with the reason.
 - **A change comes in at a rest.** New looks go in with nothing loaded again. Anything else waits for a rest with nobody talking and for the workout to be written down, then the page loads and presses its own Resume (ADR 0052).
-  A script with a typing mistake is held back. The rest starts again at 30 s and waits for "ready".
+  A script with a typing mistake is held back. The rest goes on where it was, with at least 10 s left; after a real break (over 8 s) it starts at 30 s, as before.
 - **It has to be called** (Dec 24, the owner lifts while on a call with his Claude). The laptop hears that call, so a line counts only after "coach" (`buddy-name.js`); other talk isn't acted on, sent or kept. Pain and faintness need no name.
   M turns the microphone off, also across a change. The coach never says its own name, so its voice from the TV can't call it.
 - **Each lift is also a file** in `~/Domestique lifts`, never written over.
