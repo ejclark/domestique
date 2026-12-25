@@ -10,6 +10,7 @@ import { buildSteps } from '../../src/strength/planner.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { finishLine } from '../../src/strength/words.js';
+import { Limits } from '../../src/strength/limits-live.js';
 import { speechMs } from '../../src/director.js';
 
 export const WORKOUT = { name: 'Day T', items: [
@@ -19,8 +20,8 @@ export const WORKOUT = { name: 'Day T', items: [
 /** A Claude answer with every field. */
 export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false, ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
-export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT } = {}) {
-  let t = 1_000_000;
+export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null } = {}) {
+  let t = at;
   const now = () => t;
   const spoken = []; // { at, text, cut }
   let until = 0;
@@ -41,8 +42,10 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
     if (evs.some((e) => e.type === 'finished')) b.finished(finishLine({ setsDone: session.log.length, minutes: 20, upCount: 0 }));
   };
   const g = { spoken, calls, storage, log, session, events, stopped: 0 };
+  const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });
+  g.limits = limits;
   const b = new Buddy({
-    session, name: workout.name, kit, voice, echo: new Echo({ now }), log, now, getKey: () => key, play,
+    limits, hurt, session, name: workout.name, kit, voice, echo: new Echo({ now }), log, now, getKey: () => key, play,
     ask: (k, body) => new Promise((ok) => { calls.push({ at: t, key: k, body }); due.push({ at: t + replyMs, go: () => ok(reply(body, calls.length)) }); }),
     onStart: () => play(session.start(t)), onStop: () => { g.stopped += 1; },
   });
@@ -58,6 +61,7 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
       for (const d of due.splice(0).sort((a, b2) => a.at - b2.at)) { if (d.at <= t) { d.go(); await micro(); } else due.push(d); }
       b.tick();
       if (session.phase === 'rest') play(session.tick(t));
+      limits.tick();
     }
   };
   /** Say a line: words come in as they're spoken, then the whole line lands 0.6 s after the last word. */
@@ -72,6 +76,10 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
     await wait(settle);
     b.heard(text, conf, over);
   };
+  /** A tap whose answer the buddy says. */
+  const tap = (fn) => { const line = fn(); if (line) b.reply(line); };
+  /** Reps left, tapped, as the page does it. */
+  const left = (n) => { const row = session.log[session.pending]; play(session.rir(n, t)); tap(() => limits.follow(row)); };
   const since = (at) => spoken.filter((s) => s.at >= at).map((s) => s.text);
-  return Object.assign(g, { b, now, wait, say, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
+  return Object.assign(g, { b, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
 }

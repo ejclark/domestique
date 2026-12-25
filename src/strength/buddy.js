@@ -20,8 +20,9 @@ import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import * as W from './buddy-words.js';
-import { followSet } from './next-load.js';
+import { Limits, limitAnswer } from './limits-live.js';
 import { push } from './drill.js';
+import { speechMs } from '../director.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -52,6 +53,8 @@ const LONG_REST = 60;
 const TALK_WORDS = 8;
 
 const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
+/** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
+const OWN = '(what hurts: kept out of the report)';
 const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|could|is|am|do|does|which|where|why) /;
 
 export class Buddy {
@@ -62,10 +65,13 @@ export class Buddy {
    *   getKey: () => string|null, ask: (key: string, body: object) => Promise<object>,
    *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, now?: () => number}} o
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
-   *   preflight: one thing to do before the first lift, said first
+   *   preflight: one thing to do before the first lift, said first; limits: what is a lot for them today (limits-live.js);
+   *   hurt: the question before the first lift, while it is open (hurt-ask.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', now = () => Date.now() }) {
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, now = () => Date.now() }) {
     Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, now });
+    this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
+    this.hurt = hurt;
     this.canHear = false;
     this.wasDeaf = false;
     this.turn = null; // what they're saying: { kind: 'talk'|'feedback', texts, at, noted, applied }
@@ -103,8 +109,24 @@ export class Buddy {
   intro() {
     const first = this.session.step;
     this.loads[first.ex] = first.weight;
-    this.cue(() => W.introLine(first, this.kit, this.preflight));
+    if (this.hurt?.open) this.ownWords(this.hurt.line());
+    else this.cue(() => W.introLine(first, this.kit, this.preflight));
     if (!this.getKey()) this.cue(() => W.NO_KEY_LINE);
+  }
+
+  /** The next line of the question about what hurts: said, and never written down. */
+  ownWords(text) {
+    this.queue = this.queue.filter((q) => !q.own);
+    if (text) this.queue.push({ line: () => text, kind: 'reply', own: true, ok: () => Boolean(this.hurt?.open) });
+  }
+
+  /** That question is answered, by voice or by tap: on with the first lift, as the day now has it. @param {boolean} go they also said they are ready */
+  hurtDone(go = false) {
+    this.queue = this.queue.filter((q) => !q.own);
+    const first = this.session.step;
+    this.loads = { [first.ex]: first.weight };
+    if (go) return void this.onStart();
+    this.cue(() => W.introLine(first, this.kit, this.preflight));
   }
 
   /**
@@ -231,7 +253,7 @@ export class Buddy {
     const cut = this.saying;
     this.saying = null;
     this.voice.cut();
-    this.log.add('cut', { text: cut?.text });
+    this.log.add('cut', { text: cut?.own ? OWN : cut?.text });
     if (cut?.kind === 'cue' && !cut.again) this.queue.unshift({ ...cut, again: true }); // the load still matters once they've finished
   }
 
@@ -243,12 +265,19 @@ export class Buddy {
     if (this.mode === 'off') return;
     const t = this.now();
     this.partial = null;
-    const mine = this.unheard(this.echo.strip(text, { over }) || (over && this.answers(text) ? text : ''), t);
+    const mine = this.unheard(this.echo.strip(text, { over }) || (over && (this.answers(text) || this.early(text, t)) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
     if (!mine) return keep('echo');
     const lifting = phase === 'set';
     const risk = danger(mine, { lifting });
+    if (this.hurt?.open && risk !== 'unwell') { // before the first lift: about to say what hurts, not hurt just now
+      this.log.add('heard', { text: OWN, phase, act: 'asked' });
+      this.wordsAt = -Infinity;
+      if (over) this.voice.cut();
+      this.ownWords(this.hurt.hear(mine));
+      return;
+    }
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback')) {
       keep(risk);
@@ -258,6 +287,13 @@ export class Buddy {
     this.wordsAt = t;
     this.last.heard = mine;
     if (this.paused && this.pausedAnswer(mine)) return keep('answer');
+    const answer = this.limits.open && this.turn?.kind !== 'feedback' ? limitAnswer(mine, this.limits.open) : null;
+    if (answer) {
+      this.wordsAt = -Infinity;
+      if (over) this.voice.cut();
+      this.reply(this.limits.take(answer));
+      return keep(`limit ${answer}`);
+    }
 
     if (this.turn?.kind === 'feedback') {
       keep('feedback');
@@ -297,6 +333,13 @@ export class Buddy {
   answers(text) {
     const type = parseHeard(text)?.type;
     return ['ready', 'skip', 'more', 'resume'].includes(type) || (type === 'done' && this.session.phase === 'set' && this.now() - this.setAt > 8000);
+  }
+
+  /** Said over our own question, with a word from it, before we had got that far: theirs. */
+  early(text, t) {
+    if (!(this.limits.open || this.hurt?.open) || !this.saying) return false;
+    const at = this.echo.firstAt(text);
+    return at !== null && t - this.saying.at < 0.8 * at * speechMs(this.saying.text);
   }
 
   /** What is new in a line whose beginning was already acted on. */
@@ -399,11 +442,12 @@ export class Buddy {
     }
     this.aside = [];
     for (const s of reply.sets) this.session.fix(s.n - 1, { reps: s.reps, rir: s.left === null ? null : Math.min(4, s.left) });
-    if (reply.sets.some((s) => s.left !== null)) followSet(this.session, this.lastWork(), this.kit);
+    const limit = reply.sets.some((s) => s.left !== null) ? this.limits.follow(this.lastWork()) : null;
     if (reply.sets.length) this.log.sets(this.session.log);
     let words = reply.say;
     if (reply.feedback) this.log.feedback(said, { where: this.where() });
-    if (reply.weight !== 'same') words = this.changeWeight(reply.weight, words) ?? words;
+    if (limit) words = limit;
+    else if (reply.weight !== 'same') words = this.changeWeight(reply.weight, words) ?? words;
     if (reply.act === 'more') this.session.addRest(30, this.now());
     if (reply.act === 'skip') this.skipLift(this.paused?.ex ?? this.session.next?.ex);
     if (reply.act === 'resume' && this.paused && this.paused.why !== 'unwell') this.paused = null;
@@ -443,10 +487,10 @@ export class Buddy {
   }
 
   speak(item, urgent = false) {
-    this.saying = item;
+    this.saying = { ...item, at: this.now() };
     this.last.said = item.text;
     this.echo.said(item.text);
-    this.log.add('spoke', { kind: item.kind, text: item.text });
+    this.log.add('spoke', { kind: item.kind, text: item.own ? OWN : item.text });
     this.voice.say(item.text, urgent);
   }
 

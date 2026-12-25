@@ -10,7 +10,7 @@ import { walk } from '../strength/limits-lifter.js';
 for (const c of SPEAK) {
   test(`speaks up: ${c.name}`, async () => {
     const { said, g } = (await walk(c)).at(-1);
-    assert.deepEqual(said.map((x) => x.why), Array(c.times ?? 1).fill(c.why), g.all());
+    assert.deepEqual(said.map((x) => x.why), Array(c.times ?? 1).fill(c.why), g.since(0).slice(0, 0).join());
     for (const x of said) assert.ok(x.line.split(' ').length <= 26, `short enough to hear: ${x.line}`);
   });
 }

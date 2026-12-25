@@ -1,0 +1,159 @@
+/** "Anything hurting, not just tired?": what each answer does to the day, by tap and by voice in the same words. Made-up lifter. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { HurtAsk } from '../../src/strength/hurt-ask.js';
+import { areaIn, dayWith } from '../../src/strength/hurt.js';
+import { readBody, saveHurt } from '../../src/strength/body-log.js';
+import { resolveDay } from '../../src/strength/program.js';
+import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
+import { memoryStorage } from '../../src/strength/store.js';
+import { nextForWorkout, liftUpdates } from '../../src/strength/progression.js';
+
+const HOUR = 3600000;
+const T = new Date(2030, 0, 10, 7).getTime();
+const day = (id) => resolveDay(id, { kit });
+const ask = (o = {}) => new HurtAsk({ storage: memoryStorage(), workout: day('u4a'), kit, now: T, ...o });
+const names = (w) => w.items.map((it) => it.ex);
+const lb = (w, ex) => w.items.find((it) => it.ex === ex)?.weight;
+
+test('No is one tap: the day is as planned, and the no is kept so it breaks a run', () => {
+  const storage = memoryStorage();
+  let over = null;
+  const h = ask({ storage, onClose: (o) => { over = o; } });
+  assert.deepEqual(h.view().options, [['no', 'No'], ['yes', 'Yes']]);
+  assert.equal(h.tap('no'), '');
+  assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
+  assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);
+});
+
+test('it hurts to move: the lifts that use it go, the ones it helps get lighter, none goes up, and the words say which', () => {
+  let got = null;
+  const h = ask({ onDay: (w) => { got = w; } });
+  h.tap('yes');
+  assert.equal(h.view().title, 'Where does it hurt?');
+  h.tap('arms');
+  assert.equal(h.view().title, 'Does it hurt to move your arms?');
+  const line = h.tap('yes');
+  assert.match(line, /^Close-grip press and hammer curl: out today\. Lighter: .*bench press.*\. Anywhere else\?$/);
+  assert.deepEqual(names(got), ['db-bench', 'row', 'lateral-raise']);
+  assert.deepEqual([lb(got, 'db-bench'), lb(got, 'row'), lb(got, 'lateral-raise')], [17.5, 17.5, 5]);
+  assert.ok(got.items[0].asIs && !got.items[2].asIs);
+  assert.equal(h.view().options[0][1], "Let's go");
+});
+
+test('only with weight: the same lifts, a step lighter', () => {
+  const h = ask();
+  h.tap('yes'); h.tap('arms'); h.tap('no');
+  assert.deepEqual(names(h.workout), names(day('u4a')));
+  assert.deepEqual(['close-press', 'hammer-curl', 'row'].map((ex) => lb(h.workout, ex)), [10, 10, 20], 'a lift it only helps keeps its weight and stays there');
+  assert.ok(h.workout.items.filter((it) => it.asIs).length === 4);
+});
+
+test('a second place adds to the first', () => {
+  const h = ask();
+  h.tap('yes'); h.tap('arms'); h.tap('yes'); h.tap('yes'); h.tap('back'); h.tap('yes');
+  assert.deepEqual(names(h.workout), ['db-bench', 'lateral-raise']);
+  assert.deepEqual(h.sore, ['arms', 'back']);
+});
+
+test('a sore shoulder counts for the presses that lean on it, a sore lower back for the hinges', () => {
+  assert.deepEqual(names(dayWith(day('u4a'), { shoulders: 'move' }, kit).workout), ['row', 'hammer-curl']);
+  const legs = names(dayWith(day('l4a'), { back: 'move' }, kit).workout);
+  assert.ok(!legs.includes('rdl') && !legs.includes('split-squat') && legs.includes('leg-extension'), legs.join());
+});
+
+test('two workouts running: that part rests without another question, and it says to have it looked at', () => {
+  const storage = memoryStorage();
+  saveHurt(storage, T - 72 * HOUR, { arms: 'load' });
+  const sessions = [{ at: T - 72 * HOUR + 60000 }];
+  const h = ask({ storage, sessions });
+  assert.match(h.view().sub, /^Monday you said: arms\. Kept on this phone only\.$/);
+  h.tap('yes');
+  const line = h.tap('arms');
+  assert.match(line, /^Your arms hurt two workouts running, so they rest today\. Get them looked at\./);
+  assert.ok(!names(h.workout).includes('hammer-curl'));
+  // not a run: a workout with a no in between, another part, a second try on the same day
+  const other = memoryStorage();
+  saveHurt(other, T - 72 * HOUR, { arms: 'load' });
+  saveHurt(other, T - 48 * HOUR, {});
+  const between = ask({ storage: other, sessions: [{ at: T - 48 * HOUR + 60000 }, ...sessions] });
+  between.tap('yes'); between.tap('arms');
+  assert.equal(between.step, 'move');
+  assert.equal(ask({ storage, sessions }).again('legs'), false);
+  const today = memoryStorage();
+  saveHurt(today, T - 5 * HOUR, { arms: 'load' });
+  assert.equal(ask({ storage: today }).again('arms'), false);
+});
+
+test('all of the day uses it: nothing to start, and one way back', () => {
+  let over = null;
+  const h = ask({ workout: { ...day('l4a') }, onClose: (o) => { over = o; } });
+  h.tap('yes'); h.tap('legs'); 
+  assert.match(h.tap('yes'), /^Everything today uses your legs\. Leave it for another day\.$/);
+  assert.deepEqual(h.view().options, [['leave', 'Back']]);
+  h.tap('leave');
+  assert.equal(over.off, true);
+});
+
+test('said "sore or hurt" about a missed day this morning: it asks where, not whether', () => {
+  const h = ask({ misses: [{ day: '2030-01-09', why: 'sore', at: T - HOUR }] });
+  assert.equal(h.view().title, 'You said sore or hurt. Where?');
+  assert.deepEqual(h.view().options.at(-1), ['no', 'Just tired']);
+  assert.equal(ask({ misses: [{ day: '2030-01-07', why: 'sore', at: T - 50 * HOUR }] }).view().title, 'Anything hurting, not just tired?');
+});
+
+test('an answer from a moment ago still holds: the page closed, or a second workout follows', () => {
+  const storage = memoryStorage();
+  const a = ask({ storage });
+  a.tap('yes'); a.tap('arms'); a.tap('yes');
+  const b = ask({ storage, now: T + 60000 });
+  assert.deepEqual([b.open, names(b.workout)], [false, ['db-bench', 'row', 'lateral-raise']]);
+});
+
+test('by voice, in one breath or in three, and "ready" is a no', () => {
+  const say = (...lines) => { const h = ask(); return { h, last: lines.map((l) => h.hear(l)).at(-1) }; };
+  assert.equal(say('no').h.open, false);
+  assert.equal(say('nope, all good').h.open, false);
+  assert.equal(say('just tired').h.open, false);
+  assert.equal(say('no just a bit sore').h.open, false);
+  assert.equal(say('yes').h.step, 'where');
+  assert.equal(say('my left elbow').h.area, 'arms');
+  assert.equal(say('yeah my knee a little').h.area, 'legs');
+  assert.deepEqual(say('my elbow', 'yes').h.hurts, { arms: 'move' });
+  assert.deepEqual(say('my elbow', 'only when I lift').h.hurts, { arms: 'load' });
+  const all = say('my elbow', 'no', 'no');
+  assert.deepEqual([all.h.open, all.h.hurts], [false, { arms: 'load' }]);
+  let go = null;
+  const h = ask({ onClose: (o) => { go = o.go; } });
+  h.hear("I'm ready");
+  assert.deepEqual([h.open, go], [false, true]);
+  assert.match(say('what is my first lift').last, /^Say no, or say where/);
+  assert.equal(say('blah', 'blah blah').last, 'Tap it on the screen.');
+  for (const [t, a] of [['rotator cuff', 'shoulders'], ['lower back', 'back'], ['wrist', 'arms'], ['hamstring', 'legs'], ['nothing', null]]) assert.equal(areaIn(t), a, t);
+});
+
+test('a lighter day leaves the numbers for next time alone, and never sends one up', () => {
+  const { workout } = dayWith(day('u4a'), { arms: 'load' }, kit);
+  const log = workout.items.flatMap((it) => Array.from({ length: it.sets }, () => ({ kind: 'work', ex: it.ex, reps: it.high, weight: it.weight, rir: 4 })));
+  const next = nextForWorkout(workout, log, kit);
+  assert.deepEqual(next.map((n) => n.action), ['none', 'none', 'none', 'none', 'up']);
+  assert.deepEqual(Object.keys(liftUpdates(workout, next)), ['lateral-raise']);
+});
+
+test('deleted where they show: every answer, and nothing else kept beside them', () => {
+  const storage = memoryStorage();
+  storage.setItem('domestique:strength:body', JSON.stringify({ energy: [{ at: 5, n: 3 }], hurt: [{ at: T - 72 * HOUR, where: { legs: 'load' } }, { at: T - 48 * HOUR, where: {} }] }));
+  const h = ask({ storage });
+  assert.equal(h.view().wipe, 'Delete all 2 answers');
+  h.wipe();
+  assert.deepEqual([readBody(storage).hurt, readBody(storage).energy, h.view().wipe, h.view().sub], [[], [{ at: 5, n: 3 }], '', '']);
+});
+
+test('nothing here claims to prevent an injury or names a condition', () => {
+  const lines = [];
+  for (const id of ['u4a', 'l4a', 'u4b', 'l4b']) for (const a of ['arms', 'legs', 'back', 'chest', 'shoulders', 'core']) for (const how of ['yes', 'no']) {
+    const h = ask({ workout: day(id) });
+    h.tap('yes'); h.tap(a); lines.push(h.tap(how), h.view().title);
+  }
+  assert.doesNotMatch(lines.join('\n'), /injur|prevent|tend[io]n|strain|sprain|itis|safe\b|undefined|null/i);
+});

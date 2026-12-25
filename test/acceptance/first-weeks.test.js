@@ -12,6 +12,7 @@ import { buildWeek, dayPlan } from '../../src/strength/build-up.js';
 import { bodyView } from '../../src/strength/areas.js';
 import { mayGoUp } from '../../src/strength/buddy-plan.js';
 import { nextLoads, takeLoad } from '../../src/strength/next-load.js';
+import { Limits } from '../../src/strength/limits-live.js';
 import { programView, toText } from '../../src/strength/render.js';
 
 const MON = new Date(2027, 1, 1).getTime(); // a Monday
@@ -115,7 +116,10 @@ test('Q: "Both of these feel light." One of the arm lifts goes up in a day, by t
   assert.equal(nextLoads(x, press, kit).at(-1).way, 'up', 'the bench is chest');
   takeLoad(x, press, nextLoads(x, press, kit).at(-1).weight);
   const curl = setOf(x, 'hammer-curl');
-  assert.ok(!nextLoads(x, curl, kit).some((l) => l.way === 'up'), 'by tap');
+  const limits = new Limits({ session: x, kit, workout: dayPlan('u4a', see(0)) });
+  const up = nextLoads(x, curl, kit).find((l) => l.way === 'up');
+  assert.match(limits.pick(curl, up.weight), /^One arm lift goes up a day, and the close-grip press already did\./, 'by tap: it asks before anything changes');
+  assert.equal(x.next.ex === 'hammer-curl' ? x.next.weight : x.steps.slice(x.i + 1).find((s) => s.ex === 'hammer-curl').weight, curl.weight);
   for (const theirs of [true, false]) {
     const no = mayGoUp(x, curl, kit, x.raised, theirs);
     assert.equal(no.to, null);

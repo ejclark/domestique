@@ -6,7 +6,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY } from '../../src/strength/store.js';
-import { html, byId, extra, storage } from './page-dom.js';
+import { html, byId, extra, startWell, storage } from './page-dom.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');
@@ -198,7 +198,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
 });
 
 test('a real workout: Done starts the rest, one tap logs reps in reserve, weight − moves to the real setting below', () => {
-  $('start').click();
+  startWell(mock);
   advance(2750);
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('label'), 'Go · Warm-up 1 of 2');

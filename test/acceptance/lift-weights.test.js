@@ -202,11 +202,16 @@ test('Q: "That was light. Give me 35." On a starting guess his own number goes u
   await g.wait(12);
   await toLift(g, 'db-bench');
   await lift(g, 'four left', 'make it 35');
+  assert.equal(g.session.next.weight, 20, 'three steps at once: asked first, as nothing he did says 35 (knows-limits.test.js)');
+  await g.say('35 anyway');
+  await g.wait(3);
   assert.equal(g.session.next.weight, 35);
   assert.match(g.last(), /35 pounds each hand\. Aim for 8\./);
   await lift(g, 'two left');
   assert.ok(nextLoads(g.session, g.session.log.at(-1), kit).some((o) => o.way === 'up'), 'a step up is there to tap again');
   await g.say('too light');
+  await g.wait(12);
+  await g.say('anyway');
   await g.wait(3);
   assert.ok(g.session.next.weight > 35, 'and to ask for again');
   await toLift(g, 'row');

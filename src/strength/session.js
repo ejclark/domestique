@@ -49,14 +49,15 @@ export class Session {
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
     this.chosen = null; // the lift whose next weight was picked by hand or voice since its last set
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.js), by voice or by tap
+    this.limits = []; // what was asked about a raise and what they answered (limits-live.js)
     this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
     this.awayMs = 0; // the page was closed this long in the middle of it (open-lift.js)
   }
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, times } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], times };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, limits, times } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], limits, times };
   }
 
   /**
@@ -65,7 +66,7 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), times: data.times ?? {} });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     return s;
   }
@@ -262,6 +263,22 @@ export class Session {
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
+  }
+
+  /** Another day before the first set of this one: something hurts, so lifts went or got lighter (hurt.js). */
+  replan(steps) {
+    if (this.phase !== 'ready' || !steps.length) return;
+    this.steps = steps;
+    this.i = 0;
+  }
+
+  /** More sets after the last one, a whole rest later. @returns {boolean} false: the last set is already down */
+  addSets(steps) {
+    if (!['ready', 'set', 'rest'].includes(this.phase) || !this.next) return false;
+    const last = this.steps.at(-1);
+    this.steps = [...this.steps.slice(0, -1), { ...last, restSec: FULL_REST }, ...steps];
+    this.dropped = null; // an Undo of a skipped lift would bring back a day without them
+    return true;
   }
 
   /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */

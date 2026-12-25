@@ -1,7 +1,7 @@
 /** Reps from the watch on the page: from the switch, through a workout, to the card and Save, with a stand-in intervals.icu. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, startWell, storage } from './page-dom.js';
 import { ICU_KEY } from '../../src/icu.js';
 import { KEY } from '../../src/strength/store.js';
 import { gzBuffer } from './watch-fit.js';
@@ -28,7 +28,7 @@ const kept = () => JSON.parse(storage.get(KEY));
 test('with intervals.icu on this phone the watch is on, and Start says so once', async () => {
   assert.equal($('watch').checked, true);
   assert.equal($('watch-pick').hidden, true, 'nothing on the start screen until there is something to bring in');
-  $('start').click();
+  startWell(mock);
   await advance(3000);
   assert.match(said.join(' '), /Start Strength on your watch\./);
 });
@@ -67,7 +67,7 @@ test('switched off, it never mentions the watch', async () => {
   $('watch').checked = false;
   $('watch').change();
   said.length = 0;
-  $('start').click();
+  startWell(mock);
   await advance(3000);
   assert.doesNotMatch(said.join(' '), /watch/i);
 });

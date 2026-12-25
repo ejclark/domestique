@@ -41,6 +41,8 @@ const digits = (t) => t
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
   .replace(/\b([2-9])0 5\b/g, '$15'); // "20 5" is twenty five said slowly: nothing in the gym weighs 20.5
+/** Every number in a line, as weights are said: "twenty two and a half" is 22.5. @param {string} text @returns {number[]} */
+export const numbersIn = (text) => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
 const TAIL = '(?: (?:please|instead|next|next time|now|today|tonight|this time|to start|to start with|each|each hand|in each hand|a hand|per hand|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';

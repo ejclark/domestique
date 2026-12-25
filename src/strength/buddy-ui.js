@@ -139,13 +139,13 @@ export function setupBuddy({ storage, voice, wanted }) {
     key: () => Boolean(loadClaude(storage)),
     active: () => Boolean(buddy),
     drawReport,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null }) {
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, limits?: object, hurt?: object, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
+    start({ session, name, kit, play, onStart, preflight = '', again = null, limits = null, hurt = null }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight, limits, hurt });
       if (again) buddy.again(again.paused, again.calm);
       else buddy.intro();
       openEar();
@@ -159,6 +159,11 @@ export function setupBuddy({ storage, voice, wanted }) {
       return true;
     },
     events: (evs) => buddy?.events(evs),
+    /** Say what a tap led to. */
+    say: (line) => buddy?.reply(line),
+    /** The question about what hurts, tapped along: its next line, and then the first lift. */
+    ownWords: (line) => buddy?.ownWords(line),
+    hurtDone: (go) => buddy?.hurtDone(go),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
     /** The workout is over and its summary is showing. @param {string} line */

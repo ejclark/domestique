@@ -183,9 +183,9 @@ const rotationStart = (ex, block, kit) => {
 /** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
 const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl' };
 /** The program's own start for each lift. */
-const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
+export const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
 /** A start is never raised past this much of the program's own (our own rule): too light costs a set, too heavy a shoulder. */
-const MOST = 1.5;
+export const MOST = 1.5;
 
 /** A first weight worked out from what was really lifted: as far from the program's start as the lift nearest to it is. Null when that one is a guess too. */
 function startLike(ex, weight, lifts, kit) {

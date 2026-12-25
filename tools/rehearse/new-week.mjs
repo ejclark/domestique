@@ -127,6 +127,8 @@ const scenario = (name, root, run) => ({ name, long: true, async run(p) {
     },
     async start() {
       await p.tap('#start');
+      await p.evaluate('rehearsal.run(1000)');
+      if (await p.evaluate(`document.querySelector('#ask-box')?.checkVisibility() ?? false`)) await p.tap('#ask-box button'); // nothing hurts
       await p.evaluate('rehearsal.run(2500)');
     },
     async shot(file) {
