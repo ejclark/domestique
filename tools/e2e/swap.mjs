@@ -61,10 +61,15 @@ const nothingHappened = (a, b, what) => {
     check(at < 0 && x.length === y.length, `${what}: in ${k}, "${x.slice(Math.max(0, at - 1), at + 2).join(' | ')}" became "${y.slice(Math.max(0, at - 1), at + 2).join(' | ')}"`);
   }
 };
-/** The ride's clock against the time that really went by, never a number of seconds: a slow machine takes longer to load, and the clock runs on meanwhile. */
+/**
+ * The ride's clock against the time that really went by, never a number of seconds: a slow machine takes longer to load, and the clock
+ * runs on meanwhile, for 5 seconds of it at most: the app counts no longer gap (metrics.js), the same rule that leaves a sleeping screen out of
+ * the clock (ADR 0085, KNOWN clock-wrong). Loading is all but the 2 seconds ridden since, so more than that may never be missing.
+ */
 const clockRan = (a, b, what) => {
   const [gone, passed] = [b.sec - a.sec, b.now - a.now];
-  check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
+  const uncounted = Math.max(0, passed - 2 - 5);
+  check(gone - passed <= 2 && passed - gone <= 2 + uncounted, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
 };
 export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) => {
   for (const k of keys) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
