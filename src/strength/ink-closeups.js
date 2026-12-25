@@ -131,7 +131,7 @@ function shelf(p) {
   ];
 }
 
-/** One dumbbell on end, a hand round the handle (dim, behind) and the other over it: knuckles toward you, a thumb up along the handle. */
+/** One dumbbell on end, a hand round the handle (dim, behind) and the other over it: fingers across the front, the thumb above them. */
 function stacked(p) {
   const hand = (s, c) => {
     const f = (l) => l.map(([a, b]) => [s * a, b]);
@@ -139,7 +139,7 @@ function stacked(p) {
     return [
       p.form(f([[21, 17.6], [15.5, 9.4], [11.8, 8.8], [9, 9.6], [6.4, 7.6], [6, -5], [9, -7.4], [13.4, -5.6], [19.4, 1], [26, 7.6]]), c), // forearm to the back of the hand
       ...knuckles.flatMap((y, i) => p.finger(f([[9.4, y + 0.4], [1, y], [-6.2 + i * 0.5, y + 0.3]]), 4.1, c)), // four fingers across the front
-      ...(c === 'body' ? [p.line(f([[17.4, 9.4], [20, 6.6]]), 1), ...knuckles.map((y) => p.line(f([[8.6, y - 1.2], [10, y + 0.2], [9, y + 1.6]]), 0.9))] : []),
+      ...(c === 'body' ? [...p.finger(f([[11, -5], [6.4, -8.8], [0.4, -9.4], [-4.2, -8.4]]), 4.3), p.line(f([[17.4, 9.4], [20, 6.6]]), 1), ...knuckles.map((y) => p.line(f([[8.6, y - 1.2], [10, y + 0.2], [9, y + 1.6]]), 0.9))] : []),
     ];
   };
   const plate = (y) => p.block([[-15.5, y], [15.5, y], [15.5, y + 9], [-15.5, y + 9]]);

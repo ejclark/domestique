@@ -46,7 +46,7 @@ const POSES = {
 };
 const ARMS = {
   ahead: { elbow: [16, 103], wrist: [14, 104], ahead: true },
-  hug: { elbow: [21, 126], wrist: [4, 112] },
+  hug: { elbow: [21, 126], wrist: [1.5, 112] },
   sides: { elbow: [20, 78], wrist: [17, 103] },
   beside: { elbow: [29, 127], wrist: [34, 153] }, // down in the squat, outside the legs
   bar: { elbow: [20, 78], wrist: [15, 104] },
