@@ -9,15 +9,16 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { refine, sculpt, STROKES, PLATES } from './muscle.mjs';
 
 const SRC = process.argv[2];
 const OUT = process.argv[3] ?? fileURLToPath(new URL('../../src/lifter3d/body/', import.meta.url));
 const read = (f) => readFileSync(join(SRC, f), 'utf8');
 
 /** The build: [shape file, how much]. Race and look are an even mix; muscle sits between average and full. */
-const MUSCLE = Number(process.env.MUSCLE ?? 0.8), IDEAL = Number(process.env.IDEAL ?? 0.8);
+const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?? 0.6), IDEAL = Number(process.env.IDEAL ?? 0.8), SOFT = Number(process.env.SOFT ?? 0);
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
-const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 0.8], ['min', 0.2]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
+const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
 const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.55), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35)];
 const BUILD = [...EXTRA, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
@@ -52,6 +53,10 @@ kept.sort((a, b) => depth(a) - depth(b));
 const step = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
 const WEIGHTS = Object.entries(JSON.parse(read('rigs/standard/weights.default.json')).weights), W = V.map(() => ({}));
 { const id = Object.fromEntries(Object.keys(rig).map((b, i) => [b, i])); for (const [b, list] of WEIGHTS) if (rig[b]) for (const [i, w] of list) W[i][id[b]] = (W[i][id[b]] ?? 0) + w; }
+// ---- finer skin where the muscles show; the face and the hands are fine enough already --------------------------------
+{ const rough = new Set(Object.keys(rig).map((b, i) => [b, i]).filter(([b]) => /finger|wrist|metacarpal|foot|toe|^head|eye|jaw|oris|levator|risor|tempor|tongue|oculi|special|orbic/.test(b)).map(([, i]) => i));
+  const fine = (i) => Object.entries(W[i]).reduce((t, [b, k]) => t + (rough.has(Number(b)) ? k : 0), 0) < 0.5;
+  groups.body = refine(V, W, groups.body, fine); }
 // ---- sized to a trained man ------------------------------------------------------------------------------------------
 /** A tape round a part: the shortest loop round the skin points near a plane (middle, direction), only those within `r` of the middle. Centimetres. */
 function tape(mid, dir, r) {
@@ -97,8 +102,8 @@ for (let n = 0; n < 3; n++) {
 show('after');
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
-for (let i = 0; i < W.length; i++) W[i] = {};
-for (const [b, list] of WEIGHTS) if (rig[b]) for (const [i, w] of list) { const h = at[home(b)]; W[i][h] = (W[i][h] ?? 0) + w; }
+const boneOf = Object.keys(rig).map((b) => at[home(b)]);
+for (let i = 0; i < W.length; i++) { const w = {}; for (const [b, k] of Object.entries(W[i])) w[boneOf[b]] = (w[boneOf[b]] ?? 0) + k; W[i] = w; }
 
 // ---- smoothing helpers --------------------------------------------------------------------------------------------
 const near = V.map(() => new Set());
@@ -129,7 +134,16 @@ const chestZ = J('spine01');
 // the chest: one flat plate of muscle, no fold under it
 const plate = (i) => { const [x, y, z] = V[i]; return step(0.03, 0.06, z) * step(chestZ[1] - 0.13, chestZ[1] - 0.05, y) * (1 - step(chestZ[1] + 0.07, chestZ[1] + 0.13, y)) * (1 - step(0.13, 0.18, Math.abs(x))); };
 { const k0 = new Map(bodyIds.map((i) => [i, plate(i)])); smooth(bodyIds, (i) => k0.get(i) * 0.8, 6, 0.25); }
-smooth(bodyIds, () => 0.35, 2);
+if (SOFT) smooth(bodyIds, () => 0.35, SOFT);
+// the muscles, drawn on; what sinks and what stands out is kept as a shade for the page's skin
+const ink = sculpt({ V, ids: bodyIds, near, normal: normals(body), strokes: STROKES, plates: PLATES, amount: Number(process.env.CUT ?? 1), joints: { S: J('upperarm01.L'), E: J('lowerarm01.L'), Wr: J('wrist.L'), H: J('upperleg01.L'), K: J('lowerleg01.L'), A: J('foot.L') } });
+show('sculpted');
+const shade = new Map();
+{ const N = normals(body), was = V.map((v) => [...v]), d = new Map(); // how far the skin stands off a much softer body, next to the skin around it
+  smooth(bodyIds, () => 1, 8, 0); for (const i of bodyIds) { d.set(i, V[i].reduce((t, v, a) => t + (was[i][a] - v) * N[i][a], 0)); V[i] = was[i]; }
+  let wide = d; for (let n = 0; n < 24; n++) wide = new Map(bodyIds.map((i) => [i, [...near[i]].reduce((t, j) => t + (wide.get(j) ?? 0), 0) / near[i].size]));
+  for (const i of bodyIds) shade.set(i, (d.get(i) - wide.get(i)) / 0.0022);
+  if (process.env.GIRTHS) { const q = [...shade.values()].sort((x, y) => x - y); console.error('hollow', q[(q.length * 0.05) | 0], q[(q.length * 0.95) | 0]); } }
 
 const waist = J('spine05')[1] + 0.075, hem = J('upperleg01.L')[1] - (J('upperleg01.L')[1] - J('lowerleg01.L')[1]) * 0.6;
 const shorts = groups['helper-tights'].filter((f) => f.some((i) => V[i][1] < waist && V[i][1] > hem) && f.every((i) => Math.abs(V[i][0]) < 0.3));
@@ -186,8 +200,10 @@ ids.forEach((i, k) => {
   top.forEach((t, n) => { who[k * 4 + n] = t[0]; how[k * 4 + n] = q[n]; });
 });
 const index = Uint16Array.from(Object.values(tris).flat());
+const INK = Number(process.env.INK ?? 0.25), DEEP = Number(process.env.DEEP ?? 0.55);
+const tone = Uint8Array.from(ids, (i) => Math.round(128 + 127 * Math.min(Math.max((ink.get(i) ?? 0) * INK + Math.min(Math.max(shade.get(i) ?? 0, -1), 1) * DEEP, -1), 1)));
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how].map((a) => Buffer.from(a.buffer))));
+writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how, tone].map((a) => Buffer.from(a.buffer))));
 const foot = bodyIds.filter((i) => V[i][0] > 0 && V[i][1] < ankle);
 const span = (a) => [Math.min(...foot.map((i) => V[i][a])), Math.max(...foot.map((i) => V[i][a]))].map((v) => +v.toFixed(4));
 writeFileSync(join(OUT, 'body.json'), JSON.stringify({ license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, bones }) + '\n');
