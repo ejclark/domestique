@@ -14,6 +14,9 @@ import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { LIFT } from './content.js';
+
+const CUES = new Set(Object.values(LIFT).flatMap((l) => l.cues)); // the one thing the coach may say mid-set
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const PUP = process.env.PUPPETEER ?? '/tmp/pup';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -30,7 +33,7 @@ export async function serve(root = ROOT) {
 }
 export async function browser() {
   const { default: puppeteer } = await import(createRequire(join(PUP, 'x.js')).resolve('puppeteer'));
-  return puppeteer.launch({ headless: true, args: ['--no-sandbox', '--force-color-profile=srgb', '--disable-background-networking', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
+  return puppeteer.launch({ headless: true, args: ['--no-sandbox', '--force-color-profile=srgb', '--disable-background-networking', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] });
 }
 const font = (n, x) => `@font-face{font-family:'${n}';font-weight:200 800;src:url(data:font/woff2;base64,${readFileSync(join(PUP, `node_modules/@fontsource-variable/${x}/files/${x}-latin-wght-normal.woff2`)).toString('base64')})}`;
 /** The app's two typefaces, which the pages fetch from Google and this machine can't. */
@@ -38,8 +41,9 @@ export const FONTS = () => `addEventListener('DOMContentLoaded', () => { const s
 export const SIZE = { tv: { width: 1512, height: 860, deviceScaleFactor: 1 }, phone: { width: 412, height: 785, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true } };
 
 /** What is wrong with the screen as it stands. Runs in the page. */
-const LOOK = () => {
+export const LOOK = () => {
   const bad = [];
+  const [FIG, DONE] = ['svg.fig, svg.st-fig', '[data-do="done"], #done']; // a contest entry's, and the real page's (today.mjs)
   const D = document.documentElement;
   if (D.scrollHeight > innerHeight + 1) bad.push(`scrolls down ${D.scrollHeight - innerHeight}px`);
   if (D.scrollWidth > innerWidth + 1) bad.push(`scrolls sideways ${D.scrollWidth - innerWidth}px`);
@@ -50,6 +54,7 @@ const LOOK = () => {
   while (walker.nextNode()) {
     const n = walker.currentNode; const e = n.parentElement;
     if (!n.textContent.trim() || e.closest('script,style,svg') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const own = e.getBoundingClientRect(); if (own.width <= 2 && own.height <= 2) continue; // words only a screen reader gets
     const range = document.createRange(); range.selectNodeContents(n);
     const b = range.getBoundingClientRect();
     if (b.width < 2) continue;
@@ -57,15 +62,15 @@ const LOOK = () => {
     words += n.textContent.trim().split(/\s+/).length;
     small = Math.min(small, parseFloat(getComputedStyle(e).fontSize));
   }
-  for (const s of document.querySelectorAll('svg.fig')) if (s.checkVisibility()) add(s.getBoundingClientRect(), 'figure');
+  for (const s of document.querySelectorAll('svg.fig, svg.st-fig')) if (s.checkVisibility()) add(s.getBoundingClientRect(), 'figure');
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const [a, x] = boxes[i]; const [b, y] = boxes[j];
     if (x === 'figure' || y === 'figure') continue;
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) * 0.3) bad.push(`printed over: ${x} and ${y}`);
   }
   const area = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()).map((e) => { const b = e.getBoundingClientRect(); return Math.round(b.width * b.height); }).sort((a, b) => b - a)[0] ?? 0;
-  if (area('[data-do="done"]') > area('svg.fig') && area('svg.fig')) bad.push('Done is bigger than the figure');
-  return { bad, words, small, left: Math.round(l), right: Math.round(innerWidth - r), fig: area('svg.fig'), done: area('[data-do="done"]') };
+  if (area(DONE) > area(FIG) && area(FIG)) bad.push('Done is bigger than the figure');
+  return { bad, words, small, left: Math.round(l), right: Math.round(innerWidth - r), fig: area(FIG), done: area(DONE) };
 };
 
 /** A contest page as something a lifter can watch, tap and talk to. */
@@ -113,7 +118,7 @@ export const FRAMES = [
   ['09a', 3, 'learn', 1.5, 0], ['09b', 3, 'learn', 1.5, 1], ['09c', 3, 'learn', 1.5, 3],
   ['10a', 3, 'count', 1.2], ['10b', 3, 'set', 0, null, 1, 'bottom'], ['10c', 3, 'set', 0, null, 5, 'up'],
   ['11a', 3, 'rest', 4], ['11b', 3, 'rest', 20], ['11c', 3, 'rest', 48],
-  ['12a', 4, 'set', 0, null, 3, 'bottom'], ['12b', 4, 'rest', 20], ['12c', 4, 'rest', 55],
+  ['12a', 4, 'set', 0, null, 3, 'bottom'], ['12b', 4, 'rest', 20], ['12c', 4, 'rest', 40],
   ['13a', 5, 'set', 0, null, 8, 'up'], ['13b', 5, 'finished', 1.5], ['13c', 5, 'end', 2],
 ];
 
@@ -168,7 +173,7 @@ export async function walk(page, { voice, out, frames = FRAMES }) {
     quiet += 1;
   }
   report.says = await page.says();
-  for (const x of report.says) if (x.phase === 'set' && /[a-z]+ [a-z]+ [a-z]+/i.test(x.text)) report.problems.push(`talks during a set: "${x.text}"`);
+  for (const x of report.says) if (x.phase === 'set' && /[a-z]+ [a-z]+ [a-z]+/i.test(x.text) && !CUES.has(x.text.replace(/[.!]$/, ''))) report.problems.push(`talks during a set: "${x.text}"`);
   if (!voice && report.says.length) report.problems.push('speaks with the voice off');
   const missing = todo.filter(([, , phase]) => phase !== 'learn').map(([n]) => n);
   if (missing.length) report.problems.push(`never reached: ${missing.join(' ')}`);

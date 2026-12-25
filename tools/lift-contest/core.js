@@ -78,18 +78,22 @@ export class Workout {
   to(phase) { this.phase = phase; this.at = this.ms; }
   /** The first set of a lift that is new goes slower: the figure stops at every still. */
   slow(step = this.step) { return this.stage === 'new' && step.new; }
-  restSec(step = this.step) { return this.quick ? Math.min(step.restSec, 60) : step.restSec; }
+  restSec(step = this.step) { return this.quick ? Math.min(step.restSec, 45) : step.restSec; }
+
+  /** Seconds the guided walk before a set takes, 0 when there is none. */
+  walkSec(step) { return this.learn && this.stage === 'new' && step.new ? this.learn * LIFT[step.ex].stills.length : 0; }
 
   /** Seconds a set takes at the figure's pace. */
-  setSec(step) { return COUNT_IN + step.reps * repAt(step.ex, 0, this.slow(step)).len + 3; }
+  setSec(step) { return this.walkSec(step) + COUNT_IN + step.reps * repAt(step.ex, 0, this.slow(step)).len + 3; }
 
   /** When the workout ends if the lifter keeps the figure's pace from here, ms on the clock. */
   finishMs() {
     if (this.phase === 'end') return this.endedAt;
     let s = 0;
     if (this.phase === 'setup') s += Math.max(5, 25 - this.sec()) + this.setSec(this.step);
-    if (this.phase === 'learn' || this.phase === 'count') s += this.setSec(this.step);
-    if (this.phase === 'set') s += Math.max(0, this.setSec(this.step) - COUNT_IN - this.sec());
+    if (this.phase === 'learn') s += this.setSec(this.step) - this.learnAt * this.learn - this.sec();
+    if (this.phase === 'count') s += this.setSec(this.step) - this.walkSec(this.step);
+    if (this.phase === 'set') s += Math.max(0, this.setSec(this.step) - this.walkSec(this.step) - COUNT_IN - this.sec());
     if (this.phase !== 'rest') s += this.next ? this.restSec() : 0;
     else s += Math.max(this.needsReady() ? 5 : 0, this.restSec() - this.sec());
     this.steps.slice(this.i + 1).forEach((x, k, all) => { s += this.setSec(x) + (k < all.length - 1 ? this.restSec(x) : 0); });
