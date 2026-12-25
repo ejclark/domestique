@@ -8,6 +8,7 @@
  *   fist   closed round a handle that runs across the picture: four fingers over it, the thumb across the front
  *   end    closed round a handle that points at you: the fist from its side, the handle's end in the middle
  *   cup    a palm on the side of an upright dumbbell's top end, four fingers up it, the thumb round the handle
+ *   wrap   a fist round an upright handle, over the other hand's
  *   flat   on the floor, a pad or a plate
  * Coming near a weight it closes (`near`), and as a handle turns toward you a fist turns into an end, a little each frame.
  */
@@ -121,7 +122,7 @@ export function handParts(j, side, { grip = 'open', load = [], bar = false, band
   const mark = markOf(load);
   const cup = mark?.cup;
   // how far from the weight: to its handle, or to an upright one's top end
-  const gap = mark ? Math.max(len(sub(mark.at, s.wrist)) - (cup || grip === 'cup' ? 7 * (mark.scale ?? 1) : 0), 0) : 0;
+  const gap = mark ? Math.max(len(sub(mark.at, s.wrist)) - ((cup && grip !== 'wrap') || grip === 'cup' ? 7 * (mark.scale ?? 1) : 0), 0) : 0;
   const held = grip === 'hold' || band || (bar && tone !== 'body') || (grip === 'cup' && tone !== 'body') ? 1 : grip === 'open' || !load.length || mark?.onHips ? 0 : 1 - ease((gap - CLOSED) / (REACH - CLOSED));
   // an empty hand on a raised arm rolls over, palm to the floor; on a hanging one it faces the leg
   const roll = ease((-n[1] - 0.45) / 0.4);
@@ -135,13 +136,15 @@ export function handParts(j, side, { grip = 'open', load = [], bar = false, band
   let shut = POSES.fist;
   let turn = 0;
   let out = 0;
-  if (cup || (grip === 'cup' && mark)) {
+  if (grip !== 'wrap' && (cup || (grip === 'cup' && mark))) {
     // under the top end when the forearm comes from below; round the handle when it comes from above (picking it up)
     const to = unit(sub(mark.at, s.wrist));
     const above = ease((d[0] * to[0] + d[1] * to[1] + 0.1) / 0.6);
     shut = turnedOver(mixed(POSES.cup, POSES.fist, above)); // the thumb is on the handle's side
     out = 5 * above;
     turn = tipped(d, n, (Math.atan2(to[1], to[0]) * 180) / Math.PI) * above;
+  } else if (grip === 'wrap') { // the handle stands: the fist closes round it from the side, its knuckles away from the chest
+    turn = mark ? tipped(d, n, 90) : 0;
   } else {
     const e = grip === 'hold' ? 0 : pointing(load, mark, { bar, band, grip });
     shut = mixed(POSES.fist, POSES.end, e);

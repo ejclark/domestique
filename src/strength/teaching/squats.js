@@ -37,12 +37,12 @@ export const lifts = {
   },
   'goblet-squat': {
     family: 'squat',
-    grip: 'One dumbbell upright, hugged to your chest. Palms under the top plate.',
+    grip: 'Hands round the handle, one over the other. Top on your chest.',
     cues: {
       avoid: { at: 'back', say: 'Weight stays on your chest', src: ['nasm-goblet', 'hk-goblet', 'ace-goblet'], safety: true },
     },
     first: 'avoid',
-    more: 'At the bottom your elbows just reach the insides of your knees. If your heels lift or your back starts to round before that, stop a little higher.',
+    more: 'Swap which hand is on the handle every set. At the bottom your elbows just reach the insides of your knees. If your heels lift or your back starts to round before that, stop a little higher.',
     moreSrc: ['hk-goblet', 'ace-squat'],
     differ: 'Depth: Human Kinetics and NASM stop with the thighs about level, ACE goes until the hips are below the knees. We use level. NASM starts with the feet at hip width, the others at the shoulders or a little wider.',
   },

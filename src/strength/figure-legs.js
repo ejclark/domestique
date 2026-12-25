@@ -291,23 +291,22 @@ export function ezEndSmall(at, { faint = false, r = 11, clip = false } = {}) {
 }
 
 /**
- * The goblet grip seen from the front (top-left at x, y; 70 x 80): a
- * dumbbell standing on end, its top plate resting in two cupped palms
- * (a diamond of thumbs and fingers under the plate), the forearms below.
+ * Front view of a goblet squat's hold on a wide adjustable dumbbell: it stands
+ * on end, one hand round the handle (dim, behind), the other over it.
  */
-export function cupInset(x, y) {
+export function wrapInset(x, y) {
   const cx = x + 35;
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x, y, w: 70, h: 80, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
-  P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
-  // the dumbbell on end: the top plate stack wide across, the handle, the bottom stack (dim, further down)
-  P.push({ k: 'line', pts: [[cx, y + 34], [cx, y + 54]], w: 4, c: 'kit' });
-  P.push({ k: 'rect', x: cx - 13, y: y + 54, w: 26, h: 9, rx: 3, c: 'panel', stroke: 'far', sw: KIT_W - 0.6 });
-  P.push({ k: 'rect', x: cx - 19, y: y + 19, w: 38, h: 15, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
-  // forearms coming up from below, palms cupped under the top plate, thumbs around the handle
-  for (const s of [-1, 1]) P.push(cap([cx + s * 22, y + 64], [cx + s * 12, y + 42], 8, 'body'), cap([cx + s * 15, y + 38], [cx + s * 4, y + 37], 8, 'body')); // forearms end above the label
-  P.push({ k: 'text', at: [cx, y + 76], s: 'cup the top', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
-  return P;
+  return [
+    { k: 'rect', x, y, w: 70, h: 80, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    { k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+    { k: 'line', pts: [[cx, y + 32], [cx, y + 54]], w: 4, c: 'kit' },
+    { k: 'rect', x: cx - 17, y: y + 54, w: 34, h: 11, rx: 2, c: 'panel', stroke: 'kit', sw: KIT_W },
+    { k: 'rect', x: cx - 17, y: y + 20, w: 34, h: 11, rx: 2, c: 'panel', stroke: 'kit', sw: KIT_W },
+    cap([cx - 26, y + 60], [cx - 11, y + 46], 8, 'far'), cap([cx - 9, y + 45], [cx + 4, y + 42], 10, 'far'),
+    cap([cx + 26, y + 60], [cx + 11, y + 46], 8, 'body'), cap([cx + 9, y + 45], [cx - 3, y + 43], 10, 'body'),
+    { k: 'text', at: [cx, y + 76], s: 'hand over hand', size: 7.5, c: 'cyan', anchor: 'middle', weight: 800 },
+  ];
 }
 
 /**

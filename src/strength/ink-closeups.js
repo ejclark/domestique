@@ -8,6 +8,7 @@
  *   down  the back: knuckles, tendons, fingers going away under the handle, no
  *         nail anywhere, the thumb out of sight behind
  *   in    both hands, thumbs toward you, their palms turned to each other
+ *   wrap  one dumbbell on end, a hand round its handle and the other over that one
  *   cup   both hands a shelf under the top end of one upright dumbbell
  * All seen from the front, arms hanging (cup: held at the chest), in a space
  * 27 units to the circle's edge. The angled bar slopes so the thumb side sits
@@ -19,7 +20,7 @@ import { wrap } from './card.js';
 import { palmWords } from './ink-words.js';
 
 /** Is there a hold to show? Empty hands, and hands flat or round a post, have none (grips.js). */
-export const shows = ({ grip } = {}) => ['up', 'down', 'in', 'cup'].includes(grip);
+export const shows = ({ grip } = {}) => ['up', 'down', 'in', 'cup', 'wrap'].includes(grip);
 
 /** The drawing space: at(a, b) places a point, k scales a width. */
 const space = ([x, y], r) => { const k = r / 27; return { k, at: (a, b) => [x + a * k, y + b * k] }; };
@@ -130,6 +131,21 @@ function shelf(p) {
   ];
 }
 
+/** One dumbbell on end, a hand round the handle (dim, behind) and the other over it: knuckles toward you, a thumb up along the handle. */
+function stacked(p) {
+  const hand = (s, c) => {
+    const f = (l) => l.map(([a, b]) => [s * a, b]);
+    const knuckles = [-4.6, -0.9, 2.8, 6.4];
+    return [
+      p.form(f([[21, 17.6], [15.5, 9.4], [11.8, 8.8], [9, 9.6], [6.4, 7.6], [6, -5], [9, -7.4], [13.4, -5.6], [19.4, 1], [26, 7.6]]), c), // forearm to the back of the hand
+      ...knuckles.flatMap((y, i) => p.finger(f([[9.4, y + 0.4], [1, y], [-6.2 + i * 0.5, y + 0.3]]), 4.1, c)), // four fingers across the front
+      ...(c === 'body' ? [p.line(f([[17.4, 9.4], [20, 6.6]]), 1), ...knuckles.map((y) => p.line(f([[8.6, y - 1.2], [10, y + 0.2], [9, y + 1.6]]), 0.9))] : []),
+    ];
+  };
+  const plate = (y) => p.block([[-15.5, y], [15.5, y], [15.5, y + 9], [-15.5, y + 9]]);
+  return [...p.bar([[0, -12], [0, 14]], 4.6), plate(12.5), ...hand(-1, 'far'), ...hand(1, 'body'), plate(-19.5)];
+}
+
 /**
  * The close-up for a grip (grips.js gripOf): a circle at [x, y], radius r, or
  * [] when there is nothing to hold.
@@ -146,6 +162,7 @@ export function closeup({ grip, bar = false, band = false, press = null, one = f
     down: () => (press ? [...held(p, kit, 1), ...palm(p, tilt)] : [...held(p, kit, -1), ...back(p, tilt)]),
     in: () => facing(p, kit),
     cup: () => shelf(p),
+    wrap: () => stacked(p),
   }[grip];
   return [
     { k: 'circle', at: [x, y], r, c: 'panel' },

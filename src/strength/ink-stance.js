@@ -17,7 +17,7 @@ import { frontInk } from './ink-front.js';
  * Which stance a lift is set up in, and what the arms do and hold, the same as in
  * the big figure (the words are the teaching's, ink-words.js):
  *   ahead  arms straight out, so toward you: only the hands and a short arm show
- *   hug    the dumbbell upright on the chest, both palms under its top end
+ *   hug    the dumbbell upright on the chest, one hand round the handle, the other over it
  *   sides  a dumbbell in each hand, knuckles to you
  *   bar    the bar in both hands, knuckles to you
  */
@@ -46,7 +46,7 @@ const POSES = {
 };
 const ARMS = {
   ahead: { elbow: [16, 103], wrist: [14, 104], ahead: true },
-  hug: { elbow: [20, 124], wrist: [10, 113] },
+  hug: { elbow: [21, 126], wrist: [4, 112] },
   sides: { elbow: [20, 78], wrist: [17, 103] },
   beside: { elbow: [29, 127], wrist: [34, 153] }, // down in the squat, outside the legs
   bar: { elbow: [20, 78], wrist: [15, 104] },

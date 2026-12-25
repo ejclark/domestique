@@ -325,10 +325,10 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   }
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
-    // r8: held by the handle, palms under the top plate, after a shake-test (the triceps card says SelectTech ends can slide)
+    // held by the handle, one hand over the other: a wide adjustable head leaves no room for two palms under it; after a shake-test
     assert.match(m.setup, /^Shake-test the dial first: plates must not move\.$/);
     assert.match(m.cards.setup.frames[1].say, /by the handle/);
-    assert.match(m.cards.start.say, /^Hug it to your chest: palms under the top plate\./);
+    assert.match(m.cards.start.say, /^Hug it to your chest: one hand on the handle, the other over it\./);
     assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
     assert.match(m.cards.start.say, /Feet about shoulder width, toes out a little/);
     assert.match(m.depth, /stop before your back rounds/);
