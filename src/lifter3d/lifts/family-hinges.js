@@ -4,14 +4,14 @@
  */
 import { solve } from '../rig.js';
 import { skinOf } from './skin.js';
-import { add, sub, mul, dot, len, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
+import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
 
-export { SIDES, sign, facing, mix, clamp, smooth, rad, add, sub, mul, unit, legTo, flat, hipsAt, hipOver, BODY, SOLE };
+export { SIDES, sign, facing, mix, clamp, smooth, rad, add, sub, mul, unit, legTo, flat, onBall, hipsAt, hipOver, BODY, SOLE };
 
 /** Joint angles of a hinge k of the way down, degrees. The knees unlock and the hips go back first, the trunk tips after; on the way up that same order has the chest leading and the hips coming through last. */
-export function fold(k, { top = {}, low = {} } = {}) {
+export function fold(k, { top = {}, low = {}, late = 1.12 } = {}) {
   const a = { shin: 5, knee: 14, lean: 2, ...top }, b = { shin: 1, knee: 26, lean: 71, ...low }, h = clamp(k), hips = h + 0.07 * Math.sin(Math.PI * h), knees = mix(h, Math.sin((Math.PI / 2) * h), 0.8);
-  const shin = mix(a.shin, b.shin, hips), knee = mix(a.knee, b.knee, knees), lean = mix(a.lean, b.lean, h ** 1.12);
+  const shin = mix(a.shin, b.shin, hips), knee = mix(a.knee, b.knee, knees), lean = mix(a.lean, b.lean, h ** late);
   return { shin, knee, thigh: knee - shin, lean };
 }
 /** The front of a leg seen from the side: x (he faces -x) of the thigh's or shin's middle line at a height, less how thick the leg is there. */
@@ -64,4 +64,13 @@ export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 1
   }
   const t = mine[id], g = (i) => t[clamp(i, 0, steps)];
   return (k) => { const x = clamp(k) * steps, i = Math.min(Math.floor(x), steps - 1), u = x - i, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); };
+}
+
+/**
+ * A hand resting on the hip bone while the other one works: the fingers wrap to the front, the thumb side is up, the elbow
+ * points out and back. Everything is said in the pelvis's own terms, so the hand rides along with it.
+ */
+export function onHip(s, hips, pelvis, { at = [0.2, 0.085, -0.035], elbow = [0.75, 0.1, -0.75] } = {}) {
+  const o = sign(s), W = (v) => turn(pelvis, [o * v[0], v[1], v[2]]);
+  return { wrist: add(hips, W(at)), pole: W(elbow), ...openHand(W([-0.32, -0.42, 0.85]), W([-0.94, -0.05, -0.34]), 0.35) };
 }
