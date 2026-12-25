@@ -49,7 +49,7 @@ export function perform(lift, body, { brace = true, reps = 1, wrong = false } = 
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
   const by = (k, push = 0, breath = 1, b = null, late = 0, off = 0) => {
     let pose = lift.pose(k, { push, breath, body, wrong: off }); if (late) pose = { ...pose, arms: { ...pose.arms, R: lift.pose(Math.max(k - late, 0), { push, breath, body, wrong: off }).arms.R } }; // one hand a hair behind the other
-    const rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, held = b ? braced(rested, b, { stands: !!lift.stands, how: lift.brace }) : rested, p = lift.turned ? spin(held, lift.turned.by, lift.turned.at) : held;
+    const rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, held = b ? braced(rested, b, { stands: !!lift.stands, lies: !!rests, how: lift.brace }) : rested, p = lift.turned ? spin(held, lift.turned.by, lift.turned.at) : held;
     const solved = capped(body.rig, solve(body.rig, p)), done = lift.hands ? lift.hands(body.rig, solved, k) : solved; // hands: fingers round something that is no handle (hands.js)
     return { ...done, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
   };
