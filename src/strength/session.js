@@ -82,7 +82,7 @@ export class Session {
     this.got = null; // the reps the count had reached when they said done, while `quick`
     this.sures = 0; // "yes, all of them", said this often in a row on one lift: quick at squats says nothing about the bench
     this.sureOn = null;
-    this.quickRep = null; // seconds a rep, get-in included, of the slowest set they said yes to: how fast they really are
+    this.paces = new Map(); // lift -> seconds a rep, get-in included, of the last set of it they said yes to: how fast they really are
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -315,14 +315,15 @@ export class Session {
       const { ex } = this.log.at(-1);
       this.sures = this.sureOn === ex ? this.sures + 1 : 1;
       this.sureOn = ex;
-      this.quickRep = Math.max(this.quickRep ?? 0, this.setSec / this.setReps);
+      this.paces.set(ex, this.setSec / this.setReps);
     }
     this.quick = false;
   }
 
-  /** Long enough for all its reps at the speed they have said yes to today: then a low count is the count being slow. */
+  /** Long enough for all its reps at the speed they have said yes to today, on this lift or else the slowest one: a low count is the count being slow. */
   couldBeAll() {
-    return this.quickRep !== null && this.setSec >= 0.8 * this.quickRep * this.setReps;
+    const pace = this.paces.get(this.log.at(-1)?.ex) ?? Math.max(...this.paces.values());
+    return this.paces.size > 0 && this.setSec >= 0.8 * pace * this.setReps;
   }
 
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
