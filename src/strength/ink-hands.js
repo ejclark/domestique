@@ -90,7 +90,7 @@ const flat = (j, side, tone) => {
   const [p, q] = [arm(-4.5, 2.7), arm(-4.5, -2.7)];
   const [backSide, frontSide] = (p[0] - q[0]) * way < 0 ? [p, q] : [q, p];
   const palm = smooth([backSide, at(-3.4, 2.6), at(-2.4, 0), at(5, 0), at(12, 0.2), at(12.4, 1.8), at(7.6, 3.2), at(3.6, 5.6), frontSide], 4, true);
-  return [...lay(tone)(palm, tone), ...(tone === 'body' ? [path(brush([at(6.4, 1.5), at(9, 1.4), at(12.8, 1.2)], () => 0.8), 'bg')] : [])];
+  return lay(tone)(palm, tone); // seen edge-on: one clean hand, no fingers to count
 };
 
 /** An empty hand at ease: the fingers a little bent, the palm down on a raised arm and toward the leg on a hanging one. */

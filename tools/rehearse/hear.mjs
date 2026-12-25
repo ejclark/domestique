@@ -48,7 +48,13 @@ async function onward({ plan: first, name, follow }) {
   const { plan } = w;
   const t = () => Math.round((r.now() - w.from) / 100) / 10;
   const note = (who, what) => w.log.push([t(), who, what]);
-  const say = (words) => { const aloud = words.startsWith('!') ? words.slice(1) : `${name}${words}`; note('LIFTER SAYS', aloud); r.ear.say(aloud); };
+  const say = (words) => { // a word said while the microphone starts again is lost, as in Chrome: written down, so a deaf coach and a lost word can be told apart
+    const aloud = words.startsWith('!') ? words.slice(1) : `${name}${words}`;
+    const lost = r.ear.lost.length;
+    note('LIFTER SAYS', aloud);
+    r.ear.say(aloud);
+    window.setTimeout(() => { if (r.ear.lost.length > lost) note('LOST IN THE MICROPHONE', r.ear.lost.slice(lost).join(' ')); }, aloud.split(' ').length * 330 + 100);
+  };
   const tap = (id) => { note('LIFTER TAPS', $(id).textContent.trim() || id); $(id).click(); };
   const part = () => ['summary', 'live', 'pick'].map($).find((n) => n?.checkVisibility());
   /** What the screen says, without what only counts. */
@@ -111,7 +117,9 @@ async function onward({ plan: first, name, follow }) {
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) once('ready', o.away ?? 40, () => say('ready'));
+    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) { // not heard: said again, as anyone would
+      if (!once('ready', o.away ?? 40, () => { w.did.readyAt = s; say('ready'); }) && w.did.ready && s > w.did.readyAt + 25) { w.did.readyAt = s; note('LIFTER THINKS', 'It did not hear me'); say('ready'); }
+    }
   }
   return { over: true, end: true, timedOut: true };
 }

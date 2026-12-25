@@ -34,8 +34,8 @@ test('arm moves light the working muscle on the rep cards, never on the set-up, 
   assert.ok(drawn.length >= 3);
   for (const id of drawn) {
     const m = MOVES[id];
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}`);
-    for (const c of [...setupCards(m), 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}`);
+    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}`);
+    for (const c of [...setupCards(m), 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}`);
   }
 });
 
