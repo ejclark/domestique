@@ -97,6 +97,22 @@ export function overShoulder(pose, reach = 54.7) {
   return [s[0], s[1] - reach];
 }
 
+/**
+ * A lying pose with both arms in a press, k of the way down (0 the arms
+ * straight up over the shoulders, 1 the bottom), solved in depth (figure.js
+ * openArm) from the lift's numbers. depth: how far off the far side is drawn.
+ * @param {object} pose @param {number} k @param {{ open: number, dip: number }} how
+ */
+export function pressed(pose, k, how, depth = [4, -2]) {
+  const arms = (nudge) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
+  const p = { ...pose, arms: { near: arms([0, 0]), far: arms(depth) } };
+  const j = joints(p);
+  for (const s of ['near', 'far']) p.arms[s].wrist = j[s].wrist;
+  return p;
+}
+/** A dumbbell held across the lifter (palms to the feet): from the side you look at one end of it. turn: how far the palms are turned in, degrees. */
+export const across = (at, { faint = false, turn = 0 } = {}) => dumbbell(at, { yaw: 90 - turn, faint });
+
 /** EZ bar end-on with small plates (a light curl or skull-crusher load). */
 export function ezEndLight(at, { faint = false } = {}) {
   const c = faint ? 'far' : 'kit';

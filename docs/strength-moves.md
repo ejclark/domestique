@@ -79,9 +79,10 @@ floor so overhead arms clear the title; poses, arrows stay in pose units, cue
 Cue `at` is the label's top-left text position; it must stay inside the
 picture, below the title bar (y 32+), clear of other labels and the head.
 
-## Check it: the coach's words live in `src/strength/teaching/` (ADR 0078); a new lift needs an entry
+## Check it: the coach's words live in `src/strength/teaching/` (ADR 0078), its technique sheet in `technique-sheets/` (ADR 0087); a new lift needs both
 ```sh
 node --test test/strength/technique.test.js   # format, cues, geometry, colors
+node tools/strength/technique.mjs --read <lift-id>   # its angles; without --read: where it misses its sheet
 node tools/strength/frames.mjs /tmp/<you> --only <lift-id> --thumb --morph
 ```
 Look at every PNG before pushing. The tests also pin: limbs keep length, hands and feet reach marks, feet on the floor or a support, captions fit 5 lines.

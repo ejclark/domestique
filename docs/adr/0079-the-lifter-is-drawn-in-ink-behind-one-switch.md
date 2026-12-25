@@ -22,6 +22,10 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 - **What moves means something, or stays still.** The stroke is where the weight just was; the headband's ends follow the head; both are gone at rest.
   The mark at the height to reach, and the dot on the part that must reach it, turn lime when it does.
 - **Before the set only:** the hand big (`grips.js` says which grip), and for squats and hinges a still from the front (`ink-stance.js`).
+- **A lift is looked at from where its hard part shows.** A press opens its elbows toward the viewer, and a side view has nowhere to put
+  "out": the bench read as tucked, weights over the stomach, and the owner saw it where no check had. `figure.js` now solves that arm in
+  depth, `solid.js` is a small camera with round shapes, and `angled.js` draws the bench from the feet, a little above, from the same joints.
+  Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
 - The headband is the Strength line's own raspberry, never a status color.
 
 ## Consequences
