@@ -125,7 +125,7 @@ async function main(argv) {
   const o = { role: opt('--role', 'page'), topic: opt('--topic', ''), about: opt('--about'), real: opt('--real', '') };
   const facts = (name) => { const p = join(process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real', `${name}.txt`); return existsSync(p) ? readFileSync(p, 'utf8').trim() : ''; };
   const lifts = opt('--lift', '').split(',').filter(Boolean); // what is known about them, about the gear at hand and about a real body goes along by itself
-  o.real = [o.real, ...lifts.map(facts), ...(lifts.length ? [facts('gear'), facts('body')] : [])].filter(Boolean).join(' ');
+  o.real = [o.real, ...lifts.map(facts), ...(lifts.length ? [facts('gear'), facts('body'), o.role === 'lesson' && facts('lesson')] : [])].filter(Boolean).join(' ');
   const unseen = opt('--unseen');
   const verb = ['rules', 'record', 'answer', 'gate', 'show', 'again'].includes(argv[0]) ? argv.shift() : 'judge';
   if (verb === 'again') return olderPasses(rows()).map((r) => `${r.path ?? r.file}  passed the questions of version ${r.version ?? 1}`).join('\n') || `Everything that passed has met the questions of version ${VERSION}.`;
