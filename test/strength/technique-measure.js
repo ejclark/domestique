@@ -172,5 +172,5 @@ export function picture(move, id, { loads = 0 } = {}) {
   const drawn = (cardOf(move, key).hold ?? move.hold)(j, isSetup(key) ? 'setup' : key, { loop: t !== null });
   const load = { ...HELD, ...(worn() && j.view !== 'front' ? worn().gear(drawn, j, gripOf(move.id)) : drawn) };
   if (load.over) load.near = [...load.near, ...load.over];
-  return { S: solid(j), first: solid(jointsOf(move, 0)), front: STANCES[move.id] ? stanceJoints(move.id) : null, load, loads };
+  return { S: solid(j), first: solid(jointsOf(move, 0)), front: STANCES[move.id]?.stance ? stanceJoints(move.id) : null, load, loads };
 }
