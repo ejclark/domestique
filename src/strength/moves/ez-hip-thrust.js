@@ -39,9 +39,9 @@ export const benchAbove = (x, y) => {
 };
 /** A thrust pose with the hands on the load, r out from the hips. */
 export const holding = (hip, lean, r) => thrust(hip, lean, onHips(joints(thrust(hip, lean, hip)), r));
-/** The two ends of the thrust for a load r out from the hips. */
-export const ends = (r) => ({ top: holding([88, 136], -90, r), low: holding([79, 164], -54.3, r) });
-const { top, low } = ends(23);
+/** The two ends of the thrust for a load r out from the hips. Low, the back leans on the pad's corner, not through it. */
+export const ends = (r) => ({ top: holding([88, 136], -90, r), low: holding([82, 160], -54.3, r) });
+const { top, low } = ends(23.5);
 export const sit = thrust([62, 168], -10, [76, 165], { head: 5 });
 // the way out: hips down on the floor, sitting up, the bar lifted off the hips onto the thighs
 const down = thrust([62, 168], -10, [91, 134], { head: 5 });
@@ -87,7 +87,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => benchKit(), // every Set up step is its own full-size card: each names the wall
-  hold: (j, card) => ({ near: card === 'finish' ? ezEndSmall(onThighs(j), { clip: true }) : [...thickPad(j), ...ezEndSmall(j.hip.thighs ? ON_THIGHS : onHips(j, 25), { clip: true })], far: [] }),
+  hold: (j, card) => ({ near: card === 'finish' ? ezEndSmall(onThighs(j), { clip: true }) : [...thickPad(j), ...ezEndSmall(j.hip.thighs ? ON_THIGHS : onHips(j, 23.5), { clip: true })], far: [] }),
   cards: {
     // getting in is the hard part: the bar goes on (on a thick pad) while sitting, then the back goes onto the edge
     setup: {

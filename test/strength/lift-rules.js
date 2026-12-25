@@ -9,7 +9,8 @@
  *   grip     the hand is on the gear and stays on the same spot of it
  *   twist    a handle turns with the forearm that grips it
  *   hang     a weight that only hangs, hangs from a long arm
- *   through  a bar across the body, or a weight by the head, doesn't pass through a leg, the trunk or the head
+ *   through  a bar across the body, or a weight by the head, doesn't pass through a leg, the trunk or the head;
+ *            a back that rests on a bench edge stays out of the bench
  *   still    the joint the lift keeps still stays still (thighs on the seat, knees locked in a plank, a fly's elbows)
  *   lands    a foot that steps back lands before the body drops onto it
  *   toes     a foot that stays down turns on its toes; the toes don't creep
@@ -22,6 +23,7 @@
 import { EXERCISES } from '../../src/strength/library.js';
 import { GEAR } from '../../src/strength/rig.js';
 import { THICK, FLOOR } from '../../src/strength/figure.js';
+import { BENCH } from '../../src/strength/moves/ez-hip-thrust.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const len = (a) => Math.hypot(a[0], a[1]);
@@ -91,6 +93,11 @@ export function liftFaults(m, list) {
     }
     if (carries(id)) for (const s of hands === 1 ? [gearOf(f.load.flat()).some((g) => len(sub(g.at, j.far.wrist)) < len(sub(g.at, j.near.wrist))) ? 'far' : 'near'] : ['near', 'far']) {
       if (bend(root(j, s), j[s].elbow, j[s].wrist) > 32) say('hang', f.at, `the ${s} elbow bends though the weight only hangs`);
+    }
+    if (onHips(id)) {
+      const edge = [BENCH.x1, BENCH.y]; // the pad's corner, under the shoulder blades: a pad gives a little, half a chest it doesn't
+      const deep = THICK.torso / 2 - Math.min(toSeg(edge, j.hip, j.mid), toSeg(edge, j.mid, j.shoulder));
+      if (deep > 6) say('through', f.at, 'the back sinks into the bench edge it rests on');
     }
     if (!front) for (const g of gear) {
       if (g.kind === 'bar' && !onHips(id)) {

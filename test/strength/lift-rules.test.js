@@ -40,6 +40,7 @@ test('controls: elbows bent under a hanging weight, a bar inside the legs', () =
   assert.ok(broken('ez-rdl', { pose: (p, k) => (far(k) ? hands(p, [0, -8]) : p) }).has('hang'));
   assert.ok(broken('ez-rdl', { pose: (p, k) => (far(k) ? hands(p, [-8, 0]) : p) }).has('through'));
   assert.ok(broken('ez-curl', { pose: (p, k) => (k === 'start' ? hands(p, [-10, 2]) : p) }).has('through'), 'the old start: the bar in the thighs');
+  assert.ok(broken('db-hip-thrust', { pose: (p, k) => (k === 'start' ? { ...p, hip: [p.hip[0] - 3, p.hip[1] + 4] } : p) }).has('through'), 'the old start: the back inside the bench');
 });
 
 test('controls: a thigh that lifts off the seat, a bent plank, a fly that folds into a row', () => {
