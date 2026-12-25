@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeDeck, onAt, reaction, title, without, wrongCard } from '../../docs/picks/tv.js';
-import { caught, fresh, pack, trend, wrongLine } from '../../tools/local/tv.mjs';
+import { caught, fresh, MAX, pack, rateFor, steps, trend, wrongAsk, wrongLine } from '../../tools/local/tv.mjs';
 import { cardsFrom, wrong } from '../../tools/local/pick.mjs';
 
 test('nothing that comes by itself takes the screen while something is on it: it waits, in order', () => {
@@ -153,4 +153,15 @@ test('by the slow road it waits in line unless told, and a guess about him never
   assert.equal(wrong({ map: true, now: true }), null);
   assert.match(wrong({ ask: 'x', guess: 'A' }), /public/);
   assert.match(wrong({ ask: 'x', critics: 'A' }), /public/);
+});
+
+test('a scene for the line: one short question, a clip squeezed to fit, and nothing that swaps by itself', () => {
+  assert.equal(wrongAsk('What would you do next?'), null);
+  assert.match(wrongAsk('Would you say that this one is any better than before?'), /eight/);
+  assert.match(wrongAsk('Better? Or worse?'), /one question/);
+  assert.match(wrongAsk(' '), /question/);
+  for (const seconds of [5, 17, 44]) assert.ok((rateFor(seconds) * 1000 * seconds) / 8 / 0.75 < MAX, `${seconds} s fits once it is text`);
+  const told = steps({ file: '/x/rest.tv.json', id: 'rest' });
+  assert.match(told, /tv\.show\('rest'\); tv\.hold\(true\)/);
+  assert.ok(told.indexOf('tv.said') > told.indexOf('tv.show'), 'his words are written down after it shows');
 });

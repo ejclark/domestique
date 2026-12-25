@@ -4,6 +4,7 @@
  * he said about it, as plain lines, so we can tell whether our critics see what he sees.
  *
  *   node tools/local/tv.mjs pack "<question>" a.html [b.png …] [--now] [--name "few words"] [--id name] [--guess "…"] [--critics "…"] [--seconds 5] [--out folder]
+ *   node tools/local/tv.mjs scene clip.mp4 "<few words>" "<question>" [--guess "…"] [--critics "…"] [--out folder]      one for the line, made to fit, with the calls to run
  *   node tools/local/tv.mjs keep [lines.jsonl] [--log file]          lines from tv.unsaved(), from a file or typed in; twice is once
  *   node tools/local/tv.mjs catch <reaction id> "<his words>" [--critics first|missed] [--proof "<their words>"] [--from file --at time]
  *   node tools/local/tv.mjs trend [--json]                           of what he catches, the share our critics caught first
@@ -11,6 +12,7 @@
  * One file, nothing to install, and it runs from anywhere: it reads nothing else in the repo. What he says is his: it never
  * writes inside a git checkout.
  */
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -33,6 +35,39 @@ export function pack({ ask, files, opts = {} }, read = readFileSync) {
   if (text.length > MAX) throw new Error(`${(text.length / 1e6).toFixed(1)} MB is too much for one handing over (${MAX / 1e6} MB): make it smaller, or send it by pick.mjs`);
   return text;
 }
+
+/** A question he can answer out loud, hands full. @returns {string|null} what is wrong with it */
+export function wrongAsk(ask) {
+  const words = ask?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (!words.length) return 'it needs a question';
+  if (words.length > 8) return `${words.length} words: he hears it once, so eight at most`;
+  return (ask.match(/\?/g) ?? []).length > 1 ? 'one question at a time' : null;
+}
+
+/** How big a clip may be before it is squeezed: what is left of one handing over once it is written as text, and the card with it. */
+const ROOM = Math.floor((MAX - 20_000) * 0.75);
+/** The picture's share of each second, in kilobits, that makes a clip fit with a tenth to spare. */
+export const rateFor = (seconds) => Math.floor((ROOM * 8 * 0.9) / seconds / 1000);
+
+/** The clip as it is, or squeezed until it fits. No sound: he is talking. */
+function fitting(file, out) {
+  const bytes = readFileSync(file);
+  if (bytes.length <= ROOM || !/\.(mp4|webm)$/i.test(file)) return file;
+  const seconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }));
+  const k = rateFor(seconds);
+  if (!(k >= 300)) throw new Error(`${Math.round(seconds)} s is too long to look good in one handing over: cut it, or split it in two`);
+  const small = join(out, `${basename(file, extname(file))}-fits.mp4`);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-an', '-vf', "scale='min(1920,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-b:v', `${k}k`, '-maxrate', `${k}k`, '-bufsize', `${k}k`, '-movflags', '+faststart', small]);
+  return small;
+}
+
+/** What to run in the tab for one scene, in order. */
+export const steps = ({ file, id }) => [
+  `1. Put this file in the page's box "Hand files to the big screen" (several at once if they come to 3.8 MB or less): ${file}`,
+  '   It waits in line. What is on the screen stays.',
+  `2. When he is quiet:  await tv.show('${id}'); tv.hold(true)`,
+  "3. When he has spoken:  await tv.said('his exact words')   and only then the next one",
+].join('\n');
 
 const isTime = (t) => typeof t === 'string' && !Number.isNaN(Date.parse(t));
 
@@ -123,6 +158,21 @@ function main(argv) {
     writeFileSync(file, text);
     return `${file}\n${(text.length / 1e6).toFixed(1)} MB. Hand it to the box "Hand files to the big screen" on the page: it ${opts.now ? 'goes up at once' : 'waits in line'}.`;
   }
+  if (what === 'scene') {
+    const more = { guess: opt('--guess'), critics: opt('--critics') };
+    const out = resolve(opt('--out') ?? '.');
+    const [clip, name, ask] = rest;
+    if (!clip || !name) throw new Error('scene <clip> "<few words>" "<question>"');
+    const bad = wrongAsk(ask);
+    if (bad) throw new Error(bad);
+    if ((more.guess || more.critics) && checkout(out)) throw new Error('a guess about him never goes inside a git checkout: give --out a folder outside it');
+    mkdirSync(out, { recursive: true });
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!/[a-z]/.test(id)) throw new Error('a name needs a letter: numbers are the rounds');
+    const file = join(out, `${id}.tv.json`);
+    writeFileSync(file, pack({ ask, files: [fitting(clip, out)], opts: { ...more, id, name } }));
+    return steps({ file, id });
+  }
   if (what === 'keep') {
     const { add, had } = fresh(readLog(log), lines(readFileSync(rest[0] ?? 0, 'utf8')));
     write(add);
@@ -135,7 +185,7 @@ function main(argv) {
     return JSON.stringify(line);
   }
   if (what === 'trend') { const t = trend(readLog(log)); return flag('--json') ? JSON.stringify(t, null, 2) : say(t); }
-  throw new Error('pack, keep, catch or trend: docs/picks/README.md says how');
+  throw new Error('scene, pack, keep, catch or trend: docs/picks/README.md says how');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) { // the shared folder is a link to another place

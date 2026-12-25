@@ -36,6 +36,36 @@ node tools/local/tv.mjs pack "Could you copy this?" clip.mp4 --now --id bench --
 Put it in the file box with the browser tool's file upload. Ready ahead of time without `--now`, it then goes up with `tv.show('bench')`. Any picture, clip or
 page works by itself too: it waits in line under its own file name.
 
+**One scene after another, him talking and nobody typing:** `node tools/local/tv.mjs scene clip.mp4 "Rest, squat" "What do you do next?"` makes the
+file, squeezes a clip that is too big, refuses a question over eight words, and prints the three calls to run. Nothing moves until `tv.show`, and
+`tv.hold(true)` keeps a pushed round off the screen too. About half a second a clip here, 0.2 s in the page, 0.06 s to show.
+
+### A live scene: the screen itself, changed while he talks
+A clip has to be filmed again for every word he changes. This is the app's own screen, running from one moment on, in one file that is handed over the same way:
+```sh
+node tools/local/live.mjs "Rest, live" "What do you do next?" --at "rest, goblet squat, 0:58"     # or "set, goblet squat, 5": rep 5
+```
+Then, one call for each thing he says:
+```js
+await tv.do({ tweak: { line: { only: 3 }, lifter: { scale: 1.12, y: -3 }, clock: { size: 0.6 } } })   // text color size scale x y fade hide gone
+await tv.do({ tweak: { colors: { green: '#…' }, pace: 0.8, step: 3 } })                              // the lifter's speed; seconds on each point
+await tv.do({ flip: true })      // the version before, and again: back.  undo: one step off.  again: from the moment's start.  list: every name
+```
+The answer has the whole list so far (`tweaks`), what the screen still breaks (`rules`), and `refused`: a change that newly breaks a settled rule (`tools/local/settled.mjs`) is
+taken back before a picture of it is drawn. `anyway: true` shows it all the same. About a second to the first picture, under a tenth of a second for a change.
+It makes no sound. `trail` (the stroke behind the weight, off) and `headband` are switches, `lines: true` or `'stay'` draws the dotted lines to hold where the drawing has them: `{ tweak: { headband: false } }`. Every answer says how much rest is `left`; `tv.do({ left: 41 })`
+takes the next scene on to there.
+
+**The 3D lifter, the same way:** `--at "gym, goblet squat, 3"` (second 3 of his clip) with `--root` a checkout that has `src/lifter3d`. There a change is
+`camera: { round, up, near, side, high, turn }`, `first`/`second` (the places the camera swings to), `freeze: 'bottom'`, `lines`, `pace`, `hold`, `green: 1.5`, `light: { all, key, edge, fill }`, `look`.
+
+`--at "plates, 25, 52.5"` is his dumbbell alone, changing its plates in the stand.
+
+Before he sees it: `node tools/local/live-check.mjs scene.tv.json` looks at the first second and at the picture changing size (nothing may flash by), and for the
+3D lifter at every tenth of a second of two loops: nothing missing, nothing extra, nothing through him. It doesn't look for his own arm through his own leg.
+
+Afterwards `--code list.json` says which file, number, color or words to change, and `--tweaks list.json --shot picture.png` gives a judge the picture.
+
 ### By a push
 ```sh
 node tools/local/pick.mjs "Resting: more or less?" a.png b.png [--now]  # A or B; three to nine pictures are numbered
