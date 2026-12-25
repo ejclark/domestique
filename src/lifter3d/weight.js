@@ -4,6 +4,7 @@
  */
 import { Group } from './vendor/three.js';
 import { setting, weightWords } from './dial-stack.js';
+import { platesFor } from './leg-piece.js';
 
 export const USUAL = 25;
 /**
@@ -15,7 +16,9 @@ export function oneWeight(make, bells = 'round') {
   return {
     all, lb, bell: (own) => { const b = new Group(); b.userData.own = own; load(b); all.push(b); return b; },
     set({ lb: next, bells: other }) { const was = [asked, kind]; if (next !== undefined) asked = next; if (other !== undefined) kind = other; if (was[0] !== asked || was[1] !== kind) all.forEach(load); },
-    /** gear: the lift's own list, or none for a lift done with the stage's own two dumbbells. */
-    words: (gear) => { const own = gear?.find((g) => g.kind === 'bell')?.lb; return weightWords(gear, setting(lb(own))); },
+    /** Pounds on each horn of the leg attachment. */
+    side: (own) => asked ?? own ?? 10,
+    /** gear: the lift's own list. Dumbbells first; for the leg attachment, what the iron on each horn really adds up to. */
+    words: (gear) => { const legs = gear?.find((g) => g.kind === 'legs'); if (legs) return `${platesFor(asked ?? legs.side ?? 10).on.reduce((a, [p]) => a + p, 0)} lb each side`; const own = gear?.find((g) => g.kind === 'bell')?.lb; return weightWords(gear, setting(lb(own))); },
   };
 }

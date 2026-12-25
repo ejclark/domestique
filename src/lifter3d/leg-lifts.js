@@ -43,11 +43,11 @@ function lying(k, push, h, breath) {
   const { x, rise } = thighs(h, 0.018), pelvis = facing(-90 - SLOPE + 1.5 * push), legs = {}, arms = {}, hips = [x, h, 0];
   for (const s of SIDES) { const a = rad(rise + mix(2, 100, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(rise)), Math.sin(rad(rise)), sign(s) * 0.03], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
   for (const s of SIDES) arms[s] = reachTo([-0.21, 0.405, sign(s) * 0.17], [-0.2, -0.3, sign(s)], openHand([-1, -0.26, -sign(s) * 0.15], [0, -0.6, -sign(s) * 0.8], 0.5));
-  return { hips, pelvis, chest: facing(-90 - SLOPE + 3 * breath), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
+  return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
 }
 const EXTENSION = { bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
   track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body) };
 const CURL = { bench: LEG_BENCH, faces: 'foot', gear: [{ kind: 'legs', side: 10, at: lever('curl', CALF, 1) }, { kind: 'toes' }], hands: undefined,
-  track: (s) => [...legAt(lever('curl', CALF, 1)(s).swing).curl, 0], pose: (k, { push, breath, body }) => lying(k, push, rest(body, 'curl', (h) => lying(0, 0, h, 1), /spine|root|pelvis|upperleg/, 0.014), breath) };
+  track: (s) => [...legAt(lever('curl', CALF, 1)(s).swing).curl, 0], pose: (k, { push, breath, body }) => lying(k, push, rest(body, 'curl', (h) => lying(0, 0, h, 1), /spine|root|pelvis|upperleg/, 0.026), breath) };
 const NEW = { 'leg-extension': EXTENSION, 'leg-curl': CURL };
 export const onLegPiece = (lift) => (NEW[lift?.id] ? { ...lift, ...NEW[lift.id] } : lift);

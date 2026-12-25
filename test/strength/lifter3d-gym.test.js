@@ -66,6 +66,7 @@ test('one weight a lift: the number on the ends, the plates and the words under 
     }
   }
   assert.ok(seen > 15, `${seen} lifts`); assert.equal(oneWeight(() => new T.Group()).words([{ kind: 'bar' }]), ''); assert.equal(oneWeight(() => new T.Group()).words(undefined), '');
+  const legs = oneWeight(() => new T.Group()), piece = [{ kind: 'legs', side: 10 }]; assert.equal(legs.words(piece), '10 lb each side'); legs.set({ lb: 36 }); assert.equal(legs.words(piece), '35 lb each side', 'only what the iron can make'); assert.equal(legs.side(10), 36);
 });
 /** Every lift's name, from the files. */
 const ids = () => readdirSync(new URL('../../src/lifter3d/lifts/', import.meta.url)).filter((f) => !/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f)).map((f) => f.slice(0, -3));
