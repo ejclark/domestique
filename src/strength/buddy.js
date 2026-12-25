@@ -24,6 +24,7 @@ import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
+import { benchChange } from './bench-set.js';
 import { finds } from './next-load.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
@@ -122,6 +123,7 @@ export class Buddy {
     this.lastFeedback = null;
     this.spend = { calls: 0, usd: 0 };
     this.taughtAt = Infinity;
+    this.backIn = null; // the set they said wasn't done after all
     this.told = new Set(); // troubles said aloud once
   }
 
@@ -149,7 +151,13 @@ export class Buddy {
     if (this.check?.asks) {
       this.checking = true;
       this.reply(`${this.preflight} ${W.CHECK_LINE}`.trim());
-    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true))}`);
+    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true), this.bench())}`);
+  }
+
+  /** Which number the bench goes on for the set that comes, when that is not how it stands. */
+  bench() {
+    const { steps, i, phase } = this.session;
+    return benchChange(steps, phase === 'rest' ? i + 1 : i)?.say ?? '';
   }
 
   /** The next line of the question about what hurts: said, and never written down. */
@@ -194,7 +202,7 @@ export class Buddy {
       if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
     }
-    this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true })} ${W.READY}`);
+    this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() })} ${W.READY}`);
   }
 
   /** Session events (session.js), after the page has chimed and buzzed them. @param {object[]} evs */
@@ -240,7 +248,7 @@ export class Buddy {
       this.saidDone = true;
       this.fewer = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
-      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
+      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench() }));
       this.rushed();
     } else if (ev.type === 'rest-call') {
       // the clock on the screen says it: the next word is the ten-second call
@@ -271,6 +279,7 @@ export class Buddy {
       this.reply(W.againLine(ev.step, this.kit, this.guide(ev.step, false)), { passing: true });
     } else if (ev.type === 'rest-added') this.reply('30 more seconds.', { passing: true });
     else if (ev.type === 'undone') {
+      this.backIn = this.session.i;
       this.rest = null;
       this.queue = [];
       this.setAt = t;
@@ -516,9 +525,9 @@ export class Buddy {
     return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 
-  /** Is a set on that they can have finished? */
+  /** Is a set on that they can have finished? One they went back to may be nearly over. */
   setCanEnd(t = this.now()) {
-    return this.session.phase === 'set' && t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS;
+    return this.session.phase === 'set' && (this.backIn === this.session.i || t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS);
   }
 
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */

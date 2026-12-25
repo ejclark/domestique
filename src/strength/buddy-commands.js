@@ -83,7 +83,7 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
-        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false)));
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false), this.bench()));
         return true;
       case 'recount':
         return this.count('again');
@@ -209,7 +209,7 @@ export const commands = {
     const n = this.checking ? parseHeard(text) : null;
     if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
     const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
-    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
+    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true), this.bench());
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.usually = { ...this.usually, ...told };
@@ -433,7 +433,7 @@ export const commands = {
       const gate = this.canHear && !this.seen.has(next.ex);
       Object.assign(this.rest, { gate, ex: next.ex, headed: null });
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
-      if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true }).replace(/^Rest 60\. /, '')}`);
+      if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() }).replace(/^Rest 60\. /, '')}`);
     } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);
     this.play(evs);
   },

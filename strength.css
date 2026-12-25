@@ -193,6 +193,10 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 
 /* A weight as the thing it is, its number on it (load-ui.js) */
 .st-load-mark { display: block; min-width: 0; }
+/* The bench for the lift that comes, only when it has to move: what moves is in the plan's color, its number at the pad */
+.st-bench { display: grid; justify-items: start; gap: 2px; margin: 10px 0 0; }
+.st-bench-pic { display: block; width: 132px; height: auto; }
+.st-bench b { font: 700 18px/1.2 var(--font-text); color: var(--ink); }
 .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
 /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */
 #live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live .st-why-rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -4,11 +4,12 @@
  * (docs/loop.md): quiet marks, light = where you are, cyan = what to aim for, one big number a cell with small words.
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
-import { moveFor, sidesLine, benchLine } from './technique.js';
+import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue } from './buddy-words.js';
 import { cardSvg, cropBox } from './card.js';
 import { loadSvg } from './load-ui.js';
+import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
 
 /**
@@ -122,8 +123,8 @@ export function drawGrip(host, step, say = null) {
 }
 
 /** The set's numbers (null clears them), and which plates make the weight. count: where the count is (countCell), or null. */
-export function drawTarget(host, how, step, kit, count = null) {
-  show(host, step ? JSON.stringify([targetParts(step), count]) : '', () => (step ? targetKids(step, count, { kit }) : []));
+export function drawTarget(host, how, step, kit, count = null, bench = null) {
+  show(host, step ? JSON.stringify([targetParts(step), count, bench?.say]) : '', () => (step ? [...targetKids(step, count, { kit }), ...benchKid(bench)] : []));
   how.textContent = step ? loadHow(step, kit) : '';
 }
 
@@ -177,14 +178,23 @@ export function drawCanSay(host, says, first = '') {
   show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
 }
 
+/** The bench as it should stand for the lift that comes, and the one line that says it. @param {object|null} bench bench-set.js */
+function benchKid(bench) {
+  if (!bench) return [];
+  const pic = el('span', 'st-bench');
+  pic.innerHTML = benchSvg(bench);
+  pic.append(el('b', '', bench.say.replace(/\.$/, '')));
+  return [pic];
+}
+
 /** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. over: first that the lift they leave is done. */
-export function drawNext(words, step, { from = null, kit, say = null, over = false }) {
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null }) {
   if (over) return show(words, `over|${from.name}`, () => [el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), el('b', 'st-next-name', ...named(from.name)), el('span', 'st-off', `. Next: ${step.name}`)]); // the tag says it (strength.css)
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const first = change === 'New lift'; // its pictures say it is the first
-  const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  const gear = gearStep(from, step, kit);
+  show(words, `${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**
