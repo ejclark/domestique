@@ -183,6 +183,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
     key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
+    /** Is the microphone open and turning speech into words? */
+    hears: () => Boolean(buddy) && mic === 'listening',
     drawReport,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {

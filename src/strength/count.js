@@ -9,6 +9,9 @@
  * A lift done one side at a time has a `switch` in the middle, with its own 3, 2, 1. The count can't see anyone, so it
  * writes nothing down: "set done" still asks what was done. They can start it over, say the rep they are on, slow it, or
  * turn it off, and none of it changes the workout.
+ *
+ * A lift they know isn't counted (step.own, teach.js): they lift at their own pace, the figure goes on showing the lift, and the
+ * number stays the target. "Count" brings the four stretches back for that lift.
  */
 import { moveFor } from './technique.js';
 import { wayIn } from './getin.js';
@@ -39,23 +42,41 @@ export const repSec = (ex) => {
   const t = moveFor(ex)?.tempo ?? { down: 2, up: 1 };
   return t.down + t.up + 2 * HOLD;
 };
+/**
+ * One rep at their own pace, seconds: the figure's way down and up, without its stops. The way down is never the part that
+ * gets shorter. Getting in is quicker too once the lift is known. Our own estimates; pace.js then goes by
+ * what this lifter really takes.
+ */
+export const ownRepSec = (ex) => repSec(ex) - 2 * HOLD;
+const OWN_GET_IN = 2 / 3;
+/** The two numbers a set is planned with. @param {{ex: string, own?: boolean}} step */
+export const paceOf = (step) => (step.own ? { rep: ownRepSec(step.ex), getIn: getInSec(step.ex) * OWN_GET_IN } : { rep: repSec(step.ex), getIn: getInSec(step.ex) });
 
 /**
- * How much of the rep's mark is drawn, 0 to 1: half on the way out and half on the way back, as far as the figure has
- * moved. It is whole the moment the number goes up. @param {ReturnType<RepCount['view']>} v
+ * How far the rep is, 0 to 1: half on the way out and half on the way back, as far as the figure has moved. It is whole the
+ * moment the number goes up. For the light that is to rise with the weights (ADR 0077). At their own pace only the way down counts: a beat to lower to, and
+ * nothing on the way up, because nobody is counting. @param {ReturnType<RepCount['view']>} v
  */
 export function repDrawn(v, ex) {
-  if (v.state !== 'follow') return v.state === 'finished' ? 1 : 0;
+  if (!['follow', 'own'].includes(v.state)) return v.state === 'finished' ? 1 : 0;
   const { tempo, starts } = moveFor(ex) ?? { tempo: { down: 2, up: 1 } };
+  if (v.state === 'own') return starts === 'bottom' ? ownDown(tempo.up + HOLD, tempo.down, v.at, ex) : ownDown(0, tempo.down, v.at, ex);
   const out = starts === 'bottom' ? tempo.up : tempo.down;
   const far = repPhase(tempo, v.at, starts) / 2;
   return v.at < out + HOLD ? far : 1 - far;
 }
 
+/** The mark's first half, drawn over a way down that starts at `from` seconds into the rep and kept for the stop after it; 0 on the way up. */
+function ownDown(from, down, at, ex) {
+  const into = (at % repSec(ex)) - from;
+  return into <= 0 || into >= down + HOLD ? 0 : Math.min(1, into / down) / 2;
+}
+
 export class RepCount {
   /** @param {{ex: string, reps: number, side?: boolean}} step @param {{now: number, lead?: number, slow?: number}} o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
   constructor(step, { now, lead = getInSec(step.ex), slow = 1 }) {
-    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, open: Boolean(step.open) && !step.side }); // open: it counts on past the target (build-up.js)
+    Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: Boolean(step.open) && !step.side }); // open: it counts on past the target (build-up.js)
+    this.start = now;
     this.side = 1;
     this.first = now + lead * 1000; // the first rep of this side
     this.from = 0; // reps this side already had then
@@ -79,12 +100,13 @@ export class RepCount {
   }
 
   /**
-   * @returns {{state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number}}
+   * @returns {{state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number}}
    *   left: whole seconds to the first rep; at: seconds into the figure's rep, whole reps past 0
    */
   view(now) {
     const { of, sides } = this;
-    if (this.isOff) return { state: 'off', n: 0, of, left: 0, side: 1, sides, moving: true, at: now / 1000 };
+    if (this.own && !this.isOff) return { state: 'own', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
+    if (this.isOff) return { state: 'off', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
     this.turn(now);
     const { side } = this;
     const reps = this.done(now);
@@ -106,6 +128,7 @@ export class RepCount {
   /** From the 3, 2, 1 again, on the side they are on. */
   again(now, lead = LEAD) {
     this.isOff = false;
+    this.own = false;
     this.first = now + lead * 1000;
     this.from = 0;
   }
@@ -117,6 +140,12 @@ export class RepCount {
     this.from = n;
     this.first = now - HEARD_SEC * 1000;
     return true;
+  }
+
+  /** The machine stood still for this long: the count did too, with the figure (figure-clock.js). @param {number} ms */
+  slip(ms) {
+    this.start += ms;
+    this.first += ms;
   }
 
   /** Slower (above 1) or faster from here on, without the number jumping. */

@@ -8,7 +8,7 @@
  * The finish time at the first set is the promise. Well behind it, there is one offer, with what each way out does to the
  * finish time; it comes back only after slipping a lot more. No rest gets shorter unless they choose it.
  */
-import { getInSec, repSec, switchSec } from './count.js';
+import { paceOf } from './count.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
@@ -30,7 +30,7 @@ const MOST = { set: 30, rest: 30, change: 60 };
 const PLAN_WEIGHT = 2;
 
 /** One set from the clock's zero to "done". */
-export const setSec = (s) => getInSec(s.ex) + s.reps * repSec(s.ex) * (s.side ? 2 : 1) + (s.side ? switchSec(s.ex) : 0) + RACK;
+export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? getIn + 2 : 0) + RACK; };
 const isChange = (from, next) => Boolean(from && next && from.ex !== next.ex && next.set === 1 && next.pair !== 'B');
 
 /** Seconds for a list of steps from its first set, by kind. @param {object[]} steps @param {object|null} [before] the step before the first */

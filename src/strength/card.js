@@ -209,7 +209,7 @@ export function poseOf(move, id) {
 }
 
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
-const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
+export const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
 
 /** Is the lifter on their back on this card (an inset says "lying down")? inset.lying, else a side pose leaning 80°+ that faces -x (the bench and floor poses; a push-up faces +x). */
 export function lyingOf(move, id) {
@@ -370,9 +370,10 @@ function arrowWords({ lines, at, end, shaft }, drawn) {
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
  * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
+ * clean: just the lift: no mark of how far to go. ringO: how much of the ring shows, 0 to 1, for one that comes and goes softly.
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], ringO = null, more = null, phase = null, clean = false } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -405,7 +406,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (depth && !clean && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   if (typeof more === 'function') P.push(...more(j));
   const big = mode !== 'full';
   const words = []; // arrow words: placed with the figure, kept at their size
@@ -421,7 +422,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
       else lines.forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * LINE], s: line, size: 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3, ...(ringO !== null && { o: ringO }) }));
   const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
   for (const l of loose) out.push(...arrowWords(l, out.slice(frame.length)));
   if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
@@ -448,7 +449,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
 // ---- as big as it gets -------------------------------------------------------
 
 /** How far a primitive reaches: [x0, y0, x1, y1]. */
-function reach(p) {
+export function reach(p) {
   const r = p.k === 'circle' ? p.r + (p.sw ?? 0) / 2 : (p.w ?? 0) / 2;
   if (p.k === 'rect') return [p.x, p.y, p.x + p.w, p.y + p.h];
   const pts = p.pts ?? (p.a ? [p.a, p.b] : p.at ? [p.at] : []);
@@ -511,7 +512,7 @@ function movingFrame(move, id, opts) {
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
   const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
   const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
-  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? ''].join('|');
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? '', opts.ringO ?? '', opts.clean ?? ''].join('|');
   if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
   return reel.frames.get(key);
 }

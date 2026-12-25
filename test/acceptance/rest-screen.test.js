@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { byId, html } from '../strength/page-dom.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.js';
-import { stillsOf } from '../../src/strength/teach.js';
+import { stepsOf } from '../../src/strength/teach.js';
 
 let current = null;
 globalThis.speechSynthesis = {
@@ -56,11 +56,14 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   }
   assert.match(text('next'), new RegExp(`^New lift: ${NEXT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
-  assert.equal($('stills').hidden, false);
-  assert.equal($('stills').childElementCount, stillsOf('db-bench').length + 1, 'the pictures, and one line under them for the lit one');
-  const lit = [...$('stills').children].filter((f) => f.dataset.lit === 'true');
-  assert.equal(lit.length, 1);
-  assert.equal([...$('stills').children].at(-1).textContent, stillsOf('db-bench')[[...$('stills').children].indexOf(lit[0])].say, 'its few words, not four captions at once');
+  assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
+  assert.equal($('steps').hidden, false);
+  const lit = () => [...$('steps').children].find((li) => li.dataset.on === 'true')?.textContent;
+  const seen = [];
+  for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { if (lit() && seen.at(-1) !== lit()) seen.push(lit()); await advance(1000); }
+  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: each step lit while the one figure shows it, in order, once');
+  assert.equal(lit(), undefined, 'then clean reps, the three steps beside them');
+  assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });
 

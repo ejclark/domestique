@@ -1,0 +1,94 @@
+/** The next lift as one figure (film.js) and its time (figure-clock.js): nothing jumps, nothing races, nothing goes back (Eric, Dec 25). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { filmFor, filmOf, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
+import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
+import { RepCount } from '../../src/strength/count.js';
+import { stepsNow } from '../../src/strength/teach.js';
+import { MOVES } from '../../src/strength/technique.js';
+
+const FPS = 30;
+/** The most any joint may move between two pictures, in the drawing's units: a person is about 160 tall. */
+const JUMP = 9;
+const PARTS = (j) => [j.head, j.shoulder, j.hip, ...['near', 'far'].flatMap((s) => [j[s].elbow, j[s].wrist, j[s].knee, j[s].ankle])].filter(Boolean);
+
+for (const id of Object.keys(MOVES)) {
+  test(`${id}: from standing to clean reps in one motion, no part of the body ever jumps`, () => {
+    const film = filmFor(id, { level: 1, room: Infinity });
+    let [was, box] = [null, null];
+    let worst = [0, 0];
+    for (let k = 0; k <= (film.sec + 8) * FPS; k += 1) {
+      const t = k / FPS;
+      const now = PARTS(film.joints(t));
+      if (was) now.forEach((p, i) => { const d = Math.hypot(p[0] - was[i][0], p[1] - was[i][1]); if (d > worst[0]) worst = [d, t]; });
+      const b = film.box(t);
+      if (box) assert.ok(Math.abs(b[2] / box[2] - 1) < 0.01, `the camera jumps at ${t.toFixed(2)} s`);
+      [was, box] = [now, b];
+    }
+    assert.ok(worst[0] <= JUMP, `a joint moves ${worst[0].toFixed(1)} between two pictures at ${worst[1].toFixed(2)} s`);
+  });
+}
+
+test('each step lights while the figure shows it, in order, long enough to read; then only clean reps', () => {
+  for (const id of ['db-bench', 'row', 'bodyweight-squat', 'curl', 'incline-press']) {
+    const film = filmFor(id, { level: 1, room: Infinity });
+    const seen = new Map();
+    for (let t = 0; t < film.sec + 6; t += 0.1) { const k = film.step(t); if (k >= 0) seen.set(k, (seen.get(k) ?? 0) + 0.1); }
+    assert.deepEqual([...seen.keys()], stepsNow(id, { level: 1, hidden: false }).map((_, k) => k), id);
+    for (const sec of seen.values()) assert.ok(sec > LOOK_SEC - 0.2, `${id}: a step shows for ${sec.toFixed(1)} s`);
+    assert.equal(film.step(film.sec + 0.1), -1);
+  }
+});
+
+test('the rest is never longer for it: less room, less film; known or sent away, clean reps only', () => {
+  const sec = (o) => filmFor('db-bench', { level: 1, room: Infinity, ...o }).sec;
+  const whole = sec({});
+  assert.ok(whole > 15 && whole < 25, `${whole}`);
+  assert.equal(sec({ room: 90 }), whole);
+  for (const room of [30, 25, 20, 15, 5]) assert.ok(sec({ room }) <= Math.max(0, room - REPS_AFTER_SEC), `${room} s of rest, ${sec({ room })} of film`);
+  assert.deepEqual([sec({ level: 3 }), sec({ hidden: true })], [0, 0]);
+  assert.ok(sec({ level: 2 }) < whole / 2 && sec({ level: 2 }) > 0);
+});
+
+test('sent away halfway: the figure finishes the move it is in, never jumps to the reps', () => {
+  const film = filmOf('db-bench', { lead: true, teach: 'all' });
+  for (let cut = 0; cut < film.sec; cut += 0.7) {
+    const short = film.without(cut);
+    assert.ok(short.sec <= film.sec);
+    assert.ok(Math.abs(short.at(cut) - film.at(cut)) < 1e-9, `at ${cut.toFixed(1)} s the figure moves by itself`);
+    for (let t = cut; t < short.sec + 3; t += 1 / FPS) assert.ok(Math.abs(short.at(t + 1 / FPS) - short.at(t)) < 0.06);
+  }
+});
+
+test('a stall is left out: the figure goes on from where it was, and the count, the number and the body stay together', () => {
+  const count = new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 });
+  const clock = new FigureClock((ms) => count.slip(ms));
+  let [now, was, most, frames] = [0, -1, 0, 0];
+  clock.frame(now);
+  const lag = [16, 16, 33, 900, 16, 90, 120, 16, 2500, 16, 16, 60, 400, 16];
+  for (let k = 0; k < 600; k += 1) {
+    now += lag[k % lag.length];
+    if (k % 5 === 0) clock.check(now - 1); // the page's own timer reads the count in between
+    clock.frame(now);
+    const { reps = 0, state } = count.view(now);
+    if (state !== 'follow') continue;
+    if (was >= 0) { assert.ok(reps >= was - 1e-9, `back from ${was} to ${reps}`); most = Math.max(most, (reps - was) * count.rep * 1000); }
+    was = reps;
+    frames += 1;
+  }
+  assert.ok(frames > 50 && most <= STALL_MS + 1, `the most it moved between two pictures: ${most.toFixed(0)} ms of the rep`);
+});
+
+test('a slow machine drops frames and keeps the pace; time in the background is no stall', () => {
+  const lost = [];
+  const clock = new FigureClock((ms) => lost.push(ms));
+  let t = 0;
+  clock.frame(0);
+  for (let k = 1; k <= 80; k += 1) t += clock.frame(k * 125);
+  assert.deepEqual([t, lost], [10000, []]);
+  clock.away();
+  assert.equal(clock.frame(500000), 0);
+  assert.deepEqual(lost, []);
+  assert.equal(clock.frame(500900), AFTER_MS);
+  assert.deepEqual(lost, [900 - AFTER_MS]);
+});
