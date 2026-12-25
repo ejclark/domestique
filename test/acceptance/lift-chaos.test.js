@@ -64,7 +64,8 @@ test('Q: I waited for the count, did two and stopped. Is that saved as a whole s
   const lead = getInSec('bw-squat');
   assert.ok(lead >= 5);
   assert.equal(after(lead + 6), true, 'two reps in: asked');
-  assert.equal(after(lead + 13 * 3), false, 'a whole set: not');
+  assert.equal(after(lead + 13 * 3), true, 'the count was at 9: asked, for whoever is faster than it says yes');
+  assert.equal(after(lead + 13 * 4 - 4 + 6), false, 'a whole set: not');
 });
 
 test('Q: It answers "2" when I say "two". Does the digit count, in every place a word would?', async () => {

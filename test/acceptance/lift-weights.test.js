@@ -56,7 +56,7 @@ for (const key of [null, 'k']) {
     await g.wait(3);
     await g.say("I'm going to lift twenty five");
     await g.wait(6);
-    assert.match(g.all(), /Bench press, 25 pounds each hand\. Warm up with 8 pounds each hand\./, 'said back');
+    assert.match(g.all(), /Bench press, 25 pounds each hand\. Warm up with 12\.5 pounds each hand\./, 'said back, and the warm-up follows it');
     let row = await lift(g, 'I did 8 of 10', 'two left');
     assert.deepEqual([row.ex, row.weight, row.reps, row.rir], ['db-bench', 25, 8, 2]);
     assert.deepEqual([g.session.next.weight, g.session.next.reps], [25, 8], 'the same again, not the plan’s ten');
@@ -96,7 +96,10 @@ test('Q: "I say it late." Between the warm-up and the first set, or with the bar
   assert.equal(g.session.next.kind, 'work');
   await g.say('going with 25');
   await g.wait(3);
-  assert.equal(g.session.next.weight, 25);
+  assert.deepEqual([g.session.next.kind, g.session.next.weight], ['warmup', 17.5], 'one more step up: 8 is too light to lead to 25');
+  assert.match(g.all(), /25 pounds each hand\. Warm up with 17\.5/);
+  for (let n = 0; n < 8 && !(g.session.phase === 'rest' && g.session.next.kind === 'work'); n++) { await g.say(g.session.phase === 'set' ? 'done' : 'ready'); await g.wait(10); }
+  assert.deepEqual([g.session.next.kind, g.session.next.weight], ['work', 25]);
   await g.say('ready');
   await g.say('ready'); // with rest left, the first only says it's set up
   await g.wait(1);

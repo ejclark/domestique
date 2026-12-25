@@ -235,7 +235,7 @@ const scenarios = [
     return week(l, { shots: 'sideways' });
   }),
   scenario('a day by voice', page, async (l) => {
-    await l.open(at(0), held({ buddy: true }));
+    await l.open(at(0), held({ buddy: true, usual: { at: at(0), weights: {} } })); // "not sure", said this morning
     await l.p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
     await l.open(at(0, 8));
     await l.p.tap('#start');
