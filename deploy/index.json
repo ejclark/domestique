@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e09e8bb",
+    "at": "2026-12-25T17:31:24.268Z",
+    "run": "51822049857",
+    "note": "Say so when a ride isn't being written down; Show the answer when the phone's voice can't say it; Break rides on purpose, in the tests and every night; +13 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9bcb246",
     "at": "2026-12-25T17:23:18.529Z",
     "run": "51821122129",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T06:50:08.788Z",
     "run": "51269184714",
     "note": "Move the Lab into Settings and take out Bars; Fix what a second reader found in the Lab's move; Log the reviews of the Lab's move. Look at screens: focus, focus (night), rest, rest (night), settings, settings (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab (new), lab (night) (new), lab-list, lab-list (night), lab-choice, lab-choice (night), group, group (night), focus-hr, focus-hr (night), free, free (night), track, track (night), dial, dial (night)."
-  },
-  {
-    "sha": "3c6252f",
-    "at": "2026-12-23T06:17:35.832Z",
-    "run": "51264229027",
-    "note": "Log the reviews of the sign-in button. Nothing to rate: docs/test/tooling only."
   }
 ]
