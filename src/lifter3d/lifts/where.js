@@ -1,6 +1,11 @@
 /** Where a lift's gear is at a moment, as numbers: shared by the page that draws it and the check that measures it. */
 import { add, sub, mul, unit, turn } from '../maths.js';
 
+/**
+ * The dumbbell you dial, with every plate on, as [radius, from, to] along the handle from the middle of the hand, metres (dial-stack.js of the gym). It keeps its
+ * length at every weight and its first plates are the widest, so it takes far more room than a fixed one: a lift must clear his legs with this one.
+ */
+export const DIALED = [[0.103, 0.079, 0.094], [0.098, 0.106, 0.123], [0.092, 0.1345, 0.1475], [0.085, 0.159, 0.167], [0.077, 0.179, 0.184], [0.052, 0.19, 0.21]];
 /** A hand holds a handle by its middle finger; the four fingers' middle is 11 mm toward the little one. Without it that finger sinks in the plate and he shows three. */
 export function whereIs(g, solved, k) {
   if (typeof g.at === 'function') return g.at(solved, k);

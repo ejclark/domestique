@@ -17,7 +17,7 @@ export default {
     const t = trunk(lean, { low: 1, high: -1, look: 0.45, breath, push, turn: -9 * gone + 4 * smooth(DOWN, 1, k), tip: -1.5 * hump(k / DOWN) ** 2 }), [x, y, over] = HIP(k), [ball, lift, heel] = step(k);
     const swing = 2.5 * hump(k / 0.6) ** 2 * (1 - 2 * push); // the weights trail him a little: forward as he goes back, back as he comes home
     return { hips: add(hipsAt([x, y], t.pelvis), [0, 0, over]), ...t, blades: riding(breath, { push }),
-      arms: { L: hangs('L', { swing: 0.5 + swing }), R: hangs('R', { swing, wide: 10 }) },
+      arms: { L: hangs('L', { swing: 0.5 + swing }), R: hangs('R', { swing, wide: 12 }) },
       legs: { L: frontLeg('L', 0, WIDE), R: backLeg('R', ball, mix(WIDE, WIDE + 0.008, gone), heel, lift) } };
   },
   camera: {},

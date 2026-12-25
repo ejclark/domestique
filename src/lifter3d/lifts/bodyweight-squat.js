@@ -4,7 +4,7 @@ import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, smo
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */
-const HIP = through([[0, [0.009, 0.924]], [0.1, [0.05, 0.8767]], [0.25, [0.086, 0.806]], [0.5, [0.129, 0.688]], [0.75, [0.16, 0.57]], [1, [0.185, 0.452]]]);
+const HIP = through([[0, [0.009, 0.924]], [0.1, [0.05, 0.8767]], [0.25, [0.086, 0.806]], [0.5, [0.129, 0.688]], [0.75, [0.16, 0.57]], [1, [0.19, 0.465]]]);
 /** Empty hands: fingers together and loosely bent, a little more toward the little finger, the thumb beside them. */
 const EASY = { bend: [[-4, 2, 2], [-2, 4, 3], [0, 7, 4], [3, 10, 6]], near: 0.9, thumb: [0.35, 0.45, 0.3] };
 export default {

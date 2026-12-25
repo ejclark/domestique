@@ -29,7 +29,7 @@ export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0
  */
 export const rounding = (f, bend = 11) => ({ low: mix(1, -0.55 * bend, smooth(0.15, 1, f)), high: mix(-1.5, 0.45 * bend - 1.5, smooth(0.15, 1, f)) });
 /** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
-export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
+export const hangs = (s, { swing = 0, wide = 10, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
 export { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
 
 /** Shoulders riding on the breath and the weight: they sink as it goes out, and the weights pull them down a touch as he drives. */
