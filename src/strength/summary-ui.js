@@ -27,7 +27,7 @@ const fact = (t) => {
 /** One lift: its name, what was done, what next time brings. */
 function liftRow(l, kit) {
   const load = el('span', 'st-load-mark');
-  load.innerHTML = loadSvg(l.last, kit);
+  load.innerHTML = l.last.load === 'body' ? '' : loadSvg(l.last, kit); // no weight in a list of weights: an empty place says it
   const next = el('span', 'st-lift-next');
   next.dataset.to = l.mark.to;
   next.innerHTML = markSvg(l.mark.to);

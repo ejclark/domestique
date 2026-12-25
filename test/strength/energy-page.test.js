@@ -69,3 +69,25 @@ test('not asked when nothing was done, of the made-up workout, or of one closed 
   $('open-done').click();
   assert.equal($('energy').hidden, true, 'its "right now" was three hours ago');
 });
+
+test('Q: I pressed End workout by mistake, and lifted on. Is the question still over my set, and does an old one delete anything?', () => {
+  $('again').click();
+  startWell(mock);
+  for (let i = 0; i < 3; i++) { $('done').click(); if (i < 2) for (let t = 0; t < 120; t++) mock.timers.tick(1000); }
+  assert.equal($('live').dataset.screen, 'rest');
+  $('finish').click();
+  assert.equal($('sure').hidden, false);
+  for (let t = 0; t < 120; t++) mock.timers.tick(1000); // the rest ran out, and the next set began
+  assert.deepEqual([$('sure').hidden, $('live').hidden, $('live').dataset.screen], [true, false, 'set']);
+  const open = storage.get(K.liftOpen);
+  finish(); $('again').click();
+  storage.set(K.liftOpen, open);
+  $('mark').click(); // the start screen again, with a workout left open on it
+  assert.equal($('open-lift').hidden, false);
+  $('open-drop').click();
+  assert.ok(storage.has(K.liftOpen), 'one press only asks');
+  $('sure-stay').click();
+  assert.equal($('open-lift').hidden, false);
+  $('open-drop').click(); $('sure-go').click();
+  assert.deepEqual([storage.has(K.liftOpen), $('open-lift').hidden, $('sure').hidden], [false, true, true]);
+});

@@ -26,9 +26,9 @@ export function stillWords(v, say = '') {
   const set = v.phase === 'set';
   return {
     title: 'Paused',
-    sub: `Nothing moved, so the clock stopped.${say ? ` Say “${say}”.` : ''}`,
+    sub: say ? `The clock stopped. Say “${say}”.` : 'Nothing moved, so the clock stopped.',
     go: ['Carry on', set ? 'This set again' : ''],
-    done: set ? ['I did this set', `All ${v.step.reps} reps`] : null,
+    done: set ? ['I did this set', `All ${v.step.reps} reps${v.step.side ? ' each side' : ''}`] : null,
     end: ['End workout', keptWord(v.setsDone)],
   };
 }
