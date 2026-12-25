@@ -14,7 +14,7 @@ export default {
   hold: { grip: 'down', press: 'feet' },
   checks: [
     { at: 1, measure: 'armToTorso', min: 45, max: 70, aim: 50, guards: 'joint', part: 'shoulder',
-      fault: 'elbows jammed against the ribs, or straight out in a T', why: 'A middle angle keeps the front of the shoulder easier than a T does, and more of the work on the chest than tucked elbows.',
+      fault: 'elbows jammed against the ribs, or straight out in a T', why: 'Straight out is what coaches and a shoulder clinic warn about. Jammed in, the backs of the upper arms take over.',
       backing: 'coaching', src: ['nasm-bench-elbow', 'nasm-incline', 'floor-press-clinic'] },
     { at: [0.4, 0.95], measure: 'armToTorso', min: 45, max: 90, guards: 'joint', part: 'shoulder',
       fault: 'the elbows swing in to the ribs or past a T on the way', why: 'The angle holds through the whole rep, not only at the bottom.', backing: 'ours', src: [] },
@@ -23,8 +23,8 @@ export default {
       backing: 'coaching', src: ['nasm-bench-elbow', 'nsca-lifting'] },
     { at: 1, measure: 'handDownTorso', min: 0.18, max: 0.42, aim: 0.37, guards: 'both', part: 'shoulder',
       fault: 'the weights come down over the belly or the neck', why: 'Beside the mid-chest the weight sits over the elbow and the chest takes it.', backing: 'coaching', src: ['ace-chest-press', 'nsca-lifting', 'hk-db-bench'] },
-    { at: 1, measure: 'elbowBehind', min: -4, max: 10, guards: 'joint', part: 'shoulder',
-      fault: 'far too deep, or stopped well short', why: 'Low enough for a light stretch, not a hang on the front of the shoulder.', backing: 'coaching', src: ['ace-chest-press', 'cleveland-bench'] },
+    { at: 1, measure: 'elbowBehind', min: -4, max: 10, guards: 'joint', part: 'shoulder and chest tendon',
+      fault: 'far too deep, or stopped well short', why: 'The bottom is where heavy benching tears the chest tendon, with the arm about 30 degrees behind the body. A light stretch is enough; 10 units is about 20 degrees.', backing: 'injury', src: ['pec-tear-cases', 'floor-press-clinic', 'cleveland-bench'] },
     { at: 0, measure: 'handDownTorso', min: -0.1, max: 0.1, guards: 'joint', part: 'face',
       fault: 'the weights end over the face', why: 'Over the shoulder joint a straight arm carries the weight; alone, nothing heavy hangs over the face.', backing: 'coaching', src: ['hk-db-bench', 'nasm-bench-elbow'] },
     { at: 0, measure: 'elbowBend', max: 20, guards: 'muscle', part: 'chest', fault: 'the rep stops short of straight arms', why: 'A full rep ends with the arms long.', backing: 'coaching', src: ['ace-chest-press', 'hk-db-bench'] },
@@ -38,6 +38,6 @@ export default {
     main: { view: 'side', shows: 'the slanted path, forearms upright, where the weight starts and ends' },
     second: { view: 'above', at: 1, shows: 'how far the elbows are out', why: 'From the side an elbow 50 degrees out and one jammed on the ribs look nearly the same, and it is the angle most worth getting right.' },
   },
-  differ: 'ACE allows elbows tucked (more triceps) or out (more chest); NASM and a shoulder surgeon set about 45 to 70 degrees. We take the middle. ACE ends near eye level, Human Kinetics over the shoulders; we end over the shoulders.',
-  honest: 'No trial has shown that any elbow angle causes fewer injuries. The range is coaching and clinic advice; one lab model of ten lifters measured load, not injury.',
+  differ: 'NASM says elbows 45 to 70 degrees out; a shoulder surgeon says 45 and not 90, for a floor press; ACE lets you tuck or flare by goal; Cleveland Clinic says whatever is comfortable. We take the middle. ACE ends near eye level, Human Kinetics over the shoulders; alone, we end over the shoulders.',
+  honest: 'No trial shows that any elbow angle hurts fewer people or grows more chest: in one held press 45 and 90 degrees gave the same force and chest effort. The one joint model (ten lifters, a light barbell) did not favor 45 over 70. The angle is a comfort and shoulder choice. Nobody has measured chest growth by depth.',
 };

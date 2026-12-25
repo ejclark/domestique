@@ -15,11 +15,11 @@
  */
 import { smooth } from './anatomy.js';
 import { path, brush, press } from './ink-brush.js';
+import { wrap } from './card.js';
+import { palmWords } from './ink-words.js';
 
-/** Words under the circle, by grip (grips.js). Said of the arm hanging, the moment the circle shows. */
-export const WORDS = { up: 'Palms forward', down: 'Knuckles forward', in: 'Palms face in', cup: 'Palms under' };
-/** The words for a lift's grip (grips.js gripOf), or '' when there is nothing to hold. */
-export const wordsFor = ({ grip, press: to } = {}) => (grip === 'down' && to ? (to === 'feet' ? 'Palms to your feet' : WORDS.up) : WORDS[grip] ?? '');
+/** Is there a hold to show? Empty hands, and hands flat or round a post, have none (grips.js). */
+export const shows = ({ grip } = {}) => ['up', 'down', 'in', 'cup'].includes(grip);
 
 /** The drawing space: at(a, b) places a point, k scales a width. */
 const space = ([x, y], r) => { const k = r / 27; return { k, at: (a, b) => [x + a * k, y + b * k] }; };
@@ -133,7 +133,7 @@ function shelf(p) {
  * [] when there is nothing to hold.
  */
 export function closeup({ grip, bar = false, band = false, press = null } = {}, [x, y], r = 27) {
-  if (!WORDS[grip]) return [];
+  if (!shows({ grip })) return [];
   const { at: up, k } = space([x, y], r);
   const at = press ? (a, b) => up(-a, -b) : up; // a press: the arm comes from below, and from in front you see the palm
   const p = { ...pen(at, k), k };
@@ -153,14 +153,15 @@ export function closeup({ grip, bar = false, band = false, press = null } = {}, 
 }
 
 /** Where a close-up may sit in the 200-wide picture: the corners and the middle of each side, words underneath. */
-const SPOTS = [[168, 38], [32, 38], [168, 92], [32, 92], [168, 140], [32, 140]];
+const SPOTS = [[168, 38], [32, 38], [168, 92], [32, 92], [168, 132], [32, 132]];
 /** The close-up and its words in the emptiest spot of a picture: far from every point of the figure and its kit (prims). */
-export function placeCloseup(told, prims, r = 26) {
-  if (!wordsFor(told)) return [];
+export function placeCloseup(id, told, prims, r = 26) {
+  if (!shows(told)) return [];
   const pts = prims.flatMap((p) => [...(p.pts ?? []), ...(p.a ? [p.a, p.b] : []), ...(p.k === 'circle' ? [p.at] : [])]);
   const room = ([x, y]) => Math.min(...pts.map(([a, b]) => Math.hypot(a - x, (b - y - 4) * 0.9)));
   const spot = SPOTS.reduce((best, s) => (room(s) > room(best) + 1 ? s : best));
-  const half = wordsFor(told).length * 2.6 + 5; // the words stay inside the card
+  const lines = [14, 16, 20].map((n) => wrap(palmWords(id), n)).find((l) => l.length < 3) ?? [];
+  const half = Math.max(0, ...lines.map((l) => l.length)) * 2.6 + 5; // the words stay inside the card
   const x = Math.min(Math.max(spot[0], half), 200 - half);
-  return [...closeup(told, spot, r), { k: 'text', at: [x, spot[1] + r + 11], s: wordsFor(told), size: 9, c: 'text', anchor: 'middle', weight: 800 }];
+  return [...closeup(told, spot, r), ...lines.map((s, i) => ({ k: 'text', at: [x, spot[1] + r + 11 + i * 10], s, size: 9, c: 'text', anchor: 'middle', weight: 800 }))];
 }

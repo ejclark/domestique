@@ -135,7 +135,7 @@ function gear(hold, j, { grip }) {
 
 /** Before the set, in the empty parts of the picture: the grip close up, and for squats and hinges the stance from the front. */
 function before(id, told, prims) {
-  const hands = placeCloseup(told, prims);
+  const hands = placeCloseup(id, told, prims);
   return [...hands, ...placeStance(id, [...prims, ...hands])];
 }
 

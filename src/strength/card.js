@@ -37,6 +37,7 @@
  * ring: body parts to circle, on a still or on a frame of the rep.
  */
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
+import { placeWords, roomFor } from './arrow-words.js';
 import { gripOf } from './grips.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
@@ -354,6 +355,14 @@ export function cardFrame(H, mist = false) {
   ];
 }
 
+/** An arrow's words at a small picture's bigger type, where there is room for them (arrow-words.js). */
+function arrowWords({ lines, at, end, shaft }, drawn) {
+  const [size, lead] = [15, 16];
+  const [w, h] = roomFor(lines, size, lead);
+  const [x, y] = placeWords([at[0] - (end ? w : 0), at[1] - size * 0.75, w, h], shaft, drawn);
+  return lines.map((s, i) => ({ k: 'text', at: [x, y + size * 0.75 + i * lead], s, size, c: 'cyan', anchor: 'start', weight: 800 }));
+}
+
 /**
  * A card as primitives. id: a card name or a rep frame 0..1.
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
@@ -396,18 +405,23 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   if (typeof more === 'function') P.push(...more(j));
+  const big = mode !== 'full';
   const words = []; // arrow words: placed with the figure, kept at their size
+  const loose = []; // on a small picture: words that find their own room, once all is drawn
   if (t === null && typeof more !== 'function') {
-    const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
-      P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
+      const shaft = arrow(a.a, a.b, { bow: a.bow ?? 0 });
+      P.push(...shaft);
       if (!a.label || mode === 'still') continue; // a step's arrow may carry no words; a still has its own
       const at = toCard(move, a.at);
-      a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
+      const lines = a.label.split('\n').filter(Boolean);
+      if (big) loose.push({ lines, at, end: a.anchor === 'end', shaft: scaled(move, shaft) });
+      else lines.forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * LINE], s: line, size: 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
   const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
   const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
+  for (const l of loose) out.push(...arrowWords(l, out.slice(frame.length)));
   if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
@@ -483,8 +497,29 @@ export function toSvg(p) {
   }
 }
 
+/** The frames of the lift now on the set screen, already drawn: a set is one rep over and over, and drawing it is the page's heaviest work. */
+const reel = { of: null, look: null, frames: new Map() };
+/** How far back a look's stroke and headband follow the movement, in seconds (ink-cloth.js). */
+const TRAILS = [0.13, 0.26, 0.5];
+
+/** A moving frame, kept for the rest of the set: the same place in the rep, reached the same way, is the same picture. */
+function movingFrame(move, id, opts) {
+  const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0, opts.box ?? ''].join('|');
+  if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
+  const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
+  const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? ''].join('|');
+  if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
+  return reel.frames.get(key);
+}
+
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
+  const moving = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && !opts.more;
+  return moving ? movingFrame(move, id, opts) : drawSvg(move, id, opts);
+}
+
+function drawSvg(move, id, opts) {
   const mode = opts.mode ?? 'full';
   const H = mode === 'full' && typeof id !== 'number' ? fullH(move) : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);

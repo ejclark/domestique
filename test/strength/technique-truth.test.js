@@ -14,10 +14,12 @@ import { readFileSync } from 'node:fs';
 import '../../src/strength/look.js';
 import { MOVES } from '../../src/strength/technique.js';
 import { SHEETS, SOURCES, WAITING } from '../../src/strength/technique-sheets/index.js';
-import { arm } from '../../src/strength/figure.js';
-import { dumbbell } from '../../src/strength/figure.js';
-import { misses, gaps } from './technique-truth.js';
+import { LISTS } from '../../src/strength/technique-sheets/sources/index.js';
+import { arm, dumbbell } from '../../src/strength/figure.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { misses, gaps, moments } from './technique-truth.js';
 import { MEASURES, picture, handleOf } from './technique-measure.js';
+import { RIGHT } from './technique-right.js';
 
 const DEBT = JSON.parse(readFileSync(new URL('technique-debt.json', import.meta.url), 'utf8'));
 const key = (m) => `${m.lift}: ${m.check}`;
@@ -42,6 +44,54 @@ test('the list of drawings to put right only shrinks', () => {
 
 test('a sheet names its phases, its views, what each check protects and what backs it', () => {
   for (const s of Object.values(SHEETS)) assert.deepEqual(gaps(s, SOURCES, MOVES[s.id]), []);
+});
+
+const KINDS = ['growth', 'strength', 'injury', 'load', 'activity', 'motion', 'coaching'];
+const MUSCLES = ['back', 'shoulders', 'rear-delts', 'chest', 'biceps', 'triceps', 'forearms', 'core', 'lower-back', 'quads', 'hamstrings', 'glutes', 'adductors', 'calves'];
+
+test('every source a sheet or an answer names says who, where, what, and what kind of proof it is', () => {
+  const used = new Set(Object.values(SHEETS).flatMap((s) => [...s.checks, ...s.ask, ...s.map.load, s.map].flatMap((x) => x.src ?? [])));
+  for (const id of used) {
+    const s = SOURCES[id];
+    assert.ok(s?.who && s.says.length > 40 && /^https:\/\//.test(s.url), id);
+    assert.ok(KINDS.includes(s.kind), `${id}: kind ${s.kind}`);
+  }
+  const ids = LISTS.flatMap((l) => Object.keys(l));
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i || !used.has(id)), [], 'named twice, or never used');
+});
+
+test('no answer or check claims a better kind of proof than its sources hold', () => {
+  for (const s of Object.values(SHEETS)) {
+    for (const x of [...s.checks.map((c) => ({ what: c.fault, sure: c.backing, src: c.src })), ...s.ask.map((a) => ({ what: a.ask, sure: a.sure, src: a.src }))]) {
+      if (['ours', 'none'].includes(x.sure)) continue;
+      assert.ok(x.src.some((id) => SOURCES[id].kind === x.sure), `${s.id}: "${x.what}" says ${x.sure}, its sources are ${x.src.map((id) => SOURCES[id].kind)}`);
+    }
+  }
+});
+
+test('an answered question says what moves, what it did to the sheet, and points at a check or a view that is there', () => {
+  for (const s of Object.values(SHEETS)) {
+    assert.ok(s.ask.length >= 6, `${s.id}: ${s.ask.length} questions`);
+    for (const a of s.ask) {
+      const who = `${s.id}: ${a.ask}`;
+      assert.match(a.ask, /^What if .+\?$/, who);
+      assert.ok(['better', 'same', 'worse'].includes(a.job) && a.answer.length > 30, who);
+      for (const m of [...a.gains, ...a.loses]) assert.ok(MUSCLES.includes(m), `${who}: muscle ${m}`);
+      const [did, measure] = a.did.split(':');
+      assert.ok(['check', 'view', 'words', 'nothing'].includes(did), who);
+      if (did === 'check') assert.ok(s.checks.some((c) => c.measure === measure), `${who}: no check on ${measure}`);
+      if (did === 'view') assert.ok(s.views.second, `${who}: no second view`);
+    }
+  }
+});
+
+test('the muscles a sheet maps are the ones the week counts', () => {
+  for (const s of Object.values(SHEETS)) {
+    const ex = EXERCISES[s.id];
+    for (const m of ex.muscles) assert.ok(s.map.main.includes(m), `${s.id}: the week counts ${m} as main, the sheet does not`);
+    for (const m of ex.also) assert.ok([...s.map.main, ...s.map.helpers].includes(m), `${s.id}: the week counts ${m} as a helper, the sheet does not`);
+    for (const m of [...s.map.main, ...s.map.helpers, ...s.map.steady]) assert.ok(MUSCLES.includes(m), `${s.id}: muscle ${m}`);
+  }
 });
 
 // ---- the ruler reads true ------------------------------------------------------------------
@@ -81,13 +131,58 @@ test('both faults Eric saw on the bench press are caught', () => {
   assert.ok(missed(bench({ hold: (j) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist) }) })).has('handleOffAcross at 0 to 1'), 'fully lengthwise');
 });
 
-test('a bench press drawn right passes at the bottom, and each planted fault is named', () => {
-  const E = [108, 133.8];
-  const W = [108, 106.8];
-  const good = missed(bench({ wrist: W, elbow: E, hold: across }));
-  for (const c of ['armToTorso at 1', 'handDownTorso at 1', 'elbowBehind at 1', 'handleOffAcross at 0 to 1', 'handDownTorso at 0']) assert.ok(!good.has(c), `${c} is right`);
-  assert.ok(missed(bench({ wrist: [125, 101], elbow: [125, 128], hold: across })).has('armToTorso at 1'), 'a T');
-  assert.ok(missed(bench({ wrist: [108, 122], elbow: [108, 145], hold: across })).has('elbowBehind at 1'), 'hanging deep');
-  assert.ok(missed(bench({ wrist: [92, 112], elbow: E, hold: across })).has('foreOffUpright at 0 to 1'), 'forearm tipped');
-  assert.ok(missed(bench({ start: [148, 79], hold: across })).has('handDownTorso at 0'), 'over the face');
+test('a lift drawn right passes its whole sheet', () => {
+  for (const [id, m] of Object.entries(RIGHT)) assert.deepEqual(misses(m, SHEETS[id]).filter((x) => !x.check.startsWith('second view')).map((x) => `${id}: ${x.check} reads ${x.reads}, wants ${x.wants}`), []);
+});
+
+test('every check can fail: some drawing of some lift breaks it', () => {
+  const all = Object.values(MOVES).flatMap((m) => [0, 0.5, 1, 'mistake'].map((at) => picture(m, at)));
+  const free = ['heelUp', 'kneeOverFoot']; // no drawing does: planted below
+  for (const s of Object.values(SHEETS)) for (const c of s.checks) {
+    if (free.includes(c.measure)) continue;
+    const hit = all.some((p) => ['near', 'far'].some((side) => { const v = MEASURES[c.measure](p, side); return v < (c.min ?? -Infinity) || v > (c.max ?? Infinity); }));
+    assert.ok(hit, `${s.id}: nothing ever breaks ${c.measure}`);
+    assert.ok(moments(c.at, MOVES[s.id]).length, s.id);
+  }
+});
+
+/** A right-drawn lift with its poses changed: the checks it then misses. */
+function spoiled(id, change) {
+  const m = RIGHT[id];
+  const cards = Object.fromEntries(Object.entries(m.cards).map(([k, c]) => [k, c?.pose ? { ...c, pose: change(structuredClone(c.pose), k) ?? c.pose } : c]));
+  return new Set(misses({ ...m, cards }, SHEETS[id]).map((x) => x.check));
+}
+const far = (k) => k === 'bottom' || k === 'top';
+const arms = (p, fn) => { for (const s of ['near', 'far']) fn(p.arms[s]); return p; };
+const by = (pt, d) => { pt[0] += d[0]; pt[1] += d[1]; };
+
+test('planted on a right bench press: a T, hanging deep, a tipped forearm, over the face, over the belly', () => {
+  const low = (d, e = d) => (p, k) => (k === 'bottom' ? arms(p, (a) => { by(a.wrist, d); by(a.elbow, e); }) : p);
+  assert.ok(spoiled('db-bench', low([17, -6])).has('armToTorso at 1'), 'a T');
+  assert.ok(spoiled('db-bench', low([0, 12])).has('elbowBehind at 1'), 'deep');
+  assert.ok(spoiled('db-bench', low([-16, 4], [0, 0])).has('foreOffUpright at 0 to 1'), 'forearm');
+  assert.ok(spoiled('db-bench', low([-10, 0])).has('handDownTorso at 1'), 'belly');
+  assert.ok(spoiled('db-bench', (p, k) => (k === 'start' ? arms(p, (a) => { by(a.wrist, [22, 6]); by(a.elbow, [10, 2]); }) : p)).has('handDownTorso at 0'), 'face');
+});
+
+test('planted: knees that cave in on the front panel, an arm whose depth does not add up', () => {
+  const p = picture(MOVES['bodyweight-squat'], 1);
+  const front = structuredClone(p.front);
+  front.near.knee[0] -= 10;
+  assert.ok(MEASURES.kneeOverFoot({ ...p, front }, 'near') < -0.2);
+  const m = MOVES['db-bench'];
+  const long = { ...m.cards.bottom.pose, arms: { near: { ...arm([108, 107], -1), elbow: [90, 150], free: true }, far: m.cards.bottom.pose.arms.far } };
+  assert.ok(misses({ ...m, cards: { ...m.cards, bottom: { ...m.cards.bottom, pose: long } } }, SHEETS['db-bench']).some((x) => x.check.startsWith('limbOff')));
+});
+
+test('planted on the other four: tipping back, heels up, a half squat, a heaved row, a wide pull, a swung curl, a half curl', () => {
+  assert.ok(spoiled('bodyweight-squat', (p, k) => { if (k === 'bottom') by(p.hip, [-6, 0]); return p; }).has('balance at 0 to 1'));
+  assert.ok(spoiled('bodyweight-squat', (p, k) => { if (k === 'bottom') for (const s of ['near', 'far']) { p.legs[s].foot = 30; by(p.legs[s].ankle, [0, -6]); } return p; }).has('heelUp at 0 to 1'));
+  assert.ok(spoiled('bodyweight-squat', (p, k) => { if (k === 'bottom') by(p.hip, [6, -16]); return p; }).has('thighOverLevel at 1'));
+  assert.ok(spoiled('row', (p, k) => { if (k === 'top') p.lean = 56; return p; }).has('torsoSway at 0 to 1'));
+  assert.ok(spoiled('row', (p, k) => { if (k === 'top') by(p.arms.near.wrist, [16, -6]); return p; }).has('handDownTorso at 1 (near)'), 'to the armpit');
+  assert.ok(spoiled('row', (p, k) => { if (far(k) || k === 'start') p.upper = p.lean + 18; return p; }).has('backBend at 0 to 1'), 'round back');
+  assert.ok(spoiled('curl', (p, k) => { if (far(k)) p.lean = -12; return p; }).has('torsoSway at 0 to 1'));
+  assert.ok(spoiled('curl', (p, k) => { if (k === 'start') arms(p, (a) => by(a.wrist, [14, -6])); return p; }).has('elbowBend at 0'));
+  assert.ok(spoiled('incline-press', (p, k) => (k === 'bottom' ? arms(p, (a) => { by(a.wrist, [-13, 1]); by(a.elbow, [-13, 1]); }) : p)).has('handDownTorso at 1'));
 });

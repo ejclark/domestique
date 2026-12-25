@@ -13,6 +13,7 @@
  */
 import { SEG, FLOOR, worn } from '../../src/strength/figure.js';
 import { FRONT } from '../../src/strength/figure-views.js';
+import { STANCES, stanceJoints } from '../../src/strength/ink-stance.js';
 import { gripOf } from '../../src/strength/grips.js';
 import { cardOf, farCard, jointsOf, isSetup } from '../../src/strength/card.js';
 import { GEAR } from '../../src/strength/rig.js';
@@ -31,7 +32,8 @@ const hidden = (drawn, length) => { const o2 = length ** 2 - drawn ** 2; return 
 
 /**
  * The body in three directions, from solved joints (figure.js joints() or figure-views.js frontJoints()).
- * An upper arm is taken to point out from the body and a forearm back in, unless the drawing says (side.out: { elbow, hand }).
+ * An upper arm is taken to point out from the body and a forearm back in, unless the pose was solved in depth and says so
+ * (side.z: { elbow, wrist }, figure.js openArm).
  */
 export function solid(j) {
   const front = j.view === 'front';
@@ -45,7 +47,7 @@ export function solid(j) {
     };
     const upper = seg(front ? s.shoulder : j.shoulder, s.elbow, SEG.upper, { f: 1, o: 1 });
     const fore = seg(s.elbow, s.wrist, SEG.fore, { f: 1, o: -1 });
-    if (s.out && !front) { upper[2] = s.out.elbow; fore[2] = s.out.hand - s.out.elbow; }
+    if (s.z && !front) { upper[2] = s.z.elbow; fore[2] = s.z.wrist - s.z.elbow; }
     const thigh = seg(front ? s.hip : j.hip, s.knee, SEG.thigh, { f: 1, o: 1 });
     const shin = seg(s.knee, s.ankle, SEG.shin, { f: -1, o: 0 });
     return { upper, fore, hand: upper.map((x, i) => x + fore[i]), thigh, shin };
@@ -135,7 +137,7 @@ export const MEASURES = {
   kneeBend: ({ S }, s) => between(S[s].thigh, S[s].shin),
   hipBend: ({ S }, s) => 180 - between(S.torso, S[s].thigh),
   /** Thigh off level: + the hip is still higher than the knee, under 0 it has gone below. */
-  thighOverLevel: ({ S }, s) => -Math.asin(S[s].thigh[1] / size(S[s].thigh)) * -D,
+  thighOverLevel: ({ S }, s) => -Math.asin(S[s].thigh[1] / size(S[s].thigh)) * D,
   /** Shin tipped forward over the foot. */
   shinLean: ({ S }, s) => Math.atan2(-S[s].shin[0] * S.face, -S[s].shin[1]) * D,
   /** Heel off what the toes stand on. */
@@ -150,6 +152,16 @@ export const MEASURES = {
   handsApart: ({ S }) => (S.front ? Math.abs(S.j.near.wrist[0] - S.j.far.wrist[0]) / (2 * FRONT.shoulder) : NaN),
 };
 
+/** Readings of the front panel (ink-stance.js), for what a side view hides. NaN for a lift with no panel. */
+Object.assign(MEASURES, {
+  /** The knee over the foot, from the front: 0 over the ankle, 1 over the toes, under 0 caving in. */
+  kneeOverFoot: ({ front }, s) => (front ? (front[s].knee[0] - front[s].ankle[0]) / (front[s].toe[0] - front[s].ankle[0]) : NaN),
+  /** Feet from each other, in widths between the shoulder joints. */
+  feetApart: ({ front }) => (front ? (front.near.ankle[0] - front.far.ankle[0]) / (front.near.shoulder[0] - front.far.shoulder[0]) : NaN),
+  /** Does a limb keep its length once its depth is counted? Units it is off by. */
+  limbOff: ({ S }, s) => (S.front ? NaN : Math.max(Math.abs(size(S[s].upper) - SEG.upper), Math.abs(size(S[s].fore) - SEG.fore))),
+});
+
 const HELD = { near: [], far: [] };
 /** What a card or a rep frame (0..1) shows: the body, and the weight as drawn in each hand. first: the rep's first frame. */
 export function picture(move, id, { loads = 0 } = {}) {
@@ -159,5 +171,5 @@ export function picture(move, id, { loads = 0 } = {}) {
   const drawn = (cardOf(move, key).hold ?? move.hold)(j, isSetup(key) ? 'setup' : key, { loop: t !== null });
   const load = { ...HELD, ...(worn() && j.view !== 'front' ? worn().gear(drawn, j, gripOf(move.id)) : drawn) };
   if (load.over) load.near = [...load.near, ...load.over];
-  return { S: solid(j), first: solid(jointsOf(move, 0)), load, loads };
+  return { S: solid(j), first: solid(jointsOf(move, 0)), front: STANCES[move.id] ? stanceJoints(move.id) : null, load, loads };
 }

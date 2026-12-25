@@ -5,6 +5,7 @@
  * misses(move, sheet) -> [{ lift, check, guards, part, fault, reads, wants, at }], worst reading of each check, [] when all hold.
  */
 import { MEASURES, picture, solid, between } from './technique-measure.js';
+import { STANCES } from '../../src/strength/ink-stance.js';
 import { gripOf } from '../../src/strength/grips.js';
 import { backCard, cardsOf, farCard, jointsOf } from '../../src/strength/card.js';
 import { BACK_T } from '../../src/strength/teaching/index.js';
@@ -24,10 +25,13 @@ const round = (v) => Math.round(v * (Math.abs(v) < 3 ? 100 : 1)) / (Math.abs(v) 
 export const nameOf = (c) => `${c.measure} at ${Array.isArray(c.at) ? c.at.join(' to ') : c.at}${c.side ? ` (${c.side})` : ''}`;
 const range = ({ min, max }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
 
+/** True of every lift: an arm solved in depth is still an arm's length (the far one is nudged off its shoulder on purpose, for depth). */
+const EVERY = [{ at: [0, 1], measure: 'limbOff', max: 0.6, side: 'near', guards: 'joint', part: 'arm', fault: 'an arm longer or shorter than an arm' }];
+
 export function misses(move, sheet, { loads = 0 } = {}) {
   const out = [];
   const add = (check, more) => out.push({ lift: move.id, check, ...more });
-  for (const c of sheet.checks) {
+  for (const c of [...sheet.checks, ...EVERY]) {
     let worst = null;
     let read = 0;
     for (const at of moments(c.at, move)) {
@@ -41,13 +45,16 @@ export function misses(move, sheet, { loads = 0 } = {}) {
       }
     }
     const about = { guards: c.guards, part: c.part, fault: c.fault, wants: range(c) };
-    if (!read) add(nameOf(c), { ...about, reads: 'nothing: this picture cannot show it', at: c.at });
+    if (!read && !EVERY.includes(c)) add(nameOf(c), { ...about, reads: 'nothing: this picture cannot show it', at: c.at });
     else if (worst) add(nameOf(c), { ...about, reads: `${round(worst.v)} (${worst.side} side)`, at: typeof worst.at === 'number' ? round(worst.at) : worst.at });
   }
   // the hands: the drawn grip is the one the sheet names
   const g = gripOf(move.id);
   const want = sheet.hold ?? {};
   if (g.grip !== want.grip || (want.press ?? g.press) !== g.press) add('grip', { guards: 'joint', part: 'wrist', fault: 'the hand holds it another way than the words say', reads: `${g.grip} ${g.press ?? ''}`.trim(), wants: `${want.grip} ${want.press ?? ''}`.trim(), at: 'every picture' });
+  // the second view a sheet asks for is drawn: from above on the same joints (above.js), from the front on the panel (ink-stance.js)
+  const two = sheet.views.second;
+  if (two && !(two.view === 'above' ? move.second && jointsOf(move, 1).near.z : STANCES[move.id])) add(`second view: ${two.view}`, { guards: 'both', part: 'the picture', fault: `it hides ${two.shows}`, reads: 'not drawn', wants: `a view from ${two.view === 'above' ? 'above' : 'the front'}`, at: two.at });
   // the Don't card shows its fault
   if (sheet.dont && move.cards.mistake) {
     const p = picture(move, 'mistake', { loads });
@@ -88,7 +95,7 @@ export function gaps(sheet, sources, move) {
     if (!c.fault || !c.why || !c.part) no(`${n}: no fault, reason or body part`);
     for (const s of c.src) if (!sources[s]) no(`${n}: no source ${s}`);
     if (c.backing === 'ours') continue;
-    const who = new Set(c.src.map((s) => sources[s]?.url && new URL(sources[s].url).host));
+    const who = new Set(c.src.map((s) => sources[s] && (sources[s].kind === 'coaching' ? new URL(sources[s].url).host : s))); // two pages of one body are one voice; two studies are two
     if (!c.src.length) no(`${n}: names no source and is not marked ours`);
     else if (c.guards !== 'muscle' && who.size < 2 && !c.one) no(`${n}: a joint check on one source, and no reason why (one)`);
   }

@@ -15,23 +15,26 @@
  * card's fix is about the press path.
  */
 import { bench, dumbbell, leg, arm, blend, add, arrow, ghost } from '../figure.js';
-import { overShoulder, kneesUp, kneeDrive, mini, feetUp, inFront } from '../figure-presses.js';
+import { overShoulder, pressed, across, kneesUp, kneeDrive, mini, feetUp, inFront } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
 const lying = (near, far, more = {}) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
-// dumbbells: the near one bright, the far one dim and set a little up and back (depth)
-const DEPTH = [5, -2];
-const pair = (j) => ({
-  near: dumbbell(j.near.wrist, { deg: -28, scale: 0.8 }),
-  far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }),
-});
+/**
+ * The numbers both views are drawn from (the lift-technique job's bench sheet, Dec 24): the upper arm 50° from the
+ * torso at the bottom (45 to 70 is right, 90 is not), up to 20° below the shoulder; the handle across the body.
+ */
+export const PRESS = { open: 50, dip: 12, turn: 10, room: [45, 70] };
+// palms to the feet, turned in a little: the dumbbells lie across the lifter, so side-on you see their ends
+const pair = (j) => ({ near: across(j.near.wrist, PRESS), far: across(j.far.wrist, { ...PRESS, faint: true }) });
 const top = overShoulder(lying([0, 0], [0, 0]));
-const start = lying(top, add(top, [4, 0]));
+const flat = lying([0, 0], [0, 0]);
+const start = pressed(flat, 0, PRESS);
 // a straight arm tipped about 25° toward the head (shoulder at 126, 128)
 const tipped = (a) => [126 + 54.5 * Math.sin(a), 128 - 54.5 * Math.cos(a)];
 const DRIFT = tipped(0.44);
-const bottom = lying([100, 110], add([100, 110], DEPTH));
+// elbows out from the sides, so the weights come down beside the mid-chest, not over the stomach
+const bottom = pressed(flat, 1, PRESS);
 // seated on the bench end, facing left, dumbbells upright on the thighs
 const seated = {
   face: -1, hip: [76, 130], lean: 10, head: 0,
@@ -68,6 +71,7 @@ export default {
   sources: [],
   kit: () => bench(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
+  second: { ...PRESS, pad: BENCH }, // seen from above as well (above.js)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r7): three full-size steps. Round 10's riders
@@ -81,7 +85,7 @@ export default {
         { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit on the end, dumbbells on your thighs',
           cues: [{ word: 'Dumbbells\non thighs', part: 'hands', at: [6, 50] }, { word: 'Sit on\nthe end', part: 'hips', at: [124, 150] }] },
         { pose: kick, say: 'Hold both tight. Lie back and kick the right knee up so that dumbbell rides to your chest, then the left',
-          hold: (j) => ({ near: [], far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }) }),
+          hold: (j) => ({ near: [], far: across(j.far.wrist, { ...PRESS, faint: true }) }),
           extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }),
           cues: [{ word: 'Knee kicks it\nto chest', part: 'knee', at: [4, 46] }, { word: 'Then the\nleft knee', part: 'knee', side: 'far', at: [96, 156] }],
           arrows: [{ a: [58, 132], b: [64, 108], bow: -3, label: '', at: [0, 0] }] },
@@ -98,9 +102,9 @@ export default {
     },
     bottom: {
       pose: bottom,
-      depthAt: { x0: 84, x1: 122, y: 110 },
+      depthAt: { x0: bottom.arms.near.wrist[0] - 16, x1: bottom.arms.near.wrist[0] + 22, y: bottom.arms.near.wrist[1] },
       cues: [{ word: 'Beside\nmid-chest', part: 'hands', at: [6, 50] }, { word: 'Wrist over\nelbow', part: 'elbow', at: [6, 92] }],
-      inset: { above: 45, wrong: 90, at: INSET_AT, label: '✓ elbows 45°' },
+      inset: { above: PRESS.open, wrong: 90, at: INSET_AT, label: `✓ elbows ${PRESS.open}°` },
     },
     up: {
       pose: blend(start, bottom, 0.45),
@@ -120,7 +124,7 @@ export default {
       // arms straight but tipped toward the head: the dumbbells end over the face
       pose: lying(DRIFT, add(tipped(0.36), [0, -1])),
       // the right finish: a ghost dumbbell over the shoulders; the wrong path drifts on past it
-      behind: () => ghost(dumbbell(top, { deg: -28, scale: 0.8 })),
+      behind: () => ghost(across(top, PRESS)),
       extra: () => [...arrow([120, 52], [146, 60], { c: 'amber', w: 3, dash: [4, 3] })],
     },
   },
