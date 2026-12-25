@@ -52,6 +52,7 @@ test('two weeks through the real page and through the season leave the same weig
       later(1000);
       if (!warm) {
         const o = odd(n++);
+        if ((o.short || o.says !== null) && $('ask').hidden && !$('set-was').hidden) { $('set-was').click(); later(1000); } // a set that went to plan is not asked about: they open it to put it right
         const less = extra.find((e) => e.dataset.adj === 'reps' && Number(e.dataset.by) < 0);
         for (let x = 0; x < o.short; x++) less.click();
         if (o.says !== null) $('rir-row').children[o.says].click();
