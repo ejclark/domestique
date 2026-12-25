@@ -26,6 +26,9 @@ when the tests took 10 s; they take 55 to 95 s now. The check after a deploy ope
 - Only the strip check: the other twelve paths take no longer, since they run side by side.
 
 ## Consequences
+- Dec 25: on a pull request the two now run on a machine each, and `test` passes only when both do. By then 2,960 tests and
+  38 paths shared four cores: 160 to 230 s on most machines, over 330 s on two of about ten, with nothing wrong. It adds
+  no wait there. The ship job still runs them side by side, for the reason above, and has the same slow machines to fear.
 - Measured on its own pull request: the job took 100 s with the end-to-end check beside the tests, 100 s before without it.
 - Six pages open at a time, not all sixteen: beside the tests on a slow runner two timed out before their page had opened. On one
   core, sixteen at once failed 15 of 16 and six at a time passes all; on a free machine six is also faster (29 s against 37 s).

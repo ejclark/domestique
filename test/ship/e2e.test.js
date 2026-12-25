@@ -28,6 +28,9 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   assert.ok(onPr.length, 'no workflow tests pull requests');
   for (const [f, t] of onPr) assert.match(t.split('\n  ship:')[0], /npm run -s e2e -- --require/, `${f} tests pull requests without the end-to-end check`);
   assert.ok(ship.indexOf('e2e.rc" 2>/dev/null)" = 0 ]') < ship.indexOf('name: Deploy\n'), 'the verdict is read before the deploy');
+  const gate = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8').split('\n  test:')[1].split('\n  ship:')[0];
+  assert.match(gate, /needs: \[unit, e2e\]/, 'the one check that has to pass waits for both');
+  assert.match(gate, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
 });
 
 const get = (url, path) => new Promise((resolve) => request(new URL(url), { path }, (res) => {

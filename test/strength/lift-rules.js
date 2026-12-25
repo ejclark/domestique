@@ -140,7 +140,7 @@ export function liftFaults(m, list) {
   if (!front) for (const s of ['near', 'far']) {
     const low = (f) => Math.max(f.j[s].toe[1], f.j[s].heel[1]);
     const drop = (f) => (f.j.hip[1] - rep[0].j.hip[1]) / ((rep.at(-1).j.hip[1] - rep[0].j.hip[1]) || 1);
-    const down = (f) => low(f) > FLOOR - 6;
+    const down = (f) => low(f) > FLOOR - 6 || (m.supports ?? []).some((b) => !b.hang && f.j[s].toe[0] >= b.x0 && f.j[s].toe[0] <= b.x1 && low(f) > b.y - 6); // on the floor, or on what the lift stands on
     const total = rep.at(-1).j.hip[1] - rep[0].j.hip[1];
     if (total > 15 && rep.some((f) => !down(f)) && down(rep[0]) && down(rep.at(-1))) {
       const land = rep.findLastIndex((f) => !down(f)) + 1;

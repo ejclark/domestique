@@ -114,4 +114,5 @@ What gets easier, what gets harder, what to watch.
 | [0081](0081-the-coach-warns-and-the-lifter-decides.md) | The coach names a big step before it is taken and the lifter decides; what hurts is asked at Start and stays on the phone | accepted to build, not live |
 | [0087](0087-a-drawing-is-held-to-a-technique-sheet.md) | Every lift drawing is measured against a sourced technique sheet; a wrong one, or a lift with no sheet, fails the tests | proposed |
 | [0086](0086-rule-changes-meet-a-whole-season.md) | A change of lifting rules meets a whole season of made-up lifters, through the app's own files; it can show a rule breaks, never that anyone gets stronger | accepted, in draft |
+| [0083](0083-no-lifting-screen-ships-unseen.md) | No lifting screen ships that no critic has looked at: a receipt per version, checked by plain code in the push tool and CI | accepted, look again Jan 14 |
 | [0088](0088-the-big-screen-is-handed-things-and-holds-still.md) | The TV page takes what it is handed by a call or a file, never an address; what comes by itself waits in line | accepted, in draft |
