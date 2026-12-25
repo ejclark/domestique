@@ -15,7 +15,7 @@ import { moveFor } from './technique.js';
 import { cardSvg, farCard, backCard, repBox, repPhase, jointsOf, viewOf, PIC } from './card.js';
 import { wayIn, wayFrame, waySvg, STEP_S } from './getin.js';
 import { fromStart } from './leadin.js';
-import { turned } from './turned.js';
+import { turned, SWINGS } from './turned.js';
 import { passage, wayBox, onCard } from './passage.js';
 
 /** Our own numbers, seconds: standing still before it starts, the slow way from one end of the rep to the other, and a look at each point. */
@@ -46,9 +46,9 @@ function pointsOf(ex, move, core) {
  *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
  * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0 } = {}) {
+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS } = {}) {
   const pass = from && passage(from, ex, down);
-  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2 }));
+  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing }));
   const move = moveFor(ex);
   if (!move) return null;
   const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
@@ -82,7 +82,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
     return keys - n + i + lerp(x - i, ease(x - i), 0.6);
   };
   /** How far the camera has gone round to the feet, 0 to 1: round on the way down to what only shows from there, back on the next move. */
-  const round = turned(move);
+  const round = swing ? turned(move) : null;
   const turnAt = (s) => {
     const k = legs.findIndex((l) => s < l.t2);
     if (!round || k < 0 || s < inSec) return 0;
@@ -96,7 +96,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   const spin = (s) => round.over(at(s), turnAt(s), { sec: s, phase: (q) => at(Math.max(q, inSec)) });
   const box = (s) => (turnAt(s) ? spin(s).box(flat(s)) : flat(s)).map((v) => v.toFixed(2)).join(' ');
   return {
-    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing }),
     step: (s) => legAt(s)?.step ?? -1,
     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),
