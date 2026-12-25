@@ -867,7 +867,7 @@ function draw() {
   $('done').hidden = !isSet;
   const b = run.buddy ? buddy.view() : null;
   const ask = askUp(v, b) && !question ? vm.ask : null;
-  const ahead = vm.screen === 'rest' && (!ask || wide() || lesson); // a lift to set up is in the picture from the first second
+  const ahead = vm.screen === 'rest' && (!ask || wide() || lesson || run.free); // a lift to set up is in the picture from the first second
   figure(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)

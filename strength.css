@@ -177,6 +177,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"] > :is(#rest-ctl) { grid-area: act; }
   .st-lift #live[data-screen="rest"][data-hands="free"] > :is(#rest-ctl, #load-pick) { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); }
   .st-lift #live[data-screen="rest"][data-hands="free"]:has(> #load-pick:not([hidden])) > #load-pick { bottom: 74px; }
+  .st-lift #live[data-screen="rest"][data-hands="free"]:has(> .st-ask:not([hidden])) > #rest-ctl { position: static; } /* under the question's own buttons, never over them */
   #live[data-screen="rest"] > .st-ask > #hint, #live[data-screen="rest"] > .st-answered { display: none; }
   /* A new lift leaves room for nothing that can wait */
   #live[data-screen="rest"][data-same="false"] .st-wait { display: none; }
@@ -225,6 +226,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 
 /* The microphone works: no buttons, and the figure has their room. Touched, they come back over it; nothing moves (hands-free.js) */
 #live :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish, #load-pick) { transition: opacity 0.25s; }
+#live[data-screen="rest"][data-buttons="false"] > .st-ask > :is(.st-rir-row, .st-fix, .st-logged, .st-set-check) { display: none; }
 #live[data-buttons="false"] :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish), #live[data-buttons="false"] > #load-pick:not(:has(.st-offer)) { opacity: 0; visibility: hidden; pointer-events: none; }
 .st-lift #live :is(#rest-ctl, .st-lift-ctl) button { white-space: nowrap; font-size: 15px; padding: 4px 2px; }
 .st-can-say { position: absolute; z-index: 3; right: 0; bottom: 0; display: grid; gap: 7px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 14px; background: var(--bg); color: var(--strong); font: 600 19px/1.2 var(--font-text); }
