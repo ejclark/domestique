@@ -346,9 +346,11 @@ function loop() {
 /** The clock ran out by itself: GO over the whole screen, since nobody is standing at it. A tap, or two and a half seconds, and it is gone. */
 const GO_MS = 2500;
 let goAt = 0;
+/** The phone on its side, filling a TV (strength-wide.css): the next lift already moves on the left while the clock runs. */
+const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches);
 function flashGo(now) {
   goAt = now;
-  $('go-lift').textContent = liftName(run.session.step);
+  $('go-lift').textContent = `${liftName(run.session.step)} · ${run.session.step.reps} reps`;
   $('go').hidden = false;
 }
 const goOff = () => { $('go').hidden = true; };
@@ -405,7 +407,8 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  showDemo(isSet ? v.step.ex : null); // the weight is the big number under it
+  const ahead = vm.screen === 'rest' && !vm.ask && wide();
+  showDemo(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number under it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen !== 'rest') $('next-pics').hidden = true;
@@ -414,7 +417,7 @@ function draw() {
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
     $('why-rest').textContent = vm.ask ? '' : vm.why;
-    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask });
+    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead });
     const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;

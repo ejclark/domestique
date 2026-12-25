@@ -204,6 +204,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* Seen from the bench: the last ten seconds put a frame round the phone, and the end of the rest fills it (main.js flashGo).
    A set left open too long says so in the caution colour, by the button it is about */
 body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; position: fixed; inset: 0; z-index: 15; border: 7px solid var(--mark-cyan); pointer-events: none; }
+#live[data-screen="set"] > .st-label { color: var(--ok); } /* "Go": the same lime as the clock that led here */
 #live[data-soon="true"] > .st-label { color: var(--mark-cyan); font-size: 18px; line-height: 1; }
 .st-goflash { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 8px; background: var(--go); color: var(--on-go); }
 .st-goflash b { font: 700 min(58vw, 300px)/0.85 var(--font-num); letter-spacing: -0.06em; }
