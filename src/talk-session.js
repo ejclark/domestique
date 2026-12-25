@@ -973,11 +973,12 @@ export class Talk {
           this.reply.given(text, { by, again: again || once || Boolean(after) || urgent }); // whoever gave the line says it again itself (note-filing.js)
           this.gave = { text, line };
           this.guard(line);
-          if (this.turnedDown === text) return this.voiceless(text);
         }
         this.trace('spoke', { text, again, waitedMs: this.now() - since, behind: Object.keys(behind).length ? behind : null });
         if (/\?\s*$/.test(text)) this.starter.said({ kind: 'reply' }, this.now(), this.director.until); // the coach asked back
-        return this.echo.said(text);
+        this.echo.said(text);
+        if (reply && this.turnedDown === text) this.voiceless(text);
+        return;
       }
       const what = this.midLine() ? 'rider' : this.director.held ? 'step' : 'voice';
       behind[what] = (behind[what] ?? 0) + LOOK_MS;
