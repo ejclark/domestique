@@ -1,5 +1,5 @@
 /** Shared words for the calf raises, the two lever lifts and the two floor lifts. Shape of a lift: index.js; words for a pose: kit.js. */
-import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, reachTo, openHand, onBall, legTo, BODY } from './kit.js';
+import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, reachTo, openHand, onBall, legTo, BODY, JOINT } from './kit.js';
 import { align } from '../maths.js';
 import { solve } from '../rig.js';
 import { skinOf, gap } from './skin.js';
@@ -15,7 +15,7 @@ export const heelTilt = (k) => mix(-8, 36, k);
 
 /** The straight leg he stands on: the ball stays put, the ankle turns over it, the knee keeps the same small bend. Answers the foot and the hips that go with it. */
 export function calfLeg(s, k, pelvis, { out, hipX, hipsZ = 0, knee = 8, toes = 6 }) {
-  const foot = onBall(s, 0, out, heelTilt(k), { toes, height: PLATE.top }), a = foot.ankle, j = turn(pelvis, [sign(s) * BODY.hipOut, -0.0069, -0.0108]);
+  const foot = onBall(s, 0, out, heelTilt(k), { toes, height: PLATE.top }), a = foot.ankle, j = turn(pelvis, [sign(s) * BODY.hipOut, JOINT[1], JOINT[2]]);
   const D = Math.sqrt(BODY.thigh ** 2 + BODY.shin ** 2 + 2 * BODY.thigh * BODY.shin * Math.cos(rad(knee)));
   const y = a[1] + Math.sqrt(D * D - (a[0] - hipX) ** 2 - (a[2] - hipsZ - j[2]) ** 2);
   return { leg: legTo(s, foot, { ahead: 1, up: 0, apart: 0.1 }), hips: [hipX - j[0], y - j[1], hipsZ] };
@@ -48,7 +48,7 @@ export function settledAt(body, name, make, rests, start) {
 /** A foot on the end of a shin that points along `shin`, its toes toward `toe`; pointed: degrees the toes point away, 0 square to the shin. */
 export const footOn = (shin, toe, pointed = 0) => qmul(align([0, -1, 0], [0, 0, 1], shin, toe), about([1, 0, 0], pointed));
 /** Where the hip joint of side s is for these hips. */
-export const hipJoint = (s, hips, pelvis) => add(hips, turn(pelvis, [sign(s) * BODY.hipOut, -0.0069, -0.0108]));
+export const hipJoint = (s, hips, pelvis) => add(hips, turn(pelvis, [sign(s) * BODY.hipOut, JOINT[1], JOINT[2]]));
 /** A leg by its bones' directions: thigh and shin (any length), toes toward `toe`. The knee goes where the thigh says. */
 export function legBy(s, hips, pelvis, thigh, shin, toe, pointed) {
   const H = hipJoint(s, hips, pelvis), K = add(H, mul(unit(thigh), BODY.thigh)), A = add(K, mul(unit(shin), BODY.shin));
