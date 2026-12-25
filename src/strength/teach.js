@@ -50,7 +50,9 @@ const FRONT_ONLY = /\b(width|apart)\b/;
 /** The stills that teach, at most three, in the order they come: what the coach also says, without the set-up and what this view can't show. */
 export const taughtIn = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null && !(FRONT_ONLY.test(s.say) && s.on.includes('foot') && moveFor(ex)?.cards.start.view !== 'front')).slice(0, 3);
 /** The lift in up to three short steps. @returns {string[]} */
-export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
+export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
+/** Which of those is being shown, for the film's step (film.js); -1: none of them. Where the feet go is written, and never lit from the side. */
+export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
 
 /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {

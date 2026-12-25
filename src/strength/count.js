@@ -129,9 +129,9 @@ export class RepCount {
     return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
-  /** Whole reps of both sides, `less` seconds ago; null when it is off. */
+  /** Whole reps of both sides, `less` seconds ago; null when it can't say (off, or at their own pace). */
   reached(now, less = 0) {
-    if (this.isOff) return null;
+    if (this.isOff || this.own) return null;
     const { side } = this.view(now);
     return (side - 1) * this.of + Math.max(0, Math.floor(this.done((this.heldAt ?? now) - less * 1000)));
   }
