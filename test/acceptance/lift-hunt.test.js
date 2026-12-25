@@ -173,5 +173,5 @@ test('Q: Is the weight said once, and how to hold it once?', async () => {
   const g = await started();
   for (let n = 0; n < 3; n++) { if (g.session.phase === 'rest') await g.wait(95); await did(g); }
   await g.wait(8);
-  assert.match(g.all(), /Rest 90\. One-arm row next\. Put both back in their cradles\. Dial one dumbbell to 15 pounds\. 10 right arm, then 10 left arm, then Done\. Palm facing in\./);
+  assert.match(g.all(), /Rest 90\. One-arm row next\. Put both back in their cradles\. Dial one dumbbell to 15 pounds\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
 });

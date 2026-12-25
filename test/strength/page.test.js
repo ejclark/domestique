@@ -210,7 +210,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.');
+  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.A dumbbell in each hand, arms hanging. Palms face your legs.');
   assert.equal($('next-pics').hidden, false, 'so there is room for what comes next in pictures');
   $('skip').click();
   advance(750);

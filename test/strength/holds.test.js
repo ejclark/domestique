@@ -14,7 +14,7 @@ test('Q: "How am I supposed to hold it?" Every easy-day lift says what is in the
     assert.ok(grip && grip.length <= 80, ex);
     if (load === 'body') assert.doesNotMatch(grip, /dumbbell/, ex);
     else {
-      assert.match(grip, load === 'one' ? /^One dumbbell,/ : /^One dumbbell in each hand\./, ex);
+      assert.match(grip, load === 'one' ? /^One dumbbell[.,]/ : /^One dumbbell in each hand\./, ex);
       assert.match(grip, /palms? fac/i, ex);
     }
   }
