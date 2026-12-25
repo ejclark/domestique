@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ff22894",
+    "at": "2026-12-25T18:22:55.691Z",
+    "run": "51828265070",
+    "note": "Ship no lifting or ride screen a critic hasn't read; Say a paused ride plainly, and let the coach say less. Look at screens: demo-end, demo-end (night), workout, workout (night), group, group (night); voice: 509 spoken lines differ in 16 rides (voice-diff.md)."
+  },
+  {
     "sha": "a11fb6e",
     "at": "2026-12-25T17:55:43.748Z",
     "run": "51825055468",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T16:23:56.098Z",
     "run": "51380618062",
     "note": "Codify how evals work in one skill, with a check for stale ones; Log the reviews of the evals skill. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "f1978b5",
-    "at": "2026-12-23T07:30:55.875Z",
-    "run": "51276456201",
-    "note": "Measure distance and movement on today's screens; drop careful questions; Log the review of the screen checks; Run the screen checks after a release, not in its gate. Nothing to rate: docs/test/tooling only."
   }
 ]
