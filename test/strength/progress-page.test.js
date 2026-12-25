@@ -71,6 +71,21 @@ test('measuring has the sheet to itself, the last reading by each box; Back goes
   assert.deepEqual([$('tape-form').hidden, $('progress-lifts').hidden, $('progress-sheet').hidden, text('progress-close')], [true, false, false, 'Close']);
 });
 
+test('a plan too small for the goal says so beside a button that opens the plan’s settings', async () => {
+  const four = $('days').children.findIndex((b) => /^4/.test(b.textContent));
+  $('progress-close').click();
+  $('days').children.find((b) => /^2/.test(b.textContent)).click();
+  $('progress-row').click();
+  await settle();
+  const change = $('progress-work').all().find((e) => e.tagName === 'BUTTON');
+  assert.match(text('progress-work'), /days a week you end on \d+\. 30 takes 4 days\.Change the plan$/);
+  change.click();
+  assert.deepEqual([$('progress-sheet').hidden, $('pick').hidden, $('settings-panel').hidden], [true, false, false]);
+  $('days').children[four].click();
+  $('progress-row').click();
+  await settle();
+});
+
 test('Close goes back to the start screen; the button after a workout opens it too; it never opens over a workout', async () => {
   $('progress-close').click();
   assert.deepEqual([$('progress-sheet').hidden, $('pick').hidden], [true, false]);

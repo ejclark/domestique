@@ -93,6 +93,7 @@ const HOW = () => [
 export function wireProgress({ store, rows, storage, canOpen }) {
   let pushed = false; // opened here, so Close can go back the way it came
   let stepped = false; // the same for measuring, over it
+  let toPlan = false; // closing to change the plan: its settings come into view
   let turn = 0;
 
   /** The row on the start screen. */
@@ -128,7 +129,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     const w = v.workouts;
     const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
     const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); close(); });
+    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); toPlan = true; close(); });
     const during = w.now >= 0 && w.now < w.weeks.length;
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
@@ -207,6 +208,8 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     $('progress-sheet').hidden = true;
     $('pick').hidden = false;
     draw();
+    if (toPlan) $('settings-row').scrollIntoView?.({ block: 'start' });
+    toPlan = false;
   }
 
   /** What the address says, shown. @returns {Promise<void>|undefined} */
