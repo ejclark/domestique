@@ -10,7 +10,7 @@ import { draw, trouble } from '../../tools/lifter3d/lifts/chaos.mjs';
 import { LIFTS, FILES, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
-import { waysOf, headUp } from '../../src/lifter3d/lifts/ways.js';
+import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 

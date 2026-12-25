@@ -1,5 +1,5 @@
 /** Dumbbell bench press: the scene's own motion (../poses.js), told as a lift like the rest, so the same rulers, judges and camera serve it. */
-import { FOOT_END } from './ways.js';
+import { FOOT_END } from './family-ways.js';
 import { lying, PRESS } from '../poses.js';
 import { BEAT } from '../rep.js';
 import { facing, lyingOn, levered, footing, mix } from './family-presses.js';
