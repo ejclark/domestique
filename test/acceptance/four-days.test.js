@@ -206,7 +206,7 @@ test('Q: "What is today?" The top line names the day it is for, the strip shows 
 test('Q: "Where did my three days go?" One note says what changed, from when, and the way back; then it never returns', () => {
   const vm = pick(-2, [], { was: 3 });
   assert.equal(vm.note.kind, 'plan');
-  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 39 to 42 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
+  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 37 to 42 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
   assert.deepEqual(vm.note.options.map(([, l]) => l), ['Sounds good', 'Back to 3 days']);
   assert.equal(pick(-2).note, null);
 });

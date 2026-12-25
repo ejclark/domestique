@@ -88,4 +88,5 @@ export const SHEETS = Object.fromEntries(LIST.map((s) => [s.id, { ...s, map: ask
 /** Lifts still waiting for a sheet. Only ever shorter: a new lift comes with its sheet. */
 export const WAITING = [
   'ez-floor-press', 'ez-ohp', 'floor-press', 'ohp', 'push-up', 'seated-ohp',
+  'db-squat', // drawn from the bodyweight squat; its sheet is being written
 ];

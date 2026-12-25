@@ -212,6 +212,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
+    swapLift: () => Boolean(buddy?.swapLift()),
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */

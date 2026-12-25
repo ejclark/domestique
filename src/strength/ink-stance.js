@@ -24,6 +24,7 @@ import { frontInk } from './ink-front.js';
 export const STANCES = {
   'bodyweight-squat': { stance: 'squat', arms: 'ahead' },
   'goblet-squat': { stance: 'squat', arms: 'hug' },
+  'db-squat': { stance: 'squat', arms: 'sides' },
   rdl: { stance: 'hinge', arms: 'sides' },
   'ez-rdl': { stance: 'hinge', arms: 'bar' },
   ...FRONT_VIEWS, // on one leg, or one foot ahead: split-front.js

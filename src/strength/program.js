@@ -78,9 +78,9 @@ export const DAYS = {
     S('cs-row', 4, 8, 12, 20), S('lateral-raise', 3, 12, 20, 5, { keep: true }), // Upper 1's swaps; one side at a time twice a week is too long
     S('triceps', 3, 10, 15, 8), S('band-pull-apart', 2, 15, 20, 1),
   ] },
-  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Hip thrust, lunge, core', items: [
+  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Hip thrust, squat, core', items: [
     S('db-hip-thrust', 4, 8, 12, 25), S('calf-raise', 2, 10, 15, 20),
-    S('reverse-lunge', 3, 8, 12, 10), S('reverse-crunch', 3, 8, 15, 0),
+    S('db-squat', 3, 8, 12, 15), S('reverse-crunch', 3, 8, 15, 0),
     S('sl-rdl', 3, 10, 12, 15),
   ] },
 };
@@ -186,9 +186,9 @@ const rotationStart = (ex, block, kit) => {
 };
 
 /** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
-const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl' };
+const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl', 'db-squat': 'goblet-squat', 'goblet-squat': 'db-squat' };
 /** Further off, a smaller muscle or a harder balance: a told weight moves these too, never past MOST. */
-const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'ez-curl': 'curl' };
+const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'db-squat': 'split-squat', 'ez-curl': 'curl' };
 /** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
 export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
@@ -233,20 +233,26 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
   const items = day.items.map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
-    let start = slot.keep ? null : rotationStart(slot.ex, block, kit);
+    const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; lifts[ex]?.to && hops < 3; hops++) ex = lifts[ex].to;
-    const mine = lifts[ex];
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold({ ...base, light: slot.light }, told, kit) : null;
-    if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
-    if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
-    const high = Math.max(slot.high, mine.high ?? 0);
-    const sets = day.id === BONUS ? slot.sets : Math.min(MOST_SETS, slot.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
-    const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
-    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
+    return withNumbers(base, day, { kit, lifts, told, fresh });
   });
   return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
+}
+
+/** A lift of the day with the lifter's own numbers for it, or its best first guess. */
+export function withNumbers(base, day, { kit, lifts, told, fresh }) {
+  const { ex } = base;
+  const mine = lifts[ex];
+  const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold(base, told, kit) : null;
+  if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
+  if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
+  const high = Math.max(base.high, mine.high ?? 0);
+  const sets = day.id === BONUS ? base.sets : Math.min(MOST_SETS, base.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
+  const reps = Math.min(high, Math.max(base.low, mine.reps ?? base.reps));
+  return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
 }
 
 /**

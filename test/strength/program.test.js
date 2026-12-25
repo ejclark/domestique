@@ -192,7 +192,7 @@ const PROGRAM = {
   u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | close-press 4x10-12 @12.5 | hammer-curl 4x10-12 @12.5 | lateral-raise 3x12-20 @5',
   l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @20',
   u4b: 'incline-press 4x8-12 @15 | curl 4x10-12 @12.5 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8 | band-pull-apart 2x15-20 @1',
-  l4b: 'db-hip-thrust 4x8-12 @25 | calf-raise 2x10-15 @20 | reverse-lunge 3x8-12 @10 | reverse-crunch 3x8-15 @0 | sl-rdl 3x10-12 @15',
+  l4b: 'db-hip-thrust 4x8-12 @25 | calf-raise 2x10-15 @20 | db-squat 3x8-12 @15 | reverse-crunch 3x8-15 @0 | sl-rdl 3x10-12 @15',
   bonus: 'dead-bug 2x8-12 @0 | lateral-raise 3x12-20 @5 | reverse-crunch 2x8-15 @0 | calf-raise-bw 2x12-20 @0',
 };
 

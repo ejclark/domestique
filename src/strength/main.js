@@ -43,7 +43,8 @@ import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
-import { effortOf, goEasy } from './build-up.js';
+import { effortOf, goEasy, numbersOf } from './build-up.js';
+import { backupOf, swapDay, swapItem, swapSteps } from './swap.js';
 import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
@@ -611,9 +612,33 @@ const drawAsk = askBox($('ask-box'), {
   onWipe() { run?.hurt?.wipe(); draw(); },
 });
 
+/** The lift about to be set up, done as its backup today, or as itself again (swap.js). @returns {{from: string, next: object}|string} or why not */
+function swapDo() {
+  const { session, workout, kit } = run;
+  const step = session.phase === 'rest' ? session.next : session.phase === 'ready' ? session.step : null;
+  if (!step) return 'Say swap in the rest.';
+  const { ex } = step;
+  const was = run.swapped?.[ex];
+  const to = was?.ex ?? backupOf(ex, kit, workout.items.map((it) => it.ex));
+  if (!to) return "There's no other lift for this one today.";
+  const mine = workout.items.find((it) => it.ex === ex);
+  let item = was ?? swapItem(mine, to, { kit, ...numbersOf({ ...store.data, sessions: store.sessions }) });
+  if (run.hurt?.sore?.length) [item] = run.hurt.fit({ ...workout, items: [item] }).items; // what hurts counts for this one too
+  if (item?.ex !== to) return "The other one isn't good for what hurts today.";
+  const now = Date.now();
+  const steps = swapSteps(session.steps, session.phase === 'rest' ? session.i + 1 : session.i, ex, item, kit);
+  session.swapLift(steps, now);
+  run.swapped = { [to]: mine };
+  run.workout = swapDay(workout, ex, item, session.log.filter((r) => r.ex === ex && r.kind === 'work').length);
+  run.limits.plan(run.workout);
+  keep();
+  draw();
+  return { from: step.name, next: session.phase === 'rest' ? session.next : session.step };
+}
+
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
-  count: countDo, pace: paceDo, teach: teachDo, counting,
+  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
   /** What to say about how a lift is done. While it is set up its stills are on the screen, so only how to hold it (null); at a set, one guideline. */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
 };
@@ -855,6 +880,7 @@ function drawLiftCtl(v, question) {
   $('how').textContent = $('live').dataset.stills === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
   $('undo').hidden = v.phase !== 'rest';
+  $('swap').hidden = v.phase === 'set' || !ex || !(run.swapped?.[ex] ?? backupOf(ex, run.kit, run.workout.items.map((it) => it.ex)));
   if (optionsAt !== run.session.i) optionsAt = null; // folded again with the next set
   const open = v.phase !== 'rest' || optionsAt !== null || Boolean(run.session.dropped);
   $('live').dataset.options = String(open);
@@ -887,6 +913,10 @@ function wireLiftCtl() {
   $('set-was').addEventListener('click', () => { if (run && settled()) restOpen('fixset'); });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
+  $('swap').addEventListener('click', () => {
+    if (!run || run.demo || !settled()) return;
+    if (!run.buddy || !buddy.swapLift()) swapDo();
+  });
   $('drop').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (!dropAt) {

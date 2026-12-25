@@ -447,6 +447,16 @@ export class Session {
     return [];
   }
 
+  /** Another lift takes the place of the one about to be set up (swap.js). In a rest there is a whole one to set it up in. */
+  swapLift(steps, now) {
+    this.alive(now);
+    this.dropped = null;
+    this.steps = steps;
+    if (this.phase !== 'rest') return;
+    this.restSec = Math.max(this.restSec, FULL_REST);
+    this.hold(now, FULL_REST);
+  }
+
   /**
    * The lift on screen, dropped by a tap: the one resting for, or the one under way, whose unfinished set isn't logged.
    * Undo brings one under way back.

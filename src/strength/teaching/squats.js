@@ -46,6 +46,16 @@ export const lifts = {
     moreSrc: ['hk-goblet', 'ace-squat'],
     differ: 'Depth: Human Kinetics and NASM stop with the thighs about level, ACE goes until the hips are below the knees. We use level. NASM starts with the feet at hip width, the others at the shoulders or a little wider.',
   },
+  'db-squat': {
+    family: 'squat',
+    grip: 'One dumbbell in each hand at your sides. Palms in.',
+    cues: {
+      avoid: { at: 'back', say: 'Stop before your back rounds', src: ['ace-squat', 'squat-assessment'], safety: true },
+    },
+    first: 'avoid',
+    more: 'Arms hang straight the whole way. The dumbbells go down beside your shins and never swing forward.',
+    moreSrc: ['ace-squat'],
+  },
   'split-squat': {
     family: 'split',
     grip: 'A dumbbell in each hand, arms hanging. Palms face your legs.',

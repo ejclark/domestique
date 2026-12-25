@@ -80,6 +80,8 @@ export const commands = {
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
         return true;
+      case 'swap':
+        return this.swapLift();
       case 'repeat':
         if (this.repeat()) return true;
       // falls through
@@ -450,6 +452,20 @@ export const commands = {
     if (next) this.loads[row.ex] = next.weight;
     if (limit) return `${row.weight} for that one. ${limit}`;
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
+  },
+
+  /** "Swap": the lift's backup in its place, by voice or by tap (swap.js). @returns {boolean} handled */
+  swapLift() {
+    const did = this.swap();
+    if (!did) return false;
+    if (typeof did === 'string') return this.reply(did), true;
+    const { from, next } = did;
+    this.log.add('swap', { lift: from, to: next.name });
+    this.queue = this.queue.filter((q) => q.kind !== 'cue');
+    this.loads[next.ex] = next.weight;
+    if (this.rest) Object.assign(this.rest, { gate: this.canHear, ex: next.ex, headed: null });
+    this.reply(this.session.phase === 'ready' ? W.introLine(next, this.kit, '', this.guide(next, true)) : `${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, guide: this.guide(next, true) }).replace(/^Rest 60\. /, '')} ${W.READY}`);
+    return true;
   },
 
   /** A weight in a line nothing else understood: said plainly that nothing changed, and what does it. @param {string} said @returns {string|null} */

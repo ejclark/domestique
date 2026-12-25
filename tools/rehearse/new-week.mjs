@@ -247,6 +247,28 @@ const scenarios = [
     check(row.log.some((x) => x.ready), 'no set kept when they said ready');
     return { sets: s.setsDone, minutes: s.minutes };
   }),
+  scenario('the other squat, by voice and back by tap', page, async (l) => {
+    await l.open(at(4), held({ buddy: true, usual: { at: at(4), weights: {} }, lifts: { 'goblet-squat': { weight: 30, reps: 10, guess: false } }, sessions: ['u4a', 'l4a', 'u4b'].map((dayId, n) => ({ at: at(n + (n > 1), 1), dayId, setsDone: 12, setsPlanned: 12, minutes: 25, lifts: [] })).reverse() }));
+    await l.p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+    await l.open(at(4, 8));
+    await l.p.tap('#start');
+    const next = `document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next').textContent : 'a set'`;
+    for (let n = 4; n < 9 && !/Dumbbell squat/.test(await l.p.evaluate(next)); n += 1) await l.p.evaluate(`(${lifter})({ maxMin: 70, stopAt: ${n} }).then(() => rehearsal.run(5000))`); // "done" has to land
+    check(/Dumbbell squat/.test(await l.p.evaluate(next)), `before the squat the next is ${await l.p.evaluate(next)}`);
+    const swap = `(() => { const b = document.getElementById('swap'); if (!b.checkVisibility()) document.getElementById('options').click(); return b.checkVisibility() && (b.click(), true); })()`;
+    check(await l.p.evaluate(swap), 'no button swaps it');
+    check(/Goblet squat/.test(await l.p.evaluate(next)), `a tap gave ${await l.p.evaluate(next)}`);
+    await l.shot('swapped');
+    await l.p.evaluate(`(async () => { await rehearsal.run(15000); rehearsal.ear.say('swap back'); await rehearsal.run(12000); })()`);
+    check(/Dumbbell squat/.test(await l.p.evaluate(next)), `"swap back" gave ${await l.p.evaluate(next)}`);
+    await l.p.evaluate(`(async () => { rehearsal.ear.say('swap it'); await rehearsal.run(12000); })()`);
+    const w = await l.p.evaluate(`(${lifter})({ maxMin: 70 })`);
+    check(w.over, `never ended (${w.sets} sets)`);
+    const { sessions: [s], lifts } = await l.saved();
+    check(s.dayId === 'l4b' && s.setsDone === s.setsPlanned, `saved ${s.setsDone} of ${s.setsPlanned} as ${s.dayId}`);
+    check(!lifts['db-squat'] && lifts['goblet-squat'].weight >= 27.5, `kept ${JSON.stringify([lifts['db-squat'], lifts['goblet-squat']])}`);
+    return { sets: s.setsDone, minutes: s.minutes, goblet: lifts['goblet-squat'].weight };
+  }),
   scenario('they drift off, the phone sleeps, the page closes', page, async (l) => {
     await l.open(at(0), held({ lifts: { 'db-bench': { weight: 25, reps: 9, guess: false } } }));
     await l.start();
