@@ -22,12 +22,13 @@ export function pickLine({ on, key, ears }) {
   return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
 }
 
-const TROUBLE = {
-  blocked: 'Mic blocked. Allow it for this page in Chrome. The buttons still work.',
-  'no-mic': "Chrome can't get the mic. A call or another app may have it. The buttons still work.",
-  offline: 'No signal to turn speech into words. Still trying.',
+/** What is wrong with the microphone, in the two short lines beside it (46 letters at most): the buttons are up by then, so no word about them where they work. */
+export const TROUBLE = {
+  blocked: 'Mic blocked. Allow it for this page in Chrome.',
+  'no-mic': "Chrome can't get the mic. Is a call using it?",
+  offline: "No internet: I can't hear you. Still trying.",
   quiet: "Can't hear you. Check Chrome's microphone.",
-  unsupported: "This browser can't turn speech into words. Use the buttons.",
+  unsupported: "This browser can't hear you. Use the buttons.",
 };
 
 /** The line beside the microphone: words only when something is wrong, being written down or still to be learned; then the last thing heard or said. */

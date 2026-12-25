@@ -434,7 +434,7 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 .st-buddy[data-state="trouble"] { border-top: 3px solid var(--warn); }
 @media (prefers-reduced-motion: reduce) { .st-rest-line::after { transition: none; } }
 .st-buddy-text { margin: 0; min-width: 0; display: grid; gap: 1px; }
-.st-buddy-text b { color: var(--strong); font: 700 16px/1.25 var(--font-text); }
+.st-buddy-text b { color: var(--strong); font: 700 16px/1.25 var(--font-text); text-wrap: balance; }
 /* two lines of what was heard or said, never more: the lift stays the biggest thing on screen */
 .st-buddy-text span { color: var(--text); font: 500 15px/1.3 var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .st-lift .st-buddy button { font-size: 14px; padding: 6px 12px; }
