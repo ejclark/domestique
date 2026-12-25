@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches } from '../tools/critic/rules.mjs';
+import { codeHash, colors, empty, unlike } from '../tools/critic/frames.mjs';
+import { BODY, LAYERS, PLAN_WAYS, VERSION, WAYS, clipPrompt, layerOf } from '../tools/critic/clips.mjs';
+import { mayShow, olderPasses, readClip } from '../tools/critic/clip.mjs';
+
+const flat = (r, g, b) => Uint8Array.from({ length: 160 * 90 * 3 }, (_, i) => [r, g, b][i % 3]);
+const page = (over = {}) => ({ buttons: [], drawings: [0.4], beside: 0.05, words: 4, small: [[40, 'Rep 3']], cut: [], ...over });
+const button = (text, over = {}) => ({ text, lines: 1, w: 200, h: 60, top: 900, ...over });
+const names = (list) => list.map((b) => b.rule);
+
+test('a light ground and a red screen break settled rules, a dark one keeps them', () => {
+  assert.deepEqual(names(pictureRules(flat(12, 16, 40), colors)), []);
+  assert.deepEqual(names(pictureRules(flat(240, 240, 240), colors)), ['dark ground', 'dark ground']);
+  assert.ok(names(pictureRules(flat(200, 30, 30), colors)).includes('red is pain'));
+});
+
+test('a color that switches on is told from one that grows with the work', () => {
+  const row = (f) => Array.from({ length: 300 }, (_, i) => ({ part: 0.05, bright: f(i % 100) }));
+  assert.equal(switches(row((i) => 0.35 + 0.4 * Math.sin((i / 100) * Math.PI)), 30), null);
+  const got = switches(row((i) => (i < 60 ? 0.35 : 0.75)), 30);
+  assert.equal(got.times, 3);
+  assert.deepEqual([got.lo, got.hi], [35, 75]);
+  assert.equal(switches(row(() => 0.5), 30), null);
+});
+
+test('a clip that cuts, jumps back at its end or stands still is named', () => {
+  const m = { fps: 30, cuts: [3.6], seam: 9, table: {}, step: [0, 1] };
+  assert.deepEqual(names(motionRules(m, 'rest')), ['no jumps', 'no jumps']);
+  assert.deepEqual(names(motionRules({ ...m, cuts: [], seam: 0, step: [0, 0] }, 'set')), ['it moves']);
+});
+
+test('a set screen: no buttons, next to no words, the lifter the biggest thing', () => {
+  assert.deepEqual(screenRules(page(), 'set'), []);
+  assert.deepEqual(names(screenRules(page({ buttons: [button('Count off')] }), 'set')), ['few buttons']);
+  assert.deepEqual(names(screenRules(page({ drawings: [0.12], beside: 0.17 }), 'set')), ['the lifter is the biggest thing']);
+  assert.deepEqual(names(screenRules(page({ words: LIMITS.words.set + 1 }), 'set')), ['next to no words']);
+  assert.deepEqual(names(screenRules(page({ small: [[12, 'lb']] }), 'set')), ['readable from 3 m']);
+  assert.deepEqual(names(screenRules(page({ buttons: [button('More rest', { lines: 2 }), button('Skip rest')] }), 'start')), ['buttons of a row are alike']);
+});
+
+test('he never sees the same file again, nor the same topic twice running', () => {
+  const shown = [{ sha: 'a', topic: 'bench' }, { sha: 'b', topic: 'squat' }];
+  assert.deepEqual(lineRules(shown, { sha: 'c', topic: 'bench' }), []);
+  assert.deepEqual(names(lineRules(shown, { sha: 'a', topic: 'squat' })), ['one look each', 'never the same topic twice running']);
+});
+
+test('the door: no judge, no show; an open stop, no show; an answer opens it', () => {
+  const judged = { sha: 's', findings: [], version: VERSION, stops: [{ n: 1, what: 'no hand on the weight' }] };
+  assert.match(mayShow('s', [])[0], /no judge/);
+  assert.deepEqual(mayShow('s', [judged]), ['1. no hand on the weight']);
+  assert.deepEqual(mayShow('s', [judged, { sha: 's', n: 1, answer: 'the hand is shown big before the set' }]), []);
+});
+
+test('when the questions grow, what passed before is listed, what failed is not', () => {
+  const old = (sha, stops) => ({ sha, file: sha, findings: [], version: VERSION - 1, stops });
+  assert.deepEqual(olderPasses([old('a', []), old('b', [{ n: 1, what: 'x' }]), { ...old('c', []), version: VERSION }]).map((r) => r.sha), ['a']);
+});
+
+test('a helper who did not look is sent back; one who did is read, worst and topmost layer first', () => {
+  const job = { codes: { 'big-1.png': codeHash('big-1.png', 'ABCD') }, control: 'sheet-2.png' };
+  const good = { codes: { 'big-1': 'abcd' }, spoilt: 'sheet-2', body: { nose: 'missing', feet: 'ok', wrists: 'thin; ok' }, findings: [{ way: 'LIFE', what: 'floats', hurts: 'slows' }, { way: 'COPY', what: 'where to sit', hurts: 'slows' }, { way: 'PATH', what: 'drifts', hurts: 'stops' }], first: ['no face'], knew: [] };
+  const a = readClip(JSON.stringify(good), job);
+  assert.equal(a.ok, true);
+  assert.deepEqual(a.findings.map((f) => f.what), ['drifts', 'where to sit', 'floats']);
+  assert.deepEqual(a.body, ['nose: missing']);
+  assert.equal(readClip(JSON.stringify({ ...good, codes: { 'big-1': 'WXYZ' } }), job).ok, false);
+  assert.equal(readClip(JSON.stringify({ ...good, spoilt: 'sheet-1' }), job).ok, false);
+  assert.equal(readClip('{', job).ok, false);
+});
+
+test('every question has a layer, and the prompt carries the real numbers but not our spoilt sheet', () => {
+  for (const [way, , layer] of [...WAYS, ...PLAN_WAYS]) { assert.ok(LAYERS.includes(layer), way); assert.equal(typeof layerOf(way), 'string'); }
+  const t = clipPrompt({ dir: '/x', ask: 'Could you copy this?', pictures: [{ name: 'sheet-1.png', what: 'six frames' }], out: '/x/a.json', real: 'the bar moves 13 cm' });
+  assert.match(t, /the bar moves 13 cm/);
+  for (const part of BODY) assert.ok(t.includes(part));
+  assert.doesNotMatch(clipPrompt({ dir: '/x', ask: 'q', pictures: [], out: 'o', plan: true, numbers: false }), /First the body/);
+});
+
+test('frames as unlike as can be are picked in time order, and an empty corner is left out', () => {
+  assert.deepEqual(unlike([flat(0, 0, 0), flat(0, 0, 1), flat(255, 255, 255), flat(0, 0, 0)], 2), [0, 2]);
+  assert.equal(empty(flat(9, 9, 9), 0, 0), true);
+});

@@ -60,6 +60,25 @@ pressed a button no person could see. The walk now taps only what shows. So look
   long for his patience, and what would make it his: a figure with a life of its own, some character.
 - Each reading writes 30 to 50 findings and most are true. Only "stops" block; ranking the rest is still a person's job.
 
+## Clips, pictures and pages (ADR 0090)
+The critics above live through a page. `tools/critic/clip.mjs` judges one file: a clip of a lift, a picture, a map. Same kind of exam: 52 things the owner said about 12 files in
+one evening, 18 set aside by lot, two matchers who must agree, five made-up complaints that neither took.
+
+| Judge | open 34 | hidden 18 | all 52 | remarks | tokens a file | catches per million |
+|---|---|---|---|---|---|---|
+| seven looks on still pictures | 6 | 4 | 10 | 147 | 90k | 9 |
+| version 1: moving frames, eight questions | 13 | 9 | 22 | 276 | 113k | 16 |
+| version 4: a whole rep in one picture, the body part by part, sourced numbers, two files a helper | 21 | 11 | 32 | 219 | 73k | 37 |
+
+By kind, first and last: body 0 to 10 of 13, motion 0 to 4 of 5, view 2 to 3 of 6, color 1 to 2 of 3, words 3 to 4 of 5, parts 0 to 3 of 6, room 0 to 2 of 4, teaching 0 to 1 of 3,
+purpose 4 to 3 of 6. A fresh checker found 31 of 43 remarks real, 9 petty, 3 false. On faults planted by another job (version 1): 24 of 31 in clips, 76 of 99 on screens, no
+bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which plain code now finds.
+
+- **Dropped, they caught next to nothing:** "guess what he will say" as a job of its own, "what isn't there?" on clips, distance as a question (code measures it).
+- **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
+  had heard. The one blind read, before his words arrived: 3 of 7 for sure, a fourth in part.
+- **Limits:** whoever wrote the questions had read all 52. One reading a file; matchers differ by about 4 of 30. Never caught: a number that dominates, an unfortunate likeness.
+
 ## Where the method comes from
 Anthropic's guides on evals and agents (one judge per quality, a held-out set, people check the judge, noise before gains; `node tools/kit/docs.mjs find evals`),
 heuristic evaluation (several evaluators find more than one, less each time), and *Replacing Judges with Juries* (arXiv 2404.18796: a panel works when it mixes
