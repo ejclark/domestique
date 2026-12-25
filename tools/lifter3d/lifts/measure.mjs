@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { unpack } from '../../../src/lifter3d/body.js';
 import { sign, SIDES } from '../../../src/lifter3d/rig.js';
-import { add, sub, mul, dot, len, unit, turn, between, clamp } from '../../../src/lifter3d/maths.js';
+import { add, sub, mul, dot, len, unit, turn, qmul, about, between, clamp } from '../../../src/lifter3d/maths.js';
 import { BENCH, pads } from '../../../src/lifter3d/bench.js';
 import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
@@ -20,24 +20,33 @@ import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
 
 const dir = new URL('../../../src/lifter3d/body/', import.meta.url), raw = readFileSync(new URL('body.bin', dir));
 export const body = unpack(JSON.parse(readFileSync(new URL('body.json', dir), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
-const FOOT = body.info.foot, ANK = body.rig.head('foot.L');
+const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');
 
+/** A lift done across the bench, turned back so he faces -x like the rest: the readings are all taken there. */
+export function unturned(s, { turned }) {
+  if (!turned) return s;
+  const q = about(UP, -turned.by), c = [turned.at[0], 0, turned.at[1]], P = (p) => add(turn(q, sub(p, c)), c), Q = (r) => qmul(q, r);
+  const joints = Object.fromEntries(Object.entries(s.joints).map(([n, v]) => [n, Array.isArray(v) ? P(v) : Object.fromEntries(Object.entries(v).map(([m, w]) => [m, P(w)]))]));
+  return { bones: s.bones.map((b) => ({ p: P(b.p), q: Q(b.q) })), joints, grip: Object.fromEntries(SIDES.map((d) => [d, { at: P(s.grip[d].at), axis: turn(q, s.grip[d].axis), q: Q(s.grip[d].q) }])), off: s.off };
+}
 /** The body as directions in the lifter's own terms: f the way he faces, u up, o out to that limb's own side. */
-export function solid(s, lift) {
+export function solid(world, lift) {
+  const s = unturned(world, lift);
   const face = lift.faces === 'head' ? 1 : -1, B = (n) => s.bones[body.rig.at[n]];
   // o: away from the other side of the body
   const L = s.joints.L, R = s.joints.R, side = Math.sign((L.shoulder[2] + L.hip[2]) - (R.shoulder[2] + R.hip[2])) || 1;
+  const bends = (lift.gear ?? []).find((g) => g.kind === 'toes'), toes = bends && whereIs(bends, world, 0);
   const v = (d, k) => [d[0] * face, d[1], d[2] * (k === 'L' ? side : -side)];
   const limbs = Object.fromEntries(SIDES.map((k) => {
-    const j = s.joints[k], fq = B(`foot.${k}`).q, foot = (x, z) => add(j.ankle, turn(fq, [sign(k) * (x - ANK[0]), -ANK[1], z - ANK[2]])), mid = (FOOT.x[0] + FOOT.x[1]) / 2;
-    return [k, { upper: v(sub(j.elbow, j.shoulder), k), fore: v(sub(j.wrist, j.elbow), k), hand: v(sub(j.wrist, j.shoulder), k), thigh: v(sub(j.knee, j.hip), k), shin: v(sub(j.ankle, j.knee), k), toe: foot(mid, FOOT.z[1]), ball: foot(mid, 0.15), heel: foot(mid, FOOT.z[0]), axis: v(s.grip[k].axis, k) }];
+    const j = s.joints[k], fq = B(`foot.${k}`).q, foot = (x, z) => add(j.ankle, turn(fq, [sign(k) * (x - ANK[0]), -ANK[1], z - ANK[2]])), mid = (FOOT.x[0] + FOOT.x[1]) / 2, up = toes ? (toes.lift(k, 0) * Math.PI) / 180 : 0, tip = FOOT.z[1] - 0.15; // a shoe that bends at the ball
+    return [k, { upper: v(sub(j.elbow, j.shoulder), k), fore: v(sub(j.wrist, j.elbow), k), hand: v(sub(j.wrist, j.shoulder), k), thigh: v(sub(j.knee, j.hip), k), shin: v(sub(j.ankle, j.knee), k), toe: up ? add(j.ankle, turn(fq, [sign(k) * (mid - ANK[0]), tip * Math.sin(up) - ANK[1], 0.15 + tip * Math.cos(up) - ANK[2]])) : foot(mid, FOOT.z[1]), ball: foot(mid, 0.15), heel: foot(mid, FOOT.z[0]), axis: v(s.grip[k].axis, k) }];
   }));
   const up = (q) => { const d = turn(q, [0, 1, 0]); return [d[0] * face, d[1], 0]; };
   const low = up(B('root').q), high = up(B('spine01').q), neck = up(B('head').q), trunk = sub(s.joints.neck, s.joints.hips);
   const near = lift.near ?? (L.shoulder[2] > R.shoulder[2] ? 'L' : 'R');
-  return { s, face, low, high, neck, torso: mul(unit([low[0] + high[0], low[1] + high[1], 0]), len(trunk) * 0.97), near: limbs[near], far: limbs[near === 'L' ? 'R' : 'L'], names: { near, far: near === 'L' ? 'R' : 'L' }, limbs, v };
+  return { s, world, face, low, high, neck, torso: mul(unit([low[0] + high[0], low[1] + high[1], 0]), len(trunk) * 0.97), near: limbs[near], far: limbs[near === 'L' ? 'R' : 'L'], names: { near, far: near === 'L' ? 'R' : 'L' }, limbs, v };
 }
-const UP = [0, 1, 0], DOWN = [0, -1, 0], deg = (r) => (r * 180) / Math.PI;
+const DOWN = [0, -1, 0], deg = (r) => (r * 180) / Math.PI;
 const frontOf = (t) => [t[1], -t[0], 0].map((x) => x / len(t)); // square to the trunk, on the belly's side
 const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }; // Winter's table, as in test/strength/technique-measure.js
 /** The common middle of him and the weight, and the feet he stands on. kg is the weight against a made-up 75 kg lifter. */
@@ -56,7 +65,8 @@ export const MEASURES = {
   elbowBend: (S, k) => between(S[k].upper, S[k].fore),
   armOffHang: (S, k) => between(S[k].upper, DOWN),
   foreOffUpright: (S, k) => { const v = [S[k].fore[0], S[k].fore[1], 0]; return Math.min(between(v, UP), between(v, DOWN)); },
-  handDownTorso: (S, k) => -dot(S[k].hand, S.torso) / len(S.torso) ** 2,
+  // a weight that lies on him between two hands is itself what must stay put, so it is read there and not at the wrist
+  handDownTorso: (S, k, first, lift, t) => { const g = (lift.gear ?? []).find((x) => x.lies), v = g ? sub(whereIs(g, S.s, t).at, S.s.joints[S.names[k]].shoulder) : S[k].hand, way = g ? [v[0] * S.face, v[1], 0] : v; return -dot(way, S.torso) / len(S.torso) ** 2; },
   handFromChest: (S, k) => dot(S[k].hand, frontOf(S.torso)) / (len(S[k].upper) + len(S[k].fore)),
   handAhead: (S, k) => S[k].hand[0] / UNIT,
   elbowBehind: (S, k) => -dot(S[k].upper, frontOf(S.torso)) / UNIT,
@@ -70,7 +80,8 @@ export const MEASURES = {
   thighOverLevel: (S, k) => -deg(Math.asin(clamp(S[k].thigh[1] / len(S[k].thigh), -1, 1))),
   shinLean: (S, k) => deg(Math.atan2(-S[k].shin[0], -S[k].shin[1])),
   heelUp: (S, k) => (S[k].heel[1] - S[k].toe[1]) / UNIT,
-  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = floor.map((p) => p[0] * S.face), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
+  // along the foot, 0 heel to 1 toe, heel up or not, as the sheets mean it (test/strength/technique-measure.js)
+  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = SIDES.filter((d) => [S.limbs[d].heel, S.limbs[d].ball, S.limbs[d].toe].some((p) => floor.includes(p))).flatMap((d) => [S.limbs[d].heel[0] * S.face, S.limbs[d].toe[0] * S.face]), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
   handleOffAcross: (S, k) => Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handleSideways: (S, k) => 90 - Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handsApart: (S) => { const J = S.s.joints; return Math.abs(J.L.wrist[2] - J.R.wrist[2]) / Math.abs(J.L.shoulder[2] - J.R.shoulder[2]); },
@@ -105,7 +116,7 @@ export function report(lift) {
     // the thigh and the upper arm: how far a hip or shoulder goes
     const hip = STEPS.map((k) => { const s = S(k).s, p = s.bones[body.rig.at.root].q, th = sub(J(k)[d].knee, J(k)[d].hip), local = [dot(th, turn(p, [1, 0, 0])), dot(th, turn(p, [0, 1, 0])), dot(th, turn(p, [0, 0, 1]))]; return { flex: deg(Math.atan2(local[2], -local[1])), out: deg(Math.asin(clamp(local[0] * sign(d) / len(th), -1, 1))) }; });
     if (Math.max(...hip.map((h) => h.flex)) > 128) bad(`${d} hip folds too far`, r1(Math.max(...hip.map((h) => h.flex))), 'up to 128'); if (Math.min(...hip.map((h) => h.flex)) < -25) bad(`${d} hip opens too far behind`, r1(Math.min(...hip.map((h) => h.flex))), '-25 or more');
-    if ((lift.still ?? ['feet']).includes('feet')) { const m = spread((k) => J(k)[d].ankle); if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
+    if ((lift.still ?? ['feet']).some((w) => w === 'feet' || w === `${d} foot`)) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }
@@ -115,7 +126,7 @@ export function report(lift) {
   // ---- nothing passes through anything: his skin against pads, floor and the weights
   const deepest = {}, note = (what, d, k, bone) => { if (d > 0.012 && d > (deepest[what]?.d ?? 0)) deepest[what] = { d, k, bone }; };
   for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
-    const s = S(k).s, pts = allSkin.at(s), gear = (lift.gear ?? []).filter((g) => g.kind === 'bell').map((g) => ({ g, w: whereIs(g, s, k) })), P = lift.bench ? pads(lift.bench) : null;
+    const s = S(k).world, pts = allSkin.at(s), gear = (lift.gear ?? []).filter((g) => g.kind === 'bell').map((g) => ({ g, w: whereIs(g, s, k) })), P = lift.bench ? pads(lift.bench) : null;
     pts.forEach((p, n) => {
       const b = bones[n], foot = /foot|toe/.test(b), hand = /wrist|finger|metacarpal/.test(b);
       if (!foot) note(`${part(b)} through the floor`, -p[1] - 0.004, k, b);
@@ -127,7 +138,7 @@ export function report(lift) {
   }
   for (const [what, { d, k }] of Object.entries(deepest)) bad(what, `${r1(d * 100)} cm at k ${k}`, 'touching at most');
   // ---- the weight's way: slower down than up, no jerk, no kink
-  const N = 200, dt = show.total / N, hand = lift.near ?? S(0).names.near, w = Array.from({ length: N }, (_, i) => { const m = show.at(i * dt), g = (lift.gear ?? []).find((x) => ['bell', 'bar'].includes(x.kind)), G = g && whereIs(g, m.solved, m.k); return { t: i * dt, k: m.k, push: m.push, load: m.load, p: G ? G.at : lift.track ? lift.track(m.solved) : m.solved.grip[hand].at }; });
+  const N = 200, dt = show.total / N, hand = lift.near ?? S(0).names.near, w = Array.from({ length: N }, (_, i) => { const m = show.at(i * dt); m.solved = unturned(m.solved, lift); const g = (lift.gear ?? []).find((x) => ['bell', 'bar'].includes(x.kind)), G = g && whereIs(g, m.solved, m.k); return { t: i * dt, k: m.k, push: m.push, load: m.load, p: G ? G.at : lift.track ? lift.track(m.solved) : m.solved.grip[hand].at }; });
   const speed = w.map((_, i) => len(sub(w[(i + 1) % N].p, w[(i + N - 1) % N].p)) / (2 * dt)), jerk = Math.max(...speed.map((v, i) => Math.abs(v - speed[(i + 1) % N]) / dt)), clock = show.clock.beat;
   const p0 = w.reduce((a, b) => (b.k < a.k ? b : a)).p, p1 = w.reduce((a, b) => (b.k > a.k ? b : a)).p, line = sub(p1, p0);
   out.reads = { seconds: clock, moves: { forward: r1(line[0] * first.face * 100), up: r1(line[1] * 100), side: r1(line[2] * 100) }, pathCm: r1(speed.reduce((a, v) => a + v * dt, 0) * 50), topSpeed: r1(Math.max(...speed) * 100), greenLow: r2(Math.min(...w.map((x) => x.load))), greenHigh: r2(Math.max(...w.map((x) => x.load))) };

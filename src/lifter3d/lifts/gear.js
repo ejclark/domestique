@@ -9,6 +9,7 @@
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
  *   lever   at -> { pivot: [x, y], roller: [x, y], weight? }     the leg attachment, across the bench at z 0
  *   wall    { x, z? }     towel { at -> { at, axis } }
+ *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
 import * as T from '../vendor/three.js';
 import { COLOR, MUSCLES, makeBell } from '../stage.js';
@@ -56,7 +57,7 @@ const MAKE = {
     const g = new T.Group(), mat = paint(0x4f9bd8, 0.45), rods = Array.from({ length: 8 }, () => { const r = rod(mat, 10); g.add(r); return r; }), ends = Array.from({ length: 9 }, () => { const b = solid(new T.SphereGeometry(1, 10, 8), mat); g.add(b); return b; });
     return { g, put: ({ points, slack = 0.42 }) => { let long = 0; for (let i = 1; i < points.length; i++) long += len(sub(points[i], points[i - 1])); const r = 0.0085 * Math.min(1, Math.sqrt(slack / Math.max(long, 0.1))) + 0.002; rods.forEach((m, i) => { m.visible = i < points.length - 1; if (m.visible) m.userData.set(points[i], points[i + 1], r); }); ends.forEach((m, i) => { m.visible = i < points.length; if (m.visible) { m.position.set(...points[i]); m.scale.setScalar(r); } }); } };
   },
-  plate: ({ at }) => { const g = new T.Group(), m = paint(0x1b2232, 0.6), rim = paint(COLOR.steel, 0.4, 0.6); const d = solid(new T.CylinderGeometry(0.225, 0.225, 0.034, 64), m), h = solid(new T.CylinderGeometry(0.05, 0.05, 0.036, 32), rim), lip = solid(new T.TorusGeometry(0.205, 0.012, 10, 64), paint(0x2a3550, 0.5)); lip.rotation.x = Math.PI / 2; lip.position.y = 0.012; g.add(d, h, lip); g.position.set(at[0], 0.017, at[2]); return { g }; },
+  plate: ({ at }) => { const g = new T.Group(), m = paint(0x1b2232, 0.6), rim = paint(COLOR.steel, 0.4, 0.6); const d = solid(new T.CylinderGeometry(0.225, 0.225, 0.034, 64), m), h = solid(new T.CylinderGeometry(0.05, 0.05, 0.036, 32), rim), lip = solid(new T.TorusGeometry(0.205, 0.012, 10, 64), paint(0x2a3550, 0.5)); lip.rotation.x = Math.PI / 2; lip.position.y = 0.0056; /* the flatter side up: the rim barely shows */ g.add(d, h, lip); g.position.set(at[0], 0.017, at[2]); return { g }; },
   lever: () => {
     const g = new T.Group(), steel = paint(COLOR.steel, 0.38, 0.75), foam = paint(0x10151f, 0.85), plate = paint(COLOR.plate, 0.42, 0.35), pin = paint(COLOR.grip, 0.3, 0.85);
     const beam = rod(steel, 4), post = rod(steel, 4), axle = rod(pin), roller = rod(foam, 24), peg = rod(pin), hub = rod(pin, 20), weights = [-1, 1].map(() => rod(plate, 40)); g.add(beam, post, axle, roller, peg, hub, ...weights);
@@ -67,13 +68,23 @@ const MAKE = {
     } };
   },
   wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x18223c, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
+  toes: ({ height = 0 }, stage) => {
+    const shoes = stage.lifter.group.children.filter((c) => c.isGroup), at = 0.15, soft = 0.03; // the ball of the foot, along the foot at rest
+    const parts = shoes.map((h) => { const l = []; h.traverse((m) => { if (m.isMesh) l.push({ m, was: m.geometry.attributes.position.array.slice() }); }); return l; }), last = [0, 0];
+    return { g: new T.Group(), put: ({ lift }) => ['L', 'R'].forEach((s, i) => {
+      const d = lift(s, height); if (Math.abs(d - last[i]) < 0.05) return; last[i] = d;
+      for (const { m, was } of parts[i]) { const p = m.geometry.attributes.position; for (let n = 0; n < p.count; n++) { const y = was[n * 3 + 1], z = was[n * 3 + 2], u = Math.min(Math.max((z - at + soft) / (2 * soft), 0), 1), a = (-d * Math.PI * u) / 180, r = z - at; p.array[n * 3 + 1] = u ? y * Math.cos(a) - r * Math.sin(a) : y; p.array[n * 3 + 2] = u ? at + y * Math.sin(a) + r * Math.cos(a) : z; } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+    }) };
+  },
   towel: () => { const g = new T.Group(), m = rod(paint(0x55688f, 0.95), 20); g.add(m); return { g, put: ({ at, axis, long = 0.34, r = 0.035 }) => m.userData.set(sub(at, mul(unit(axis), long / 2)), add(at, mul(unit(axis), long / 2)), r) }; },
 };
 void BENCH; void turn;
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
-  const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g); stage.scene.add(m.g); return { g, m }; });
+  // a one-leg or one-arm lift lights up only the side that works (lift.lights: 'L' or 'R')
+  if (lift.lights) { const m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(abs(vRest.x), vRest.yz); float d', `vec3(${lift.lights === 'R' ? '-' : ''}vRest.x, vRest.yz); float d`); }; m.needsUpdate = true; }
+  const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
     list,
