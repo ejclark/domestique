@@ -15,13 +15,13 @@ const buttons = () => $('note-options').children;
 const on = (n, h = 7) => { mock.timers.setTime(new Date(2026, 11, n, h).getTime()); $('superset').checked = true; $('superset').change(); };
 
 test('the phone opens on four days from Monday, his weights and last lift intact, with the way back in reach', () => {
-  assert.equal($('today-title').textContent, 'Monday · Upper 1 · about 29 min', 'the first week, with fewer sets');
+  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 29 min', 'the first week, with fewer sets');
   assert.match($('lead').textContent, /Dumbbell bench press3 × 8-12 \(aim 9\) · 25 lb each hand/);
   assert.match($('note-title').textContent, /four short days/);
   assert.match($('build-up').textContent, /^Week 1 of 2, lighter on purpose/);
   $('ease').checked = false;
   $('ease').change();
-  assert.equal($('today-title').textContent, 'Monday · Upper 1 · about 43 min', 'all of it, one switch away; his bench is heavier than the row, so the dials turn');
+  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 43 min', 'all of it, one switch away; his bench is heavier than the row, so the dials turn');
   assert.equal($('build-up').textContent, '');
   assert.equal(kept().ease, false);
   $('ease').checked = true;
@@ -37,39 +37,39 @@ test('the phone opens on four days from Monday, his weights and last lift intact
 
 test('Tuesday, after a missed Monday: one tap answers, the strip shows where it went, and the same reason twice works on the cause', () => {
   on(29);
-  assert.equal($('today-title').textContent, 'Today · Upper 1 · about 29 min', 'the first week, with fewer sets');
+  assert.equal($('today-title').textContent, 'Today · Bench and rows · about 29 min', 'the first week, with fewer sets');
   assert.deepEqual($('strip').children.map((c) => c.dataset.state), ['plan', 'plan', 'plan', 'plan', 'open', 'open', 'plan'], 'from today on');
-  assert.deepEqual($('strip').children.map((c) => c.textContent), ['TodayUpper', 'WedLower', 'ThuUpper', 'FriLower', 'Satoff', 'Sunoff', 'MonUpper']);
-  assert.match($('note-title').textContent, /Monday's Upper 1 didn't happen/);
+  assert.deepEqual($('strip').children.map((c) => c.textContent), ['TodayBench', 'WedThighs', 'ThuIncline', 'FriHips', 'Satoff', 'Sunoff', 'MonBench']);
+  assert.match($('note-title').textContent, /Bench and rows didn't happen on Monday/);
   assert.equal(buttons().length, 5);
   buttons()[1].click();
   assert.equal(buttons().length, 0);
   assert.match($('note-sub').textContent, /^It happens\./);
   assert.deepEqual(kept().misses.map((m) => m.why), ['time']);
   on(30);
-  assert.match($('note-title').textContent, /Tuesday's Upper 1/);
+  assert.match($('note-title').textContent, /Bench and rows didn't happen on Tuesday/);
   buttons()[1].click();
   assert.match($('note-sub').textContent, /^Twice now it was time\./);
 });
 
 test('a missed day that did happen: one tap marks it on its own day, and the week carries on from there', () => {
   on(31);
-  assert.match($('note-title').textContent, /Wednesday's Upper 1/);
+  assert.match($('note-title').textContent, /Bench and rows didn't happen on Wednesday/);
   buttons()[4].click();
   const s = kept().sessions[0];
   assert.deepEqual([s.dayId, new Date(s.at).getDate(), s.coached, s.lifts.length], ['u4a', 30, false, 5]);
-  assert.equal($('today-title').textContent.split(' · ')[1], 'Lower 1');
+  assert.equal($('today-title').textContent.split(' · ')[1], 'Thighs and calves');
   assert.equal(kept().misses.length, 2, 'no reason kept: nothing got in the way');
 });
 
 test('a spare day offers the bonus, and it starts like any workout without moving the week', () => {
   on(31);
-  $('mark').click(); // Lower 1 on Thursday
+  $('mark').click(); // Thighs and calves on Thursday
   mock.timers.setTime(new Date(2027, 0, 2, 7).getTime());
-  $('mark').click(); // Upper 2 on Saturday: its last day
+  $('mark').click(); // Incline and curls on Saturday: its last day
   mock.timers.setTime(new Date(2027, 0, 3, 7).getTime());
   $('superset').change();
-  assert.equal($('today-title').textContent.split(' · ')[1], 'Lower 2');
+  assert.equal($('today-title').textContent.split(' · ')[1], 'Hips and core');
   $('mark').click();
   mock.timers.setTime(new Date(2027, 0, 6, 7).getTime());
   $('superset').change();

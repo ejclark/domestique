@@ -14,7 +14,7 @@ import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
 import { EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
 import { buildSteps, checksGuess } from './planner.js';
-import { dayFromQuery } from './program.js';
+import { DAYS, dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
@@ -191,7 +191,7 @@ function drawPick() {
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  $('last').textContent = last ? `Last: ${DAYS[last.dayId]?.name ?? last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
   $('count').checked = store.data.count !== false;
   drawDoneBy();
   body.draw();

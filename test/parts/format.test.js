@@ -50,6 +50,6 @@ test('the strength page writes its "Last:" session day through dayLabel ("Dec 19
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('src/strength/main.js', 'utf8');
   assert.match(src, /import \{[^}]*\bdayLabel\b[^}]*\} from '\.\.\/format\.js'/);
-  assert.match(src, /Last: \$\{last\.name\}, \$\{dayLabel\(last\.at\)\}/);
+  assert.match(src, /Last: \$\{[^}]*\blast\.name\}, \$\{dayLabel\(last\.at\)\}/);
   assert.equal(dayLabel(Date.UTC(2026, 11, 19, 18), 'America/Chicago'), 'Dec 19');
 });

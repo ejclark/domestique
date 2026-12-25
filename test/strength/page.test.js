@@ -160,12 +160,12 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
   closeSheet();
 });
 
-test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () => {
+test('4 days a week: the week becomes Bench and rows, Thighs and calves, Incline and curls, Hips and core', () => {
   find($('days'), '4 days').click();
   assert.equal($('week').childElementCount, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
-  assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day.*Spare day.*Bonus/);
-  assert.match(text('today-title'), /Upper 1/);
+  assert.match(text('week'), /Bench and rows.*Thighs and calves.*Incline and curls.*Hips and core.*Any day.*Easy day.*Spare day.*Bonus/);
+  assert.match(text('today-title'), /Bench and rows/);
   find($('days'), '3 days').click();
 });
 

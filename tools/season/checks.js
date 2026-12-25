@@ -81,7 +81,7 @@ export const CHECKS = [
     find: (s) => s.workouts.filter((w) => w.dayId === 'bonus' && w.says >= 20).map((w) => ({ week: w.week, minutes: w.says })) },
   { id: 'too-many-sets', app: true, says: 'a lift was asked for in more than five sets, the ladder\'s own most',
     find: (s) => s.workouts.flatMap((w) => w.asked.filter((it) => it.sets > 5).map((it) => ({ ex: it.ex, week: w.week, sets: it.sets }))) },
-  { id: 'easy-then-upper', app: true, says: 'Upper 1 was planned for the morning after the easy day, which is mostly chest and arms',
+  { id: 'easy-then-upper', app: true, says: 'Bench and rows was planned for the morning after the easy day, which is mostly chest and arms',
     find: (s) => s.calendar.filter((c, i) => c.did === 'u4a' && c.state === 'plan' && s.calendar[i - 1]?.did === 'easy').map((c) => ({ day: c.day })) },
   { id: 'says-too-long', app: true, says: 'from the third week on the app itself announced a workout of more than 38 minutes, for a plan of about 35',
     find: (s) => s.workouts.filter((w) => w.week >= 2 && !['bonus', 'easy'].includes(w.dayId) && w.says > 38).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.says })) },

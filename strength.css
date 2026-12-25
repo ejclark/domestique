@@ -26,9 +26,9 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 
 /* ---------- today ---------- */
 .st-lift h1.st-today { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin: 2px 0 10px; }
-.st-today .st-part { font: 700 clamp(48px, 13.6vw, 64px)/1 var(--font-num); letter-spacing: -0.04em; }
+.st-today .st-part { flex: 0 0 100%; font: 700 clamp(34px, 10vw, 46px)/1.1 var(--font-num); letter-spacing: -0.04em; } /* the longest day, "Thighs and calves", on one line; its stroke, then the minutes */
 .st-today .st-part:first-child { flex: 0 0 100%; font: 700 13px/1.6 var(--font-text); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
-.st-today .st-part:last-of-type { font: 600 20px/1 var(--font-num); letter-spacing: 0; color: var(--text); }
+.st-today .st-part:last-of-type { order: 1; margin-top: 8px; font: 600 20px/1 var(--font-num); letter-spacing: 0; color: var(--text); }
 .st-meta-line { color: var(--text); font: 600 15px var(--font-text); margin: 2px 0 14px; }
 .st-rows { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
 .st-lift button.st-row-btn { display: grid; gap: 1px; align-content: center; width: 100%; text-align: left; padding: 9px 4px; min-height: 58px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; font-size: 16px; }
@@ -386,6 +386,7 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 /* Seven days from today: a cell a day. Today is outlined in the light colour (where you are), done is lime and says so */
 .st-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0 12px; }
 .st-day { display: grid; gap: 2px; justify-items: center; padding: 7px 0; border-radius: 10px; background: var(--track); color: var(--strong); font: 700 14px/1.2 var(--font-text); }
+.st-day span { font-size: clamp(12px, 3.3vw, 14px); letter-spacing: -0.02em; }
 .st-day b { font: 600 13px/1.2 var(--font-num); color: var(--muted); }
 .st-day[data-state="open"] { background: none; color: var(--muted); }
 .st-day[data-state="done"] :is(b, span) { color: var(--ok); }

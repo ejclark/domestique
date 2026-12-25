@@ -48,7 +48,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   kickback, face pull ↔ rear-delt fly).
 - **Four short days** (`u4a` to `l4b`, ADR 0074): chest and arms first (10 to 12 hard sets a week each), back 8, side and rear
   shoulders 6 each (9 for the side with one bonus), quads 9, hamstrings 11, glutes 16, calves 5, core 3. A pair never moves the
-  bench: flat on Upper 1 and Lower 2, the leg attachment on Lower 1 only, two changes on Upper 2. Curls and rows are palms up or facing.
+  bench: flat on Bench and rows and on Hips and core, the leg attachment on Thighs and calves only, two changes on Incline and curls. Curls and rows are palms up or facing.
 - **The week keeps a calendar** (`week-plan.js`, four days only): upper Monday and Thursday, legs Tuesday and Friday. Miss one
   and the week slides in order, one workout a day; what no longer fits is let go and Monday starts over. The start screen shows the
   week as seven cells, asks once what got in the way, and answers; the same reason twice in four weeks gets an answer about the cause.

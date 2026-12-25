@@ -80,12 +80,12 @@ test('Q6 "When do I go up in weight, and by how much?" Top of the range at the p
 
 test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setting for 2, 3 or 4 days', () => {
   has('pick-short', /Days a week: \[ \] 2 days, full body \[x\] 3 days, full body \[ \] 4 days, upper and lower/, /Suggested week: Mon Day A, Wed Day B, Fri Day C/);
-  has('pick-4day', /\[x\] 4 days, upper and lower/, /Today · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
+  has('pick-4day', /\[x\] 4 days, upper and lower/, /Today · Bench and rows/, /Tue · Thighs and calves/, /Thu · Incline and curls/, /Fri · Hips and core/);
 });
 
 test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', () => {
   for (const [name, text] of Object.entries(screens)) assert.doesNotMatch(text, /\bhinge|(?<!EZ-)bar row\b|\bRIR\b|AMRAP/i, name);
-  has('pick-4day', /Tue · Lower 1 · Split squat, leg curl and extension/);
+  has('pick-4day', /Tue · Thighs and calves · Split squat, leg curl and extension/);
 });
 
 test('Q8 "Am I doing enough for each muscle?" Hard sets per muscle a week against about 10', () => {

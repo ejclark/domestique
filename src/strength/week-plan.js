@@ -146,6 +146,6 @@ export function missAnswer(misses, now) {
 export function missWords(miss, now) {
   const name = DAYS[miss.id].name;
   const to = miss.to === null ? 'No open day left this week, so on to the next workout.'
-    : `${name} moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}. The rest of the week makes room.`;
-  return { title: `${longDay(miss.day)}'s ${name} didn't happen. What got in the way?`, sub: to };
+    : `It moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}. The rest of the week makes room.`;
+  return { title: `${name} didn't happen on ${longDay(miss.day)}. What got in the way?`, sub: to };
 }

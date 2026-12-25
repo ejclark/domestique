@@ -56,7 +56,7 @@ const at = (n, h = 7) => new Date(Y, M - 1, D + n, h).getTime();
 const UPRIGHT = { ...VIEWPORT, height: PAGE_HEIGHT };
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const DAYS = [['u4a', 'Upper 1', 0], ['l4a', 'Lower 1', 1], ['bonus', 'Bonus', 2], ['u4b', 'Upper 2', 3], ['l4b', 'Lower 2', 4]];
+const DAYS = [['u4a', 'Bench and rows', 0], ['l4a', 'Thighs and calves', 1], ['bonus', 'Bonus', 2], ['u4b', 'Incline and curls', 3], ['l4b', 'Hips and core', 4]];
 const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], usual: { at: 1, weights: {} }, ...more });
 
 /** Follows the page by its buttons, in the page. It reads the screen, waits as long as the set takes, and taps what a finger would hit. */
@@ -193,7 +193,7 @@ const scenarios = [
     check(JSON.stringify(now.lifts) === JSON.stringify(was.lifts) && JSON.stringify(now.sessions) === JSON.stringify(was.sessions), 'a saved lift changed');
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
-    check(/^Monday · Upper 1 ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
+    check(/^Monday · Bench and rows ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
     check(await l.text('today-none') === 'Done for today. This one is for Monday.' && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
@@ -285,8 +285,8 @@ const scenarios = [
   }),
   scenario('Monday is missed, then they stop early', page, async (l) => {
     await l.open(at(1), held());
-    check(/^Today · Upper 1 ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
-    check(/Monday's Upper 1 didn't happen/.test(await l.text('note-title')), 'nobody asked about Monday');
+    check(/^Today · Bench and rows ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
+    check(/Bench and rows didn't happen on Monday/.test(await l.text('note-title')), 'nobody asked about Monday');
     await l.shot('missed');
     await l.p.evaluate(`document.getElementById('note-options').children[1].click()`);
     check(/^It happens/.test(await l.text('note-sub')), 'one tap got no answer');
@@ -298,7 +298,7 @@ const scenarios = [
     const { sessions: [s], misses } = await l.saved();
     check(s?.setsDone === 3 && misses.length === 1, `kept ${s?.setsDone} sets and ${misses.length} reasons`);
     await l.open(at(2));
-    check(/^Today · Upper 1 ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
+    check(/^Today · Bench and rows ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
     return { kept: s.setsDone };
   }),
 ];
