@@ -201,7 +201,7 @@ export function passage(from, to) {
     if (t < t4) return { move: b, pose: tween(moved(stand(0, B.face), to0.legs.near.ankle[0]), to0, (t - tt) / off1), dx: 0, wide: 1 };
     return { move: b, pose: B.pose(inAt(t)), dx: 0, wide: 1 };
   };
-  const g = (prims, { dx = 0, o = 1, more = '' } = {}) => (o <= 0 ? '' : `<g${dx || more ? ` transform="translate(${dx.toFixed(2)})${more}"` : ''}${o < 1 ? ` opacity="${o.toFixed(2)}"` : ''}>${prims.map(toSvg).join('')}</g>`);
+  const g = (prims, { dx = 0, o = 1, more = '', by = false } = {}) => (o <= 0 ? '' : `<g${by ? ' class="st-goes-by"' : ''}${dx || more ? ` transform="translate(${dx.toFixed(2)})${more}"` : ''}${o < 1 ? ` opacity="${o.toFixed(2)}"` : ''}>${prims.map(toSvg).join('')}</g>`);
   const floor = { k: 'line', pts: [[Math.min(6, off + 6), FLOOR], [Math.max(PIC - 6, off + PIC - 6), FLOOR]], w: 1.5, c: 'rule' };
   const small = (k) => ({ id: '', scale: k });
   return {
@@ -218,8 +218,8 @@ export function passage(from, to) {
       const lone = w.front ? facingUs() : w.move ? person(w.move, w.pose) : person(small(1), w.pose);
       return `<svg class="st-fig" viewBox="${box(t).map((v) => v.toFixed(2)).join(' ')}" role="img" aria-label="${esc(`From ${a.name} to ${b.name}`)}">${[
         g([floor]),
-        t < tu && A.whole ? g(A.whole(upAt(t)), { dx: off }) : g(ink(a, A.world(t < tu ? upAt(t) : 0)), { dx: off, o: 1 - ease((past - 0.35) / 0.6) }),
-        g(ink(b, B.world(t < t4 ? 0 : inAt(t))), { o: ease((past - 0.05) / 0.6) }),
+        t < tu && A.whole ? g(A.whole(upAt(t)), { dx: off }) : g(ink(a, A.world(t < tu ? upAt(t) : 0)), { dx: off, o: 1 - ease((past - 0.35) / 0.6), by: past > 0 }),
+        g(ink(b, B.world(t < t4 ? 0 : inAt(t))), { o: ease((past - 0.05) / 0.6), by: past < 1 }),
         t < tu && A.whole ? '' : g(lone, { dx: w.dx, more: w.move ? '' : ` translate(0 ${FLOOR}) scale(${(w.k * w.wide).toFixed(3)} ${w.k.toFixed(3)}) translate(0 ${-FLOOR})` }),
       ].join('')}</svg>`;
     },

@@ -224,7 +224,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-lift #live :is(#rest-ctl, .st-lift-ctl) button { white-space: nowrap; font-size: 15px; padding: 4px 2px; }
 .st-can-say { position: absolute; z-index: 3; right: 0; bottom: 0; display: grid; gap: 7px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 14px; background: var(--bg); color: var(--strong); font: 600 19px/1.2 var(--font-text); }
 .st-can-say[hidden] { display: none; }
-#live:has(> .st-can-say:not([hidden])) > .st-steps-3 { visibility: hidden; }
+#live:has(> .st-can-say:not([hidden])) > :is(.st-steps-3, .st-shown) { visibility: hidden; }
 .st-can-say .st-key { color: var(--mark-cyan); }
 
 /* A new lift: the pictures say what it is, and once it waits for them only that is left to read */
