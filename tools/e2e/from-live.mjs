@@ -4,16 +4,19 @@
  * they can't see a change in how something is saved. A version that says it can't carry the ride (CARRIES_FROM in src/form.js)
  * must not be offered until the ride has ended.
  */
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { ANSWERS, check, clean, connect, note, realRide, ride, same, stage } from './swap.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const SITE = 'https://ejclark.github.io/domestique/';
-const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim();
+// never execFileSync: six scenarios share this process, and a fetch that stops it holds a finger down in someone else's (lesson 158)
+const run = promisify(execFile);
+const git = (...a) => run('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
 /** The commit that is live: $LIVE_SHA, or what the site says. A signal can fail once; not knowing is a failure, never a pass. */
 async function liveSha() {
@@ -31,16 +34,18 @@ async function liveSha() {
   }
 }
 
+let fetching; // one fetch for all who ask: two at once trip over git's own lock
+
 /** That version's files, in a folder of their own. CI has one commit, so older ones are fetched. @returns {Promise<{sha: string, dir: string}>} */
 export async function liveCheckout() {
   const sha = await liveSha();
-  const has = () => { try { git('cat-file', '-e', `${sha}^{commit}`); return true; } catch { return false; } };
-  if (!has()) git('fetch', '--quiet', '--depth=60', 'origin', 'main');
-  check(has(), `the live version ${sha} is not among the last 60 commits of main`);
+  const has = () => git('cat-file', '-e', `${sha}^{commit}`).then(() => true, () => false);
+  if (!(await has())) await (fetching ??= git('fetch', '--quiet', '--depth=60', 'origin', 'main'));
+  check(await has(), `the live version ${sha} is not among the last 60 commits of main`);
   const dir = mkdtempSync(join(tmpdir(), 'domestique-live-'));
   const tar = join(dir, 'live.tar');
-  git('archive', '--format=tar', '-o', tar, sha);
-  execFileSync('tar', ['-xf', tar, '-C', dir]);
+  await git('archive', '--format=tar', '-o', tar, sha);
+  await run('tar', ['-xf', tar, '-C', dir]);
   rmSync(tar);
   return { sha: sha.slice(0, 7), dir };
 }

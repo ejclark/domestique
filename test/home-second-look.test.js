@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import vm from 'node:vm';
 import { K } from '../src/saved.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
@@ -14,6 +14,7 @@ import { copyNow } from '../src/home/follow.js';
 import { leave, takeCard } from '../src/home/page.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
+import { liveCheckout } from '../tools/e2e/from-live.mjs';
 
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-01T15:00:00Z');
@@ -147,4 +148,21 @@ test('"Does it open with no signal?" Also after the host answered with an error:
   assert.equal(await open('strength.html'), '200 newer');
   net = noSignal;
   assert.equal(await open('strength.html'), '200 newer');
+});
+
+test('getting the live version’s files holds up none of the browser checks beside it, two at once included (lesson 158)', async () => {
+  const was = process.env.LIVE_SHA;
+  process.env.LIVE_SHA = 'HEAD'; // no network
+  let turns = 0;
+  const beside = setInterval(() => { turns += 1; }, 1);
+  try {
+    const both = await Promise.all([liveCheckout(), liveCheckout()]);
+    assert.ok(turns > 0, 'nothing else ran until it was done');
+    for (const { dir } of both) assert.ok(existsSync(`${dir}/ride.html`));
+    assert.notEqual(both[0].dir, both[1].dir);
+    for (const { dir } of both) rmSync(dir, { recursive: true, force: true });
+  } finally {
+    clearInterval(beside);
+    if (was === undefined) delete process.env.LIVE_SHA; else process.env.LIVE_SHA = was;
+  }
 });
