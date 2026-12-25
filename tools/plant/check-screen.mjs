@@ -18,7 +18,7 @@ export const LIST = {
 /** Page code: what a person can see now, with how well. */
 export const NEEDS = `(() => {
   const W = innerWidth, H = innerHeight;
-  const seen = (e) => { if (!e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.st-off')) return false; const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && r.right > 2 && r.bottom > 2 && r.left < W - 2 && r.top < H - 2; };
+  const seen = (e) => { if (!e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.st-off')) return false; let o = 1; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); o *= Number(c.opacity); if (/inset\\(50%/.test(c.clipPath)) return false; } if (o < 0.12) return false; const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && r.right > 2 && r.bottom > 2 && r.left < W - 2 && r.top < H - 2; };
   const all = (s) => [...document.querySelectorAll(s)].filter(seen);
   const lum = (c) => { const m = (c.match(/[\\d.]+/g) ?? []).map(Number); if (/^color\\(srgb/.test(c)) m.forEach((x, i) => { if (i < 3) m[i] = x * 255; }); const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const behind = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (!/^(transparent|rgba\\(.*, 0\\))$/.test(c)) return c; } return 'rgb(4,10,22)'; };
