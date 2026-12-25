@@ -82,13 +82,13 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
   }
 });
 
-test('reverse lunge: a long step back, back knee just above the floor, front shin about upright', () => {
+test('reverse lunge: a long step back, back knee just above the floor, front knee a little forward over a flat foot', () => {
   if (!has('reverse-lunge')) return;
   const m = MOVES['reverse-lunge'];
   const b = joints(m.cards.bottom.pose);
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
   const shin = (Math.atan2(b.near.knee[0] - b.near.ankle[0], b.near.ankle[1] - b.near.knee[1]) * 180) / Math.PI;
-  assert.ok(Math.abs(shin) < 15, `front shin ${shin.toFixed(0)}° from upright`);
+  assert.ok(shin > 5 && shin < 25, `front shin ${shin.toFixed(0)}° forward`); // technique-sheets/reverse-lunge.js: up to 28 is normal, 14 is typical
   assert.equal(m.cards.bottom.pose.legs.near.foot, 0, 'front foot flat');
   assert.ok(m.cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the front heel');
 });
@@ -244,7 +244,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     const m = MOVES['rfe-split-squat'];
     const cues = Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word);
     assert.ok(!cues.some((w) => /Shin about/.test(w)), 'one front-knee message: no "shin about upright" beside "knee can go forward"');
-    assert.match(m.setup, /long stride in front/);
+    assert.match(m.setup, /a stride in front/);
     assert.doesNotMatch(m.setup + m.perSide, /plain split squat/i);
     assert.match(m.finish, /Step the back foot down beside the front one\. Switch: left foot back/);
   }
@@ -326,7 +326,7 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     assert.match(m.cards.setup.frames[1].say, /by the handle/);
     assert.match(m.cards.start.say, /^Hug it to your chest: palms under the top plate\./);
     assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
-    assert.match(m.cards.start.say, /Feet a bit wider than shoulders, toes out a little/);
+    assert.match(m.cards.start.say, /Feet about shoulder width, toes out a little/);
     assert.match(m.depth, /stop before your back rounds/);
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }

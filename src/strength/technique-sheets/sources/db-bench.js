@@ -30,11 +30,6 @@ export default {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10071695',
     says: 'Most tears happen in the bench press while the weight is being lowered. The tendon is most at risk near the bottom, with the arm about 30 degrees behind the body and 40 out to the side, when the lowest chest fibers are stretched 30 to 40 percent. Mostly active men of 20 to 40 under heavy loads; six bodybuilders in its own series. No rate per lifter is known.',
   },
-  'incline-growth': {
-    who: 'Chaves et al. 2020, International Journal of Exercise Science', kind: 'growth',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336',
-    says: '47 untrained young men, 8 weeks, one session a week: flat, 44 degree incline, or half of each. Muscle thickness was measured in 10 per group. The upper chest grew more with incline than with flat or with the mix; the middle and lower chest did not differ clearly; the mix did not beat flat. Small, and its gains are very large for so little training.',
-  },
   'bench-angle-elite': {
     who: 'Saeterbakken et al. 2017, Journal of Human Kinetics', kind: 'activity',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5504579',

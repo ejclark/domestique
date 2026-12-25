@@ -1,22 +1,23 @@
 /**
- * Close-grip dumbbell press on a flat bench: dumbbells pressed together,
- * palms facing each other, elbows tucked by the ribs; it shifts the work
+ * Close-grip dumbbell press on a flat bench: dumbbells close together,
+ * palms facing each other, elbows close to the ribs; it shifts the work
  * to the triceps. Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
  */
-import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
-import { triceps, lime, flareFromAbove, overShoulder, kneeDrive, feetUp } from '../figure-presses.js';
+import { bench, dumbbell, leg, arm, blend } from '../figure.js';
+import { triceps, lime, flareFromAbove, pressed, kneeDrive, feetUp } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
-const lying = (near, far = add(near, [2, -2])) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) } });
+/** The numbers it is drawn from (the technique sheet): elbows about 30° out at the bottom, the hands nearer each other than the shoulders. */
+const PRESS = { open: 30, dip: 4, top: [54, -8] };
+const lying = (near, far = [near[0] + 2, near[1] - 2]) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) } });
 // palms facing: the handles run head to foot, so each dumbbell shows its full length,
 // and the pair sit side by side (the far one dim, just behind)
 const pair = (j) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) });
-const top = overShoulder(lying([0, 0]));
-const start = lying(top, add(top, [3, 0]));
-const bottom = lying([103, 107]);
+const start = pressed(lying([0, 0]), 0, PRESS);
+const bottom = pressed(lying([0, 0]), 1, PRESS);
 // lying back, one knee driving its dumbbell up to the chest: that foot is off the floor
 const drive = kneeDrive(lying([0, 0]), [106, 92]);
 // seated on the bench end, dumbbells upright on the thighs
@@ -33,13 +34,14 @@ export default {
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
   setup: 'Sit on the end, dumbbells on thighs. Lie back; one knee at a time drives each to your chest. Press up, palms facing.',
-  depth: 'dumbbells touch your lower chest, elbows by your ribs',
-  up: 'press up to straight arms over your shoulders, dumbbells still touching.',
+  depth: 'dumbbells beside your lower chest, elbows close to your ribs',
+  up: 'press up to straight arms over your shoulders, dumbbells close together.',
   finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
-  mistake: { fault: 'Elbows flare out', fix: 'tuck elbows by your ribs', parts: [] },
+  mistake: { fault: 'Elbows flare out', fix: 'elbows close to your ribs', parts: [] },
   supports: [BENCH, ...feetUp(drive)], // the knee-drive step lifts one foot
   sources: [],
   kit: () => bench(BENCH),
+  angled: { ...PRESS, turn: 90, pad: BENCH }, // seen from the feet as well (angled.js): how close the elbows stay
   hold: (j, card) => (card === 'setup'
     ? { near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) }
     : pair(j)),
@@ -54,21 +56,21 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows brushing your sides.',
-      cues: [{ word: 'Straight arms,\ntouching', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
+      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
       extra: lime(triceps),
     },
     bottom: {
       pose: bottom,
-      depthAt: { x0: 84, x1: 124, y: 107 },
-      cues: [{ word: 'Elbows\nby ribs', part: 'elbow', at: [20, 66] }, { word: 'Palms\nfacing', part: 'hands', at: [130, 56] }],
+      depthAt: { x0: bottom.arms.near.wrist[0] - 20, x1: bottom.arms.near.wrist[0] + 20, y: bottom.arms.near.wrist[1] },
+      cues: [{ word: 'Elbows close\nto ribs', part: 'elbow', at: [20, 66] }, { word: 'Palms\nfacing', part: 'hands', at: [130, 56] }],
       extra: lime(triceps),
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Still\ntouching', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+      cues: [{ word: 'Elbows\nstay close', part: 'elbow', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
       arrows: [{ a: [152, 104], b: [152, 56], label: 'up\n1 s', at: [160, 76] }],
       extra: lime(triceps),
     },
@@ -80,8 +82,8 @@ export default {
     },
     mistake: {
       // flared elbows only show from above: an inset over the side view
-      pose: bottom,
-      extra: () => flareFromAbove(6, 40, { lying: true, right: 20 }),
+      pose: pressed(lying([0, 0]), 1, { ...PRESS, open: 75, top: [54, 2] }),
+      extra: () => flareFromAbove(6, 40, { lying: true, right: 30 }),
     },
   },
 };
