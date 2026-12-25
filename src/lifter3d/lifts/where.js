@@ -3,13 +3,15 @@ import { add, sub, mul, unit, turn } from '../maths.js';
 
 export function whereIs(g, solved, k) {
   if (typeof g.at === 'function') return g.at(solved, k);
-  if (g.kind === 'toes') return { lift: (s, height) => ballUp(solved, s, height), feet: ['L', 'R'].flatMap((s) => [-0.065, 0.2].map((z) => add(solved.joints[s].ankle, solved.feet ? turn(solved.feet[s], [0, -0.0715, z]) : [0, 0, 0]))) };
+  if (g.kind === 'toes') return { lift: (s, height) => ballUp(solved, s, height), feet: ['L', 'R'].flatMap((s) => [-0.065, 0.2].map((z) => add(solved.joints[s].ankle, solved.feet ? turn(solved.feet[s], [0, -0.0715, z]) : [0, 0, 0]))), hands: ['L', 'R'].map((s) => add(solved.joints[s].wrist, turn(solved.grip[s].q, HAND[s]))) };
   const { L, R } = solved.grip;
   if (g.kind === 'band') return { points: [L.at, R.at] };
   if (g.hand === 'both') return { at: mul(add(L.at, R.at), 0.5), axis: unit(sub(L.at, R.at)) };
   if (g.hand) return { at: solved.grip[g.hand].at, axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
+/** From a wrist to its fingertips at rest, metres. */
+const HAND = { L: [0.064, -0.141, 0.161], R: [-0.064, -0.141, 0.161] };
 /** How far a shoe bends at the ball of the foot, degrees: all of the heel's lift (or drop) while the ball is down on something `height` high, nothing once the foot is in the air. */
 function ballUp(solved, s, height) {
   const q = solved.feet?.[s]; if (!q) return 0;
@@ -22,7 +24,7 @@ export function edges(g, w) {
   if (g.kind === 'bar') return [-0.6, 0.6].map((e) => add(w.at, mul(w.axis, e)));
   if (g.kind === 'band') return w.points;
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];
-  if (g.kind === 'toes') return w.feet; // so the picture has room for feet in the air
+  if (g.kind === 'toes') return [...w.feet, ...w.hands]; // so the picture has room for feet and empty hands in the air
   if (g.kind === 'plate') return [-0.225, 0.225].flatMap((d) => [[w.at[0] + d, 0, w.at[2]], [w.at[0], 0, w.at[2] + d]]);
   return [];
 }
