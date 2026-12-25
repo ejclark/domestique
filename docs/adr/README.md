@@ -130,3 +130,4 @@ What gets easier, what gets harder, what to watch.
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
 | [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |
+| [0097](0097-done-needs-proof-a-script-can-find.md) | A task is called done only with proof found on main, no open step, and a home for every open end it admits | proposed |

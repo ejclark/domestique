@@ -48,8 +48,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
-- Trace new state to its readers, also hidden ones; saved = read back; rehearse whole, cut short, muted; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187]
+- New input, word, view, page, switch reaches all callers [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
+- Trace new state to its readers, also hidden ones; saved = read back; rehearse whole, cut short, muted; one word saves an undone set; open ends name proof [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187, 189]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -803,3 +803,7 @@ walk had tried a closed phone and a full one, never one in use. Rule: a screen t
 A critic said the lifting page doesn't name the lift just before a set. Two rechecks found it still there, our own tool copied the first answer onto both, and the owner
 then couldn't tell which lift he was on. 52 of 83 answers on that page were for a point already answered. Rule: an answer in words holds for the release it was given for;
 the same point after that is fixed or asked once, never repeated.
+
+## 189. Parked with a home, and nobody went back (Dec 27, two dozen tasks)
+24 tasks were parked as built, each open end given a home in a list. Two days later 28 of 66 ends had been closed by other work and the cards
+still said open; a few homes were never made. Rule: an open end is written down with what would show it closed, and code looks again.

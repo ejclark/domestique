@@ -52,6 +52,8 @@ judges and reviewers are written as limited types but start as general ones here
 helper for parallel work, noisy reading or fresh eyes, never for a better answer.
 
 ## Briefs and close-out are scripts (P-290)
+Before designing a loop, a test or an agent, read Anthropic's own warnings, each with a check beside it: `research/anthropic-docs/pitfalls.md` in the project folder.
+
 The orchestrator writes only the task paragraph; the boilerplate (setup with
 the real origin, off-limits files, commit identity and trailer, push rule,
 lenses, close-out, sparks, report shape) is printed by
