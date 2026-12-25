@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>gear</title><style>html,body{margin:0;background:#04070e}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// The adjustable dumbbell on its own: shot(lb, view). view: 'stand' lifted out of its stand, 'end' the dial, 'row' every setting side by side
+import * as T from '/src/lifter3d/vendor/three.js';
+import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
+import { backdrop, makeFloor, makeLights } from '/src/lifter3d/light.js';
+import { makeDialBell, makeStand } from '/src/lifter3d/dial-bell.js';
+import { makeBell } from '/src/lifter3d/gear.js';
+import { DIAL, SETTINGS } from '/src/lifter3d/dial-stack.js';
+import { paint } from '/src/lifter3d/lifter.js';
+const L = LOOKS[LOOK], W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
+const scene = new T.Scene(); scene.background = backdrop(L.back); const { reflect, front } = makeLights(r, scene, L, { shadow: 2048 }); scene.add(makeFloor(L));
+const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [c, a, m = 0]]) => [k, paint(c, a, m, { envMap: reflect, envMapIntensity: L.room.power })])), cam = new T.PerspectiveCamera(24, W / H, 0.05, 40), all = new T.Group(); scene.add(all);
+const up = 0.014 + DIAL.high / 2; const add = (g, x, y, z, flat = true) => { if (flat) g.rotation.z = -Math.PI / 2; g.position.set(x, y, z); all.add(g); };
+const look = (from, to) => { cam.position.set(...from); cam.lookAt(...to); front?.position.set(...from); front?.target.position.set(...to); };
+window.shot = (lb, view = 'stand') => {
+  all.clear();
+  if (view === 'row') { SETTINGS.forEach((v, i) => add(makeDialBell(v, wear), (i % 5) * 0.36 - 0.72, up, Math.floor(i / 5) * 0.55 - 0.55)); look([1.2, 2.3, 2.6], [0, 0, 0]); }
+  else if (view === 'end') { add(makeDialBell(lb, wear), 0, up, 0); look([0.5, 0.35, 0.95], [0, 0.11, 0.05]); }
+  else if (view === 'both') { add(makeDialBell(lb, wear), -0.2, up, 0); add(makeBell(lb, wear), 0.2, 0.07, 0); look([0.9, 0.6, 1.3], [0, 0.1, 0]); }
+  else { add(makeStand(lb, wear), 0, 0, 0, false); add(makeDialBell(lb, wear), 0, up + 0.27, 0); look([1.05, 0.75, 1.15], [0, 0.23, 0]); }
+  r.render(scene, cam);
+};
+// the plates change: down into the stand, the dial turns, up with the plates that weight needs. One number after another.
+const STOPS = [10, 25, 40, 52.5], DOWN = 0.8, DIALS = 0.9, UP = 0.9, HOLD = 1.1, ONE = DOWN + DIALS + UP + HOLD, soft = (u) => { const x = Math.min(Math.max(u, 0), 1); return x * x * (3 - 2 * x); };
+window.play = (sec) => {
+  const i = Math.min(Math.floor(sec / ONE), STOPS.length - 1), t = sec - i * ONE, was = i ? STOPS[i - 1] : 5, now = STOPS[i], a = SETTINGS.indexOf(was), b = SETTINGS.indexOf(now), lb = SETTINGS[Math.round(a + (b - a) * soft((t - DOWN) / DIALS))];
+  const high = t < DOWN ? 1 - soft(t / DOWN) : soft((t - DOWN - DIALS) / UP); all.clear(); add(makeStand(lb, wear), 0, 0, 0, false); add(makeDialBell(lb, wear), 0, up + 0.001 + 0.27 * high, 0); look([0.78, 0.62, 1.32], [0, 0.23, 0]); r.render(scene, cam);
+};
+window.length = STOPS.length * ONE; window.ready = true; shot(25);
+</script>

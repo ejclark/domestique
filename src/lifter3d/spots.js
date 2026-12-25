@@ -47,7 +47,7 @@ const elbowAngle = (s) => {
   return { slices: two.map((x) => x.slice), holds: two.flatMap((x) => x.holds), label: SIDES.map((d) => s.joints[d].elbow) };
 };
 /** A line across the chest from one weight to the other. */
-const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.grip.L.at, s.grip.R.at]; return { holds: [[[l[0], y, l[2] - 0.17], [r[0], y, r[2] + 0.17]]], dots: [], label: [r[0] + 0.02, r[1], r[2] - 0.135], words: [0.07, 0.1] }; };
+const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.grip.L.at, s.grip.R.at]; return { holds: [[[l[0], y, l[2] - 0.215], [r[0], y, r[2] + 0.215]]], dots: [], label: [r[0] + 0.02, r[1], r[2] - 0.135], words: [0.07, 0.1] }; };
 
 /** Two tracks on the floor, one a foot, so it shows they are not in one line. */
 const tracks = (s) => { const { ahead } = facingOf(s), feet = SIDES.map((d) => [s.joints[d].ankle[0], 0.005, s.joints[d].ankle[2]]), m = mid(...feet), ends = feet.map((p) => { const back = dot(sub(p, m), ahead), base = sub(p, mul(ahead, back)); return [add(base, mul(ahead, -0.5)), add(base, mul(ahead, 0.62))]; }); return { holds: ends, dots: [], label: ends.map((e) => e[1]) }; };

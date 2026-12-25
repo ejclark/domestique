@@ -1,0 +1,27 @@
+/**
+ * Which plates a dialed dumbbell picks up, as numbers only (no three.js, so a test can read it). The dial kind keeps its
+ * length at every weight: the plates you don't pick stay behind in the stand and leave their places on the handle empty.
+ * From a maker's manual (README): the handle alone is 5 lb, each end can take plates of 1.25, 2.5, 5, 7.5 and 7.5 lb, and
+ * these are the weights it can be set to. The sums leave one answer for every weight but the few with two ways to the same
+ * sum; there `ours` is the fewest plates. The order along the handle, heavy next to the hand, is ours too. Metres.
+ */
+export const HANDLE_LB = 5;
+export const SETTINGS = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
+/** Places on each end, from the hand outward: pounds, and how thick the plate is (steel of that weight at this size, plus its coat). */
+const STEEL = 0.00165, COAT = 0.003; // metres a pound for a plate this wide and high; the coat on both faces
+export const SLOTS = [7.5, 7.5, 5, 2.5, 1.25].map((lb) => ({ lb, thick: lb * STEEL + COAT }));
+export const DIAL = { wide: 0.2, high: 0.206, corner: 0.05, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
+const free = (DIAL.half - DIAL.knob - DIAL.clear - SLOTS.reduce((a, s) => a + s.thick, 0)) / SLOTS.length;
+/** Where each place starts, from the middle of the hand. The gap after a plate is where the next one's hook turns. */
+SLOTS.reduce((at, s) => { s.at = at + free / 2; return s.at + s.thick + free / 2; }, DIAL.clear);
+
+/** The weight it can really be set to that is nearest. */
+export const setting = (lb) => SETTINGS.reduce((a, b) => (Math.abs(b - lb) < Math.abs(a - lb) ? b : a));
+/** The stack for a weight: { lb, on: which places are filled, sum }. Fewest plates that make the weight exactly, the inner one of two alike. */
+export function stackFor(want) {
+  const lb = setting(want), each = (lb - HANDLE_LB) / 2; let best = null;
+  for (let m = 0; m < 2 ** SLOTS.length; m++) { const on = SLOTS.map((_, i) => !!(m & (1 << i))), sum = SLOTS.reduce((a, s, i) => a + (on[i] ? s.lb : 0), 0), n = on.filter(Boolean).length; if (Math.abs(sum - each) < 1e-9 && (!best || n < best.n)) best = { on, n }; }
+  return { lb, on: best.on, sum: HANDLE_LB + 2 * SLOTS.reduce((a, s, i) => a + (best.on[i] ? s.lb : 0), 0) };
+}
+/** Every weight that more than one set of plates could make: where the choice is ours. */
+export const twoWays = () => SETTINGS.filter((lb) => { const seen = new Set(); for (let m = 0; m < 2 ** SLOTS.length; m++) { const p = SLOTS.filter((_, i) => m & (1 << i)).map((s) => s.lb); if (p.reduce((a, b) => a + b, 0) === (lb - HANDLE_LB) / 2) seen.add(p.join()); } return seen.size > 1; });

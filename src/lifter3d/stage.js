@@ -40,7 +40,7 @@ function makeMarks() {
 export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
  * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
- * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'square' }) puts the gear out.
+ * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'dial' }) puts the gear out.
  */
 export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, keep = quality === 'film' || quality === 'draft' } = {}) {
   const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);

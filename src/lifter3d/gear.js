@@ -5,6 +5,7 @@
 import * as T from './vendor/three.js';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from './bench.js';
 import { add, mul, rad } from './maths.js';
+import { makeDialBell } from './dial-bell.js';
 import { tube, rod, slab, turned, moved, mesh } from './shapes.js';
 
 /** The rail under the bench: how high its top is at x. It falls a little toward the head end. */
@@ -79,22 +80,10 @@ function roundBell(lb, paint) {
   g.add(mesh(head, paint.plate), mesh([turned([[HANDLE.r * 0.93, -a], [HANDLE.r, -a * 0.6], [HANDLE.r, a * 0.6], [HANDLE.r * 0.93, a]], 24), ...both((s) => rod([0, 0, s * (a - 0.007)], [0, 0, s * (a + 0.004)], 0.021, 28)), ...cap], paint.bright));
   g.userData.lb = lb; return g;
 }
-/** The other common kind: a handle that picks up as many plates as you dial, each a tall slab with soft corners, so the end is bulkier and flatter. Metres. */
-export const PLATES = { wide: 0.2, high: 0.206, r: 0.052, each: 0.0203, most: 7, full: 52.5 };
-export const platesFor = (lb) => Math.max(1, Math.min(PLATES.most, Math.round((lb / PLATES.full) * PLATES.most)));
-function squareBell(lb, paint) {
-  const g = new T.Group(), n = platesFor(lb), a = HANDLE.clear, { wide, high, r, each } = PLATES, slabs = [], ends = [], out = a + n * each;
-  // slab() lies flat with its top at 0: stood up so its flat side looks along the handle; x is its height
-  const plate = (at, k, thick) => { const m = slab(high * k, wide * k, thick, { r: r * k, soft: 0.004, steps: 2 }); m.rotateX(Math.PI / 2); return moved(m, 0, 0, at + thick); };
-  for (let i = 0; i < n; i++) slabs.push(plate(a + i * each, i === 0 && n > 2 ? 0.86 : 1, each - 0.0035));
-  const both2 = (list) => list.flatMap((m) => [m, m.clone().rotateY(Math.PI)]);
-  ends.push(turned([[0.056, out - 0.004], [0.056, out + 0.012], [0.05, out + 0.016], [0.0001, out + 0.016]]));
-  g.add(mesh(both2(slabs), paint.plate), mesh(both2(ends), paint.dark ?? paint.plate), mesh([turned([[HANDLE.r * 0.93, -a], [HANDLE.r, -a * 0.6], [HANDLE.r, a * 0.6], [HANDLE.r * 0.93, a]], 24), ...both((s) => rod([0, 0, s * (a - 0.007)], [0, 0, s * (a + 0.004)], 0.021, 28))], paint.bright));
-  g.userData.lb = lb; return g;
-}
-export const KINDS = ['round', 'square'];
-/** A dumbbell of that many pounds, handle along its own z. kind: 'round', or 'square' for the kind you dial. paint: { plate, bright, dark }. */
-export const makeBell = (lb, paint, kind = 'round') => (kind === 'square' ? squareBell : roundBell)(lb, paint);
+export { makeStand } from './dial-bell.js';
+export const KINDS = ['round', 'dial'];
+/** A dumbbell of that many pounds, handle along its own z. kind: 'round', or 'dial' for the adjustable one (dial-bell.js). paint: { plate, bright, dark }. */
+export const makeBell = (lb, paint, kind = 'round') => (kind === 'dial' ? makeDialBell : roundBell)(lb, paint);
 /** A thin exercise mat, its middle on the floor at the origin, long way along x. */
 export const makeMat = (paint) => { const g = new T.Group(); g.add(mesh(moved(slab(1.83, 0.61, 0.012, { r: 0.03, soft: 0.004, steps: 2 }), 0, 0.012, 0), paint.pad)); return g; };
 export const STEP = { high: 0.15, long: 0.7, deep: 0.32 };

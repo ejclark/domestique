@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from '../../src/lifter3d/bench.js';
-import { prop, rungs, bellSize, platesFor, PLATES, HANDLE } from '../../src/lifter3d/gear.js';
+import { prop, rungs, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
+import { SETTINGS, SLOTS, DIAL, stackFor, twoWays } from '../../src/lifter3d/dial-stack.js';
 import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { sub, len } from '../../src/lifter3d/maths.js';
 import { frames, options } from '../../tools/lifter3d/film.mjs';
@@ -20,15 +21,18 @@ test('a dumbbell grows with its weight, and the head clears the hand', () => {
   let was = { r: 0, half: 0 }; for (const lb of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]) { const s = bellSize(lb); assert.ok(s.r > was.r && s.half >= was.half, `${lb} lb`); assert.ok(s.half - HANDLE.clear > 0.04 && s.r > HANDLE.r * 2); was = s; }
   assert.ok(Math.abs(bellSize(25).half * 2 - 13 * 0.0254) < 1e-6);
 });
-test('the dialed kind is bulkier at the same weight, and takes one more plate as it gets heavier', () => {
-  assert.deepEqual([5, 15, 25, 52.5].map(platesFor), [1, 2, 3, 7]); const wide = (lb) => HANDLE.clear + platesFor(lb) * PLATES.each;
-  assert.ok(PLATES.wide / 2 > bellSize(25).r * 1.4); assert.ok(Math.abs(wide(52.5) * 2 - 0.43) < 0.005, 'its published length');
+test('the dialed kind picks up exactly the plates that make the weight, and stays as long as it is', () => {
+  for (const lb of SETTINGS) { const k = stackFor(lb); assert.equal(k.sum, lb); assert.equal(k.lb, lb); } assert.equal(SETTINGS.length, 15);
+  assert.deepEqual(stackFor(5).on, [false, false, false, false, false]); assert.deepEqual(stackFor(52.5).on, [true, true, true, true, true]); assert.deepEqual(stackFor(25).on, [true, false, false, true, false]);
+  assert.equal(stackFor(26).lb, 25); 
+  let at = DIAL.clear; for (const s of SLOTS) { assert.ok(s.at - at > 0.003, 'no gap between two plates'); at = s.at + s.thick; } assert.ok(at < DIAL.half - DIAL.knob);
+  assert.ok(DIAL.wide / 2 > bellSize(25).r * 1.4, 'its head is wider than a round one of the same weight'); assert.ok(DIAL.half * 2 < 0.43, 'no longer than published');
 });
 test('every look has all its parts, on a dark base, and none changes the green', () => {
   assert.ok(LOOKS[LOOK]); const light = (c) => Math.max(c >> 16, (c >> 8) & 255, c & 255);
   for (const [n, l] of Object.entries(LOOKS)) { for (const k of ['back', 'floor', 'key', 'rims', 'sky', 'room', 'gear']) assert.ok(l[k], `${n} ${k}`); assert.ok(light(l.back.edge) < 0x30 && light(l.back.mid) < 0x70, `${n} is not dark`); assert.ok(!l.body?.work && !l.body?.red); }
 });
-test('no maker is named in the gym', () => { for (const f of ['gear', 'looks', 'light', 'shapes', 'bench']) assert.doesNotMatch(readFileSync(new URL(`../../src/lifter3d/${f}.js`, import.meta.url), 'utf8'), /nighthawk|bowflex|rogue|repfitness|selecttech/i); });
+test('no maker is named in the gym', () => { for (const f of ['gear', 'looks', 'light', 'shapes', 'bench', 'dial-bell', 'dial-stack']) assert.doesNotMatch(readFileSync(new URL(`../../src/lifter3d/${f}.js`, import.meta.url), 'utf8'), /nighthawk|bowflex|rogue|repfitness|selecttech/i); });
 test('the film tool draws a frame that comes back only once', () => {
   const f = frames(0, 2, 30, 0.5); assert.equal(f.n, 60); assert.equal(f.draw.length, 15); assert.equal(f.uses[20], 5); assert.equal(frames(0, 2, 30).draw.length, 60);
   assert.deepEqual(options(['a.mp4', '--draft', 'p', '--loop', '4.3']), { rest: ['a.mp4', 'p'], flags: { draft: true, loop: 4.3 } });

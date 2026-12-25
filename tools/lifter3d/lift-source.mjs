@@ -5,14 +5,16 @@ import { BENCH } from '/src/lifter3d/bench.js';
 
 const SIDES = ['L', 'R'];
 /** Everything that must stay in the picture for a solved pose: the head, hands, knees, shoes, and both ends of a dumbbell. */
-export function edges(s, held = true) {
-  return SIDES.flatMap((d) => { const j = s.joints[d], g = s.grip[d], a = j.ankle, u = g.axis; return [s.joints.crown, j.elbow, j.wrist, j.knee, [a[0] - 0.2, 0, a[2]], [a[0] + 0.08, 0, a[2]], ...(held ? [-0.17, 0.17].flatMap((e) => [-0.07, 0.07].map((h) => [g.at[0] + u[0] * e, g.at[1] + u[1] * e + h, g.at[2] + u[2] * e])) : [])]; });
+export function edges(s, held = true, [half, r] = [0.17, 0.07]) {
+  return SIDES.flatMap((d) => { const j = s.joints[d], g = s.grip[d], a = j.ankle, u = g.axis; return [s.joints.crown, j.elbow, j.wrist, j.knee, [a[0] - 0.2, 0, a[2]], [a[0] + 0.08, 0, a[2]], ...(held ? [-half, half].flatMap((e) => [-r, r].map((h) => [g.at[0] + u[0] * e, g.at[1] + u[1] * e + h, g.at[2] + u[2] * e])) : [])]; });
 }
-export async function liftFor(id, body, stage) {
+/** kind: which dumbbells he holds, so the whole of them stays in the picture. */
+export async function liftFor(id, body, stage, kind = 'round') {
+  const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
   if (id === 'db-bench') {
     const low = undersides(body), clock = repClock(), solved = (sec) => settle(body.rig, lying(clock.at(sec)), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
     stage.lifter.work('chest');
-    return { rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t))), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
+    return { rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
   }
   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }] = await Promise.all(['index', 'move', 'gear', 'where'].map((f) => import(`/src/lifter3d/lifts/${f}.js`)));
   const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
