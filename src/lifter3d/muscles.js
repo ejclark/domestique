@@ -241,7 +241,8 @@ export function paintParts() {
         // the flesh pales into its tendon over the last fifth at each end, or towards the point it fans in to
         const mine = []; fill(head, SHEET.rough, w, h, (x, y) => mine.push(y * w + x)); const P = (i) => [((i % w) + 0.5) / SHEET.rough, SHEET.high - (Math.floor(i / w) + 0.5) / SHEET.rough], [a, b] = head.run ?? [], way = (i) => { const [x, y] = P(i); return head.root ? Math.hypot(x - head.root[0], y - head.root[1]) : (x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1]); };
         let lo = Infinity, hi = -Infinity; for (const i of mine) { const v = way(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-        for (const i of mine) { const t = (way(i) - lo) / (hi - lo), e = head.root ? 1 - t / 0.25 : (Math.abs(2 * t - 1) - 0.56) / 0.44; pale[i] = Math.max(pale[i], 255 * clamp(e)); }
+        if (!head.root && !BROAD.test(NAMES[heads[0][1]])) for (const i of mine) { const t = (way(i) - lo) / (hi - lo); belly[i] *= Math.sin(Math.PI * t) ** (t < 0.5 ? 1 : 0.5); } // a spindle thins all the way to its ends, never a capsule
+        for (const i of mine) { const t = (way(i) - lo) / (hi - lo), e = head.root ? 1 - t / 0.25 : (Math.abs(2 * t - 1) - 0.6) / 0.4; pale[i] = Math.max(pale[i], 255 * clamp(e)); }
         for (const c2 of cordsOf(head)) fill(strip(c2), SHEET.rough, w, h, (x, y) => { pale[y * w + x] = 255; });
       }
     }

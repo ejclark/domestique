@@ -3,7 +3,7 @@ import { SIDES } from './kit.js';
 import { pressing, footing, leaning, breath, levered, reaching, facing, mix } from './family-presses.js';
 
 const SET = { incline: 85, seat: 10 }, LEAN = 3;
-const PRESS = { open: 44, dip: -30, turn: 14, lean: LEAN, out: 5, apart: 0.01, inward: 5, sweep: 0.35 };
+const PRESS = { open: 44, dip: -30, turn: 14, lean: LEAN, out: 5, apart: 0.025, inward: 5, sweep: 0.35 };
 export default {
   id: 'seated-ohp', starts: 'bottom', still: ['feet', 'hips'],
   camera: { three: [-0.9, 0.2, 0.46] },

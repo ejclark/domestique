@@ -21,7 +21,7 @@ export default {
       hips: HIPS, pelvis: facing(LEAN - 2, { twist: turn * 0.3 }), chest, head: facing(lean + 5, { twist: turn * 0.4 }),
       blades: { back: 0, up: 0 },
       arms: {
-        R: { ...rowArm('R', k, { back: 86, out: [4, 17] }), blade: glide(k, { from: -14, to: 17 }) },
+        R: { ...rowArm('R', k, { back: 86, out: [4, 17 + 8 * wrong] }), blade: glide(k, { from: -14, to: 17 }) },
         L: { ...reachTo([-0.592, 0.458, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -5 + 3.2 * k, up: 2 } },
       },
       legs: {

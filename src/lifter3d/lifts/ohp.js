@@ -2,7 +2,7 @@
 import { SIDES, flat, legTo, hipsAt, hipOver, smooth } from './kit.js';
 import { pressing, braced, levered, reaching, facing, mix } from './family-presses.js';
 
-const PRESS = { open: 38, dip: -27, turn: 14, lean: 1, out: 5, apart: 0.01, inward: 5, sweep: 0.35 };
+const PRESS = { open: 38, dip: -27, turn: 14, lean: 1, out: 5, apart: 0.025, inward: 5, sweep: 0.35 };
 export default {
   id: 'ohp', starts: 'bottom', stands: true, still: ['feet'],
   beat: { down: 2.2, turn: 0.25, up: 1.4, top: 0.4 },

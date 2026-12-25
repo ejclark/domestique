@@ -11,7 +11,7 @@ export default {
   work: (s) => { const j = s.joints.R; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.262); },
   pose(k, { push }) {
     // the upper arm gives a degree or two as the weight swings, and settles level
-    const upper = -87 - 1.5 * k + 1.5 * push, fore = mix(5, -81, k), out = 9;
+    const upper = -87 - 1.5 * k + 1.5 * push, fore = mix(5, -81, k), out = 14;
     const chest = facing(LEAN + 0.8 * push, { twist: mix(-0.6, -1.4, k) });
     return spin({
       hips: HIPS, pelvis: facing(LEAN - 2, { twist: -0.4 }), chest, head: facing(LEAN + 6),

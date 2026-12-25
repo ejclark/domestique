@@ -16,7 +16,7 @@ import { pads, BENCH } from '../bench.js';
  *   ahead       metres the hand ends toward the feet (or in front of a sitter) of the shoulder joint
  * Answers a function (S, arm) -> { elbow, wrist }, S the shoulder joint.
  */
-export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.02, inward = 9, ahead = 0, sweep = 0.5, under = 0 }) {
+export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.034, inward = 9, ahead = 0, sweep = 0.5, under = 0 }) {
   const o = sign(s), l = rad(lean), down = Math.cos(rad(open)), behind = Math.sin(rad(dip));
   const low = { a: -down * Math.sin(l) + behind * Math.cos(l), u: -down * Math.cos(l) - behind * Math.sin(l) };
   return (S, { l1, l2 }) => {

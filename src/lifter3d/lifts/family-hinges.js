@@ -51,8 +51,8 @@ export function rope(s, front, { clear = 0.08, out = 0.17, slack = 0.0009, pole 
   return reachTo(wrist, [pole[0], pole[1], o * pole[2]], { handle: [handle[0], handle[1], o * handle[2]] });
 }
 
-/** The drawn dumbbell's own size, metres: how round its heads are, and half its length (bellSize(25), ../gear.js, which a test can't load). */
-export const HEAD = { r: 0.066, half: 0.165 };
+/** How much room a dialed dumbbell takes, metres: how round its widest plates are, and half its length (DIALED, where.js). */
+export const HEAD = { r: 0.103, half: 0.21 };
 /** How far a point is from a dumbbell and the hand on it: under 0 it is inside. */
 export function offBell(p, { at, axis }, { r = HEAD.r, half = HEAD.half } = {}) {
   const v = sub(p, at), n = unit(axis), a = Math.abs(dot(v, n)), h = len(sub(v, mul(n, dot(v, n))));
