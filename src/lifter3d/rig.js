@@ -135,7 +135,10 @@ export function solve(rig, pose) {
     if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.bar, hand.point, h, point); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.bar, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
     const arm0 = qmul(swing(turn(blade, arm.u), u), blade);
     put(`upperarm01.${s}`, S, slerp(arm0, upper, 0.45)); hang(`upperarm02.${s}`, slerp(arm0, upper, 0.9));
-    if (rig.at[`cap.${s}`]) put(`cap.${s}`, S, slerp(blade, slerp(arm0, upper, 0.25), 0.5)); // and so does the shoulder's cap
+    if (rig.at[`cap.${s}`]) { // and so does the shoulder's cap; past level it is drawn in, as the armpit is when the arm goes up
+      const high = clamp((between(turn(blade, [0, -1, 0]), u) - 85) / 85), half = slerp(blade, slerp(arm0, upper, 0.25), 0.5);
+      put(`cap.${s}`, add(S, turn(blade, [-o * IN[0] * high, IN[1] * high, 0])), half);
+    }
     // the forearm's own turn (palm up or down) is shared between its two halves
     const roll = align(hand.point, hand.row, f, turn(H, hand.row));
     put(`lowerarm01.${s}`, E.mid, slerp(fore, twistOf(fore, roll, arm.f), 0.18)); hang(`lowerarm02.${s}`, slerp(fore, twistOf(fore, roll, arm.f), 0.62));
@@ -167,6 +170,8 @@ export const CROWN = 0.165;
 /** A gripping wrist tips back a little, degrees, so the handle sits over the forearm. */
 const COCK = 14;
 const FINGER = [72, 92, 48];
+/** How far the shoulder's cap is drawn in and up with the arm overhead, metres. */
+export const IN = [0.038, 0];
 
 /** q with only as much of `to` as is a turn about the limb's own length (rest direction d). */
 function twistOf(q, to, d) {
