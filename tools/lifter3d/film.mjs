@@ -29,6 +29,8 @@ export function frames(a, b, fps, loop = 0) {
 export async function open(url, w, h) {
   const dir = mkdtempSync(join(tmpdir(), 'film-'));
   const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // a run that is stopped halfway takes its Chrome with it: ones left behind go on eating the machine
+  const gone = () => chrome.kill('SIGKILL'); process.once('exit', gone); for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1));
   const socket = await new Promise((ok) => { let t = ''; chrome.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); });
   const base = socket.replace('ws', 'http').replace(/\/devtools.*/, ''), tab = await (await fetch(`${base}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((ok) => { ws.onopen = ok; });
