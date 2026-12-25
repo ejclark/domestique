@@ -31,21 +31,23 @@ test('rest clock', () => {
 
 test('every session event the page plays has a line or a sound', () => {
   const next = { ...step, set: 3, name: 'Curl' };
-  assert.equal(speechFor({ type: 'heads-up', sec: 10, next }).say, '10 seconds. Next: Curl, Set 3 of 3, 8 reps at 25 pounds.');
-  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many reps were left in the tank?');
-  assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
+  assert.equal(speechFor({ type: 'heads-up', sec: 10, next }).say, 'Curl. Set 3 of 3, 8 reps at 25 pounds.');
+  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many were left?');
+  assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
   assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
   assert.equal(speechFor({ type: 'set-long', step }).chime, 'heads');
   assert.equal(speechFor({ type: 'go' }).say, 'Go.');
-  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Go close/);
+  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Stop with 0 or 1 left/);
   assert.equal(speechFor({ type: 'nope' }), null);
 });
 
-test('P-41: every set start says how close to stop, not only the first (Go plus the reps-left aim)', () => {
-  assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go. Stop while you could still do 1 to 3 more good reps.');
-  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Go close: 0 to 1 reps left in the tank.');
-  assert.equal(speechFor({ type: 'go', step: { kind: 'warmup', reps: 10 } }).say, 'Go. All 10, and they should feel easy.');
+test('P-41: how close to stop is said once a lift, and again only when it is closer than ever (direct and dry, Dec 24)', () => {
+  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 left.');
+  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Stop with 0 or 1 left.');
+  assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go.');
+  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 2], assume: true } }).say, 'Go.', 'where they always stop');
+  assert.equal(speechFor({ type: 'go', step: { kind: 'warmup', reps: 10 } }).say, 'Go.');
 });
 
 test('next-time words for up, hold and maxed lifts', () => {
@@ -75,8 +77,8 @@ test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side re
 });
 
 test('wrap-up line', () => {
-  assert.equal(finishLine({ setsDone: 18, minutes: 28, upCount: 1 }), 'Workout done. 18 sets in 28 minutes. 1 lift goes up next time.');
-  assert.equal(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), 'Workout done. 4 sets in 1 minute. Same weights next time, a rep more.');
+  assert.equal(finishLine({ setsDone: 18, minutes: 28, upCount: 1 }), '18 sets in 28 minutes. 1 lift goes up next time.');
+  assert.equal(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), '4 sets in 1 minute. Same weights next time, a rep more.');
 });
 
 test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {

@@ -353,5 +353,5 @@ test('Q: Is the mic on? One icon says so, and there are words only when somethin
   assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
   assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
   assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
-  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach” first, every time');
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach” first, every time. Not your day? “Go easy”');
 });

@@ -24,7 +24,7 @@ export const commands = {
       this.confirm = null;
       if (cmd.type === 'yes') yes();
       else if (this.wantReps) this.reply('How many did you get?', { asks: true });
-      else this.reply('Okay, carrying on.');
+      else this.reply('Okay.');
       return true;
     }
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -32,7 +32,7 @@ export const commands = {
     if (unit != null && cmd.type === 'pounds') cmd = { type: 'weight', weight: unit };
     if (unit != null && cmd.type === 'reps') {
       if (s.pending != null) return this.numbers({ reps: unit }, text);
-      this.reply('Okay, reps. The weight stays.');
+      this.reply('Reps. The weight stays.');
       return true;
     }
     if (cmd.type === 'number' && !numbers && cmd.n > 4 && s.phase !== 'set') cmd = { type: 'unclear', n: cmd.n };
@@ -90,7 +90,7 @@ export const commands = {
         return this.teach('show');
       case 'known':
         if (!this.teach('known')) return false;
-        this.reply("Okay. Say show me if you want it back.");
+        this.reply('Okay. Say show me for it.');
         return true;
       case 'shortrests':
       case 'droplast': {
@@ -148,7 +148,7 @@ export const commands = {
       case 'unclear':
         if (s.phase === 'set' || s.phase === 'checkin' || this.mode === 'wrap') return false;
         this.wantUnit = cmd.n;
-        this.reply('Is that pounds or reps?');
+        this.reply('Pounds or reps?');
         return true;
       case 'undo':
         if (s.phase === 'set' || !s.log.length) return false;
@@ -161,7 +161,7 @@ export const commands = {
       case 'quiet':
         this.hush = true;
         if (this.rest) this.rest.askAt = null;
-        this.reply('Quiet it is. Say talk to me when you want me back.');
+        this.reply('Quiet. Say talk to me to undo it.');
         return true;
       case 'chat':
         this.hush = false;
@@ -180,10 +180,11 @@ export const commands = {
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
-      this.check.onUsual(told);
+      this.told = { ...this.told, ...told };
+      this.check.onUsual(this.told);
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(told)} ${first()}`);
+      this.reply(`${W.toldLine(this.told)} ${first()}`);
       return true;
     }
     if (isOffDay(text)) {
@@ -196,7 +197,7 @@ export const commands = {
     if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
     this.checking = false;
     if (light) this.check.onUsual({});
-    this.reply(`Light it is, and we find your weights as we go. ${first()}`);
+    this.reply(`Starting light. ${first()}`);
     return true;
   },
 
@@ -210,7 +211,7 @@ export const commands = {
     }
     if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
     this.play(s.carryOn(this.now()));
-    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit, this.guide(s.next, false))} Say ready when you're set.`);
+    if (s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
     return true;
   },
 
@@ -238,7 +239,7 @@ export const commands = {
     if (reps != null && this.settles(row)) return true;
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
-      if (line) return this.reply(`That missed the range. ${line}`, { passing: true }), true;
+      if (line) return this.reply(`Under the range. ${line}`, { passing: true }), true;
     }
     if (this.hush) return true;
     const more = rir == null && / (and|with|but) /.test(normal(text)); // "got eight and that was heavy" is worth an answer

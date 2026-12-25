@@ -1,5 +1,6 @@
 /** Lifting from the owner's laptop (ADR 0075): a change comes in at a rest, the workout goes on where it was, and the lift is on the disk. Claude is made up. */
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createKeeper } from '../local/keep.mjs';
@@ -9,11 +10,14 @@ const text = (id) => `document.getElementById('${id}').textContent`;
 const screen = (is) => `!document.getElementById('live').hidden && document.getElementById('live').dataset.screen === '${is}'`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
+/** A port nobody has: a random one was taken now and then, and turned a green build red. */
+export const freePort = () => new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+
 export const laptopScenario = {
   name: 'lifting from the laptop',
   async run(p) {
     const dir = mkdtempSync(join(tmpdir(), 'e2e-lifts-'));
-    const port = 30000 + Math.floor(Math.random() * 20000);
+    const port = await freePort();
     const local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
     await local.listen();
     try {

@@ -34,7 +34,7 @@ const bench = (g) => g.session.steps.filter((x) => x.ex === 'db-bench').map((x) 
 
 test('Q: "The laptop is across the room. Can I just tell it what I lift?" One question, one answer, and it starts there', async () => {
   const g = await room();
-  assert.match(g.all(), /^Quick check first\. What do you usually lift for ten good reps\?/);
+  assert.match(g.all(), /^What do you usually lift for ten reps\?/);
   assert.equal(g.session.phase, 'ready');
   await g.say('bench thirty five and rows forty'); // no name needed: nobody says that by accident
   await g.wait(14);
@@ -43,6 +43,16 @@ test('Q: "The laptop is across the room. Can I just tell it what I lift?" One qu
   assert.match(g.all(), /Flat dumbbell bench 35|bench press 35/i);
   await g.say('coach ready');
   assert.equal(g.session.phase, 'set');
+});
+
+test('Q: "I stopped to think between two lifts." The second one counts too, with no name', async () => {
+  const g = await room();
+  await g.say('bench thirty five');
+  await g.wait(12);
+  await g.say('and rows forty');
+  await g.wait(12);
+  assert.deepEqual(g.seen.usual, { 'db-bench': 35, row: 40 });
+  assert.deepEqual([...new Set(bench(g))], [17.5, 25, 35]);
 });
 
 test('Q: "Do I have to say how many were left every time?" Not a word needed: it counts as 1 to 2, and never as something I said', async () => {
@@ -106,7 +116,6 @@ test('Q: "The easy day is light on purpose." Those sets never count as close to 
 
 test('Q: "Not my day." One phrase before the start: a set less, a rep further off, the same weights', async () => {
   const g = await room({ usual: { at: NOW, weights: { 'db-bench': 35 } }, ease: false });
-  assert.match(g.all(), /Not your day\? Say “coach, go easy”/);
   const before = g.session.steps.length;
   await g.say('coach I am tired today');
   await g.wait(3);
@@ -135,7 +144,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
       if (g.session.phase === 'rest') await g.say('coach ready');
     }
     await g.wait(12);
-    assert.match(g.since(0).join(' '), /This weight's a guess, so keep going until 1 or 2 are left, and tell me how many you got\./);
+    assert.match(g.since(0).join(' '), /This weight's a guess\. Go until 1 or 2 are left, then tell me your count\./);
     await g.wait(60);
     await g.say(how ?? 'coach done');
     await g.wait(14);
@@ -146,7 +155,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
       await g.wait(4);
     }
     assert.deepEqual([g.session.next.ex, g.session.next.weight, g.session.next.reps], ['row', 30, 10], String(how));
-    assert.match(g.all(), /20, so that was too light\. One dumbbell, 30 pounds from the next set\./);
+    assert.match(g.all(), /20\. Too light\. One dumbbell, 30 pounds next set\./);
   }
 });
 

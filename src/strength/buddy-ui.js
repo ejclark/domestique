@@ -33,7 +33,7 @@ const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  const learn = v.first && v.state === 'listening' ? (v.named ? 'Say “coach” first, every time' : 'Just talk') : '';
+  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach” first, every time' : 'Just talk'}. Not your day? “Go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };

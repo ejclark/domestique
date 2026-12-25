@@ -270,11 +270,11 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 .st-goflash b { font: 700 min(58vw, 300px)/0.85 var(--font-num); letter-spacing: -0.06em; }
 .st-goflash[data-count="true"] b { font-size: min(27vw, 170px); }
 .st-goflash span { font: 700 34px/1.1 var(--font-num); text-align: center; padding: 0 16px; }
-.st-still { position: fixed; inset: 0; z-index: 29; display: grid; grid-template-columns: minmax(0, 600px); place-content: center; gap: 14px; padding: 16px; background: var(--bg); color: var(--text); overflow: auto; }
-.st-still[hidden] { display: none; }
-.st-still h1 { margin: 0; font: 700 72px/1 var(--font-num); letter-spacing: -0.03em; }
-.st-still p { margin: 0; font-size: 22px; line-height: 1.35; }
-.st-still button { min-height: 64px; font-size: 20px; }
+.st-paused { position: fixed; inset: 0; z-index: 29; display: grid; grid-template-columns: minmax(0, 600px); place-content: center; gap: 14px; padding: 16px; background: var(--bg); color: var(--text); overflow: auto; }
+.st-paused[hidden] { display: none; }
+.st-paused h1 { margin: 0; font: 700 72px/1 var(--font-num); letter-spacing: -0.03em; }
+.st-paused p { margin: 0; font-size: 22px; line-height: 1.35; }
+.st-paused button { min-height: 64px; font-size: 20px; }
 #usual-lifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); column-gap: 32px; }
 .st-usual label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: 18px; }
 .st-usual label small { display: block; font-weight: 500; font-size: 15px; color: var(--text); }
