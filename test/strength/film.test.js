@@ -167,9 +167,9 @@ test('Q: "How far do my elbows open?" On the way down a press is seen from the f
 test('Q: "I had put them down already": getting up goes on from where the weights are, not from the last rep again', () => {
   for (const ex of ['db-bench', 'incline-press', 'close-press']) {
     for (const sec of [0, 1, 2.4, 9]) {
-      const { way } = putDown(ex, sec);
+      const { way, down } = putDown(ex, sec);
       const before = onCard(moveFor(ex), wayFrame(moveFor(ex), way).j);
-      const after = filmFor(ex === 'db-bench' ? 'goblet-squat' : 'db-bench', { level: 1, room: Infinity, from: ex, way }).joints(0);
+      const after = filmFor(ex === 'db-bench' ? 'goblet-squat' : 'db-bench', { level: 1, room: Infinity, from: ex, down }).joints(0);
       const by = [after.hip[0] - before.hip[0], after.hip[1] - before.hip[1]]; // the whole picture lies further off
       for (const part of ['shoulder', 'head']) assert.ok(Math.hypot(after[part][0] - by[0] - before[part][0], after[part][1] - by[1] - before[part][1]) < 1, `${ex} at ${sec} s: ${part}`);
       for (const s of ['near', 'far']) for (const part of ['wrist', 'ankle']) assert.ok(Math.hypot(after[s][part][0] - by[0] - before[s][part][0], after[s][part][1] - by[1] - before[s][part][1]) < 1, `${ex} at ${sec} s: ${s} ${part}`);

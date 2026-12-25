@@ -30,6 +30,7 @@
   .st-lift #live[data-screen="set"] > .st-stage { grid-row: 2 / -1; grid-column: 1 / -1; }
   .st-lift #live[data-screen="set"][data-options="true"] > .st-stage { grid-row: 2 / 3; }
   #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: 2 / 1; align-self: start; justify-self: start; white-space: nowrap; z-index: 1; }
+  #live[data-screen="set"][data-side="2"] { --aside: 5%; } /* the head is on the words' side now */
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; z-index: 1; }
   .st-lift #live[data-screen="set"] > .st-done { align-self: end; margin: 0; min-height: 58px; font-size: 22px; border-radius: 16px; z-index: 1; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { margin: 0 0 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }

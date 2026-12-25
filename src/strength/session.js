@@ -43,7 +43,7 @@ export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 const REST_FIRST = 20;
 /** How much of a rest is the getting in: the next set's own time for it, where nothing has to be set up. @param {object|null} from @param {object|null} next @param {(step: object) => number} getIn */
 export function getInRest(from, next, getIn, sec = from?.restSec ?? 0) {
-  if (!from || !next || from.ex !== next.ex || from.weight !== next.weight) return 0;
+  if (!from || !next || from.ex !== next.ex || from.weight !== next.weight || next.own) return 0; // own: nothing counts them in, so the clock runs to its end
   const lead = getIn(next);
   return sec - lead >= REST_FIRST ? lead : 0;
 }

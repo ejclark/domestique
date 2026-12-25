@@ -211,7 +211,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 #live[data-screen="set"] { position: relative; }
 #live[data-screen="set"] > :is(.st-exercise, .st-label), #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time, #live[data-screen="set"] > .st-target > :not(:first-child), #live[data-screen="set"] > .st-target .st-per { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #live[data-screen="set"]:not([data-options="true"]) .st-count-ctl, #live[data-screen="set"] > #rest-ctl > :not(#options) { display: none; }
-#live[data-screen="set"][data-count="switch"] > .st-label { position: static; width: auto; height: auto; clip-path: none; margin-top: 74px; }
+/* two moments with words in a set, and nobody is lifting in either: over to the other arm, and the weights down after a press (put-down.js) */
+#live[data-screen="set"]:is([data-count="switch"], [data-down="true"]) > .st-label { position: static; width: auto; height: auto; clip-path: none; margin-top: 74px; }
 #live[data-screen="set"] > .st-target { z-index: 1; border: 0; display: block; }
 #live[data-screen="set"] > .st-target > .st-cell { padding: 0; }
 #live[data-screen="set"] > .st-target .st-n { font-size: 64px; font-weight: 600; line-height: 1; }
@@ -339,7 +340,8 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
    lime and climbs), finished (the figure steps back, the button lights up) */
 #live:is([data-screen="ready"], [data-count="watch"], [data-count="switch"], [data-count="lead"]) > .st-label { color: var(--mark-cyan) !important; }
 #live:is([data-count="follow"], [data-count="finished"]) .st-target > .st-cell:first-child .st-n { color: var(--ok); }
-#live[data-count="finished"] .st-demo-fig { opacity: 0.4; }
+#live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; }
+#live[data-screen="set"][data-side="2"] .st-demo-fig { transform: translateX(var(--aside, 0)) scaleX(-1); }
 .st-lift #live:is([data-count="watch"], [data-count="switch"], [data-count="lead"], [data-count="follow"]) > .st-done { background: var(--bg); color: var(--strong); border: 2px solid var(--rule); }
 #live[data-screen="set"] > .st-label { color: var(--ok); } /* "Go": the same lime as the clock that led here */
 #live[data-soon="true"] > .st-label { color: var(--mark-cyan); font-size: 18px; line-height: 1; }

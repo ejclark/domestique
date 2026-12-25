@@ -20,7 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
-import { putDown, downSvg } from './put-down.js';
+import { putDown, putsDown } from './put-down.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
@@ -405,6 +405,7 @@ const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 function countFor(events) {
   for (const ev of events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
+    if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
     if (ev.type === 'undone') { run.count?.off(); }
     if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
     if (ev.type === 'on') run.count?.goOn(Date.now());
@@ -719,14 +720,13 @@ const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.ste
  * The figure while they are not lifting: the lift that is coming (film.js), from standing the first time, or the one they asked
  * for. One film a rest, kept in run.film with how far it has played, so a question over it pauses it and nothing starts again.
  */
-/** How far down they had their weights at "done" (put-down.js): getting up goes on from there. */
-const put = () => (run.counted?.v.state === 'finished' ? putDown(run.session.step.ex, (run.session.restAt - run.countedAt) / 1000)?.way ?? null : null);
 function filmNow(lift, before, v, now) {
   const { level, hidden } = teach(lift.ex);
   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
   if (run.film?.key !== key) {
     const room = v.phase === 'rest' ? v.toGoSec : Infinity;
-    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null, way: put() }) };
+    const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
+    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null, down }) };
   }
   const { film, t } = run.film;
   if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
@@ -788,13 +788,14 @@ function draw() {
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
-    $('demo-fig').setAttribute('style', `${v.phase === 'set' && figureSide(c) === 2 ? 'transform: scaleX(-1);' : ''}${c?.state === 'finished' && putDown(id, 0) ? 'opacity: 1;' : ''}`); // the other arm is the same picture the other way round; the way down is worth seeing
+    $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
+    $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
     if (id && film) {
       showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
-      if (out) return { t: out.sec, svg: downSvg(move, out) };
+      if (out) return out;
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
     } : null);
   };

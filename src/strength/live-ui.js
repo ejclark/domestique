@@ -86,7 +86,7 @@ export function countLabel(v, step) {
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
   if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
-  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // one line: the marks above say which set
+  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // on the screen where every other word of a set is not (strength.css)
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 
