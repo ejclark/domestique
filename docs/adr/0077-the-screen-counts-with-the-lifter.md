@@ -1,4 +1,4 @@
-# 0076. The screen counts with the lifter, keeps a finish time, and teaches less as a lift is known
+# 0077. The screen counts with the lifter, keeps a finish time, and teaches less as a lift is known
 
 Status: accepted to build, not live (Dec 25, 2026)
 

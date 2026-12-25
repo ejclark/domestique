@@ -6,6 +6,7 @@
 
 import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
+import { PAIR_MOVE } from './planner.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
@@ -146,7 +147,8 @@ export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec)
  */
 export function restWhy(sec, { warm = false, pair = false } = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
-  if (sec <= 20 || (sec < 75 && !pair)) return ''; // a short one after a set with no weight on it, or by their own choice
+  if (sec < PAIR_MOVE || (sec < 75 && !pair)) return ''; // a short one after a set with no weight on it, or by their own choice
+  if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.js DIAL)
   if (pair) return 'Enough: this muscle also rested while you did the other lift.';
   if (sec > 90) return 'Take it if you need it. Past about 90 s, studies see no clear extra gain.';
   return '1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear.';
@@ -177,7 +179,7 @@ export function speechFor(ev) {
     case 'set-start':
       return { say: `${ev.step.name}. ${setLine(ev.step)}. ${rirText(ev.step)}.`, p: 'step', chime: 'go', buzz: 'work' };
     case 'rest-start':
-      if (ev.move && ev.sec <= 20) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.${ev.ask ? ' Tap how many were left.' : ''}`, p: 'step', buzz: 'rest' };
+      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.${ev.ask ? ' Tap how many were left.' : ''}`, p: 'step', buzz: 'rest' };
       return { say: `Rest ${restWords(ev.sec)}.${ev.ask ? ' How many reps were left in the tank?' : ''}`, p: 'step', buzz: 'rest' };
     case 'rest-call':
       return { say: `${ev.sec} seconds.`, p: 'info' };

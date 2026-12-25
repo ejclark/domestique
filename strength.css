@@ -38,6 +38,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-panel { padding: 2px 0 12px; border-bottom: 1px solid var(--rule); }
 .st-panel h2 { margin-top: 16px; }
 .st-seg, .st-week { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 8px 0; }
+.st-week { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } /* up to six days: three across, so none runs off the phone */
 .st-lift .st-seg button { font-size: 15px; padding: 8px 6px; line-height: 1.2; }
 .st-lift :is(.st-seg, .st-week) button[aria-checked="true"] { border-color: var(--mark-cyan); box-shadow: 0 0 0 1px var(--mark-cyan) inset; }
 .st-week button { display: grid; gap: 2px; align-content: start; text-align: left; padding: 10px; }
@@ -285,6 +286,30 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 .st-loads .st-u { font-size: 15px; }
 .st-loads .st-aim { display: block; margin-top: 2px; font: 600 15px/1.2 var(--font-text); color: var(--text); }
 .st-lift button.st-easy-row { border-left: 4px solid var(--mark-cyan); padding-left: 12px; margin: 0 0 10px; }
+
+/* No workout today: said in words, and Start steps back (it would begin the next one early) */
+.st-none { margin: -6px 0 0; color: var(--strong); font: 700 18px/1.3 var(--font-text); }
+.st-none:empty, #build-up:empty { display: none; }
+.st-lift button.st-primary.st-early { min-height: 60px; font-size: 20px; background: transparent; color: var(--strong); border: 2px solid var(--rule); }
+.st-week-note:focus { outline: none; }
+.st-note-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* The four-day week at a glance: a cell a day. Today is outlined in the light colour (where you are), done is lime with a tick, a missed one is struck through */
+.st-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0 12px; }
+.st-day { display: grid; gap: 2px; justify-items: center; padding: 7px 0; border-radius: 10px; background: var(--track); color: var(--strong); font: 700 14px/1.2 var(--font-text); }
+.st-day b { font: 600 13px/1.2 var(--font-num); color: var(--muted); }
+.st-day[data-state="open"] { background: none; color: var(--muted); }
+.st-day[data-state="done"] :is(b, span) { color: var(--ok); }
+.st-day[data-state="missed"] { background: none; color: var(--muted); }
+.st-day[data-state="missed"] > span { text-decoration: line-through; }
+.st-day[data-today] { box-shadow: 0 0 0 2px var(--strong) inset; }
+.st-day[data-today] b { color: var(--strong); }
+.st-week-note { margin: 0 0 12px; padding: 10px 0 12px 12px; border-left: 4px solid var(--mark-cyan); }
+.st-week-note b { display: block; color: var(--strong); font: 700 18px/1.25 var(--font-text); }
+.st-week-note b:empty, .st-note-options:empty { display: none; }
+.st-week-note p { margin: 4px 0 0; color: var(--text); font: 600 15px/1.4 var(--font-text); }
+.st-note-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.st-lift .st-note-options button { font-size: 16px; padding: 8px; }
 
 /* ---------- after ---------- */
 .st-cheer { margin: 10px 0 0; font: 700 22px/1.25 var(--font-num); color: var(--strong); }

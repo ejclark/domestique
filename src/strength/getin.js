@@ -29,7 +29,8 @@
  * Finish: the same loop backwards (Start -> ... -> step 1), the way out.
  * Pure: primitives as card.js draws them; technique-ui.js plays it.
  */
-import { add, sub, len, lerp, lerp2, joints, body, FLOOR, THICK } from './figure.js';
+import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './figure.js';
+import { gripOf } from './grips.js';
 import { gearIn } from './rig.js';
 import { tween } from './tween.js';
 import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, esc, tempoLine, PIC } from './card.js';
@@ -232,20 +233,22 @@ function thingAt(t, i, u, j) {
  */
 export function wayScene(move, at, { start = null } = {}) {
   const { j, items, still, key } = wayFrame(move, at);
-  const f = body(j);
+  const held = (side) => items.filter((t) => t.hand === side).flatMap((t) => t.prims);
+  const f = body(j, { load: { near: held('near'), far: held('far') }, ...gripOf(move.id) });
   const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
   const P = [
     ...still, ...move.kit(j, isSetup(key) ? 'setup' : key),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
     ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];
-  const out = [...cardFrame(PIC), ...scaled(move, P)];
+  const out = [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
   if (start) out.push(startLine(start));
   return out;
 }
 
 /** A thing drawn over the arm that holds it: a navy edge so it parts from the light body, and the fist back round its handle. */
 function onTop(t, j) {
+  if (worn()) return [...t.prims, ...worn().hand(j, t.hand, t.prims)];
   const fist = { k: 'circle', at: j[t.hand].wrist, r: THICK.fist, c: t.far ? 'far' : 'body' };
   const edge = t.prims.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: (p.sw ?? 0) + 3.5 }));
   return [...edge, ...t.prims, { ...fist, r: fist.r + 1.75, c: 'bg' }, fist];

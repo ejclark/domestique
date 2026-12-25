@@ -96,7 +96,7 @@ function tapCard(node, move, card, start) {
     return;
   }
   const lead = card === farCard(move) ? firstHalf(move) : card === 'start' ? 0 : firstHalf(move) + 0.5;
-  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo' }));
+  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', sec }));
 }
 
 /**
@@ -189,9 +189,9 @@ export function showDemo(id, where = null) {
     if (demo !== mine) return;
     if (now - last >= FPS_MS) {
       last = now;
-      const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [] };
+      const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [], sec: (now - t0) / 1000 };
       const key = `${w.at.toFixed(3)}|${w.ring}`;
-      if (key !== was) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, box: repBox(move) });
+      if (key !== was) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase, box: repBox(move) });
       was = key;
     }
     mine.raf = raf(frame);

@@ -1,5 +1,5 @@
 /**
- * When the workout ends, and whether it is on time (ADR 0076). Pure, on an injected clock.
+ * When the workout ends, and whether it is on time (ADR 0077). Pure, on an injected clock.
  *
  * The plan adds up every set at the figure's pace, every rest and every change of lift. As the workout goes on it learns how
  * much longer (or shorter) this lifter takes than the plan, and spreads that over what is left; one long stop counts once

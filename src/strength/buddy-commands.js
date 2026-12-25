@@ -20,7 +20,8 @@ export const commands = {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
-      else this.reply(this.wantReps ? 'How many did you get?' : 'Okay, carrying on.');
+      else if (this.wantReps) this.reply('How many did you get?', { asks: true });
+      else this.reply('Okay, carrying on.');
       return true;
     }
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -55,11 +56,11 @@ export const commands = {
         else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
         else if (this.paused) return false;
         else if (this.setUp()) return true;
-        else if (s.phase === 'rest') this.play(s.skipRest());
+        else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'skip':
         if (s.phase === 'ready') return false;
-        this.play(s.skipRest());
+        this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'more':
         if (s.phase === 'rest') this.play(s.addRest(30, t));
@@ -101,7 +102,7 @@ export const commands = {
       case 'heavier': {
         if (s.phase === 'ready') return false;
         const line = this.changeWeight(cmd.type, '', { theirs: true });
-        if (line) this.reply(line);
+        if (line) this.reply(line, { passing: line.includes('for the next set') }); // the new weight and what the hands do are on the screen already
         return Boolean(line);
       }
       case 'down': {
@@ -160,7 +161,7 @@ export const commands = {
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
-      if (line) return this.reply(`That missed the range. ${line}`), true;
+      if (line) return this.reply(`That missed the range. ${line}`, { passing: true }), true;
     }
     if (this.hush) return true;
     const more = rir == null && / (and|with|but) /.test(normal(text)); // "got eight and that was heavy" is worth an answer
@@ -236,8 +237,8 @@ export const commands = {
     if (to > step.weight && !step.guess) {
       const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
       if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
-      this.raised.add(ex);
     }
+    if (to > step.weight) this.raised.add(ex);
     s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set), { now });
     const did = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
     const fits = !now && did?.ex === ex && did.kind === 'work' && did.rir != null && to !== step.weight;

@@ -5,6 +5,7 @@
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
 import { moveFor, sidesLine, benchLine } from './technique.js';
+import { holdLine } from './hold-line.js';
 import { formCue } from './buddy-words.js';
 import { cardSvg, cropBox } from './card.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
@@ -98,7 +99,7 @@ export function drawStills(host, ex) {
   host.hidden = !stills;
   show(host, stills ? ex : '', () => (stills ?? []).map((s, _, all) => {
     const pic = el('div', 'st-still-pic');
-    const shot = (x) => ({ mode: 'still', ring: x.on, more: x.more });
+    const shot = (x) => ({ mode: 'still', ring: x.on });
     pic.innerHTML = cardSvg(move, s.at, { ...shot(s), box: cropBox(move, 'stills', all.map((x) => [x.at, shot(x)])) });
     return el('figure', 'st-still', pic, el('figcaption', '', s.say));
   }));
@@ -120,7 +121,7 @@ export function drawGrip(host, step, say = null) {
   if (!host) return;
   const m = step ? moveFor(step.ex) : null;
   // the first set of a lift: how they get into it; after that, what to think of
-  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), m.grip, !m.grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
+  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), holdLine(step.ex), !holdLine(step.ex) || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
   show(host, lines.join('|'), () => lines.map((l) => el('span', 'st-line', l)));
 }
 
@@ -167,16 +168,16 @@ export function drawNext(words, step, { from = null, kit, say = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), (change === 'New lift' && step.load !== 'body' && !step.side) || !say ? moveFor(step.ex)?.grip : '', ...(say ?? [])].filter(Boolean).join(' '))]);
+  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**
  * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
- * @param {(weight: number) => void} onPick
+ * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so these aren't its weights
  */
-export function drawLoads(host, name, loads, onPick) {
+export function drawLoads(host, name, loads, onPick, after = false) {
   host.hidden = !loads.length;
-  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
+  show(host, loads.length ? JSON.stringify([name, loads, after]) : '', () => (loads.length ? [el('p', 'st-q', after ? `After that, ${name.charAt(0).toLowerCase()}${name.slice(1)} again at` : `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
     const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
     b.type = 'button';
     b.setAttribute('aria-pressed', String(l.on));

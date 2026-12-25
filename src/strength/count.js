@@ -1,5 +1,5 @@
 /**
- * Counting a set with the lifter (ADR 0076), as a pure clock. Every set runs the same four stretches, in the same order:
+ * Counting a set with the lifter (ADR 0077), as a pure clock. Every set runs the same four stretches, in the same order:
  *
  *   watch     the figure moves and nothing counts: time to pick up, get in and look (getInSec, the lift's own)
  *   lead      3, 2, 1: the figure stands at the start of the rep

@@ -36,7 +36,9 @@
  * 'still' (teach.js): a card's figure, its line and its arrow, no words;
  * ring: body parts to circle, on a still or on a frame of the rep.
  */
-import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
+import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
+import { gripOf } from './grips.js';
+import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
 
@@ -355,9 +357,11 @@ export function cardFrame(H, mist = false) {
 /**
  * A card as primitives. id: a card name or a rep frame 0..1.
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
- * words, drawn under the floor on the Set up card and the demo.
+ * words, drawn under the floor on the Set up card and the demo. sec: seconds
+ * into the loop, so a look (look.js) can show which way things are moving.
+ * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, ring = [], more = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, ring = [], sec = null, phase = null, grip = false } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -365,14 +369,16 @@ export function scene(move, id, { mode = 'full', start = null, ring = [], more =
   const mist = key === 'mistake';
   const front = viewOf(move, id) === 'front';
   const j = jointsOf(move, id);
-  const f = front ? frontBody(j) : body(j);
-  const hold = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const drawn = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const hold = worn() && !front ? worn().gear(drawn, j, gripOf(move.id)) : drawn;
+  const told = { load: hold, ...gripOf(move.id), motion: sec === null || t === null ? null : { sec, at: (s) => jointsOf(move, phase ? phase(s) : repPhase(move.tempo, s, move.starts)) } };
+  const f = front ? frontBody(j, told) : body(j, told);
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = cardFrame(H, mist);
   const P = []; // drawn in pose units: scaled below
   if (card.ghost && t === null) {
     const gj = jointsOf(move, card.ghost);
-    const g = gj.view === 'front' ? frontBody(gj, { tone: 'ghost' }) : body(gj, { tone: 'ghost' });
+    const g = gj.view === 'front' ? frontBody(gj, { tone: 'ghost', ...gripOf(move.id) }) : body(gj, { tone: 'ghost', ...gripOf(move.id) });
     const gh = move.hold(gj, card.ghost);
     P.push(...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...ghost([...gh.near, ...(gh.over ?? [])].filter((p) => !p.lever)), ...g.nearArm);
   }
@@ -384,13 +390,12 @@ export function scene(move, id, { mode = 'full', start = null, ring = [], more =
   P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
-  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key) || more === 'extra')) P.push(...card.extra(j));
+  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
-  if (typeof more === 'function') P.push(...more(j));
+  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   const words = []; // arrow words: placed with the figure, kept at their size
-  if (t === null && typeof more !== 'function') {
+  if (t === null) {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
       P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
@@ -399,8 +404,9 @@ export function scene(move, id, { mode = 'full', start = null, ring = [], more =
       a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
-  const out = [...frame, ...scaled(move, P), ...rings, ...words];
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
+  if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
@@ -458,11 +464,12 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** One primitive as SVG markup. */
 export function toSvg(p) {
-  const st = p.stroke ? ` stroke="${col(p.stroke)}" stroke-width="${p.sw}"` : '';
+  // o: see-through; under: the edge painted beneath the fill, so one shape does for both (looks use these)
+  const st = `${p.stroke ? ` stroke="${col(p.stroke)}" stroke-width="${r1(p.sw)}"` : ''}${p.under ? ' paint-order="stroke"' : ''}${p.o == null ? '' : ` opacity="${Math.round(p.o * 100) / 100}"`}`;
   const dash = p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '';
   switch (p.k) {
     case 'cap': return `<line x1="${r1(p.a[0])}" y1="${r1(p.a[1])}" x2="${r1(p.b[0])}" y2="${r1(p.b[1])}" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="round"/>`;
-    case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}/>`;
+    case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}${st}/>`;
     case 'poly': return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
     case 'circle': return `<circle cx="${r1(p.at[0])}" cy="${r1(p.at[1])}" r="${p.r}" fill="${col(p.c)}"${st}/>`;
     case 'rect': return `<rect x="${r1(p.x)}" y="${r1(p.y)}" width="${r1(p.w)}" height="${r1(p.h)}" rx="${p.rx ?? 0}" fill="${col(p.c)}"${st}/>`;

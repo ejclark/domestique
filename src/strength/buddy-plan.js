@@ -1,9 +1,10 @@
 /**
  * What talk may change in a workout, and what it may not. The program's own rule for a guessed weight (render.js
  * ADJUST_RULE) is the limit: after a set, one step heavier only when it hit the top of the range with reps to spare,
- * and never twice in a workout, unless they ask for it themselves (finding a first weight is what the guess is for); lighter whenever the lifter wants it or missed the low end. Nothing here adds a set.
+ * and never twice in a workout, nor two lifts for the same part of the body in one workout, unless they ask for it themselves (finding a first weight is what the guess is for); lighter whenever the lifter wants it or missed the low end. Nothing here adds a set.
  */
 import { EXERCISES, nextWeight, prevWeight } from './library.js';
+import { AREAS } from './areas.js';
 import { weightText } from './words.js';
 
 /** Reps left that count as "to spare" on top of the 2 the program keeps in the tank. */
@@ -11,6 +12,16 @@ const KEEP_BACK = 2;
 
 const steps = (session, ex) => session.steps.slice(session.i + 1).filter((s) => s.ex === ex && s.kind === 'work');
 const noLoad = (ex) => EXERCISES[ex].load === 'body';
+
+const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles.some((m) => EXERCISES[ex].muscles.includes(m)));
+/** Another lift for the same part of the body that already went up today, and the part. */
+function wentUp(ex, raised) {
+  for (const other of raised) {
+    const area = other !== ex && areasOf(other).find((a) => areasOf(ex).includes(a));
+    if (area) return { area, name: EXERCISES[other].name };
+  }
+  return null;
+}
 
 /**
  * May this lift go up a step now? @param {import('./session.js').Session} session @param {object|null} row its last logged set
@@ -25,6 +36,9 @@ export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (!plan) return { to: null, why: 'that was its last set today' };
   const to = nextWeight(EXERCISES[row.ex], kit, row.weight);
   if (to == null) return { to: null, why: "that's as heavy as your gear goes" };
+  const other = wentUp(row.ex, raised);
+  // small muscles take a new load slowest: for the arms it holds for their own ask too, short of saying the number itself
+  if (other && (other.area === 'arms' || !(theirs && plan.guess))) return { to: null, why: `one ${AREAS[other.area].name.toLowerCase().replace(/s$/, '')} lift goes up in a day, and that was ${other.name}` };
   if (theirs && plan.guess) return { to, why: '' };
   if (raised.has(row.ex)) return { to: null, why: 'it already went up once today' };
   if (!plan.guess) return { to: null, why: 'it goes up next session if today goes well' };
