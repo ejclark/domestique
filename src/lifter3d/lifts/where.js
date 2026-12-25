@@ -1,12 +1,13 @@
 /** Where a lift's gear is at a moment, as numbers: shared by the page that draws it and the check that measures it. */
 import { add, sub, mul, unit } from '../maths.js';
 
+/** A hand holds a handle by its middle finger; the four fingers' middle is 11 mm toward the little one. Without it that finger sinks in the plate and he shows three. */
 export function whereIs(g, solved, k) {
   if (typeof g.at === 'function') return g.at(solved, k);
   const { L, R } = solved.grip;
   if (g.kind === 'band') return { points: [L.at, R.at] };
   if (g.hand === 'both') return { at: mul(add(L.at, R.at), 0.5), axis: unit(sub(L.at, R.at)) };
-  if (g.hand) return { at: solved.grip[g.hand].at, axis: solved.grip[g.hand].axis };
+  if (g.hand) return { at: add(solved.grip[g.hand].at, mul(unit(solved.grip[g.hand].axis), 0.011)), axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
 /** Points on the outside of a piece of gear, for filling the picture and for finding what touches what. */
