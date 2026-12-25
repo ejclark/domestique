@@ -15,6 +15,7 @@ import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
+import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
 import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
 
@@ -60,6 +61,11 @@ export function middle(S, lift, k = 0) {
   for (const d of SIDES) for (const p of [S.limbs[d].heel, S.limbs[d].ball, S.limbs[d].toe]) if (p[1] < (lift.ground ?? 0) + 0.02) floor.push(p);
   return { mid, floor };
 }
+/** How far that middle is outside his feet, front to back and side to side: [{ by, n }], empty while he stands. */
+export function tipping(S, lift, k) {
+  const { mid, floor } = middle(S, lift, k); if (!floor.length) return [];
+  return [[0, 'front to back', 0.02], [2, 'side to side', 0]].map(([a, n, m]) => { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0); return { by: Math.max(lo + m - mid[a], mid[a] - hi + m), n }; }).filter((t) => t.by > 0);
+}
 export const MEASURES = {
   armToTorso: (S, k) => between(S[k].upper, mul(S.torso, -1)),
   elbowBend: (S, k) => between(S[k].upper, S[k].fore),
@@ -91,7 +97,7 @@ export const MEASURES = {
 const off = (v, { min = -Infinity, max = Infinity }) => Math.max(min - v, v - max, 0), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
 const range = ({ min, max }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
-const allSkin = skinOf(body, /./, { every: 2 }), bones = allSkin.pick.map((_, n) => allSkin.bone(n));
+const allSkin = skinOf(body, /./, { every: 2 });
 
 /** Everything a lift gets wrong: { sheet: [...], body: [...], reads: {...} }. */
 export function report(lift) {
@@ -109,40 +115,21 @@ export function report(lift) {
   const J = (k) => S(k).s.joints, most = (f) => Math.max(...STEPS.map(f)), spread = (f) => { const p = STEPS.map(f); return Math.max(...p.map((a) => len(sub(a, p[0])))); };
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
-    const el = most((k) => S(k).s.off[d].elbowBend), kn = most((k) => S(k).s.off[d].kneeBend), wr = most((k) => S(k).s.off[d].wristBend); if (el > 148) bad(`${d} elbow folds too far`, r1(el), 'up to 148'); if (kn > 146) bad(`${d} knee folds too far`, r1(kn), 'up to 146');
-    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? 32 : 80; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
-    // the ankle: shin against the sole, 90 standing
-    const ank = STEPS.map((k) => { const b = S(k).s.bones[body.rig.at[`foot.${d}`]].q, toe = turn(b, [0, 0, 1]), j = J(k)[d]; return between(sub(j.knee, j.ankle), toe); }); if (Math.min(...ank) < 48) bad(`${d} ankle folds past a person's`, r1(Math.min(...ank)), '48 or more (90 = shin square to sole)'); if (Math.max(...ank) > 160) bad(`${d} toes point past a person's`, r1(Math.max(...ank)), 'up to 160');
-    // the thigh and the upper arm: how far a hip or shoulder goes
-    const hip = STEPS.map((k) => { const s = S(k).s, p = s.bones[body.rig.at.root].q, th = sub(J(k)[d].knee, J(k)[d].hip), local = [dot(th, turn(p, [1, 0, 0])), dot(th, turn(p, [0, 1, 0])), dot(th, turn(p, [0, 0, 1]))]; return { flex: deg(Math.atan2(local[2], -local[1])), out: deg(Math.asin(clamp(local[0] * sign(d) / len(th), -1, 1))) }; });
-    if (Math.max(...hip.map((h) => h.flex)) > 128) bad(`${d} hip folds too far`, r1(Math.max(...hip.map((h) => h.flex))), 'up to 128'); if (Math.min(...hip.map((h) => h.flex)) < -25) bad(`${d} hip opens too far behind`, r1(Math.min(...hip.map((h) => h.flex))), '-25 or more');
+    const wr = most((k) => S(k).s.off[d].wristBend);
+    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? WRIST.holding : WRIST.empty; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
     if ((lift.still ?? ['feet']).some((w) => w === 'feet' || w === `${d} foot`)) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }
+  // every joint inside what a person's does (limits.js), the furthest it goes in the rep
+  const past = {}; for (const k of STEPS) for (const o of overLimit(readJoints(body.rig, S(k).world))) { const n = `${o.side} ${o.joint} ${o.way} too far`.trim(); if (!(past[n]?.by >= o.by)) past[n] = { ...o, k }; }
+  for (const [n, o] of Object.entries(past)) bad(n, `${r1(o.reads)} at k ${o.k}`, `up to ${o.most}`);
   if ((lift.still ?? []).includes('hips')) { const m = spread((k) => J(k).hips); if (m > 0.012) bad('hips move', `${r1(m * 100)} cm`, 'under 1.2 cm'); }
   // ---- balance: he and the weight over his feet, front to back and side to side
-  if (lift.stands) { let worst = null; for (const k of STEPS) { const { mid, floor } = middle(S(k), lift, k); if (!floor.length) continue; for (const [a, n, m] of [[0, 'front to back', 0.02], [2, 'side to side', 0]]) { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0), by = Math.max(lo + m - mid[a], mid[a] - hi + m); if (by > 0 && (!worst || by > worst.by)) worst = { by, k, n }; } } if (worst) bad(`he would tip over ${worst.n}`, `${r1(worst.by * 100)} cm outside his feet at k ${worst.k}`, 'inside'); }
+  if (lift.stands) { let worst = null; for (const k of STEPS) for (const t of tipping(S(k), lift, k)) if (!worst || t.by > worst.by) worst = { ...t, k }; if (worst) bad(`he would tip over ${worst.n}`, `${r1(worst.by * 100)} cm outside his feet at k ${worst.k}`, 'inside'); }
   // ---- nothing passes through anything: his skin against pads, floor and the weights
   const deepest = {}, note = (what, d, k, bone) => { if (d > 0.012 && d > (deepest[what]?.d ?? 0)) deepest[what] = { d, k, bone }; };
-  for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
-    const s = S(k).world, pts = allSkin.at(s), gear = (lift.gear ?? []).filter((g) => g.kind === 'bell').map((g) => ({ g, w: whereIs(g, s, k) })), P = lift.bench ? pads(lift.bench) : null;
-    pts.forEach((p, n) => {
-      const b = bones[n], foot = /foot|toe/.test(b), hand = /wrist|finger|metacarpal/.test(b);
-      if (!foot) note(`${part(b)} through the floor`, -p[1] - 0.004, k, b);
-      if (P) for (const [name, pad] of Object.entries(P)) { const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0.02 && a < pad.long - 0.02 && Math.abs(p[2]) < BENCH.wide / 2 - 0.02 && h < 0 && h > -BENCH.thick - (hand ? 0 : 0.05)) note(`${part(b)} into the ${name} pad`, hand ? Math.min(-h, h + BENCH.thick, BENCH.wide / 2 - Math.abs(p[2])) : -h - 0.012, k, b); } // a hand may hold the pad's edge from under
-      if (!hand) for (const { w, g } of gear) { const v = sub(p, w.at), a = dot(v, unit(w.axis)), r = len(sub(v, mul(unit(w.axis), a))); const z = g.size ?? 1; if (Math.abs(a) > 0.066 * z && Math.abs(a) < 0.145 * z) note(`${part(b)} inside a dumbbell`, (g.r ?? 0.082) * z - r, k, b); }
-    });
-    const [a, b] = gear; if (a && b) { const d = len(sub(a.w.at, b.w.at)); if (d < 0.15 && Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.8) { const along = Math.abs(dot(sub(a.w.at, b.w.at), unit(a.w.axis))), across = Math.sqrt(Math.max(d * d - along * along, 0)); if (along < 0.29 && across < 0.16) note('the two dumbbells into each other', 0.164 - across, k, ''); } else if (Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.9) { const v = sub(a.w.at, b.w.at), along = Math.abs(dot(v, unit(a.w.axis))), across = Math.sqrt(Math.max(len(v) ** 2 - along * along, 0)); if (along < 0.29 && across < 0.15) note('the two dumbbells into each other', 0.164 - across, k, ''); } }
-    for (const { w, g } of gear) { const low = w.at[1] - (g.r ?? 0.082) * Math.sqrt(1 - unit(w.axis)[1] ** 2) - 0.146 * Math.abs(unit(w.axis)[1]); note('a dumbbell through the floor', -low, k, ''); }
-    // a dumbbell against the pads: points round its plates, inside a pad's slab
-    if (P) for (const { w, g } of gear) for (const e of rim(w, g)) for (const [name, pad] of Object.entries(P)) { const v = sub(e, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0 && a < pad.long && Math.abs(e[2]) < BENCH.wide / 2 && h < 0 && h > -BENCH.thick) note(`a dumbbell into the ${name} pad`, Math.min(-h, h + BENCH.thick, pad.long - a), k, ''); }
-  }
-  // a bar across the body: at every place along it, is it between the front and the back of him?
-  if (!lift.bench && lift.gear?.some((g) => g.kind === 'bar')) for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
-    const s = S(k).s, w = whereIs(lift.gear.find((g) => g.kind === 'bar'), s, k), near = allSkin.at(s).map((p, n) => [p, bones[n]]).filter(([p, b]) => Math.abs(p[1] - w.at[1]) < 0.02 && !/wrist|finger|metacarpal|lowerarm/.test(b));
-    for (let z = -0.3; z <= 0.3; z += 0.04) { const x = near.filter(([p]) => Math.abs(p[2] - z) < 0.025).map(([p]) => p[0]); if (x.length > 3) note('the bar through him', Math.min(Math.max(...x) - w.at[0], w.at[0] - Math.min(...x)) + 0.0135, k, ''); }
-  }
+  for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) passing(S(k), lift, k, note);
   for (const [what, { d, k }] of Object.entries(deepest)) bad(what, `${r1(d * 100)} cm at k ${k}`, 'touching at most');
   // ---- the weight's way: slower down than up, no jerk, no kink
   const N = 200, dt = show.total / N, hand = lift.near ?? S(0).names.near, w = Array.from({ length: N }, (_, i) => { const m = show.at(i * dt); m.solved = unturned(m.solved, lift); const g = (lift.gear ?? []).find((x) => ['bell', 'bar'].includes(x.kind)), G = g && whereIs(g, m.solved, m.k); return { t: i * dt, k: m.k, push: m.push, load: m.load, p: G ? G.at : lift.track ? lift.track(m.solved) : m.solved.grip[hand].at }; });
@@ -152,6 +139,25 @@ export function report(lift) {
   if (clock.down < clock.up * 1.2) bad('not slower down than up', `${clock.down} s down, ${clock.up} s up`, 'at least 1.2 times'); if (jerk > 6) bad('the weight jerks', `${r1(jerk)} m/s²`, 'up to 6');
   out.track = w.map((x, i) => ({ ...x, speed: speed[i] }));
   return out;
+}
+/** Tells note(what, metres deep, k, bone) all that goes into something else at this moment: his skin, the pads, the floor, the weights. skin: which points of him to look at. */
+export function passing(S, lift, k, note, skin = allSkin, bones = skin.pick.map((_, n) => skin.bone(n))) {
+  const s = S.world, pts = skin.at(s), gear = (lift.gear ?? []).filter((g) => g.kind === 'bell').map((g) => ({ g, w: whereIs(g, s, k) })), P = lift.bench ? pads(lift.bench) : null;
+  pts.forEach((p, n) => {
+    const b = bones[n], foot = /foot|toe/.test(b), hand = /wrist|finger|metacarpal/.test(b);
+    if (!foot) note(`${part(b)} through the floor`, -p[1] - 0.004, k, b);
+    if (P) for (const [name, pad] of Object.entries(P)) { const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0.02 && a < pad.long - 0.02 && Math.abs(p[2]) < BENCH.wide / 2 - 0.02 && h < 0 && h > -BENCH.thick - (hand ? 0 : 0.05)) note(`${part(b)} into the ${name} pad`, hand ? Math.min(-h, h + BENCH.thick, BENCH.wide / 2 - Math.abs(p[2])) : -h - 0.012, k, b); } // a hand may hold the pad's edge from under
+    if (!hand) for (const { w, g } of gear) { const v = sub(p, w.at), a = dot(v, unit(w.axis)), r = len(sub(v, mul(unit(w.axis), a))); const z = g.size ?? 1; if (Math.abs(a) > 0.066 * z && Math.abs(a) < 0.145 * z) note(`${part(b)} inside a dumbbell`, (g.r ?? 0.082) * z - r, k, b); }
+  });
+  const [a, b] = gear; if (a && b) { const d = len(sub(a.w.at, b.w.at)); if (d < 0.15 && Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.8) { const along = Math.abs(dot(sub(a.w.at, b.w.at), unit(a.w.axis))), across = Math.sqrt(Math.max(d * d - along * along, 0)); if (along < 0.29 && across < 0.16) note('the two dumbbells into each other', 0.164 - across, k, ''); } else if (Math.abs(dot(unit(a.w.axis), unit(b.w.axis))) > 0.9) { const v = sub(a.w.at, b.w.at), along = Math.abs(dot(v, unit(a.w.axis))), across = Math.sqrt(Math.max(len(v) ** 2 - along * along, 0)); if (along < 0.29 && across < 0.15) note('the two dumbbells into each other', 0.164 - across, k, ''); } }
+  for (const { w, g } of gear) { const low = w.at[1] - (g.r ?? 0.082) * Math.sqrt(1 - unit(w.axis)[1] ** 2) - 0.146 * Math.abs(unit(w.axis)[1]); note('a dumbbell through the floor', -low, k, ''); }
+  // a dumbbell against the pads: points round its plates, inside a pad's slab
+  if (P) for (const { w, g } of gear) for (const e of rim(w, g)) for (const [name, pad] of Object.entries(P)) { const v = sub(e, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); if (a > 0 && a < pad.long && Math.abs(e[2]) < BENCH.wide / 2 && h < 0 && h > -BENCH.thick) note(`a dumbbell into the ${name} pad`, Math.min(-h, h + BENCH.thick, pad.long - a), k, ''); }
+  // a bar across the body: at every place along it, is it between the front and the back of him?
+  if (!lift.bench && lift.gear?.some((g) => g.kind === 'bar')) {
+    const s = S.s, w = whereIs(lift.gear.find((g) => g.kind === 'bar'), s, k), near = skin.at(s).map((p, n) => [p, bones[n]]).filter(([p, b]) => Math.abs(p[1] - w.at[1]) < 0.02 && !/wrist|finger|metacarpal|lowerarm/.test(b));
+    for (let z = -0.3; z <= 0.3; z += 0.04) { const x = near.filter(([p]) => Math.abs(p[2] - z) < 0.025).map(([p]) => p[0]); if (x.length > 3) note('the bar through him', Math.min(Math.max(...x) - w.at[0], w.at[0] - Math.min(...x)) + 0.0135, k, ''); }
+  }
 }
 /** Points all over a dumbbell's plates. */
 const rim = (w, g) => { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), x = unit(Math.abs(a[1]) < 0.9 ? [a[2], 0, -a[0]] : [1, 0, 0]), y = [a[1] * x[2] - a[2] * x[1], a[2] * x[0] - a[0] * x[2], a[0] * x[1] - a[1] * x[0]]; return [-0.14, -0.1, -0.07, 0.07, 0.1, 0.14].flatMap((e) => [0.5, 1].flatMap((q) => Array.from({ length: 16 }, (_, i) => add(add(w.at, mul(a, e * z)), add(mul(x, q * r * Math.cos((i * Math.PI) / 8)), mul(y, q * r * Math.sin((i * Math.PI) / 8))))))); };
