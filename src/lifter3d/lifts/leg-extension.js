@@ -9,13 +9,13 @@ const RISE = 6; // the thighs rise this much from hip to knee: the seat's 10 deg
 const lever = leverOn({ down: 0.77, off: 0.073, from: [-0.312, 0.16] });
 const HOLD = -0.05; // the hands take the edges of the seat, just in front of the hips
 /** Fingers down the side of the seat and in under it. */
-const ROUND = { bend: [62, 62, 22], near: 0.9, thumb: 0.2 };
+const ROUND = { bend: [81, 8, 4], near: 0.9, thumb: 0.2 };
 function sitting(k, push, hips, fill = 1) {
   const pelvis = facing(LEAN - 2), legs = {}, arms = {};
   for (const s of SIDES) {
     const o = sign(s) * 0.03, dir = 180 - RISE + mix(95, 8, k), shin = [Math.cos(rad(dir)), Math.sin(rad(dir)), 0]; // turned down from the thigh's own line by the bend of the knee
     legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(RISE)), Math.sin(rad(RISE)), o], [shin[0], shin[1], o * 0.3], [shin[1], -shin[0], sign(s) * 0.1], mix(5, -5, k));
-    arms[s] = reachTo([HOLD, 0.46, sign(s) * 0.217], way(s, -0.9, -0.1, 0.45), openHand(way(s, 0.06, -1, -0.24), way(s, 0, 0.24, -1), 0.45));
+    arms[s] = reachTo([HOLD, 0.43, sign(s) * 0.201], way(s, -0.9, -0.1, 0.45), openHand(way(s, 0.06, -1, -0.1), way(s, 0, 0.1, -1), 0.45));
   }
   return { hips, pelvis, chest: facing(LEAN + 1 + 1.3 * push - 0.9 * fill), head: facing(LEAN - 7 - 3 * push), blades: { back: 5 + 4 * push, up: 1.5 * fill - 3.5 * push }, legs, arms };
 }

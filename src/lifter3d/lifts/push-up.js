@@ -5,7 +5,7 @@ import { fingers } from './hands.js';
 
 const TOP = 70.4, LOW = 85.5; // the line's tip from upright at straight arms and at the bottom, degrees
 const LEG = 0.8638; // hip to ankle with the knees a hair off locked
-const HAND = { x: -1.307, y: 0.045, out: 0.255 };
+const HAND = { x: -1.318, y: 0.045, out: 0.255 };
 const PALM = { bend: [2, 10, 8], near: 0.55, thumb: -0.4 };
 export default {
   id: 'push-up', starts: 'top', still: ['feet'],
