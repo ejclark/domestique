@@ -2,7 +2,7 @@
 import { SIDES } from './kit.js';
 import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing } from './family-presses.js';
 
-const PRESS = { open: 37, dip: 6, turn: 82, sweep: 0, under: 9, inward: 5, apart: -0.055, out: 2 };
+const PRESS = { open: 37, dip: 6, turn: 82, sweep: 0, under: 9, inward: 5, apart: -0.052, out: 2 };
 export default {
   id: 'close-press', starts: 'top', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.12, up: 1.35, top: 0.5 },
@@ -22,6 +22,6 @@ export default {
   ],
   ours: [
     '37 degrees from the ribs at the bottom: no source gives a number. The elbow only comes in on the way up, never out.',
-    'The dumbbells end about a hand apart and never touch; the palms are 8 degrees short of facing, as elbows a little out turn them.',
+    'The dumbbells end about 1.5 cm apart and never touch; the palms are 8 degrees short of facing, as elbows a little out turn them.',
   ],
 };

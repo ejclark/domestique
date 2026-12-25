@@ -6,11 +6,6 @@ import { add, sub, mul, unit, turn } from '../maths.js';
  * length at every weight and its first plates are the widest, so it takes far more room than a fixed one: a lift must clear his legs with this one.
  */
 export const DIALED = [[0.103, 0.079, 0.094], [0.098, 0.106, 0.123], [0.092, 0.1345, 0.1475], [0.085, 0.159, 0.167], [0.077, 0.179, 0.184], [0.052, 0.19, 0.21]];
-/** How deep a point is in that dumbbell's plates, metres; 0 or less: outside. */
-export function inPlates(p, { at, axis }) {
-  const v = sub(p, at), n = unit(axis), a = v[0] * n[0] + v[1] * n[1] + v[2] * n[2], z = Math.abs(a); if (z < 0.079 || z > 0.21) return -1;
-  const h = Math.hypot(v[0] - n[0] * a, v[1] - n[1] * a, v[2] - n[2] * a); let deep = -1; for (const [r, from, to] of DIALED) if (z >= from && z <= to) deep = Math.max(deep, r - h); return deep;
-}
 /** A hand holds a handle by its middle finger; the four fingers' middle is 11 mm toward the little one. Without it that finger sinks in the plate and he shows three. */
 export function whereIs(g, solved, k) {
   if (typeof g.at === 'function') return g.at(solved, k);

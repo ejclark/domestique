@@ -12,7 +12,7 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
 import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
-import { whereIs, inPlates } from '../../src/lifter3d/lifts/where.js';
+import { meets } from '../../tools/lifter3d/lifts/clear.mjs';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -99,21 +99,10 @@ test('flat on his back, his seat rests as well as his upper back: neither hangs 
   }
 });
 
-/** Lifts whose dumbbell still meets him with every plate on, and why. */
-const PLATES = {
-  'incline-curl': 'with the palm up all the way, the long handle crosses his lap; the sheet asks for that palm',
-  'goblet-squat': 'the gym holds it its own way there (dial-cup.js)',
-  triceps: 'both hands cup one plate, so it lies against his forearms',
-};
-test('the dumbbell he dials stays out of his legs and trunk in every lift, all plates on, right and wrong alike', () => {
-  const skins = [skinOf(body, /upperleg|pelvis|root/, { every: 2 }), skinOf(body, /lowerleg|foot|spine|neck/, { every: 3 })], bad = [];
-  for (const id of ids) {
-    const lift = LIFTS[id], bells = (lift.gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length || PLATES[id]) continue;
-    for (const wrong of lift.wrong ? [false, true] : [false]) {
-      const show = perform(lift, body, { wrong }); let worst = 0;
-      for (let n = 0; n <= 32; n++) { const m = show.at((show.total * n) / 32); for (const g of bells) { const w = whereIs(g, m.solved, m.k); for (const s of skins) for (const p of s.at(m.solved)) worst = Math.max(worst, inPlates(p, w)); } }
-      if (worst > 0.008) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${(worst * 1000).toFixed(0)} mm`);
-    }
-  }
-  assert.deepEqual(bad, []);
+test('no dumbbell goes through the other one, the lifter or the bench at any moment, at the smallest and the largest it gets, right and wrong alike', () => {
+  const bad = []; let seen = 0; // the goblet squat is held another way on the dialed dumbbell, with a check of its own (the gym's dial-cup.js)
+  for (const id of ids) { const lift = LIFTS[id]; if (id === 'goblet-squat' || !lift.gear?.some((g) => g.kind === 'bell')) continue; seen++; for (const wrong of lift.wrong ? [false, true] : [false]) for (const m of meets(lift, { wrong, steps: 24 })) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${m}`); }
+  assert.deepEqual(bad, []); assert.ok(seen > 20, `${seen} lifts`);
+  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.93]; } }])) }; } };
+  assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 1.5 cm nearer are caught');
 });

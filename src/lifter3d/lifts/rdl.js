@@ -5,7 +5,7 @@ const ANKLE = [0, SOLE];
 function pose(k, clear, push = 0, breath = 1) {
   const f = fold(k), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
   const trunk = hinged(f.lean, k, { push, breath });
-  for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.186, pole: [1, 0, 0.12] }); legs[s] = legTo(s, flat(s, 0, 0.125, s === 'L' ? 9 : 12)); }
+  for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.222, handle: [0.8, 0, 1], pole: [1, 0, 0.12] }); legs[s] = legTo(s, flat(s, 0, 0.125, s === 'L' ? 9 : 12)); }
   return { hips: hipsAt(hip, trunk.pelvis), ...trunk, arms, legs };
 }
 export default {
@@ -27,7 +27,7 @@ export default {
     'The dumbbells slide under a centimetre and a half off the legs, worked out from this body\'s own skin (hug)',
     'Arms hang nearly straight, elbows turned back. The hips go 27 centimetres behind the heels\' line and the shins tip back a few degrees, so the weight stays over the middle of the feet',
     'The knees unlock and the hips go first, the trunk tips after; coming up the chest leads and the hips come through last',
-    'Handles turned about 17 degrees so the little finger ends lie beside the thighs; shoulder blades drawn down and back all rep, the chest a few degrees prouder than the hips, so the upper back never rounds',
+    'Handles turned about 39 degrees so the little finger ends lie beside the thighs; shoulder blades drawn down and back all rep, the chest a few degrees prouder than the hips, so the upper back never rounds',
     'Eyes on the floor ahead, so the neck opens about 10 degrees at the bottom',
   ],
 };
