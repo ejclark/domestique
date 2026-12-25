@@ -130,7 +130,7 @@ test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fi
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {
   has('rest', /HUGE countdown: 0:48/, /Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand/);
-  has('rest', /Reps left in the tank\? \[0\] \[1\] \[2\] \[3\] \[4\+\]/);
+  has('rest', /How many more could you have done\? \[0\] \[1\] \[2\] \[3\] \[4\+\]/);
 });
 
 test('Q13 "Phone on the floor: will it tell me the next set before rest ends?" A heads-up with the target at 10 s', () => {

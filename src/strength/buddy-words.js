@@ -122,7 +122,7 @@ export const LAST_LINE = 'Last set done.';
 export const QUICK_LINE = 'Did you get them all?';
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
-const HOW = ['How many were left in the tank?'];
+const HOW = ['How many more could you have done?'];
 const HOW_TWO = ['How many were left on each?'];
 export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HOW).length];
 

@@ -62,15 +62,15 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Keep feet hip width apart\. Knee just above the floor\. Push through your front heel\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Just talk. Not your day? “Go easy”', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Just talk, or say what any button says. Not your day? “Go easy”', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('done'), "I'm ready");
   await say('ready');
-  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   assert.equal(text('done'), 'Set done');
 });
 
@@ -84,10 +84,10 @@ test('the taps still work beside the voice, and the clock stands still for a lif
   await advance(12000);
   await say('done');
   await advance(40000);
-  assert.equal(text('wait'), 'Waiting for you. Say “ready” when you are set up.');
+  assert.deepEqual([text('clock'), text('wait')], ['Say “ready”', '']);
   assert.equal(text('skip'), "I'm ready");
   await say('two left');
-  assert.equal($('ask').hidden, true, 'the reps-left card is answered by voice');
+  assert.equal($('ask').hidden, true, 'nothing on the screen waits for an answer');
   await say('okay ready');
   assert.equal(text('exercise'), 'One-arm dumbbell row');
 });
@@ -134,7 +134,7 @@ test('switched off, Start behaves as before: no microphone, no waiting', async (
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);
-  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   $('finish').click(); $('finish').click();
 });
 

@@ -33,7 +33,7 @@ const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach” first, every time' : 'Just talk'}. Not your day? “Go easy”` : '';
+  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says'}. Not your day? “Go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
@@ -51,11 +51,14 @@ export function micSwitch(v, mic) {
   return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : 'Microphone on'}. Tap to turn it off${key}` };
 }
 
+/** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
+export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? `Say “${v.named ? 'coach, ' : ''}ready”` : 'Waiting');
+
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';
   if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
-  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `${v.dial ? 'New weight' : 'New lift'}. Take your time: press I'm ready, or say “${say}ready”.`;
+  if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 

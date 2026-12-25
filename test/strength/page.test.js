@@ -203,7 +203,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   startWell(mock);
   advance(2750);
   assert.equal(text('exercise'), 'Split squat');
-  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
   assert.match($('demo-fig').innerHTML, /<svg /);
   $('done').click(); // warm-up 1
@@ -212,7 +212,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('stage').hidden, false, 'the lift he rests for, moving');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.Push through your front heel');
+  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.Knee just above the floor');
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2
@@ -225,7 +225,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('done').click();
   advance(750);
   $('skip').click();
-  assert.match(text('label'), /^Set 1 of 3 · first rep in \d+$/);
+  assert.match(text('label'), /^Set 1 of 3 · start in \d+$/);
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /^Starting guess\. After this set you can go lighter or heavier\.$/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
@@ -234,7 +234,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:25');
-  assert.equal($('ask').hidden, false);
+  assert.equal($('ask').hidden, false, 'the weight is a guess: its first set is asked about');
   assert.match(text('logged'), /Logged Split squat: 10 reps × 10 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();

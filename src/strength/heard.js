@@ -17,6 +17,7 @@
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "fix last set" / "options"               what the rest's own buttons open
  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
  *   "undo" / "I wasn't done"                 back to the set
@@ -156,10 +157,13 @@ function leftIn(t) {
 
 const SHORT = [
   ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
-  ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again)|from (the top|zero)|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
+  ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again|now)|from (the top|zero)|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
+  ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
+  ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
+  ['options', /^((show |open |close )?(the )?options|close)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
@@ -179,7 +183,7 @@ const SHORT = [
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
   ['chat', /^(talk to me|you can talk( again)?|unmute)$/],
-  ['undo', /^(undo( that)?|go back|(im |i am |i was )?not done( yet)?|(i )?wasnt done|back to the set)$/],
+  ['undo', /^(undo( that)?|go back|(im |i am |i was )?not done( yet)?|(i )?wasnt done|back to (the |my |that )?set|undo skip|bring it back)$/],
   ['pounds', /^(in |its |the |i mean )*(pounds?|lbs?|weight)$/],
   ['reps', /^(its |the |i mean )*reps?$/],
   ['yes', /^(yes|yeah|yep|yup|sure|do it|please|please do|yes please|go ahead)$/],

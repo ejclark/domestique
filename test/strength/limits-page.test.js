@@ -23,6 +23,7 @@ const set = (left, { heavier = 0 } = {}) => {
   while ($('done').hidden) { $('skip').click(); advance(750); }
   $('done').click();
   advance(750);
+  if ($('ask').hidden && !$('set-was').hidden) { $('set-was').click(); advance(750); } // folded once the weight is no guess
   for (let n = 0; n < heavier; n++) extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '1').click();
   if (!$('ask').hidden) $('rir-row').children[left].click();
   advance(750);

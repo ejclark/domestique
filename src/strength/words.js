@@ -183,7 +183,7 @@ export function speechFor(ev) {
       return { say: `${ev.step.name}. ${setLine(ev.step)}. ${closeText(ev.step)}`.trim(), p: 'step', chime: 'go', buzz: 'work' };
     case 'rest-start':
       if (ev.move && ev.sec <= PAIR_MOVE) return { say: `${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', buzz: 'rest' };
-      return { say: `Rest ${restWords(ev.sec)}.${ev.ask && !ev.step?.assume && !ev.step?.quiet ? ' How many were left?' : ''}`, p: 'step', buzz: 'rest' };
+      return { say: `Rest ${restWords(ev.sec)}.`, p: 'step', buzz: 'rest' };
     case 'heads-up':
       return { say: `${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', chime: 'heads', buzz: 'heads' };
     case 'tick':
@@ -192,7 +192,7 @@ export function speechFor(ev) {
       // how close to stop (P-41): with each lift's first set, unless it is where they always stop
       return { say: ev.step ? `Go. ${closeText(ev.step)}`.trim() : 'Go.', p: 'step', chime: 'lift', buzz: 'work' };
     case 'ask-last':
-      return { say: ev.step?.assume ? 'Last set done.' : 'Last set done. How many were left?', p: 'choice', buzz: 'choice' };
+      return { say: ev.step?.assume ? 'Last set done.' : 'Last set done. How many more could you have done?', p: 'choice', buzz: 'choice' };
     case 'set-long':
       return { say: 'Still going? Tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'still':

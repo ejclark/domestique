@@ -70,7 +70,6 @@ test('Q: I let "did you get them all" go by. Is my next number still what I had 
   const g = await started();
   await did(g, 9);
   await g.wait(26);
-  assert.match(g.last(), /left in the tank/);
   await g.say('two');
   await g.wait(1);
   const { reps, rir } = g.session.log.at(-1);
@@ -138,10 +137,10 @@ test('Q: I did 7 at 20, then 10 and 10 at 17.5. What does next time ask for?', (
 });
 
 test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?', async () => {
-  const g = await started({ named: true });
+  const g = await started({ named: true, workout: { name: 'S', items: [{ ...BENCH.items[0], sets: 1 }] } });
   await did(g);
-  await g.wait(14);
-  assert.match(g.last(), /left in the tank/);
+  await g.wait(10);
+  assert.match(g.last(), /could you have done/);
   await g.say('two left');
   await g.wait(1);
   assert.equal(g.session.log.at(-1).rir, 2);
