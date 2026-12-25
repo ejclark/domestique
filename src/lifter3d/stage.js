@@ -73,7 +73,7 @@ export function makeBell(r = 0.082) {
   return g;
 }
 
-const WEAR = { skin: () => paint(COLOR.skin, 0.64), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
+const WEAR = { skin: () => paint(COLOR.skin, 0.64), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
 export function makeBody(body) {
   const { info, pos, index, who, how } = body, n = info.points, group = new T.Group();
@@ -91,19 +91,24 @@ export function makeBody(body) {
   const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, sheet = { value: null }, half = { value: new T.Vector2(1, 1) }; // half: his left and right, 0 or 1
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
-  const lit = (m, cloth) => { m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { load, green, sheet, half2: half, sore, hurt, red });
+  const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, trim = { value: new T.Color(COLOR.band) };
+  { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { load, green, sheet, half2: half, cloth, trim, sore, hurt, red });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float tone; varying vec3 vRest; varying vec3 vRestN; varying float vTone;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal; vTone = tone * 2.0 - 1.0;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest; varying vec3 vRestN; varying float vTone; uniform float load; uniform vec3 green; uniform sampler2D sheet; uniform vec2 half2; uniform vec3 sore; uniform float hurt; uniform vec3 red;
+varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float load; uniform vec3 green; uniform sampler2D sheet; uniform vec2 half2; uniform vec3 cloth; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 float muscle() { vec2 at = vec2(abs(vRest.x) / ${SHEET.wide.toFixed(3)}, vRest.y / ${SHEET.high.toFixed(3)}); vec4 m = texture2D(sheet, at); float n = normalize(vRestN).z; return max(m.r * smoothstep(-0.45, -0.15, n), m.g * smoothstep(-0.45, -0.15, -n)) * (vRest.x > 0.0 ? half2.x : half2.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-vec3 cave = vTone < 0.0 ? mix(vec3(1.0), vec3(0.40, 0.27, 0.25), -vTone) : vec3(1.0 + 0.22 * vTone); float w = muscle(); ${cloth ? 'cave = vec3(1.0);' : ''}
-diffuseColor.rgb = mix(diffuseColor.rgb * cave, green * mix(0.26, 1.0, load) * mix(vec3(1.0), cave, 0.6), smoothstep(0.0, 0.55, w) * mix(0.74, 0.95, load) * ${cloth ? '0.92' : '1.0'});
+// what he wears is a color on his skin: how far inside the shorts' waist and leg edges, and the socks', in metres
+vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = dot(at - ${f3(wear.hem.at)}, ${f3(wear.hem.up)}), near = at.x < 0.26 ? 1.0 : 0.0;
+float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, over) * near, edge = (1.0 - smoothstep(0.0, 0.0045, min(abs(over), abs(low)))) * near, belt = shorts * (1.0 - smoothstep(0.029, 0.031, low)), sock = 1.0 - smoothstep(${(wear.sock - 0.001).toFixed(4)}, ${(wear.sock + 0.001).toFixed(4)}, at.y); worn = max(shorts, sock);
+vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.40, 0.27, 0.25), vec3(0.42, 0.45, 0.55), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); float w = muscle() * (1.0 - belt);
+diffuseColor.rgb = mix(mix(diffuseColor.rgb, cloth, shorts), trim, max(belt, sock));
+diffuseColor.rgb = mix(diffuseColor.rgb * cave, green * mix(0.26, 1.0, load) * mix(vec3(1.0), cave, 0.6), smoothstep(0.0, 0.55, w) * mix(0.86, 0.95, load) * mix(1.0, 0.9, shorts)) * (1.0 - 0.45 * edge * step(0.0, max(shorts, 0.5 * edge)));
 float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, worn);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += green * w * w * pow(load, 1.7) * 0.42 + red * s * 0.9;');
-  }; };
-  lit(meshes.skin, false); lit(meshes.shorts, true);
+  }; }
   /** Which muscles light up: 'quads', ['quads', 'glutes'] or { quads: 1, glutes: 0.6 }. side: 'L' or 'R' when only that side works. */
   const work = (want = [], side = null) => { const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}; sheet.value?.dispose(); sheet.value = new T.CanvasTexture(paintMuscles(named)); sheet.value.anisotropy = 4; half.value.set(side === 'R' ? 0 : 1, side === 'L' ? 0 : 1); };
 

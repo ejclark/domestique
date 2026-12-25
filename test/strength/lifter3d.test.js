@@ -14,6 +14,8 @@ import { sub, len, turn } from '../../src/lifter3d/maths.js';
 import * as lessons from '../../src/lifter3d/lessons.js';
 import { makeBody } from '../../src/lifter3d/stage.js';
 import { statSync } from 'node:fs';
+import { MUSCLES, SHEET } from '../../src/lifter3d/muscles.js';
+import { AREAS } from '../../src/strength/areas.js';
 
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20), low = undersides(body);
 const bench = (u, x, more) => settle(body.rig, onBench(u, x, more), (s) => low(s) - BENCH.top).solved;
@@ -137,19 +139,19 @@ test('count the fingers: four apart on the handle and a thumb under them, both h
   }
 });
 
-test('no skin comes through the shorts: pressing, sitting, lying back, legs together or astride', () => {
-  // the top 5 mm of the waistband is its lip, where skin and cloth meet: not counted
-  const cloth = [...partTris('shorts'), ...partTris('band')], { waist, hem } = body.info, near = skinIds.filter((i) => body.pos[i * 3 + 1] > hem - 0.02 && body.pos[i * 3 + 1] < waist + 0.02 && Math.abs(body.pos[i * 3]) < 0.26);
-  const tris = partTris('skin'), touching = new Map(near.map((i) => [i, tris.filter((t) => t.includes(i))])), clothIds = [...new Set(cloth.flat())];
-  /** Is there cloth over this skin point, looking straight out of it? */
-  const over = (P, Q, i) => { const n = touching.get(i).reduce((s, [a, b, c]) => { const x = cross(sub(P(b), P(a)), sub(P(c), P(a))); return s.map((v, k) => v + x[k]); }, [0, 0, 0]), l = len(n), d = n.map((v) => v / l), p = P(i);
-    for (const [a, b, c] of cloth) { const A = Q.get(a), t = sub(p, A); if (Math.abs(t[0]) > 0.12 || Math.abs(t[1]) > 0.12 || Math.abs(t[2]) > 0.12) continue; const e = sub(Q.get(b), A), f = sub(Q.get(c), A), h = cross(d, f), det = dot(e, h); if (Math.abs(det) < 1e-14) continue; const u = dot(t, h) / det; if (u < -1e-6 || u > 1 + 1e-6) continue; const q = cross(t, e), v = dot(d, q) / det; if (v < -1e-6 || u + v > 1 + 1e-6) continue; const far = dot(f, q) / det; if (far > 0 && far < 0.04) return true; } return false; };
-  const rest = (i) => [body.pos[i * 3], body.pos[i * 3 + 1], body.pos[i * 3 + 2]], covered = near.filter((i) => waist - 0.1 * (rest(i)[2] - 0.02) - rest(i)[1] > 0.005 && over(rest, new Map(clothIds.map((c) => [c, rest(c)])), i));
-  assert.ok(covered.length > 60, `only ${covered.length} points to check`);
-  for (const [name, s] of [['press top', at(0)], ['press bottom', at(1)], ...[0, 0.35, 0.7, 1].flatMap((u) => [[`sitting to lying ${u}`, bench(u, SEAT.x)], [`astride ${u}`, bench(u, SEAT.x + SEAT.tooFar)]])]) {
-    const memo = new Map(), P = (i) => { if (!memo.has(i)) memo.set(i, put(s, i)); return memo.get(i); }, Q = new Map(clothIds.map((c) => [c, put(s, c)])), bare = covered.filter((i) => !over(P, Q, i));
-    assert.equal(bare.length, 0, `${name}: ${bare.length} of ${covered.length} skin points show through, first at rest ${bare.slice(0, 2).map((i) => rest(i).map((v) => v.toFixed(3)))}`);
-  }
+test('the shorts and socks are his own skin, so no bend can lift them off or let skin through', () => {
+  assert.deepEqual(Object.keys(body.info.parts), ['skin', 'hair', 'band'], 'no cloth of its own');
+  const { waist, hem, sock } = body.info.wear, knee = body.info.bones.find((b) => b.name === 'lowerleg01.L').head[1], ankle = body.info.bones.find((b) => b.name === 'foot.L').head[1];
+  assert.ok(waist > hem.at[1] + 0.25 && hem.at[1] > knee + 0.08, 'from the waist to mid-thigh'); assert.ok(sock > ankle && sock < knee - 0.2);
+});
+
+test('he is plain between the legs: the front of the shorts has no bump', () => {
+  const root = body.info.bones.find((b) => b.name === 'root').head, front = (y) => Math.max(...skinIds.filter((i) => Math.abs(body.pos[i * 3]) < 0.03 && Math.abs(body.pos[i * 3 + 1] - y) < 0.012).map((i) => body.pos[i * 3 + 2]));
+  let was = front(root[1] + 0.06); for (let d = 0.04; d > -0.06; d -= 0.02) { const z = front(root[1] + d); assert.ok(z < was + 0.004, `stands out ${((z - was) * 1000).toFixed(1)} mm at ${d.toFixed(2)}`); was = z; }
+});
+
+test('every muscle the app names can light up, each as whole heads on the left half of the body', () => {
+  for (const name of Object.values(AREAS).flatMap((a) => a.muscles)) { const heads = [...(MUSCLES[name]?.front ?? []), ...(MUSCLES[name]?.back ?? [])]; assert.ok(heads.length, name); for (const h of heads) { assert.ok(h.root || h.run, name); for (const [x, y] of h.edge) assert.ok(x >= 0 && x < SHEET.wide && y > 0 && y < SHEET.high, `${name} ${x},${y}`); } }
 });
 
 test('two flat shoes: soles on the floor, the same length and angle on each side', () => {
@@ -159,5 +161,5 @@ test('two flat shoes: soles on the floor, the same length and angle on each side
   const [a, b] = found.map((P) => { const lo = [0, 1, 2].map((k) => Math.min(...P.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...P.map((p) => p[k]))), flat = P.filter((p) => p[1] < lo[1] + 0.0004).map((p) => p[0]); return { lo, hi, long: hi[0] - lo[0], flat: Math.max(...flat) - Math.min(...flat) }; });
   for (const f of [a, b]) { assert.ok(Math.abs(f.lo[1]) < 0.0015, `the sole is ${(f.lo[1] * 1000).toFixed(1)} mm off the floor`); assert.ok(f.flat > 0.24, `only ${f.flat} m of the sole is down`); }
   assert.ok(Math.abs(a.long - b.long) < 0.001 && Math.abs(a.lo[0] - b.lo[0]) < 0.001, `${a.long} and ${b.long}`);
-  assert.ok(statSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)).size < 1_000_000, 'the body stays a small file');
+  assert.ok(statSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)).size < 800_000, 'the body stays a small file');
 });
