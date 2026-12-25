@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f372be6",
+    "at": "2026-12-25T02:02:46.059Z",
+    "run": "51705877433",
+    "note": "Give the workout a wide layout for a phone on its side; Make the lift animations move like a real body and gear; Let \"Go\" lead a set, and give the TV the coach's words; +4 more. Look at screens: lift-today, lift-today (night), lift-body, lift-body (night), lift-set, lift-set (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night), lift-done, lift-done (night), lift-watch, lift-watch (night), apps, apps (night)."
+  },
+  {
     "sha": "c0d6b34",
     "at": "2026-12-25T01:08:32.567Z",
     "run": "51699005379",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T04:15:02.874Z",
     "run": "51244807978",
     "note": "Add a home online for rides, lifts and ride feedback, not open yet. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "07f8355",
-    "at": "2026-12-23T03:44:13.588Z",
-    "run": "51240184360",
-    "note": "Send feedback from a pause, so a fix can start mid-ride. Nothing to rate: no screen or spoken line differs."
   }
 ]

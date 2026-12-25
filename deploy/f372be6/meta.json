@@ -1,0 +1,846 @@
+{
+  "before": "c0d6b340d3166cc3b5d6396e64e597837452835e",
+  "after": "f372be646305964534c5c58fffd0210bc9f43f11",
+  "paths": 62,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/evals/registry.json",
+      "LESSONS.md",
+      "docs/adr/0038-gym-buddy.md",
+      "docs/adr/0073-gear-is-a-thing-and-moves-obey-the-body.md",
+      "docs/adr/README.md",
+      "docs/strength-moves.md",
+      "docs/strength.md",
+      "test/acceptance/gym-buddy.test.js",
+      "test/acceptance/lift-clock.test.js",
+      "test/acceptance/lift-weights.test.js",
+      "test/strength/body-log.test.js",
+      "test/strength/buddy-page.test.js",
+      "test/strength/energy-page.test.js",
+      "test/strength/getin.test.js",
+      "test/strength/heard.test.js",
+      "test/strength/page.test.js",
+      "test/strength/realism.js",
+      "test/strength/realism.test.js",
+      "test/strength/summary.test.js",
+      "test/strength/technique.test.js",
+      "test/strength/words.test.js",
+      "tools/deploy-shots/lift.mjs"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 99029,
+    "total": 99204
+  },
+  "skipped": [
+    "lift-taps (day): does not fit one screen: Easy day, phone sideways: Bodyweight squat Set 1 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 2 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 2 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 3 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 3 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, warm-up 1 of 1: 10 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Warm-up 1 of 1 (339 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (383 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 1 of 2: 10 reps each side × 15 lb dumbbell Rest (467 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 1 of 2 (394 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 2 of 2: 10 reps each side × 15 lb dumbbell Rest (439 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 2 of 2 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 1 of 2: 13 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 1 of 2 (418 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 2 of 2 (395 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Last set done (173 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 1 of 2 (339 px over, picture 96 px); Day A, phone sideways: Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 2 of 2 (314 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 1 of 3: 10 reps each side × 10 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (467 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 2 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 3 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 3 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (467 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 1 of 3 · superset A (439 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (467 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 1 of 3 · superset B (418 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 2 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 2 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 2 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 2 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 3 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 3 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 3 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 3 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 1 of 2 · superset A (418 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (467 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 1 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 2 of 2: 16 reps × 5 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 2 of 2 · superset A (395 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Rest (439 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 2 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Last set done (173 px over, picture 130 px)",
+    "lift-taps (night): does not fit one screen: Easy day, phone sideways: Bodyweight squat Set 1 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 2 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 2 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 3 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 3 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, warm-up 1 of 1: 10 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Warm-up 1 of 1 (339 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (383 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 1 of 2: 10 reps each side × 15 lb dumbbell Rest (467 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 1 of 2 (394 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 2 of 2: 10 reps each side × 15 lb dumbbell Rest (439 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 2 of 2 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 1 of 2: 13 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 1 of 2 (418 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 2 of 2 (395 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Last set done (173 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 1 of 2 (339 px over, picture 96 px); Day A, phone sideways: Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 2 of 2 (314 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 1 of 3: 10 reps each side × 10 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (467 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 2 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 3 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 3 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (467 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 1 of 3 · superset A (439 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (467 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 1 of 3 · superset B (418 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 2 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 2 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 2 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 2 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 3 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 3 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 3 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 3 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 1 of 2 · superset A (418 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (467 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 1 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 2 of 2: 16 reps × 5 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 2 of 2 · superset A (395 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Rest (439 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 2 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Last set done (173 px over, picture 130 px)",
+    "lift-taps-rest (day): does not fit one screen: Easy day, phone sideways: Bodyweight squat Set 1 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 2 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 2 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 3 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 3 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, warm-up 1 of 1: 10 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Warm-up 1 of 1 (339 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (383 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 1 of 2: 10 reps each side × 15 lb dumbbell Rest (467 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 1 of 2 (394 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 2 of 2: 10 reps each side × 15 lb dumbbell Rest (439 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 2 of 2 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 1 of 2: 13 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 1 of 2 (418 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 2 of 2 (395 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Last set done (173 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 1 of 2 (339 px over, picture 96 px); Day A, phone sideways: Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 2 of 2 (314 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 1 of 3: 10 reps each side × 10 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (467 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 2 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 3 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 3 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (467 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 1 of 3 · superset A (439 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (467 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 1 of 3 · superset B (418 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 2 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 2 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 2 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 2 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 3 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 3 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 3 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 3 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 1 of 2 · superset A (418 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (467 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 1 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 2 of 2: 16 reps × 5 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 2 of 2 · superset A (395 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Rest (439 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 2 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Last set done (173 px over, picture 130 px)",
+    "lift-taps-rest (night): does not fit one screen: Easy day, phone sideways: Bodyweight squat Set 1 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 2 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 2 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Bodyweight squat, set 3 of 3: 13 reps × bodyweight Rest (439 px over, picture 130 px); Easy day, phone sideways: Bodyweight squat Set 3 of 3 (352 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, warm-up 1 of 1: 10 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Warm-up 1 of 1 (339 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (383 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell bench press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 1 of 2: 10 reps each side × 15 lb dumbbell Rest (467 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 1 of 2 (394 px over, picture 96 px); Easy day, phone sideways: Next: One-arm dumbbell row, set 2 of 2: 10 reps each side × 15 lb dumbbell Rest (439 px over, picture 130 px); Easy day, phone sideways: One-arm dumbbell row Set 2 of 2 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 1 of 3 (394 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 2 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Incline dumbbell press, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Incline dumbbell press Set 3 of 3 (370 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 1 of 2: 13 reps × 8 lb each hand Rest (467 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 1 of 2 (418 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Rest (439 px over, picture 130 px); Easy day, phone sideways: Dumbbell curl Set 2 of 2 (395 px over, picture 96 px); Easy day, phone sideways: Next: Dumbbell curl, set 2 of 2: 13 reps × 8 lb each hand Last set done (173 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 1 of 2 (339 px over, picture 96 px); Day A, phone sideways: Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Warm-up 2 of 2 (314 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 1 of 3: 10 reps each side × 10 lb each hand Rest (250 px over, picture 130 px); Day A, phone sideways: Split squat Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (467 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 2 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Split squat, set 3 of 3: 10 reps each side × 10 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Split squat Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: One-arm dumbbell row, set 3 of 3: 10 reps each side × 20 lb dumbbell Rest (439 px over, picture 130 px); Day A, phone sideways: One-arm dumbbell row Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 1 of 3 · superset A (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 1 of 3 · superset B (394 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 2 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 2 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 2 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 2 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell bench press, set 3 of 3: 10 reps × 20 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell bench press Set 3 of 3 · superset A (370 px over, picture 96 px); Day A, phone sideways: Next: Dumbbell Romanian deadlift, set 3 of 3: 10 reps × 15 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Dumbbell Romanian deadlift Set 3 of 3 · superset B (370 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (467 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 1 of 3 · superset A (439 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (467 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 1 of 3 · superset B (418 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 2 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 2 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 2 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 2 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Leg extension (bench attachment), set 3 of 3: 14 reps × 10 lb of plates Rest (439 px over, picture 130 px); Day A, phone sideways: Leg extension (bench attachment) Set 3 of 3 · superset A (415 px over, picture 96 px); Day A, phone sideways: Next: EZ-bar curl, set 3 of 3: 11 reps × 30 lb total on the EZ bar Rest (439 px over, picture 130 px); Day A, phone sideways: EZ-bar curl Set 3 of 3 · superset B (395 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (467 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 1 of 2 · superset A (418 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (467 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 1 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Lateral raise, set 2 of 2: 16 reps × 5 lb each hand Rest (439 px over, picture 130 px); Day A, phone sideways: Lateral raise Set 2 of 2 · superset A (395 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Rest (439 px over, picture 130 px); Day A, phone sideways: Band pull-apart Set 2 of 2 · superset B (352 px over, picture 96 px); Day A, phone sideways: Next: Band pull-apart, set 2 of 2: 18 reps × medium band Last set done (173 px over, picture 130 px)"
+  ],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 4347,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 76,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
+    },
+    {
+      "screen": "free",
+      "theme": "night",
+      "kept": false,
+      "changed": 4318,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 78,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
+    },
+    {
+      "screen": "reopened",
+      "theme": "day",
+      "kept": false,
+      "changed": 2617,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 80,
+        "y0": 88,
+        "x1": 913,
+        "y1": 2239
+      }
+    },
+    {
+      "screen": "reopened",
+      "theme": "night",
+      "kept": false,
+      "changed": 2591,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 80,
+        "y0": 88,
+        "x1": 913,
+        "y1": 2239
+      }
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "day",
+      "kept": true,
+      "changed": 2979,
+      "strong": 2480,
+      "dh": 0,
+      "box": {
+        "x0": 92,
+        "y0": 4810,
+        "x1": 703,
+        "y1": 4835
+      }
+    },
+    {
+      "screen": "lift-today",
+      "theme": "night",
+      "kept": true,
+      "changed": 3119,
+      "strong": 2471,
+      "dh": 0,
+      "box": {
+        "x0": 92,
+        "y0": 4810,
+        "x1": 703,
+        "y1": 4835
+      }
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
+      "kept": true,
+      "changed": 1853,
+      "strong": 825,
+      "dh": 0,
+      "box": {
+        "x0": 136,
+        "y0": 1440,
+        "x1": 672,
+        "y1": 1500
+      }
+    },
+    {
+      "screen": "lift-body",
+      "theme": "night",
+      "kept": true,
+      "changed": 1892,
+      "strong": 827,
+      "dh": 0,
+      "box": {
+        "x0": 136,
+        "y0": 1440,
+        "x1": 672,
+        "y1": 1500
+      }
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-set",
+      "theme": "day",
+      "kept": true,
+      "changed": 12907,
+      "strong": 10825,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 224,
+        "x1": 619,
+        "y1": 1298
+      }
+    },
+    {
+      "screen": "lift-set",
+      "theme": "night",
+      "kept": true,
+      "changed": 12904,
+      "strong": 10555,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 224,
+        "x1": 619,
+        "y1": 1298
+      }
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-feedback",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-feedback",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-next",
+      "theme": "day",
+      "kept": true,
+      "changed": 114486,
+      "strong": 34521,
+      "dh": 0,
+      "box": {
+        "x0": 80,
+        "y0": 1499,
+        "x1": 1039,
+        "y1": 1698
+      }
+    },
+    {
+      "screen": "lift-next",
+      "theme": "night",
+      "kept": true,
+      "changed": 114444,
+      "strong": 34291,
+      "dh": 0,
+      "box": {
+        "x0": 80,
+        "y0": 1499,
+        "x1": 1039,
+        "y1": 1698
+      }
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "day",
+      "kept": true,
+      "changed": 12950,
+      "strong": 10914,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 224,
+        "x1": 613,
+        "y1": 1238
+      }
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "night",
+      "kept": true,
+      "changed": 12940,
+      "strong": 10593,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 224,
+        "x1": 613,
+        "y1": 1238
+      }
+    },
+    {
+      "screen": "lift-last",
+      "theme": "day",
+      "kept": true,
+      "changed": 8286,
+      "strong": 7188,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 36,
+        "x1": 420,
+        "y1": 81
+      }
+    },
+    {
+      "screen": "lift-last",
+      "theme": "night",
+      "kept": true,
+      "changed": 8286,
+      "strong": 7155,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 36,
+        "x1": 420,
+        "y1": 81
+      }
+    },
+    {
+      "screen": "lift-done",
+      "theme": "day",
+      "kept": true,
+      "changed": 437724,
+      "strong": 249647,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 591,
+        "x1": 1038,
+        "y1": 1918
+      }
+    },
+    {
+      "screen": "lift-done",
+      "theme": "night",
+      "kept": true,
+      "changed": 437395,
+      "strong": 243777,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 591,
+        "x1": 1038,
+        "y1": 1918
+      }
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "day",
+      "kept": true,
+      "changed": 136219,
+      "strong": 51633,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 148,
+        "x1": 1034,
+        "y1": 1881
+      }
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "night",
+      "kept": true,
+      "changed": 135996,
+      "strong": 50831,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 148,
+        "x1": 1034,
+        "y1": 1881
+      }
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": true,
+      "changed": 3360,
+      "strong": 2160,
+      "dh": 0,
+      "box": {
+        "x0": 272,
+        "y0": 1591,
+        "x1": 334,
+        "y1": 1701
+      }
+    },
+    {
+      "screen": "apps",
+      "theme": "night",
+      "kept": true,
+      "changed": 3387,
+      "strong": 2082,
+      "dh": 0,
+      "box": {
+        "x0": 272,
+        "y0": 1591,
+        "x1": 334,
+        "y1": 1701
+      }
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "lift-today-day:changed",
+    "lift-today-night:changed",
+    "lift-body-day:changed",
+    "lift-body-night:changed",
+    "lift-set-day:changed",
+    "lift-set-night:changed",
+    "lift-next-day:changed",
+    "lift-next-night:changed",
+    "lift-bar-day:changed",
+    "lift-bar-night:changed",
+    "lift-last-day:changed",
+    "lift-last-night:changed",
+    "lift-done-day:changed",
+    "lift-done-night:changed",
+    "lift-watch-day:changed",
+    "lift-watch-night:changed",
+    "apps-day:changed",
+    "apps-night:changed"
+  ]
+}
