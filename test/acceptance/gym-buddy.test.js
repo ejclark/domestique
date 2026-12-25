@@ -21,11 +21,11 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
+  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. One dumbbell upright, hugged to your chest\. Palms under the top plate\. Say ready when you're set\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
-  for (let i = 0; i < 40 && g.b.mode === 'lift'; i++) {
+  for (let i = 0; i < 80 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
-    else if (g.session.phase === 'set') { await g.wait(20); await g.say('done'); }
+    else if (g.session.phase === 'set') { await g.wait(30); await g.say('done'); }
     else if (g.session.pending !== null) { await g.wait(16); await g.say('two left'); await g.wait(6); }
     else if (g.b.view().gate) await g.say('ready');
     else await g.wait(6);
@@ -185,7 +185,7 @@ test('Q: Loading a bar takes longer than the rest. Does the set wait until I say
   await g.wait(50);
   assert.equal(g.session.phase, 'rest');
   assert.equal(g.b.view().gate, true);
-  assert.match(g.all(), /Now one-arm row, one dumbbell, 20 pounds\. .*palm facing in\. .*Say ready when you're set\./);
+  assert.match(g.all(), /Now one-arm row\. .*Dial one dumbbell to 20 pounds\. .*Palm faces the bench\. .*Say ready when you're set\./);
   await g.say('okay ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'set');
@@ -212,7 +212,7 @@ test('Q: It was too heavy. Does it drop the weight for my next set, to one my du
   await g.say('that was way too heavy');
   await g.wait(2);
   assert.equal(g.session.next.weight, 22.5);
-  assert.match(g.last(), /^Down to one dumbbell, 22\.5 pounds next time round\.$/);
+  assert.match(g.last(), /^Lighter for the next set\. Put it back in its cradle\. Dial one dumbbell to 22\.5 pounds\.$/);
 });
 
 test('Q: It was easy and I want more. Only the program\'s own rule lets it go up, one step, once', async () => {
@@ -317,7 +317,7 @@ test('Q: I am stuck under the dumbbells. The way out comes first, then a lighter
   await g.say('ready');
   await g.wait(20);
   await g.say("I'm stuck");
-  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. That set's over\. Down to 25 pounds each hand next time round\. How many clean ones did you get\?$/);
+  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
   await g.wait(12);
   await g.say('six');
   assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir, g.session.next.weight], [6, 0, 25]);

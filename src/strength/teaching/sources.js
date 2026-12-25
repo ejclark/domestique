@@ -29,6 +29,16 @@ export const SHARED_SOURCES = {
     url: 'https://pubmed.ncbi.nlm.nih.gov/38974522/',
     says: 'Ten experienced lifters, barbell bench, modelled joint loads: pulled-back shoulder blades and a grip under 1.5 shoulder widths lowered shoulder shear and rotator cuff work. It measured load, not injuries.',
   },
+  'band-eye-injuries': {
+    who: 'Ng et al. 2020, Retinal Cases and Brief Reports: ocular injuries associated with elastic exercise bands',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9612684/',
+    says: 'Eleven patients of one eye clinic: every injury came from the band slipping off what held it (bands are usually held by the feet, toes or a fixture) and snapping back. Check bands for wear. It cannot say how common this is.',
+  },
+  'ace-band-use': {
+    who: 'American Council on Exercise, Certified, July 2025: resistance band workouts',
+    url: 'https://www.acefitness.org/continuing-education/certified/july-2025/8897/the-ace-workout-builder-for-resistance-band-workouts/',
+    says: 'Check bands and handles for damage before each use; anchor to something stable, or stand on the band; never put the handles over the feet, they slip off; never let go of a band under tension.',
+  },
 };
 
 /** The mark for a cue most coaches give and we found no checkable source for. */

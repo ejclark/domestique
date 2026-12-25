@@ -4,9 +4,10 @@
  * weight, and two sentences for "tell me more". Data only; no screen.
  *
  * Three layers. A line lives in the highest one where it is true:
- *   every.js   every lift: `lines`, said once a workout at most
+ *   every.js   every lift: `lines`, said once a workout at most; `more`, for
+ *              behind any "tell me more"; `gear`, by piece of kit
  *   families   lifts that move the same way: `cues` a lift takes when it
- *              has none of its own for that role
+ *              has none of its own for that role; `also`, words they share
  *   lifts      one lift
  *
  * One lift:
@@ -14,7 +15,10 @@
  *   grip     what is in the hands and which way the palms face (12 words)
  *   cues     { in, feel, avoid }: how to get in, the one thing to feel, the
  *            one mistake to head off. Each { at, say, src, safety? }
- *   also     one more still with a guideline that is not spoken (optional)
+ *   also     one more still with a guideline that is not spoken (optional);
+ *            with only `at`, the words are its family's
+ *   down     after the last rep, or when stuck: how the weight gets down with
+ *            no spotter (12 words). Every lift with a `bail` has one
  *   first    the cue that shows when only one does; a safety cue wins
  *   more     "tell me more": two sentences at most, nothing a cue says
  *   moreSrc  what `more` rests on
@@ -28,6 +32,7 @@
  *   ('setup', 'setup-1', ...). One still a moment.
  */
 import { moveFor } from '../technique.js';
+import { EXERCISES } from '../library.js';
 import { farCard, backCard, isSetup, setupCards } from '../card.js';
 import { SHARED_SOURCES } from './sources.js';
 import { EVERY } from './every.js';
@@ -74,7 +79,7 @@ export function holdAt(at) {
 /**
  * A lift's teaching, ready to show and say, or null when it has none.
  * cues come in ROLES order, stills in the order of the rep; a still that
- * a cue speaks for carries its role.
+ * a cue speaks for carries its role. gear: what to check on this kit first.
  * @param {string} id
  */
 export function teachingFor(id) {
@@ -86,8 +91,14 @@ export function teachingFor(id) {
     const cue = lift.cues[role] ?? family.cues[role];
     return cue ? [{ role, ...cue }] : [];
   });
-  const stills = [...cues, ...(lift.also ? [{ role: null, ...lift.also }] : [])]
+  const stills = [...cues, ...(lift.also ? [{ role: null, ...family.also, ...lift.also }] : [])]
     .map(({ at, say, role }) => ({ at, say, role, picture: pictureAt(move, at), hold: holdAt(at) }))
     .sort((a, b) => order(move, a.at) - order(move, b.at));
-  return { id, family: lift.family, grip: lift.grip, cues, stills, first: cues.find((c) => c.role === lift.first), more: lift.more };
+  return {
+    id, family: lift.family, grip: lift.grip, cues, stills,
+    first: cues.find((c) => c.role === lift.first),
+    more: lift.more,
+    down: lift.down ?? null,
+    gear: EXERCISES[id].kit.flatMap((k) => EVERY.gear[k]?.say ?? []),
+  };
 }

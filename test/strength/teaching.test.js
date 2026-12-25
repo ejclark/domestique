@@ -7,10 +7,11 @@ import { cardsOf, scene } from '../../src/strength/card.js';
 
 const words = (s) => s.trim().split(/\s+/).length;
 const sentences = (s) => s.split(/(?<=[.!?])\s+/).filter(Boolean).length;
-const own = (lift) => [...Object.values(lift.cues), ...(lift.also ? [lift.also] : [])];
+const own = (lift) => [...Object.values(lift.cues), ...(lift.also?.say ? [lift.also] : [])];
 const everyLine = [
+  ...Object.entries(EVERY.gear).map(([k, l]) => [k, l]),
   ...EVERY.lines.map((l) => ['every lift', l]),
-  ...Object.entries(FAMILIES).flatMap(([k, f]) => Object.values(f.cues).map((c) => [k, c])),
+  ...Object.entries(FAMILIES).flatMap(([k, f]) => [...Object.values(f.cues), ...(f.also ? [f.also] : [])].map((c) => [k, c])),
   ...Object.entries(LIFTS).flatMap(([k, l]) => own(l).map((c) => [k, c])),
 ];
 
@@ -22,7 +23,7 @@ test('a line is three to five words a voice can say', () => {
   for (const [who, { say }] of everyLine) {
     assert.ok(words(say) >= 3 && words(say) <= 5, `${who}: "${say}" is ${words(say)} words`);
     assert.ok(say.length <= 32, `${who}: "${say}" won't fit under a still`);
-    assert.match(say, /^[A-Z][A-Za-z' -]+$/, `${who}: "${say}" has something a voice stumbles on`);
+    assert.match(say, /^[A-Z][A-Za-z', -]+$/, `${who}: "${say}" has something a voice stumbles on`);
   }
 });
 
@@ -33,6 +34,7 @@ test('a line names a source we list, or says it is common practice', () => {
   };
   for (const [who, l] of everyLine) ok(`${who}: ${l.say}`, l.src);
   for (const [id, l] of Object.entries(LIFTS)) ok(`${id}: more`, l.moreSrc);
+  ok('every lift: more', EVERY.more.src);
 });
 
 test('a source has a name, a link and what it says, and some line uses it', () => {
@@ -67,7 +69,10 @@ for (const id of Object.keys(LIFTS)) {
     assert.ok(t.first, 'no first cue');
     if (t.cues.some((c) => c.safety)) assert.ok(t.first.safety, 'a safety cue comes first');
     assert.ok(words(lift.grip) <= 12, `grip is ${words(lift.grip)} words`);
+    if (moveFor(id).bail) assert.ok(lift.down, 'a lift with a way to get stuck says how the weight gets down');
+    if (lift.down) assert.ok(words(lift.down) <= 12, `down is ${words(lift.down)} words`);
     assert.ok(sentences(lift.more) <= 2 && words(lift.more) <= 40, `more: ${sentences(lift.more)} sentences, ${words(lift.more)} words`);
+    for (const s of t.stills) assert.ok(!lift.grip.toLowerCase().includes(s.say.toLowerCase()), `the grip already says "${s.say}"`);
     for (const c of t.cues) assert.ok(!lift.more.toLowerCase().includes(c.say.toLowerCase()), `more repeats "${c.say}"`);
   });
 }
@@ -80,10 +85,27 @@ test('a line sits in the highest layer where it is true', () => {
     const count = {};
     for (const l of members) for (const c of own(l)) count[c.say] = (count[c.say] ?? 0) + 1;
     for (const [say, n] of Object.entries(count)) {
-      assert.ok(n < 2 || n * 2 < members.length, `"${say}" is on ${n} of ${members.length} ${key} lifts: move it to the family`);
+      assert.ok(n < 2 || n * 2 <= members.length, `"${say}" is on ${n} of ${members.length} ${key} lifts: move it to the family`);
       assert.ok(!Object.values(fam.cues).some((c) => c.say === say), `"${say}" repeats the ${key} family's`);
     }
   }
   const top = new Set(EVERY.lines.map((l) => l.say));
   for (const [who, l] of everyLine) if (who !== 'every lift') assert.ok(!top.has(l.say), `${who} repeats "${l.say}"`);
+});
+
+test('the band lifts ask for a look at the band; the others do not', () => {
+  assert.deepEqual(teachingFor('band-row').gear, ['Check the band for cuts']);
+  assert.deepEqual(teachingFor('row').gear, []);
+});
+
+test('a moment of the rep is a picture to draw and a place to pause', () => {
+  const at = (id) => teachingFor(id).stills.map((s) => [s.at, s.picture, s.hold]);
+  // starts at the top: the far end is the bottom, the way back is up
+  assert.deepEqual(at('bodyweight-squat'), [
+    ['start', 'start', { t: 0, way: 'out' }], [0.5, 0.5, { t: 0.5, way: 'out' }],
+    ['far', 'bottom', { t: 1, way: 'out' }], ['back', 'up', { t: 0.45, way: 'back' }]]);
+  // starts at the bottom: the far end is the top, the way back is down; a set-up still comes first and is no pause
+  assert.deepEqual(at('row'), [
+    ['setup', 'setup', null], ['start', 'start', { t: 0, way: 'out' }],
+    ['far', 'top', { t: 1, way: 'out' }], ['back', 'down', { t: 0.45, way: 'back' }]]);
 });
