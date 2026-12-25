@@ -4,14 +4,13 @@
  * (docs/loop.md): quiet marks, light = where you are, cyan = what to aim for, one big number a cell with small words.
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
-import { moveFor, sidesLine, benchLine } from './technique.js';
+import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue } from './buddy-words.js';
 import { cardSvg, cropBox } from './card.js';
 import { loadSvg } from './load-ui.js';
+import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
-import { stillsOf } from './teach.js';
-import { repDrawn } from './count.js';
 import { putsDown, DOWN_LABEL } from './put-down.js';
 
 /**
@@ -67,7 +66,8 @@ function targetKids(step, count = null, { kit, from = null, both = false } = {})
   const { reps, load, tempo } = targetParts(step);
   const pic = el('span', 'st-load-mark'); // the weight as the thing it is; its words stay for a screen reader
   pic.innerHTML = loadSvg(step, kit, from);
-  const n = cell(count ? { n: String(count.n), u: ` / ${count.of} reps`, sub: count.sub } : reps);
+  const n = cell(count ? { n: String(count.n), u: ` / ${count.of}`, sub: count.sub } : reps);
+  if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
   if (both && step.side) { // "10+10 reps": one side, then the other
     n.children[0].dataset.both = reps.n;
     n.children[2].className = 'st-per st-off';
@@ -82,26 +82,12 @@ const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side ==
 /** The line over the lift's name during a set. Colour does the rest: cyan while nothing counts, lime when it does (strength-wide.css). */
 export function countLabel(v, step) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
-  if (!v || v.state === 'off') return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
+  if (!v || ['off', 'own'].includes(v.state)) return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
   if (v.state === 'watch') return `${set} · start in ${v.left}`;
   if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
-  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // one line: the marks above say which set
+  if (v.state === 'finished' && putsDown(step.ex)) return `That's ${v.of} · ${DOWN_LABEL}`; // on the screen where every other word of a set is not (strength.css)
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
-}
-
-/**
- * One live mark at the lifter's feet: the rep under way, drawn as the weight goes down and comes back up (the other way up for a
- * lift that starts at the bottom). One mark however many reps, with the plain count beside it. @param {ReturnType<import('./count.js').RepCount['view']>|null} v
- */
-export function drawRep(v, ex) {
-  const host = document.getElementById('rep-mark');
-  if (!host) return;
-  host.hidden = !v || v.state === 'off';
-  if (host.hidden) return;
-  if (!host.innerHTML) host.innerHTML = `<svg viewBox="0 0 70 50" focusable="false">${['st-rep-way', 'st-rep-now'].map((c) => `<path class="${c}" pathLength="1" d="M6 6C16 20 20 42 34 42S54 22 64 4"/>`).join('')}</svg>`;
-  host.dataset.up = String(moveFor(ex)?.starts === 'bottom');
-  host.setAttribute('style', `--in: ${repDrawn(v, ex).toFixed(3)}`);
 }
 
 /** 3, 2, 1 over the figure, and the two buttons on it. */
@@ -112,32 +98,10 @@ export function drawCount(v, on) {
   if (big.textContent !== n) big.textContent = n;
   big.hidden = !n;
   document.getElementById('count-ctl').hidden = !on;
-  const again = !v || v.state === 'off' ? 'Count my reps' : ['watch', 'switch'].includes(v.state) ? 'Start now' : 'Start over';
+  const again = !v || ['off', 'own'].includes(v.state) ? 'Count my reps' : ['watch', 'switch'].includes(v.state) ? 'Start now' : 'Start over';
   document.getElementById('count-again').textContent = again;
-  document.getElementById('count-off').hidden = !v || v.state === 'off';
+  document.getElementById('count-off').hidden = !v || ['off', 'own'].includes(v.state);
 }
-
-/** A new lift's points side by side, a guideline on each (teach.js). null hides them. @param {string|null} ex */
-export function drawStills(host, ex) {
-  const stills = ex ? stillsOf(ex) : null;
-  const move = ex ? moveFor(ex) : null;
-  host.hidden = !stills;
-  show(host, stills ? ex : '', () => (stills ?? []).map((s, _, all) => {
-    const pic = el('div', 'st-pose-pic');
-    const shot = (x) => ({ mode: 'still', ring: x.on });
-    pic.innerHTML = cardSvg(move, s.at, { ...shot(s), box: cropBox(move, 'stills', all.map((x) => [x.at, shot(x)])) });
-    return el('figure', 'st-pose', pic, el('figcaption', 'st-off', s.say));
-  }).concat(stills ? [el('p', 'st-pose-say')] : []));
-  if (!stills) return;
-  // one picture lit at a time, its few words under the row: four captions at once is a wall to read from the bench
-  const lit = Math.floor(Date.now() / STILL_MS) % stills.length;
-  host.setAttribute('style', `--cols: ${stills.map((_, n) => (n === lit ? 'minmax(0, 2.6fr)' : 'minmax(0, 1fr)')).join(' ')}`);
-  [...host.children].forEach((f, n) => { if (f.className === 'st-pose') f.dataset.lit = String(n === lit); });
-  const say = [...host.children].at(-1);
-  if (say.textContent !== stills[lit].say) say.textContent = stills[lit].say;
-}
-/** How long each of a new lift's pictures is the lit one: time to read five words and look. */
-const STILL_MS = 3500;
 
 /** The ways to get time back, one button each: what it is, then when that ends. @param {{behindMin: number, choices: object[]}} offer */
 export function drawOffer(host, offer, onPick) {
@@ -161,8 +125,8 @@ export function drawGrip(host, step, say = null) {
 }
 
 /** The set's numbers (null clears them), and which plates make the weight. count: where the count is (countCell), or null. */
-export function drawTarget(host, how, step, kit, count = null) {
-  show(host, step ? JSON.stringify([targetParts(step), count]) : '', () => (step ? targetKids(step, count, { kit }) : []));
+export function drawTarget(host, how, step, kit, count = null, bench = null) {
+  show(host, step ? JSON.stringify([targetParts(step), count, bench?.say]) : '', () => (step ? [...targetKids(step, count, { kit }), ...benchKid(bench)] : []));
   how.textContent = step ? loadHow(step, kit) : '';
 }
 
@@ -203,19 +167,36 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
-/** The lift's three short steps, while it is still being learnt: the ones the coach says, in order. [] hides them. @param {string[]} says */
-export function drawSteps(host, says) {
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
+export function drawSteps(host, says, on = -1) {
   host.hidden = !says.length;
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
 }
 
-/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
-export function drawNext(words, step, { from = null, kit, say = null }) {
+/** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
+export function drawCanSay(host, says, first = '') {
+  host.hidden = !says.length;
+  show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
+}
+
+/** The bench as it should stand for the lift that comes, and the one line that says it. @param {object|null} bench bench-set.js */
+function benchKid(bench) {
+  if (!bench) return [];
+  const pic = el('span', 'st-bench');
+  pic.innerHTML = benchSvg(bench);
+  pic.append(el('b', '', bench.say.replace('Back to', 'Back').replace(/\.$/, '')));
+  return [pic];
+}
+
+/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. over: first that the lift they leave is done. */
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const first = change === 'New lift'; // its pictures say it is the first
-  const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  const gear = gearStep(from, step, kit);
+  const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), el('b', '', ...named(from.name)))] : []; // first that it is done, alone on the screen (strength.css); what is next is there for a screen reader
+  show(words, `${over}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [...was, el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**

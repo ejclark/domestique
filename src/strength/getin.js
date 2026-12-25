@@ -269,6 +269,12 @@ export function wayScene(move, at, { start = null } = {}) {
   return out;
 }
 
+/** The same moment without the lifter: the place and every weight in it (passage.js draws the body on its own). */
+export function wayWorld(move, at) {
+  const { j, items, still, key } = wayFrame(move, at);
+  return [...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)), ...items.flatMap((t) => t.prims)];
+}
+
 /** A thing drawn over the arm that holds it: a navy edge so it parts from the light body, and the fist back round its handle. */
 function onTop(t, j, grip) {
   if (worn()) return [...t.prims, ...worn().hand(j, t.hand, t.prims, grip)];

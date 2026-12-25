@@ -18,7 +18,7 @@
  * grain is fixed to the body, so nothing boils while it moves.
  */
 import { add, sub, mul, len, dumbbell } from './figure.js';
-import { gearIn } from './rig.js';
+import { gearIn, GEAR } from './rig.js';
 import { goal } from './ink-goal.js';
 import { placeStance } from './ink-stance.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';

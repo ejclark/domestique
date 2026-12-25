@@ -214,7 +214,7 @@ export function poseOf(move, id) {
 }
 
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
-const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
+export const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
 
 /** Is the lifter on their back on this card (an inset says "lying down")? inset.lying, else a side pose leaning 80°+ that faces -x (the bench and floor poses; a push-up faces +x). */
 export function lyingOf(move, id) {
@@ -375,9 +375,10 @@ function arrowWords({ lines, at, end, shaft }, drawn) {
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
  * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
+ * clean: just the lift: no mark of how far to go. ringO: how much of the ring shows, 0 to 1, for one that comes and goes softly.
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null, guide = null, guideO = 1 } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], ringO = null, more = null, phase = null, clean = false, guide = null, guideO = 1 } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -418,7 +419,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime' || p.works)); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && guide === null && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (depth && guide === null && !clean && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   if (guide !== null) P.push(...guideLines(move, j, guide, guideO)); // one line or angle to hold, only when a lesson asks
   if (typeof more === 'function') P.push(...more(j));
   const big = mode !== 'full';
@@ -435,7 +436,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
       else lines.forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * LINE], s: line, size: 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3, ...(ringO !== null && { o: ringO }) }));
   // each working muscle as bright as its load at this moment; a still shows it full
   const before = told.motion && told.motion.at(sec - LATELY);
   const full = (o) => (o < 1 || t !== null ? { o } : {});
@@ -489,9 +490,11 @@ export function cropBox(move, key, shots) {
   return crops.get(k);
 }
 /** The moving figure's: the rep from end to end. */
-/** Does a moving rep of this lift show turned toward the feet, not from the side? (turn: 0 asks for the side.) */
-export const turns = (move, turn = 1) => !!worn() && isTurned(move) && turn > 0;
-export const repBox = (move, turn = 1) => (turns(move, turn) ? `0 0 ${PIC} ${PIC}` : cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }])));
+/** Is the camera on its way round toward the feet, or there? A rep is seen from the side, where its depth shows; a lesson turns it for a look at the elbows (film.js). */
+export const turns = (move, turn = 0) => !!worn() && isTurned(move) && turn > 0;
+/** Over this much of the way round, the side view gives way to the turned one: the same joints, two drawings. */
+const OVER = 0.12;
+export const repBox = (move, turn = 0) => (turns(move, turn) ? `0 0 ${PIC} ${PIC}` : cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }])));
 
 // ---- SVG --------------------------------------------------------------------
 
@@ -548,7 +551,7 @@ function movingFrame(move, id, opts) {
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
   const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
   const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
-  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? '', opts.guide ?? '', opts.guideO ?? '', opts.turn ?? ''].join('|');
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? '', opts.ringO ?? '', opts.clean ?? '', opts.guide ?? '', opts.guideO ?? '', opts.turn ?? ''].join('|');
   if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
   return reel.frames.get(key);
 }
@@ -559,13 +562,20 @@ export function cardSvg(move, id, opts = {}) {
   return moving ? movingFrame(move, id, opts) : drawSvg(move, id, opts);
 }
 
+/** The view on its way round. For the first of it the side view still shows under it, so nothing swaps. */
+function turned(move, id, opts) {
+  const view = packed(turnedView(move, id, opts)).join('');
+  const in01 = opts.turn / OVER;
+  return in01 >= 1 ? view : `${scene(move, id, { ...opts, guide: null }).map(toSvg).join('')}<g opacity="${in01.toFixed(2)}">${view}</g>`;
+}
+
 function drawSvg(move, id, opts) {
   const mode = opts.mode ?? 'full';
   const H = mode === 'full' && typeof id !== 'number' ? fullH(move) : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${(mode === 'demo' && typeof id === 'number' && !opts.more && turns(move, opts.turn) ? packed(turnedView(move, id, opts)) : scene(move, id, opts).map(toSvg)).join('')}</svg>`;
+  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${(mode === 'demo' && typeof id === 'number' && !opts.more && turns(move, opts.turn) ? turned(move, id, opts) : scene(move, id, opts).map(toSvg).join(''))}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */

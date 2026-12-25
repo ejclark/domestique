@@ -26,14 +26,14 @@ export const ANGLED_H = 200;
 export const STAND = { lift: 36, round: 0, aim: [112, 116, 0], far: 260, zoom: 1.12, mid: [100, 120] };
 /** The side view turned toward the feet and raised: both weights apart, the elbows' width, and the whole chest in sight when it works hardest (from straight aside the arm covers it). Pass as `stand`. */
 export const TURNED = { round: 45, lift: 32, zoom: 1.3, mid: [110, 108] };
-/** Is this lift's rep shown turned (the arm would hide the muscle from straight aside)? */
+/** Can a lesson bring the camera round on this lift (from the side the arm hides how far out it is)? */
 export const isTurned = (move) => !!move.angled?.turned;
 const mixAt = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * u) : a + (b - a) * u);
 /** Where the camera stands on its way from straight aside (0, where the way in was drawn) to turned (1). */
 export function swing(move, u) {
   const own = move.angled.stand ?? {};
   const aim = own.aim ?? STAND.aim;
-  const from = { round: 90, lift: 0, zoom: 1, far: 2000, mid: [aim[0] - 12, aim[1]] };
+  const from = { round: 90, lift: 0, zoom: 1, far: 2000, mid: [aim[0], aim[1]] }; // exactly where the side view has them, so one can give way to the other
   const to = { far: STAND.far, ...TURNED };
   return { aim, ...Object.fromEntries(Object.keys(from).map((k) => [k, mixAt(from[k], to[k], k === 'far' ? u ** 0.5 : u)])) };
 }
@@ -44,12 +44,12 @@ const higher = (stand, move, u) => ({ ...stand, lift: stand.lift + (move.angled.
  * The rep of a turned lift, as the set and the lesson draw it. o: { sec, phase, ring: parts to circle, guide, guideO,
  * turn: 0..1 how far the camera has come round (1: there), clean: no mark of how far to go }.
  */
-export function turnedView(move, at, { sec = null, phase = null, ring = [], guide = null, guideO = 1, turn = 1, clean = false } = {}) {
+export function turnedView(move, at, { sec = null, phase = null, ring = [], ringO = null, guide = null, guideO = 1, turn = 1, clean = false } = {}) {
   const marks = ({ cam, j, armOf: arm }) => {
     const spots = { hands: (o) => arm(o).wrist, elbow: (o) => arm(o).elbow, shoulder: (o) => arm(o).shoulder };
     const near = (part) => (spots[part] ? spots[part](1) : part === 'handsFar' ? arm(-1).wrist : [...partPoint(j, part), 0]);
     return [
-      ...ring.map((part) => ({ k: 'circle', at: cam.at(near(part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 })),
+      ...ring.map((part) => ({ k: 'circle', at: cam.at(near(part)), r: 13, c: 'none', stroke: 'cyan', sw: 3, ...(ringO !== null && { o: ringO }) })),
       ...(guide === null ? [] : guideLines(move, j, guide, guideO, { cam, arm, low: (o) => armOf(jointsOf(move, 1), o), pad: move.angled.pad })),
     ];
   };

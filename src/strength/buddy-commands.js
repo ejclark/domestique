@@ -46,6 +46,12 @@ export const commands = {
     switch (cmd.type) {
       case 'done':
         if (s.phase === 'ready') return false;
+        if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started.'), true;
+        if (cmd.reps == null && this.hardlyBegun(t)) {
+          this.doubt = s.i;
+          // not its own "done" in the line: theirs would be taken for the echo
+          return this.reply('Over so soon? Tell me again.'), true;
+        }
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
@@ -59,7 +65,7 @@ export const commands = {
       case 'number':
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
-        if (s.phase === 'set' && cmd.reps > 2 && t - this.setAt > 8000 && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
@@ -71,6 +77,7 @@ export const commands = {
         return true;
       case 'skip':
         if (s.phase === 'ready') return false;
+        if (!this.rest?.gate) this.teach('skip');
         this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'more':
@@ -85,7 +92,7 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
-        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false)));
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false), this.bench()));
         return true;
       case 'recount':
         return this.count('again');
@@ -106,7 +113,8 @@ export const commands = {
         return true;
       }
       case 'known':
-        if (!this.teach('known')) return false;
+      case 'gotit': // not proof of anything: the teaching goes away for today
+        if (!this.teach(cmd.type)) return false;
         this.reply('Okay. Say show me for it.');
         return true;
       case 'shortrests':
@@ -235,6 +243,7 @@ export const commands = {
     const s = this.session;
     if (s.phase === 'set') return null;
     const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
+    if (this.askedCount && this.cutShort) return { reps: n }; // over far too soon, and asked how many: one is one
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || this.fewer || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
@@ -247,14 +256,14 @@ export const commands = {
     if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
     const number = this.checking ? usualNumber(text) : null;
     const said = usualIn(text) ?? (number ? { 'db-bench': number } : null); // a bare number: the one everybody knows
-    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
+    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true), this.bench());
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
-      this.told = { ...this.told, ...told };
-      this.check.onUsual(this.told);
+      this.usually = { ...this.usually, ...told };
+      this.check.onUsual(this.usually);
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(this.told)} ${first()}`);
+      this.reply(`${W.toldLine(this.usually)} ${first()}`);
       this.noKey();
       return true;
     }
@@ -475,7 +484,7 @@ export const commands = {
       const gate = this.canHear && !this.seen.has(next.ex);
       Object.assign(this.rest, { gate, ex: next.ex, headed: null });
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
-      if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true }).replace(/^Rest 60\. /, '')}`);
+      if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() }).replace(/^Rest 60\. /, '')}`);
     } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);
     this.play(evs);
   },

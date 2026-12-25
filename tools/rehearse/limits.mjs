@@ -39,7 +39,7 @@ function reach() {
     if (b.scrollWidth > b.clientWidth + 1) bad.push(`"${b.textContent}" is cut off`);
   }
   const mine = box.getBoundingClientRect();
-  for (const id of ['clock', 'rest-line', 'next', 'stills', 'stage', 'rest-ctl']) {
+  for (const id of ['clock', 'rest-line', 'next', 'steps', 'stage', 'rest-ctl']) {
     const e = document.getElementById(id);
     const r = e?.checkVisibility() && e.getBoundingClientRect();
     if (r && r.height && Math.min(r.bottom, mine.bottom) - Math.max(r.top, mine.top) > 1 && Math.min(r.right, mine.right) - Math.max(r.left, mine.left) > 1) bad.push(`the question covers #${id}`);
@@ -57,6 +57,8 @@ async function oneSet({ left, more = 0 }) {
   await r.run(30000);
   $('done').click();
   await r.run(900);
+  if (!$('ask').checkVisibility()) $('set-was').click(); // the question is folded unless the weight is still a guess
+  await r.run(500);
   if (!$('ask').checkVisibility()) return;
   for (let n = 0; n < more; n++) document.querySelector('[data-adj="weight"][data-by="1"]').click();
   $('rir-row').children[left].click();
@@ -117,7 +119,7 @@ const scenario = (size) => ({ name: `a great day, ${size}`, long: true, async ru
     said.hard = await look('two-near-the-end');
     check(/^Two all-out sets for your chest/.test(said.hard), `after two sets near the end it said: ${said.hard}`);
     await pick('Okay');
-    const plan = await p.evaluate(`document.getElementById('progress').textContent`);
+    const plan = await p.evaluate(`document.getElementById('sets-done').textContent`);
     check(/ of 14 /.test(plan), `two sets should have come on top of 12: ${plan}`);
     // the same Monday, with an elbow
     await open(MON + 7 * 3600000, store());

@@ -44,7 +44,9 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 - **One hand, a few poses** (`ink-hands.js`): twelve points that blend from open to closed, in line with the forearm, so nothing swaps mid-lift.
   `tools/strength/hands.mjs` fails a bent wrist or a hand that jumps. An upright dumbbell is held by the handle, hand over hand: a wide
   adjustable head has no room for two palms under it.
-- **The set's bench is turned 45 degrees toward the feet** (`turnedView`), so both halves of the chest show at the bottom; the incline too.
+- **A press moves in the side view, and the camera comes round only to teach** (`turnedView`, film.js). Turned toward the feet all the time, a fresh
+  reader took the elbows as hanging far below the bench; the side view shows the depth and hides the angle. So the lesson holds still at the bottom,
+  swings round, shows the angle, and is back at the side before the weights move.
 - **A lift ends with him getting up** (`getup.js`), from its own pose to standing, no cut, for the start of a rest.
 - **The feet camera stands low** (36°), so up is up the screen; from higher up a press read as going toward the head.
 
