@@ -38,5 +38,6 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - It checks that this version is there, not every byte of it. A damaged copy shows when a device fetches it: that one is stepped over.
 - A home put back to a day before a discard gets the discard again only from a device that still has the row (a week).
 - `test/home-check.test.js` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
-- A second reader who hadn't built it found five faults before it went out, among them a discarded ride that came back; each has its test.
+- Two readers who hadn't built it went over it in turn before it went out: nine faults, among them a discarded ride that came back. Each has its test.
+- Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Known: settings, kit and what is under way still live on this phone only.

@@ -285,6 +285,56 @@ test('a save after the look, or in the middle of one, isn’t called copied, als
   assert.equal(says(), 'copied');
 });
 
+/** The second reader's next four. */
+test('a no on the way (403) isn’t about the ride: it goes at the next look; and a clock put right doesn’t make one wait for weeks', async () => {
+  const h = home();
+  let status = 403;
+  const a = await device(h, { answer: (m) => (m === 'PUT' && status ? no(status) : null) });
+  await a.rows.ride.put(ride());
+  assert.equal((await a.go()).did, 'later');
+  status = 0;
+  assert.equal((await a.go()).sent, 1);
+  await a.rows.ride.put(ride(T, { totals: 1 }));
+  [status, a.clock] = [413, a.clock + 90 * 86400_000];
+  await a.go();
+  [status, a.clock] = [0, a.clock - 90 * 86400_000];
+  assert.equal((await a.go()).sent, 1);
+});
+
+test('thrown away on the other device, and this one hasn’t heard yet: it is only here, and says so', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  await a.rows.ride.put(ride()); await a.go(); await b.go();
+  await a.rows.ride.put({ ...(await a.rows.ride.get(T)), discarded: Date.now() }); await a.go();
+  await b.go(() => true);
+  assert.deepEqual([await b.only(), b.mark().only], [[T], 1]);
+  await b.go();
+  assert.ok((await b.rows.ride.get(T)).discarded);
+  assert.deepEqual(await b.only(), []);
+});
+
+test('an older page ran for a while in between: what it took in is noted too, and stays away once purged', async () => {
+  const h = home();
+  const a = await device(h);
+  await a.go();
+  await a.rows.ride.put(ride()); await a.go();
+  const m = a.mark(); delete m.had[`ride:${T}`]; a.storage.setItem(K.homeMark, JSON.stringify(m)); // as the older page leaves it
+  a.purge(T);
+  await a.go();
+  assert.equal(await a.rows.ride.get(T), null);
+});
+
+test('another device’s ride couldn’t be read: no tick, also after the page is opened again', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  await a.rows.ride.put(ride()); await a.go();
+  h.db.exec("UPDATE rows SET body = x'010203'");
+  await b.go();
+  assert.equal(homeWay({ home: HOME }, { token: 't' }, b.mark(), null, b.mark().at + 1).state, 'going');
+  h.db.exec('DELETE FROM rows'); await a.go(); await b.go();
+  assert.equal(homeWay({ home: HOME }, { token: 't' }, b.mark(), null, b.mark().at + 1).state, 'copied');
+});
+
 /** A small, repeatable shuffle, so a failure can be run again by its number. */
 const dice = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 /** Where a row of each kind has what can't be made up later. */

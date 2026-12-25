@@ -72,8 +72,8 @@ export const asker = (home, token, get = globalThis.fetch.bind(globalThis)) => a
 
 /** A row the home turned down is offered again this much later, or as soon as it changes. */
 const AGAIN = 24 * 3600_000;
-/** The answer is about this one row (too big, not understood), not about the home or the signal: the rows behind it still go. */
-const aboutTheRow = (status) => status >= 400 && status < 500 && ![408, 425, 429].includes(status);
+/** The home's own words for a row it can't keep or hasn't got (home/server.js). Any other no is trouble on the way, and passes. */
+const aboutTheRow = (status) => [400, 404, 413].includes(status);
 /** So many rows in a row the home fails at is the home, not the rows. */
 const ENOUGH = 3;
 
@@ -104,12 +104,14 @@ async function look(ask) {
  */
 export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }) {
   const mark = markOf(storage, person);
-  mark.had ??= { ...mark.sent }; // a note from before there was one
+  mark.had ??= {};
   const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };
+  for (const [name, changed] of Object.entries(mark.sent)) met(name, changed); // what a page from before this note took in
+  let missed = false; // something the home has couldn't be fetched
   const doubted = mark.unsure; // a save during this round leaves a later one, which this round can't settle
   const keep = (settled = false) => {
     const { unsure } = markOf(storage, person);
-    mark.unsure = settled && unsure === doubted ? undefined : unsure;
+    mark.unsure = !settled || unsure !== doubted ? unsure : missed ? now() : undefined;
     storage.setItem(K.homeMark, JSON.stringify(mark));
   };
   const n = { sent: 0, got: 0 };
@@ -119,8 +121,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
   const count = () => { mark.only = [...here.values()].filter((r) => !r.discarded && !isOnline(mark, r.kind, r)).length; };
   /** What the home was seen to hold is what counts as sent. */
   const believe = (holds) => {
-    for (const [name, { changed }] of here) {
-      const there = holds.get(name)?.changed ?? 0;
+    for (const [name, { changed, discarded }] of here) {
+      const there = holds.get(name)?.gone && !discarded ? 0 : holds.get(name)?.changed ?? 0; // thrown away on another device: nothing of it is online
       if (mark.sent[name] > there) delete mark.sent[name];
       if (there < changed) continue;
       mark.sent[name] = Math.max(changed, mark.sent[name] ?? 0); // a newer one there is still to be fetched
@@ -151,7 +153,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       here.set(name, { kind, id, changed, ...(row.discarded && { discarded: row.discarded }) });
       if (there >= changed || (row.discarded && !there)) continue; // thrown away, and no copy online: it never leaves
       const no = mark.refused?.[name];
-      if (no?.changed === changed && now() - no.at < AGAIN) {
+      if (no?.changed === changed && Math.abs(now() - no.at) < AGAIN) {
         left.push(no.status);
         continue;
       }
@@ -177,7 +179,6 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     if (went) holds = await look(ask); // sent isn't the same as there
     believe(holds);
     keep();
-    let missed = false;
     /** One row from the home, or null when this one can't be had or read: the ones after it still come. */
     const fetched = async (kind, id) => {
       let bytes;
