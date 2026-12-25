@@ -35,7 +35,7 @@ const CLOSE = {
   handout: (s) => look(s.grip[near].at, [faces * 0.75, 0.35, Math.sign(s.joints[near].shoulder[2]) * 0.6], 1.1), handin: (s) => look(s.grip[other].at, [faces * 0.5, -0.1, Math.sign(s.joints[near].shoulder[2]) * 0.9], 1.1),
   handfront: (s) => look(avg(s.grip.L.at, s.grip.R.at), [faces, 0.2, 0.001], 1.9), head: (s) => look(avg(s.joints.head, s.joints.neck), [faces * 0.6, 0.15, 0.8], 1.5),
 };
-CLOSE.near = () => { const c = camOf('three', W / H), up = show.by(0).joints.crown[1]; return { ...c, to: [c.to[0], up * 0.7, c.to[2]], from: [c.from[0], c.from[1] + up * 0.7 - c.to[1], c.from[2]], fov: c.fov * 0.62 }; }; // from the knees up: how tight he is shows from across a room
+CLOSE.near = () => { const c = camOf('three', W / H), up = show.by(0).joints.crown[1]; return { ...c, to: [c.to[0], up * 0.67, c.to[2]], from: [c.from[0], c.from[1] + up * 0.67 - c.to[1], c.from[2]], fov: c.fov * 0.66 }; }; // from the knees up: how tight he is shows from across a room
 const view0 = q.has('lesson') ? 'front' : 'pair';
 const camAt = (n, a, s) => (typeof n !== 'string' ? n : CLOSE[n] ? CLOSE[n](s) : camOf(n, a));
 const draw = (solved, k, load, view, moment) => {
