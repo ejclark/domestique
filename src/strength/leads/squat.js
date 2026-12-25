@@ -5,6 +5,7 @@
 import { stand } from './stand.js';
 import { wayIn } from '../getin.js';
 import { cardOf, poseOf } from '../card.js';
+import { dbFlat } from '../figure-arms.js';
 
 const none = () => ({ near: [], far: [] });
 
@@ -29,7 +30,12 @@ export const SQUAT_LEADS = {
   'rfe-split-squat': before('Stand in front of the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall, a long stride from the bench', start: 'Put your left foot back on the bench, laces down' }),
   'rfe-1half': before('Stand in front of the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall, a long stride from the bench', start: 'Put your left foot back on the bench, laces down' }),
   'ez-curl': before('Stand with the bar over your feet, close to your shins', { setup: 'Squat down, back flat, palms up under the bar', start: 'Stand tall, arms straight, the bar at your thighs' }, { round: true }),
-  curl: already({ 'setup-1': 'Stand with the dumbbells on the floor by your feet', setup: TAKE, start: 'Stand tall and turn your palms forward' }),
+  // the pair comes up the way it is picked up, palms in; the palms turn once you stand still
+  curl: (move) => ({
+    then: ['setup-1', 'setup', 'lead-1', 'start'],
+    steps: [{ pose: { ...move.cards.start.pose }, say: TALL, hold: (j) => ({ near: dbFlat(j), far: dbFlat(j, 'far') }) }],
+    says: { 'setup-1': 'Stand with the dumbbells on the floor by your feet', setup: TAKE, start: 'Turn your palms to face forward' },
+  }),
   'hammer-curl': already({ 'setup-1': 'Stand with the dumbbells on the floor by your feet', setup: TAKE, start: 'Stand tall, palms facing in' }),
   // the free hand stays on its own knee, so there is no doubt which one takes the weight
   'sl-rdl': (move) => {

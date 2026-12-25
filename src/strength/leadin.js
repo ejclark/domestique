@@ -52,7 +52,7 @@ function make(move) {
     ...(lead.kit ? { kit: lead.kit } : {}),
     says: lead.says ?? {},
     cards,
-    way: [...ids, ...then],
+    way: [...ids.filter((k) => !then.includes(k)), ...then], // (a step may stand between two of the lift's own: then names its place)
     supports: [...move.supports, ...(lead.supports ?? [])],
   };
 }

@@ -72,63 +72,40 @@ const pushUp = () => ({
   ],
 });
 
-// ---- back to the bench edge (hip thrusts): both hands on the pad behind take the weight on the way down. The towel
-// (or bar pad) waits on the bench under the hands, so they bring it along onto the hips.
-const NEAR_BENCH = legsOn([91, 177], [87, 177], 0, -1);
+// ---- from the bench edge down (hip thrusts). Small plates won't roll over your legs and one dumbbell can't be passed
+// through them, so nothing starts on the floor under you: sit on the edge first, lay the towel (or bar pad) over your
+// hips while your hands are free, take the weight from in front of your toes, then slide down until that same edge is
+// under your shoulder blades.
+const FEET_IN = legsOn([83, 177], [79, 177], 0, -1);
+const EDGE = { hip: [46, BENCH.y - 12.5], lean: 14, head: -4, legs: FEET_IN };
+const hands = (at, off = [-3, 0]) => ({ near: arm(at, 1), far: arm(add(at, off), 1) });
 const cloth = (at, deg, thick, more = {}) => {
   const t = (deg * Math.PI) / 180;
   const p = (a, b) => add(at, [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)]);
   return gear([{ k: 'poly', pts: [p(-17, -thick / 2), p(17, -thick / 2), p(17, thick / 2), p(-17, thick / 2)], c: 'panel', stroke: 'kit', sw: 1.8 }], { kind: 'towel', at, deg, ...more });
 };
-/** Folded in the lap: against the belly with the knees up, then along the thighs with the legs out. */
-const inLap = (thick, legsOut = false) => cloth(legsOut ? [77, 154.5] : [74, 153], legsOut ? -19 : -50, thick, { onHips: true });
-const lap = (hand) => ({ hip: [62, 168], lean: 14, head: 0, nod: 24, legs: NEAR_BENCH, arms: { near: arm(hand, 1), far: arm(add(hand, [-3, 0]), 1) } });
-const toBench = (words, kit, thick) => {
-  const all = () => [...cloth([27, BENCH.y - thick / 2], 0, thick), ...kit()];
-  return [
-    { pose: stand(89, { near: [91, 177], far: [87, 177] }), say: words, hold: none, kit: all },
-    { pose: { hip: [68, 156], lean: 10, head: 0, legs: NEAR_BENCH, arms: { near: arm([40, BENCH.y - thick], 1), far: arm([38, BENCH.y - thick], 1) } }, say: 'Hands back onto the bench edge, bend your knees', hold: none, kit: all },
-  ];
+const WEIGHT = [97, 171.5];
+const ON_LAP = [70, 112];
+/** draw: the weight's end, as the lift draws it; thick: the towel or pad; pad, weight: what to call them. */
+const fromEdge = ({ draw, thick, pad, weight, take }) => () => {
+  const waits = () => [...cloth([25, BENCH.y - thick / 2], 0, thick), ...draw(WEIGHT)];
+  const lap = () => cloth([62, 121], 8, thick, { onHips: true });
+  return {
+    then: ['start'],
+    supports: [BENCH],
+    says: { start: 'Hips almost to the floor, shoulder blades on the edge' },
+    steps: [
+      { pose: stand(81, { near: [83, 177], far: [79, 177] }), say: `Back to the bench, ${weight} by your toes, ${pad} on the bench`, hold: none, kit: waits },
+      { pose: { ...EDGE, nod: 34, arms: hands([37, BENCH.y - thick - 2]) }, say: `Sit on the edge, hands on the ${pad} beside you`, hold: none, kit: waits },
+      { pose: { ...EDGE, arms: hands([60, 115]) }, say: `Lay the ${pad} across your hips`, hold: none, kit: () => [...lap(), ...draw(WEIGHT)] },
+      { pose: { ...EDGE, lean: 76, head: -26, round: true, arms: hands(WEIGHT) }, say: take, hold: none, kit: () => [...cloth([64, 122], 10, thick, { onHips: true }), ...draw(WEIGHT)] },
+      { pose: { ...EDGE, round: true, arms: hands(ON_LAP) }, say: `Sit up and set it on the ${pad}`, hold: none, kit: () => [...lap(), ...draw(ON_LAP)] },
+      { pose: { hip: [64, 146], lean: -40, head: 28, legs: legsOn([112, 177], [107, 177], 0, -1), arms: hands([80, 126]) }, say: 'Walk your feet out and slide down, your back on the edge', hold: none, kit: () => [...cloth([72, 135], -4, thick, { onHips: true }), ...draw([80, 126])] },
+    ],
+  };
 };
-
-const DB = [70, 171]; // beside the hips once you sit, on your near side: it comes straight up into the lap
-const TOWEL = 7;
-const db = () => dbEnd(DB, { r: 11 });
-const dbThrust = () => ({
-  says: { 'setup-4': 'Roll it onto the towel on your hips', start: 'Lean your shoulder blades on the bench edge, hands on the dumbbell' },
-  then: ['setup-4', 'start'],
-  supports: [BENCH],
-  steps: [
-    ...toBench('Back to the bench, towel on it, the dumbbell by its edge', db, TOWEL),
-    { pose: lap([70, 150]), say: 'Sit on the floor and bring the towel onto your hips', hold: none, kit: () => [...inLap(TOWEL), ...db()] },
-    { pose: thrust([62, 168], 10, DB, { head: 0 }), say: 'Slide your feet out; take the dumbbell beside you by both ends', hold: none, kit: () => [...inLap(TOWEL, true), ...db()] },
-  ],
-});
-
-// the bar: its small plates won't roll over your legs, so it goes on standing up. Deadlift it, sit on the bench edge
-// with it on the thighs, then slide down in front of the bench: the shoulder blades end on that same edge.
-const EZ = [104, 171.5];
-const PAD = 9;
-const loaded = (at) => ezEndSmall(at, { clip: true });
-const FEET_IN = legsOn([83, 177], [79, 177], 0, -1);
-const seat = { hip: [46, BENCH.y - 12.5], lean: 15, head: -4, legs: FEET_IN };
-const KNEES = [72, 121]; // on the thighs, a little behind the knees
-const padWaits = () => cloth([27, BENCH.y - PAD / 2], 0, PAD);
-const hands = (at, near = at) => ({ near: arm(near, 1), far: arm(add(at, [-3, 0]), 1) });
-const ezThrust = () => ({
-  then: ['start'],
-  round: true,
-  supports: [BENCH],
-  says: { start: 'Hips almost to the floor, shoulder blades on the edge' },
-  steps: [
-    { pose: stand(81, { near: [83, 177], far: [79, 177] }), say: 'Stand between the bench and the bar, the hip pad on the bench', hold: none, kit: () => [...padWaits(), ...loaded(EZ)] },
-    { pose: { hip: [56, 133], lean: 70, head: -14, legs: FEET_IN, arms: hands(EZ) }, say: 'Squat down, back flat, and take the bar in both hands', hold: none, kit: () => [...padWaits(), ...loaded(EZ)] },
-    { pose: { ...stand(81, { near: [83, 177], far: [79, 177] }), arms: hands([96, 102.5]) }, say: 'Stand tall, the bar against your thighs', hold: none, kit: () => [...padWaits(), ...loaded([96, 102.5])] },
-    { pose: { ...seat, lean: 30, nod: 28, arms: hands(KNEES) }, say: 'Sit on the bench edge, the bar on your thighs', hold: none, kit: () => [...padWaits(), ...loaded(KNEES)] },
-    { pose: { ...seat, arms: hands(KNEES, [57, 118]) }, say: 'Lay the pad across your hips, then roll the bar onto it', hold: none, kit: () => [...cloth([59, 119], 8, PAD, { onHips: true }), ...loaded(KNEES)] },
-    { pose: { hip: [64, 146], lean: -40, head: 28, legs: legsOn([112, 177], [107, 177], 0, -1), arms: hands([82, 127]) }, say: 'Walk your feet out and slide down, your back on the edge', hold: none, kit: () => [...cloth([72, 135], -4, PAD, { onHips: true }), ...loaded([82, 127])] },
-  ],
-});
+const dbThrust = fromEdge({ draw: (at) => dbEnd(at, { r: 11 }), thick: 7, pad: 'towel', weight: 'dumbbell', take: 'Lean forward, back flat, a hand on each end of the dumbbell' });
+const ezThrust = fromEdge({ draw: (at) => ezEndSmall(at, { clip: true }), thick: 9, pad: 'pad', weight: 'bar', take: 'Lean forward, back flat, and take the bar in both hands' });
 
 export const GROUND_LEADS = {
   'floor-press': floorPress,
