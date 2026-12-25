@@ -862,7 +862,7 @@ function draw() {
   const isSet = vm.screen === 'set';
   const b = run.buddy ? buddy.view() : null;
   const through = isSet && !run.demo ? overWord(b) : '';
-  $('live').dataset.over = String(Boolean(through));
+  $('live').dataset.through = String(Boolean(through));
   $('label').textContent = isSet && !run.demo ? through || countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
