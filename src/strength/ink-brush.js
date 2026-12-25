@@ -26,6 +26,8 @@ export const path = (pts, c, more = {}) => ({ k: 'poly', pts, c, ...more });
 export const EDGE = 1.9;
 /** A shape with a night edge under it, so near parts stand off what is behind them. */
 export const edged = (pts, c) => [path(pts, c, { stroke: 'bg', sw: EDGE * 2, under: true })];
+/** Shapes that are one body: a night edge round the whole, none inside. */
+export const solid = (parts, c) => [...parts.map((p) => path(p, c, { stroke: 'bg', sw: EDGE * 2, under: true })), ...parts.map((p) => path(p, c, { stroke: c, sw: 0.4 }))]; // the thin stroke closes the hairline between neighbors
 /** Ink strokes laid along a bone: rows of [from u, to u, offset from, offset to, width]. */
 export const grain = (fr, rows, c = 'bg') => rows.map(([a, b, o, p, w, bow = 0]) => {
   const mid = fr.at((a + b) / 2, (o + p) / 2 + bow);

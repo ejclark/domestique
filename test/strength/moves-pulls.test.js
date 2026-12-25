@@ -32,8 +32,8 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} shows the working muscle`);
-    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} has no lime`);
+    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${m.id} ${c} shows the working muscle`);
+    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);
   assert.throws(() => paint(joints(MOVES.row.cards.start.pose), 'start', ['quads']), /unknown pulling muscle/);
