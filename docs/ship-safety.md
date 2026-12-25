@@ -4,12 +4,12 @@ The live site (https://ejclark.github.io/domestique/) is safe to demo at any
 moment because every push is gated, checked live, and undone by itself if it
 breaks. Confidence in the process, not a frozen demo build.
 
-## The path of a push (`.github/workflows/deploy.yml`, one job)
-1. **Gate**: `npm test` and the end-to-end check (`npm run e2e`, ADR 0049)
-   run in the background while the site builds
-   (`.github/workflows/build-site.sh` stamps every file with the commit) and
-   uploads; nothing deploys until both pass.
-2. **Deploy** to GitHub Pages.
+## The path of a push (`.github/workflows/deploy.yml`)
+1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
+   job `e2e`) run side by side on a machine each (ADR 0049); the job `ship`
+   starts only when both pass. A pull request runs the same two.
+2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
+   with the commit; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
    stamped sheet, script and module import returns 200 with this build's
    stamp; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
@@ -33,7 +33,7 @@ failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
 `pulse.html` shows new metrics rows after the next code ship. Why:
 `docs/adr/0009-docs-only-pushes-skip-deploy.md`.
 
-A running ship always finishes (smoke and revert included) before the next
+A running push always finishes (tests, smoke and revert) before the next
 starts; only the newest waiting push runs next, carrying every commit before it.
 
 ## Stall watch
