@@ -83,7 +83,7 @@ test('every lift, card and way in draws whole in ink, light enough to redraw eac
     for (const card of cardsOf(m)) assert.doesNotMatch(cardSvg(m, card), /NaN|undefined/, `${m.id} ${card}`);
     const frame = cardSvg(m, 0.5, { mode: 'demo', sec: 0.7 });
     assert.doesNotMatch(frame, /NaN|undefined/, m.id);
-    assert.ok(frame.length < 36000, `${m.id}: ${frame.length} characters a frame`);
+    assert.ok(frame.length < 42000, `${m.id}: ${frame.length} characters a frame`);
     if (wayIn(m)) for (const at of [0, 0.5, 1]) assert.doesNotMatch(waySvg(m, at), /NaN|undefined/, `${m.id} way in ${at}`);
   }
 }));

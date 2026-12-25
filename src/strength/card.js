@@ -43,6 +43,7 @@ import { gripOf } from './grips.js';
 import { loadOf, glow, LATELY } from './load.js';
 import { ON_ARM } from './ink-muscle.js';
 import { guideLines } from './guides.js';
+import { isTurned, turnedView } from './angled.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
@@ -485,7 +486,9 @@ export function cropBox(move, key, shots) {
   return crops.get(k);
 }
 /** The moving figure's: the rep from end to end. */
-export const repBox = (move) => cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }]));
+/** Does a moving rep of this lift show turned toward the feet, not from the side? (turn: 0 asks for the side.) */
+export const turns = (move, turn = 1) => !!worn() && isTurned(move) && turn > 0;
+export const repBox = (move, turn = 1) => (turns(move, turn) ? `0 0 ${PIC} ${PIC}` : cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }])));
 
 // ---- SVG --------------------------------------------------------------------
 
@@ -514,6 +517,23 @@ export function toSvg(p) {
   }
 }
 
+/** Shapes that make one body (ink-brush.js solid: each part edged, then each filled) as one element: the same picture, a quarter of the text. */
+function packed(prims) {
+  const out = [];
+  const outline = ({ pts: P }) => { let [x, y] = P[0].map((v) => Math.round(v * 10)); let d = `M${x / 10} ${y / 10}l`; for (const q of P.slice(1)) { const [a, b] = q.map((v) => Math.round(v * 10)); if (a !== x || b !== y) d += `${(a - x) / 10} ${(b - y) / 10} `; [x, y] = [a, b]; } return `${d}z`; };
+  for (let i = 0; i < prims.length;) {
+    const p = prims[i];
+    let n = 0;
+    while (prims[i + n]?.k === 'poly' && prims[i + n].under && prims[i + n].c === p.c && prims[i + n].stroke === p.stroke && prims[i + n].sw === p.sw && prims[i + n].o == null) n++;
+    const fills = prims.slice(i + n, i + 2 * n);
+    if (n > 1 && fills.length === n && fills.every((f, k) => f.k === 'poly' && f.c === p.c && f.stroke === p.c && !f.under && f.pts[0][0] === prims[i + k].pts[0][0])) {
+      out.push(`<path d="${prims.slice(i, i + n).map(outline).join('')}" fill="${col(p.c)}" stroke="${col(p.stroke)}" stroke-width="${r1(p.sw)}" stroke-linejoin="round" paint-order="stroke"/>`);
+      i += 2 * n;
+    } else { out.push(toSvg(p)); i++; }
+  }
+  return out;
+}
+
 /** The frames of the lift now on the set screen, already drawn: a set is one rep over and over, and drawing it is the page's heaviest work. */
 const reel = { of: null, look: null, frames: new Map() };
 /** How far back a look's stroke and headband follow the movement, in seconds (ink-cloth.js). */
@@ -525,7 +545,7 @@ function movingFrame(move, id, opts) {
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
   const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
   const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
-  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? ''].join('|');
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? '', opts.guide ?? '', opts.guideO ?? '', opts.turn ?? ''].join('|');
   if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
   return reel.frames.get(key);
 }
@@ -542,7 +562,7 @@ function drawSvg(move, id, opts) {
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${(mode === 'demo' && typeof id === 'number' && !opts.more && turns(move, opts.turn) ? packed(turnedView(move, id, opts)) : scene(move, id, opts).map(toSvg)).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */

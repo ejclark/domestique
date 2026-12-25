@@ -72,7 +72,7 @@ export default {
   sources: [],
   kit: () => bench(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
-  angled: { ...PRESS, pad: BENCH }, // seen from the feet as well, a little above: the elbows open and the weights go up (angled.js)
+  angled: { ...PRESS, pad: BENCH, turned: true }, // seen from the feet as well, a little above: the elbows open and the weights go up (angled.js)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r7): three full-size steps. Round 10's riders
