@@ -93,6 +93,7 @@ export class Buddy {
     this.confirm = null;
     this.wantReps = false; // a number now is how many were done
     this.quick = false; // asked about a done that came too soon (rushed)
+    this.askedCount = false; // and it was for a count of reps
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
     this.hush = false;
     this.wantUnit = null; // a number that could be pounds or reps, asked about
@@ -364,7 +365,8 @@ export class Buddy {
   answering(text, t) {
     if (t - this.askedAt > ANSWER_MS || normal(text).split(' ').length > 4) return false;
     const cmd = parseHeard(text);
-    return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps)) || (this.wantReps && ['yes', 'no'].includes(cmd?.type));
+    if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
+    return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */
@@ -507,9 +509,9 @@ export class Buddy {
     this.queue.push({ line, kind: 'cue', ok: () => at === `${this.session.i}${this.session.phase}` });
   }
 
-  /** An answer: the newest wins. @param {string} text @param {{passing?: boolean}} [o] passing: the coach's own word, not an answer, so it doesn't stay up */
-  reply(text, { passing = false } = {}) {
-    this.queue = [{ line: () => text, kind: 'reply', passing, ok: () => true }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && text.endsWith('?')))]; // before a call they talked over, and nothing comes between a question and its answer
+  /** An answer: the newest wins. @param {string} text @param {{passing?: boolean, asks?: boolean}} [o] passing: the coach's own word, not an answer, so it doesn't stay up; asks: a bare answer to it counts (answering) */
+  reply(text, { passing = false, asks = false } = {}) {
+    this.queue = [{ line: () => text, kind: 'reply', passing, asks, ok: () => true }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && text.endsWith('?')))]; // before a call they talked over, and nothing comes between a question and its answer
   }
 
   /** The last answer once more, by tap or by voice: they didn't catch it. @returns {boolean} false: nothing to say again */
@@ -584,7 +586,8 @@ export class Buddy {
     if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
     if (this.session.phase === 'set' && this.answer && this.answer.set !== this.session.i) this.answer = null; // the next set began
     if (this.answer?.nudge && this.answer.set !== null && this.session.phase !== 'set') this.answer = null; // the set it was about is over
-    if (this.saying?.kind === 'ask' && speaking) this.askedAt = t;
+    if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks)) this.askedAt = t;
+    if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
     this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && t - this.setAt > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
