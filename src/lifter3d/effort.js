@@ -7,8 +7,10 @@ import { NAMES } from './muscles.js';
 import { SIDES, sign } from './rig.js';
 
 /** How far a belly stands out at full effort and fully short, metres. */
-const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.017, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
+const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.021, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
 const kind = (name) => name.split('-')[0];
+/** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
+const BELOW = { brachialis: 0.6 };
 /** A share under this only braces: it tightens and is never tinted. */
 export const TINTED = 0.4;
 
@@ -37,7 +39,7 @@ export function effort(rig, solved, { share = {}, side = null, load = 0, levels 
     NAMES.forEach((name, n) => {
       const own = works ? share[name] ?? 0 : 0, told = levels[name], given = told?.[s] ?? (typeof told === 'number' ? told : null), i = (k * NAMES.length + n) * 4;
       const tense = clamp(given ?? own * (own < TINTED ? 0.5 + 0.5 * load : load)), t = kind(name), g = short[t] ?? 0.5;
-      out[i] = own < TINTED ? 0 : own ** 1.3 * (0.2 + 0.74 * clamp(given === null ? load : given / own));
+      out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * (0.2 + 0.74 * clamp(given === null ? load : given / own));
       out[i + 1] = tense; out[i + 2] = (BELLY[t] ?? 0) * (0.45 * tense + 0.75 * g * Math.sqrt(tense)); out[i + 3] = 1 + 0.9 * g * tense;
     });
   });

@@ -30,9 +30,22 @@ test('the hip joint sits where people have it, and the lifts know where that is'
   // measured in 11 adults (Fiorentino 2016, PMC4893978): 8.7 cm out, 4.4 cm behind and 8.0 cm under the front point of the hip bone (here z 0.10, y 0.98)
   assert.ok(Math.abs(HIP[0] - 0.087) < 0.012, `${HIP[0]} m out from the middle`); assert.ok(Math.abs(HIP[1] - 0.9) < 0.035, `${HIP[1]} m high`);
   const [back, front] = [Math.min, Math.max].map((f) => f(...ids.filter((i) => Math.abs(rest[i][1] - HIP[1]) < 0.012 && Math.abs(rest[i][0] - HIP[0]) < 0.012).map((i) => rest[i][2])));
-  const deep = (front - HIP[2]) / (front - back); assert.ok(deep > 0.35 && deep < 0.55, `${(deep * 100).toFixed(0)} % of the way from the front of him to the back`);
+  const deep = (front - HIP[2]) / (front - back); assert.ok(deep > 0.3 && deep < 0.42, `${(deep * 100).toFixed(0)} % of the way from the front of him to the back`);
   const mid = body.rig.head('spine05'); for (const a of [1, 2]) assert.ok(Math.abs(HIP[a] - mid[a] - JOINT[a]) < 0.0006, 'kit.js says another place'); assert.ok(Math.abs(BODY.hipOut - HIP[0]) < 0.0006);
   const [thigh, shin] = [body.rig.L.leg.l1, body.rig.L.leg.l2]; assert.ok(thigh / shin > 0.94 && thigh / shin < 1.02, `thigh ${thigh}, shin ${shin}`);
+});
+
+test('the thigh bone runs down the middle of the thigh, so a bent leg is no pad on top of its joint', () => {
+  // shares of the way from the front of the thigh to its back, a third and half of the way down; at 0.62 the thigh stood on its bone
+  for (const u of [0.33, 0.5]) { const at = add(HIP, mul(sub(KNEE, HIP), u)), z = ids.filter((i) => Math.abs(rest[i][1] - at[1]) < 0.012 && Math.abs(rest[i][0] - at[0]) < 0.02).map((i) => rest[i][2]), share = (Math.max(...z) - at[2]) / (Math.max(...z) - Math.min(...z)); assert.ok(share > 0.4 && share < 0.56, `${u}: ${share.toFixed(2)}`); }
+});
+
+test('he folds at the hip joint: with thighs level the crease in front lies over the joint, not down the thigh', () => {
+  for (const m of squats) {
+    const J = m.s.joints.L.hip, th = unit(m.thigh.L), strip = []; for (let y = 1.02; y > 0.8; y -= 0.01) { const on = ids.filter((i) => rest[i][0] > 0.08 && rest[i][0] < 0.11 && Math.abs(rest[i][1] - y) < 0.006); if (on.length) strip.push(m.P(on.reduce((a, b) => (rest[b][2] > rest[a][2] ? b : a)))); }
+    let crease = null, sharp = 0; for (let i = 3; i < strip.length - 3; i++) { const a = between(sub(strip[i], strip[i - 3]), sub(strip[i + 3], strip[i])); if (a > sharp) { sharp = a; crease = strip[i]; } }
+    const along = dot(sub(crease, J), th); assert.ok(along > -0.02 && along < 0.055, `${m.id} at ${m.k}: ${(along * 100).toFixed(1)} cm down the thigh`);
+  }
 });
 
 test('the thigh keeps its length', () => { for (const m of moments) for (const d of SIDES) assert.ok(Math.abs(len(m.thigh[d]) - len(sub(KNEE, HIP))) < 1e-4, `${m.id} ${m.k}`); });
