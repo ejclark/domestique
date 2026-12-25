@@ -92,7 +92,8 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
   const begin = async () => {
     await p.evaluate(`document.getElementById('start').click()`);
     await p.evaluate('rehearsal.run(1000)');
-    await p.evaluate(`(() => { const b = document.querySelector('#ask-box button'); if (b?.checkVisibility()) b.click(); })()`); // "Anything hurting?", since the limits: no
+    // what the coach asks before the first set, a tap each: "Anything hurting?" no, "What do you usually lift?" not sure
+    for (let q = 0; q < 3; q += 1) if (await p.evaluate(`(() => { const b = document.querySelector('#ask-box button'); if (!b?.checkVisibility()) return false; b.click(); return true; })()`)) await p.evaluate('rehearsal.run(1000)');
     await p.evaluate('rehearsal.run(2500)');
   };
   const walk = (n) => p.evaluate(`(${byButtons})(${n})`);
