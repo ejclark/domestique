@@ -106,3 +106,11 @@ test('running in a closed frame: a change shows at once, one step back restores 
     assert.equal(await p.evaluate('window.heard ?? null'), null, 'not a sound from it');
   } finally { await browser.stop(); server.close(); server.closeAllConnections(); }
 });
+
+test('a picture that does not belong is told from the one that settles, and an empty one from a dark one', async () => {
+  const { blank, strangers } = await import('../../tools/local/live-check.mjs');
+  const him = Array.from({ length: 100 }, (_, i) => (i > 40 && i < 60 ? 200 : 10));
+  const bench = him.map((v, i) => (i > 70 && i < 80 ? 160 : v));
+  assert.deepEqual(strangers([{ at: 1, grey: him }, { at: 2, grey: bench }, { at: 3, grey: him.map((v) => v + 4) }, { at: 4, grey: him }]), [2]);
+  assert.deepEqual([blank(him), blank(him.map(() => 10))], [false, true]);
+});

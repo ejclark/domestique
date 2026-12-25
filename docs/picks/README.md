@@ -61,6 +61,9 @@ takes the next scene on to there.
 
 `--at "plates, 25, 52.5"` is his dumbbell alone, changing its plates in the stand.
 
+Before he sees it: `node tools/local/live-check.mjs scene.tv.json` looks at the first second and at the picture changing size (nothing may flash by), and for the
+3D lifter at every tenth of a second of two loops: nothing missing, nothing extra, nothing through him. It doesn't look for his own arm through his own leg.
+
 Afterwards `--code list.json` says which file, number, color or words to change, and `--tweaks list.json --shot picture.png` gives a judge the picture.
 
 ### By a push

@@ -6,9 +6,10 @@
  *   tv.do({ tweak: {…}, anyway: true })   shown although a rule says no       tv.do({ flip: true })    the version before, and again: back
  *   tv.do({ undo: true })                 one tweak fewer                     tv.do({ again: true })   from the moment's start
  *   tv.do({ left: 41 })                   on to that much rest left, so a new scene goes on where the last one was (every answer says `left`)
+ *   tv.do({ watch: true })                look at every moment of two loops: what is missing, extra or through him (3D; live-check.mjs reads it)
  *   tv.do({ list: true })                 every name that can change          { tweak: { clock: null } } takes one name's changes off
  */
-window.liveVersions = ({ first, unknown, wear, look, fromStart, names, more: facts, move }) => {
+window.liveVersions = ({ first, unknown, wear, look, fromStart, names, more: facts, move, watch }) => {
   let versions = [first];
   let at = 0;
   let before = 0;
@@ -44,6 +45,7 @@ window.liveVersions = ({ first, unknown, wear, look, fromStart, names, more: fac
   addEventListener('message', (e) => {
     const d = e.source === parent && e.data?.tv === 'do' ? e.data.do : null;
     if (typeof d?.left === 'number' && move) { move(d).then(() => tell()); return; }
+    if (d?.watch && watch) { watch(d.watch === true ? {} : d.watch).then((w) => tell({ watch: w }), (err) => tell({ refused: [err.message] })); return; }
     if (!d || !(d.tweak || d.flip || d.undo || d.again || d.list)) return;
     let more = {};
     const was = fromStart(versions[at]);

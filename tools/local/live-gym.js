@@ -16,12 +16,13 @@ import * as Body from 'app/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, PACE } from 'app/src/lifter3d/swing.js';
 import { SPOTS, PLAIN } from 'app/src/lifter3d/spots.js';
 import { HOLD, holdTime } from 'app/src/lifter3d/hold.js';
-import { LIFTS } from 'app/src/lifter3d/lifts/index.js';
+import { LIFTS, loadLifts } from 'app/src/lifter3d/lifts/index.js';
 import * as Marks from 'app/src/lifter3d/marks.js';
 import { EXERCISES } from 'app/src/strength/library.js';
 import { LOOKS, LOOK } from 'app/src/lifter3d/looks.js';
 import * as T from 'app/src/lifter3d/vendor/three.js';
 import { liftFor } from 'app/tools/lifter3d/lift-source.mjs';
+import { makeWatch } from 'app/live-watch.js';
 
 const { drawMark, drawName } = Marks; // drawName: since Dec 25
 const spec = window.liveSpec;
@@ -39,13 +40,25 @@ const body = Body.unpack(spec.body.info, Body.opened ? await Body.opened(bytes) 
 const arm = body.info.bones?.find((b) => b.name === 'upperarm01.L')?.head;
 const shoulder = arm && [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of it, as swing.html has it: a red spot when too wide
 let stage, lift, spots, base, clock, was, holds, goes; // was: the lamps as the look has them
+let homes = new Map();
+let watch = null; // live-watch.js
+const seen = { frames: 0, faults: {} }; // every moment drawn so far, and what was wrong in it: { what: [first second, how many] }
+const note = (faults, at) => { seen.frames += 1; for (const f of faults) { seen.faults[f] ??= [at, 0]; seen.faults[f][1] += 1; } };
 let W = 0, H = 0, sec = 0, turned = 0, now = {};
 
+/** The picture's size. The room stays as it is: a room made anew stands there with its own bench and no dumbbells until the lift is in it. */
+function size() {
+  W = innerWidth; H = innerHeight; c.width = W; c.height = H;
+  stage?.renderer.setSize(W, H, false);
+  homes = new Map();
+}
 async function build() {
   const look = { ...(LOOKS[now.look] ?? LOOKS[LOOK]) };
   if (now.colors) look.body = { ...look.body, ...Object.fromEntries(Object.entries(now.colors).map(([k, v]) => [k, number(v)])) };
-  W = innerWidth; H = innerHeight; c.width = W; c.height = H;
+  watch ??= makeWatch(body, spec.at.lift === 'db-bench' ? null : (await loadLifts([spec.at.lift]))[spec.at.lift]);
+  size();
   stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
+  watch.met(stage);
   const bells = now.bells ?? 'dial';
   stage.set({ bells, lb: now.lb }); // unsaid: the lift's own
   lift = await liftFor(spec.at.lift, body, stage, bells);
@@ -60,7 +73,6 @@ async function build() {
 /** A seat, moved the way a change says. */
 const moved = (seat, o = {}) => ({ ...seat, round: o.round ?? seat.round, up: o.up ?? seat.up, tall: seat.tall / (o.near ?? 1), slide: (seat.slide ?? 0) - (o.side ?? 0), at: [seat.at[0], seat.at[1] - (o.high ?? 0), seat.at[2]] });
 let points = null;
-let homes = new Map();
 /** Where the camera is at home: it always holds the whole of him, then goes as near as it was asked to. */
 function home() {
   const o = { ...base, ...now.camera };
@@ -106,7 +118,8 @@ function draw() {
   const mark = said?.mark?.(solved, lift.gear(solved, m.rep));
   if (shoulder && stage.mark) stage.mark(mark?.sore ? { sore: { at: shoulder, show: Math.min(1, drift * 1.5 - 0.4) } } : {});
   const cam = swingAt(m, home(), places(), solved);
-  stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), light: m.light ?? 1, held: lift.held });
+  stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), light: m.light ?? 1, held: lift.held, view: [0, 0, W, H] });
+  note(watch.things(stage, solved), Math.round((m.rep ?? 0) * 10) / 10);
   x.drawImage(gl, 0, 0, W, H);
   if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name, lift.weight);
   if (said && now.words !== false) drawMark(x, W, H, stage.project, mark, m.line, m.show, lift.outline(solved, m.rep), { stay: m.stay, bad: said.bad });
@@ -133,6 +146,23 @@ function look() {
   return out;
 }
 
+/** Whole loops at once, nothing painted: each moment is set up as it is for a picture, and looked at. */
+async function loops({ loops: n = 2, by = 0.1 }) {
+  const paint = stage.renderer.render, was0 = sec, all = {};
+  let frames = 0;
+  stage.renderer.render = () => {};
+  try {
+    for (sec = 0; sec < n * clock.length; sec += by) {
+      draw();
+      const m = clock.at(sec % clock.length);
+      const solved = lift.solved(m.rep, m.drift ?? 0);
+      for (const f of [...watch.things(stage, solved), ...watch.through(stage, solved)]) { all[f] ??= [Math.round(sec * 10) / 10, 0]; all[f][1] += 1; }
+      frames += 1;
+      if (frames % 40 === 0) await new Promise((ok) => { setTimeout(ok); });
+    }
+  } finally { stage.renderer.render = paint; sec = was0; }
+  return { live: seen, loops: { frames, faults: all } };
+}
 let last = null;
 function tick() {
   const n = performance.now();
@@ -140,7 +170,7 @@ function tick() {
   last = n;
   if (stopAt() === null) sec += by;
   turned += by * (now.camera?.turn ?? 0);
-  if (innerWidth !== W || innerHeight !== H) { homes = new Map(); build().then(() => wear(now)); }
+  if (innerWidth !== W || innerHeight !== H) size();
   draw();
   requestAnimationFrame(tick);
 }
@@ -156,7 +186,8 @@ const V = window.liveVersions({
     return typeof v === 'object' ? Object.keys(v).filter((i) => !INSIDE[k].includes(i)).map((i) => `${k}.${i}`) : [];
   }),
   names: () => ({ names: KNOWN && Object.keys(KNOWN).map((k) => (INSIDE[k] ? `${k}: ${INSIDE[k].join(' ')}` : k)), looks: Object.keys(LOOKS), camera: { ...base, ...now.camera }, times: { hold: PACE.hold, go: PACE.go, back: PACE.back } }),
-  more: () => ({ screen: 'gym', length: clock && Math.round(clock.length * 10) / 10 }),
+  watch: loops,
+  more: () => ({ screen: 'gym', watched: true, length: clock && Math.round(clock.length * 10) / 10 }),
 });
 now = V.now();
 await build();

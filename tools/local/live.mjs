@@ -138,7 +138,7 @@ function gymPage({ root, at, tweaks }) {
   const modules = Object.assign({}, ...['tools/lifter3d/lift-source.mjs', 'src/strength/library.js', ...readdirSync(join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`), ...files].map((f) => modulesOf(root, f)));
   for (const [p, t] of Object.entries(modules)) modules[p] = t.replace(/(['"`])\/src\//g, '$1app/src/').replace(/import\(`\.\//g, `import(\`app/${dirname(p)}/`);
   const own3d = plates ? 'live-plates.js' : 'live-gym.js';
-  modules[own3d] = readFileSync(join(HERE, own3d), 'utf8');
+  for (const f of [own3d, ...(plates ? [] : ['live-watch.js'])]) modules[f] = readFileSync(join(HERE, f), 'utf8');
   const spec = { at: plates ? at : { ...at, lift: id }, tweaks, body: plates ? null : { info: JSON.parse(readFileSync(join(root, dir, 'body/body.json'), 'utf8')), bin: readFileSync(join(root, dir, 'body/body.bin')).toString('base64') } };
   return `<!doctype html><html class="live-wait"><head><meta charset="utf-8"><title>The 3D lifter</title><style>html,body{margin:0;height:100%;background:#04070e;overflow:hidden}canvas{display:block;width:100vw;height:100vh}${WAIT}</style>
 <script>window.liveSpec = ${JSON.stringify(spec).replace(/</g, '\\u003c')};
@@ -176,12 +176,17 @@ document.addEventListener('DOMContentLoaded', () => window.liveStart(async () =>
   return html.replace(/<link [^>]*>\s*(<!--.*?-->)?/g, '').replace(/<script[\s\S]*?<\/script>\s*(<!--.*?-->)?/g, '').replace(/<head[^>]*>/, (m) => `${m}\n${'\0'}`).replace('\0', () => head);
 }
 
+/** The same browser, drawing 3D without a graphics card. */
+export function drawing3d(browser) {
+  const chrome = join(tmpdir(), 'domestique-live-chrome.sh');
+  writeFileSync(chrome, `#!/bin/bash\nfor a; do shift; [ "$a" = --disable-gpu ] || set -- "$@" "$a"; done\nexec '${browser}' --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "$@"\n`, { mode: 0o755 });
+  return chrome;
+}
 /** What it looks like, and what the settled rules say, on a screen of our own. */
 export async function shoot(page, file, { root = ROOT, width = 1920, height = 1080 } = {}) {
   const { Cdp, findChrome, launch } = await import(pathToFileURL(join(root, 'tools/e2e/run.mjs')).href);
   if (!findChrome()) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
-  const chrome = join(tmpdir(), 'domestique-live-chrome.sh'); // the same browser, drawing 3D without a graphics card
-  writeFileSync(chrome, `#!/bin/bash\nfor a; do shift; [ "$a" = --disable-gpu ] || set -- "$@" "$a"; done\nexec '${findChrome()}' --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "$@"\n`, { mode: 0o755 });
+  const chrome = drawing3d(findChrome());
   const port = 20000 + Math.floor(Math.random() * 20000);
   const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page); });
   await new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
