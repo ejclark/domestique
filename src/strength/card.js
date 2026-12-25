@@ -404,7 +404,11 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const [onArm, near] = [(p) => ON_ARM.has(p.works), hold.near.filter((p) => !hugged.includes(p))];
   const under = P.filter(onArm); // a muscle of the near arm goes over it, whole
   if (under.length) P.splice(0, P.length, ...P.filter((p) => !onArm(p)));
-  P.push(...near.filter((p) => !onArm(p)), ...f.nearArm, ...under, ...near.filter(onArm), ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
+  // a dumbbell lying across the lifter (a press, palms to the feet): its near end is between you and the hand, so it covers the fist
+  const across = worn() && !front && gripOf(move.id).grip === 'down' && near.some((p) => p[GEAR]?.kind === 'db' && (p[GEAR].yaw ?? 0) > 45);
+  if (across) P.push(...f.nearArm, ...near.filter((p) => !onArm(p)));
+  else P.push(...near.filter((p) => !onArm(p)), ...f.nearArm);
+  P.push(...under, ...near.filter(onArm), ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));

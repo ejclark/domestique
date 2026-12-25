@@ -143,7 +143,7 @@ function headOf(cam, j) {
   const slices = [-9.2, -8, -6, -3, 0, 3, 6, 8.2, 9.2].map((x) => ring(cam, along(x, fwd(x), 0), [0, 0, (x < -4 ? 5.9 : 7) * round(x)], B.thick(7.9 * round(x))));
   // the part of a hoop round the head that faces you
   const hoop = (x) => Array.from({ length: 49 }, (_, i) => { const a = (2 * Math.PI * i) / 48; return along(x, fwd(x) + 8.3 * round(x) * Math.sin(a), 7.4 * round(x) * Math.cos(a)); });
-  const [low, high] = [hoop(4.4), hoop(6.8)];
+  const [low, high] = [hoop(5.1), hoop(7.2)];
   const mid = cam.depth(along(5.6, fwd(5.6), 0));
   const seen = low.map((p, i) => cam.depth(p) + cam.depth(high[i]) < 2 * mid + 0.4);
   const first = seen.findIndex((v, i) => v && !seen[(i + 47) % 48]);
@@ -158,7 +158,7 @@ function headOf(cam, j) {
   const chin = ball(cam, along(-7, fwd(-7) + 7.9 * round(-7) - 1.7, 0), 2.2);
   const ear = [1, -1].filter((o) => cam.depth(along(-0.6, -1.4, o * 7)) < cam.depth(along(-0.6, -1.4, 0)) - 3).map((o) => path(smooth([[1.4, -1.6], [1, -3], [-1.2, -2.8], [-2.4, -1.4], [-1, -0.6]].map(([x, up]) => cam.at(along(x, up, o * 6.9))), 4, true), 'body', { stroke: 'bg', sw: 1.2, under: true }));
   const face = [
-    ...[1, -1].flatMap((o) => stroke([[0.7, o * 0.22], [1.1, o * 0.38], [1, o * 0.54], [0.5, o * 0.68]], 1.4, 0.4)), // brows
+    ...[1, -1].flatMap((o) => stroke([[0.3, o * 0.2], [0.8, o * 0.34], [0.7, o * 0.46], [0.2, o * 0.56]], 1.4, 0.4)), // brows
     ...(facing(-2.6, 0) ? [path(brush(smooth([on(-2.4, -0.24), along(-2.3, fwd(-2.3) + 7.9 * round(-2.3) + 1.3, 0), on(-2.4, 0.24)].map((p) => cam.at(p)), 4), press(1.1 * cam.size(c), 0.5, 0.3)), 'bg')] : []), // under the nose
     ...stroke([[-4.9, -0.34], [-5.1, -0.17], [-5.1, 0], [-5.1, 0.17], [-4.9, 0.34]], 1.2), // mouth
     ...ear,
