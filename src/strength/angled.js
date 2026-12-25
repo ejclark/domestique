@@ -19,8 +19,6 @@ import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.
 export const ANGLED_H = 200;
 /** Where the camera stands: over the feet, so the knees are seen bending over the end of the bench and the floor runs on under it; straight on, so left and right can be compared. */
 export const STAND = { lift: 52, round: 0, aim: [118, 112, 0], far: 300, zoom: 1.27, mid: [100, 78] };
-/** One switch: the working muscle brightens slowly while the weight is being pushed. */
-export const GLOW = true;
 
 const HALF = 20; // middle of the body to a shoulder
 const FLOOR = 179;
@@ -60,12 +58,18 @@ const armOf = (j, o) => {
   return { shoulder, elbow: between(elbow, between(shoulder, wrist, SEG.upper / (SEG.upper + SEG.fore)), u * u * (3 - 2 * u)), wrist };
 };
 
-/** An adjustable dumbbell, round: plates in a stack on each side of a handle, a dial on each end. */
-function bell(cam, at, o, turn) {
-  const t = rad(turn) * o;
-  const axis = [-Math.sin(t), 0, Math.cos(t)];
+/** Which way a handle lies: across the body, turned some degrees off that. o: +1 the lifter's left hand, -1 the right. */
+const lies = (turn, o) => [-Math.sin(rad(turn) * o), 0, Math.cos(rad(turn) * o)];
+
+/** An adjustable dumbbell, round: plates in a stack on each side of a handle, a dial on each end. axis: the way the handle runs. */
+function bell(cam, at, axis) {
+  const from = Math.abs(axis[0]) > 0.8 ? [0, 0, 1] : [1, 0, 0]; // any way square to the handle
+  const off = from.reduce((sum, v, k) => sum + v * axis[k], 0);
+  const raw = from.map((v, k) => v - off * axis[k]);
+  const u = raw.map((v) => v / Math.hypot(...raw));
+  const w = [axis[1] * u[2] - axis[2] * u[1], axis[2] * u[0] - axis[0] * u[2], axis[0] * u[1] - axis[1] * u[0]];
   const on = (d) => at.map((v, k) => v + axis[k] * d);
-  const disc = (d, r) => ring(cam, on(d), [Math.cos(t) * r, 0, Math.sin(t) * r], [0, r, 0]);
+  const disc = (d, r) => ring(cam, on(d), u.map((v) => v * r), w.map((v) => v * r));
   const ends = [-1, 1].sort((a, b) => cam.depth(on(b * 10)) - cam.depth(on(a * 10))); // the farther end first
   const end = (s) => {
     const seen = cam.depth(on(s * 40)) < cam.depth(on(0)); // its outside faces the camera
@@ -120,44 +124,52 @@ function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
   ];
 }
 
-/** Head, from the feet: the jaw toward you, the headband across the forehead beyond it. */
+/** Head, no face: a jaw, a skull, and one thin headband all the way round, square to the head, so it sits at one height from every side. */
 function headOf(cam, j) {
   const B = onBody(j);
   const [t, n] = [B.at([79, 128, 0]), B.thick(1)].map((v, i) => (i ? v : [v[0] - j.hip[0], v[1] - j.hip[1]]));
   const c = [j.head[0] + t[0], j.head[1] + t[1], 0];
   const along = (x, up, z) => [c[0] + t[0] * x + n[0] * up, c[1] + t[1] * x + n[1] * up, z];
-  const on = (x, side) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0)); return along(x, 7.9 * r * Math.sqrt(Math.max(1 - side * side, 0)), side * 7 * r); };
-  const band = (x, w) => path(brush(smooth([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((s) => cam.at(on(x + 1.2 * (1 - s * s), s))), 4), () => w * cam.size(c)), 'mood');
-  const slices = [-9.2, -7, -3, 2, 6, 9.2].map((x) => { const r = Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0.02)); return ring(cam, along(x, 0, 0), [0, 0, 7 * r], B.thick(7.9 * r)); });
+  const round = (x) => Math.sqrt(Math.max(1 - (x / 9.4) ** 2, 0.02));
+  const fwd = (x) => (x < 0 ? 1.5 * Math.sin(Math.min(-x / 8, 1) * Math.PI * 0.7) : -0.9 * Math.min(x / 6, 1)); // the jaw sits forward, the crown back
+  const on = (x, side) => along(x, fwd(x) + 7.9 * round(x) * Math.sqrt(Math.max(1 - side * side, 0)), side * 7 * round(x));
+  const slices = [-9.2, -8, -6, -3, 0, 3, 6, 8.2, 9.2].map((x) => ring(cam, along(x, fwd(x), 0), [0, 0, (x < -4 ? 5.9 : 7) * round(x)], B.thick(7.9 * round(x))));
+  // the part of a hoop round the head that faces you
+  const hoop = (x) => Array.from({ length: 49 }, (_, i) => { const a = (2 * Math.PI * i) / 48; return along(x, fwd(x) + 8.3 * round(x) * Math.sin(a), 7.4 * round(x) * Math.cos(a)); });
+  const [low, high] = [hoop(1.2), hoop(4)];
+  const mid = cam.depth(along(2.6, fwd(2.6), 0));
+  const seen = low.map((p, i) => cam.depth(p) + cam.depth(high[i]) < 2 * mid + 0.4);
+  const first = seen.findIndex((v, i) => v && !seen[(i + 47) % 48]);
+  const arc = []; // hoops are closed: 48 steps round
+  for (let i = 0; first >= 0 && i < 48 && seen[(first + i) % 48]; i++) arc.push((first + i) % 48);
+  const band = arc.length > 2 ? [path([...arc.map((i) => cam.at(high[i])), ...arc.reverse().map((i) => cam.at(low[i]))], 'mood', { stroke: 'bg', sw: 1.3, under: true })] : [];
   return [
     ...solid(tube(cam, [j.shoulder[0], j.shoulder[1], 0], along(-5, 0, 0), [[0, 6], [1, 5.2]]), 'body'),
     ...solid(joined(slices), 'body'),
     path(brush(smooth([[-6.4, -0.95], [-7.2, -0.5], [-7.4, 0], [-7.2, 0.5], [-6.4, 0.95]].map(([x, s]) => cam.at(on(x, s))), 4), press(1.5, 0.5)), 'bg'), // under the jaw
-    band(4.4, 3.5),
+    ...band,
   ];
 }
 
-/** One chest muscle as an outline on the trunk; grow spreads it for the glow. */
-function chest(cam, B, o, grow = 0) {
-  const p = [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
-  const m = [115.4, 0.48];
-  return smooth(p.map(([x, s]) => cam.at(B.at(skin(m[0] + (x - m[0]) * (1 + grow), o * Math.min(m[1] + (s - m[1]) * (1 + grow), 0.99))))), 4, true);
+/** One chest muscle as an outline on the trunk; upper: only the part under the collarbone. */
+function chest(cam, B, o, upper = false) {
+  const p = upper ? [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [117.4, 0.86], [115.8, 0.5], [116.8, 0.09]] : [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
+  return smooth(p.map(([x, s]) => cam.at(B.at(skin(x, o * s)))), 4, true);
 }
 
-function trunkOf(cam, j, muscles, glow) {
+function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
   const B = onBody(j);
   const slices = TRUNK.map(([x, w, h, y]) => ring(cam, B.at([x, y, 0]), [0, 0, w], B.thick(h)));
   const line = (pts, w, peak = 0.4) => path(brush(smooth(pts.map(([x, s]) => cam.at(B.at(skin(x, s)))), 5), press(w, peak)), 'bg');
   // only what faces you: from the side the far half of the chest is out of sight
   const both = (f) => [-1, 1].filter((o) => cam.depth(B.at(skin(110, o * 0.55))) < cam.depth(B.at([110, 128.6, 0]))).flatMap(f);
-  const works = muscles.includes('chest');
+  const works = muscles.includes('chest') && show > 0.01;
   return [
     ...solid(joined(slices), 'body'),
-    ...joined([slices[0], slices[1], ring(cam, B.at([83, 129.8, 0]), [0, 0, 13.4], B.thick(9.8))]).map((p) => path(p, 'far')), // shorts
     ...(works ? both((o) => [
-      ...(glow > 0.02 ? [path(chest(cam, B, o, 0.16), 'lime', { o: 0.32 * glow })] : []),
-      path(chest(cam, B, o), 'bg'),
-      path(chest(cam, B, o), 'lime', { o: 0.62 + 0.38 * glow }),
+      path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
+      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : 0.36 + 0.64 * load) * show }), // one color, only brighter as the load builds
+      ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),
     ...both((o) => [
       line([[107.4, o * 0.1], [105.6, o * 0.45], [109, o * 0.86]], 2),
@@ -169,26 +181,68 @@ function trunkOf(cam, j, muscles, glow) {
   ];
 }
 
+const unit3 = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+const from3 = (a, b) => b.map((x, i) => x - a[i]);
+
+/**
+ * One leg as one body, hip to toe: a thigh fuller in front, a kneecap, a calf fuller behind, and a shoe with a heel, an arch and
+ * a flat sole. One edge goes round all of it, so no joint looks bolted on; the knee is told by its shape and two short strokes.
+ */
 function legOf(cam, j, o) {
   const L = j.near;
   const hip = [j.hip[0] - 1, j.hip[1] + 1, o * 8];
   const knee = [L.knee[0], L.knee[1], o * 21];
-  const ankle = [L.ankle[0], L.ankle[1] - 1, o * 22];
-  const toe = [L.toe[0], L.toe[1] - 0.6, o * 26];
-  const heel = [L.heel[0], L.heel[1] - 1, o * 21.5];
-  const across = (u, r) => { const p = between(hip, knee, u); return ring(cam, p, [0, 0, r], [0, r, 0]); }; // the thigh runs along the bench
-  return [
-    ...solid(tube(cam, heel, toe, [[0, 3.8], [0.3, 4.4], [0.7, 4.3], [0.95, 3.4]]), 'body'),
-    ...solid(tube(cam, knee, ankle, [[0, 4.6], [0.3, 5.4], [0.6, 4.2], [0.95, 3.2]]), 'body'),
-    ...solid(tube(cam, hip, knee, [[0, 8.2], [0.5, 7.2], [0.85, 5.9], [1, 5.7]]), 'body'), // over the shin, so the knee is seen to bend
-    ...joined([across(-0.09, 8.9), across(0.25, 8.9), across(0.58, 8)]).map((p) => path(p, 'far')), // shorts, with a clean hem
+  const ankle = [L.ankle[0], L.ankle[1] - 5, o * 22];
+  const [up, down] = [unit3(from3(knee, hip)), unit3(from3(knee, ankle))];
+  const cap = unit3([0, 1, 2].map((i) => -(up[i] + down[i]))); // where the kneecap points: away from the inside of the bend
+  const square = (d) => { const s = cap.reduce((sum, v, i) => sum + v * d[i], 0); return unit3(cap.map((v, i) => v - s * d[i])); };
+  const [quad, shin] = [square(up), square(down)];
+  const on = (a, b, u, d, off) => between(a, b, u).map((v, i) => v + d[i] * off);
+  const rows = (a, b, d, list) => { // rounded between the rows
+    const offs = smooth(list.map(([u, , off]) => [u, off]), 3);
+    return smooth(list.map(([u, r]) => [u, r]), 3).map(([u, r], i) => ball(cam, on(a, b, u, d, offs[i][1]), r));
+  };
+  const leg = [
+    ...rows(hip, knee, quad, [[0.35, 7.7, 0.6], [0.6, 7, 0.7], [0.82, 5.9, 0.5], [0.95, 5.2, 0.6]]),
+    ball(cam, knee.map((v, i) => v + cap[i] * 1.1), 5),
+    ...rows(knee, ankle, shin, [[0.1, 4.9, 0.3], [0.24, 5.4, -1.1], [0.4, 5.2, -1.5], [0.62, 3.9, -0.7], [0.85, 2.9, 0], [1, 2.9, 0]]),
   ];
+  // the shoe: slices from heel to toe, each flat on the floor: [along the foot, half width, height, how far the sole lifts (the arch)]
+  const point = unit3([L.toe[0] - L.heel[0], 0, o * 3.2]);
+  const wide = [-point[2], 0, point[0]];
+  const shoe = [[-6.4, 2.6, 5.5, 0], [-4.8, 3.6, 8.4, 0], [-1, 3.8, 9.6, 0], [3, 3.7, 8.6, 0.5], [7, 4.1, 6.4, 0.2], [11, 4.3, 4.9, 0], [14.6, 3.5, 3.9, 0], [16.4, 1.8, 2.8, 0]].map(([d, w, h, lift]) => {
+    const p = [ankle[0] + point[0] * d, FLOOR + 0.6, ankle[2] + point[2] * d];
+    return Array.from({ length: 9 }, (_, i) => { const a = (Math.PI * i) / 8; const c = Math.cos(a); const y = i === 0 || i === 8 ? lift : Math.max(lift, h * Math.sin(a) ** 0.7); return cam.at([p[0] + wide[0] * c * w, p[1] - y, p[2] + wide[2] * c * w]); });
+  });
+  const across = (u, r) => { const p = between(hip, knee, u); return ring(cam, p, [0, 0, r], [0, r, 0]); }; // the thigh runs along the bench
+  const side = unit3([down[1] * cap[2] - down[2] * cap[1], down[2] * cap[0] - down[0] * cap[2], down[0] * cap[1] - down[1] * cap[0]]);
+  const mark = (list, w, peak = 0.45) => path(brush(smooth(list.map(([d, f, s]) => cam.at(knee.map((v, i) => v + down[i] * d + cap[i] * f + side[i] * s))), 5), press(w * cam.size(knee), peak)), 'bg');
+  const towardUs = cam.depth(knee.map((v, i) => v + cap[i] * 6)) - cam.depth(knee); // under 0: the kneecap faces the camera
+  const near = cam.depth(knee.map((v, i) => v + side[i] * 5)) < cam.depth(knee) ? 1 : -1;
+  return [
+    ...solid([...joined(shoe), ...joined(leg)], 'body'),
+    ...(towardUs < -3 ? [mark([[2.8, 5.4, near * 4.2], [4.7, 5, near * 1.6], [4.9, 5, -near * 1.4], [3.4, 5.4, -near * 3.8]], 1.2, 0.5)] : []), // under the kneecap
+    ...(towardUs > -4.5 ? [mark([[3.4, -6, near * 3.4], [1.6, -3.4, near * 4.4], [0.4, -0.6, near * 5], [0.6, 1.6, near * 4.8]], 1.7, 0.25)] : []), // the crease, from behind the knee
+    ...solid(joined([across(-0.02, 9), across(0.25, 8.9), across(0.56, 8.4)]), 'far'), // a leg of the shorts, with a clean hem
+  ];
+}
+
+/** The top of the shorts, over both legs: one straight waistband across the hips. From the feet it dips a little at the front, so it looks level. */
+function waistOf(cam, j, { lift, round }) {
+  const B = onBody(j);
+  const pad = (Math.atan2(j.hip[1] - j.shoulder[1], j.shoulder[0] - j.hip[0]) * 180) / Math.PI; // a tipped-up back is seen squarer
+  const lean = Math.cos(rad(Math.min(Math.abs(round), 90))) / Math.tan(rad(Math.min(Math.max(lift + pad, 40), 110)));
+  const cut = (x) => { const [, w, h, y] = slice(x); return ring(cam, [0, 0, 0], [1, 0, 0], [0, 1, 0]).map((_, i, all) => { const a = (2 * Math.PI * i) / all.length; const up = Math.sin(a) * (h + 0.7); return cam.at(B.at([x - Math.max(up, 0) * lean, y - up, Math.cos(a) * (w + 0.7)])); }); };
+  const [top, low] = [cut(87), cut(84)].map((all) => (Math.abs(round) < 45 ? all.slice(0, 9) : all)); // from the feet only the front of it shows; from the side, all of it
+  const seat = [...top, ...[[70, 12.7, 8.7], [78, 13.8, 10.2]].flatMap(([x, w, h]) => ring(cam, B.at([x, 129.8, 0]), [0, 0, w], B.thick(h)))];
+  return [path(hull(seat), 'far'), path(hull([...top, ...low]), 'kit', { stroke: 'bg', sw: 1.6, under: true })];
 }
 
 /** The upper arm, forearm and shoulder cap of one arm. */
 function armInk(cam, A) {
-  const upper = tube(cam, A.shoulder, A.elbow, [[-0.04, 5.6], [0.12, 6.3], [0.4, 5.8], [0.8, 4.6], [1, 4.3]]);
-  const fore = tube(cam, A.elbow, A.wrist, [[0, 4.3], [0.22, 4.6], [0.5, 3.9], [0.85, 2.9], [0.97, 2.9]]);
+  const upper = tube(cam, A.shoulder, A.elbow, [[-0.04, 5.6], [0.12, 6.6], [0.3, 5.9], [0.5, 5.8], [0.82, 4.3], [1, 4]]);
+  const fore = tube(cam, A.elbow, A.wrist, [[0, 4], [0.2, 4.9], [0.42, 4.4], [0.7, 3.1], [0.97, 2.6]]);
+  const open = A.tip ? tube(cam, A.wrist, A.tip, [[-0.1, 2.9], [0.35, 3.5], [0.7, 3], [1, 2]]) : []; // an empty hand, one shape with the arm
   // the shoulder grows out of the trunk: no edge where they meet, only a stroke under the round of the muscle
   const o = Math.sign(A.shoulder[2]);
   const root = hull([...ball(cam, [A.shoulder[0], A.shoulder[1], A.shoulder[2] - o * 0.6], 5.2), ...ball(cam, [A.shoulder[0] + 3, A.shoulder[1], A.shoulder[2] - o * 5], 2.6)]);
@@ -201,11 +255,18 @@ function armInk(cam, A) {
   const fold = 1 - (d[0] * (w[0] - b[0]) + d[1] * (w[1] - b[1])) / (Math.hypot(w[0] - b[0], w[1] - b[1]) || 1); // 0 on a straight arm, where that stroke would look like a fold
   const deep = 1.5 * Math.min(Math.max((fold - 0.02) / 0.1, 0), 1);
   const round = deep > 0.1 ? [path(brush(smooth([on(0.16, 4.8), on(0.4, 2.6), on(0.5, -0.6), on(0.42, -3.6)], 4), press(deep, 0.4)), 'bg')] : [];
-  return [...solid([...upper, ...fore], 'body'), path(root, 'body'), ...round];
+  // held straight, the arm is told by the edge of the shoulder cap and a short crease at the elbow
+  const held = 1 - Math.min(Math.max((fold - 0.02) / 0.1, 0), 1);
+  const long = L / (s * SEG.upper); // 1 seen from the side, 0 along its length
+  const straight = held > 0.1 && long > 0.25 ? [
+    path(brush(smooth([on(0.1, -5.4), on(0.34, -3.4), on(0.5, -0.4), on(0.44, 2)], 4), press(1.5 * held, 0.4)), 'bg'),
+    path(brush(smooth([on(1, -3.4), on(1.05, -1), on(1, 1.4)], 4), press(1.2 * held, 0.5)), 'bg'),
+  ] : [];
+  return [...solid([...upper, ...fore, ...open], 'body'), path(root, 'body'), ...round, ...straight];
 }
 
 /**
- * How hard the muscle is working just now, 0..1: only while the weight is being pushed, and hardest low down, where the
+ * How loaded the muscle is just now, 0..1: only while the weight is being pushed, and hardest low down, where the
  * arms are open and the weight hangs furthest from the shoulder. A slow swell, never a flash.
  */
 const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4, 1) * (0.25 + 0.75 * Math.min(at(sec - 0.2) * 1.35, 1));
@@ -213,37 +274,51 @@ const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
  * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
- * @param {{sec?:number, phase?:(s:number)=>number, glow?:boolean, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
+ * @param {{sec?:number, phase?:(s:number)=>number, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
+ *   only: 'body' leaves out the bench, the floor and the frame; arms: (o) => { shoulder, elbow, wrist } to place the arms, with tip for an empty hand or axis (and fade) for a dumbbell; muscle: 0..1, how much of the working muscle shows;
  *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; tint: { c, o } a wash over the upper arms; gate: the marks at the height to reach
  */
-export function angledView(move, at, { sec = null, phase = null, glow = GLOW, stand = {}, marks = null, beside = null, under = null, tint = null, gate = true } = {}) {
+export function angledView(move, at, { sec = null, phase = null, stand = {}, marks = null, beside = null, under = null, tint = null, gate = true, only = null, arms = null, muscle = 1, hue = 'work' } = {}) {
   const told = move.angled;
   const j = jointsOf(move, at);
-  if (!told || !j.near.z) return null;
+  if (!told || !(j.near.z || arms)) return null;
   const from = { ...STAND, ...told.stand, ...stand };
   const cam = camera(from);
   const aside = from.round > 40; // seen more from the side than from the feet: the far arm and leg go behind the body
   const when = phase ?? ((s) => repPhase(move.tempo, s, move.starts));
   const low = jointsOf(move, 'bottom');
-  const there = Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
+  const there = !arms && Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
   const side = (o) => {
+    if (arms) {
+      const A = arms(o);
+      if (!A.axis) return armInk(cam, A);
+      const at = [A.wrist[0] - 2.4, A.wrist[1] - 2.6, A.wrist[2]];
+      const B = bell(cam, at, A.axis);
+      const seen = (list) => (A.fade === undefined ? list : list.map((p) => ({ ...p, o: (p.o ?? 1) * A.fade })));
+      const fist1 = fist(cam, at, o);
+      return [...armInk(cam, A), ...seen(B.behind), ...(aside ? [...seen(B.front), ...fist1] : [...fist1, ...seen(B.front)])];
+    }
     const A = armOf(j, o);
     const hold = [A.wrist[0] - 2.4, A.wrist[1] - 2.6, A.wrist[2]]; // the handle lies in the palm, on the side of the feet
-    const B = bell(cam, hold, o, told.turn);
+    const B = bell(cam, hold, lies(told.turn, o));
     // one stroke behind each stack of plates: where the weight has just been
     const trail = sec === null ? [] : [-9.7, 9.7].flatMap((d) => wake((s) => { const w = armOf(jointsOf(move, when(s)), o).wrist; return cam.at([w[0] - 2.4, w[1] - 2.6, w[2] + d]); }, sec, 'body', { span: 0.8, reach: 9, wide: 11 }));
     const W = armOf(low, o).wrist; // where the weight comes down to: a mark each side of it, lime when it is there
     const mark = (a, b) => ({ k: 'line', pts: [cam.at([W[0], W[1], o * (Math.abs(W[2]) + a)]), cam.at([W[0], W[1], o * (Math.abs(W[2]) + b)])], w: 3, c: there ? 'lime' : 'cyan' });
     return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
   };
+  const body = [
+    ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
+    ...headOf(cam, j),
+    ...trunkOf(cam, j, move.muscles, sec === null ? 0 : effort(when, sec), muscle, told.upper, hue),
+    ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
+    ...(aside ? [...legOf(cam, j, 1), ...waistOf(cam, j, from), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1), ...waistOf(cam, j, from)]),
+  ];
+  if (only === 'body') return body;
   return [
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'bg', stroke: 'rule', sw: 1 },
     ...benchOf(cam, told.pad, under ? under({ cam, armOf: (o) => armOf(j, o) }) : []),
-    ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
-    ...headOf(cam, j),
-    ...trunkOf(cam, j, move.muscles, glow && sec !== null ? effort(when, sec) : 0),
-    ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
-    ...(aside ? [...legOf(cam, j, 1), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1)]),
+    ...body,
     ...(marks ? marks({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'none', stroke: 'rule', sw: 1 }, // the frame, over the legs it cuts off
   ];

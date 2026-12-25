@@ -4,14 +4,14 @@ export default {
   job: 'The same hinge with one leg doing nearly all the work: back of the thigh and glute of the standing side.',
   phases: {
     in: 'Both feet down, both knees bent, back flat, pick up one dumbbell. Stand tall, then slide one foot back until its toes sit beside the other heel.',
-    start: 'Stand tall on the front foot, small knee bend, back heel up, dumbbell in the hand opposite the standing leg, touching the thigh.',
+    start: 'Stand tall on the front foot, small knee bend, back heel up, dumbbell in the hand opposite the standing leg, palm toward you, in front of the standing thigh and touching it.',
     lowering: 'Hips straight back, both hip bones facing the floor. The dumbbell slides down the front of the standing leg. About 2 seconds.',
     bottom: 'A strong stretch behind the standing thigh, back flat, hips and shoulders level, hand from the knee to mid-shin.',
     up: 'Drive the standing hip forward. Don\'t push off the back toes.',
     end: 'Stand tall, no lean back.',
     out: 'Both feet down, pass it across, do the other side. Then bend both knees to set it down.',
   },
-  hold: { grip: 'in' },
+  hold: { grip: 'down' },
   checks: [
     { at: [0, 1], measure: 'backBend', max: 10, aim: 0, guards: 'joint', part: 'lower back',
       fault: 'the back rounds to reach down', why: 'Hold one flat shape from hips to head. A bent back is how the low back gets its biggest bend, and every coaching source names it as the main fault. Nobody has proven how often it hurts people.',

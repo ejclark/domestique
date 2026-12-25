@@ -16,6 +16,8 @@ import splitSquat from './moves/split-squat.js';
 import reverseLunge from './moves/reverse-lunge.js';
 import raised from './moves/rfe-split-squat.js';
 import oneLeg from './moves/sl-rdl.js';
+import calfRaise from './moves/calf-raise.js';
+import { calfFront } from './calf-plate.js';
 
 const HALF = 17; // middle of the body to a shoulder
 const TRACK = 9; // middle of the body to a foot, a knee, a hip joint: feet hip width apart
@@ -116,4 +118,5 @@ export const FRONT_VIEWS = {
   'rfe-split-squat': split(raised, { bench: raised.supports[0] }),
   'rfe-1half': split(raised, { bench: raised.supports[0] }),
   'sl-rdl': { draw: () => hingeFront(joints(oneLeg.cards.bottom.pose)), top: 34, low: 190, words: 'Hips level' },
+  'calf-raise': { draw: () => calfFront(joints(calfRaise.cards.top.pose)), top: 40, low: 176, words: 'Ankle straight', spot: [6, 12], w: 58, h: 55 },
 };

@@ -85,8 +85,8 @@ function back(p, tilt) {
   ];
 }
 
-/** Both hands, arms hanging, thumbs toward you: the palms look at each other across the legs. */
-function facing(p, { bar, band }) {
+/** Both hands, arms hanging, thumbs toward you: the palms look at each other across the legs. alone: one hand, beside a leg. */
+function facing(p, { bar, band, alone }) {
   const one = (s) => { // s: -1 the hand on the left of the picture; its palm looks right
     const q = (a, b) => [s * (13.8 - a), b]; // a: toward the other hand
     const y = 6;
@@ -106,6 +106,8 @@ function facing(p, { bar, band }) {
     ];
   };
   const look = (s) => ({ k: 'poly', pts: p.pts([[s * 0.9, -13], [s * 5, -16.6], [s * 5, -9.4]]), c: 'cyan' }); // which way each palm looks
+  // one dumbbell: the leg stands where the other hand would be, and the palm looks at it
+  if (alone) return [p.form([[9, -24], [18, -19.4], [24.6, -9], [26, 0], [24.4, 9], [19, 18], [12, 23], [10, 10], [7, -8]], 'far'), ...one(-1), look(-1)];
   return [...one(-1), ...one(1), look(-1), look(1)];
 }
 
@@ -132,12 +134,12 @@ function shelf(p) {
  * The close-up for a grip (grips.js gripOf): a circle at [x, y], radius r, or
  * [] when there is nothing to hold.
  */
-export function closeup({ grip, bar = false, band = false, press = null } = {}, [x, y], r = 27) {
+export function closeup({ grip, bar = false, band = false, press = null, one = false } = {}, [x, y], r = 27) {
   if (!shows({ grip })) return [];
   const { at: up, k } = space([x, y], r);
   const at = press ? (a, b) => up(-a, -b) : up; // a press: the arm comes from below, and from in front you see the palm
   const p = { ...pen(at, k), k };
-  const kit = { bar, band };
+  const kit = { bar, band, alone: one };
   const tilt = bar ? 0.3 : 0;
   const draw = {
     up: () => [...held(p, kit, 1), ...palm(p, tilt)],

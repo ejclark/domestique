@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Put a picture and a question on the owner's TV: the page he leaves open there shows the newest by itself (docs/picks/README.md).
+ * Send a picture and a question to the owner's TV through the repo: the slow road, for when nobody can reach the page itself
+ * (docs/picks/README.md, "Put something up"). It waits in line there, and the screen stays as it is; --now puts it up.
  *
- *   node tools/local/pick.mjs "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--quiet] [--dry]
+ *   node tools/local/pick.mjs "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--now] [--dry]
  *   node tools/local/pick.mjs --round cards.json [--dry]      several cards, their pictures named from that file's folder
  *   node tools/local/pick.mjs --map [map.json] [--quiet]      the map fills the screen, redrawn from that file; quiet: only redraw it
  *
@@ -20,7 +21,9 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 /** What is wrong with a card, or nothing. @param {object} c @returns {string|null} */
 export function wrong(c) {
-  if (c?.map === true) return Object.keys(c).length > 1 ? 'the map comes alone' : null;
+  const his = ['guess', 'critics', 'words', 'said', 'before'].find((k) => k in (c ?? {}));
+  if (his) return `${his} never goes through a public repo: hand it to the page itself (docs/picks/README.md)`;
+  if (c?.map === true) return Object.keys(c).some((k) => k !== 'map' && k !== 'now') ? 'the map comes alone' : null;
   if (typeof c?.ask !== 'string' || !c.ask.trim()) return 'a card needs a question';
   const kinds = ['pair', 'both', 'picture', 'open'].filter((k) => k in c);
   if (kinds.length > 1) return `one thing a card: this has ${kinds.join(' and ')}`;
@@ -49,17 +52,17 @@ export const pictures = (c) => [c.pair, c.both, c.picture].flat().filter(Boolean
 /** The cards the words on the command line ask for. @param {string[]} argv @returns {object[]} */
 export function cardsFrom(argv, read = (f) => JSON.parse(readFileSync(f, 'utf8'))) {
   const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? undefined : argv.splice(i, 2)[1]; };
-  const quiet = argv.includes('--quiet') && { quiet: true }; // it waits behind what is up: the right arrow brings it
-  argv = argv.filter((a) => a !== '--dry' && a !== '--quiet');
+  const now = argv.includes('--now');
+  argv = argv.filter((a) => !['--dry', '--now', '--quiet'].includes(a)); // waiting in line is the rule now, so --quiet only says it aloud
   const round = opt('--round');
-  if (round) return [read(round)].flat().map((c) => ({ ...c, ...rebase(c, dirname(resolve(round))), ...quiet }));
+  if (round) return [read(round)].flat().map((c, i) => ({ ...c, ...rebase(c, dirname(resolve(round))), ...(now && i === 0 && { now }) }));
   const seconds = opt('--seconds');
   const open = opt('--open');
   const [ask, ...files] = argv;
   return [{
     ask,
     ...(files.length === 1 && { picture: resolve(files[0]) }), ...(files.length > 1 && { pair: files.map((f) => resolve(f)) }),
-    ...(open !== undefined && { open }), ...(seconds !== undefined && { seconds: Number(seconds) }), ...quiet,
+    ...(open !== undefined && { open }), ...(seconds !== undefined && { seconds: Number(seconds) }), ...(now && { now }),
   }];
 }
 const rebase = (c, dir) => Object.fromEntries(['pair', 'both', 'picture'].filter((k) => c[k]).map((k) => [k, Array.isArray(c[k]) ? c[k].map((p) => resolve(dir, p)) : resolve(dir, c[k])]));
@@ -123,7 +126,7 @@ function showMap(argv, dry) {
   const bad = map && wrongMap(JSON.parse(map));
   const quiet = argv.includes('--quiet');
   if (bad || (quiet && !map)) { console.error(bad || 'quiet needs the map.json to redraw from'); process.exit(1); }
-  const n = push({ cards: quiet ? [] : [{ map: true }], files: new Map(), map }, dry);
+  const n = push({ cards: quiet ? [] : [{ map: true, now: true }], files: new Map(), map }, dry);
   console.log(`${dry ? 'Would' : 'Pushed:'} ${[map && 'redraw the map', !quiet && `show it, round ${n}`].filter(Boolean).join(' and ')}`);
 }
 
@@ -135,5 +138,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (bad) { console.error(`${bad}. How: docs/picks/README.md`); process.exit(1); }
   const packed = pack(cards);
   const n = push(packed, dry);
-  console.log(`${dry ? 'Would push' : 'Pushed'}${cards.some((c) => c.quiet) ? ' quietly' : ''} round ${n}: ${cards.map(title).join(' | ')} (${packed.files.size} pictures). Address: docs/picks/index.html#${n}`);
+  console.log(`${dry ? 'Would push' : 'Pushed'}${cards.some((c) => c.now) ? ' to show now,' : ' to wait in line,'} round ${n}: ${cards.map(title).join(' | ')} (${packed.files.size} pictures). Address: docs/picks/index.html#${n}`);
 }
