@@ -1,0 +1,556 @@
+(The window is 1512 by 860.)
+0:10  ON SCREEN NOW: Lifting | [All apps] | Today · Easy day · about 36 min | Full body, mostly chest and arms · 13 sets · one lift at a time | Start now, done by 3:35. | [Start Easy day] | [Gym buddy on Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.] | [This week › Day A next · 0 of 3 done · tap to pick a day] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] (below the screen) | [New to this gear? 30-second look › dials, notches, pegs, clips, bands] (below the screen) | Lift 1 · rest 90 s between sets | [down 2 s 1 Start knees follow toes 2 Bottom 1 Bodyweight squat 3 × 10-15 (aim 13) · bodyweight Tap: how to do it] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: hit the top of the rep ran… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | Lift 2 · rest 90 s between sets (below the screen) | [down 2 s 1 Start 2 Bottom 2 Dumbbell bench press 3 × 8-12 (aim 10) · 20 lb each… (below the screen) | Lift 3 · rest 90 s between sets (below the screen) | [1 Start row 1 s 2 Top 3 One-arm dumbbell row 2 × 8-12 each side (aim 10) · 15 l… (below the screen) | Lift 4 · rest 90 s between sets (below the screen) | [down 2 s 1 Start 2 Bottom 4 Incline dumbbell press 3 × 8-12 (aim 10) · 15 lb ea… (below the screen) | Lift 5 · rest 90 s between sets (below the screen) | [front view palms forward 1 Start up 1 s 2 Top 5 Dumbbell curl 2 × 10-15 (aim 13… (below the screen) | [Your gear: what the cards call each part] (below the screen) | [I did Easy day without the coach] (below the screen) | How it moves up (below the screen) | Going up: when every set reaches the top of the range at that effort, use the ne… (below the screen) | Otherwise keep the weight and get one more rep. (below the screen) | At the heaviest dumbbell (52.5 lb) or a full bar, it never just stalls: first th… (below the screen) | Hard sets per muscle a week (aim about 10; a row counts half for biceps): quads … (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [Show me: a 1-minute made-up workout, no input] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
+0:12  PICTURE 01.png: the page as it opens
+0:12  I TAP: Start Easy day
+0:12  ON SCREEN NOW: Done by 3:36 if you start now · 13 sets | [End workout] | First lift: set up, then say “coach, ready” | Bodyweight squat | Feet about shoulder width Knees follow your toes Thighs level with the floor Heels stay on the floor | 13 reps × No weight | [How to do it] | [Skip this lift] | [I'm ready]
+0:12  IT SAYS: Easy day.
+0:12  ON SCREEN NOW (new): [Tell me more]
+0:12  GONE AGAIN: "[How to do it]" after 0.3 s
+0:13  IT SAYS: First up, squat, no weight. Feet about shoulder width. Thighs level with the floor. Heels stay on the floor. Say “coach, ready” when you're set.
+0:15  PICTURE 02.png: after Start
+0:23  ON SCREEN NOW (new): Say “coach” first, every time
+0:35  I SAY: coach, ready
+0:35  GONE: Say “coach” first, every time
+0:36  ON SCREEN NOW (new): Done by 3:36 on pace · 0 of 13 sets | Set 1 of 3 · first rep in 10 | [Start now] | [Count off] | Thighs level with the floor | Stop while you could still do 2 to 3 more good reps | [How to do it] | [Set done]
+0:36  IT SAYS: Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say “coach, done” when you finish.
+0:37  ON SCREEN NOW (new): Set 1 of 3 · first rep in 9
+0:37  GONE AGAIN: "Set 1 of 3 · first rep in 10" after 1 s
+0:38  ON SCREEN NOW (new): Set 1 of 3 · first rep in 8
+0:38  GONE AGAIN: "Set 1 of 3 · first rep in 9" after 1 s
+0:39  PICTURE 03.png: the set, moving, 1 of 4, a second apart
+0:40  PICTURE 04.png: the set, moving, 2 of 4, a second apart
+0:41  PICTURE 05.png: the set, moving, 3 of 4, a second apart
+0:42  PICTURE 06.png: the set, moving, 4 of 4, a second apart
+0:43  I TAP: How to do it
+0:43  ON SCREEN NOW (new): Feet about shoulder width Knees follow your toes Thighs level with the floor Heels stay on the floor
+0:43  GONE AGAIN: "[Start now]" after 7 s, "[Count off]" after 7 s, "Thighs level with the floor" after 7 s, "Stop while you could still do 2 to 3 more good reps" after 7 s
+0:43  ON SCREEN NOW (new): [Tell me more]
+0:43  GONE AGAIN: "[How to do it]" after 7.3 s
+0:44  ON SCREEN NOW (new): Set 1 of 3 · get ready
+0:44  GONE AGAIN: "Set 1 of 3 · first rep in 8" after 5.5 s
+0:45  PICTURE 07.png: after asking how
+0:47  ON SCREEN NOW (new): Set 1 of 3 · count with me | 0 of 13 reps × No weight
+0:47  GONE AGAIN: "Set 1 of 3 · get ready" after 3 s
+0:50  ON SCREEN NOW (new): 1 of 13 reps × No weight
+0:50  GONE AGAIN: "0 of 13 reps × No weight" after 3.5 s
+0:53  I TAP: Tell me more
+0:53  ON SCREEN NOW (new): [Close] | Arms out for balance Toes turned out a little 0 Set up Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance. Start: bodyweight | [down 2 s Big breath, brace Heels down 1 Start Big breath, brace your belly, then sit down between your heels over 2 s, chest up. Tap to play] | [knees follow toes Knees follow your toes Heels down 2 Bottom How deep: as deep as you can with heels down and back flat (aim for thighs level), knees following your toes. Tap to play] | [up 1 s Push the whole foot Stand tall 3 Up Up in 1 s: push through your whole foot and stand tall. Tap to play] (off to the side) | ✕ Heels come up Fix: weight mid-foot; heels lift? go shallower. (off to the side) | In words (below the screen) | Set up Feet a bit wider than your shoulders, toes turned out a little. Reach you… (below the screen) | Down in 2 s Big breath, brace your belly, then sit down between your heels over … (below the screen) | How deep as deep as you can with heels down and back flat (aim for thighs level)… (below the screen) | Up in 1 s push through your whole foot and stand tall. (below the screen) | Don't: heels come up Fix: weight mid-foot; heels lift? go shallower. (below the screen) | Standard coaching cues, not results from a study. Drawings are our own. (below the screen) | [Back to the workout] (below the screen)
+0:53  GONE AGAIN: "Set 1 of 3 · count with me" after 6.5 s, "1 of 13 reps × No weight" after 3 s
+0:55  PICTURE 08.png: the whole page on how to do it
+0:55  NOTE: This page is 1 screens tall, its row of cards is 1.8 screens wide, and it holds 242 words.
+1:10  I TAP: Back to the workout
+1:10  ON SCREEN NOW (new): Done by 3:36 on pace · 0 of 13 sets | [End workout] | Set 1 of 3 · count with me | Feet about shoulder width Knees follow your toes Thighs level with the floor Heels stay on the floor | 6 of 13 reps × No weight | [Tell me more] | [Skip this lift] | [Set done]
+1:14  ON SCREEN NOW (new): 7 of 13 reps × No weight
+1:14  GONE AGAIN: "6 of 13 reps × No weight" after 4 s
+1:32  I SAY: coach, done
+1:33  ON SCREEN NOW (new): Done by 3:36 on pace · 1 of 13 sets | Rest | 0:45 | Same lift : Bodyweight squat set 2 of 3 : 13 reps × No weight | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | [−] | 13 reps | [+] | [Undo] | [+30 s] | [Skip rest]
+1:33  IT SAYS: Rest 45.
+1:40  PICTURE 09.png: the rest
+1:48  IT SAYS: 30 seconds.
+2:05  I SAY: coach, two left
+2:06  ON SCREEN NOW (new): Waiting | The clock waits while we talk.
+2:07  ON SCREEN NOW (new): “two left” 2 left. Got it. | [Tell me more] | [Skip this lift]
+2:07  IT SAYS: 2 left. Got it.
+2:09  ON SCREEN NOW (new): 0:12
+2:09  GONE AGAIN: "Waiting" after 2.5 s, "The clock waits while we talk." after 2.5 s
+2:10  ON SCREEN NOW (new): Get set
+2:11  IT SAYS: Same lift, set 2 of 3, 13 reps.
+2:11  I SAY: coach, what's next and why
+2:11  ON SCREEN NOW (new): Rest | Waiting | The clock waits while we talk.
+2:11  GONE AGAIN: "Get set" after 1 s, "0:12" after 2.8 s
+2:15  ON SCREEN NOW (new): “what's next and why” Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+2:15  IT SAYS: Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+2:16  PICTURE 10.png: just after the coach's answer
+2:21  ON SCREEN NOW (new): 0:12
+2:22  PICTURE 11.png: six seconds later
+2:22  ON SCREEN NOW (new): Get set
+2:23  IT SAYS: 10 seconds.
+2:32  ON SCREEN NOW (new): Set 2 Squat · 13 reps | Set 2 of 3 · first rep in 10 | Bodyweight squat | 13 reps × No weight | [Set done]
+2:35  GONE AGAIN: "Set 2 Squat · 13 reps" after 2.5 s
+2:35  PICTURE 12.png: the set
+2:39  ON SCREEN NOW (new): Set 2 of 3 · get ready
+2:39  GONE AGAIN: "Set 2 of 3 · first rep in 10" after 7 s
+2:42  ON SCREEN NOW (new): Set 2 of 3 · count with me | 0 of 13 reps × No weight
+2:42  GONE AGAIN: "Set 2 of 3 · get ready" after 3 s
+3:21  I SAY: coach, done
+3:22  ON SCREEN NOW (new): Done by 3:36 on pace · 2 of 13 sets | Rest | 0:45 | Same lift : Bodyweight squat set 3 of 3 : 13 reps × No weight | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | [−] | 13 reps | [+] | [Undo] | [+30 s] | [Skip rest]
+3:22  IT SAYS: Rest 45.
+3:29  PICTURE 13.png: the rest
+3:37  IT SAYS: 30 seconds.
+3:54  I SAY: coach, two left
+3:55  ON SCREEN NOW (new): Waiting | The clock waits while we talk.
+3:55  ON SCREEN NOW (new): “two left” 2 left. Got it. | [Tell me more] | [Skip this lift]
+3:55  IT SAYS: 2 left. Got it.
+3:57  ON SCREEN NOW (new): 0:12
+3:57  GONE AGAIN: "Waiting" after 2.5 s, "The clock waits while we talk." after 2.5 s
+3:59  ON SCREEN NOW (new): Get set
+3:59  IT SAYS: Same lift, last set, 13 reps.
+4:09  ON SCREEN NOW (new): Set 3 Squat · 13 reps | Set 3 of 3 · first rep in 10 | Bodyweight squat | 13 reps × No weight | [Set done]
+4:10  PICTURE 14.png: the set
+4:11  GONE AGAIN: "Set 3 Squat · 13 reps" after 2.5 s
+4:16  ON SCREEN NOW (new): Set 3 of 3 · get ready
+4:16  GONE AGAIN: "Set 3 of 3 · first rep in 10" after 7 s
+4:19  ON SCREEN NOW (new): Set 3 of 3 · count with me | 0 of 13 reps × No weight
+4:19  GONE AGAIN: "Set 3 of 3 · get ready" after 3 s
+5:11  ON SCREEN NOW (new): Set 3 of 3 · that's 13
+5:46  ON SCREEN NOW (new): Still going?
+5:53  IT SAYS: Still going? Say “coach, done” when you finish.
+6:40  PICTURE 15.png: still in the set: I finished a while ago and forgot to say so
+6:40  I SAY: coach, done
+6:41  ON SCREEN NOW (new): Rest | Knees kick the weights up Shoulder blades back and down Lower beside your mid-chest Finish over your shoulders | 1:30 | New lift : Dumbbell bench press warm-up 1 of 1 : 10 reps × 8 lb each hand Bench flat. Get the fixed pair of 8s. One dumbbell in each hand. Palms face your feet. | New lift. Take your time: press I'm ready, or say “coach, ready”. | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | [−] | 13 reps | [+] | [Undo] | [+30 s] | [I'm ready]
+6:41  IT SAYS: Rest 90. Bench press next. Bench flat. Get the fixed pair of 8s. Shoulder blades back and down. Lower beside your mid-chest. Finish over your shoulders.
+6:48  PICTURE 16.png: the rest
+6:53  IT SAYS: How many were left in the tank?
+6:56  I SAY: coach, two left
+6:57  ON SCREEN NOW (new): [Tell me more] | [Skip this lift]
+6:58  ON SCREEN NOW (new): “two left” Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+6:58  IT SAYS: Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+7:25  PICTURE 17.png: ready to start
+7:25  I SAY: coach, ready
+7:26  ON SCREEN NOW (new): [Skip rest]
+7:26  IT SAYS: 45 seconds of rest left. Say “coach, ready” again to go now.
+7:41  IT SAYS: 30 seconds.
+8:01  ON SCREEN NOW (new): Get set
+8:01  IT SAYS: New lift: bench press, 10 reps, 8 pounds each hand.
+8:05  PICTURE 18.png: the rest
+8:11  ON SCREEN NOW (new): Warm-up Bench press · 10 reps | Warm-up 1 of 1 · first rep in 15 | Dumbbell bench press | [Start now] | [Count off] | 10 reps × 8 lb each hand | fixed pair: no dial | Lower beside your mid-chest | All 10, and they should feel easy | [Set done]
+8:11  ON SCREEN NOW (new): [How to do it]
+8:12  ON SCREEN NOW (new): Warm-up 1 of 1 · first rep in 14
+8:12  GONE AGAIN: "Warm-up 1 of 1 · first rep in 15" after 1 s
+8:13  ON SCREEN NOW (new): Warm-up 1 of 1 · first rep in 13
+8:13  GONE AGAIN: "Warm-up 1 of 1 · first rep in 14" after 1 s
+8:13  GONE AGAIN: "Warm-up Bench press · 10 reps" after 2.5 s
+8:23  ON SCREEN NOW (new): Warm-up 1 of 1 · get ready | 3 | [Start over]
+8:24  ON SCREEN NOW (new): 2
+8:24  GONE AGAIN: "3" after 1 s
+8:25  ON SCREEN NOW (new): 1
+8:25  GONE AGAIN: "2" after 1 s
+8:26  ON SCREEN NOW (new): Warm-up 1 of 1 · count with me | 0 of 10 reps × 8 lb each hand
+8:26  GONE AGAIN: "Warm-up 1 of 1 · get ready" after 3 s, "1" after 1 s
+8:29  ON SCREEN NOW (new): 1 of 10 reps × 8 lb each hand
+8:29  GONE AGAIN: "0 of 10 reps × 8 lb each hand" after 3.5 s
+8:30  I SAY: coach, two left
+8:33  ON SCREEN NOW (new): 2 of 10 reps × 8 lb each hand
+8:33  GONE AGAIN: "1 of 10 reps × 8 lb each hand" after 4 s
+8:45  PICTURE 19.png: the set
+8:59  I SAY: coach, done
+9:00  ON SCREEN NOW (new): Rest | 1:00 | Same lift : Dumbbell bench press set 1 of 3 : 10 reps × 20 lb each hand Put the 8s down. Dial both dumbbells to 20 lb. Lower beside your mid-chest | New weight. Take your time: press I'm ready, or say “coach, ready”. | [Undo] | [+30 s] | [I'm ready]
+9:00  IT SAYS: Rest 60. Put the 8s down. Dial both dumbbells to 20 pounds.
+9:07  PICTURE 20.png: the rest
+9:32  I SAY: coach, two left
+9:34  ON SCREEN NOW (new): “two left” Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+9:34  IT SAYS: Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+9:48  ON SCREEN NOW (new): Ready? | Waiting for you. Say “coach, ready” when you are set up.
+9:50  ON SCREEN NOW (new): Get set
+9:50  IT SAYS: Same lift, set 1 of 3, 10 reps, 20 pounds each hand. Say “coach, ready” when you're set. Stop with 2 or 3 left.
+10:01  PICTURE 21.png: ready to start
+10:01  I SAY: coach, ready
+10:02  ON SCREEN NOW (new): Set 1 of 3 · first rep in 15 | Dumbbell bench press | [Start now] | [Count off] | 10 reps × 20 lb each hand | Lower beside your mid-chest | Stop while you could still do 2 to 3 more good reps | [Set done]
+10:14  ON SCREEN NOW (new): Set 1 of 3 · get ready | 3 | [Start over]
+10:17  ON SCREEN NOW (new): Set 1 of 3 · count with me | 0 of 10 reps × 20 lb each hand
+10:17  GONE AGAIN: "Set 1 of 3 · get ready" after 3 s, "3" after 3 s
+10:39  I SAY: coach, done
+10:40  ON SCREEN NOW (new): Rest | 1:30 | Same lift : Dumbbell bench press set 2 of 3 : 10 reps × 20 lb each hand Finish over your shoulders | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | [−] | 10 reps | [+] | [−] | 20 lb | [+] | [Undo] | [+30 s] | [Skip rest]
+10:40  IT SAYS: Rest 90.
+10:47  PICTURE 22.png: the rest
+10:52  IT SAYS: How many were left in the tank?
+10:55  I SAY: coach, two left
+10:56  ON SCREEN NOW (new): [How to do it] | [Skip this lift] | Bench press, next set | [17.5 lb about 13 reps] | [20 lb about 10 reps] | [22.5 lb about 6 reps]
+10:57  ON SCREEN NOW (new): “two left” Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+10:57  IT SAYS: Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+11:40  IT SAYS: 30 seconds.
+12:00  ON SCREEN NOW (new): Get set
+12:00  IT SAYS: Same lift, set 2 of 3, 10 reps, 20 pounds each hand.
+12:10  ON SCREEN NOW (new): Set 2 Bench press · 10 reps | Set 2 of 3 · first rep in 15 | Dumbbell bench press | [Start now] | [Count off] | 10 reps × 20 lb each hand | Finish over your shoulders | Stop while you could still do 2 to 3 more good reps | [Set done]
+12:12  GONE AGAIN: "Set 2 Bench press · 10 reps" after 2.5 s
+12:22  ON SCREEN NOW (new): Set 2 of 3 · get ready | 3 | [Start over]
+12:25  ON SCREEN NOW (new): Set 2 of 3 · count with me | 0 of 10 reps × 20 lb each hand
+12:25  GONE AGAIN: "Set 2 of 3 · get ready" after 3 s, "3" after 3 s
+12:46  I SAY: coach, done
+12:47  ON SCREEN NOW (new): Rest | 1:30 | Same lift : Dumbbell bench press set 3 of 3 : 10 reps × 20 lb each hand Shoulder blades back and down | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | [−] | 10 reps | [+] | [−] | 20 lb | [+] | [Undo] | [+30 s] | [Skip rest]
+12:47  IT SAYS: Rest 90.
+12:54  PICTURE 23.png: the rest
+12:59  IT SAYS: How many were left in the tank?
+13:02  I SAY: coach, two left
+13:03  ON SCREEN NOW (new): [How to do it] | [Skip this lift] | Bench press, next set | [17.5 lb about 13 reps] | [20 lb about 10 reps] | [22.5 lb about 6 reps]
+13:04  ON SCREEN NOW (new): “two left” Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+13:04  IT SAYS: Three sets, then you move on. Keep a couple in reserve, it's an easy day.
+13:47  IT SAYS: 30 seconds.
+14:07  ON SCREEN NOW (new): Get set
+14:07  IT SAYS: Same lift, last set, 10 reps, 20 pounds each hand.
+14:17  ON SCREEN NOW (new): Set 3 Bench press · 10 reps | Set 3 of 3 · first rep in 15 | Dumbbell bench press | [Start now] | [Count off] | 10 reps × 20 lb each hand | Shoulder blades back and down | Stop while you could still do 2 to 3 more good reps | [Set done]
+14:17  PICTURE 24.png: where I stopped
+
+ROOM ON THE SCREEN
+01.png (the page as it opens): 41% of the window is empty.
+  25.6%  button down 2 s 1 Start knees follow toes 2 Bottom 1 Bodyweight squ, letters 28 px
+   8.7%  TODAY · Easy day · about 36 min, letters 59 px
+   7.1%  button Gym buddy on Mic on when you start. It talks between sets, y, letters 28 px
+   6.9%  button Start Easy day, letters 46 px
+   3.7%  Full body, mostly chest and arms · 13 sets · one lift at a t, letters 26 px
+   2.9%  button This week › Day A next · 0 of 3 done · tap to pick a day, letters 28 px
+   2.9%  button Plan settings › 3 days · Build · supersets, letters 28 px
+   2.1%  Start now, done by 3:35., letters 32 px
+   1.6%  LIFT 1 · REST 90 S BETWEEN SETS, letters 22 px
+   1.2%  Practice: nothing is saved, letters 24 px
+   0.1%  the drawing
+     0%  the drawing
+
+02.png (after Start): 26% of the window is empty.
+  11.6%  the drawing
+  11.6%  the drawing
+  11.6%  the drawing
+    11%  the drawing, CUT OFF at the side
+   9.2%  Bodyweight squat, letters 59 px
+   7.1%  13 reps × No weight, letters 28 px
+     4%  FIRST LIFT: SET UP, THEN SAY “COACH, READY”, letters 30 px
+   2.8%  button I'm ready, letters 44 px
+   2.5%  Done by 3:36 if you start now · 13 sets, letters 28 px
+   1.8%  13, letters 105 px
+   1.6%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button Tell me more, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+
+03.png (the set, moving, 1 of 4, a second apart): 15% of the window is empty.
+  39.7%  the drawing, CUT OFF at the side
+  12.4%  13 reps × No weight, letters 28 px
+  11.6%  Stop while you could still do 2 to 3 more good reps, letters 26 px
+   4.8%  Bodyweight squat, letters 59 px
+   3.3%  13, letters 189 px
+   3.1%  Thighs level with the floor, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 0 of 13 sets, letters 28 px
+   2.1%  SET 1 OF 3 · FIRST REP IN 7, letters 30 px
+     2%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+   0.9%  button Start now, letters 25 px
+
+04.png (the set, moving, 2 of 4, a second apart): 15% of the window is empty.
+  39.7%  the drawing, CUT OFF at the side
+  12.4%  13 reps × No weight, letters 28 px
+  11.6%  Stop while you could still do 2 to 3 more good reps, letters 26 px
+   4.8%  Bodyweight squat, letters 59 px
+   3.3%  13, letters 189 px
+   3.1%  Thighs level with the floor, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 0 of 13 sets, letters 28 px
+   2.1%  SET 1 OF 3 · FIRST REP IN 6, letters 30 px
+     2%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+   0.9%  button Start now, letters 25 px
+
+05.png (the set, moving, 3 of 4, a second apart): 15% of the window is empty.
+  39.7%  the drawing, CUT OFF at the side
+  12.4%  13 reps × No weight, letters 28 px
+  11.6%  Stop while you could still do 2 to 3 more good reps, letters 26 px
+   4.8%  Bodyweight squat, letters 59 px
+   3.3%  13, letters 189 px
+   3.1%  Thighs level with the floor, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 0 of 13 sets, letters 28 px
+   2.1%  SET 1 OF 3 · FIRST REP IN 5, letters 30 px
+     2%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+   0.9%  button Start now, letters 25 px
+
+06.png (the set, moving, 4 of 4, a second apart): 15% of the window is empty.
+  39.7%  the drawing, CUT OFF at the side
+  12.4%  13 reps × No weight, letters 28 px
+  11.6%  Stop while you could still do 2 to 3 more good reps, letters 26 px
+   4.8%  Bodyweight squat, letters 59 px
+   3.3%  13, letters 189 px
+   3.1%  Thighs level with the floor, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 0 of 13 sets, letters 28 px
+   2.1%  SET 1 OF 3 · FIRST REP IN 4, letters 30 px
+     2%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+   0.9%  button Start now, letters 25 px
+
+07.png (after asking how): 26% of the window is empty.
+  11.6%  the drawing
+  11.6%  the drawing
+  11.6%  the drawing
+    11%  the drawing, CUT OFF at the side
+   9.2%  Bodyweight squat, letters 59 px
+   7.1%  13 reps × No weight, letters 28 px
+     4%  SET 1 OF 3 · GET READY, letters 30 px
+   2.8%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 0 of 13 sets, letters 28 px
+   1.8%  13, letters 105 px
+   1.6%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button Tell me more, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+
+08.png (the whole page on how to do it): 19% of the window is empty.
+  28.4%  button down 2 s Big breath, brace Heels down 1 Start Big breath, br, letters 30 px
+  27.7%  the drawing
+  22.6%  button knees follow toes Knees follow your toes Heels down 2 Bottom, letters 30 px, CUT OFF at the side
+     1%  button Close, letters 29 px
+   0.9%  Bodyweight squat, letters 35 px
+
+09.png (the rest): 55% of the window is empty.
+  14.3%  SAME LIFT : Bodyweight squat set 2 of 3 : 13 reps × No weigh, letters 28 px
+   3.7%  Bodyweight squat, letters 52 px
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   2.5%  Done by 3:36 on pace · 1 of 13 sets, letters 28 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+   1.4%  Reps left in the tank?, letters 30 px
+   1.1%  No weight, letters 46 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+
+10.png (just after the coach's answer): 46% of the window is empty.
+  14.3%  SAME LIFT : Bodyweight squat set 2 of 3 : 13 reps × No weigh, letters 28 px
+  11.4%  “what's next and why” Three sets, then you move on. Keep a c, letters 28 px
+   3.7%  Bodyweight squat, letters 52 px
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+     3%  Three sets, then you move on. Keep a couple in reserve, it's, letters 30 px
+   2.5%  Done by 3:36 on pace · 1 of 13 sets, letters 28 px
+   1.6%  button Tell me more, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+
+11.png (six seconds later): 44% of the window is empty.
+  14.3%  SAME LIFT : Bodyweight squat set 2 of 3 : 13 reps × No weigh, letters 28 px
+  13.5%  “what's next and why” Three sets, then you move on. Keep a c, letters 28 px
+   3.7%  Bodyweight squat, letters 52 px
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+     3%  Three sets, then you move on. Keep a couple in reserve, it's, letters 30 px
+   2.5%  Done by 3:36 on pace · 1 of 13 sets, letters 28 px
+   1.6%  button Tell me more, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+
+12.png (the set): 26% of the window is empty.
+  11.6%  the drawing
+  11.6%  the drawing
+  11.6%  the drawing
+    11%  the drawing, CUT OFF at the side
+   9.2%  Bodyweight squat, letters 59 px
+   7.1%  13 reps × No weight, letters 28 px
+     4%  SET 2 OF 3 · FIRST REP IN 8, letters 30 px
+   2.8%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 1 of 13 sets, letters 28 px
+   1.8%  13, letters 105 px
+   1.6%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button Tell me more, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+
+13.png (the rest): 55% of the window is empty.
+  14.3%  SAME LIFT : Bodyweight squat set 3 of 3 : 13 reps × No weigh, letters 28 px
+   3.7%  Bodyweight squat, letters 52 px
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   3.3%  the drawing
+   2.5%  Done by 3:36 on pace · 2 of 13 sets, letters 28 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+   1.4%  Reps left in the tank?, letters 30 px
+   1.1%  No weight, letters 46 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+
+14.png (the set): 26% of the window is empty.
+  12.6%  Set 3, letters 296 px
+  11.6%  the drawing
+  11.6%  the drawing
+  11.6%  the drawing
+    11%  the drawing, CUT OFF at the side
+   9.2%  Bodyweight squat, letters 59 px
+   7.1%  13 reps × No weight, letters 28 px
+     4%  SET 3 OF 3 · FIRST REP IN 9, letters 30 px
+   2.8%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 2 of 13 sets, letters 28 px
+   1.8%  13, letters 105 px
+   1.6%  No weight, letters 60 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button Tell me more, letters 24 px
+
+15.png (still in the set: I finished a while ago and forgot to say so): 46% of the window is empty.
+   7.4%  Bodyweight squat, letters 59 px
+   7.4%  the drawing
+   7.4%  the drawing
+   7.4%  the drawing
+   7.4%  the drawing
+   5.6%  13 of 13 reps × No weight, letters 28 px
+   3.2%  SET 3 OF 3 · THAT'S 13, letters 30 px
+   2.5%  Done by 3:36 on pace · 2 of 13 sets, letters 28 px
+   2.3%  No weight, letters 59 px
+   2.3%  button Set done, letters 44 px
+   1.8%  13, letters 105 px
+   1.5%  Done by 3:36, letters 43 px
+   1.1%  button Tell me more, letters 24 px
+   1.1%  button Skip this lift, letters 24 px
+
+16.png (the rest): 51% of the window is empty.
+  16.4%  NEW LIFT : Dumbbell bench press warm-up 1 of 1 : 10 reps × 8, letters 28 px
+   3.7%  the drawing
+   3.7%  the drawing
+   3.7%  Dumbbell bench press, letters 52 px
+   3.4%  the drawing
+   3.4%  the drawing
+   2.8%  New lift. Take your time: press I'm ready, or say “coach, re, letters 28 px
+   2.5%  Done by 3:38 on pace · 3 of 13 sets, letters 28 px
+   1.9%  REST, letters 28 px
+   1.6%  button I'm ready, letters 30 px
+   1.5%  Done by 3:38, letters 43 px
+   1.4%  Reps left in the tank?, letters 30 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+
+17.png (ready to start): 46% of the window is empty.
+  16.4%  NEW LIFT : Dumbbell bench press warm-up 1 of 1 : 10 reps × 8, letters 28 px
+   8.7%  “two left” Three sets, then you move on. Keep a couple in re, letters 28 px
+   3.7%  the drawing
+   3.7%  the drawing
+   3.7%  Dumbbell bench press, letters 52 px
+   3.4%  the drawing
+   3.4%  the drawing
+     3%  Three sets, then you move on. Keep a couple in reserve, it's, letters 30 px
+   2.8%  New lift. Take your time: press I'm ready, or say “coach, re, letters 28 px
+   2.5%  Done by 3:38 on pace · 3 of 13 sets, letters 28 px
+   1.9%  REST, letters 28 px
+   1.6%  button Tell me more, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button I'm ready, letters 30 px
+
+18.png (the rest): 46% of the window is empty.
+  16.4%  NEW LIFT : Dumbbell bench press warm-up 1 of 1 : 10 reps × 8, letters 28 px
+  12.2%  “two left” Three sets, then you move on. Keep a couple in re, letters 28 px
+   3.7%  the drawing
+   3.7%  the drawing
+   3.7%  Dumbbell bench press, letters 52 px
+   3.4%  the drawing
+   3.4%  the drawing
+     3%  Three sets, then you move on. Keep a couple in reserve, it's, letters 30 px
+   2.5%  Done by 3:38 on pace · 3 of 13 sets, letters 28 px
+   1.6%  GET SET, letters 28 px
+   1.6%  button Tell me more, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:38, letters 43 px
+
+19.png (the set): 14% of the window is empty.
+  40.7%  the drawing, CUT OFF at the side
+  12.4%  4 of 10 reps × 8 lb each hand, letters 28 px
+   9.4%  All 10, and they should feel easy, letters 26 px
+   4.9%  8, letters 125 px
+   4.8%  Dumbbell bench press, letters 59 px
+   3.3%  4, letters 189 px
+   3.1%  Lower beside your mid-chest, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:38 on pace · 3 of 13 sets, letters 28 px
+   2.1%  WARM-UP 1 OF 1 · COUNT WITH ME, letters 30 px
+     2%  fixed pair: no dial, letters 26 px
+   1.5%  Done by 3:38, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
+
+20.png (the rest): 52% of the window is empty.
+  18.4%  the drawing
+  18.2%  SAME LIFT : Dumbbell bench press set 1 of 3 : 10 reps × 20 l, letters 28 px
+   4.1%  Dumbbell bench press, letters 52 px
+   2.8%  New weight. Take your time: press I'm ready, or say “coach, , letters 28 px
+   2.5%  Done by 3:37 on pace · 3 of 13 sets, letters 28 px
+   1.9%  REST, letters 28 px
+   1.6%  button How to do it, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button I'm ready, letters 30 px
+   1.5%  Done by 3:37, letters 43 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+   0.7%  button End workout, letters 22 px
+   0.4%  20, letters 55 px
+
+21.png (ready to start): 44% of the window is empty.
+  18.4%  the drawing
+  18.2%  SAME LIFT : Dumbbell bench press set 1 of 3 : 10 reps × 20 l, letters 28 px
+   9.1%  “two left” Three sets, then you move on. Keep a couple in re, letters 28 px
+   4.1%  Dumbbell bench press, letters 52 px
+     3%  Three sets, then you move on. Keep a couple in reserve, it's, letters 30 px
+   2.8%  Waiting for you. Say “coach, ready” when you are set up., letters 28 px
+   2.5%  Done by 3:37 on pace · 3 of 13 sets, letters 28 px
+   1.9%  GET SET, letters 28 px
+   1.6%  button How to do it, letters 26 px
+   1.6%  button Skip this lift, letters 26 px
+   1.6%  button I'm ready, letters 30 px
+   1.5%  Done by 3:37, letters 43 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+
+22.png (the rest): 53% of the window is empty.
+  22.2%  the drawing
+  15.9%  SAME LIFT : Dumbbell bench press set 2 of 3 : 10 reps × 20 l, letters 28 px
+   4.1%  Dumbbell bench press, letters 52 px
+   2.5%  Done by 3:36 on pace · 4 of 13 sets, letters 28 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+   1.4%  Reps left in the tank?, letters 30 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+   0.7%  button End workout, letters 22 px
+   0.6%  button 0, letters 49 px
+   0.6%  button 1, letters 49 px
+   0.6%  button 2, letters 49 px
+
+23.png (the rest): 53% of the window is empty.
+  22.2%  the drawing
+  15.9%  SAME LIFT : Dumbbell bench press set 3 of 3 : 10 reps × 20 l, letters 28 px
+   4.1%  Dumbbell bench press, letters 52 px
+   2.5%  Done by 3:36 on pace · 5 of 13 sets, letters 28 px
+   1.6%  button Skip rest, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  REST, letters 28 px
+   1.4%  Reps left in the tank?, letters 30 px
+     1%  button Undo, letters 30 px
+     1%  button +30 s, letters 30 px
+   0.7%  button End workout, letters 22 px
+   0.6%  button 0, letters 49 px
+   0.6%  button 1, letters 49 px
+   0.6%  button 2, letters 49 px
+
+24.png (where I stopped): 14% of the window is empty.
+  40.7%  the drawing, CUT OFF at the side
+  12.6%  Set 3, letters 296 px
+  12.4%  10 reps × 20 lb each hand, letters 28 px
+  11.6%  Stop while you could still do 2 to 3 more good reps, letters 26 px
+   4.9%  20, letters 125 px
+   4.8%  Dumbbell bench press, letters 59 px
+   3.3%  10, letters 189 px
+   3.1%  Shoulder blades back and down, letters 37 px
+   3.1%  button Set done, letters 44 px
+   2.5%  Done by 3:36 on pace · 5 of 13 sets, letters 28 px
+   2.1%  SET 3 OF 3 · FIRST REP IN 15, letters 30 px
+   1.5%  Done by 3:36, letters 43 px
+   1.4%  button How to do it, letters 24 px
+   1.4%  button Skip this lift, letters 24 px
