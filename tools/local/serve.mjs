@@ -187,15 +187,15 @@ function watchFiles(local, root, onPath) {
   });
 }
 
-/** Take in what is pushed to this branch, while a page is open. Only ever forward, and never over the owner's own edits: git refuses. */
+/** Take in what is pushed to this branch: once before the page opens (8 seconds at most, a slow net never keeps the page from him), then while one is open. Only ever forward, and never over the owner's own edits: git refuses. */
 async function follow(root, busy) {
   const git = (...a) => run('git', ['-C', root, ...a], { env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).then((r) => r.stdout.trim());
   const branch = await git('rev-parse', '--abbrev-ref', 'HEAD').catch(() => 'HEAD');
   if (branch === 'HEAD') return null;
   let told = '';
-  const look = async () => {
+  const look = async (first) => {
     try {
-      if (busy()) {
+      if (first === true || busy()) {
         await git('fetch', '--quiet', 'origin', branch);
         await git('merge', '--ff-only', '--quiet', 'FETCH_HEAD');
         told = '';
@@ -207,7 +207,7 @@ async function follow(root, busy) {
     }
     setTimeout(look, 5000).unref();
   };
-  look();
+  await Promise.race([look(true), new Promise((ok) => { setTimeout(ok, 8000); })]);
   return branch;
 }
 
