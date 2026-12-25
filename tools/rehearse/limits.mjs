@@ -38,6 +38,12 @@ function reach() {
     if (r.height < 44) bad.push(`"${b.textContent}" is ${Math.round(r.height)} px high`);
     if (b.scrollWidth > b.clientWidth + 1) bad.push(`"${b.textContent}" is cut off`);
   }
+  const mine = box.getBoundingClientRect();
+  for (const id of ['clock', 'rest-line', 'next', 'stills', 'stage', 'rest-ctl']) {
+    const e = document.getElementById(id);
+    const r = e?.checkVisibility() && e.getBoundingClientRect();
+    if (r && r.height && Math.min(r.bottom, mine.bottom) - Math.max(r.top, mine.top) > 1 && Math.min(r.right, mine.right) - Math.max(r.left, mine.left) > 1) bad.push(`the question covers #${id}`);
+  }
   if (document.documentElement.scrollHeight > innerHeight + 1) bad.push('the page scrolls');
   const live = document.getElementById('live');
   if (live.scrollHeight > live.clientHeight + 1) bad.push(`the workout scrolls by ${live.scrollHeight - live.clientHeight}`);

@@ -108,8 +108,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   allows) the step up, each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
   the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
 - **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
-- **The push** (`drill.js`): short lines at the start, go, last set, rest, 10 seconds, too long and finish. Upbeat and direct.
-  It stops for the day once something hurts, and never argues with a lift being dropped. Our own words, nobody's catchphrases.
+- **No filler**: every spoken line is a fact or an instruction for the next thing to do, or it isn't said (first dry run, Dec 24, 2026; it had been a push, `drill.js`).
 
 ### The gym buddy (ADR 0038)
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
@@ -125,6 +124,13 @@ rest once there's breath. Talk over it any time.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
+
+### Knowing the limits (ADR 0081)
+- **A big step is named before it is taken**, whichever way the weight comes in: "40 is a big jump from 20. Take 22.5, or say 40 anyway."
+  The rule is `limits.js`, the question `limits-live.js`, its box `ask-ui.js`. `THEIR_CALL` is the one switch between warning and holding.
+- **Two easy sets** of calves or core, offered once a workout after the weight is settled, are the only sets the app adds.
+- **"Anything hurting?"** after Start (`hurt-ask.js`, `hurt.js`): the day changes to fit. The answer stays on the phone.
+- The days it must speak up on, and the ordinary ones it must stay quiet on: `test/strength/limits-cases.js`.
 
 ### The body map (ADR 0045)
 A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
@@ -154,7 +160,7 @@ Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
 next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
-`next-load.js`, `drill.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`next-load.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may

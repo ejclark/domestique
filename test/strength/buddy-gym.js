@@ -3,6 +3,7 @@
  * whose lines arrive word by word, and a stand-in for Claude. No network, no key, no real words from anyone.
  */
 import { Buddy } from '../../src/strength/buddy.js';
+import { buddyRequest } from '../../src/strength/buddy-claude.js';
 import { BuddyLog } from '../../src/strength/buddy-log.js';
 import { Echo } from '../../src/strength/buddy-echo.js';
 import { Session } from '../../src/strength/session.js';
@@ -20,7 +21,7 @@ export const WORKOUT = { name: 'Day T', items: [
 /** A Claude answer with every field. */
 export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false, ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
-export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null } = {}) {
+export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, named = false } = {}) {
   let t = at;
   const now = () => t;
   const spoken = []; // { at, text, cut }
@@ -45,8 +46,8 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
   const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });
   g.limits = limits;
   const b = new Buddy({
-    limits, hurt, session, name: workout.name, kit, voice, echo: new Echo({ now }), log, now, getKey: () => key, play,
-    ask: (k, body) => new Promise((ok) => { calls.push({ at: t, key: k, body }); due.push({ at: t + replyMs, go: () => ok(reply(body, calls.length)) }); }),
+    limits, hurt, session, name: workout.name, kit, voice, echo: new Echo({ now }), log, now, named, getKey: () => key, play,
+    ask: (k, turn) => new Promise((ok) => { const body = buddyRequest(turn); calls.push({ at: t, key: k, body }); due.push({ at: t + replyMs, go: () => ok(reply(body, calls.length)) }); }),
     onStart: () => play(session.start(t)), onStop: () => { g.stopped += 1; },
   });
   g.buddy = b;

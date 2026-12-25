@@ -51,7 +51,7 @@ export function nextTime(item, sets, kit) {
   const [rirLow] = RIR_FLOOR[ex.kind];
   const topAll = sets.every((s) => s.reps >= item.high);
   const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
-  const fewest = Math.min(...sets.map((s) => s.reps));
+  const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   // a starting guess that left 4 or more in the tank on every set was too light: that is what the guess is for

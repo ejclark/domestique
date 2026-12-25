@@ -26,6 +26,7 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
+  grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
   setup: 'Knees bent, back flat on the way down; palms forward.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides',
   up: 'curl both arms together until your forearms are nearly upright. Elbows at your sides, body still.',
@@ -37,6 +38,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => [],
+  fixedKit: () => floorDbs(),
   hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: dbInHand(j, 'near', { yaw: PALMS_UP }), far: dbInHand(j, 'far', { yaw: PALMS_UP }) }),
   cards: {
     setup: {

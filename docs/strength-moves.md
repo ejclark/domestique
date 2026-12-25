@@ -26,6 +26,7 @@ export default {
   id: 'rfe-split-squat', short: 'Split squat',   // name comes from library.js
   muscles: ['quads', 'glutes'],                    // lime; must be in the library's muscles/also
   tempo: { down: 2, up: 1 },                       // seconds; arrows and the loop use it
+  grip: 'One dumbbell in each hand, palms facing in.', // what the hands hold and which way the palms face; must match hold(). Optional beside it: bench, way (how the weights get up), sides, fixedKit: technique.js
   setup: 'Stand a long stride ... laces on the bench.', // 0 Set up caption
   depth: 'back knee just above the floor',         // 2 Bottom caption: "How deep: ..."
   up: 'push the floor away through the front heel and stand tall.', // 3 Up caption
@@ -78,11 +79,9 @@ floor so overhead arms clear the title; poses, arrows stay in pose units, cue
 Cue `at` is the label's top-left text position; it must stay inside the
 picture, below the title bar (y 32+), clear of other labels and the head.
 
-## Check it
+## Check it: the coach's words live in `src/strength/teaching/` (ADR 0078); a new lift needs an entry
 ```sh
 node --test test/strength/technique.test.js   # format, cues, geometry, colors
 node tools/strength/frames.mjs /tmp/<you> --only <lift-id> --thumb --morph
 ```
-Look at every PNG before pushing (LESSONS: look at the picture, not the test).
-The tests also pin: limbs keep length, hands and feet reach their marks, feet
-on the floor or a support, captions fit 5 lines.
+Look at every PNG before pushing. The tests also pin: limbs keep length, hands and feet reach marks, feet on the floor or a support, captions fit 5 lines.

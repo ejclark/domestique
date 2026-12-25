@@ -32,12 +32,14 @@
  *
  * Every mark is a figure.js primitive in a theme color.
  */
-import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, FLOOR, THICK } from './figure.js';
+import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, worn, FLOOR, THICK } from './figure.js';
 import { fromAbove } from './figure-views.js';
 import { gear, unmarked } from './rig.js';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
 export function delts(j, c = 'lime') {
+  const own = worn()?.muscle(j, 'delts', c);
+  if (own) return own;
   const toward = unit(sub(j.near.elbow, j.shoulder));
   return [{ k: 'circle', at: add(j.shoulder, mul(toward, 3)), r: 6.5, c }];
 }

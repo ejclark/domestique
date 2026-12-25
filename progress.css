@@ -44,3 +44,6 @@
 .st-lift .st-pg-form input { box-sizing: border-box; min-height: 48px; font: 600 18px var(--font-num); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--muted); background: var(--bg); color: var(--strong); }
 .st-lift .st-pg-form input[type="number"] { width: 6em; }
 .st-lift .st-pg-sets .st-pg-short { display: block; font: 600 14px var(--font-text); color: var(--muted); text-transform: none; }
+
+/* Left out until the owner says yes to it: delete this rule and both ways in are back. The screen still opens at #progress. */
+#progress-row, #sum-progress { display: none; }

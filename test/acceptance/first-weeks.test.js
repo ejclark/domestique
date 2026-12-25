@@ -67,7 +67,7 @@ test('Q: "Why is it short?" One line says so, and Plan settings has the way to a
   assert.ok(toText(v).includes(v.buildUp));
   assert.match(programView(see(7, fullWeek(0))).buildUp, /^Week 2 of 2/);
   for (const s of [see(14, [...fullWeek(0), ...fullWeek(1)]), see(0, [], { ease: false }), see(0, [], { days: 3 }), see(0, [], { pick: BONUS, pickAt: at(0) })]) assert.equal(programView(s).buildUp, '');
-  assert.match(programView(see(0, [], { was: 3 })).note.sub, /30 to 34 min each/, 'the plan is told at its full length');
+  assert.match(programView(see(0, [], { was: 3 })).note.sub, /39 to 42 min each/, 'the plan is told at its full length');
   assert.match(programView(see(0)).weekly, /biceps 7/, 'the sets of this week, not of the plan to come');
 });
 

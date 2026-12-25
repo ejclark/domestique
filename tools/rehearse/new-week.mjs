@@ -210,7 +210,7 @@ const scenarios = [
     const hard = await l.p.evaluate(HARD(rows));
     check(hard.biceps === 7 && hard.glutes === 11, `week 1 came to biceps ${hard.biceps}, glutes ${hard.glutes}: should be 7 and 11`);
     check(rows.every((r) => r.log.every((x) => x.go) && r.log.filter((x) => x.wait).length >= 4), 'a set lost its times');
-    if (await l.p.evaluate(`Boolean(document.getElementById('progress-row'))`)) { // Your progress, on the last day of the first week
+    if (await l.p.evaluate(`Boolean(document.getElementById('progress-row')?.offsetParent)`)) { // Your progress, on the last day of the first week
       await l.p.tap('#progress-row');
       await l.p.evaluate('rehearsal.run(1500)');
       const sheet = await l.p.evaluate(`document.getElementById('progress-sheet').innerText`);

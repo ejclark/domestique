@@ -91,12 +91,11 @@ test('a weight for a lift they name, in the words people use; what is not unders
   await g.wait(3);
   await g.say('30 on the row');
   await g.wait(3);
-  assert.match(g.last(), /^30 is a big jump from 20\./, 'and those very words do it');
-  await g.say('no');
+  assert.equal(weightOf(g, 'row'), 30, 'and those very words do it, though the coach just said them');
   await g.wait(9);
   await g.say('bump it up 5 pounds');
   await g.wait(3);
-  assert.match(g.last(), /Say 25 on the row to change it\.$/);
+  assert.match(g.last(), /Say 35 on the row to change it\.$/);
 });
 
 test('it never sends them under what the day planned, and names a hard part of the body once a workout', async () => {
@@ -111,4 +110,37 @@ test('it never sends them under what the day planned, and names a hard part of t
     if (g.session.phase === 'set') { g.play(g.session.done(g.now())); g.left(0); g.limits.take('no'); } else g.play(g.session.skipRest(g.now()));
   }
   assert.equal(g.session.limits.filter((x) => x.why === 'hard').length, 1);
+});
+
+test('on the laptop, where they may be on the phone: a bare answer counts right after the question, small talk never does', async () => {
+  const { HurtAsk } = await import('../../src/strength/hurt-ask.js');
+  const { memoryStorage } = await import('../../src/strength/store.js');
+  const start = async () => {
+    const workout = resolveDay('u4a', { kit });
+    let g;
+    const hurt = new HurtAsk({ storage: memoryStorage(), workout, kit, now: 1e6, onClose: ({ go }) => g.b.hurtDone(go) });
+    g = gym({ key: null, workout, superset: true, named: true, hurt });
+    await g.wait(8);
+    return { g, hurt };
+  };
+  for (const [line, open] of [['no', false], ['yeah sounds good', true], ['my back is killing this deal', true], ['coach, no', false]]) {
+    const { g, hurt } = await start();
+    await g.say(line);
+    assert.equal(hurt.open, open, line);
+    assert.deepEqual(hurt.hurts, {});
+  }
+  const { g } = await start();
+  await g.say('no');
+  await g.say('coach, ready');
+  await g.wait(30);
+  await g.say('coach, done');
+  await g.wait(12);
+  await g.say('coach, make it 40');
+  await g.wait(5);
+  assert.ok(g.limits.open);
+  await g.say('forty percent of the budget');
+  assert.ok(g.limits.open, 'the call goes on');
+  await g.say('40 anyway');
+  assert.equal(g.limits.open, null);
+  assert.equal(weightOf(g, 'row'), 40);
 });
