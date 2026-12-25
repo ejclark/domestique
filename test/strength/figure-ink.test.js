@@ -16,6 +16,7 @@ import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
+import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
 
@@ -112,7 +113,16 @@ test('the words beside the ink pictures are the teaching’s own, and the hand d
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.equal(feetWords(id), teachingFor(id).cues[0].say, id);
 });
 
-test('on a still, an arrow’s words are inside the frame and off the body, every lift', () => {
+test('an arrow’s words step off what is drawn, and stay put where there is room', () => {
+  const shaft = [{ k: 'line', pts: [[100, 60], [100, 100]], w: 6 }];
+  const box = [110, 70, 30, 27];
+  assert.deepEqual(placeWords(box, shaft, []), [110, 70]);
+  const wall = [{ k: 'line', pts: [[125, 20], [125, 170]], w: 8 }];
+  const [x] = placeWords(box, shaft, wall);
+  assert.ok(x >= 125 + 4 || x + 30 <= 125 - 4, `still on the wall, at ${x}`);
+});
+
+test('on a still, an arrow’s words are inside the frame, every lift', () => {
   for (const look of ['flat', 'ink']) {
     setLook(look);
     for (const m of all) for (const card of cardsOf(m)) {

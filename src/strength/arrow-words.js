@@ -23,7 +23,11 @@ function solid(prims) {
     else if (p.k === 'cap') run([p.a, p.b], p.w / 2);
     else if (p.k === 'poly') run([...p.pts, p.pts[0]], 0);
     else if (p.k === 'circle') out.push([...p.at, p.r]);
-    else if (p.k === 'rect') run([[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h], [p.x, p.y]], 0);
+    else if (p.k === 'text') { // words already placed: a band through their middle
+      const w = p.s.length * p.size * 0.6;
+      const x = p.at[0] - (p.anchor === 'end' ? w : p.anchor === 'middle' ? w / 2 : 0);
+      run([[x, p.at[1] - p.size * 0.36], [x + w, p.at[1] - p.size * 0.36]], p.size * 0.36);
+    } else if (p.k === 'rect') run([[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h], [p.x, p.y]], 0);
   }
   return out;
 }
@@ -46,9 +50,9 @@ export function placeWords([x0, y0, w, h], shaft, drawn) {
   const look = (x, y) => {
     const box = [x, y, w, h];
     const near = Math.min(...own.map((q) => off(q, box) - q[2]));
-    if (near > 16) return;
+    if (near > 60) return; // farther off, they belong to nothing
     const hits = others.filter((q) => off(q, box) < q[2] + GAP).length + own.filter((q) => off(q, box) < q[2] + GAP).length * 3;
-    const cost = hits * 30 + near * 2 + Math.hypot(x - x0, y - y0);
+    const cost = hits * 60 + near * 2 + Math.hypot(x - x0, y - y0);
     if (!best || cost < best.cost) best = { cost, at: [x, y] };
   };
   const inside = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
