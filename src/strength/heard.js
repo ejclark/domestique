@@ -172,6 +172,8 @@ export function parseHeard(text) {
   const alone = t.replace(/^(maybe|about|like|probably|just|id say|uh|say|i think)( (maybe|about|like|just))? /, '');
   const said = digits(alone);
   const n = num(/^\d{1,2}$/.test(said) ? said : alone);
+  const spare = /^ ?(?:maybe |about |probably |just )*([0-4]) more(?: maybe| i think| probably)?$/.exec(digits(t)); // "how many more did you have?"
+  if (spare) return { type: 'number', n: Number(spare[1]) };
   if (n !== null && !['a', 'to', 'too', 'for'].includes(alone)) return { type: 'number', n };
   return ['to', 'too', 'for'].includes(alone) ? { type: 'number', n: NUM[alone] } : null;
 }

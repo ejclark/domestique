@@ -139,6 +139,13 @@ export class Buddy {
     return this.hush || this.calm ? '' : push(when, this.session.log.length);
   }
 
+  /** The set ended while its own call was still being said: that line is history now. */
+  over() {
+    if (this.saying?.kind !== 'cue' || !this.voice.active()) return;
+    this.saying = null;
+    this.voice.cut();
+  }
+
   event(ev) {
     const t = this.now();
     if (ev.type === 'set-start' || ev.type === 'go') {
@@ -153,6 +160,7 @@ export class Buddy {
       if (ev.type === 'set-start') this.cue(() => `${W.setLine(step)} ${W.stopLine(step)} Say done when you finish.`);
       else this.cue(() => (told ? this.push(step.kind === 'work' && step.set === step.of && step.of > 1 ? 'last' : 'go').replace(/^(?!Go)/, 'Go! ').trim() : `Go. ${W.setLine(step)} ${W.stopLine(step)}`));
     } else if (ev.type === 'rest-start') {
+      this.over();
       const { next, step, sec } = ev;
       const gate = this.canHear && !this.seen.has(next.ex);
       const changed = this.loads[next.ex] !== next.weight;
@@ -170,6 +178,7 @@ export class Buddy {
       this.loads[ev.next.ex] = ev.next.weight;
       if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ sec: ev.sec, next: ev.next, gate: this.rest?.gate, move: ev.next.ex !== this.session.step.ex, load: changed ? W.loadSay(ev.next, this.kit) : '', push: this.push('ready') })));
     } else if (ev.type === 'ask-last') {
+      this.over();
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.cue(() => W.LAST_LINE);

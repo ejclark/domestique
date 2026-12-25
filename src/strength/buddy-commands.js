@@ -5,7 +5,7 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor } from './library.js';
 import { warmWeight } from './planner.js';
-import { repsAt, followSet } from './next-load.js';
+import { repsAt, followSet, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import * as W from './buddy-words.js';
 
@@ -45,7 +45,9 @@ export const commands = {
         return true;
       case 'number':
       case 'log':
-        if (s.phase === 'set') return cmd.type === 'number'; // counting reps out loud
+        // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
+        if (s.phase === 'set' && cmd.reps > 2 && t - this.setAt > 8000 && /\b(i|only|just|got|did)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set') return cmd.type === 'number';
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
         if (s.phase === 'ready') this.onStart();
@@ -206,11 +208,14 @@ export const commands = {
       this.raised.add(ex);
     }
     s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set), { now });
+    const did = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
+    const fits = !now && did?.ex === ex && did.kind === 'work' && did.rir != null && to !== step.weight;
+    if (fits) takeLoad(s, did, to);
     const next = now ? s.step : s.next;
     this.loads[ex] = next.ex === ex ? next.weight : to;
     this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to });
     const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
-    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.${warm}`;
+    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}`;
   },
 
   /** "I used 25": the set just done was really at that weight, so the sets to come follow it. @param {number} was @returns {string|null} */

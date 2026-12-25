@@ -103,7 +103,7 @@
   .st-lift #summary > #sum-up { font-size: 16px; }
   .st-lift #summary .st-facts .st-n { font-size: 26px; }
   .st-lift #summary > #again { grid-row: 5; min-height: 54px; }
-  .st-lift #summary > .st-lifts { grid-area: 1 / 2 / 6 / 3; align-self: stretch; contain: size; overflow-y: auto; font-size: 15px; }
+  .st-lift #summary > .st-lifts { grid-area: 1 / 2 / 6 / 3; align-self: stretch; contain: size; overflow-y: auto; overscroll-behavior: contain; font-size: 15px; padding-bottom: 32px; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); } /* fades out where there is more to scroll to */
   .st-lift #summary > .st-lifts li { padding: 5px 4px; line-height: 1.3; }
   .st-lift #summary > .st-lifts li:first-child { border-top: 0; }
   .st-facts .st-cell { padding: 4px 4px; }

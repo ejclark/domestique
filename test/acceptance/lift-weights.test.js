@@ -159,3 +159,39 @@ test('Q: Buttons only: the weight and reps I put right are what the next set and
   for (const [ex, [weight]] of Object.entries(real)) assert.deepEqual([item(next, ex).weight, item(next, ex).guess], [weight, false], ex);
   assert.deepEqual(buildSteps(next, { kit }).filter((x) => x.kind === 'work' && x.ex === 'curl').map((x) => x.weight), [10, 10]);
 });
+
+test('Q: "I got 8, not 10, and I never said done." Said at the end of the set it ends the set with 8; counting out loud does not', async () => {
+  const g = gym({ workout: easy, warmup: true, key: null });
+  await g.wait(12);
+  await toLift(g, 'db-bench');
+  for (let n = 0; n < 9 && !(g.session.phase === 'set' && g.session.step.kind === 'work'); n++) { await g.say(g.session.phase === 'set' ? 'done' : 'ready'); await g.wait(12); }
+  const sets = g.session.log.length;
+  for (const count of ['eight', 'I did two']) { await g.say(count); await g.wait(1); }
+  assert.equal(g.session.log.length, sets, 'still counting');
+  await g.say('I could only do 8');
+  const row = g.session.log.at(-1);
+  assert.deepEqual([g.session.log.length, row.ex, row.reps], [sets + 1, 'db-bench', 8]);
+  await g.wait(16);
+  await g.say('one more maybe');
+  await g.wait(4);
+  await g.say("let's go with 15");
+  await g.wait(6);
+  assert.equal(g.session.next.weight, 15);
+  assert.ok(g.session.next.reps > 8, 'a lighter weight, so more reps');
+  assert.match(g.last(), /15 pounds each hand\. Aim for \d+/);
+  assert.equal(g.session.log.at(-1).rir, 1, 'the coach asks "how many more did you have?", so "one more" answers it');
+});
+
+test('Q: "Why is it still saying Go, I just finished?" A call still being said when the set ends is cut', async () => {
+  const g = gym({ workout: easy, warmup: true, key: null });
+  await g.wait(12);
+  await g.say('ready');
+  await g.wait(1);
+  let cuts = 0;
+  const { buddy } = g;
+  buddy.voice = { say() {}, cut: () => { cuts += 1; }, active: () => cuts === 0 };
+  buddy.saying = { kind: 'cue', text: 'Go. Set 1 of 3.' };
+  buddy.play(g.session.done(g.now()));
+  assert.equal(cuts, 1);
+  assert.doesNotMatch(String(buddy.saying?.text ?? ''), /^Go/);
+});
