@@ -7,7 +7,7 @@ button { font: inherit; color: inherit; background: none; border: 0; box-shadow:
 ol { list-style: none; padding: 0; }
 
 #room { position: relative; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto var(--under); isolation: isolate; --glow: var(--accent); --on: .34; --day: 34%; }
-#room[data-light="lift"] { --glow: var(--lift); --on: .8; --day: 66%; }
+#room[data-light="lift"] { --glow: var(--lift); --on: .62; --day: 27%; }
 #room[data-light="go"] { --glow: var(--ok); --on: .5; --day: 40%; }
 #room[data-light="act"] { --glow: var(--warn); --on: .5; --day: 46%; }
 
@@ -18,31 +18,34 @@ ol { list-style: none; padding: 0; }
 
 #above { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: calc(3 * var(--u)); min-height: 0; padding: calc(5 * var(--u)) var(--edge-x) 0; }
 #words { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: calc(4.6 * var(--u)); position: relative; z-index: 1; }
-#words:has(> .num:last-child), #words:has(> .pick), #words:has(> .strip) { padding-bottom: 0; }
+#words:has(> .num:last-child), #words:has(> .pick), #words:has(> .others) { padding-bottom: 0; }
 
-/* The figure's place: a box as wide as the ring of reps, its feet on the line */
+/* The figure's place: a square, its feet on the line */
 #stands { position: relative; flex: none; width: var(--box); height: var(--box); }
 .alone #stands { display: none; }
 [data-id="weight"] #stands { width: calc(88 * var(--u)); }
 #body { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; transition: opacity .3s; --s: min(calc(63 * var(--u) / var(--h, 1)), calc(var(--box) / var(--w, 1))); --fig-ghost: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
 #body .fig { display: block; flex: none; width: calc(var(--s) * var(--w)); height: calc(var(--s) * var(--h)); overflow: visible; }
-#body.dim, .strip.told li:not(.now) { --strong: color-mix(in srgb, var(--muted) 78%, var(--bg)); --mark-lime: color-mix(in srgb, var(--ok) 52%, var(--bg)); --text: color-mix(in srgb, var(--muted) 70%, var(--bg)); }
+#body.dim { --strong: color-mix(in srgb, var(--muted) 78%, var(--bg)); --mark-lime: color-mix(in srgb, var(--ok) 52%, var(--bg)); --text: color-mix(in srgb, var(--muted) 70%, var(--bg)); }
 #body.dim .fig { --muted: color-mix(in srgb, var(--rule) 30%, var(--bg)); }
 #body.back { --strong: color-mix(in srgb, var(--ok) 26%, color-mix(in srgb, var(--muted) 70%, var(--bg))); --mark-lime: var(--ok); --text: var(--strong); } #body.back .fig { --muted: color-mix(in srgb, var(--rule) 40%, var(--bg)); }
+/* In a set the muscles glow with the load: low standing tall, full at the bottom */
+[data-phase="set"] #body { --mark-lime: color-mix(in srgb, var(--ok) calc(34% + 66% * var(--work, 1)), var(--muted)); }
 /* What a guideline points at */
 .mk { fill: none; stroke: var(--mark-cyan); stroke-width: 2.2; }
 .mk.ring { stroke-width: 2.6; }
 #body[data-lit~="ring"] .mk.ring, #body[data-lit~="plumb"] .mk:not(.ring) { stroke: var(--strong); stroke-width: 3.6; }
-#body[data-lit~="depth"] [stroke-dasharray]:not(.mk) { stroke: var(--strong); stroke-width: 3.6; }
+#body[data-lit~="depth"] [stroke-dasharray]:not(.mk) { stroke: var(--strong); stroke-width: 2.8; }
 
 /* The sun: under the floor when a rest starts, up when it is time to go. Its colour is the room's */
 #sky { position: absolute; inset: calc(-4 * var(--u)) -20% 0; overflow: hidden; }
 #sun { --up: 0; position: absolute; left: 50%; bottom: calc(6% * 1); width: calc(.85 * var(--box)); aspect-ratio: 1; margin-left: calc(-.425 * var(--box)); border-radius: 50%; background: linear-gradient(to top, color-mix(in srgb, var(--glow) calc(var(--day) * .16), var(--bg)), color-mix(in srgb, var(--glow) var(--day), var(--bg)) 94%); transform: translateY(calc((1 - var(--up)) * 108%)); }
-#ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; overflow: visible; }
-#ring .bed { stroke: var(--track); stroke-width: 3.2; }
-#ring .lit { stroke: var(--strong); stroke-width: 3.8; stroke-dasharray: 1 2; stroke-dashoffset: 1; visibility: hidden; }
-#ring .lit.on { visibility: visible; }
-[data-phase="finished"] #ring .lit { stroke: var(--ok); transition: stroke .16s calc(var(--k) * 22ms); }
+[data-phase="finished"] 
+/* In a set the lifter is the biggest thing and the count stands beside it, about half as tall */
+[data-id="set"], [data-id="finished"] { --box: calc(92 * var(--u)); }
+[data-id="set"] #stands, [data-id="finished"] #stands { height: calc(73 * var(--u)); }
+[data-id="set"] #body, [data-id="finished"] #body { --s: min(calc(70 * var(--u) / var(--h, 1)), calc(var(--box) / var(--w, 1))); }
+[data-id="set"] #sun, [data-id="finished"] #sun { width: calc(66 * var(--u)); margin-left: calc(-33 * var(--u)); }
 
 /* The dumbbells */
 .kit { display: block; width: 100%; height: calc(60 * var(--u)); fill: var(--strong); }
@@ -55,7 +58,7 @@ ol { list-style: none; padding: 0; }
 .kit .arrow { fill: none; stroke: var(--muted); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The floor is polished: what stands on it shows faintly under the line */
-.num svg, #body .fig, .strip .fig { -webkit-box-reflect: below calc(1.4 * var(--u)) linear-gradient(transparent 88%, rgb(0 0 0 / .2)); }
+.num svg, #body .fig, .others .fig { -webkit-box-reflect: below calc(1.4 * var(--u)) linear-gradient(transparent 88%, rgb(0 0 0 / .2)); }
 .num.weigh svg { -webkit-box-reflect: unset; }
 
 /* Words */
@@ -97,54 +100,54 @@ h1 { font: 700 calc(15.5 * var(--u))/.9 var(--font-num); letter-spacing: -.045em
 .num.weigh { --f: calc(37 * var(--u)); }
 .num.mid { --f: calc(50 * var(--u)); }
 [data-id="time"] .num, [data-id="soon"] .num { --f: calc(41 * var(--u)); }
+[data-id="set"] .num, [data-id="finished"] .num { --f: calc(46 * var(--u)); }
 
 .pick { display: flex; justify-content: space-between; margin-left: -.4vw; }
 .pick1 { flex: 0 1 calc(27 * var(--u)); font: 700 calc(33 * var(--u))/.7em var(--font-num) !important; height: calc(31 * var(--u)); display: flex; align-items: flex-end; color: var(--strong); letter-spacing: -.04em; }
 .pick1 i { font-style: normal; font-size: .5em; align-self: center; color: var(--muted); }
 .pick1:hover, .pick1:focus-visible { color: var(--accent); }
 
-/* A new lift: its stills in a row on the line */
-.head { display: flex; align-items: flex-start; gap: calc(6 * var(--u)); margin-bottom: auto; }
-.head > * { flex: none; }
-.head > :last-child { flex: 1 1 0; min-width: 0; }
-.head .clk { margin-bottom: 0; }
-.head .gear { margin-top: calc(-.6 * var(--u)); }
-.timed { flex-wrap: wrap; align-items: flex-end; gap: calc(4.4 * var(--u)) calc(6 * var(--u)); }
-.timed .clk { font-size: calc(15.4 * var(--u)); line-height: .74; }
-.timed .how { margin-top: calc(1 * var(--u)); font-size: calc(4.1 * var(--u)); }
-.timed ~ .strip p { font-size: calc(4.1 * var(--u)); line-height: 1.1; margin-bottom: calc(.8 * var(--u)); }
-.timed > :last-child { flex: 1 1 100%; }
-.timed h1 { font-size: calc(13.4 * var(--u)); line-height: .74; padding-bottom: .02em; }
-.timed ~ .strip { --s: min(calc(31.5 * var(--u) / var(--w)), calc(46 * var(--u) / var(--h))); }
-.strip { display: grid; grid-template-rows: auto auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 calc(3 * var(--u)); --s: min(calc(38 * var(--u) / var(--w)), calc(46 * var(--u) / var(--h))); }
-.strip li { display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-items: center; }
-.strip p { font: 700 calc(4.3 * var(--u))/1.14 var(--font-text); letter-spacing: -.01em; color: var(--strong); display: flex; gap: calc(1.4 * var(--u)); justify-self: stretch; margin-bottom: calc(2 * var(--u)); transition: color .2s; text-wrap: balance; }
-.strip b { font: 700 calc(9.4 * var(--u))/.95 var(--font-num); color: var(--mark-cyan); }
-.strip.told li:not(.now) p { color: var(--muted); } .strip.told li:not(.now) b { opacity: .5; }
-.strip .fig { display: block; align-self: center; width: calc(var(--s) * var(--w)); height: calc(var(--s) * var(--h)); overflow: visible; }
+/* A new lift: one still leads, on the line with its words over it; the others stand small on the same line */
+[data-id="lesson"] #stands { --box: calc(76 * var(--u)); --tall: calc(55 * var(--u)); height: calc(74 * var(--u)); }
+[data-id="lesson"] #body { --s: min(calc(var(--tall) / var(--h, 1)), calc(var(--box) / var(--w, 1))); }
+#cap p { position: absolute; inset: calc(.4 * var(--u)) 0 auto; display: flex; align-items: flex-start; gap: calc(2.4 * var(--u)); font: 700 calc(7.4 * var(--u))/1.06 var(--font-num); letter-spacing: -.03em; color: var(--strong); text-wrap: balance; }
+#cap b { font-size: 2.06em; line-height: .78; margin-top: .06em; color: var(--mark-cyan); }
+.top { display: flex; align-items: flex-end; gap: calc(3 * var(--u)); }
+.top .clk { margin-bottom: 0; }
+h2 { font: 700 calc(6.4 * var(--u))/.94 var(--font-num); letter-spacing: -.03em; color: var(--strong); max-width: 6ch; }
+[data-id="lesson"] #words > .gear { font-size: calc(7 * var(--u)); line-height: 1.08; margin-top: calc(4.4 * var(--u)); max-width: 19ch; }
+[data-id="lesson"] #words > .dose { font-size: calc(5 * var(--u)); color: var(--strong); margin-top: calc(2.2 * var(--u)); }
+[data-id="lesson"] #words > .how { font-size: calc(4.1 * var(--u)); line-height: 1.2; margin-top: calc(.6 * var(--u)); text-wrap: balance; }
+.others { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: calc(2 * var(--u)); --s: min(calc(22 * var(--u) / var(--w)), calc(22 * var(--u) / var(--h))); }
+.others .fig { --text: color-mix(in srgb, var(--muted) 80%, var(--bg)); --mark-lime: color-mix(in srgb, var(--ok) 66%, var(--bg)); }
+.others button { display: flex; align-items: flex-start; gap: calc(1 * var(--u)); --strong: color-mix(in srgb, var(--text) 74%, var(--bg)); }
+.others b { font: 700 calc(4.8 * var(--u))/.8 var(--font-num); color: var(--mark-cyan); }
+.others .fig { display: block; flex: none; width: calc(var(--s) * var(--w)); height: calc(var(--s) * var(--h)); overflow: visible; }
 
 /* The end: chalk on the wall */
-[data-id="end"] #words { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: calc(8 * var(--u)); padding-bottom: 0; }
+[data-id="end"] #words { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: calc(4 * var(--u)); padding-bottom: 0; }
 .sum { flex: none; }
 .wall { display: grid; gap: calc(1.2 * var(--u)); padding-bottom: calc(4.6 * var(--u)); }
-.wall li { display: grid; grid-template-columns: calc(30 * var(--u)) calc(53 * var(--u)) calc(13 * var(--u)); align-items: center; font: 600 calc(4.3 * var(--u))/1 var(--font-text); color: var(--strong); }
+.wall li { display: grid; grid-template-columns: calc(26 * var(--u)) auto calc(27 * var(--u)); align-items: center; column-gap: calc(2 * var(--u)); font: 600 calc(4.3 * var(--u))/1 var(--font-text); color: var(--strong); }
 .wall li.first:not(:first-child) { margin-top: calc(3 * var(--u)); }
-.wall b { font: 700 calc(4.8 * var(--u))/1 var(--font-num); letter-spacing: -.02em; }
-.wall i { font-style: normal; text-align: right; color: var(--text); white-space: nowrap; }
-.tally { height: calc(9.8 * var(--u)); width: calc(9.8 * var(--u) * var(--w) / 62); }
+.wall b { font: 700 calc(4.6 * var(--u))/1 var(--font-num); letter-spacing: -.02em; }
+.wall i { font-style: normal; font-size: calc(5 * var(--u)); color: var(--text); white-space: nowrap; }
+.wall em { font: 700 calc(6.6 * var(--u))/1 var(--font-num); letter-spacing: -.03em; color: var(--strong); display: inline-block; min-width: 1.15em; text-align: right; }
+.tally { --t: min(8.4 * var(--u), 41 * var(--u) * 62 / (var(--reps) * 24 + 16)); height: calc(var(--t)); width: calc(var(--t) * var(--w) / 62); }
 .tally .did { fill: var(--strong); } .tally .not { fill: color-mix(in srgb, var(--muted) 34%, var(--bg)); } .tally .cut { fill: var(--ok); }
 
-/* The line: only ever the floor */
-#floor { margin: 0 var(--edge-x); height: max(4px, calc(.8 * var(--u))); border-radius: 99px; background: color-mix(in srgb, var(--glow) 62%, var(--bg)); transition: background .35s; }
+/* The line is the floor; in a rest it also drains, so how much is left can be seen from anywhere */
+#floor { margin: 0 var(--edge-x); height: max(4px, calc(.8 * var(--u))); border-radius: 99px; background: color-mix(in srgb, var(--muted) 34%, var(--bg)); overflow: hidden; }
+#floor i { display: block; height: 100%; background: color-mix(in srgb, var(--glow) 78%, var(--bg)); transform-origin: 0 50%; }
 
 /* Under the line */
 #below { display: flex; align-items: center; gap: calc(3 * var(--u)); padding: 0 var(--edge-x); font: 600 max(15px, calc(3.6 * var(--u)))/1.2 var(--font-text); }
 #act { flex: 1 1 auto; display: flex; align-items: center; gap: calc(2 * var(--u)); min-width: 0; }
-#act small { font: 500 1em/1.2 var(--font-text); color: var(--muted); white-space: nowrap; }
+#act small { font: 500 1em/1.2 var(--font-text); color: var(--text); white-space: nowrap; }
 #ends { display: flex; align-items: center; gap: calc(1.6 * var(--u)); color: var(--text); font-variant-numeric: tabular-nums; }
 #ends p { white-space: nowrap; }
-#ends i { font-style: normal; color: var(--warn); margin-left: .3em; }
-.choice #ends p { color: var(--warn); }
+#ends i { font-style: normal; color: var(--strong); margin-left: .3em; }
+.choice #ends p { color: var(--muted); }
 .choice #act [data-do="show"], .choice #act [data-open="left"], .choice #act small { display: none; }
 #tools { display: flex; gap: calc(1 * var(--u)); margin-right: calc(-1.2 * var(--u)); }
 #tools:empty { display: none; }
@@ -166,11 +169,16 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   #stands, [data-id="weight"] #stands { width: var(--box); height: var(--box); align-self: center; }
   #body { --s: min(calc(.86 * var(--box) / var(--h, 1)), calc(var(--box) / var(--w, 1))); }
   [data-id="weight"] #stands { height: 32dvh; }
+  [data-id="set"], [data-id="finished"] { --box: min(calc(100dvw - 60px), 39dvh); }
+  [data-id="set"] #stands, [data-id="finished"] #stands { height: var(--box); }
+  [data-id="set"] #body, [data-id="finished"] #body { --s: min(calc(.9 * var(--box) / var(--h, 1)), calc(var(--box) / var(--w, 1))); }
+  [data-id="set"] #sun, [data-id="finished"] #sun { width: calc(.85 * var(--box)); margin-left: calc(-.425 * var(--box)); }
   .kit { height: 32dvh; }
   .kick { font-size: 20px; margin-bottom: 12px; }
   .clk { font-size: calc(19 * var(--u)); } .clk small { font-size: 18px; }
   .cue { font-size: calc(10 * var(--u)); max-width: none; } .cue.long { font-size: calc(9.4 * var(--u)); max-width: none; }
   .talk { font-size: calc(8.6 * var(--u)); }
+  [data-id="time"] .same.long { font-size: calc(5.7 * var(--u)); max-width: none; }
   .q:not(.talk) { font-size: 18px; }
   .ask { font-size: calc(10.5 * var(--u)); }
   .gear { font-size: calc(6.2 * var(--u)); margin-top: 10px; }
@@ -183,19 +191,20 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   #room:not(.alone) .num svg { -webkit-box-reflect: unset; }
   .dose + .num, .how + .num { margin-top: calc(4 * var(--u)); }
   .pick { margin: 0; } .pick1 { flex: 0 1 auto; min-width: 48px; font-size: calc(21 * var(--u)) !important; }
-  .head { flex-wrap: wrap; gap: calc(3 * var(--u)) calc(5 * var(--u)); }
-  .head > :last-child { flex: 1 1 100%; }
-  .head h1 { font-size: calc(13 * var(--u)); }
-  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; grid-template-rows: repeat(4, auto); --s: min(calc(35 * var(--u) / var(--w)), calc(33 * var(--u) / var(--h))) !important; }
-  .timed .clk { font-size: calc(15.4 * var(--u)); } .timed { gap: calc(4 * var(--u)); } .timed h1 { font-size: calc(12 * var(--u)); } .timed .how { font-size: 16px; }
-  .strip p, .timed ~ .strip p { font-size: 17px; line-height: 1.12; gap: 7px; margin: 10px 0 2px; } .strip b { font-size: 32px; }
-  .strip li:nth-child(-n+2) .fig { -webkit-box-reflect: unset; }
+  [data-id="lesson"] #stands { --tall: calc(26 * 1dvh); width: 100%; height: calc(var(--tall) + 58px); align-self: stretch; --box: calc(100dvw - 60px); }
+  #cap p { font-size: 25px; gap: 10px; }
+  h2 { font-size: calc(7.4 * var(--u)); }
+  [data-id="lesson"] #words > .gear { font-size: 25px; margin-top: 14px; max-width: none; }
+  [data-id="lesson"] #words > .dose { font-size: 19px; margin-top: 10px; }
+  [data-id="lesson"] #words > .how { font-size: 17px; margin-top: 4px; }
+  .others { padding-top: 12px; --s: min(calc(24dvw / var(--w)), calc(12dvh / var(--h))); } .others b { font-size: 20px; } .others button { gap: 4px; }
+  .others .fig { -webkit-box-reflect: unset !important; }
   [data-id="end"] #words { flex-direction: column; align-items: stretch; gap: 26px; }
   .sum { order: 2; } .wall { gap: 14px; padding: 0; }
-  .wall li { grid-template-columns: 1fr auto; row-gap: 8px; font-size: 17px; }
+  .wall li { grid-template-columns: 1fr auto; row-gap: 8px; font-size: 17px; } .wall i { font-size: 18px; } .wall em { font-size: 23px; }
   .wall li:not(.first) b { display: none; } .wall li:not(.first) { grid-template-columns: 1fr auto; }
   .wall b { grid-column: 1 / 3; font-size: 19px; }
-  .tally { height: 34px; width: calc(34px * var(--w) / 62); }
+  .tally { --t: min(30px, 200px * 62 / (var(--reps) * 24 + 16)); }
   #below { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; gap: 10px 8px; font-size: 17px; }
   #act { grid-area: 1 / 1 / 2 / 3; min-height: 48px; gap: 8px; }
   #ends { grid-area: 2 / 1; flex-wrap: wrap; gap: 8px 6px; }

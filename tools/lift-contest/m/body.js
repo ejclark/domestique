@@ -1,10 +1,10 @@
 /**
  * What stands on the line: the figure in the smallest frame that holds the whole lift, the marks its guidelines ask for,
- * the ring of reps, and the tally at the end. No lift is named here: a mark comes from a guideline's own words.
+ * and the tally at the end. No lift is named here: a mark comes from a guideline's own words.
  */
 import { figure } from '../core.js';
 import { moveFor } from '../../../src/strength/technique.js';
-import { jointsOf, toCard } from '../../../src/strength/card.js';
+import { jointsOf, toCard, setupCards } from '../../../src/strength/card.js';
 
 /** A guideline's words to the mark that shows it. depth = the move's own line; ring = round a joint; plumb = straight up from a joint. */
 const MARKS = [
@@ -17,6 +17,9 @@ export const marksOf = (...says) => Object.assign({}, ...says.map((s) => MARKS.f
 
 /** Where to draw a still: at the start of a rep the card's own arrow says "go down", which isn't what the still asks. */
 export const placeOf = (still) => (still.hold?.t === 0 ? 0 : still.at);
+
+/** The move's own pictures of getting into place, in order, or none when it has one set-up card. The last card is the start itself. */
+export const wayIn = (ex) => setupCards(moveFor(ex)).slice(0, -1);
 
 const r1 = (n) => Math.round(n * 10) / 10;
 function overlay(ex, at, m) {
@@ -37,7 +40,7 @@ export function frameOf(ex, stills) {
   probe.style.cssText = 'position:absolute;visibility:hidden;width:200px';
   document.body.append(probe);
   let [l, t, r, b] = [200, 200, 0, 0];
-  for (const at of [0, 0.25, 0.5, 0.75, 1, ...stills.map((s) => s.at)]) {
+  for (const at of [0, 0.25, 0.5, 0.75, 1, ...wayIn(ex), ...stills.map((s) => s.at)]) {
     probe.innerHTML = figure(ex, at, { floor: false });
     for (const el of probe.querySelectorAll('svg > *')) {
       if (/--bg/.test(el.getAttribute('stroke') + el.getAttribute('fill'))) continue; // the dark edge round a limb is no part of the body
@@ -54,18 +57,6 @@ export function bodyAt(ex, at, f, marks = null) {
   return figure(ex, at, { floor: false, marks: Boolean(marks?.depth) })
     .replace(/viewBox="[^"]*"/, `viewBox="${f.x} ${f.y} ${f.w} ${f.h}"`)
     .replace('</svg>', `${marks ? overlay(ex, at, marks) : ''}</svg>`);
-}
-
-/** n reps round the sun, open at the ground. Each piece is 1 long, so a dash shows how much of a rep is done. */
-export function ring(n, R = 97) {
-  const [from, sweep] = [-232, 284];
-  const gap = Math.min(6, sweep / n / 3.4);
-  const p = (a) => `${r1(R * Math.cos((a * Math.PI) / 180))} ${r1(R * Math.sin((a * Math.PI) / 180))}`;
-  return Array.from({ length: n }, (_, k) => {
-    const [a, b] = [from + (sweep / n) * k + gap / 2, from + (sweep / n) * (k + 1) - gap / 2];
-    const d = `M${p(a)}A${R} ${R} 0 0 1 ${p(b)}`;
-    return `<path class="bed" d="${d}"/><path class="lit" pathLength="1" style="--k:${k}" d="${d}"/>`;
-  }).join('');
 }
 
 const PITCH = 24;

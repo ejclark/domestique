@@ -35,7 +35,7 @@ export const LIFT = {
     family: 'bench', name: 'Bench press', long: 'Dumbbell bench press',
     hold: 'One dumbbell in each hand. Palms face your feet.',
     stills: [
-      { at: 'setup-2', say: 'Kick each knee up', hold: null }, // the way in: nothing to stop at in the rep
+      { at: 'setup-2', say: 'From your thighs, kick them up', hold: null }, // the way in: nothing to stop at in the rep
       { at: 'start', say: 'Shoulder blades back and down', hold: { t: 0, way: 'out' } },
       { at: 'bottom', say: 'Lower beside your mid-chest', hold: { t: 1, way: 'out' } },
       { at: 0.45, say: 'Finish over your shoulders', hold: { t: 0.45, way: 'back' } },

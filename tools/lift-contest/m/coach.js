@@ -1,8 +1,11 @@
-/** What the coach says and when. In a set: numbers, "last one", and in the first set of a new lift two cues, each at the far stop. */
+/** What the coach says and when. In a set: numbers, "one more", and in the first set of a new lift two cues, each at the far stop. */
 import { FAMILY, LIFT } from '../content.js';
-import { ifShorter, timeOf, plural, many, kindOf, lastOf } from './words.js';
+import { offer, doneBy, timeOf, plural, many, kindOf, lastOf, quicker, QUICKER } from './words.js';
 
 const pickUp = (v) => FAMILY[v.lift.family].pickUp;
+
+/** The set-up's still lines, so the screen can follow the coach. */
+export const stillLine = (s) => `${s.say}.`;
 
 /** What comes next, said when it comes on screen. */
 export function tellNext(v, w) {
@@ -15,13 +18,14 @@ export function tellNext(v, w) {
     teach(v, w);
   } else {
     if (kind === 'weight') w.say(v.gear);
-    w.say(last || (kind === 'again' ? 'Same again.' : `${plural(v.ahead.reps, 'rep')}.`));
-    if (v.stage === 'new' && v.step.new) w.say('No stops this time.');
+    const again = quicker(v, w) ? QUICKER : 'Same again.';
+    w.say(last || (kind === 'again' ? again : `${plural(v.ahead.reps, 'rep')}.`));
+    if (last && quicker(v, w)) w.say(QUICKER);
   }
 }
 /** The way in to a lift, as much as the lifter still needs. */
 function teach(v, w) {
-  if (v.stage === 'new') { w.say(v.lift.hold); for (const s of v.stills) w.say(`${s.say}.`); }
+  if (v.stage === 'new') { w.say(v.lift.hold); for (const s of v.stills) w.say(stillLine(s)); }
   if (v.stage === 'getting') w.say(`${v.lift.first}.`);
 }
 
@@ -38,7 +42,7 @@ export function events(e, w) {
     hold: () => { // cue two on the first rep, cue three on the second: said at the far stop, done before the next number
       if (w.slow() && v.dir === 'bottom' && e.rep <= 2 && v.cues[e.rep]) w.say(`${v.cues[e.rep]}.`, cut);
     },
-    rep: () => { if (e.n < e.of) w.say(e.n === e.of - 1 ? `${e.n}. Last one.` : String(e.n), cut); },
+    rep: () => { if (e.n < e.of) w.say(e.n === e.of - 1 ? `${e.n}. One more.` : String(e.n), cut); },
     finished: () => w.say(`${v.target}. That’s the set.`, cut),
     'still-there': () => w.say('Say, coach, done, to start your rest.'),
     rest: () => { w.say('Rest.', cut); if (v.askLeft) w.say(`How many more ${many(LIFT[v.step.ex].name)} could you have done?`); },
@@ -48,9 +52,9 @@ export function events(e, w) {
     },
     waiting: () => w.say('Rest is over. Say, coach, ready.'),
     'ready-early': () => w.say(`Good. We start in ${v.restLeft} seconds.`, cut),
-    behind: () => w.say(`${e.min} minutes behind. Shorter rests, done by ${timeOf(v, ifShorter(w))}. Or keep going, ${v.finishWall}.`),
+    behind: () => w.say(`${offer(w).min} minutes behind. Shorter rests, done by ${timeOf(v, offer(w).shorter)}. Or keep going, ${timeOf(v, offer(w).keep)}.`),
     answer: () => w.say(e.a, cut),
-    settled: () => w.say(`${e.how === 'shorter' ? 'Shorter rests' : 'Same rests'}. Done by ${v.finishWall}.`, cut),
+    settled: () => w.say(`${e.how === 'shorter' ? 'Shorter rests' : 'Same rests'}. Done by ${timeOf(v, doneBy(w))}.`, cut),
     end: () => w.say(`${v.setsDone === v.setsTotal ? 'That was the last set' : 'Stopped'}. ${plural(v.setsDone, 'set')} done.`, cut),
   }[e.type] ?? (() => {}))();
 }
