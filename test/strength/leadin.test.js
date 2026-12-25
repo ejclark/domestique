@@ -109,6 +109,15 @@ test('a weight\'s mark goes where it is drawn, and no hand closes on nothing: ev
   }
 });
 
+test('a hand that holds you up stays where it was put, until the rep starts (two readers saw the row\'s slide off the bench)', () => {
+  for (const [id, from] of [['row', 1], ['kickback', 1], ['calf-raise', 2]]) {
+    const at = wayOf(fromStart(MOVES[id]))[0].frames.filter((f) => f.at >= from).map((f) => f.j.far.wrist);
+    // under a third of a hand's length can't be seen; the row slid a whole one (10)
+    const slid = Math.max(...at.map((p) => Math.hypot(p[0] - at.at(-1)[0], p[1] - at.at(-1)[1])));
+    assert.ok(slid < 3, `${id}: the free hand slides ${slid.toFixed(1)}`);
+  }
+});
+
 test('controls: the untouched clips pass', () => {
   for (const id of ['db-bench', 'goblet-squat', 'ez-curl']) assert.deepEqual([...planted(id, (f) => f)], [], id);
 });

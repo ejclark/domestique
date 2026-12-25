@@ -75,7 +75,7 @@ const besideBench = (draw, { left } = {}) => (move) => {
       // the right foot well back: the hand goes down first, so nothing tips over
       ...(left ? [{ pose: { ...start, hip: [74, 104], lean: 85, legs: first.legs, arms: { near: arm([132, 146], 1), far: start.arms.far } }, say: 'Bend at the hips and put your left hand on the bench', hold: none, kit: () => draw(at) }] : []),
       { pose: { ...start, arms: { near: arm(add(shoulder, [2, 54]), 1), far: start.arms.far } }, say: left ? 'Put your left knee on the bench too, back flat' : 'Put your left hand and left knee on the bench, back flat', hold: none, kit: () => draw(at) },
-      { pose: { ...reach, legs: { near: start.legs.near, far: reach.legs.far } }, say: 'Bend your right knee, take the dumbbell in your right hand, palm facing in', hold: (j) => ({ near: draw(j.near.wrist), far: [] }) },
+      { pose: { ...reach, legs: { near: start.legs.near, far: reach.legs.far }, arms: { near: reach.arms.near, far: start.arms.far } }, say: 'Bend your right knee, take the dumbbell in your right hand, palm facing in', hold: (j) => ({ near: draw(j.near.wrist), far: [] }) },
     ],
   };
 };
