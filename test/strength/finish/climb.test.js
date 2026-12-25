@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { climbView, worth } from '../../../src/strength/finish/climb.js';
-import { finishScene, layout, topOf } from '../../../src/strength/finish/scene.js';
+import { finishScene, layout, steps, topOf } from '../../../src/strength/finish/scene.js';
+import { grew, starts } from '../../../src/strength/finish/grew.js';
 import { forLifter, growthOf, WEEK_SETS, MONTHS3 } from '../../../src/strength/finish/growth.js';
 
 // a made-up lifter
@@ -85,10 +86,42 @@ test('the page: one scale from January to February, ending where he stands', () 
   assert.equal(topOf(0), 40); assert.equal(topOf(0.06), topOf(0.33)); assert.equal(topOf(0.55), 60);
   const end = T0 + 62 * DAY, v = climbView([bench(0, 30, 10), bench(20, 35, 10)]), l = layout(v, end);
   assert.ok(l.now > l.then && l.now < l.x(end)); assert.ok(l.y(0.1) < l.y(0));
-  const draw = (rows) => finishScene({ view: climbView(rows), end, name: 'A <day>', lifts: [], next: null, body: { then: 'x', now: 'y' } });
+  const draw = (rows) => finishScene({ view: climbView(rows), end, name: 'A <day>', grown: [], next: null, body: { then: 'x', now: 'y' } });
   assert.match(draw([bench(0, 30, 10), bench(20, 35, 10)]), /Lifting about 17% more/);
   assert.match(draw([bench(0, 30, 10)]), /Day one is in/); assert.doesNotMatch(draw([bench(0, 30, 10)]), /%/);
-  assert.match(draw([bench(0, 30, 10), bench(3, 30, 10)]), /Level with day one/);
+  assert.match(draw([bench(0, 30, 10), bench(3, 30, 10)]), /2 workouts in.*about level with day one/);
   assert.match(draw([bench(0, 30, 10), bench(30, 35, 10)]), /Good to see you back/);
   assert.match(draw([bench(0, 30, 10)]), /A &lt;day&gt;/);
+});
+
+test('What grew most? The weight when it went up, day one to today', () => {
+  assert.deepEqual(grew([bench(0, 20, 10), bench(3, 25, 10), bench(6, 30, 9)]), [{ ex: 'db-bench', unit: 'lb', from: 20, to: 30 }]);
+  assert.deepEqual(grew([bench(0, 20, 10), bench(3, 20, 12)]), [{ ex: 'db-bench', unit: 'reps', from: 10, to: 12 }], 'the reps when it did not');
+  assert.deepEqual(grew([bench(0, 20, 10), bench(3, 20, 11)]), [], 'one rep more is a good day, not growth');
+  assert.deepEqual(grew([bench(0, 20, 10)]), [], 'nothing to hold a first day against');
+});
+
+test('a try at a heavier dumbbell doesn’t count, nor a first time that was light on purpose', () => {
+  assert.deepEqual(grew([bench(0, 20, 12), bench(3, 40, 2)]), []);
+  assert.deepEqual(grew([bench(0, 10, 12, { light: true }), bench(3, 20, 12)]), []);
+});
+
+test('the most grown first, one for each part of the body, three at most', () => {
+  const all = (d, k) => row(d, [['db-bench', 20 * k, 10], ['incline-press', 20 * k * k, 10], ['cs-row', 30, k > 1 ? 14 : 10], ['rdl', 20 + 5 * k, 10], ['curl', 10 + 5 * k, 10]]);
+  assert.deepEqual(grew([all(0, 1), all(3, 2)]).map((l) => l.ex), ['incline-press', 'curl', 'rdl']);
+});
+
+test('a first day shows where he starts: a weight each, and no arrow', () => {
+  assert.deepEqual(starts(bench(0, 20, 10)), [{ ex: 'db-bench', unit: 'lb', from: 20, to: null }]);
+  const svg = finishScene({ view: climbView([bench(0, 20, 10)]), end: T0 + 60 * DAY, name: 'Easy day', grown: [{ name: 'Bench press', unit: 'lb', from: 20, to: null }], next: null, body: { then: '', now: '' } });
+  assert.doesNotMatch(svg, /→/); assert.match(svg, /Day one is in/);
+});
+
+test('What is each step? One workout: as many steps as workouts, all one width, none in the weeks away', () => {
+  const v = climbView([0, 1, 3, 4, 7, 8, 40, 41].map((d, i) => bench(d, 20 + i, 10))), all = steps(v, T0 + 60 * DAY);
+  assert.equal(all.length, 8);
+  assert.ok(all.every((s, i) => !i || s.from >= all[i - 1].to - 0.01), 'none covers another');
+  assert.equal(new Set(all.slice(0, 6).map((s) => Math.round(s.to - s.from))).size, 1);
+  assert.ok(all[6].from - all[5].to > 200, 'the weeks away stay open');
+  assert.match(finishScene({ view: v, end: T0 + 60 * DAY, name: 'x', grown: [], next: null, body: { then: '', now: '' } }), /8 workouts, a step each/);
 });
