@@ -99,7 +99,8 @@ export function report(lift) {
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
     const el = most((k) => S(k).s.off[d].elbowBend), kn = most((k) => S(k).s.off[d].kneeBend), wr = most((k) => S(k).s.off[d].wristBend); if (el > 148) bad(`${d} elbow folds too far`, r1(el), 'up to 148'); if (kn > 146) bad(`${d} knee folds too far`, r1(kn), 'up to 146');
-    if (wr > (lift.wristMost ?? 32) && lift.gear?.some((g) => g.hand)) bad(`${d} wrist bends`, r1(wr), `up to ${lift.wristMost ?? 32}`);
+    const bare = !lift.pose(0, { push: 0, body }).arms[d].handle, far = bare ? 85 : lift.wristMost ?? 32; // an empty hand may lean on something with its wrist bent back
+    if (wr > far && lift.gear?.some((g) => g.hand)) bad(`${d} wrist bends`, r1(wr), `up to ${far}`);
     // the ankle: shin against the sole, 90 standing
     const ank = STEPS.map((k) => { const b = S(k).s.bones[body.rig.at[`foot.${d}`]].q, toe = turn(b, [0, 0, 1]), j = J(k)[d]; return between(sub(j.knee, j.ankle), toe); }); if (Math.min(...ank) < 48) bad(`${d} ankle folds past a person's`, r1(Math.min(...ank)), '48 or more (90 = shin square to sole)'); if (Math.max(...ank) > 160) bad(`${d} toes point past a person's`, r1(Math.max(...ank)), 'up to 160');
     // the thigh and the upper arm: how far a hip or shoulder goes

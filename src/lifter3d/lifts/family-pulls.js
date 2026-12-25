@@ -1,0 +1,20 @@
+/** Words the rows and pulls share: an arm that hangs like a rope from its elbow, a shoulder blade that glides, a tube with loose ends. */
+import { limb, swung, way, mix, rad, clamp, smooth, add, mul, sub, unit, len } from './kit.js';
+
+/** Shares of the rep for parts that don't move as one: the blade starts first, the elbow follows, the last of the squeeze comes late. */
+export const early = (k) => 1 - (1 - clamp(k)) ** 1.7;
+export const late = (k) => clamp(k) ** 1.6;
+/** A shoulder blade over a pull: slid round the ribs at the long end, back toward the spine at the short end. Degrees. */
+export const glide = (k, { from = -13, to = 15, up = 0, down = -4 } = {}) => ({ back: mix(from, to, mix(early(k), k, 0.45)), up: mix(up, down, k) });
+/**
+ * One arm of a row. The elbow swings from under the shoulder to beside the ribs; the forearm hangs from it.
+ *   back  degrees the upper arm has swung behind straight down at the end   out  how far it is from the ribs, degrees, long and short
+ *   soft  the bend left in a long arm   tip  how far the forearm still leans ahead of straight down at the end
+ *   along the way the handle points, 0 along the body, 90 across it
+ */
+export function rowArm(s, k, { back = 88, out = [3, 14], soft = 8, tip = 3, foreOut = [2, 0], along = 0, lead = 0 } = {}) {
+  const swing = -soft * 0.45 - (back - soft * 0.45) * mix(k, early(k), 0.35), fore = mix(soft * 0.55, tip, k) + lead * Math.sin(Math.PI * k);
+  const a = rad(along);
+  return limb(swung(s, swing, mix(out[0], out[1], k)), swung(s, fore, mix(foreOut[0], foreOut[1], k)), { handle: add(mul(way(s, -1, 0, 0), Math.cos(a)), mul(way(s, 0, 0, 1), Math.sin(a))) });
+}
+void smooth; void sub; void unit; void len;
