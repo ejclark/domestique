@@ -73,8 +73,8 @@ test('Q: "What do I do on a spare day?" Core, shoulders and calves: no bench, no
 
 test('Q: "What is my week?" Upper Monday and Thursday, legs Tuesday and Friday; the first Monday after a late-week start', () => {
   assert.equal(line(see(0)), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b');
-  assert.deepEqual([4, 5, 6].map((n) => startOf(at(n))), [7, 7, 7].map((n) => dayAt(MON, n)));
-  assert.deepEqual([0, 2, 3].map((n) => startOf(at(n))), [0, 2, 3].map((n) => dayAt(MON, n)));
+  assert.deepEqual([2, 3, 4, 5, 6].map((n) => startOf(at(n))), [7, 7, 7, 7, 7].map((n) => dayAt(MON, n)));
+  assert.deepEqual([0, 1].map((n) => startOf(at(n))), [0, 1].map((n) => dayAt(MON, n)));
   const early = see(-2); // the Saturday before
   assert.equal(planWeek(early).today, -1);
   assert.equal(line(early), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b');

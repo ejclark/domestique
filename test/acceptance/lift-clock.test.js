@@ -77,7 +77,7 @@ test('Q: "Rest or go?" Rest counts down, the last ten seconds say get set, and t
   g.set();
   const look = () => liveView(g.s.view(g.now()));
   assert.deepEqual([look().label, look().soon], ['Rest', false]);
-  g.wait(79.9);
+  g.wait(34.9); // 45 s between the bodyweight sets that warm up
   assert.deepEqual([look().label, look().soon], ['Rest', false]);
   g.wait(0.1);
   assert.deepEqual([look().label, look().soon], ['Get set', true]);
@@ -85,6 +85,12 @@ test('Q: "Rest or go?" Rest counts down, the last ten seconds say get set, and t
   assert.equal(go.type, 'go');
   assert.equal(speechFor(go).chime, 'lift');
   assert.equal(look().screen, 'set');
+});
+
+test('Q: "Why am I standing around after squats with no weight?" 45 s between those, the full rest before and between the presses', () => {
+  const rests = buildSteps(easy, { kit }).map((x) => [x.ex, x.kind, x.restSec]);
+  assert.deepEqual(rests.filter(([ex]) => ex === 'bodyweight-squat').map(([, , r]) => r), [45, 45, 90]);
+  assert.deepEqual(rests.filter(([ex, kind]) => ex === 'db-bench' && kind === 'work').map(([, , r]) => r), [90, 90, 90]);
 });
 
 test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, three times, then lets be', () => {

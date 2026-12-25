@@ -189,10 +189,12 @@ const scenarios = [
     check(JSON.stringify(now.lifts) === JSON.stringify(was.lifts) && JSON.stringify(now.sessions) === JSON.stringify(was.sessions), 'a saved lift changed');
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
+    check(/^Monday · Upper 1 ·/.test(await l.text('today-title')), `on Thursday night the first workout is Monday’s: ${await l.text('today-title')}`);
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
     // Monday starts from what was lifted
     await l.open(at(0));
+    check(await l.p.evaluate(`document.getElementById('week-note').hidden`), `the first Monday opens with a question: ${await l.text('note-title')}`);
     const plan = await l.p.evaluate(`document.getElementById('plan').textContent + document.getElementById('lead').textContent`);
     const bench = was.lifts['db-bench'].weight;
     check(bench !== 20, 'the easy day left the bench where the program starts it, so this proves nothing');

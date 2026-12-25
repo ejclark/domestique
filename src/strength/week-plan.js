@@ -23,8 +23,8 @@ export const isoOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-
 export const mondayOf = (t) => dayAt(t, -dowOf(t));
 export const longDay = (t) => LONG[dowOf(t)];
 
-/** When a plan picked now begins: today, or the Monday after when the week is nearly over. */
-export const startOf = (now) => dayAt(now, dowOf(now) > 3 ? 7 - dowOf(now) : 0);
+/** When a plan picked now begins: today on a Monday or Tuesday, else the Monday after, so nobody opens it on a Thursday to a weekend of catching up. */
+export const startOf = (now) => dayAt(now, dowOf(now) > 1 ? 7 - dowOf(now) : 0);
 
 /** Does this split keep to a calendar? */
 export const keepsDays = (days) => Boolean(SPLITS[days]?.on);
