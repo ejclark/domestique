@@ -24,10 +24,10 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 159]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Why a source leads [68]
-- Defensible answers differ: settle the key first [89]
+- Answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, cold reader [4, 10, 157]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log the fix [11, 13, 14]
@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
+- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 158]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
@@ -655,3 +655,16 @@ The laptop coach passed every check, and he hit ten things in twenty minutes: a 
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
 Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
+## 158. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
+Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
+page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
+from another device lost its count of planned sets, and a 25-second move lost the words that belonged to a 15-second one. Rule: when a
+screen starts to depend on the date, list who else reads or keeps "today" (other pages, open tabs, links, other devices) and test each one.
+Hours later a walk from the live version's own data found an eleventh: set up on a Thursday, the week began that night and Monday asked about
+a weekend nobody had planned. Walk it from the day it will really be opened.
+
+## 159. The progress screen gave bad news too early (Dec 24, before it went live)
+Its own tests passed, and an outside read still found one missed workout in the first week called "not on track" beside "you can miss 5
+more", and a lift called stalled after one session because three of another lift had stood in for it. The tests held each rule at its own
+numbers, never the first day it could fire. Rule: try a judgment with the least data that can set it off, and read it beside everything
+else on the screen: if two lines disagree, one is wrong.

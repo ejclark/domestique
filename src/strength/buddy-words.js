@@ -3,6 +3,7 @@
  * second it talks is a second the lifter can't. Order is always the same: the lift, the load, the reps, one form
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
+import { PAIR_MOVE } from './planner.js';
 import { BANDS, platesText, hornText } from './library.js';
 import { benchLine, moveFor, sidesLine } from './technique.js';
 import { gearStep, liftChange } from './words.js';
@@ -69,7 +70,7 @@ export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Sto
 export function restLine({ sec, from = null, next, kit, move, gate, changed }) {
   const name = lower(liftName(next));
   const gear = say(gearStep(from, next, kit));
-  if (sec <= 20) return gate ? sentence(`Now ${name}, ${loadSay(next, kit)}.`, gear, gripSay(next), "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
+  if (sec <= PAIR_MOVE) return gate ? sentence(`Now ${name}, ${loadSay(next, kit)}.`, gear, gripSay(next), "Say ready when you're set.") : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
   const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
   return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench, gear, gripSay(next)) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
 }

@@ -23,18 +23,18 @@ const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[A
 test('the first screen is today: header, Start, two compact rows, the first lift\'s pictures with its numbers, then the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 36 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  const order = [/^# Today · Day A · about 39 min$/m, /^\[Big button\] Start Day A$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 3, 'Start is the first thing under the title');
   // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
   assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[4], 'the gear row sits above the first lift');
   assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
-  has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 36 min · supersets on/);
+  has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 39 min · supersets on/);
 });
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /^# Today · Day A · about 36 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
-  has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
+  has('pick', /^# Today · Day A · about 39 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
+  has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
   has('pick', /2A Dumbbell bench press: 3 × 8-12 \(aim 10\) · 20 lb each hand/);
@@ -85,7 +85,7 @@ test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setti
 
 test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', () => {
   for (const [name, text] of Object.entries(screens)) assert.doesNotMatch(text, /\bhinge|(?<!EZ-)bar row\b|\bRIR\b|AMRAP/i, name);
-  has('pick-4day', /Tue · Lower 1 · Split squat, Romanian deadlift/);
+  has('pick-4day', /Tue · Lower 1 · Split squat, leg curl and extension/);
 });
 
 test('Q8 "Am I doing enough for each muscle?" Hard sets per muscle a week against about 10', () => {

@@ -16,7 +16,9 @@ import { moveFor } from './technique.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
-import { DAYS, EASY, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { DAYS, EASY, BONUS, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, isEased } from './build-up.js';
+import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
@@ -88,7 +90,8 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.swappedFrom === 'leg-curl') notes.push('leg curl instead if your leg attachment has it: tick it in Equipment');
   else if (it.swappedFrom) notes.push(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
-  else if (markGuess && isGuess(it)) notes.push('guess');
+  else if (it.wasLight) notes.push("light on your easy day: go up if it's easy");
+  else if (markGuess && isGuess(it)) notes.push(it.like ? `guess, from your ${EXERCISES[it.like].name.toLowerCase()}` : 'guess');
   if (it.last === 'up') notes.push('up from last time');
   return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: withReps(startText({ load: ex.load, weight: it.weight }, kit), `${it.sets} × ${it.low}-${it.high}${each}`) };
 }
@@ -101,7 +104,7 @@ export function dayList(workout, { kit, superset }) {
   return groups(workout.items, superset).map((g) => {
     n += 1;
     const lifts = g.map((it, k) => ({ tag: g.length === 2 ? `${n}${'AB'[k]}` : `${n}`, ...liftLine(it, kit, { markGuess }) }));
-    return { label: g.length === 2 ? `${n}. Superset (alternate ${n}A and ${n}B)` : `Lift ${n}`, rest: restText(g, superset), lifts };
+    return { label: g.length === 2 ? `${n}. Superset (alternate ${n}A and ${n}B)` : `Lift ${n}`, rest: restText(g, superset, kit), lifts };
   });
 }
 
@@ -112,26 +115,47 @@ function guessLine(workout) {
   return weighted.every(isGuess) ? GUESS_LINE : SOME_GUESS_LINE;
 }
 
+/** The two notes a week can carry, one at a time: the plan changed, or a day was missed. */
+function weekNote(s, planned, range) {
+  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. ${isEased(s) && buildWeek(s.then) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
+  const miss = missedDay(s);
+  if (miss) return { kind: 'miss', day: isoOf(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID] };
+  const answer = missAnswer(s.misses ?? [], s.now);
+  return answer ? { kind: 'answer', title: '', sub: answer, options: [] } : null;
+}
+
+/** The week as seven cells for the strip on the start screen. */
+const stripOf = (cells, now) => cells.map((c, n) => ({ day: WEEKDAYS[n], state: c.state, today: c.at === dayAt(now), half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '', from: c.from === null ? '' : WEEKDAYS[c.from] }));
+
 /**
  * The start screen: the program.
  * @param {{days: number, phase: string, short: boolean, superset: boolean, kit: object, lifts: object,
- *   sessions: object[], startAt: number, now: number, pick?: string|null}} s
+ *   sessions: object[], startAt: number, now: number, pick?: string|null, pickAt?: number, planAt?: number, was?: number|null,
+ *   misses?: object[]}} s pickAt, planAt, was and misses: the split that keeps to a calendar (week-plan.js)
  */
 export function programView(s) {
   const split = SPLITS[s.days];
   const wk = weekInfo(s.startAt, s.now);
-  const today = nextDay(s.days, s.sessions);
-  const pick = s.pick && (s.pick === EASY || split.days.includes(s.pick)) ? s.pick : today;
+  const cal = keepsDays(s.days) ? { ...s, planAt: s.planAt ?? s.startAt } : null;
+  const planned = cal && nextUp(cal);
+  const cells = cal ? planWeek(cal).cells : [];
+  const today = planned ? planned.id : nextDay(s.days, s.sessions);
+  const outside = [EASY, BONUS].includes(s.pick);
+  const picked = s.pick && (outside || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
+  const pick = picked ? s.pick : today;
   const since = weekStart(s.now);
   const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
-  const resolve = (id) => resolveDay(id, { kit: s.kit, block: wk.block, lifts: s.lifts });
+  const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
+  const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
+  const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
   const minutesOf = (wk) => { const e = estimates(wk, s.kit); return s.superset ? e.superset : e.straight; };
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
-  const w = s.short && pick !== EASY ? shortW : full;
+  const w = s.short && !DAYS[pick].outside ? shortW : full;
   const superset = s.superset && !w.straight;
   const easy = resolve(EASY);
+  const bonus = resolve(BONUS);
   const e = estimates(w, s.kit);
   const minutes = minutesOf(w);
   const weekly = weeklySets(split.days.map(resolve));
@@ -140,7 +164,15 @@ export function programView(s) {
   const [g1, ...more] = all;
   const lead = { label: `${g1.label} · ${g1.rest}`, lift: g1.lifts[0] };
   const rest = g1.lifts.length > 1 ? [{ ...g1, label: `${g1.label.split(' (')[0]}, continued`, lifts: g1.lifts.slice(1) }, ...more] : more;
-  const week = split.days.map((id, k) => ({ id, name: DAYS[id].name, focus: DAYS[id].focus, when: split.week[k], done: doneIds.has(id), today: id === today, on: id === pick }));
+  const cellOf = (id) => cells.find((c) => c.id === id && c.state !== 'missed');
+  const whenOf = (id, k) => (!cal ? split.week[k] : cellOf(id) ? WEEKDAYS[cells.indexOf(cellOf(id))] : 'Next week');
+  const week = split.days.map((id, k) => ({ id, name: DAYS[id].name, focus: DAYS[id].focus, when: whenOf(id, k), done: doneIds.has(id), today: id === today, on: id === pick }));
+  const now = cells.find((c) => c.at === dayAt(s.now));
+  const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
+  const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
+  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
+  const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
+  const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...then, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
   const doneCount = week.filter((d) => d.done).length;
   return {
@@ -156,33 +188,42 @@ export function programView(s) {
     weekSub: `${DAYS[today].name} next · ${doneCount} of ${week.length} done · tap to pick a day`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `short day, about ${shortMin} min` : `full day, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · short day' : ''}${s.superset ? ' · supersets' : ''}`,
-    suggest: `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
+    strip: stripOf(cells, s.now),
+    note: cal ? weekNote({ ...cal, then }, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
+    suggest: cal ? 'Miss a day and the week slides: one workout a day, in order, and Monday starts over. Hard rides on the days between.' : `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
     today: {
       id: pick,
+      none: !early ? '' : lifted ? `Done for today. This one is for ${whenWord(planned.at, s.now).replace('Tomorrow', 'tomorrow')}.` : 'No workout today.',
       name: DAYS[pick].name,
       minutes,
-      header: `${pick === today || pick === EASY ? 'Today' : 'Viewing'} · ${DAYS[pick].name} · about ${minutes} min`,
+      header: `${DAYS[pick].outside ? 'Today' : pick !== today ? 'Viewing' : planned ? whenWord(planned.at, s.now) : 'Today'} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${e.sets} sets${superset ? ' · supersets' : pick === EASY ? ' · one lift at a time' : ''}`,
       lead,
       groups: rest,
       dropped: w.dropped?.length ? `Short day: kept the main lifts; skipped ${w.dropped.map((x) => EXERCISES[x].name).join(', ')}. They come back next time.` : '',
     },
     // the easy day (program.js): offered on top after two weeks away, always there under This week
-    easy: { id: EASY, on: pick === EASY, offer: pick !== EASY && longAway(s.sessions, s.now),
+    easy: { id: EASY, on: pick === EASY, offer: easyOffer,
       title: s.sessions.length ? 'Back after a break? Start easy' : 'First lift in a while? Start easy',
       sub: `${DAYS[EASY].name}: full body, light, about ${minutesOf(easy)} min`,
       tile: { when: 'Any day', name: DAYS[EASY].name, focus: DAYS[EASY].focus } },
+    // the bonus (program.js): offered on a day with no workout, always there under This week
+    bonus: { id: BONUS, on: pick === BONUS, offer: spare, title: 'Spare day? Do the bonus', sub: `Core, shoulders, calves, about ${minutesOf(bonus)} min. No bench needed`,
+      tile: { when: 'Spare day', name: DAYS[BONUS].name, focus: DAYS[BONUS].focus } },
     guess: guessLine(w),
     effort: EFFORT_LINE,
     load: `Too heavy: ${LOAD_RULE}`,
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,
+    buildUp: buildUpLine(pick, then),
+    ease: SPLITS[s.days].ease ? isEased(s) : null, // the switch in Plan settings; null: this split has none
+    easeLine: `Lighter start: fewer sets for the first ${EASE_WEEKS} weeks, or after 2 weeks away`,
     superset: s.superset,
     supersetLine: s.superset ? `Supersets on: pairs alternate and share the rest, about ${e.saved} min saved` : `Supersets off: straight sets, ${TIMING.REST_STRAIGHT} s rests. Turn on to save about ${e.saved} min`,
     rules: RULE_LINES,
     ceiling: CEILING_LINE,
     weekly: `Hard sets per muscle a week (aim about 10; a row counts half for biceps): ${MUSCLES.map((m) => `${m.replace('-', ' ')} ${Math.round(weekly[m] ?? 0)}`).join(', ')}.`,
-    start: `Start ${DAYS[pick].name}`,
+    start: `Start ${DAYS[pick].name}${early ? ' early' : ''}`,
     markDone: `I did ${DAYS[pick].name} without the coach`,
     show: 'Show me: a 1-minute made-up workout, no input',
     // Your gear (gear.js): a compact row near the top until opened once, then only the button under the plan
@@ -270,14 +311,18 @@ export function toText(vm, { open = [] } = {}) {
     const lift = (l, big) => push(`  ${l.tag} ${l.name}: ${l.line}${l.note ? ` (${l.note})` : ''} · ${l.pictures ? `[${big ? 'Big pictures' : 'Pictures'}: ${l.pictures} · tap: how to do it]` : '[Picture coming]'}`);
     push(`# ${vm.today.header}`);
     push(vm.today.meta);
+    push(vm.buildUp);
+    push(vm.today.none);
     push(vm.today.dropped);
     push(`[Big button] ${vm.start}`);
-    if (vm.easy.offer) push(`[Row ›] ${vm.easy.title}: ${vm.easy.sub}`);
+    if (vm.strip.length) push(`[Strip] ${vm.strip.map((c) => `${c.day}${c.today ? ' (today)' : ''} ${{ open: '-', plan: c.half, done: `${c.half} ✓`, missed: `${c.half} missed` }[c.state]}`).join(' · ')}`);
+    if (vm.note) push(`[Note] ${[vm.note.title, vm.note.sub].filter(Boolean).join(' ')}${vm.note.options.map(([, o]) => ` [${o}]`).join('')}`);
+    for (const x of [vm.easy, vm.bonus]) if (x.offer) push(`[Row ›] ${x.title}: ${x.sub}`);
     push(`[Row ${open.includes('week') ? '⌄ open' : '›'}] ${vm.weekRow}`);
     if (open.includes('week')) {
       push(vm.weekLine);
       for (const d of vm.week) push(`  [${d.on ? 'x' : ' '}] ${d.when} · ${d.name} · ${d.focus}${d.done ? ' · done ✓' : ''}${d.today ? ' · next up' : ''}`);
-      push(`  [${vm.easy.on ? 'x' : ' '}] ${vm.easy.tile.when} · ${vm.easy.tile.name} · ${vm.easy.tile.focus}`);
+      for (const x of [vm.easy, vm.bonus]) push(`  [${x.on ? 'x' : ' '}] ${x.tile.when} · ${x.tile.name} · ${x.tile.focus}`);
       push(vm.suggest);
     }
     push(`[Row ${open.includes('settings') ? '⌄ open' : '›'}] ${vm.settingsRow}`);
