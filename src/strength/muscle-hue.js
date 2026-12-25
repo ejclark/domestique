@@ -15,7 +15,7 @@ import { shades } from './muscle-parts/shades.js';
 export const MUSCLE = 'blood';
 
 /** Each hue at its deepest. None is a color that already says something: red, green, lime, amber, cyan. */
-export const HUES = { blood: '#7d1433', violet: '#6a4cb0' };
+export const HUES = { blood: '#640d27', violet: '#6a4cb0' };
 /** How much of the hue shows at rest, and at full work. */
 const REST = 0.2;
 const FULL = 0.88;

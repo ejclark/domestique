@@ -28,6 +28,11 @@ const EASE_SEC = 0.35;
 /** The camera's way round to a view that shows how far the elbows are out, and the same back; and a longer look, since there is an angle to read. */
 export const SWING_SEC = 1.1;
 export const ANGLE_SEC = 2;
+/**
+ * Is the camera's way round on? Not yet: shown from the feet alone, a fresh reader took the elbows as hanging far below the bench. It now
+ * goes round only once he has been seen from the side at the bottom, and back before he moves: on once a fresh reader sees the right depth.
+ */
+export const SWINGS = false;
 /** Left over at the end of a rest for clean reps. */
 export const REPS_AFTER_SEC = 12;
 
@@ -39,9 +44,9 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const placeOf = (move, at) => (typeof at === 'number' ? at : at === farCard(move) ? 1 : at === backCard(move) || at === 'start' ? 0 : null);
 
 /** The guidelines to stop at, in the rep's own order: at most the three the coach says too. */
-function pointsOf(ex, move, core) {
+function pointsOf(ex, move, core, swing) {
   const all = taughtIn(ex).map((s, step) => ({ step, say: s.say, on: s.on, to: placeOf(move, s.at), guide: guideFor(ex, s.at) }))
-    .map((p) => ({ ...p, swing: p.guide !== null && guidesOf(ex)[p.guide].kind === 'flare' && isTurned(move) && !!worn() })).filter((p) => p.to !== null);
+    .map((p) => (p.guide === null || guidesOf(ex)[p.guide].kind !== 'flare' ? p : swing && isTurned(move) && worn() ? { ...p, swing } : { ...p, guide: null })) // how far out shows only from the feet: without that view, a ring on the elbows.filter((p) => p.to !== null);
   const first = teachingFor(ex)?.first.say;
   return core ? all.filter((p) => p.say === first).slice(0, 1) : all;
 }
@@ -51,9 +56,9 @@ function pointsOf(ex, move, core) {
  *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
  * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0 } = {}) {
+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS } = {}) {
   const pass = from && passage(from, ex, down);
-  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2 }));
+  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing }));
   const move = moveFor(ex);
   if (!move) return null;
   const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
@@ -64,7 +69,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   const legs = []; // the slow rep: { t0, t1, a, b } moving, then a look until t2
   let t = inSec;
   let was = 0;
-  for (const p of teach ? pointsOf(ex, move, teach === 'core') : []) {
+  for (const p of teach ? pointsOf(ex, move, teach === 'core', swing) : []) {
     if (t > cut) break;
     const t1 = t + Math.abs(p.to - was) * SLOW_SEC;
     const [look, out] = p.swing ? [ANGLE_SEC + 2 * SWING_SEC, SWING_SEC] : [LOOK_SEC, EASE_SEC];
@@ -91,9 +96,10 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   /** How far round the camera has come: 0 from the side, 1 there. The lifter holds still while it moves. */
   const turnAt = (s) => { const leg = legAt(s); return leg?.swing ? ease(Math.min((s - leg.t1) / SWING_SEC, (leg.t2 - s) / SWING_SEC)) : 0; };
   /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps, and waits for a leg that swings out. */
-  const box = (s) => (way ? (back ? [0, 0, PIC, PIC] : wayBox(move)).map((v, k) => lerp(v, rep[k], ease(back ? 2 * (s / inSec) - 1 : s / inSec))) : rep).map((v, k) => lerp(v, [0, 0, PIC, PIC][k], turnAt(s)).toFixed(2)).join(' ');
+  const flat = (s) => (way ? holding((back ? [0, 0, PIC, PIC] : wayBox(move)).map((v, k) => lerp(v, rep[k], ease(back ? 2 * (s / inSec) - 1 : s / inSec))), s < inSec ? onCard(move, wayFrame(way, wayAt(s)).j) : null, clamp((inSec - s) / STEP_S)) : rep);
+  const box = (s) => flat(s).map((v, k) => lerp(v, [0, 0, PIC, PIC][k], turnAt(s)).toFixed(2)).join(' ');
   return {
-    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing }),
     step: (s) => legAt(s)?.step ?? -1,
     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),
@@ -104,9 +110,18 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
       const turn = Math.round(turnAt(s) * 50) / 50;
       const o = Math.round((leg?.swing ? clamp((turn - 0.7) / 0.3) : ringO) * 10) / 10;
       const mark = o > 0 && (leg.guide === null ? { ring: leg.on, ringO: o } : { guide: leg.guide, guideO: o }); // the line to hold, where the lift has one there; else a ring on the part it is about
-      return cardSvg(move, at(s), { mode: 'demo', clean: true, sec: s, phase: (q) => at(Math.max(q, inSec)), box: box(s), ...(turn > 0 && { turn }), ...mark });
+      return cardSvg(move, at(s), { mode: 'demo', clean: true, sec: s, phase: (q) => at(Math.max(q, inSec)), box: box(s), ...(turn > 0 && { turn }), ...mark }).replace('class="st-fig"', turn > 0 ? 'class="st-fig st-turned"' : 'class="st-fig"');
     },
   };
+}
+
+/** The camera comes in while they still move: never so far that a knee, a foot or a hand is out of the picture. */
+const LIMB = 10;
+function holding([x, y, w, h], j, much) {
+  const xs = j ? ['near', 'far'].flatMap((s) => [j[s].wrist, j[s].elbow, j[s].knee, j[s].ankle, j[s].toe]).filter(Boolean).map((p) => p[0]) : [];
+  const x0 = lerp(x, Math.min(x, ...xs.map((v) => v - LIMB)), much);
+  const x1 = lerp(x + w, Math.max(x + w, ...xs.map((v) => v + LIMB)), much);
+  return [x0, y, x1 - x0, h];
 }
 
 /** The way over from the last lift, then the next lift's own film: one film. over(t): the finished lift is still what it is about. */

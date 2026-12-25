@@ -193,6 +193,21 @@ node tools/mutate/run.mjs src/strength/progression.js test/strength/progression.
 node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens().pick))"
 ```
 
+## Adding a lift: what the screens read
+The set and rest screens hold nothing about any one lift. A lift is whole once these say something about it; a test names what is missing.
+
+| What | Where | What the screen makes of it |
+|---|---|---|
+| Reps, muscles, gear, rest | `library.js` | the target, the dumbbells drawn, the weight change |
+| Poses at the rep's ends, tempo, view | `moves/<id>.js` | the moving lifter; the count's pace |
+| Way in from standing | `leads/*.js` | sitting down, picking up, lying back; played backwards it is getting up |
+| Up to three points: `at` which moment, `say` in 3 to 5 words, `src` | `teaching/*.js` | the three lines under Next; which is lit, where the figure pauses, the ring (from the body part named) |
+| Second view | `angled` in the move | the camera goes round on the way down |
+| Bench: back and seat | `bench-set.js` | "Back 30, seat up one", said and drawn when it changes |
+| Out of sight (lying, bent over) | `out-of-sight.js` | the reps are said aloud |
+
+Then `node --test test/strength/film.test.js` (nothing jumps, every point is shown) and `npm run e2e -- --only "lifting screen"`.
+
 ## Known gaps (explore)
 - A workout under way is kept on the phone (`src/strength/open-lift.js`, ADR 0052): if Chrome closes the page, it opens on
   Resume, Done or New workout. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).

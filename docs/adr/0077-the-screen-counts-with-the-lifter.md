@@ -19,22 +19,33 @@ long to scroll and wordy, at the moment it is needed most.
   rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
 - **The end of a side or a set says what to do with the weights** (`put-down.js`, `out-of-sight.js` sayAfter): how they come down after a press on the back, and
   which arm is next, with 20 s to walk round. The figure does the first and is mirrored for the second.
-- **Two to four stills, one guideline of three to five words on each** (`teach.js`), while a new lift is set up. During the
-  set only the figure. The coach's cues are those same words. Learned from the lifts already saved, or on the lifter's word;
-  a long gap brings it back a level. The long version stays one tap away.
+- **One lifter who never leaves the screen** (Dec 25, `film.js`, `passage.js`). Stills that jumped, changed size and raced after a stall read as
+  a glitch, and a cut from a lying figure to a standing one said nothing. A rest is now one film: a look at the lift just done, up, over to the
+  next place, into it, one slow rep with each point lit as it passes, then clean reps, quietly counted beside the figure (`7/10`), to the end of
+  the rest. Same place and size as in the set. What the side view hides turns the camera: a press goes round to the feet once the weights are down
+  (`film.js`, `SWINGS`: built, off until a fresh reader sees the right depth). The rest is never made longer for it; a short one drops the way in first, then the points.
+- **A stall is taken out, never caught up** (`figure-clock.js`): the figure's clock goes on from where it stood.
+- **The three points are listed under what comes next for the whole rest**, a line each, the one being shown lit. They come back every workout
+  until the lift has been done often enough: 1 then 3 workouts for a small lift, 2 then 4 for a press or row, 3 then 5 for the legs (less, then
+  none). Four weeks away, or a weight a fifth up, brings a level back. "Got it" hides them for today only: a word is no proof.
+- **The bench's number is said and drawn in the rest before a lift, only when it changes** (`bench-set.js`).
+- **No buttons while the microphone works** (`hands-free.js`): they come back when it stops, on a touch, or as words after "options".
+- **A page that loads again mid-lift goes on by itself**, in the same tab, within three minutes, with the microphone already allowed
+  (`open-lift.js`). Another tab waits for Resume: two coaches would count one lift.
+- **A set is saved only when somebody did it** (`buddy.js`): "done" before a rep could have been finished is asked about, unless the count has gone through.
 - **In a rest, one place for what comes next and one for the last thing said.** No transcript. A coach line goes when its
   set is over. While the clock waits for the lifter it shows what it waits for, not a stopped number.
 - **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
   taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
   saved with no reps left noted, never with a made-up number.
 - **A dozen words at most on a set or rest screen**, numbers and button labels aside; in a rest, three steps of at most five
-  words beside the figure while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
+  words while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
   of weight, is drawn as the dumbbells (`load-ui.js`), not told.
 - **A rest has two sides, one tag each: Next and Rest.** Nothing about finished lifts.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
-- **A lift they know goes at their own pace.** Known after three days of work for a small lift, four for a press or a row, five
-  for a squat or a hinge (`teach.js`; our own numbers), or on their word. Then nothing counts: the target is on the screen and
+- **A lift they know goes at their own pace.** Known once nothing about it is taught any more
+  (`teach.js`; our own numbers). Then nothing counts: the target is on the screen and
   the mark draws only each way down, a beat to lower to, never a verdict. The plan expects 2 seconds down and 1 up; the way down
   is never what gets shorter. "Count" brings the count back for that lift, and so does four weeks away. In one trial, people held
   to 4 seconds a rep did 24 reps where others did 35 at their own pace, with the same gain (20 untrained men, one leg machine):

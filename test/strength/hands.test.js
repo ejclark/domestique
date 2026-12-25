@@ -48,7 +48,7 @@ test('a closed hand shows four fingers and a thumb, or the handle’s end and a 
   setLook(LOOK);
 });
 
-test('the target muscle is there from the first frame, strongest where it works hardest, always the one green', () => {
+test('the target muscle is there from the first frame, strongest where it works hardest, always the one hue', () => {
   setLook('ink');
   try {
     for (const m of Object.values(MOVES)) {
@@ -56,10 +56,10 @@ test('the target muscle is there from the first frame, strongest where it works 
         const P = scene(m, t).filter((p) => p.works);
         assert.ok(P.length, `${m.id} at ${t}: no muscle shown`);
         for (const p of P) assert.ok(['idle', 'work'].includes(p.c), `${m.id} at ${t}: ${p.works} is ${p.c}`); // no other color, and no night under it
-        assert.ok(P.some((p) => p.c === 'idle' && (p.o ?? 1) === 1), `${m.id} at ${t}: the place is not plainly there`);
+        assert.ok(P.some((p) => p.c === 'idle' && (p.o ?? 1) >= 0.2), `${m.id} at ${t}: the place is not plainly there`); // a wash of the hue, close to the skin at rest (muscle-hue.js)
         return Math.max(...P.filter((p) => p.c === 'work').map((p) => p.o ?? 1));
       });
-      assert.ok(Math.max(...strong) > 0.85, `${m.id}: never at its full ${strong}`);
+      assert.ok(Math.max(...strong) > 0.75, `${m.id}: never at its full ${strong}`);
     }
   } finally { setLook(LOOK); }
 });

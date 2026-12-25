@@ -179,7 +179,7 @@ test('the bench press opens its elbows: the technique sheet’s points, both vie
   }
 });
 
-test('from the feet: the same arm as the side view, arms and weights whole in the frame, and the chest is as green as its load', () => {
+test('from the feet: the same arm as the side view, arms and weights whole in the frame, and the chest is as deep as its load', () => {
   const m = MOVES['db-bench'];
   const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
   const lit = (sec, more = {}, at = phase) => angledView(m, at(sec), { sec, phase, ...more }).filter((p) => p.c === 'work' && p.k === 'poly').map((p) => p.o);
@@ -204,7 +204,7 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   // the load follows the arm: it builds through the whole lowering, is greatest at the bottom and early in the push, and never goes out
   const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
   for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
-  assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
+  assert.ok(Math.max(...glows.slice(18, 25)) > 0.7 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
   assert.ok(glows[30] < 0.3 && angledView(m, 0).some((p) => p.c === 'idle'), 'calm at the top, still plainly there');
   assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.24), 'and it never jumps');
   // no flash: a thirtieth of a second never changes it by much

@@ -12,8 +12,9 @@ const demo = (id, t) => scene(MOVES[id], t, { mode: 'demo' });
 const strongest = (P, name) => Math.max(0, ...P.filter((p) => p.works === name && p.c === 'work').map((p) => p.o ?? 1));
 const wearing = (hue, f) => { setLook('ink'); setMuscle(hue); try { f(); } finally { setMuscle(MUSCLE); setLook(LOOK); } };
 
-test('green stays on until a hue is picked, and shows only the muscle the lift is for', () => {
-  assert.equal(MUSCLE, 'green');
+test('the blood tone is on, he chose it by looking; the greens from before still show only the muscle the lift is for', () => {
+  assert.equal(MUSCLE, 'blood');
+  assert.deepEqual([PALETTE.idle[1], PALETTE.work[1]], [HUES.blood, HUES.blood]);
   wearing('green', () => assert.deepEqual([...new Set(demo('bodyweight-squat', 1).filter((p) => p.works).map((p) => p.works))].sort(), ['glutes', 'quads']));
 });
 
@@ -26,7 +27,7 @@ test('a hue is one line: every muscle takes it, a trace at rest, deeper with the
     assert.ok(strongest(down, 'quads') > strongest(up, 'quads') + 0.3, 'deeper as it works');
     assert.ok(strongest(down, 'calves') > 0 && strongest(down, 'calves') < strongest(down, 'quads') * 0.6, 'a helper is there and fainter');
   });
-  assert.notEqual(PALETTE.work[1], HUES.violet, 'and it comes off again');
+  assert.equal(PALETTE.work[1], HUES[MUSCLE], 'and it comes off again');
 });
 
 test('every lift can wear it', () => wearing('violet', () => {
@@ -45,4 +46,9 @@ test('red and green mean form: the angle on a press shows both, only at the bott
       assert.equal(taught.some((p) => p.s === 'Bench 30°'), id === 'incline-press');
     }
   } finally { setLook(LOOK); }
+});
+
+test('work and wrong are two different reds: one deep and see-through, one bright, and far apart in light', () => {
+  const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).reduce((a, v, i) => a + [0.2126, 0.7152, 0.0722][i] * v ** 2.2, 0);
+  assert.ok((light(PALETTE.risk[1]) + 0.05) / (light(HUES.blood) + 0.05) > 3, 'three times as light: told apart with no eye for color');
 });

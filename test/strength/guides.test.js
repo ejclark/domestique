@@ -92,7 +92,7 @@ test('the lesson of a press: the camera comes round once the elbows are down, sh
   setLook('ink');
   try {
     for (const id of ['db-bench', 'incline-press']) {
-      const f = filmOf(id, { teach: 'all' });
+      const f = filmOf(id, { teach: 'all', swing: true });
       const seen = Array.from({ length: Math.round(f.sec * 20) }, (_, i) => { const t = i / 20; const svg = f.svg(t); return { t, at: f.at(t), angle: svg.includes('Halfway out'), turned: svg.includes('rx="8"') && f.box(t)[2] > 190 }; });
       const angle = seen.filter((x) => x.angle);
       assert.ok(angle.length / 20 >= 2, `${id}: ${angle.length / 20} s to read the angle`);

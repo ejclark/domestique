@@ -58,11 +58,15 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
   assert.equal($('steps').hidden, false);
+  const listed = () => [...$('steps').children].map((li) => li.textContent);
+  assert.deepEqual(listed(), stepsOf('db-bench'), 'its three short steps, a line each');
+  assert.equal(listed().length, 3);
   const lit = () => [...$('steps').children].find((li) => li.dataset.on === 'true')?.textContent;
   const seen = [];
   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { if (lit() && seen.at(-1) !== lit()) seen.push(lit()); await advance(1000); }
-  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: one point at a time, while the one figure shows it, in order, once');
-  assert.equal(lit(), undefined, 'then clean reps, and no line of text');
+  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: one point lit at a time, while the one figure shows it, in order, once');
+  assert.equal(lit(), undefined, 'then clean reps, and none of them is lit');
+  assert.deepEqual(listed(), stepsOf('db-bench'), 'but still there to read, to the end of the rest');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });

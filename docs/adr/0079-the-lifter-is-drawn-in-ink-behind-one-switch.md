@@ -31,10 +31,12 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
   Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
 - **One body, no parts** (Dec 25). Each near limb is one outline, hip to toe and shoulder to hand (`solid()`); a knee or elbow is told by its shape
   and a crease, never by a ring. The owner had read the rings as prosthetics.
-- **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), there from the first frame and stronger with its
-  load (two greens, `idle` under `work`; the 3D figure uses the same). Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
-- **Red and green mean form only; the working muscle gets its own hue** (the owner, Dec 25). `muscle-hue.js` is one switch: 'green' (on until he
-  picks) or a single hue laid see-through on the body, a trace at rest and deeper with the load. Helpers show fainter, by the shared table of what
+- **Three colors say three things.** The deep blood tone (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), there from the first frame and stronger with its
+  load. Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
+- **Red and green mean form only; the working muscle gets its own hue** (the owner, Dec 25). `muscle-hue.js` is one switch: one hue laid
+  see-through on the body, a trace at rest and deeper with the load. It is `#640d27`, the tone of blood under skin: of six hues at one depth a fresh
+  reader took it for real muscle first, violet for a bruise, blue for cold; he looked and chose it, then asked for it deeper. Wrong is another
+  red: bright, hard-edged, a line or a joint and never a filled muscle, three times as light, so it is told apart with no eye for color. Helpers show fainter, by the shared table of what
   each lift works (`muscle-parts/`). While an angle is on the picture the muscle's color steps back, so each color says one thing at a time.
 - **The press angle is a zone, not a number**: green from 45 to 70 degrees off the ribs, red at 90, read from the bench press sheet and drawn where the
   arm comes down to. It appears as the arm arrives: seen flat, an arm on its way up would cross the red. The camera rises while it shows.

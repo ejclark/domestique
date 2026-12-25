@@ -25,7 +25,7 @@ import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -54,7 +54,7 @@ import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
-import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
+import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, wasHere, isHere } from './open-lift.js';
 import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
@@ -246,6 +246,7 @@ function drawOpen() {
   $('open-title').textContent = l.title;
   $('open-sub').textContent = l.sub;
   $('open-done').hidden = !l.sets;
+  $('open-keeps').textContent = `${store.data.buddy && buddy.ears ? 'Press Resume and the microphone listens again. ' : ''}${l.keeps}`;
 }
 
 function wireOpen() {
@@ -268,6 +269,14 @@ function wireOpen() {
     dropOpen(phone);
     drawPick();
   });
+}
+
+/** The page loaded again in the middle of a lift: on with it, the microphone listening, where Chrome already allows that. If not, Resume waits. */
+async function goOn() {
+  const open = loadOpen(phone);
+  if (!open || !store.data.buddy || !buddy.ears || !wasHere(open, Date.now())) return;
+  const mic = await Promise.resolve(globalThis.navigator?.permissions?.query({ name: 'microphone' })).catch(() => null);
+  if (mic?.state === 'granted' && !run && !$('open-lift').hidden && !$('pick').hidden) begin(false, null, loadOpen(phone));
 }
 
 /** The gym buddy under Start: on or off, and what is missing. */
@@ -443,8 +452,8 @@ function countTick(now) {
   if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
   run.counted = { c, v };
   if (word) buddy.beat(word);
-  if (then && run.buddy) buddy.after(then);
-  else if (then) speaker.say(then, PRIORITY.step);
+  if (then.length && run.buddy) buddy.after(then);
+  else if (then.length) speaker.say(then.join(' '), PRIORITY.step);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -598,6 +607,7 @@ function begin(demo, picked = null, open = null) {
       if (!hurt.open) setTimeout(go, 1800);
     }
   }
+  isHere(!demo);
   $('pick').hidden = true;
   $('summary').hidden = true;
   $('live').hidden = false;
@@ -777,9 +787,9 @@ function draw() {
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
+  drawSteps($('steps'), steps, film ? stepLit(lift.ex, film.step(run.film.t)) : -1);
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
-  $('shown').textContent = counted || '';
+  $('shown').textContent = counted ? `${counted}/${lift.reps}` : '';
   $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
@@ -803,7 +813,7 @@ function draw() {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
     $('progress').textContent = '';
-    $('label').textContent = `Say “${buddy.word('ready')}”`;
+    $('label').textContent = buddy.deaf() ? 'Press I’m ready' : `Say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
@@ -846,7 +856,7 @@ function draw() {
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
   const isSet = vm.screen === 'set';
-  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step) : vm.label ?? '';
+  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
@@ -1086,6 +1096,7 @@ function end() {
     if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     keepLift(store, liftRows, { ...lift, ...detail }); // also when the value had no room: the rows have room of their own
   }
+  isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
@@ -1115,7 +1126,7 @@ function end() {
 function voiceNote(h) {
   const n = $('voice-note');
   n.hidden = h === 'ok';
-  n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : 'The voice stopped. Tap any button to wake it.';
+  n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : buddy.hears() ? 'I can hear you but not talk yet. Touch anything once.' : 'The voice stopped. Tap any button to wake it.';
 }
 
 const updates = setupUpdateNote({
@@ -1145,6 +1156,7 @@ if (linked) {
   globalThis.history?.replaceState(history.state, '', at);
 }
 drawPick();
+goOn();
 watch.check();
 globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
 takeIn(store, liftRows).then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
