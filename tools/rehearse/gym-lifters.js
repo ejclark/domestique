@@ -174,7 +174,7 @@ export async function live(o) {
       if (g.held.on && r.now() - g.held.at > 60000) { g.held.on = false; g.held.back = r.now(); say('coach, carry on'); note('LIFTER', `back from my pause: the screen was “${g.held.was}” and is “${label() || text('clock')}”`); g.since += r.now() - g.held.at; if (g.first) g.first += r.now() - g.held.at; }
       if (g.held.on) continue;
     }
-    if (p.pauses?.[at] && s >= p.pauses[at] && !g.did.pause) { g.did.pause = r.now(); g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('coach, pause'); continue; }
+    if (p.pauses?.[at] && s >= p.pauses[at] && !(g.paused ??= {})[at]) { g.paused[at] = true; g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('coach, pause'); continue; }
     const b = p.breaks[at];
     if (b && s >= b.at && !g.broke[at]) { g.broke[at] = true; note('ROOM', b.what === 'sleep' ? `the laptop goes to sleep for ${b.sec} s` : b.what === 'offline' ? `the internet is gone for ${b.sec} s` : 'the page is opened again'); return out({ breaks: b }); }
     if (g.offTill && r.now() > g.offTill) { g.offTill = 0; window.gymOffline = false; note('ROOM', 'the internet is back'); }
