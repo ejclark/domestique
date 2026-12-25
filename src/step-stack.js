@@ -73,12 +73,15 @@ export function stackSaid(m) {
   return `${m.now.word}${count}, ${clockText(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${span(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
 }
 
+/** Narrower than this a row of ticks reads as a number, 10000 (four critics, ADR 0094), so the number itself is said. */
+const TICK_MIN = 9;
+
 /** Interval ticks from x on, in the room there is: ridden filled, this one lit, still to come hollow. Said as a number when too many. */
 export function repTicks(m, x, y, room = 100) {
   if (m.reps < 2) return '';
   const gap = m.reps > 6 ? 3 : 4;
   const w = Math.min(13, Math.floor((room + gap) / m.reps - gap));
-  if (m.reps > MAX_TICKS || w < 5) return `<text class="ss-word" x="${f1(x)}" y="${y + 12}">${Math.min(m.reps, m.repsDone + (m.now.kind === 'work' ? 1 : 0))} of ${m.reps}</text>`;
+  if (m.reps > MAX_TICKS || w < TICK_MIN) return `<text class="ss-word" x="${f1(x)}" y="${y + 12}">${Math.min(m.reps, m.repsDone + (m.now.kind === 'work' ? 1 : 0))} of ${m.reps}</text>`;
   const x0 = x;
   return Array.from({ length: m.reps }, (_, i) => {
     const s = i < m.repsDone ? 'done' : i === m.repsDone && m.now.kind === 'work' ? 'now' : 'left';

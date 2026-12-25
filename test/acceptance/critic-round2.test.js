@@ -7,6 +7,7 @@ import { headsUpRange } from '../../src/workout.js';
 import { replay } from '../../tools/replay/replay.mjs';
 import { feedGroups } from '../../src/data-feed.js';
 import { dialClusterSvg } from '../../src/dial-draw.js';
+import { repTicks } from '../../src/step-stack.js';
 import { readFileSync } from 'node:fs';
 import { Ride } from '../../src/clusters.js';
 import { numbersOf, stepFacts, windingUp } from '../../src/cluster-views.js';
@@ -112,4 +113,10 @@ test('Q: my strap was silent for most of the interval. Go harder next time? Not 
   const second = (hr) => heard([601, 130, 120], [40, 220, 149], [140, 220, hr], [185, 90, 120]).filter((l) => /^Go\./.test(l)).at(-1);
   assert.match(second(150), /A bit harder/);
   assert.doesNotMatch(second(null), /harder/);
+});
+
+test('Q: what is that 10000 beside "Interval 1"? Nothing: short of room it says 1 of 5', () => {
+  const m = { reps: 5, repsDone: 0, now: { kind: 'work' } };
+  assert.match(repTicks(m, 0, 0, 100), /ss-tick/);
+  assert.match(repTicks(m, 0, 0, 45), />1 of 5</);
 });
