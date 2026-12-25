@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a11fb6e",
+    "at": "2026-12-25T17:55:43.748Z",
+    "run": "51825055468",
+    "note": "Save the ride on a phone with no room, or say it isn't; Never let an old page, Undo or the next ride cost a kept ride. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9ecb918",
     "at": "2026-12-25T17:36:47.266Z",
     "run": "51822866887",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T07:30:55.875Z",
     "run": "51276456201",
     "note": "Measure distance and movement on today's screens; drop careful questions; Log the review of the screen checks; Run the screen checks after a release, not in its gate. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d5b81ae",
-    "at": "2026-12-23T06:55:31.007Z",
-    "run": "51270363670",
-    "note": "Keep an experiment's picture inside its frame on a wide page. Look at screens: strength."
   }
 ]

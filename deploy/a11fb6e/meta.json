@@ -1,19 +1,22 @@
 {
-  "before": "559315bbf1cf95c64c2665c87fc4fa75f6e790e6",
-  "after": "d5b81ae4178c701239687db6fed80642acfa35bd",
-  "paths": 1,
+  "before": "9ecb9186d8c2cb254828a3ded80de25f979e5e49",
+  "after": "a11fb6edce8a2a6e05e3d1a7f4aa966a2eaedb0a",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
-    "numbers": false,
-    "other": []
+    "numbers": true,
+    "other": [
+      "test/acceptance/no-room-save.test.js",
+      "tools/chaos/ride/fixed.mjs"
+    ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 60032,
-    "total": 60544
+    "screens": 53990,
+    "total": 54430
   },
   "skipped": [],
   "screens": [
@@ -30,10 +33,15 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4717,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 78,
+        "y0": 103,
+        "x1": 1037,
+        "y1": 2242
+      }
     },
     {
       "screen": "focus",
@@ -83,16 +91,11 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 13688,
-      "strong": 106,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 165,
-        "y0": 1847,
-        "x1": 1025,
-        "y1": 1877
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -170,10 +173,15 @@
       "screen": "focus-hr",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 8924,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 70,
+        "y0": 93,
+        "x1": 1025,
+        "y1": 2322
+      }
     },
     {
       "screen": "free",
@@ -314,29 +322,19 @@
       "screen": "lift-taps",
       "theme": "day",
       "kept": false,
-      "changed": 3598,
-      "strong": 5,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 295,
-        "y0": 83,
-        "x1": 297,
-        "y1": 84
-      }
+      "box": null
     },
     {
       "screen": "lift-taps-rest",
       "theme": "day",
       "kept": false,
-      "changed": 5836,
-      "strong": 5,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 293,
-        "y0": 83,
-        "x1": 295,
-        "y1": 84
-      }
+      "box": null
     },
     {
       "screen": "apps",
@@ -384,7 +382,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "strength-day:changed"
-  ]
+  "kept": []
 }
