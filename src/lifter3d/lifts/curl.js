@@ -7,7 +7,7 @@ export default {
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
   pose(k, { push, wrong = 0 }) {
-    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 22, wrong * smooth(0, 0.22, k) * (1 - 0.45 * smooth(0.6, 1, k))) });
+    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 22, wrong * smooth(0, 0.22, k) * (1 - 0.15 * smooth(0.6, 1, k))) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
     const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
