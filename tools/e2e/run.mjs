@@ -51,6 +51,7 @@ import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario } from './laptop.mjs';
+import { liftMotionScenario } from './lift-motion.mjs';
 import { liftScreensScenario, liftScreensKnownScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -946,6 +947,7 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  liftMotionScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,

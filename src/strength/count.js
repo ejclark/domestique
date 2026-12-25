@@ -104,7 +104,7 @@ export class RepCount {
   view(now) {
     const { of, sides } = this;
     if (this.own && !this.isOff) return { state: 'own', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
-    if (this.isOff) return { state: 'off', n: 0, of, left: 0, side: 1, sides, moving: true, at: now / 1000 };
+    if (this.isOff) return { state: 'off', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
     this.turn(now);
     const { side } = this;
     const reps = this.done(now);
@@ -133,6 +133,12 @@ export class RepCount {
     this.from = n;
     this.first = now - HEARD_SEC * 1000;
     return true;
+  }
+
+  /** The machine stood still for this long: the count did too, with the figure (figure-clock.js). @param {number} ms */
+  slip(ms) {
+    this.start += ms;
+    this.first += ms;
   }
 
   /** Slower (above 1) or faster from here on, without the number jumping. */

@@ -20,8 +20,8 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
-import { lessonOf, partAt, REPS_AFTER_SEC } from './lesson.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, cueFor, stillsOf, figureNow } from './teach.js';
+import { filmFor, filmOf } from './film.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -45,13 +45,13 @@ import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
 import { drawStill, wireStill } from './still-ui.js';
-import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
+import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawLesson, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -469,7 +469,7 @@ function paceDo(id) {
 
 /** What was taught of a lift today, kept with the workout: how much, what was sent away and how, what was asked for (teach.js FADE is judged by it). */
 const taughtOf = (ex) => ((run.session.taught ??= {})[ex] ??= { level: teach(ex).level });
-const teaching = () => !$('stills').hidden || !$('steps').hidden;
+const teaching = () => !$('steps').hidden;
 
 /**
  * Teaching by a word or a tap. 'known' and 'gotit' and 'skip' send it away until tomorrow: the last two only when some is on the
@@ -629,10 +629,12 @@ const hooks = {
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
 };
 
+figureClock.onLost = (ms) => run?.count?.slip(ms); // the number waits where the figure waited
 function loop() {
   if (!run) return;
   run.limits?.tick();
   const now = Date.now();
+  figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
   if (evs.some((ev) => ev.type === 'go')) flashGo(now);
   play(evs);
@@ -668,14 +670,23 @@ const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
-/** The lesson for the lift that is coming, once, or the one they asked for; null when there is none or it is over. @param {object|null} v the rest or set-up before it */
-function lessonNow(lift, v, now) {
+/**
+ * The figure while they are not lifting: the lift that is coming (film.js), from standing the first time, or the one they asked
+ * for. One film a rest, kept in run.film with how far it has played, so a question over it pauses it and nothing starts again.
+ */
+function filmNow(lift, before, v, now) {
   const { level, hidden } = teach(lift.ex);
-  const key = run.look ? `look|${lift.ex}` : v && !hidden && level < 3 ? `${run.session.i}|${lift.ex}` : null;
-  if (run.lesson?.key !== key) run.lesson = key && { key, from: now, plan: lessonOf(lift.ex, run.look ? {} : { level, room: v.phase === 'rest' ? v.restLeftSec - REPS_AFTER_SEC : Infinity }) };
-  const part = run.lesson && partAt(run.lesson.plan, (now - run.lesson.from) / 1000);
-  if (run.look && !part) teachDo('show'); // played through: back to where they were
-  return run.look || key ? part : null;
+  const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
+  if (run.film?.key !== key) {
+    const room = v.phase === 'rest' ? v.restLeftSec : Infinity;
+    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room }) };
+  }
+  const { film, t } = run.film;
+  if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
+  run.film.now = now;
+  if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
+  if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
+  return run.film?.film ?? null;
 }
 
 function draw() {
@@ -693,9 +704,9 @@ function draw() {
     for (const id of ['label', 'rir', 'note', 'answered', 'progress', 'left']) $(id).textContent = '';
     drawTarget($('target'), $('plates'), null);
     drawGrip($('grip'), v.step, []);
-    drawLesson($('stills'), null);
+    drawSteps($('steps'), []);
     drawCount(null, false);
-    $('live').dataset.stills = 'false';
+    $('live').dataset.lesson = 'false';
     $('stage').hidden = true;
     drawName($('exercise'), '');
     for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done', 'load-pick']) $(id).hidden = true;
@@ -707,25 +718,26 @@ function draw() {
   const lift = run.demo ? null : liftNow(v);
   const before = lift && ((v.phase === 'ready' && run.buddy) || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)); // a lift is coming that isn't the one just done
   if (run.look && run.look !== lift?.ex) run.look = null;
-  const lesson = lift ? lessonNow(lift, before ? v : null, now) : null;
-  const stills = Boolean(lesson);
+  const film = lift && (v.phase !== 'set' || run.look) ? filmNow(lift, before, v, now) : null;
+  const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
-  $('live').dataset.stills = String(stills);
+  $('live').dataset.lesson = String(lesson);
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
-  const steps = v.phase === 'rest' && before && !stills ? stepsNow(lift.ex, teach(lift.ex)) : [];
-  if (stills || steps.length) taughtOf(lift.ex)[stills ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps);
+  const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
+  drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
-  drawLesson($('stills'), lesson);
-  drawCount(c, v.phase === 'set' && !run.demo && !stills);
+  drawCount(c, v.phase === 'set' && !run.demo && !run.look);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
-    showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
+    if (id && film) {
+      showDemo(`${id}|${run.film.key}`, (_, by) => { run.film.t += by / 1000; return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+    } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
-      return now ? figureNow(move, now) : { at: 0, ring: [] };
+      return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
     } : null);
   };
   if (v.phase === 'ready' && run.buddy) {
@@ -741,7 +753,7 @@ function draw() {
     $('note').textContent = run.watch ? START_NOTE : '';
     for (const id of ['tank', 'rest', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
-    figure(stills ? null : v.step.ex);
+    figure(v.step.ex);
     return;
   }
   if (v.phase === 'ready') {
@@ -768,7 +780,7 @@ function draw() {
     const { doneAt, behindMin } = run.pace.view(run.session, now);
     $('left').textContent = `Done by ${clockAt(doneAt)}`;
     const pace = b?.paused || b?.calm || v.phase !== 'rest' ? '' : paceWord(behindMin);
-    $('progress').textContent = (stills || b?.waiting) && !pace.endsWith('behind') ? '' : pace;
+    $('progress').textContent = (lesson || b?.waiting) && !pace.endsWith('behind') ? '' : pace;
     $('sets-done').textContent = vm.progress; // the marks beside it show it
     $('live').dataset.late = String(!(b?.paused || b?.calm) && paceWord(behindMin).endsWith('behind'));
   }
@@ -778,7 +790,7 @@ function draw() {
   $('label').textContent = isSet && !run.demo ? countLabel(c, v.step) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
-  drawGrip($('grip'), isSet ? v.step : null, stills ? [] : isSet ? sayFor(v.step) : null);
+  drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
   drawTrack($('track'), run.session);
   drawTank($('tank'), isSet ? v.step : null);
   $('rir').textContent = isSet ? vm.rir : '';
@@ -786,8 +798,8 @@ function draw() {
   $('done').hidden = !isSet;
   const b = run.buddy ? buddy.view() : null;
   const ask = askUp(v, b) ? vm.ask : null;
-  const ahead = vm.screen === 'rest' && (!ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
-  figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
+  const ahead = vm.screen === 'rest' && (!ask || wide() || lesson); // a lift to set up is in the picture from the first second
+  figure(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {
@@ -874,7 +886,7 @@ function drawLiftCtl(v, question) {
   if (dropAt && (Date.now() - dropAt >= FINISH_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
   const ex = liftNow(v)?.ex;
-  $('how').textContent = $('live').dataset.stills === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
+  $('how').textContent = $('live').dataset.lesson === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
   $('undo').hidden = v.phase !== 'rest';
   if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
@@ -901,10 +913,9 @@ function wireLiftCtl() {
   };
   $('how').addEventListener('click', () => { // first the lift's own few stills, then everything
     const step = run && !run.demo && liftNow(run.session.view(Date.now()));
-    if (step && stillsOf(step.ex) && $('stills').hidden) return void teachDo('show');
+    if (step && stillsOf(step.ex) && $('live').dataset.lesson !== 'true') return void teachDo('show');
     how();
   });
-  $('stills').addEventListener('click', () => (run?.look ? teachDo('show') : how()));
   $('options').addEventListener('click', () => { if (run && settled()) restOpen('options'); });
   $('set-was').addEventListener('click', () => { if (run && settled()) restOpen('fixset'); });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));

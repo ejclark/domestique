@@ -39,7 +39,7 @@ function reach() {
     if (b.scrollWidth > b.clientWidth + 1) bad.push(`"${b.textContent}" is cut off`);
   }
   const mine = box.getBoundingClientRect();
-  for (const id of ['clock', 'rest-line', 'next', 'stills', 'stage', 'rest-ctl']) {
+  for (const id of ['clock', 'rest-line', 'next', 'steps', 'stage', 'rest-ctl']) {
     const e = document.getElementById(id);
     const r = e?.checkVisibility() && e.getBoundingClientRect();
     if (r && r.height && Math.min(r.bottom, mine.bottom) - Math.max(r.top, mine.top) > 1 && Math.min(r.right, mine.right) - Math.max(r.left, mine.left) > 1) bad.push(`the question covers #${id}`);

@@ -9,7 +9,7 @@ import { Pace, planSec, setSec } from '../../src/strength/pace.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { Session } from '../../src/strength/session.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
-import { lessonOf, partAt } from '../../src/strength/lesson.js';
+import { filmFor, REPS_AFTER_SEC } from '../../src/strength/film.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { atOwnPace, fadeOf, teachLevel, stepsNow, cueFor } from '../../src/strength/teach.js';
 
@@ -324,8 +324,8 @@ test('Q: "Got it, get out of my face." It goes for today and proves nothing: tom
   const next = teachLevel('db-bench', [did(2, 'db-bench')], T0 + 86400000, { hid: T0 });
   assert.deepEqual([next.level, next.hidden], [1, false]);
   assert.equal(steps(next), 3);
-  const parts = (t) => lessonOf('db-bench', t)?.parts.length;
-  assert.deepEqual([on(1), on(3)].map(parts), [4, 1], 'all of the lesson, then only the part that matters most');
+  const shown = (t) => { const f = filmFor('db-bench', { ...t, room: 90 }); return new Set(Array.from({ length: 300 }, (_, k) => f.step(k / 10)).filter((k) => k >= 0)).size; };
+  assert.deepEqual([on(1), on(3), on(4), now].map(shown), [3, 1, 0, 0], 'all of the lesson, then only the point that matters most, then clean reps');
   assert.equal(steps(on(4)), 0, 'then nothing unless asked');
   assert.equal(on(4, { weight: 25 }).level, 2, 'a quarter heavier than last time: a little of it is back');
   assert.equal(on(4, { weight: 22.5 }).level, 3, 'one small step up is not');
@@ -333,10 +333,9 @@ test('Q: "Got it, get out of my face." It goes for today and proves nothing: tom
   assert.equal(parseHeard('got it all'), null);
 });
 
-test('Q: "Does the lesson keep me waiting?" Never: a rest too short for all of it gets the one part that matters, a shorter one none', () => {
-  const at = (room) => lessonOf('db-bench', { room });
-  assert.deepEqual([90, 14, 13, 3.5, 3].map((room) => at(room)?.parts.length ?? 0), [4, 4, 1, 1, 0]);
-  assert.equal(at(10).parts[0].say, cueFor({ ex: 'db-bench', set: 1 }, { level: 1, turn: 0 }), 'the most important one');
-  assert.deepEqual([0, 3.4, 3.6, 13.9, 14.1].map((s) => at(90).parts.indexOf(partAt(at(90), s)?.part)), [0, 0, 1, 3, -1], 'one after the other, once');
-  assert.match(partAt(at(90), 0).part.svg(0), /^<svg/);
+test('Q: "Does the lesson keep me waiting?" Never: a rest too short for all of it gets the point that matters, a shorter one none', () => {
+  const at = (room) => filmFor('db-bench', { level: 1, room });
+  for (const room of [90, 30, 20, 15, 8]) assert.ok(at(room).sec <= Math.max(0, room - REPS_AFTER_SEC), `${room} s of rest`);
+  assert.ok(at(90).sec > at(25).sec && at(25).sec > at(15).sec && at(8).sec === 0);
+  assert.match(at(8).svg(1), /^<svg/, 'clean reps from the first second');
 });

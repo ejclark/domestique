@@ -100,17 +100,6 @@ export function drawCount(v, on) {
   document.getElementById('count-off').hidden = !v || ['off', 'own'].includes(v.state);
 }
 
-/** A lift's lesson, the part under way: one picture, large, its few words under it (lesson.js). null puts it away. @param {{part: object, t: number}|null} now */
-export function drawLesson(host, now) {
-  host.hidden = !now;
-  if (!now) return void show(host, '', () => []);
-  show(host, 'lesson', () => [el('div', 'st-pose-pic'), el('p', 'st-pose-say')]);
-  const [pic, say] = host.children;
-  const svg = now.part.svg(now.t);
-  if (host.pic !== svg) pic.innerHTML = host.pic = svg;
-  if (say.textContent !== now.part.say) say.textContent = now.part.say;
-}
-
 /** The ways to get time back, one button each: what it is, then when that ends. @param {{behindMin: number, choices: object[]}} offer */
 export function drawOffer(host, offer, onPick) {
   host.hidden = false;
@@ -175,10 +164,12 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
-/** The lift's three short steps, while it is still being learnt: the ones the coach says, in order. [] hides them. @param {string[]} says */
-export function drawSteps(host, says) {
+/** The lift's three short steps, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, lit; -1 none. @param {string[]} says @param {number} [on] */
+export function drawSteps(host, says, on = -1) {
   host.hidden = !says.length;
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+  host.dataset.on = String(on >= 0);
 }
 
 /** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
