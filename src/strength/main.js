@@ -443,8 +443,8 @@ function countTick(now) {
   if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
   run.counted = { c, v };
   if (word) buddy.beat(word);
-  if (then && run.buddy) buddy.after(then);
-  else if (then) speaker.say(then, PRIORITY.step);
+  if (then.length && run.buddy) buddy.after(then);
+  else if (then.length) speaker.say(then.join(' '), PRIORITY.step);
   const beat = v.state === 'lead' ? v.left : v.state;
   if (beat === run.beat) return;
   const was = run.beat;
@@ -846,7 +846,7 @@ function draw() {
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
   const isSet = vm.screen === 'set';
-  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step) : vm.label ?? '';
+  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);

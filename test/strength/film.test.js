@@ -123,6 +123,16 @@ test('a slow machine drops frames and keeps the pace; time in the background is 
   assert.deepEqual(lost, [900 - AFTER_MS]);
 });
 
+test('one long stall after a row of slow pictures is still a stall: the figure never leaps', () => {
+  const clock = new FigureClock();
+  let now = 0;
+  clock.frame(now);
+  const on = (ms) => clock.frame(now += ms);
+  const moved = [150, 160, 140, 170, 150, 160, 920, 150, 16].map(on);
+  assert.ok(Math.max(...moved) <= 170, `the most it moved: ${moved}`);
+  assert.equal(moved[5], 160, 'a machine that is only slow keeps the pace');
+});
+
 test('pictures that stop coming, or are always slow, are no stall: the count goes on', () => {
   for (const every of [5000, 300, 200]) {
     const count = new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 });
