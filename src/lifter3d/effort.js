@@ -2,15 +2,19 @@
  * What each muscle part does to his skin at one moment: how much of the tint it gets, how hard it is tensed, how far its
  * belly stands out and how gathered it is. Numbers only, no three.js, so a test can read them.
  */
-import { clamp, between, qinv, sub, turn, unit } from './maths.js';
+import { clamp, between, qinv, smooth, sub, turn, unit } from './maths.js';
 import { NAMES } from './muscles.js';
 import { SIDES, sign } from './rig.js';
 
 /** How far a belly stands out at full effort and fully short, metres. */
-const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.021, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
+const BELLY = { chest: 0.009, delt: 0.009, biceps: 0.015, brachialis: 0.004, triceps: 0.012, brachioradialis: 0.005, grip: 0.0035, lats: 0.009, cuff: 0.003, traps: 0.006, erectors: 0.005, abs: 0.0035, obliques: 0.002, glute: 0.009, quad: 0.011, adductors: 0.003, ham: 0.009, calf: 0.01 };
 const kind = (name) => name.split('-')[0];
 /** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
 const BELOW = { brachialis: 0.6 };
+/** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past 0.6: what is left is his own skin. */
+export const TONE = (work) => 0.22 * smooth(0.1, 0.45, work) + 0.34 * smooth(0.4, 1, work);
+/** The most color that stays in a muscle after its sets are done: always well under what a hard rep shows. */
+export const STAYS = 0.13;
 /** A share under this only braces: it tightens and is never tinted. */
 export const TINTED = 0.4;
 
@@ -31,15 +35,17 @@ export function shortness(rig, solved, s) {
  * stands out in metres, and how peaked it is (1 long and flat, 2 gathered in the middle).
  *   share   { part: 0..1 } how much of the work is its own (parts() in muscles.js); side 'L' or 'R' when only one side works
  *   load    0..1 how hard the lift is just now
+ *   worked  { part: 0..1 } how much it has done this workout: a faint tint that stays between sets
  *   levels  optional, over that: { part: 0..1 or { L, R } }, how tense a part is now. A part with a level and no share braces.
  */
-export function effort(rig, solved, { share = {}, side = null, load = 0, levels = {} }, out = new Float32Array(NAMES.length * 8)) {
+export function effort(rig, solved, { share = {}, side = null, load = 0, levels = {}, worked = {} }, out = new Float32Array(NAMES.length * 8)) {
   SIDES.forEach((s, k) => {
     const short = shortness(rig, solved, s), works = !side || side === s;
     NAMES.forEach((name, n) => {
       const own = works ? share[name] ?? 0 : 0, told = levels[name], given = told?.[s] ?? (typeof told === 'number' ? told : null), i = (k * NAMES.length + n) * 4;
       const tense = clamp(given ?? own * (own < TINTED ? 0.5 + 0.5 * load : load)), t = kind(name), g = short[t] ?? 0.5;
-      out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * (0.1 + 0.84 * clamp(given === null ? load : given / own) ** 1.1);
+      out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * TONE(clamp(given === null ? load : given / own));
+      out[i] = Math.max(out[i], (BELOW[name] ?? 1) * STAYS * clamp(worked[name] ?? 0) ** 0.7);
       out[i + 1] = tense; out[i + 2] = (BELLY[t] ?? 0) * (0.45 * tense + 0.75 * g * Math.sqrt(tense)); out[i + 3] = 1 + 0.9 * g * tense;
     });
   });

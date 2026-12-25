@@ -64,9 +64,11 @@ export function perform(lift, body, { brace = true, reps = 1, wrong = false } = 
   const answer = brace ? bracing({ total, drift: lift.stands ? drift : null, clock: (t) => { const { c, tired } = when(t); return { ...c, tired, hard: hard(c.k) }; } }) : null, two = bells.length === 2 && bells.every((g) => g.hand === 'L' || g.hand === 'R');
   // wrong: the lift's own common mistake grows over the first part of the rep and is gone by its end, in one smooth line
   const amiss = (sec) => { if (!wrong || !lift.wrong) return 0; const x = (((sec / total) % 1) + 1) % 1; return smooth(0.04, 0.38, x) * (1 - smooth(0.62, 0.96, x)); };
+  // a muscle comes on with the weight and lets go a little later: what it did in the last moments fades out instead of stopping
+  const did = read((p) => p.hard), fades = (sec) => Math.max(...[0.1, 0.2, 0.3, 0.4, 0.5].map((ago) => { const { c } = when(sec - ago); return glow(did(c.k), c.push) * (1 - ago / 0.9); }));
   const at = (sec) => {
     const { c, off } = when(sec), b = answer?.(sec), k = c.k * (1 + off), solved = by(k, c.push, c.breath, b, b && two ? MOST.late * Math.min(b.effort, 1) * 4 * c.k * (1 - c.k) : 0, amiss(sec));
-    return { ...c, k, solved, wrong: amiss(sec), load: glow(lift.work ? lift.work(solved, k) : k, c.push), brace: b && tension(b, { stands: !!lift.stands, grips: bells.length > 0 }) };
+    return { ...c, k, solved, wrong: amiss(sec), load: Math.max(glow(lift.work ? lift.work(solved, k) : k, c.push), fades(sec)), brace: b && tension(b, { stands: !!lift.stands, grips: bells.length > 0 }) };
   };
   return { clock: set[0].clock, by, at, total };
 }

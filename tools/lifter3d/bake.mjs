@@ -147,7 +147,7 @@ function gather(s) {
 for (const s of ['L', 'R']) gather(s);
 /** Behind the hip: where the change from pelvis to thigh sits and half its length, metres from the joint; and where the low belly's own bone lets go. */
 const BACK = JSON.parse(process.env.BACK ?? '[-0.03,0.1]'), BELLY = JSON.parse(process.env.BELLY ?? '[0.02,0.21]');
-const FRONT = JSON.parse(process.env.FRONT ?? '[-0.01,0.1]'), KNEE = JSON.parse(process.env.KNEE ?? '[0.05,0.085,0]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.05,0.11,-0.03,0.16]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
+const FRONT = JSON.parse(process.env.FRONT ?? '[-0.045,0.13]'), KNEE = JSON.parse(process.env.KNEE ?? '[0.05,0.085,0]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.05,0.11,-0.03,0.16]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const boneOf = Object.keys(rig).map((b) => at[home(b)]);
