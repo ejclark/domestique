@@ -11,6 +11,7 @@
  *   gear      what moves with him, see gear.js
  *   kg        the weight in all, for balance; a made-up, light one
  *   muscles   what lights up (gear.js MORE_MUSCLES); work(solved, k) 0..1: how hard, for the green
+ *   lights    'L' or 'R' when only that side works and lights up
  *   still     what must not move: 'feet', 'hips', 'trunk', 'elbows'
  *   stands    true when only his feet hold him up (his balance is checked)
  *   camera    { side?, three?, front? } where a camera looks from, when the usual one hides something

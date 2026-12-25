@@ -70,7 +70,8 @@ export const MEASURES = {
   thighOverLevel: (S, k) => -deg(Math.asin(clamp(S[k].thigh[1] / len(S[k].thigh), -1, 1))),
   shinLean: (S, k) => deg(Math.atan2(-S[k].shin[0], -S[k].shin[1])),
   heelUp: (S, k) => (S[k].heel[1] - S[k].toe[1]) / UNIT,
-  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = floor.map((p) => p[0] * S.face), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
+  // along the foot, 0 heel to 1 toe, heel up or not, as the sheets mean it (test/strength/technique-measure.js)
+  balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = SIDES.filter((d) => [S.limbs[d].heel, S.limbs[d].ball, S.limbs[d].toe].some((p) => floor.includes(p))).flatMap((d) => [S.limbs[d].heel[0] * S.face, S.limbs[d].toe[0] * S.face]), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
   handleOffAcross: (S, k) => Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handleSideways: (S, k) => 90 - Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handsApart: (S) => { const J = S.s.joints; return Math.abs(J.L.wrist[2] - J.R.wrist[2]) / Math.abs(J.L.shoulder[2] - J.R.shoulder[2]); },
@@ -99,7 +100,7 @@ export function report(lift) {
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
     const el = most((k) => S(k).s.off[d].elbowBend), kn = most((k) => S(k).s.off[d].kneeBend), wr = most((k) => S(k).s.off[d].wristBend); if (el > 148) bad(`${d} elbow folds too far`, r1(el), 'up to 148'); if (kn > 146) bad(`${d} knee folds too far`, r1(kn), 'up to 146');
-    if (wr > (lift.wristMost ?? 32) && lift.gear?.some((g) => g.hand)) bad(`${d} wrist bends`, r1(wr), `up to ${lift.wristMost ?? 32}`);
+    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? 32 : 80; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
     // the ankle: shin against the sole, 90 standing
     const ank = STEPS.map((k) => { const b = S(k).s.bones[body.rig.at[`foot.${d}`]].q, toe = turn(b, [0, 0, 1]), j = J(k)[d]; return between(sub(j.knee, j.ankle), toe); }); if (Math.min(...ank) < 48) bad(`${d} ankle folds past a person's`, r1(Math.min(...ank)), '48 or more (90 = shin square to sole)'); if (Math.max(...ank) > 160) bad(`${d} toes point past a person's`, r1(Math.max(...ank)), 'up to 160');
     // the thigh and the upper arm: how far a hip or shoulder goes
