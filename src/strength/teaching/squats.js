@@ -17,7 +17,7 @@ export const families = {
   calf: {
     cues: {
       feel: { at: 'far', say: 'As high as you can', src: ['ace-heel-raise', 'nsca-calf'] },
-      avoid: { at: 'back', say: 'Slowly down to the floor', src: ['nsca-calf', 'ace-calf-wall'] },
+      avoid: { at: 'back', say: 'Heel sinks below the plate', src: ['ace-heel-raise', 'plate-edge-maker'] },
     },
   },
 };
@@ -95,9 +95,9 @@ export const lifts = {
     },
     also: { at: 0.5, say: 'Standing knee stays straight', src: ['nsca-calf', 'ace-heel-raise'] },
     first: 'feel',
-    more: 'Let the heel touch the floor, then go again without resting or bouncing. If that is too hard, leave the dumbbell out or use both feet.',
-    moreSrc: ['nsca-calf', 'common'],
-    differ: 'NSCA leans the whole body into the wall and stops at the floor; ACE stands on a step and lets the heel drop below it. We stand upright on the floor, as drawn.',
+    more: 'Never stack two plates, they can slide. If it is sore where the tendon meets your heel bone, stay on the flat floor.',
+    moreSrc: ['common', 'achilles-insertion'],
+    differ: 'NSCA leans the whole body into the wall and stops at the floor; ACE stands on a step and lets the heel drop below it. We drop it below a flat plate: the stretched half grew the calf most.',
   },
   'calf-raise-bw': {
     family: 'calf',
@@ -106,9 +106,9 @@ export const lifts = {
       in: { at: 'start', say: 'Keep both knees straight', src: ['ace-calf-wall', 'ace-heel-raise'] },
     },
     first: 'feel',
-    more: 'Feet hip width, toes pointing ahead; rest your fingertips on a wall if you wobble. When it gets easy, do it on one leg.',
-    moreSrc: ['ace-calf-wall'],
-    differ: 'ACE also shows it on a step, with the heels dropping below the edge. We stop at the floor, as drawn.',
+    more: 'Feet close together, since the plate\'s edge curves away, toes ahead, fingertips on a wall. When it gets easy, do it on one leg.',
+    moreSrc: ['ace-calf-wall', 'common'],
+    differ: 'ACE shows it on the floor and on a step, with the heels dropping below the edge. We drop them below a flat plate: the stretched half grew the calf most.',
   },
 };
 
@@ -192,5 +192,15 @@ export const sources = {
     who: 'Tumminello 2021, NSCA Personal Training Quarterly 8.4: calf strength',
     url: 'https://www.nsca.com/contentassets/811e78926c9747f48402ed95d28f26cf/ptq-8.4.3-how-to-improve-ankle-dorsiflexion-and-calf-strength-for-better-performance.pdf',
     says: 'One-leg raise leaning on a wall: dumbbell on the working side, other hand on the wall, knee straight; heel as high as possible, then slowly down until it touches the floor without resting or bouncing.',
+  },
+  'plate-edge-maker': {
+    who: 'Rep Fitness, a maker of plates and benches: dumbbell calf raises',
+    url: 'https://uk.repfitness.com/blogs/training/dumbbell-calf-raises',
+    says: 'Stand with the balls of the feet on a weight plate or a low step and let the heels drop below the edge before each rep; on one foot, use a wall for balance. Gives no height and says nothing about a plate slipping.',
+  },
+  'achilles-insertion': {
+    who: 'Leicestershire Partnership NHS Trust: Achilles tendinopathy leaflet',
+    url: 'https://www.leicspart.nhs.uk/wp-content/uploads/2026/08/LPT-CHSMSK22-Achilles-Tendinopathy.pdf',
+    says: 'For soreness where the tendon meets the heel bone: heel raises on the floor, and no heel below a step, which can increase the pain. Pain under 4 of 10 is fine to go on; over 7, do less. Get help if it is not improving; a sudden snap or not being able to stand on tiptoe is an emergency.',
   },
 };
