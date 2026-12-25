@@ -9,6 +9,8 @@
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
  *   "more time" / "hold on"                  30 s more rest
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
+ *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
+ *   "closer to failure" / "leave more in the tank"   how close every set goes, from here on
  *   "what's the next weight down"           that weight, and the reps to shoot for
  *   "make it 20 pounds" / "I'm going to lift 25" / "going with thirty"   that weight for the sets to come (same rules)
  *   "I used 25"                              the weight the last set was really done with
@@ -97,7 +99,7 @@ const TANK = / (?:with |and |but )?(?:about |maybe |had )?(?:\d+|nothing|none|pl
 const countOf = (t) => digits(t.replace(BEFORE, '')).replace(TANK, '');
 /** What is still to come is a plan, not a count: "I'm going to do 10 reps". */
 const PLAN = /\b(going to|gonna|ill|i will|lets|let me|i want to|i wanna|try for|aim for|aiming for|shooting for|shoot for|supposed to|should i|next (set|time|round))\b/;
-const EMPTY = /\b(nothing|none|zero) (left|in the tank|in reserve)\b|\b(went |that was |to )failure\b|\ball out\b/;
+const EMPTY = /^(that was |it was |that )?(a )?zero$|\bcouldnt (do|get|have done|have gotten) (another|one more)( one| rep)?\b|\ball i had\b|\b(nothing|none|zero) (left|in the tank|in reserve)\b|\b(went |that was |to )failure\b|\ball out\b/;
 const PLENTY = /\b(plenty|loads|lots|a lot|tons|a bunch) (more|left|in)\b|^(plenty|loads|a lot|lots|a bunch|tons)$/;
 const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stopped|failed|ended|out) (?:with|at)) (?:only |just |about )?#(?: reps?)?(?: (?:with|and) .*)?$'), re('\\b# reps?\\b')];
 
@@ -141,6 +143,9 @@ const SHORT = [
   ['again', /^(how (do|should|am) i (supposed to |meant to )?hold (it|them|this|these|the (dumbbells?|weights?|bar))( again)?|whats (next|the next (set|lift|one)|the weight|my weight|up next)|what is next|what (weight|lift)( is it| now| next)?|how (many reps|much weight|heavy)( is it| again| now)?|what am i (doing|lifting)( next| now)?)$/],
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
   ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?)$/],
+  ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
+  ['closer', /^((go|push|take) (me |it )?)?closer( to failure)?$|^push me harder$/],
+  ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
   ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
@@ -180,6 +185,34 @@ export function parseHeard(text) {
   if (n !== null && !['a', 'to', 'too', 'for'].includes(alone)) return { type: 'number', n };
   return ['to', 'too', 'for'].includes(alone) ? { type: 'number', n: NUM[alone] } : null;
 }
+
+/** Lifts as people call them, longest first, for "bench 30, rows 25" (program.js ASKED). */
+const CALLED = [
+  ['incline-press', 'incline(?: dumbbell)?(?: bench)?(?: press(?:es)?)?'], ['close-press', 'close grip(?: dumbbell)?(?: bench)?(?: press(?:es)?)?'],
+  ['seated-ohp', '(?:shoulder|overhead|military) press(?:es)?'], ['hammer-curl', 'hammer curls?'], ['curl', '(?:dumbbell |biceps? )?curls?'],
+  ['rdl', '(?:dumbbell )?(?:rdls?|r d ls?|romanian deadlifts?|deadlifts?)'], ['split-squat', '(?:split squats?|lunges?)'],
+  ['row', '(?:one arm |dumbbell )*rows?'], ['db-bench', '(?:flat |dumbbell |straight up )*(?:bench(?: press(?:es)?)?|chest press(?:es)?|dumbbell press(?:es)?)'],
+];
+const LIFTS = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
+/**
+ * What they usually lift, said in one breath: "bench 30, rows 25", or "30 on bench and 25 on rows".
+ * @param {string} text @returns {Record<string, number>|null} lb by lift, null: no lift with a weight in it
+ */
+export function usualIn(text) {
+  const t = digits(normal(text).replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1y')).replace(/\b\d+ (?:reps?|sets?)\b/g, '');
+  const found = [...t.matchAll(LIFTS)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
+  const after = found[0]?.ex !== undefined; // "bench 30", not "30 on bench"
+  const out = {};
+  found.forEach((f, k) => {
+    const other = found[after ? k + 1 : k - 1];
+    if (f.ex && other?.n >= 3) out[f.ex] = other.n;
+  });
+  return Object.keys(out).length ? out : null;
+}
+/** "I don't know": the light starts stand. */
+export const startsLight = (text) => /^((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
+/** Not their day: said before the first set. */
+export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));
 
 /** Is this feedback for the people who build the app? Says so plainly: "feedback", "file an issue", "note this". */
 const FEEDBACK = /\bfeedback\b|\b(feature|bug) (request|idea|report)\b|\b(file|log|open|make|create|raise|add|take|write) (this |that |me |up )?(as )?(a |an )?(note|issue|bug|ticket|feature)\b|\b(log|note|write|jot|record) (this|that|it) (down|for)\b|\bfor (the|your) (report|developers?|diagnostics)\b/;

@@ -7,6 +7,7 @@ import { EXERCISES, atOrBelow, maxFor } from './library.js';
 import { warmWeight } from './planner.js';
 import { repsAt, followSet, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
+import { isOffDay, parseHeard, startsLight, usualIn } from './heard.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -82,6 +83,21 @@ export const commands = {
         if (line) this.reply(line, { passing: line.includes('for the next set') }); // the new weight and what the hands do are on the screen already
         return Boolean(line);
       }
+      case 'easy': {
+        const k = s.log.findLastIndex((r) => r.kind === 'work');
+        if (s.phase === 'set' || s.phase === 'ready' || k < 0) return false;
+        s.fix(k, { rir: 4 });
+        followSet(s, s.log[k], this.kit);
+        this.wantReps = false;
+        this.reply(this.changeWeight('heavier', '', { theirs: true }) ?? W.ackLine({ rir: 4 }));
+        return true;
+      }
+      case 'closer':
+      case 'further': {
+        const to = this.check?.onEffort(cmd.type === 'closer' ? 1 : -1);
+        if (to) this.reply(W.effortSay(to));
+        return Boolean(to);
+      }
       case 'down': {
         const line = this.nextDown();
         if (line) this.reply(line);
@@ -123,6 +139,48 @@ export const commands = {
       default:
         return false; // yes, no, resume with nothing to answer
     }
+  },
+
+  /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */
+  checked(text) {
+    if (!this.check) return false;
+    const n = this.checking ? parseHeard(text) : null;
+    const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
+    const first = () => W.introLine(this.session.step, this.kit);
+    if (said) {
+      const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
+      this.check.onUsual(told);
+      this.checking = false;
+      this.loads[this.session.step.ex] = this.session.step.weight;
+      this.reply(`${W.toldLine(told)} ${first()}`);
+      return true;
+    }
+    if (isOffDay(text)) {
+      this.checking = false;
+      this.check.onEasy();
+      this.reply(W.EASY_LINE);
+      return true;
+    }
+    const light = startsLight(text);
+    if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
+    this.checking = false;
+    if (light) this.check.onUsual({});
+    this.reply(`Light it is, and we find your weights as we go. ${first()}`);
+    return true;
+  },
+
+  /** It stood still, and here they are: "carry on", or "ready" for a set. Everything else means what it always does. */
+  backAgain(text) {
+    const s = this.session;
+    const type = parseHeard(text)?.type;
+    if (type === 'finish' || /^(finish|end|stop)( here| up| it)?$/.test(normal(text))) {
+      this.play(s.finish(this.now())); // it has just been offered
+      return true;
+    }
+    if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
+    this.play(s.carryOn(this.now()));
+    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit)} Say ready when you're set.`);
+    return true;
   },
 
   /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */

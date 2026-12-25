@@ -82,6 +82,7 @@
         <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
         <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
         <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
+        <button id="usual-row" class="st-ghost st-wide" type="button">What you usually lift ›</button>
         <p id="kit-line" class="st-sub"></p>
         <details id="kit"><summary>Equipment</summary>
           <div class="st-kit">
@@ -121,6 +122,12 @@
 
     <!-- Rest is over: the whole screen says so for a moment, to be seen from the bench (main.js) -->
     <div id="go" class="st-goflash" aria-hidden="true" hidden><b>Go</b><span id="go-lift"></span></div>
+    <!-- Nobody has moved it on in a while: paused, what is kept, and the two ways on (still-ui.js) -->
+    <div id="still" class="st-still" role="dialog" aria-modal="true" aria-labelledby="still-title" aria-describedby="still-sub" hidden>
+      <h1 id="still-title"></h1><p id="still-sub"></p>
+      <button id="still-go" class="st-primary st-huge" type="button"></button>
+      <div class="st-row"><button id="still-done" type="button"></button><button id="still-finish" type="button">Finish here</button></div>
+    </div>
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
@@ -163,6 +170,14 @@
       <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo Done</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="st-primary st-done" type="button">Done</button>
       <p id="voice-note" class="st-sub" hidden></p>
+    </section>
+
+    <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
+    <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
+      <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
+      <p id="usual-sub"></p>
+      <div id="usual-lifts"></div>
+      <div class="st-sheet-foot"><button id="usual-go" class="st-primary st-wide" type="button"></button><button id="usual-light" class="st-ghost st-wide" type="button">I don't know yet: start me light</button></div>
     </section>
 
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>

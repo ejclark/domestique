@@ -94,13 +94,14 @@ test('Q: "Why am I standing around after squats with no weight?" 45 s between th
   assert.deepEqual(rests.filter(([ex, kind]) => ex === 'db-bench' && kind === 'work').map(([, , r]) => r), [90, 90, 90]);
 });
 
-test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, once, then lets be', () => {
+test('Q: "I drifted off mid-set." It calls me back after 90 s, 150 s for one side at a time, once, and minutes later it stands still', () => {
   const g = under();
   assert.deepEqual(g.wait(LONG_SET.sec - 0.1), []);
   assert.equal(liveView(g.s.view(g.now())).long, '');
   assert.equal(g.wait(0.1)[0].type, 'set-long');
   assert.equal(liveView(g.s.view(g.now())).long, 'Still going?');
-  assert.deepEqual(g.wait(600), []);
+  assert.deepEqual(g.wait(300), []);
+  assert.deepEqual(g.wait(300).map((e) => e.type), ['still']);
   g.set();
   g.s.skipRest();
   assert.deepEqual([g.wait(0), g.wait(89)], [[], []], 'the next set starts its own clock');
@@ -264,11 +265,11 @@ test('Q: "I told it lighter, then answered reps left." The weight I picked stays
   assert.equal(g.s.next.weight, 17.5, 'and the set after follows what was lifted');
 });
 
-test('Q: "The phone slept in the middle of a set." One call when it wakes, not three', () => {
+test('Q: "The phone slept in the middle of a set." It says it is paused when it wakes, once', () => {
   const g = under();
   g.s.tick(g.now());
   const late = g.now() + 600 * SEC;
-  assert.deepEqual([1, 2, 3].flatMap((k) => g.s.tick(late + k * 250)).map((e) => e.type), ['set-long']);
+  assert.deepEqual([1, 2, 3].flatMap((k) => g.s.tick(late + k * 250)).map((e) => e.type), ['still']);
 });
 
 test('Q: "From the bench: rest or go?" the first word says it, a set, a rest and the end each', () => {

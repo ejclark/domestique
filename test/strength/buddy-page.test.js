@@ -30,6 +30,7 @@ globalThis.fetch = async (url, o) => {
   return { ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 40 }, content: [{ type: 'text', text: JSON.stringify({ say: 'Two left is the plan.', sets: [{ n: 3, reps: null, left: 2 }], weight: 'same', act: 'none', feedback: false }) }] }) };
 };
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
+storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} } })); // asked before: they didn't know
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');
 
@@ -61,7 +62,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready when you're set\. Not your day\? Say go easy\./);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Just talk', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');

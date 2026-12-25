@@ -4,7 +4,7 @@
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
 import { PAIR_MOVE } from './planner.js';
-import { BANDS, platesText, hornText } from './library.js';
+import { BANDS, EXERCISES, platesText, hornText } from './library.js';
 import { benchLine, moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { gearStep, liftChange } from './words.js';
@@ -59,6 +59,16 @@ const sentence = (...bits) => bits.filter(Boolean).join(' ');
 
 /** Before the first set; the Start tap has just said the day's name. */
 export const introLine = (step, kit, first = '') => sentence(first, `First up, ${lower(liftName(step))}, ${loadSay(step, kit)}.`, gripSay(step), "Say ready when you're set.");
+
+/** Asked once, before the first workout. No lift with a number in it: heard back from the speakers it would be an answer. */
+export const CHECK_LINE = 'Quick check first. What do you usually lift for ten good reps? Say the lift and the pounds, as many as you know. Or say start light.';
+/** Nothing to do unless today is off. */
+export const FEEL_LINE = 'Not your day? Say go easy.';
+export const EASY_LINE = "Going easy: a set less of each, and a rep further from failure. Say ready when you're set.";
+/** What they usually lift, said back. @param {Record<string, number>} told lb by lift, as the gear sets it */
+export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName(EXERCISES[ex])))} ${w}`).join(', ')}. Your warm-ups and the lifts near ${Object.keys(told).length > 1 ? 'them' : 'it'} follow.`;
+/** How close every set goes from here on. */
+export const effortSay = ([low, high]) => `Stopping with ${low} or ${high} left from here on.`;
 
 /** The set itself, said as it starts. first: the lifter has just said ready. */
 export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, formCue(step.ex, step.set), step.tempo ? 'Three seconds down.' : '');
@@ -116,6 +126,9 @@ export const OPENERS = [
 
 /** The next set again, on request. */
 export const againLine = (step, kit) => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, gripSay(step), setLine(step));
+
+/** Nobody has moved the workout on in a good while (session.js, still). */
+export const STILL_LINE = "Paused. Your sets are kept. Say carry on when you're back, or finish.";
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');

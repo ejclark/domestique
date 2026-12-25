@@ -5,7 +5,7 @@
  *
  * The cuts are our own rule, not a sourced one: one switch turns them off (Plan settings; EASED for everyone).
  */
-import { EXERCISES } from './library.js';
+import { EXERCISES, KNOWS_EFFORT } from './library.js';
 import { BONUS, DAYS, EASY, SPLITS, didDay, isAway, resolveDay, weekInfo } from './program.js';
 import { dayAt, mondayOf } from './week-plan.js';
 
@@ -54,10 +54,30 @@ function carried(lifts, sessions) {
   return held.length ? { ...lifts, ...Object.fromEntries(held.map(({ ex }) => [ex, { ...lifts[ex], guess: true, wasLight: true }])) } : lifts;
 }
 
-/** A day as it is to be done now. @param {string} id @param {{days: number, kit: object, lifts: object, sessions: object[], startAt: number, now: number, ease?: boolean|null}} s */
+/**
+ * What they say they usually lift (store.js, usual). `fresh`: not lifted since they said it, an easy day's light sets aside,
+ * so it goes before an older saved weight; one lifted since goes by what was lifted.
+ */
+function toldBy({ usual, lifts, sessions }) {
+  const light = new Set(DAYS[EASY].items.filter((it) => it.light).map((it) => it.ex));
+  const since = new Set(sessions.filter((s) => s.at > (usual?.at ?? 0)).flatMap((s) => (s.lifts ?? []).filter((l) => l.done !== 0 && !(s.dayId === EASY && light.has(l.ex))).map((l) => l.ex)));
+  const told = usual?.weights ?? {};
+  const now = Object.entries(told).map(([ex, w]) => [ex, since.has(ex) ? lifts[ex]?.weight ?? w : w]);
+  return { told: Object.fromEntries(now), fresh: Object.fromEntries(now.filter(([ex]) => !since.has(ex))) };
+}
+
+/** How close to failure they train, as they chose it, or as someone who knows their own weights does; null: a new lifter's 2 to 3 (library.js RIR). */
+export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
+
+/** "Go easy today": a set less of everything, never under 2, and a rep further from failure. The weights stay. */
+export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });
+
+/** A day as it is to be done now. @param {string} id @param {{days: number, kit: object, lifts: object, sessions: object[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null}} s */
 export function dayPlan(id, s) {
-  const day = resolveDay(id, { kit: s.kit, block: weekInfo(s.startAt, s.now).block, lifts: carried(s.lifts, s.sessions) });
-  return isEased(s) ? easeDay(day, buildWeek(s)) : day;
+  const day = resolveDay(id, { kit: s.kit, block: weekInfo(s.startAt, s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
+  const effort = effortOf(s);
+  const at = effort ? { ...day, items: day.items.map((it) => (it.light ? it : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
+  return isEased(s) ? easeDay(at, buildWeek(s)) : at;
 }
 
 /** The one line that says why a day is short, '' when it isn't. */
