@@ -1,0 +1,55 @@
+/** The room's light, floor and backdrop, from a look (looks.js). Everything here is plain enough for a phone to draw live. */
+import * as T from './vendor/three.js';
+
+/** A small random number maker, the same every time, so a picture never flickers between two films. */
+function dice(seed = 7) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+const css = (c) => `#${c.toString(16).padStart(6, '0')}`;
+const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c; };
+/** Fine grain over a dark picture, so soft fades don't show as rings once a clip is squeezed. */
+function grain(x, w, h, much) { const d = x.getImageData(0, 0, w, h), roll = dice(); for (let i = 0; i < d.data.length; i += 4) { const n = (roll() - 0.5) * much; for (let k = 0; k < 3; k++) d.data[i + k] += n; } x.putImageData(d, 0, 0); }
+
+/** What is behind him: a soft glow that stays behind the middle of the picture whatever the camera does. */
+export function backdrop({ mid, edge, at }) {
+  const t = new T.CanvasTexture(canvas(512, 288, (x, w, h) => { const g = x.createRadialGradient(w * at[0], h * at[1], 0, w * at[0], h * at[1], w * 0.62); g.addColorStop(0, css(mid)); g.addColorStop(1, css(edge)); x.fillStyle = g; x.fillRect(0, 0, w, h); grain(x, w, h, 5); }));
+  t.colorSpace = T.SRGBColorSpace; return t;
+}
+/**
+ * The floor's picture, light and all: flecked rubber, the joints between tiles, and a pool of light that dies into the
+ * backdrop. Its light is painted in, so a phone (or this machine, with no graphics card) only has to lay it down.
+ */
+function flooring({ color, fleck, tile, near, far }) {
+  const n = 2048, size = FLOOR, a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d'), roll = dice(11), m = n / size;
+  x.fillStyle = css(color); x.fillRect(0, 0, n, n);
+  for (let i = 0; i < 26000 * fleck; i++) { const v = roll() < 0.4; x.fillStyle = v ? `rgba(255,255,255,${0.1 + roll() * 0.25})` : `rgba(0,0,0,${0.15 + roll() * 0.3})`; const s = 1 + roll() * 2.2; x.fillRect(roll() * n, roll() * n, s, s); }
+  if (tile) { x.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 0; k <= size / tile; k++) { x.fillRect(k * tile * m, 0, 2, n); x.fillRect(0, k * tile * m, n, 2); } }
+  grain(x, n, n, 9);
+  x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(n / 2, n / 2, near * m, n / 2, n / 2, far * m); for (let i = 0; i <= 10; i++) { const u = i / 10; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, n, n);
+  const t = new T.CanvasTexture(a); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const FLOOR = 9, SPOTS = 6;
+/** The floor: its picture, the lamp's shadow on it, and a soft dark patch under whatever stands there. */
+export function makeFloor({ floor, under, shade = 0.62 }, { fine = true } = {}) {
+  const g = new T.Group(), flat = (w, h, mat, y, order) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; return m; };
+  const map = flooring(floor); if (!fine) map.anisotropy = 1;
+  const ground = flat(FLOOR, FLOOR, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), 0, -3); ground.position.x = 0.2;
+  const shadow = flat(4.4, 4.4, new T.ShadowMaterial({ opacity: shade, depthWrite: false }), 0.0005, -2); shadow.receiveShadow = true; g.add(ground, shadow);
+  const blob = new T.CanvasTexture(canvas(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const u = i / 12; r.addColorStop(u, `rgba(0,0,0,${(Math.exp(-u * u * 5) * (1 - u ** 4)).toFixed(3)})`); } x.fillStyle = r; x.fillRect(0, 0, 128, 128); }));
+  const patches = Array.from({ length: SPOTS }, () => { const h = new T.Group(), m = flat(4, 4, new T.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }), 0.001, -1); h.add(m); g.add(h); return h; });
+  /** Where things touch: [{ at: [x, z], half: metres, thin: 0..1, way: [x, z], dark: 0..1 }]. */
+  g.userData.touch = (spots) => patches.forEach((p, i) => { const s = spots[i], dark = (s?.dark ?? 0) * under; p.visible = dark > 0.01; if (!p.visible) return; p.position.set(s.at[0], 0, s.at[1]); p.rotation.y = -Math.atan2(s.way[1], s.way[0]); p.scale.set(s.half, 1, s.half * s.thin); p.children[0].material.opacity = dark; });
+  return g;
+}
+
+/** The lamps, and what the steel reflects. Answers { key, all }. */
+export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
+  const lamp = ({ color, power, at }) => { const l = new T.DirectionalLight(color, power); l.position.set(...at); scene.add(l); return l; };
+  const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
+  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });
+  const all = [key, ...look.rims.map(lamp)], sky = new T.HemisphereLight(look.sky.above, look.sky.below, look.sky.power); scene.add(sky); all.push(sky);
+  // a dark studio with soft boxes, seen only in the steel, the vinyl and the edges of the body
+  const room = new T.Scene(), box = (x, y, z, w, h, d, k, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); room.add(m); }, { warm } = look.room, cool = new T.Color(0x8fb4ff).lerp(new T.Color(0xffd6a8), warm).getHex();
+  room.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x0a1020, side: T.BackSide })));
+  box(0, 5.5, 2, 6, 0.1, 4, 9, 0xffffff); box(-8, 2, -5, 0.1, 5, 6, 5, cool); box(8, 2, -5, 0.1, 5, 5, 6, cool); box(0, 1, 9, 6, 2, 0.1, 1.2, 0xffffff);
+  const pm = new T.PMREMGenerator(renderer), reflect = pm.fromScene(room, 0.03).texture; pm.dispose();
+  return { key, all, reflect };
+}

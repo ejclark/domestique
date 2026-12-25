@@ -20,7 +20,8 @@ const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
 const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
-const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.55), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35)];
+const EYES = Number(process.env.EYES ?? 0.28);
+const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.55), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
 const BUILD = [...EXTRA, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
 
 // ---- the mesh -------------------------------------------------------------
@@ -223,10 +224,10 @@ function shell(low, high, rows, off) {
   return fs;
 }
 const wave = (front, side, back) => (a) => { const c = Math.cos(a), s = Math.abs(Math.sin(a)); return c > 0 ? side + (front - side) * c ** 1.5 : side + (back - side) * (1 - s) ** 0.8; };
-const edge = wave(40, 14, -34), bump = (r) => 0.0015 + 0.0065 * Math.sin(Math.PI * Math.min(Math.max(r, 0), 1)) ** 0.35;
-const hair = shell(edge, () => 89.5, 16, (r) => 0.002 + 0.0085 * Math.min(r * 5, 1) ** 0.6);
-const bandAt = wave(21, 17, 6);
-const band = shell(bandAt, (a) => bandAt(a) + 14.5, 4, bump);
+const edge = wave(31, 14, -34), flat = (r) => (r <= 0 || r >= 1 ? 0.0004 : 0.0032); // the band is flat cloth, snug; the hair comes out from under it
+const hair = shell(edge, () => 89.5, 16, (r) => 0.0012 + 0.0095 * Math.min(r * 4, 1) ** 0.8);
+const bandAt = wave(20, 17, 8);
+const band = shell(bandAt, (a) => bandAt(a) + 15, 6, flat);
 // eyes: plain balls under the lids, so nothing is hollow
 const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 // a plain face still has eyes that look, brows and a mouth: shade only
