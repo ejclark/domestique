@@ -48,6 +48,7 @@ export const PALETTE = {
   cyan: ['--mark-cyan', '#22d3ee'],
   amber: ['--warn', '#e09a1c'],
   ink: ['--on-bright', '#0b0f1a'],
+  mood: ['--mood-strength', '#e155a1'], // identity only: the ink figure's headband, never a state
 };
 
 /** Body parts a cue may point at. */
