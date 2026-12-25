@@ -4,7 +4,7 @@ import { SIDES, sign } from './rig.js';
 import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
 import { BENCH, pads } from './bench.js';
 
-const BASE = { night: 0x02050b, skin: 0xbca79b, cloth: 0x2f4371, band: 0x7189b8, hair: 0x141b2e, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
+const BASE = { night: 0x02050b, skin: 0xad988c, cloth: 0x2f4371, band: 0x7189b8, hair: 0x141b2e, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
 
 export const COLOR = BASE;
 

@@ -56,7 +56,9 @@ const WEIGHTS = Object.entries(JSON.parse(read('rigs/standard/weights.default.js
 // ---- finer skin where the muscles show; the face and the hands are fine enough already --------------------------------
 { const rough = new Set(Object.keys(rig).map((b, i) => [b, i]).filter(([b]) => /finger|wrist|metacarpal|foot|toe|^head|eye|jaw|oris|levator|risor|tempor|tongue|oculi|special|orbic/.test(b)).map(([, i]) => i));
   const fine = (i) => Object.entries(W[i]).reduce((t, [b, k]) => t + (rough.has(Number(b)) ? k : 0), 0) < 0.5;
-  groups.body = refine(V, W, groups.body, fine); }
+  groups.body = refine(V, W, groups.body, fine);
+  const S = spot(rig['upperarm01.L'].head), belly = (i) => Math.abs(V[i][0]) < 0.155 && V[i][1] < S[1] - 0.12 && V[i][1] > S[1] - 0.38 && V[i][2] > 0.04; // the belly and the ribs once more
+  groups.body = refine(V, W, groups.body, (i) => fine(i) && belly(i)); }
 // ---- sized to a trained man ------------------------------------------------------------------------------------------
 /** A tape round a part: the shortest loop round the skin points near a plane (middle, direction), only those within `r` of the middle. Centimetres. */
 function tape(mid, dir, r) {
@@ -134,7 +136,7 @@ const keepFace = new Map(bodyIds.map((i) => [i, face(i)]));
 smooth(bodyIds, (i) => keepFace.get(i) * 0.8, 5, 0.5); // a plain sculpted face: nose, mouth and eyes stay, small detail goes
 const chestZ = J('spine01');
 // the chest: one flat plate of muscle, no fold under it
-const plate = (i) => { const [x, y, z] = V[i]; return step(0.03, 0.06, z) * step(chestZ[1] - 0.13, chestZ[1] - 0.05, y) * (1 - step(chestZ[1] + 0.07, chestZ[1] + 0.13, y)) * (1 - step(0.13, 0.18, Math.abs(x))); };
+const plate = (i) => { const [x, y, z] = V[i]; return step(0.03, 0.06, z) * step(chestZ[1] - 0.13, chestZ[1] - 0.05, y) * (1 - step(chestZ[1] + 0.07, chestZ[1] + 0.13, y)) * (1 - step(0.15, 0.19, Math.abs(x))); };
 { const k0 = new Map(bodyIds.map((i) => [i, plate(i)])); smooth(bodyIds, (i) => k0.get(i) * 0.8, 6, 0.25); }
 if (SOFT) smooth(bodyIds, () => 0.35, SOFT);
 // the muscles, drawn on; what sinks and what stands out is kept as a shade for the page's skin
@@ -159,8 +161,20 @@ smooth(shortIds, (i) => (V[i][1] <= hem || V[i][1] >= waist ? 0.15 : 1), 10, 0.5
   for (const f of [...shorts]) f.forEach((v, k) => { const n = f[(k + 1) % f.length]; if (count.get(key(v, n)) !== 1) return; shorts.push([n, v, turned(v, 0), turned(n, 0)], [turned(n, 0), turned(v, 0), turned(v, 1), turned(n, 1)]); }); }
 const ankle = J('foot.L')[1] + 0.012; // the shoe covers everything below
 const hidden = (i) => V[i][1] < ankle - 0.03 || (V[i][1] < waist - 0.03 && V[i][1] > hem + 0.07 && Math.abs(V[i][0]) < 0.24);
-const skin = body.filter((f) => !f.every(hidden));
+// the inside of the mouth, the nose and behind the eyes: nobody ever sees it, so it is not sent
+const buried = (() => {
+  const top = J('head')[1] - 0.09, faces = [...body, ...groups['helper-l-eye'], ...groups['helper-r-eye']].filter((f) => f.some((i) => V[i][1] > top)), T = [], ways = [];
+  for (const f of faces) for (let k = 1; k + 1 < f.length; k++) { const a = V[f[0]], b = V[f[k]], c = V[f[k + 1]]; T.push([...a, b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]]); }
+  for (let n = 0; n < 60; n++) { const y = 1 - (2 * n + 1) / 60, r = Math.sqrt(1 - y * y), t = n * 2.39996; ways.push([r * Math.cos(t), y, r * Math.sin(t)]); }
+  ways.sort((a, b) => b[2] - a[2]);
+  const hit = (o, d) => T.some(([ax, ay, az, ux, uy, uz, vx, vy, vz]) => { const px = d[1] * vz - d[2] * vy, py = d[2] * vx - d[0] * vz, pz = d[0] * vy - d[1] * vx, det = ux * px + uy * py + uz * pz; if (Math.abs(det) < 1e-13) return false; const sx = o[0] - ax, sy = o[1] - ay, sz = o[2] - az, u = (sx * px + sy * py + sz * pz) / det; if (u < 0 || u > 1) return false; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det; return v >= 0 && u + v <= 1 && (vx * qx + vy * qy + vz * qz) / det > 1e-5; });
+  const N = normals(faces), shut = new Set();
+  for (const i of new Set(faces.flat())) { const n = N[i], o = V[i].map((v, a) => v + n[a] * 0.0004); if (V[i][1] > top && !ways.some((d) => d[0] * n[0] + d[1] * n[1] + d[2] * n[2] > 0.05 && !hit(o, d))) shut.add(i); }
+  if (process.env.GIRTHS) console.error('buried', shut.size); return shut;
+})();
+const skin = body.filter((f) => !f.every(hidden) && !f.every((i) => buried.has(i)));
 
+for (const i of bodyIds) { const [x, y, z] = V[i], k = Math.exp(-(((y - J('head')[1] + 0.04) / 0.0085) ** 2)) * (1 - step(0.02, 0.028, Math.abs(x))) * step(0.115, 0.125, z); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 1.6); } // lips
 // ---- write --------------------------------------------------------------------------------------------------------
 // ---- hair and headband: a shell a few millimetres off the skull, so their edges are clean lines ------------------------
 const skullF = body.filter((f) => f.some((i) => V[i][1] > J('head')[1] - 0.03)).flatMap((f) => [[f[0], f[1], f[2]], [f[0], f[2], f[3] ?? f[2]]]);
@@ -192,7 +206,7 @@ const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 for (const s of ['l', 'r']) { const e = [...new Set(groups[`helper-${s}-eye`].flat())], z = Math.max(...e.map((i) => V[i][2])), m = mean(e); for (const i of e) ink.set(i, Math.hypot(V[i][0] - m[0], V[i][1] - m[1]) < 0.0062 && V[i][2] > m[2] ? -4 : 1.2); void z;
   if (process.env.GIRTHS) console.error('eye', m, z);
   for (const i of bodyIds) { const x = (V[i][0] - m[0]) * (s === 'l' ? 1 : -1), y = V[i][1] - m[1] - 0.021 + ((x - 0.006) / 0.03) ** 2 * 0.006; if (V[i][2] > m[2] - 0.02) { const k = Math.exp(-((y / 0.0045) ** 2)) * (1 - step(0.02, 0.03, Math.abs(x))); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 2.4); } } }
-const parts = { skin: [...skin, ...eyes], shorts, hair, band };
+const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], shorts, hair, band };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
 const lo = [0, 1, 2].map((a) => Math.min(...ids.map((i) => V[i][a]))), hi = [0, 1, 2].map((a) => Math.max(...ids.map((i) => V[i][a])));
@@ -206,7 +220,7 @@ ids.forEach((i, k) => {
   top.forEach((t, n) => { who[k * 4 + n] = t[0]; how[k * 4 + n] = q[n]; });
 });
 const index = Uint16Array.from(Object.values(tris).flat());
-const INK = Number(process.env.INK ?? 0.25), DEEP = Number(process.env.DEEP ?? 0.55);
+const INK = Number(process.env.INK ?? 0.2), DEEP = Number(process.env.DEEP ?? 0.8);
 const tone = Uint8Array.from(ids, (i) => Math.round(128 + 127 * Math.min(Math.max((ink.get(i) ?? 0) * INK + Math.min(Math.max(shade.get(i) ?? 0, -1), 1) * DEEP, -1), 1)));
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how, tone].map((a) => Buffer.from(a.buffer))));
