@@ -22,6 +22,12 @@ export const folded = (k, from = 14, to = 88) => { const [a, b] = [Math.cos(rad(
 /** The trunk from its lean: the low back stays long, the head comes only part of the way so the eyes stay ahead. turn: his hips to the left; breath: 1 a full chest, which lifts it two and a half degrees; the head goes part of the way with it. push: the ribs give a degree to the weight as he drives. */
 export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0, breath = 1, push = 0 } = {}) => ({ pelvis: facing(-(lean + low), { twist: turn, roll: tip }), chest: facing(-(lean + high + 2.5 * (1 - breath) + push), { twist: turn * 0.25 }), head: facing(-(lean * look + 2 * (1 - breath) - 1.5 * push)) });
 
+/**
+ * The lower back gives as he sits down, however straight he tries to hold it: the pelvis tips less than the chest, so the trunk curves a little.
+ * Experienced lifters gave 18 degrees between the second and the lowest lumbar level at 70% of their best (range 9 to 28, PMC11368446); ours
+ * stays near the low end so it never looks rounded. Answers trunk()'s low and high: degrees the pelvis and the chest lean past the trunk's own line.
+ */
+export const rounding = (f, bend = 11) => ({ low: mix(1, -0.55 * bend, smooth(0.15, 1, f)), high: mix(-1.5, 0.45 * bend - 1.5, smooth(0.15, 1, f)) });
 /** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
 export const hangs = (s, { swing = 0, wide = 9, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
 export { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };

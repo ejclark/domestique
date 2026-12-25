@@ -38,7 +38,7 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
   for (const s of SIDES) legs[s] = legTo(s, flat(s, 0, feet, toes), { apart: 0.16 });
   const hip = hipOver([0, SOLE], shin, knee - shin, (BODY.hipOut - feet) / BODY.shin), pel = facing(pelvis + back);
   // the ribs lift a touch as he braces, and go back with the weight
-  return { hips: hipsAt(hip, pel), pelvis: pel, chest: facing(lean + 2 * ahead + 0.7 * push), head: facing(lean * 0.4 + 0.5 * ahead), blades: { back: 4 + 3 * push, up: -6 - 1.5 * push }, legs };
+  return { hips: hipsAt(hip, pel), pelvis: pel, chest: facing(lean + 1.1 * ahead + 0.7 * push), head: facing(lean * 0.4 + 0.5 * ahead), blades: { back: 4 + 3 * push, up: -6 - 1.5 * push }, legs };
 }
 /** How far ahead of the elbow the hand is, 0..1, for a forearm `bend` off a plumb upper arm. */
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);

@@ -11,11 +11,12 @@ export default {
   beat: { down: 2.1, turn: 0.25, up: 1.2, top: 0.3 },
   bench: { incline: 0, seat: 0 }, kg: 12, gear: [{ kind: 'bell', hand: 'R' }], muscles: ['back'], lights: 'R',
   hands: (rig, solved) => fingers(rig, solved, 'L', FLAT),
+  wrong: 'His chest twists open toward the ceiling to heave the weight up.',
   /** The pull's lever: how far the weight hangs from the shoulder, front to back. */
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
-  pose(k, { push, breath }) {
+  pose(k, { push, breath, wrong = 0 }) {
     // the working shoulder sinks with the weight and is drawn up with it: the ribs turn, the hips a third as much, the head hardly
-    const turn = mix(TURN[0], TURN[1], mix(k, early(k), 0.4)), lean = LEAN + braced(k, { push, breath }), chest = facing(lean, { twist: turn });
+    const turn = mix(TURN[0], TURN[1], mix(k, early(k), 0.4)) - 30 * wrong * k, lean = LEAN + braced(k, { push, breath }), chest = facing(lean, { twist: turn });
     return spin({
       hips: HIPS, pelvis: facing(LEAN - 2, { twist: turn * 0.3 }), chest, head: facing(lean + 5, { twist: turn * 0.4 }),
       blades: { back: 0, up: 0 },

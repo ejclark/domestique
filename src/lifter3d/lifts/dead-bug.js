@@ -23,7 +23,7 @@ const lying = (body) => restingAt(body, 'on-the-floor-still', (y) => reaching(0,
 const LOOSE = { bend: [[11, 18, 10], [13, 20, 11], [15, 22, 12], [17, 25, 13]], near: 1, fan: 3, thumb: 0.35 };
 export default {
   id: 'dead-bug', starts: 'top', still: ['hips'],
-  beat: { down: 2.6, turn: 0.4, up: 1.9, top: 0.4 },
+  beat: { down: 2.9, turn: 0.4, up: 1.9, top: 0.4 },
   bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
   track: (s) => s.joints.L.ankle,
   work: (s, k) => clamp(0.35 + 0.55 * k),

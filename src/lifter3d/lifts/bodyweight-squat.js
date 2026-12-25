@@ -1,6 +1,6 @@
 /** Bodyweight squat: sits down between the heels to level thighs, arms floating up in front to balance the hips. */
 import { fingers } from './hands.js';
-import { through, hump, gently, folded, trunk, riding, mix, clamp, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */
@@ -9,21 +9,22 @@ const HIP = through([[0, [0.009, 0.924]], [0.1, [0.05, 0.8767]], [0.25, [0.086, 
 const EASY = { bend: [[-4, 2, 2], [-2, 4, 3], [0, 7, 4], [3, 10, 6]], near: 0.9, thumb: [0.35, 0.45, 0.3] };
 export default {
   id: 'bodyweight-squat', starts: 'top', stands: true, still: ['feet'],
-  beat: { down: 2.1, turn: 0.15, up: 1.25, top: 0.45 },
+  beat: { down: 2.1, turn: 0.15, up: 1.4, top: 0.45 },
   bench: null, kg: 0, gear: [], muscles: ['quads', 'glutes'],
   track: (s) => s.joints.hips,
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
-  pose(at, { push, breath }) {
+  pose(at, { push, breath, wrong = 0 }) {
     const k = gently(at);
     const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms = {}, legs = {};
     for (const s of SIDES) {
       const uneven = s === 'L' ? 0 : 1.5, ahead = mix(74, 90, Math.sqrt(f) * 0.4 + f * 0.6) - uneven, wide = mix(1, 3, f);
       arms[s] = { ...limb(swung(s, ahead - 4, wide + 3), swung(s, ahead + 5, wide - 5)), ...openHand(swung(s, ahead + 6, wide - 3), way(s, -0.1, -0.75, -0.65), -0.16) };
-      legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.42 });
+      legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: mix(0.42, 0.02, wrong * f) });
     }
-    const t = trunk(lean, { low: 0, high: -1.5, look: 0.42, breath, push });
+    const t = trunk(lean, { ...rounding(f), look: 0.42, breath, push });
     return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: mix(-4, -10, f), up: mix(1, 3.5, f), push: push / 2 }), arms, legs };
   },
+  wrong: 'His knees fall in toward each other on the way down and up.',
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, EASY), solved),
   camera: {},
   sourced: [

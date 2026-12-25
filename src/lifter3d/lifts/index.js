@@ -16,6 +16,7 @@
  *   sideways  true when he leans to his near side (near: 'L' or 'R'), so the sheet's lean is read that way
  *   stands    true when only his feet hold him up (his balance is checked)
  *   turned    { by, at: [x, z] } when he works across the bench: write the pose facing -x, the whole of him is turned last (spin)
+ *   wrong     optional: the common mistake in words; pose() then also gets wrong 0..1, how far into it he is
  *   camera    { side?, three?, front? } where a camera looks from, when the usual one hides something
  *   sourced, ours   what a source says and what is our own judgment, in short lines
  */

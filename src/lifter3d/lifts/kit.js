@@ -80,16 +80,18 @@ export const BEAT = { down: 2.1, turn: 0.15, up: 1.3, top: 0.35 };
  * The clock of a rep. A lift that starts low (starts: 'bottom') goes up first; one that starts high goes down first.
  * at(sec) -> { k, push, breath }: k 0 at the start of the rep, 1 at its far end; push 0..1, how much he is lifting just now; breath 0 let go to 1 held.
  * Lowering is slower than lifting, both ease in and out, the hard way is slow off the bottom.
- * hard(q): how hard the weight is q of the way up, 0..1. It gets going at once, slows where it is hardest and comes through, and is let down slower there.
+ * hard(q): how hard the weight is q of the way up, 0..1. It creeps off the bottom, gets going, slows where it is hardest and comes through, and is let down slower there.
  */
-export const SLOWS = { up: 0.55, down: 0.3 };
+/** Seconds the slow place adds to the way up, as a share of it. */
+export const GRIND = 1.22;
+export const SLOWS = { up: 0.62, down: 0.4 };
 /** Share of the way at u of a move that slows by `much` where it is hard. */
 function felt(hard, much, [a, c], n = 400) {
   const t = [0]; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; t.push(t[i] + 1 / ((q ** a) * ((1 - q) ** c) * (1 - much * clamp(hard(q)) ** 4))); }
   return (u) => { const want = clamp(u) * t[n]; let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= want) lo = m; else hi = m; } return (lo + (want - t[lo]) / (t[hi] - t[lo])) / n; };
 }
 export function liftClock(beat = {}, starts = 'top', hard = null) {
-  const b = { ...BEAT, ...beat }, total = b.down + b.turn + b.up + b.top, LOWER = hard ? felt((q) => hard(1 - q), SLOWS.down, [0.6, 0.58]) : ramp(1.2, 1.05), PUSH = hard ? felt(hard, SLOWS.up, [0.6, 0.62]) : ramp(1.5, 1.25), PART = ramp(1.5, 0.7), SINK = ramp(0.7, 1.05); // PART, SINK: a half rise turns round without stopping, or it reads as the end of a rep
+  const b = { ...BEAT, ...beat }; b.up *= GRIND; const total = b.down + b.turn + b.up + b.top, LOWER = hard ? felt((q) => hard(1 - q), SLOWS.down, [0.6, 0.58]) : ramp(1.2, 1.05), PUSH = hard ? felt(hard, SLOWS.up, [0.68, 0.6]) : ramp(1.5, 1.25), PART = ramp(1.5, 0.7), SINK = ramp(0.7, 1.05); // PART, SINK: a half rise turns round without stopping, or it reads as the end of a rep
   // half: { to, up, top, down, turn }: before the real way up he rises part of the way (to, 0..1) and sinks back once more
   const h = b.half, extra = h ? h.up + h.top + h.down + h.turn : 0, whole = total + extra;
   const dip = (s) => (s < h.up ? h.to * PART(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - SINK((s - h.up - h.top) / h.down)) : 0);

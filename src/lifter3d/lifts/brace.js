@@ -8,7 +8,7 @@ import { add, mul, mix, clamp, qmul, qinv } from '../maths.js';
 import { SIDES, facing } from '../rig.js';
 
 /** The most each part may give, degrees or metres. lean: the trunk against the weight; sway: the hips over the feet; low: the knees softening. */
-export const MOST = { lean: 1.5, sway: 0.018, ribs: 1.6, breath: 1.7, nod: 2, hang: 3, set: 2.4, low: 0.007, late: 0.016 };
+export const MOST = { lean: 1.2, sway: 0.02, ribs: 2, breath: 1.7, nod: 2.4, hang: 5, set: 2.4, low: 0.007, late: 0.016 };
 /** Share of the body's weight in each part and where along it (Winter's table). */
 const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }, HIM = 75;
 
@@ -35,21 +35,21 @@ export function bracing({ clock, total, drift = null }) {
   const raw = rows.map(({ phase, hard, tired }) => ({ set: 0.55, up: 0.45 + 0.55 * hard, hold: 0.3, down: 0.25 + 0.4 * hard }[phase] * tired));
   const quick = soften(raw, wide(0.14)), slow = soften(raw, wide(0.3)), air = soften(rows.map((r) => r.breath), wide(0.22)), out = soften(rows.map((r) => (drift ? drift(r.k) : 0)), wide(0.16));
   const read = (list, sec) => { const x = ((((sec / total) % 1) + 1) % 1) * n, i = Math.floor(x); return mix(list[i % n], list[(i + 1) % n], x - i); };
-  /** At a second: effort, the slower part of it, the breath, and the lean against the weight, which comes a moment before the weight does. */
-  return (sec) => ({ effort: read(quick, sec + 0.06), after: read(slow, sec - 0.05), breath: read(air, sec), drift: read(out, sec + 0.09) });
+  /** At a second: effort, the slower part of it, the breath, and how far out the weight is, which his hips answer a moment ahead, his trunk with it and his head last. */
+  return (sec) => ({ effort: read(quick, sec + 0.06), after: read(slow, sec - 0.05), breath: read(air, sec), drift: read(out, sec + 0.02), hips: read(out, sec + 0.12), last: read(out, sec - 0.08) });
 }
 
 /** Put it on a pose. how: { lean, breath, arms } scales for one lift (0 leaves that part out). stands: only his feet hold him. */
 export function braced(pose, b, { stands, how = {} } = {}) {
   const { lean: L = 1, breath: B = 1, arms: A = 1 } = how, e = clamp(b.effort, 0, 1.3), full = b.breath - 0.5;
-  // against the weight: most of it the trunk, the rest his hips going back over his heels
-  const back = stands ? clamp((0.45 * b.drift) / 0.0045, -MOST.lean, MOST.lean) * L : 0, sway = stands ? clamp(0.6 * b.drift, -MOST.sway, MOST.sway) * L : 0;
+  // against the weight: his hips go back over his heels first, then the trunk, then the head, never as one plate
+  const lean = (d) => (stands ? clamp((0.36 * d) / 0.0045, -MOST.lean, MOST.lean) * L : 0), back = lean(b.drift), first = lean(b.hips), sway = stands ? clamp(0.6 * b.hips, -MOST.sway, MOST.sway) * L : 0;
   // breath in lifts the ribs, bracing draws them down over the pelvis
   const ribs = MOST.breath * full * 2 * 0.5 * B - MOST.ribs * (e - 0.4) * B, hips = pose.hips, blades = { back: 0, up: 0, ...pose.blades };
   return {
     ...pose, hips: stands ? add(hips, [sway, -MOST.low * clamp(e) * L, 0]) : hips,
-    pelvis: qmul(tip(back * 0.45 - 0.5 * ribs * (stands ? 1 : 0)), pose.pelvis), chest: qmul(tip(back + ribs), pose.chest),
-    head: qmul(tip(back * 0.5 + ribs * 0.3 - MOST.nod * (b.after - 0.45)), pose.head ?? pose.chest),
+    pelvis: qmul(tip(first * 0.4 - 0.8 * ribs * (stands ? 1 : 0)), pose.pelvis), chest: qmul(tip(back + ribs), pose.chest),
+    head: qmul(tip(lean(b.last) * 0.3 + ribs * 0.3 - MOST.nod * (b.after - 0.45)), pose.head ?? pose.chest),
     blades: { back: blades.back + MOST.set * A * (e - 0.3), up: blades.up + A * (1.4 * full + MOST.hang * 2 * (b.after - 0.55)) },
     curve: pose.curve ?? [0.03, 0.2, 0.48, 0.8, 1],
   };

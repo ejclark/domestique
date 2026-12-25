@@ -3,16 +3,17 @@ import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './fam
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
-  beat: { down: 2.4, turn: 0.45, up: 1.55, top: 0.4 },
+  beat: { down: 2.4, turn: 0.45, up: 1.55, top: 0.45 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
-  pose(k, { push }) {
-    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
+  pose(k, { push, wrong = 0 }) {
+    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 18, wrong * Math.sin(Math.PI * Math.min(k * 1.15, 1) * 0.62)) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2);
+    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2) + 26 * wrong * k;
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(5, 4, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
+  wrong: 'He leans back and swings his elbows forward to get the weight up.',
   camera: { three: [-0.58, 0.2, 0.8] },
   sourced: [
     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',

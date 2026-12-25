@@ -39,15 +39,16 @@ export function settleOn(body, rests) {
 }
 /**
  * A lift ready to run on a body: at(sec) -> { k, push, solved, load, brace }, or by(k), the bare pose with no brace on it.
+ * wrong: true plays the lift's one common mistake (lift.wrong says it in words); at() answers how far off he is, 0..1.
  * reps: how many in the set; the last is the slowest. brace: how tight the rest of him is held, 0..1 a muscle (brace.js).
  * The rest is found once a moment and kept, so hips that must stay put do.
  * A lift done across the bench is written facing -x like any other and says `turned: { by, at }`: the whole of him is turned last.
  */
-export function perform(lift, body, { brace = true, reps = 1 } = {}) {
+export function perform(lift, body, { brace = true, reps = 1, wrong = false } = {}) {
   const rests = typeof lift.rest === 'function' ? lift.rest(body) : lift.rest, down = rests ? settleOn(body, rests) : (pose) => ({ pose, solved: solve(body.rig, pose) });
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
-  const by = (k, push = 0, breath = 1, b = null, late = 0) => {
-    let pose = lift.pose(k, { push, breath, body }); if (late) pose = { ...pose, arms: { ...pose.arms, R: lift.pose(Math.max(k - late, 0), { push, breath, body }).arms.R } }; // one hand a hair behind the other
+  const by = (k, push = 0, breath = 1, b = null, late = 0, off = 0) => {
+    let pose = lift.pose(k, { push, breath, body, wrong: off }); if (late) pose = { ...pose, arms: { ...pose.arms, R: lift.pose(Math.max(k - late, 0), { push, breath, body, wrong: off }).arms.R } }; // one hand a hair behind the other
     const rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, held = b ? braced(rested, b, { stands: !!lift.stands, how: lift.brace }) : rested, p = lift.turned ? spin(held, lift.turned.by, lift.turned.at) : held;
     const solved = capped(body.rig, solve(body.rig, p)), done = lift.hands ? lift.hands(body.rig, solved, k) : solved; // hands: fingers round something that is no handle (hands.js)
     return { ...done, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
@@ -61,9 +62,11 @@ export function perform(lift, body, { brace = true, reps = 1 } = {}) {
   const set = Array.from({ length: reps }, (_, i) => { const u = reps > 1 ? i / (reps - 1) : 0, b = { ...BEAT, ...lift.beat }; return { tired: 1 + 0.22 * u * u, off: reps > 1 ? [0, 0.006, -0.004, 0.005][i % 4] : 0, clock: liftClock({ ...b, up: b.up * (1 + 0.3 * u * u), down: b.down * (reps > 1 ? [1, 0.96, 1.05, 0.98][i % 4] : 1) }, lift.starts, brace ? up : null) }; });
   const total = set.reduce((a, r) => a + r.clock.total, 0), when = (sec) => { let t = ((sec % total) + total) % total, i = 0; while (i < set.length - 1 && t >= set[i].clock.total) t -= set[i++].clock.total; return { ...set[i], c: set[i].clock.at(t) }; };
   const answer = brace ? bracing({ total, drift: lift.stands ? drift : null, clock: (t) => { const { c, tired } = when(t); return { ...c, tired, hard: hard(c.k) }; } }) : null, two = bells.length === 2 && bells.every((g) => g.hand === 'L' || g.hand === 'R');
+  // wrong: the lift's own common mistake grows over the first part of the rep and is gone by its end, in one smooth line
+  const amiss = (sec) => { if (!wrong || !lift.wrong) return 0; const x = (((sec / total) % 1) + 1) % 1; return smooth(0.04, 0.38, x) * (1 - smooth(0.62, 0.96, x)); };
   const at = (sec) => {
-    const { c, off } = when(sec), b = answer?.(sec), k = c.k * (1 + off), solved = by(k, c.push, c.breath, b, b && two ? MOST.late * Math.min(b.effort, 1) * 4 * c.k * (1 - c.k) : 0);
-    return { ...c, k, solved, load: glow(lift.work ? lift.work(solved, k) : k, c.push), brace: b && tension(b, { stands: !!lift.stands, grips: bells.length > 0 }) };
+    const { c, off } = when(sec), b = answer?.(sec), k = c.k * (1 + off), solved = by(k, c.push, c.breath, b, b && two ? MOST.late * Math.min(b.effort, 1) * 4 * c.k * (1 - c.k) : 0, amiss(sec));
+    return { ...c, k, solved, wrong: amiss(sec), load: glow(lift.work ? lift.work(solved, k) : k, c.push), brace: b && tension(b, { stands: !!lift.stands, grips: bells.length > 0 }) };
   };
   return { clock: set[0].clock, by, at, total };
 }

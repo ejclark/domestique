@@ -9,7 +9,7 @@ const HEEL = through([[0, 0], [0.1, 24], [0.25, 46], [DOWN, 62], [1, 56]]);
 const step = (k) => { const u = clamp(k / DOWN); return [mix(HOME, BACK, glide(u)), 0.085 * hump(u) ** 2, HEEL(k)]; };
 export default {
   id: 'reverse-lunge', starts: 'top', stands: true, still: ['L foot'], near: 'L', lights: 'L',
-  beat: { down: 2.4, turn: 0.15, up: 1.9, top: 0.5 },
+  beat: { down: 2.5, turn: 0.15, up: 1.65, top: 0.5 },
   bench: null, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 6) / 94),
   pose(k, { push, breath }) {
