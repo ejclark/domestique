@@ -36,7 +36,7 @@ export const liftScenario = {
     await p.tap('#start');
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
-    const left = await p.evaluate(`/\\d+ of 22/.exec(document.getElementById('progress').textContent)?.[0]`);
+    const left = await p.evaluate(`/\\d+ of 22/.exec(document.getElementById('sets-done').textContent)?.[0]`);
     check(one.sets === 6 && /^[56] /.test(left), `the lifter got ${left} sets done`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 

@@ -18,19 +18,18 @@ import { EXERCISES } from './library.js';
 const DAY_MS = 86400000;
 
 /**
- * Different days with a lift before it is learning, then known: a curl is learned sooner than a press, and a press sooner
- * than a squat or a hinge. Our own numbers, near the few days a first strength test takes to settle.
+ * When teaching fades, all in one place. Our own numbers, to be set right by what gets skipped (session.js taught).
+ * Workouts with a lift before it is taught less, then not at all: a curl sooner than a press, a press sooner than a squat or
+ * a hinge. Away longer than gapDays, or a weight this much above the last one, and a step of it comes back.
+ * Only workouts count. "Got it" often means "let me get on", so it hides the teaching for that day and proves nothing.
  */
-export const FADE = { small: [1, 3], press: [2, 4], legs: [3, 5] };
+export const FADE = { small: [1, 3], press: [2, 4], legs: [3, 5], gapDays: 28, jump: { times: 1.2, lb: 5 } };
 const LEGS = ['quads', 'hamstrings', 'glutes'];
 /** @param {string} ex @returns {[number, number]} */
 export function fadeOf(ex) {
   const { kind, muscles = [] } = EXERCISES[ex] ?? {};
   return kind === 'isolation' ? FADE.small : LEGS.includes(muscles[0]) ? FADE.legs : FADE.press;
 }
-/** Away from it for longer than this, a level back. */
-export const LONG_GAP_DAYS = 28;
-
 /** What a guideline is about, by the first of these it names: that part gets a ring, on its still and on the figure as it passes. */
 const PARTS = [[/\bheels?\b/, 'heel'], [/\bfeet|\bfoot|\btoes?\b/, 'foot'], [/\bknees?\b/, 'knee'], [/\belbows?\b/, 'elbow'], [/\bshoulders?\b/, 'shoulder'], [/\bhands?|\bpalms?|\bwrists?|\bdumbbells?|\bweights?|\bbar\b|\barms? hang/, 'hands']];
 export const partIn = (say) => PARTS.map(([re, part]) => ({ part, at: say.toLowerCase().search(re) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0]?.part ?? null;
@@ -48,34 +47,45 @@ export function stillsOf(ex) {
 /** The lift in three short steps, in the order they come: the stills the coach also says, without the set-up. @returns {string[]} */
 export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
 
-/** Its days: when each session that did at least one set of it was, one a day, newest first. */
+/** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {
   const days = new Map();
-  for (const s of sessions) if (s.lifts?.some((l) => l.ex === ex && l.done > 0)) days.set(new Date(s.at).toDateString(), s.at);
-  return [...days.values()].sort((a, b) => b - a);
+  for (const s of sessions) {
+    const did = s.lifts?.find((l) => l.ex === ex && l.done > 0);
+    if (did) days.set(new Date(s.at).toDateString(), { at: s.at, top: did.top ?? null });
+  }
+  return [...days.values()].sort((a, b) => b.at - a.at);
 }
 
+const bigJump = (weight, top) => Boolean(weight && top && weight >= top * FADE.jump.times && weight - top >= FADE.jump.lb);
+
 /**
+ * How much of a lift is still taught: 1 all of it, 2 little, 3 nothing unless asked. Never shown, and never called learned.
  * @param {string} ex @param {object[]} sessions as saved (store.js) @param {number} now
- * @param {{said?: 'known'|'help'|null}} [o] what they said about it today
- * @returns {{level: 1|2|3, turn: number}} turn: which guideline is next, at level 2
+ * @param {{weight?: number|null, hid?: number|null}} [o] weight: today's, lb; hid: when they last sent the teaching away
+ * @returns {{level: 1|2|3, turn: number, hidden: boolean}} turn: which guideline is next, at level 2; hidden: not today
  */
-export function teachLevel(ex, sessions, now, { said = null } = {}) {
+export function teachLevel(ex, sessions, now, { weight = null, hid = null } = {}) {
   const days = daysOf(ex, sessions);
-  const [learning, known] = fadeOf(ex);
-  let level = days.length < learning ? 1 : days.length < known ? 2 : 3;
-  if (days.length && now - days[0] > LONG_GAP_DAYS * DAY_MS) level = Math.max(1, level - 1);
-  if (said === 'known') level = 3;
-  if (said === 'help') level = 1;
-  return { level, turn: days.length };
+  const [less, none] = fadeOf(ex);
+  let level = days.length < less ? 1 : days.length < none ? 2 : 3;
+  const [last] = days;
+  if (last && (now - last.at > FADE.gapDays * DAY_MS || bigJump(weight, last.top))) level = Math.max(1, level - 1);
+  return { level, turn: days.length, hidden: Boolean(hid) && new Date(hid).toDateString() === new Date(now).toDateString() };
 }
 
+/** The three short steps for a rest: in every rest while the lift is new, then only before its first set, then not. @param {{ex: string, set: number}} step @returns {string[]} */
+export const stepsNow = (step, { level, hidden }) => (!hidden && (level === 1 || (level === 2 && step.set === 1)) ? stepsOf(step.ex) : []);
+
+/** The most a workout asks of a lift, lb. */
+export const weightOf = (steps, ex) => Math.max(0, ...steps.filter((s) => s.ex === ex).map((s) => s.weight ?? 0));
+
 /**
- * A workout's steps, with the lifts they know marked to go at their own pace (count.js, pace.js).
- * @param {object[]} steps @param {object[]} sessions @param {number} now @param {Record<string, number>} [known] lifts they said they know
+ * A workout's steps, with the lifts done often enough marked to go at their own pace (count.js, pace.js).
+ * @param {object[]} steps @param {object[]} sessions @param {number} now
  */
-export const atOwnPace = (steps, sessions, now, known = {}) => {
-  const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => teachLevel(ex, sessions, now, { said: known[ex] ? 'known' : null }).level === 3));
+export const atOwnPace = (steps, sessions, now) => {
+  const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => teachLevel(ex, sessions, now, { weight: weightOf(steps, ex) }).level === 3));
   return own.size ? steps.map((s) => (own.has(s.ex) ? { ...s, own: true } : s)) : steps;
 };
 
@@ -84,11 +94,11 @@ export const atOwnPace = (steps, sessions, now, known = {}) => {
  * different one each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
  * @param {{ex: string, set: number}} step @param {{level: number, turn: number}} t @returns {string|null}
  */
-export function cueFor({ ex, set }, { level, turn }) {
+export function cueFor({ ex, set }, { level, turn, hidden = false }) {
   const t = teachingFor(ex);
   if (!t) return null;
   const all = [t.first, ...t.cues.filter((c) => c !== t.first)];
-  return level === 3 ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
+  return level === 3 || hidden ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
 }
 
 /** Slow enough to look at: the way there and back this much longer, and this long a stop at each point there is a still of, seconds. */

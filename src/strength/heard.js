@@ -164,6 +164,7 @@ const SHORT = [
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
   ['options', /^((show |open |close )?(the )?options|close)$/],
+  ['gotit', /^((ok|okay|yeah|yep) )?(i )?got it( now)?$|^skip (the )?(pictures|steps|teaching|clip|video|how to)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
