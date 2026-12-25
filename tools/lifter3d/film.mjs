@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Films the 3D lifter in headless Chrome: several Chromes at once, each taking every n-th frame, then ffmpeg joins them.
+ * Films the 3D lifter in headless Chrome, a few frames at a time, then ffmpeg joins them. A picture that comes back is drawn once.
  *   node tools/lifter3d/film.mjs out.mp4 "/tools/lifter3d/page.html" "shot(T,'three')" 0 4 [30] [w] [h] [--jobs 4] [--loop 4.3] [--draft]
  *   node tools/lifter3d/film.mjs out.png  <page> "<call with T>" t1,t2,...
  * --loop s   the picture repeats every s seconds: those frames are drawn once and used again
  * --draft    640 x 360 at 15 frames a second, for judging motion and layout; never for judging the look
- * --jobs n   how many Chromes (default: one a core). Prints how long each part took.
+ * --jobs n   how many Chromes (default 1: with no graphics card one already uses every core, so more is slower). Prints how long each part took.
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, rmSync, copyFileSync } from 'node:fs';
-import { tmpdir, cpus } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve, findChrome } from '../e2e/run.mjs';
 
@@ -47,20 +47,24 @@ async function open(url, w, h) {
 const STACK = 4; // frames asked for in one go: less waiting between them
 
 /** Draws `call` at each time with `jobs` Chromes and writes <dir>/<i>.jpg or .png. Answers what a page returned instead of a picture. */
-export async function drawAll({ page, call, times, w, h, dir, kind = 'jpeg', jobs = cpus().length }) {
+export async function drawAll({ page, call, times, w, h, dir, kind = 'jpeg', jobs = 1 }) {
   const site = await serve(), said = [], next = { i: 0 }, many = Math.max(1, Math.min(jobs, Math.ceil(times.length / 2)));
+  let names = null, same = [], todo = []; // a page may name its pictures (nameOf): the same name is drawn once
   const one = async () => {
     const tab = await open(site.url + page.replace(/^\//, ''), w, h);
     try {
-      while (next.i < times.length) {
-        const from = next.i; next.i += STACK; const mine = times.slice(from, from + STACK);
+      names ??= tab.run(`window.nameOf ? JSON.stringify(${JSON.stringify(times)}.map(nameOf)) : null`).then((n) => { const list = n ? JSON.parse(n) : null; same = times.map((_, i) => (list ? list.indexOf(list[i]) : i)); todo = same.map((_, i) => i).filter((i) => same[i] === i); });
+      await names;
+      while (next.i < todo.length) {
+        const which = todo.slice(next.i, next.i += STACK), mine = which.map((i) => times[i]);
         const got = JSON.parse(await tab.run(`(async()=>{const out=[];for(const T of ${JSON.stringify(mine)}){const r=await (${call});out.push(r&&r!==true?{said:r}:document.querySelector('canvas').toDataURL('image/${kind}',0.94));}return JSON.stringify(out)})()`));
-        got.forEach((v, k) => { if (v.said) said.push(v.said); else writeFileSync(join(dir, `${from + k}.${kind === 'png' ? 'png' : 'jpg'}`), Buffer.from(v.split(',')[1], 'base64')); });
+        got.forEach((v, k) => { if (v.said) said.push(v.said); else writeFileSync(join(dir, `${which[k]}.${kind === 'png' ? 'png' : 'jpg'}`), Buffer.from(v.split(',')[1], 'base64')); });
       }
     } finally { await tab.close(); }
   };
   try { await Promise.all(Array.from({ length: many }, one)); } finally { site.close(); }
-  return said;
+  same.forEach((f, i) => { if (f !== i && !said.length) copyFileSync(join(dir, `${f}.${kind === 'png' ? 'png' : 'jpg'}`), join(dir, `${i}.${kind === 'png' ? 'png' : 'jpg'}`)); });
+  return Object.assign(said, { drawn: todo.length });
 }
 
 if (process.argv[1]?.endsWith('film.mjs')) {
@@ -70,16 +74,16 @@ if (process.argv[1]?.endsWith('film.mjs')) {
   try {
     if (out.endsWith('.png')) {
       const times = a.split(',').map(Number), size = [b && !Number.isNaN(+b) && rest.length > 6 ? rest[6] : w, h];
-      for (const s of await drawAll({ page, call, times, w: size[0], h: size[1], dir, kind: 'png', jobs: Math.min(flags.jobs ?? cpus().length, 2) })) console.log(JSON.stringify(s));
+      for (const s of await drawAll({ page, call, times, w: size[0], h: size[1], dir, kind: 'png', jobs: flags.jobs ?? 1 })) console.log(JSON.stringify(s));
       const cols = times.length > 4 ? 3 : 2;
       if (times.length > 1) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(dir, '%d.png'), '-vf', `scale=${Math.min(+size[0], 960)}:-1,tile=${cols}x${Math.ceil(times.length / cols)}`, '-frames:v', '1', out]);
       else copyFileSync(join(dir, '0.png'), out);
     } else {
-      const f = frames(+a, +b, +fps, flags.loop); await drawAll({ page, call, times: f.times, w, h, dir, jobs: flags.jobs });
+      const f = frames(+a, +b, +fps, flags.loop); const { drawn: made } = await drawAll({ page, call, times: f.times, w, h, dir, jobs: flags.jobs });
       const drawn = Date.now(), at = new Map(f.draw.map((x, i) => [x, i]));
       writeFileSync(join(dir, 'list.txt'), f.uses.map((x) => `file '${at.get(x)}.jpg'\nduration ${1 / fps}`).join('\n'));
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-r', fps, '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'), '-r', fps, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', flags.draft ? 'veryfast' : 'medium', '-movflags', '+faststart', out]);
-      console.log(JSON.stringify({ out, seconds: +(f.n / fps).toFixed(2), frames: f.n, drawn: f.draw.length, drawSec: +((drawn - began) / 1000).toFixed(1), joinSec: +((Date.now() - drawn) / 1000).toFixed(1), jobs: flags.jobs ?? cpus().length }));
+      console.log(JSON.stringify({ out, seconds: +(f.n / fps).toFixed(2), frames: f.n, drawn: made, drawSec: +((drawn - began) / 1000).toFixed(1), joinSec: +((Date.now() - drawn) / 1000).toFixed(1), jobs: flags.jobs ?? 1 }));
     }
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 }

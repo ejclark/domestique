@@ -11,7 +11,7 @@ import { clamp, mix, rad, deg, sub, len } from './maths.js';
 
 export const FOV = 28;
 /** Seconds: getting there, reading, coming back; and how long he takes to come to a stop and to start again. */
-export const PACE = { go: 1.7, hold: 3, back: 1.6, ease: 0.35 };
+export const PACE = { go: 1.7, hold: 2.6, back: 1.6, ease: 0.35 };
 /** A move that starts and ends with no push at all. */
 const glide = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
@@ -33,17 +33,17 @@ export function between(a, b, u) {
 /**
  * The lesson as a clock.
  *   rep     seconds of one rep
- *   spots   [{ when: seconds into the rep, line, hold }], in the order they come up; one or two
+ *   spots   [{ when: seconds into the rep, say: [{ line, secs }] }], in the order they come up; one or two. One thing a line.
  *   before  whole reps first; after: whole reps at the end
  * at(sec) answers { rep: seconds into the lift since the start (whole reps go on counting), go: 0..1 how far the camera
- * is from home, spot: which, line, show: 0..1 how much of the line is there }.
+ * is from home, spot: which, said: which of its lines or null, line, show: 0..1 how much of the line and its mark is there }.
  */
 export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
   const beats = []; let clock = 0, lift = 0;
   const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
   spots.forEach((s, i) => {
     let to = before * rep + s.when; while (to < lift - 1e-6) to += rep; run(to);
-    const hold = s.hold ?? pace.hold; beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, line: s.line }); clock += pace.go + hold + pace.back;
+    const says = s.say.map((x) => ({ ...x, secs: x.secs ?? pace.hold })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
   });
   run((Math.ceil(lift / rep - 1e-6) + after) * rep);
   const length = clock;
@@ -52,16 +52,18 @@ export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
     if (b.kind === 'move') { // he eases out of a stop and into the next one, and the clock makes up for it in between
       const T = b.to - b.from, u = t - b.from, i = beats.indexOf(b), e0 = beats[i - 1] ? Math.min(pace.ease, T / 3) : 0, e1 = beats[i + 1] ? Math.min(pace.ease, T / 3) : 0, top = T / (T - e0 / 2 - e1 / 2);
       const gone = u < e0 ? (u * u) / (2 * e0) : u > T - e1 ? T - e0 / 2 - e1 / 2 - (T - u) ** 2 / (2 * e1) : u - e0 / 2;
-      return { rep: b.lift + gone * top, go: 0, spot: null, line: null, show: 0 };
+      return { rep: b.lift + gone * top, go: 0, spot: null, said: null, line: null, show: 0 };
     }
     const u = t - b.from, there = pace.go + b.hold, go = u < pace.go ? u / pace.go : u > there ? 1 - (u - there) / pace.back : 1;
-    return { rep: b.lift, go: clamp(go), spot: b.spot, line: b.line, show: clamp((u - pace.go * 0.75) / 0.3) * (1 - clamp((u - there) / 0.25)) };
+    let start = pace.go, said = 0; while (said < b.says.length - 1 && u >= start + b.says[said].secs) start += b.says[said++].secs;
+    const lead = said ? 0 : pace.go * 0.2, show = clamp((u - start + lead) / 0.35) * (1 - clamp((u - start - b.says[said].secs + 0.25) / 0.25));
+    return { rep: b.lift, go: clamp(go), spot: b.spot, said: show > 0 ? said : null, line: show > 0 ? b.says[said].line : null, show };
   };
   return { length, at, beats };
 }
 
-/** Where the camera is at a moment: home, a spot, or on the way. home and every spot are seats; a spot's `at` may ask the solved body. */
+/** Where the camera is at a moment: home, a spot, or on the way. home is a seat; a spot's seat is one too, or asks the solved body for it. */
 export function swingAt(moment, home, spots, solved) {
   if (moment.spot == null || moment.go <= 0) return camera(home);
-  const s = spots[moment.spot].seat, there = { fov: FOV, ...s, at: typeof s.at === 'function' ? s.at(solved) : s.at }; return camera(between(home, there, moment.go));
+  const { seat } = spots[moment.spot]; return camera(between(home, { fov: FOV, ...(typeof seat === 'function' ? seat(solved) : seat) }, moment.go));
 }

@@ -43,6 +43,7 @@ function makeMarks() {
  */
 export const MUSCLES = {
   chest: { view: 'front', edge: [[0.01, 1.358], [0.075, 1.376], [0.142, 1.37], [0.192, 1.332], [0.174, 1.276], [0.128, 1.236], [0.066, 1.222], [0.012, 1.238]], root: [0.215, 1.35] },
+  quads: { view: 'front', edge: [[0.062, 0.88], [0.2, 0.88], [0.214, 0.7], [0.196, 0.57], [0.165, 0.525], [0.118, 0.535], [0.086, 0.6], [0.064, 0.74]], root: [0.13, 1.1] },
 };
 const EDGE = 10; // the most corners an outline may have
 const WEAR = { skin: () => paint(COLOR.skin, 0.58), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
@@ -142,6 +143,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
   const touching = (solved, held) => [...still, ...SIDES.map((s) => { const b = solved.bones[foot[s]], w = turn(b.q, [0, 0, 1]), lift = Math.max(b.p[1] - 0.085, 0); return { at: [b.p[0] + w[0] * 0.05, b.p[2] + w[2] * 0.05], half: 0.17 + lift, thin: 0.42, way: [w[0], w[2]], dark: 0.85 * Math.max(1 - lift * 5, 0) }; }),
     ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = solved.grip[s], up = Math.max(g.at[1] - bellSize(lb).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
+  const bell = (pounds) => makeBell(pounds, wear);
   const foot = Object.fromEntries(SIDES.map((s) => [s, body.info.bones.findIndex((b) => b.name === `foot.${s}`)]));
   /**
    * Lesson marks for the next picture. seat: { x, tone, show }, touch: 0..1 the green where head, hips and feet are held,
@@ -166,5 +168,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
-  return { renderer: r, scene, lifter, bench, bells, floor, draw, mark, set, key, lights: all };
+  /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
+  const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
+  return { renderer: r, scene, lifter, bench, bells, bell, project, floor, draw, mark, set, key, lights: all };
 }
