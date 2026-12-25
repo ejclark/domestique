@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { request } from 'node:http';
-import { e2e, findChrome, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
+import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
   assert.equal(findChrome({ CHROME: '' }), null);
@@ -94,4 +94,14 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 // on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
   assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'from the live version, mid-ride']);
+});
+
+test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {
+  const live = SCENARIOS.filter(liveToo).map((s) => s.name);
+  for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
+  assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
+  assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
+  assert.deepEqual(live.filter((s) => /two devices/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
+  const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
+  assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
 });

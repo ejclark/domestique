@@ -47,6 +47,7 @@ const until = async (ok, what, ms = 15000) => {
 
 export const homeCutScenario = (serve) => ({
   name: 'copying cut short on two devices',
+  here: true, // its home is a server on this machine
   long: true,
   async run(p, base, device) {
     const live = await liveCheckout();

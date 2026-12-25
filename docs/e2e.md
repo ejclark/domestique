@@ -26,7 +26,8 @@ and at least 48 px tall (sweaty-hand S1).
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
 the demo ride is still the long pole). The gate runs the Pixel 6 only;
-nightly runs `all` locally and the Pixel 6 against the live site.
+nightly runs `all` locally and the Pixel 6 against the live site, there without the paths a stand-in answers
+(`liveToo` in `run.mjs`: the made-up Claude, intervals.icu, microphone and home); the run names what it left out.
 Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
 (~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without

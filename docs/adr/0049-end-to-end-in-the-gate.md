@@ -35,6 +35,9 @@ when the tests took 10 s; they take 55 to 95 s now. The check after a deploy ope
   and the ship stopped them at 300, so a release could fail with nothing wrong. On a machine of its own the same set took 127, 171, 178
   and 178 s, and the paths 172 to 221 s of their 330.
   The build now starts after the tests, not beside them: about 20 s more. The limits and the test floor are as they were.
+- Dec 25, the live site at night: GitHub Pages turned the run away (429, too many requests) from Dec 23 on, eleven paths a night with nothing wrong.
+  It asks one page at a time now, in a job of its own, leaves out what a stand-in answers, and asks a path again only after a 429: the one second try
+  there is, since a 429 is about our own hurry and not about the app.
 - Rejected on Dec 25: a longer limit (hides the next slowdown, and the paths starve all the same); the ship job asking GitHub
   how the other job is doing (keeps the build beside the tests, but adds a loop that can hang where `needs` can't).
 - Measured on its own pull request: the job took 100 s with the end-to-end check beside the tests, 100 s before without it.

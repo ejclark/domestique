@@ -4,7 +4,7 @@
  * owner, phone, account or shared browser in the loop.
  *
  *   npm run e2e                                  # local static server + headless Chrome
- *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
+ *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
  *
@@ -170,17 +170,21 @@ export class Cdp {
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }
 
-  /** A fresh, empty browser context with one page rendered as `device`, its errors and requests collected. beside: another page, to be a second tab of the same browser. */
+  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser. */
   async page(device, { beside } = {}) {
     const browserContextId = beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
     const requests = [];
+    const lost = []; // "429 https://…": what a server turned away, or the network dropped
+    const asked = new Map();
     this.listeners.push((m) => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
-      if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+      if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
+      if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
+      if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
@@ -206,6 +210,7 @@ export class Cdp {
       context: browserContextId,
       errors,
       requests,
+      lost,
       evaluate,
       waitFor,
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
@@ -975,6 +980,21 @@ const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 const LONGEST_MS = 280000;
 
 /**
+ * What the live site is asked too: a check that opens the address it is given, and that no stand-in answers. The updates
+ * bring two builds and a server of their own (their `run` takes no address), a made-up Claude, intervals.icu or microphone
+ * says nothing about the live site that the local run hasn't, and a public page can't reach a home on this machine.
+ * @param {{name: string, here?: boolean, run: Function}} s
+ */
+export const liveToo = (s) => !s.here && s.run.length > 1 && !/\(mock\)/.test(s.name);
+/**
+ * The live site is asked one page at a time, and once more after a minute where it said 429, too many requests. Each page
+ * is some 150 files: six at a time ran into that every night from Dec 23, eleven paths in a row with nothing wrong, and
+ * two at a time on one machine in three. A 429 is GitHub's word about us, not about the app, so it is the only second try.
+ */
+const AT_ONCE_LIVE = 1;
+const LIVE_REST_MS = 60000;
+
+/**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
@@ -987,12 +1007,13 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
   try {
-    const picked = scenarios.filter((s) => !only || s.name.includes(only));
+    const asked = scenarios.filter((s) => !only || s.name.includes(only));
+    const picked = url ? asked.filter(liveToo) : asked;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
     const results = [];
-    const runOne = async ({ s, d, name }) => {
+    const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
@@ -1003,15 +1024,21 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
       } catch (err) {
-        return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
+        const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
+        // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
+        const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${lost}`, errors: p.errors.slice(0, 3) };
+        console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);
       }
+      await new Promise((r) => setTimeout(r, LIVE_REST_MS));
+      return runOne({ s, d, name }, true);
     };
-    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
-    return { ok: results.every((r) => r.ok), base: url ? base : 'local', devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
+    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !picked.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
     await browser.stop();
@@ -1028,6 +1055,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(args.includes('--require') ? 1 : 0);
   }
   for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms${r.ok ? '' : `  ${r.why}`}`);
+  if (report.localOnly.length) console.log(`left to the local run, a stand-in answers them: ${report.localOnly.join('; ')}`);
   console.log(JSON.stringify(report));
   process.exit(report.ok ? 0 : 1);
 }
