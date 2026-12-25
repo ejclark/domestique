@@ -22,6 +22,9 @@ export const laptopScenario = {
       must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
       await p.tap('#buddy-row'); // by taps from here: there is no microphone
       await p.tap('#start');
+      await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+      await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
+      await p.tap('#ask-box button'); // "No"
       await p.waitFor(screen('set'), 'the first set');
       const lift = await p.evaluate(text('exercise'));
       await p.evaluate('globalThis.before = true');

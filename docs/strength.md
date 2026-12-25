@@ -125,6 +125,13 @@ rest once there's breath. Talk over it any time.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
 
+### Knowing the limits (ADR 0081)
+- **A big step is named before it is taken**, whichever way the weight comes in: "40 is a big jump from 20. Take 22.5, or say 40 anyway."
+  The rule is `limits.js`, the question `limits-live.js`, its box `ask-ui.js`. `THEIR_CALL` is the one switch between warning and holding.
+- **Two easy sets** of calves or core, offered once a workout after the weight is settled, are the only sets the app adds.
+- **"Anything hurting?"** after Start (`hurt-ask.js`, `hurt.js`): the day changes to fit. The answer stays on the phone.
+- The days it must speak up on, and the ordinary ones it must stay quiet on: `test/strength/limits-cases.js`.
+
 ### The body map (ADR 0045)
 A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
 from the program (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
