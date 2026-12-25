@@ -19,9 +19,9 @@ SLOTS.reduce((at, s) => { s.at = at + free / 2; return s.at + s.thick + free / 2
 
 /** The weight it can really be set to that is nearest. */
 export const setting = (lb) => SETTINGS.reduce((a, b) => (Math.abs(b - lb) < Math.abs(a - lb) ? b : a));
-/** What he holds, in plain words for under the lift's name; '' for a lift without dumbbells. gear: the lift's own list, lb: the weight unless a piece names its own. */
-export function weightWords(gear, lb = 25) {
-  const bells = (gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length) return ''; const w = `${setting(bells[0].lb ?? lb)} lb`; return bells.length > 1 ? `${w} each hand` : bells[0].hand ? `${w}, one hand` : w;
+/** What he holds, in plain words for under the lift's name; '' for a lift without dumbbells. gear: the lift's own list. Ask weight.js, which knows the weight. */
+export function weightWords(gear, lb) {
+  const bells = (gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length) return ''; const w = `${setting(lb)} lb`; return bells.length > 1 ? `${w} each hand` : bells[0].hand ? `${w}, one hand` : w;
 }
 /** The stack for a weight: { lb, on: which places are filled, sum }. Fewest plates that make the weight exactly, the inner one of two alike. */
 export function stackFor(want) {

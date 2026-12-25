@@ -7,11 +7,10 @@ import { swingClock, swingAt, camera, seatOf, FOV } from '/src/lifter3d/swing.js
 import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
 import { HOLD, holdTime } from '/src/lifter3d/hold.js';
 import { EXERCISES } from '/src/strength/library.js';
-import { weightWords } from '/src/lifter3d/dial-stack.js';
 import { drawMark, drawName } from '/src/lifter3d/marks.js';
 import { liftFor } from './lift-source.mjs';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift') ?? 'db-bench', gl = document.createElement('canvas'), body = await loadBody();
-const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), bells = q.get('bells') ?? 'dial', lb = +(q.get('lb') ?? 30), _ = stage.set({ bells, lb }), lift = await liftFor(id, body, stage, bells, lb), { main, spots: every } = SPOTS[id] ?? PLAIN, only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
+const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), bells = q.get('bells') ?? 'dial', _ = stage.set({ bells, lb: q.has('lb') ? +q.get('lb') : undefined }), lift = await liftFor(id, body, stage, bells), { main, spots: every } = SPOTS[id] ?? PLAIN, only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
 const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');
 const pts = lift.keep(), home = seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...main }), pts, W / H, [0.04, 0.04, 0.05, 0.04]));
 const rest = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [rest[0] - 0.012, rest[1] - 0.005, rest[2] + 0.062]; // the front of his shoulder, on the body at rest

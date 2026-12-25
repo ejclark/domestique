@@ -29,7 +29,7 @@ function rod(mat, sides = 14) {
 const along = (g, at, axis, side) => { const z = unit(axis), y = unit(cross(z, side ?? (Math.abs(z[1]) < 0.9 ? [1, 0.02, 0.01] : [1, 0, 0]))), x = cross(y, z); g.quaternion.set(...fromAxes(x, y, z)); g.position.set(...at); };
 
 const MAKE = {
-  bell: ({ lb = 25, size = 1 }, stage) => { const g = stage.bell(lb); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
+  bell: ({ lb, size = 1 }, stage) => { const g = stage.bell(lb); g.scale.setScalar(size); return { g, put: (w, s) => along(g, w.at, w.axis, w.side) }; },
   bar: () => {
     // an EZ bar: two gentle bends on each side of the middle, plates at the ends; its line runs along the row of knuckles
     const g = new T.Group(), steel = paint(COLOR.grip, 0.3, 0.85), plate = paint(COLOR.plate, 0.42, 0.35);
