@@ -32,8 +32,9 @@ export const LOOK = `(() => {
   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
-  /** Each of the lift's three short steps stays on one line. */
-  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > 1; })()).length;
+  /** Each of the lift's three short steps stays on one line. The reason in a lesson (src/strength/lesson/) is a sentence, alone there: two lines at most. */
+  const most = document.querySelector('#steps').dataset.tone === 'why' ? 2 : 1;
+  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #steps, #talk, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
