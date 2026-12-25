@@ -241,7 +241,7 @@ export class Buddy {
     this.saying = null;
     this.voice.cut();
     this.log.add('cut', { text: cut?.text });
-    if (cut?.kind === 'cue' && !cut.again) this.queue.unshift({ ...cut, again: true }); // the load still matters once they've finished
+    if (cut?.kind === 'cue' && !cut.again && !this.named) this.queue.unshift({ ...cut, again: true }); // the load still matters once they've finished; on the laptop it is on the screen, big
   }
 
   /**

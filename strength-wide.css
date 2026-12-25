@@ -169,6 +169,7 @@
   .st-lift[data-sheet] #tech-meta { display: none; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
+  .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
 }
 /* Chrome with every bar out leaves the least */
 @media (orientation: landscape) and (max-height: 320px) {
@@ -187,7 +188,10 @@
   .st-lift #live > .st-grip, .st-lift #live[data-screen="rest"] .st-next > .st-grip { font-size: 14px; line-height: 1.2; margin-top: 3px; }
   .st-lift #live:is([data-screen="set"], [data-screen="ready"]) > :is(.st-rir, .st-plates) { font-size: 14px; line-height: 1.2; margin-top: 2px; }
   .st-lift #live[data-screen="rest"] .st-next > .st-gear { font-size: 17px; margin-top: 3px; }
-  .st-lift #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) .st-next > .st-grip { display: none; }
+  .st-lift #live[data-screen="rest"] .st-next > .st-grip, .st-lift #live > .st-grip .st-line:nth-child(2):last-child { display: none; }
+  .st-lift #live[data-screen="rest"] .st-next-name { -webkit-line-clamp: 1; font-size: 22px; }
+  .st-lift #live[data-screen="rest"]:has(.st-gear:not(:empty)) > .st-demo-fig { display: none; }
+  .st-lift #live[data-screen="rest"]:has(.st-gear:not(:empty)) :is(.st-next, .st-lift-ctl, .st-load-pick) { left: 0; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming

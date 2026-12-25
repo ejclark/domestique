@@ -93,6 +93,9 @@ export function loadHow(step, kit = DEFAULT_KIT) {
 
 /** Is a weight one of the fixed pair, with no dial to turn? */
 const fixed = (step, kit) => Boolean(kit.lightdb) && LIGHT_DB.includes(step.weight);
+const get = (step) => (step.load === 'each' ? `Get the fixed pair of ${step.weight}s.` : `Get one fixed ${step.weight}.`);
+/** The words for a set done with a fixed weight, for the How to do it sheet; '' for any other. */
+export const fixedLine = (step, kit = DEFAULT_KIT) => (inHands(step) && fixed(step, kit) ? get(step) : '');
 const inHands = (step) => ['each', 'one'].includes(step?.load);
 
 /**
@@ -105,8 +108,8 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
   const down = !from || from.load === 'body' ? '' : inHands(from) ? (fixed(from, kit) ? `Put the ${from.load === 'each' ? `${from.weight}s` : from.weight} down.` : from.load === 'each' ? 'Put both back in their cradles.' : 'Put it back in its cradle.') : from.load === next.load ? '' : from.load === 'band' ? 'Put the band down.' : 'Put the bar down.';
   if (next.load === 'body') return down;
   if (inHands(next)) {
-    if (inHands(from) && from.weight === next.weight) return next.load === 'one' ? 'Put one down. You need just one now.' : `Pick up the second one: ${next.weight} lb in each hand.`;
-    const up = fixed(next, kit) ? (next.load === 'each' ? `Get the fixed pair of ${next.weight}s.` : `Get one fixed ${next.weight}.`) : next.load === 'each' ? `Dial both dumbbells to ${next.weight} lb.` : `Dial one dumbbell to ${next.weight} lb.`;
+    if (inHands(from) && from.weight === next.weight) return next.load === 'one' ? 'Put one down. You need just one now.' : (fixed(next, kit) ? `Get the other fixed ${next.weight} too.` : `Get the second dumbbell and dial it to ${next.weight} lb too.`);
+    const up = fixed(next, kit) ? get(next) : next.load === 'each' ? `Dial both dumbbells to ${next.weight} lb.` : `Dial one dumbbell to ${next.weight} lb.`;
     return `${down} ${up}`.trim();
   }
   if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();

@@ -44,7 +44,7 @@ export function liveLine(v, mic) {
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';
   if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
-  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `New lift: the clock waits for “${say}ready”.`;
+  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `New lift. Take your time: press I'm ready, or say “${say}ready”.`;
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 

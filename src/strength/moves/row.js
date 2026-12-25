@@ -50,7 +50,9 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  grip: 'One dumbbell, palm facing in. Your other hand and knee are on the bench.',
+  grip: 'One dumbbell, palm facing in. Other hand and knee on the bench.',
+  bench: 'Bench flat.',
+  sides: ['right arm', 'left arm'],
   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
   depth: 'elbow past your ribs, close to your side; dumbbell by your hip pocket',
   up: 'drive your elbow back past your ribs, close to your side; the dumbbell arcs to your hip pocket.',
