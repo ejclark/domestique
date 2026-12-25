@@ -90,7 +90,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   };
   const rep = repBox(move).split(' ').map(Number);
   /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps. */
-  const flat = (s) => (way ? wayBox(move).map((v, k) => lerp(v, rep[k], ease(s / inSec))) : rep);
+  const flat = (s) => (way ? holding(wayBox(move).map((v, k) => lerp(v, rep[k], ease(s / inSec))), s < inSec ? onCard(move, wayFrame(way, wayAt(s)).j) : null, clamp((inSec - s) / STEP_S)) : rep);
   const spin = (s) => round.over(at(s), turnAt(s), { sec: s, phase: (q) => at(Math.max(q, inSec)) });
   const box = (s) => (turnAt(s) ? spin(s).box(flat(s)) : flat(s)).map((v) => v.toFixed(2)).join(' ');
   return {
@@ -108,6 +108,15 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
       return over ? side.replace(/viewBox="[^"]*"/, `viewBox="${box(s)}"`).replace('class="st-fig"', 'class="st-fig st-turned"').replace(/<\/svg>$/, `${over.inner}</svg>`) : side;
     },
   };
+}
+
+/** The camera comes in while they still move: never so far that a knee, a foot or a hand is out of the picture. */
+const LIMB = 10;
+function holding([x, y, w, h], j, much) {
+  const xs = j ? ['near', 'far'].flatMap((s) => [j[s].wrist, j[s].elbow, j[s].knee, j[s].ankle, j[s].toe]).filter(Boolean).map((p) => p[0]) : [];
+  const x0 = lerp(x, Math.min(x, ...xs.map((v) => v - LIMB)), much);
+  const x1 = lerp(x + w, Math.max(x + w, ...xs.map((v) => v + LIMB)), much);
+  return [x0, y, x1 - x0, h];
 }
 
 /** The way over from the last lift, then the next lift's own film: one film. over(t): the finished lift is still what it is about. */
