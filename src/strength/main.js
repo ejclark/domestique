@@ -813,7 +813,7 @@ function draw() {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
     $('progress').textContent = '';
-    $('label').textContent = `Say “${buddy.word('ready')}”`;
+    $('label').textContent = buddy.deaf() ? 'Press I’m ready' : `Say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
