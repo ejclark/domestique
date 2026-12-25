@@ -32,3 +32,10 @@ export const tail = (s, long = 0.2) => (solved) => {
 export const handled = (s, to) => [{ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) }, { kind: 'band', at: ({ grip }) => ({ points: [grip[s].at, ...to] }) }];
 /** A direction that goes a, b (half way or at `mid`), c without a corner. */
 export const through = (a, b, c, k, mid = 0.5) => unit(add(mul(a, ((k - mid) * (k - 1)) / mid), add(mul(b, (k * (k - 1)) / (mid * (mid - 1))), mul(c, (k * (k - mid)) / (1 - mid)))));
+/** An empty hand lying on a pad or a floor: heel of the hand and fingertips down, the knuckles a little arched, the thumb along the pad. For a wrist 3.4 cm over it. */
+export const FLAT = { bend: [[-8, 4, 3], [-7, 4, 3], [-7, 4, 3], [-17, 4, 3]], near: 0.85, thumb: 0.1, flat: -29 };
+/**
+ * What a braced trunk does while the arms pull: ribs fill before the hard part and empty through it, and it gives a hair against the weight.
+ * Degrees to add to a chest's lean: `give` toward the weight at the long end, back past the middle at the short end; `fill` with the breath.
+ */
+export const braced = (k, { push = 0, breath = 1 } = {}, { give = 1.4, fill = 0.7, pull = 0.5 } = {}) => give * (early(k) - 0.5) + fill * (breath - 0.5) - pull * push;
