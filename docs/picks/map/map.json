@@ -1,0 +1,29 @@
+{
+ "asOf": "10:35 PM",
+ "needsYou": "Nothing right now",
+ "stops": ["Tonight", "Sat 26", "Mon 28", "Jan 3", "End of Feb"],
+ "goals": ["Look and feel settled", "First real lift", "Four-day plan starts", "Coach knows your limits", "Your finish line"],
+ "lanes": [
+  {"name": "What you see", "items": [
+   {"at": 0, "text": "Squat in ink", "state": "live"},
+   {"at": 0, "text": "Your bench screen: number five", "state": "building"},
+   {"at": 0, "text": "A quieter rest screen", "state": "building"},
+   {"at": 1, "text": "All five lifts drawn right", "state": "building"},
+   {"at": 2, "text": "How to get into each lift", "state": "built"},
+   {"at": 3, "text": "Number five on every lift", "state": "next"}]},
+  {"name": "What the coach knows", "items": [
+   {"at": 0, "text": "Short, dry words", "state": "building"},
+   {"at": 1, "text": "Your real weights, asked once", "state": "built"},
+   {"at": 1, "text": "Quiet means one or two left", "state": "built"},
+   {"at": 2, "text": "Four days, lighter start", "state": "built"},
+   {"at": 3, "text": "When to push, when to hold back", "state": "building"},
+   {"at": 4, "text": "Are you on track?", "state": "next"}]},
+  {"name": "What catches mistakes", "items": [
+   {"at": 0, "text": "Ride coach stops losing answers", "state": "live"},
+   {"at": 0, "text": "Critics catch 18 of your 33, up from 6", "state": "built"},
+   {"at": 0, "text": "Breaking the coach on purpose", "state": "building"},
+   {"at": 1, "text": "Wrong form can't ship", "state": "built"},
+   {"at": 1, "text": "Backups that prove themselves", "state": "building"},
+   {"at": 3, "text": "Eight weeks played in one night", "state": "building"}]}
+ ]
+}
