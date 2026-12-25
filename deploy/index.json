@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4fe0664",
+    "at": "2026-12-25T21:28:08.199Z",
+    "run": "51850326544",
+    "note": "Swing the 3D camera to the technique in each rest. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "7c3511d",
     "at": "2026-12-25T19:33:19.382Z",
     "run": "51836796760",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T16:42:55.976Z",
     "run": "51384765626",
     "note": "Log the reviews of riding first on the front door. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "3547edf",
-    "at": "2026-12-23T16:39:06.631Z",
-    "run": "51383506955",
-    "note": "Lead with riding on the front door; the demo becomes a small link. Look at screens: apps, apps (night)."
   }
 ]
