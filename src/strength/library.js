@@ -126,6 +126,9 @@ export const KIT_PIECES = [
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
 // Beginner block (Dec 19): every lift stops with 2-3 reps in reserve, the picture cards' rule, since the owner is still learning the lifts.
+/** How close to failure, reps left at the end of a set: the choices, and the one a lifter who knows their weights starts from. */
+export const EFFORTS = [[3, 4], [2, 3], [1, 2], [0, 1]];
+export const KNOWS_EFFORT = [1, 2];
 export const RIR = { compound: [2, 3], isolation: [2, 3] };
 /** How close to failure a set may land and still count toward going up (the progression rule; unchanged). */
 export const RIR_FLOOR = { compound: [1, 3], isolation: [0, 1] };

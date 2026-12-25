@@ -32,9 +32,9 @@ const LIGHT = 4;
 /**
  * Where a weight came from: the lifter said it, the lifter has lifted it, or it is our own starting guess.
  * A jump is only ever measured from the first two: warning someone away from our own mistake would be scolding them for it.
- * @param {{by?: string, guess?: boolean}} x a step, or a saved lift @returns {'said'|'lifted'|'guess'}
+ * @param {{told?: boolean, guess?: boolean}} x a step, or a lift of the day (program.js startTold) @returns {'said'|'lifted'|'guess'}
  */
-export const cameFrom = (x) => (x.by === 'said' ? 'said' : x.guess ? 'guess' : 'lifted');
+export const cameFrom = (x) => (x.told ? 'said' : x.guess ? 'guess' : 'lifted');
 /** The heaviest a guessed lift was done at today by a set that says how hard it was, or null: nothing is known yet. @param {string} ex @param {object[]} log */
 export function shownBy(ex, log) {
   const sets = log.filter((r) => r.ex === ex && r.kind === 'work' && r.rir != null && r.rir < LIGHT);
@@ -57,7 +57,7 @@ export function earned(row, to, low, kit) {
 
 /** Areas with two sets or more pushed to the end today. @param {object[]} log Session.log */
 export function hardAreas(log) {
-  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && RIR[EXERCISES[r.ex].kind][0] > NEAR.left);
+  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && (r.aim ?? RIR[EXERCISES[r.ex].kind])[0] > NEAR.left);
   return Object.keys(AREAS).filter((a) => near.filter((r) => areasOf(r.ex).includes(a)).length >= NEAR.sets);
 }
 

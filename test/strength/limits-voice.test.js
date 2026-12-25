@@ -4,6 +4,11 @@ import assert from 'node:assert/strict';
 import { gym } from './buddy-gym.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { resolveDay } from '../../src/strength/program.js';
+import { dayPlan } from '../../src/strength/build-up.js';
+import { hardAreas } from '../../src/strength/limits.js';
+import { HurtAsk } from '../../src/strength/hurt-ask.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { memoryStorage } from '../../src/strength/store.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 
 /** In the rest after the first working set of the bench, the row next: a weight said now is for the row. */
@@ -137,4 +142,53 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
   await g.say('40 anyway');
   assert.equal(g.limits.open, null);
   assert.equal(weightOf(g, 'row'), 40);
+});
+
+test('no word after a set is what they always do, never proof of more: two silent sets do not lift the measure, and are no hard day', async () => {
+  const day = dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual: { at: 1, weights: { 'db-bench': 30 } } });
+  const g = gym({ key: null, workout: day, superset: true });
+  await g.say('ready');
+  for (let n = 0; n < 2; n++) {
+    while (g.session.step.ex !== 'db-bench' || g.session.phase !== 'set') g.play(g.session.phase === 'set' ? g.session.done(g.now()) : g.session.skipRest(g.now()));
+    g.play(g.session.done(g.now()));
+  }
+  assert.equal(g.limits.open, null, 'nothing to say about two sets on target');
+  const row = g.session.log.findLast((r) => r.ex === 'db-bench');
+  assert.deepEqual([row.rir, row.aim], [null, [1, 2]]);
+  assert.equal(g.limits.ask({ ex: 'db-bench', to: 45, row, apply: () => {} }), 'Bench press: 45 is a big jump from 30. Take 35, or say 45 anyway.', 'measured from what they said');
+});
+
+test('someone who chose to go all out is not told off for it', () => {
+  const bench = (aim) => [1, 2].map((set) => ({ kind: 'work', ex: 'db-bench', set, rir: 0, ...(aim && { aim }) }));
+  assert.deepEqual([hardAreas(bench([0, 1])), hardAreas(bench([1, 2])), hardAreas(bench())], [[], ['chest'], ['chest']]);
+});
+
+test('a first workout asks what hurts, then what they usually lift, and an answer keeps what hurts', async () => {
+  let g = null;
+  const days = (usual) => dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual });
+  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(w, { kit, superset: true })), onClose: () => g.b.hurtDone() });
+  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(hurt.fit(days({ at: 1_000_000, weights })), { kit, superset: true })) });
+  g = gym({ key: null, workout: hurt.workout, superset: true, warmup: true, hurt, check });
+  await g.wait(3);
+  assert.match(g.last(), /^Anything hurting/);
+  await g.say('my arms');
+  await g.wait(4);
+  await g.say('only with weight');
+  await g.wait(6);
+  await g.say('no');
+  await g.wait(8);
+  assert.match(g.last(), /What do you usually lift/);
+  await g.say('bench 40, rows 40');
+  await g.wait(3);
+  const at = (ex) => g.session.steps.find((s) => s.ex === ex && s.kind === 'work');
+  assert.deepEqual([at('db-bench').weight, at('row').weight, at('row').asIs, at('row').told], [40, 40, true, true]);
+});
+
+test('on a later day "bench 40" before the first set is a jump for today, not a new usual', async () => {
+  let told = null;
+  const g = gym({ key: null, workout: dayPlan('u4a', { days: 4, kit, lifts: { 'db-bench': { weight: 20, guess: false } }, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual: { at: 1, weights: {} } }), check: () => ({ asks: false, onUsual: (w) => { told = w; } }) });
+  await g.wait(12);
+  await g.say('bench 40');
+  await g.wait(1);
+  assert.deepEqual([told, g.limits.open?.line], [null, '40 is a big jump from 20. Stay at 20, or say 40 anyway.']);
 });

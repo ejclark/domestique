@@ -67,7 +67,7 @@ test('what the saved days say: the heaviest of 30 days, the biggest day, and whi
 });
 
 test('a jump is measured from what they lifted or said, never from our guess', () => {
-  assert.deepEqual([cameFrom({ by: 'said', guess: true }), cameFrom({ guess: true }), cameFrom({ guess: false })], ['said', 'guess', 'lifted']);
+  assert.deepEqual([cameFrom({ told: true, guess: true }), cameFrom({ guess: true }), cameFrom({ guess: false })], ['said', 'guess', 'lifted']);
   assert.equal(shownBy('row', []), null);
   assert.equal(shownBy('row', [row({ rir: 4 }), row({ rir: null }), row({ kind: 'warmup' }), row({ ex: 'curl' })]), null, 'too light, unrated, warming up, another lift');
   assert.equal(shownBy('row', [row({ rir: 3 }), row({ rir: 0, weight: 25 })]), 25);

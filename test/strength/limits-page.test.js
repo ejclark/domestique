@@ -10,7 +10,7 @@ import { KEY } from '../../src/strength/store.js';
 globalThis.fetch = async () => { throw new Error('offline'); };
 const MON = new Date(2030, 0, 7, 7).getTime();
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: MON });
-storage.set(KEY, JSON.stringify({ startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, superset: false, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false }, 'leg-curl': { weight: 20, reps: 12, guess: false } }, sessions: [] }));
+storage.set(KEY, JSON.stringify({ startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, superset: false, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false }, 'leg-curl': { weight: 20, reps: 12, guess: false } }, sessions: [] }));
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const saved = () => JSON.parse(storage.get(KEY));

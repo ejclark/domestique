@@ -24,7 +24,7 @@ const SIZES = {
   laptop: { width: 1512, height: 860, deviceScaleFactor: 1, mobile: false },
 };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const store = (more = {}) => ({ days: 4, planAt: MON, startAt: MON - 20 * 86400000, buddy: false, watch: false, gearSeen: true, superset: true, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false } }, sessions: [], ...more });
+const store = (more = {}) => ({ days: 4, planAt: MON, startAt: MON - 20 * 86400000, buddy: false, watch: false, gearSeen: true, usual: { at: 1, weights: {} }, superset: true, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false } }, sessions: [], ...more });
 
 /** In the page: is every button of the question in reach? @returns {string[]} what is wrong */
 function reach() {
