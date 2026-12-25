@@ -34,6 +34,10 @@ export function perform(lift, body) {
     const solved = solve(body.rig, p), held = lift.hands ? lift.hands(body.rig, solved, k) : solved; // hands: fingers round something that is no handle (hands.js)
     return { ...held, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
   };
-  const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push, c.breath); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
+  let table = null; // the lift's work at 25 places on its way, for the moments just gone by
+  const workOn = (k) => { table ??= Array.from({ length: 25 }, (_, i) => (lift.work ? lift.work(by(i / 24), i / 24) : i / 24)); const x = Math.min(Math.max(k, 0), 1) * 24, i = Math.min(Math.floor(x), 23); return table[i] + (table[i + 1] - table[i]) * (x - i); };
+  // a muscle comes on with the weight and lets go a little later: what it did in the last moments fades out instead of stopping
+  const fades = (sec) => Math.max(...[0.1, 0.2, 0.3, 0.4, 0.5].map((ago) => { const c = clock.at(sec - ago); return glow(workOn(c.k), c.push) * (1 - ago / 0.9); }));
+  const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push, c.breath); return { ...c, solved, load: Math.max(glow(lift.work ? lift.work(solved, c.k) : c.k, c.push), fades(sec)) }; };
   return { clock, by, at, total: clock.total };
 }

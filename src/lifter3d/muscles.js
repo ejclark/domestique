@@ -19,7 +19,7 @@ export const PARTS = {
   },
   'delt-rear': { back: [{ edge: [[0.148, 1.405], [0.19, 1.431], [0.222, 1.437], [0.255, 1.397], [0.291, 1.353], [0.32, 1.316], [0.295, 1.333], [0.255, 1.35], [0.21, 1.362], [0.174, 1.38]], root: ARM }] },
   'biceps-short': { front: [{ edge: [[0.241, 1.319], [0.254, 1.280], [0.273, 1.247], [0.295, 1.229], [0.326, 1.220], [0.354, 1.219], [0.334, 1.241], [0.310, 1.269], [0.284, 1.295], [0.254, 1.323]], run: [[0.246, 1.323], [0.353, 1.218]], cord: [[0.339, 1.235], [0.388, 1.180]] }] },
-  'biceps-long': { front: [{ edge: [[0.265, 1.333], [0.299, 1.322], [0.333, 1.303], [0.348, 1.280], [0.355, 1.248], [0.354, 1.219], [0.334, 1.241], [0.310, 1.269], [0.284, 1.295], [0.254, 1.323]], run: [[0.260, 1.328], [0.355, 1.220]] }] },
+  'biceps-long': { front: [{ edge: [[0.265, 1.333], [0.299, 1.322], [0.333, 1.303], [0.348, 1.280], [0.355, 1.248], [0.354, 1.219], [0.334, 1.241], [0.310, 1.269], [0.284, 1.295], [0.254, 1.323]], run: [[0.260, 1.328], [0.355, 1.220]], cord2: [[0.272, 1.312], [0.238, 1.352]] }] },
   brachialis: {
     front: [{ edge: [[0.338, 1.306], [0.356, 1.292], [0.373, 1.272], [0.381, 1.247], [0.382, 1.225], [0.373, 1.222], [0.364, 1.248], [0.357, 1.275], [0.347, 1.294]], run: [[0.338, 1.306], [0.379, 1.222]] }],
     back: [{ edge: [[0.342, 1.305], [0.361, 1.287], [0.379, 1.258], [0.384, 1.237], [0.375, 1.254], [0.357, 1.283]], run: [[0.342, 1.305], [0.385, 1.238]] }],
@@ -66,12 +66,12 @@ export const PARTS = {
     front: [{ edge: [[0.014, 0.85], [0.045, 0.872], [0.078, 0.86], [0.078, 0.79], [0.067, 0.755], [0.05, 0.705], [0.032, 0.69], [0.014, 0.76]], root: [0.02, 0.9] }],
     back: [{ edge: [[0.012, 0.79], [0.036, 0.79], [0.032, 0.71], [0.042, 0.645], [0.034, 0.655], [0.016, 0.72]], run: [[0.02, 0.8], [0.04, 0.65]] }],
   },
-  'ham-outer-long': { back: [{ edge: [[0.111, 0.8], [0.165, 0.8], [0.196, 0.74], [0.212, 0.64], [0.206, 0.565], [0.203, 0.5], [0.177, 0.488], [0.158, 0.55], [0.138, 0.63], [0.12, 0.71]], run: [[0.12, 0.79], [0.182, 0.49]] }] },
-  'ham-inner-round': { back: [{ edge: [[0.045, 0.796], [0.106, 0.799], [0.115, 0.71], [0.131, 0.62], [0.126, 0.545], [0.114, 0.484], [0.096, 0.494], [0.077, 0.56], [0.05, 0.63], [0.036, 0.71]], run: [[0.08, 0.79], [0.108, 0.485]] }] },
+  'ham-outer-long': { back: [{ edge: [[0.116, 0.785], [0.133, 0.812], [0.152, 0.808], [0.176, 0.782], [0.196, 0.74], [0.212, 0.64], [0.206, 0.565], [0.203, 0.5], [0.177, 0.488], [0.158, 0.55], [0.138, 0.63], [0.12, 0.71]], run: [[0.12, 0.79], [0.182, 0.49]] }] },
+  'ham-inner-round': { back: [{ edge: [[0.047, 0.775], [0.064, 0.806], [0.084, 0.81], [0.106, 0.782], [0.115, 0.71], [0.131, 0.62], [0.126, 0.545], [0.114, 0.484], [0.096, 0.494], [0.077, 0.56], [0.05, 0.63], [0.036, 0.71]], run: [[0.08, 0.79], [0.108, 0.485]] }] },
   'calf-outer': { back: [{ edge: [[0.184, 0.475], [0.215, 0.457], [0.249, 0.42], [0.253, 0.35], [0.242, 0.272], [0.206, 0.25], [0.193, 0.3], [0.186, 0.38]], run: [[0.2, 0.47], [0.212, 0.25]] }] },
   'calf-inner': {
     front: [{ edge: [[0.114, 0.455], [0.13, 0.44], [0.143, 0.38], [0.156, 0.31], [0.146, 0.31], [0.122, 0.335], [0.114, 0.39]], run: [[0.12, 0.46], [0.152, 0.3]] }],
-    back: [{ edge: [[0.18, 0.474], [0.181, 0.38], [0.184, 0.29], [0.173, 0.235], [0.15, 0.262], [0.11, 0.325], [0.099, 0.385], [0.1, 0.44], [0.142, 0.476]], run: [[0.15, 0.475], [0.176, 0.235]] }],
+    back: [{ edge: [[0.18, 0.474], [0.181, 0.38], [0.184, 0.29], [0.173, 0.235], [0.15, 0.262], [0.11, 0.325], [0.099, 0.385], [0.1, 0.43], [0.116, 0.466], [0.14, 0.482], [0.163, 0.483]], run: [[0.15, 0.475], [0.176, 0.235]] }],
   },
 };
 /**
@@ -147,6 +147,7 @@ function round(pts, fine = 8) {
 }
 /** A tendon that shows as a cord under the skin, `cord` its line: half as wide again at the flesh as at the bone. */
 const strip = ([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], at = (t, o) => [0, 1].map((k) => a[k] + (b[k] - a[k]) * t + n[k] * o); return { edge: [at(0, 0.0065), at(0.5, 0.005), at(1, 0.0035), at(1, -0.0035), at(0.5, -0.005), at(0, -0.0065)] }; };
+const cordsOf = (head) => [head.cord, head.cord2].filter(Boolean);
 /** Calls put(x, y) for every dot inside a head's edge. */
 function fill(head, dots, w, h, put) {
   const P = round(head.edge).map(([x, y]) => [x * dots - 0.5, (SHEET.high - y) * dots - 0.5]), ys = P.map((p) => p[1]);
@@ -155,47 +156,65 @@ function fill(head, dots, w, h, put) {
     for (let i = 0; i + 1 < cut.length; i += 2) for (let x = Math.max(Math.ceil(cut[i]), 0); x <= Math.min(cut[i + 1], w - 1); x++) put(x, y);
   }
 }
-const clamp = (v) => Math.min(Math.max(v, 0), 1), speck = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
-/** Smooth noise, 0..1. */
-const rough = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (speck(i, j) * (1 - a) + speck(i + 1, j) * a) * (1 - b) + (speck(i, j + 1) * (1 - a) + speck(i + 1, j + 1) * a) * b; };
+const clamp = (v) => Math.min(Math.max(v, 0), 1);
 /** Blur a picture by about `r` dots: three passes of a running mean each way, which comes close to a bell curve. */
 function soften(from, w, h, r) {
   let a = from; const line = (src, step, n, at, out) => { let sum = 0; for (let k = -r; k <= r; k++) sum += src[at + Math.min(Math.max(k, 0), n - 1) * step]; for (let k = 0; k < n; k++) { out[at + k * step] = sum / (2 * r + 1); sum += src[at + Math.min(k + r + 1, n - 1) * step] - src[at + Math.max(k - r, 0) * step]; } };
   for (let pass = 0; pass < 3; pass++) { const b = new Float32Array(a.length), c = new Float32Array(a.length); for (let y = 0; y < h; y++) line(a, 1, w, y * w, b); for (let x = 0; x < w; x++) line(b, w, h, x, c); a = c; }
   return a;
 }
+/** Parts that are one round mass to the eye: their belly is thickest in the middle of them all, with at most a faint valley between. */
+const MASS = { 'biceps-short': 'biceps', 'biceps-long': 'biceps', 'chest-upper': 'chest', 'chest-middle': 'chest', 'chest-lower': 'chest', 'glute-upper': 'glute', 'glute-lower': 'glute' };
 const VIEWS = ['front', 'back', 'side'], size = (dots) => [Math.round(SHEET.wide * dots), Math.round(SHEET.high * dots)];
 /**
  * The relief of every muscle at once, lit or not: four bytes a dot, how high it stands seen from the front and from the
- * back, then the threads of its fibres, front and back; `side` the same from his outside, its first and third byte. lifter.js turns it into light and shade on the skin, so each one a
- * lift can call out has its own edge to begin with, and its fibres show when it works.
+ * back; `side` the same from his outside, its first byte. lifter.js turns it into light and shade on the skin, so each one a
+ * lift can call out has its own edge to begin with.
  */
 export function paintRelief() {
   const [w, h] = size(SHEET.dots), data = new Uint8Array(w * h * 4), side = new Uint8Array(w * h * 4);
   VIEWS.forEach((view, v) => {
-    const flat = new Float32Array(w * h), thread = new Float32Array(w * h).fill(127), who = new Uint8Array(w * h); let n = 0;
+    const flat = new Float32Array(w * h), who = new Uint8Array(w * h); let n = 0;
     for (const [name, p] of Object.entries({ ...PARTS, ...MORE })) { n++; for (const head of p[view] ?? []) {
       const top = /^abs|obl/.test(name) ? 150 : 255; if (!FLAT.includes(name)) fill(head, SHEET.dots, w, h, (x, y) => { flat[y * w + x] = top; who[y * w + x] = n; });
-      if (head.cord) fill(strip(head.cord), SHEET.dots, w, h, (x, y) => { flat[y * w + x] = Math.max(flat[y * w + x], 200); });
-      const [a, b] = head.run ?? [], l = b && Math.hypot(b[0] - a[0], b[1] - a[1]);
-      // the fibres: bundles, strands in the bundles, each a little uneven along its length. In a spindle they spread over the
-      // belly and draw together at both ends, as they do on a real arm; in a fan they run to the point they pull on
-      const lie = (x, y) => { const X = (x + 0.5) / SHEET.dots, Y = SHEET.high - (y + 0.5) / SHEET.dots; return head.root ? [Math.atan2(Y - head.root[1], X - head.root[0]) * 0.12, Math.hypot(X - head.root[0], Y - head.root[1])] : [((X - a[0]) * (b[1] - a[1]) - (Y - a[1]) * (b[0] - a[0])) / l, ((X - a[0]) * (b[0] - a[0]) + (Y - a[1]) * (b[1] - a[1])) / l]; };
-      let lo = Infinity, hi = -Infinity, wide = null;
-      if (b) {
-        fill(head, SHEET.dots, w, h, (x, y) => { const v = lie(x, y)[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); });
-        const B = 24, L = Array(B + 1).fill(Infinity), R = Array(B + 1).fill(-Infinity); fill(head, SHEET.dots, w, h, (x, y) => { const [u, v] = lie(x, y), k = Math.round(((v - lo) / (hi - lo)) * B); L[k] = Math.min(L[k], u); R[k] = Math.max(R[k], u); });
-        const even = (q) => q.map((v, k) => (q[Math.max(k - 1, 0)] + v * 2 + q[Math.min(k + 1, B)]) / 4), l2 = even(even(L)), r2 = even(even(R)), most = Math.max(...r2.map((r, k) => r - l2[k]));
-        wide = (u, v) => { const t = ((v - lo) / (hi - lo)) * B, k = Math.min(Math.floor(t), B - 1), f = t - k, left = l2[k] + (l2[k + 1] - l2[k]) * f, right = r2[k] + (r2[k + 1] - r2[k]) * f; return ((u - left) / Math.max(right - left, 0.004)) * most; };
-      }
-      fill(head, SHEET.dots, w, h, (x, y) => { const [u, along] = lie(x, y), across = wide ? wide(u, along) : u;
-        thread[y * w + x] = 255 * clamp(0.5 + 1.5 * (0.3 * (rough(across * 140 + 7 * n, along * 6) - 0.5) + 0.55 * (rough(across * 300 + 3 * n, along * 8) - 0.5) + 0.3 * (rough(across * 460, along * 12) - 0.5))); });
+      for (const c2 of cordsOf(head)) fill(strip(c2), SHEET.dots, w, h, (x, y) => { flat[y * w + x] = Math.max(flat[y * w + x], 200); });
     } }
     // where two parts meet runs a groove, a shallow one between parts of the same muscle
     const was = who.slice(), of = [...NAMES, ...Object.keys(MORE)].map((n) => n.split('-')[0]);
-    for (let i = w * 2; i < flat.length - w * 2; i++) for (const k of [1, 2, w, w * 2]) { const p = was[i], q = was[i + k]; if (p && q && p !== q) for (const at of [i, i + k]) flat[at] = Math.min(flat[at], of[p - 1] === of[q - 1] ? 222 : 40); }
-    const thin = soften(thread, w, h, 1), near = soften(flat, w, h, 4), far = soften(flat, w, h, 11);
-    const to = v === 2 ? side : data, c = v % 2; for (let i = 0; i < flat.length; i++) { to[i * 4 + c] = near[i] * 0.5 + far[i] * 0.5; to[i * 4 + 2 + c] = clamp((thin[i] / 255 - 0.5) * 1.6 + 0.5) * 255; }
+    for (let i = w * 2; i < flat.length - w * 2; i++) for (const k of [1, 2, w, w * 2]) { const p = was[i], q = was[i + k]; if (p && q && p !== q) for (const at of [i, i + k]) flat[at] = Math.min(flat[at], of[p - 1] === of[q - 1] ? 236 : 40); }
+    const near = soften(flat, w, h, 4), far = soften(flat, w, h, 11);
+    const to = v === 2 ? side : data, c = v % 2; for (let i = 0; i < flat.length; i++) { to[i * 4 + c] = near[i] * 0.5 + far[i] * 0.5; }
+  });
+  return { data, side, w, h };
+}
+/** Muscles whose fibres lie side by side instead of drawing together at both ends. */
+const BROAD = /^(glute|obliques|abs|erectors|grip|ribs)/;
+/** A number as the 16 bits a picture for the graphics card takes. */
+const half = (v) => { if (!v) return 0; const s = v < 0 ? 0x8000 : 0, a = Math.abs(v), e = Math.max(Math.floor(Math.log2(a)), -14); return s + ((e + 15) << 10) + Math.min(Math.round((a / 2 ** e - 1) * 1024), 1023); };
+/**
+ * Where every spot lies among its muscle's fibres, in metres: across them, then along them. Four numbers a dot: across and along seen
+ * from the front, the same from the back; `side` from his outside, two spare. The skin's shader draws the fibres from it as fine as the
+ * screen can show, so they stay fine up close and melt into tone far off. In a spindle they spread over the belly and draw together at
+ * both ends; in a fan they run to the point they pull on; in the broad ones they lie side by side.
+ */
+export function paintGrain() {
+  const [w, h] = size(SHEET.rough), data = new Uint16Array(w * h * 4), side = new Uint16Array(w * h * 4);
+  VIEWS.forEach((view, v) => {
+    const U = new Float32Array(w * h), A = new Float32Array(w * h), on = new Uint8Array(w * h); let n = 0;
+    for (const [name, p] of Object.entries({ ...PARTS, ...MORE })) { n++; for (const head of p[view] ?? []) {
+      const [a, b] = head.run ?? [], l = b && Math.hypot(b[0] - a[0], b[1] - a[1]), B = 24; let lo = Infinity, hi = -Infinity, wide = (u) => u;
+      const lie = (x, y) => { const X = (x + 0.5) / SHEET.rough, Y = SHEET.high - (y + 0.5) / SHEET.rough; return head.root ? [Math.atan2(Y - head.root[1], X - head.root[0]) * 0.13, Math.hypot(X - head.root[0], Y - head.root[1])] : [((X - a[0]) * (b[1] - a[1]) - (Y - a[1]) * (b[0] - a[0])) / l, ((X - a[0]) * (b[0] - a[0]) + (Y - a[1]) * (b[1] - a[1])) / l]; };
+      if (b && !BROAD.test(name)) {
+        fill(head, SHEET.rough, w, h, (x, y) => { const t = lie(x, y)[1]; lo = Math.min(lo, t); hi = Math.max(hi, t); });
+        const L = Array(B + 1).fill(Infinity), R = Array(B + 1).fill(-Infinity); fill(head, SHEET.rough, w, h, (x, y) => { const [u, t] = lie(x, y), k = Math.round(((t - lo) / (hi - lo)) * B); L[k] = Math.min(L[k], u); R[k] = Math.max(R[k], u); });
+        const even = (q) => q.map((q0, k) => (q[Math.max(k - 1, 0)] + q0 * 2 + q[Math.min(k + 1, B)]) / 4), l2 = even(even(L)), r2 = even(even(R)), most = Math.max(...r2.map((r, k) => r - l2[k]));
+        wide = (u, t0) => { const t = ((t0 - lo) / (hi - lo)) * B, k = Math.min(Math.floor(t), B - 1), f = t - k, left = l2[k] + (l2[k + 1] - l2[k]) * f, right = r2[k] + (r2[k + 1] - r2[k]) * f; return ((u - left) / Math.max(right - left, most * 0.3)) * most; };
+      }
+      fill(head, SHEET.rough, w, h, (x, y) => { const [u, t] = lie(x, y), i = y * w + x; U[i] = wide(u, t) + (MASS[name] ? 0 : n * 0.013); A[i] = t; on[i] = 1; });
+    } }
+    // carried a little past each edge, so the smooth reading between dots never meets an empty one
+    for (let k = 0; k < 4; k++) { const was = on.slice(); for (let i = w + 1; i < on.length - w - 1; i++) if (!was[i]) for (const j of [i - 1, i + 1, i - w, i + w]) if (was[j]) { U[i] = U[j]; A[i] = A[j]; on[i] = 1; break; } }
+    const to = v === 2 ? side : data, c = v === 1 ? 2 : 0; for (let i = 0; i < w * h; i++) { to[i * 4 + c] = half(U[i]); to[i * 4 + c + 1] = half(A[i]); }
   });
   return { data, side, w, h };
 }
@@ -210,21 +229,26 @@ export function paintParts() {
   const [w, h] = size(SHEET.rough), soft = new Uint8Array(w * h * 4), part = new Uint8Array(w * h * 2), ends = new Uint8Array(w * h * 4), side = new Uint8Array(w * h * 4);
   VIEWS.forEach((view, c) => {
     const all = new Float32Array(w * h), belly = new Float32Array(w * h), pale = new Float32Array(w * h); let who = new Uint8Array(w * h);
-    NAMES.forEach((name, n) => { for (const head of PARTS[name][view] ?? []) {
-      const deep = new Float32Array(w * h), ins = []; fill(head, SHEET.rough, w, h, (x, y) => { const i = y * w + x; all[i] = 255; who[i] = n + 1; deep[i] = 1e3; ins.push(i); });
+    const masses = new Map(); NAMES.forEach((name, n) => { for (const head of PARTS[name][view] ?? []) { const m = MASS[name] ?? `${name} ${masses.size}`; masses.set(m, [...(masses.get(m) ?? []), [head, n]]); } });
+    for (const heads of masses.values()) {
+      const deep = new Float32Array(w * h), ins = []; for (const [head, n] of heads) fill(head, SHEET.rough, w, h, (x, y) => { const i = y * w + x; who[i] = n + 1; if (!deep[i]) { all[i] = 255; deep[i] = 1e3; ins.push(i); } }); ins.sort((a, b) => a - b);
+      if (heads.length > 1) for (const i of ins) for (const k of [i + 1, i + w]) if (!deep[k] && (deep[k + 1] || deep[k + w])) { deep[k] = 1e3; all[k] = 255; ins.push(k); } // no hairline between two that belong together
+      ins.sort((a, b) => a - b);
       for (const i of ins) deep[i] = Math.min(deep[i], 1 + Math.min(deep[i - 1] ?? 0, deep[i - w] ?? 0, (deep[i - w - 1] ?? 0) + 0.41, (deep[i - w + 1] ?? 0) + 0.41)); let most = 1;
       for (let k = ins.length; k--;) { const i = ins[k]; deep[i] = Math.min(deep[i], 1 + Math.min(deep[i + 1], deep[i + w] ?? 0, (deep[i + w + 1] ?? 0) + 0.41, (deep[i + w - 1] ?? 0) + 0.41)); most = Math.max(most, deep[i]); }
       for (const i of ins) { const u = deep[i] / most; belly[i] = 255 * u * (2 - u); }
-      // where the flesh ends and its tendon starts: both ends of the line of its fibres, or the point they fan out from
-      const P = (i) => [((i % w) + 0.5) / SHEET.rough, SHEET.high - (Math.floor(i / w) + 0.5) / SHEET.rough], [a, b] = head.run ?? [], way = (i) => { const [x, y] = P(i); return head.root ? Math.hypot(x - head.root[0], y - head.root[1]) : (x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1]); };
-      let lo = Infinity, hi = -Infinity; for (const i of ins) { const v = way(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-      for (const i of ins) { const t = (way(i) - lo) / (hi - lo), e = head.root ? 1 - t / 0.3 : (Math.abs(2 * t - 1) - 0.7) / 0.3; pale[i] = 255 * clamp(e) ** 1.2; }
-      if (head.cord) fill(strip(head.cord), SHEET.rough, w, h, (x, y) => { pale[y * w + x] = 255; });
-    } });
+      for (const [head] of heads) {
+        // the flesh pales into its tendon over the last fifth at each end, or towards the point it fans in to
+        const mine = []; fill(head, SHEET.rough, w, h, (x, y) => mine.push(y * w + x)); const P = (i) => [((i % w) + 0.5) / SHEET.rough, SHEET.high - (Math.floor(i / w) + 0.5) / SHEET.rough], [a, b] = head.run ?? [], way = (i) => { const [x, y] = P(i); return head.root ? Math.hypot(x - head.root[0], y - head.root[1]) : (x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1]); };
+        let lo = Infinity, hi = -Infinity; for (const i of mine) { const v = way(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        for (const i of mine) { const t = (way(i) - lo) / (hi - lo), e = head.root ? 1 - t / 0.25 : (Math.abs(2 * t - 1) - 0.56) / 0.44; pale[i] = Math.max(pale[i], 255 * clamp(e)); }
+        for (const c2 of cordsOf(head)) fill(strip(c2), SHEET.rough, w, h, (x, y) => { pale[y * w + x] = 255; });
+      }
+    }
     for (let k = 0; k < 3; k++) { const next = who.slice(); for (let i = w + 1; i < who.length - w - 1; i++) if (!who[i]) next[i] = who[i - 1] || who[i + 1] || who[i - w] || who[i + w]; who = next; }
     const own = who.slice(); // parts grown until they touch, so a seam runs where two meet
     for (let k = 0; k < 8; k++) { const next = who.slice(); for (let i = w + 1; i < who.length - w - 1; i++) if (!who[i]) next[i] = who[i - 1] || who[i + 1] || who[i - w] || who[i + w]; who = next; }
-    const cover = soften(all, w, h, 1), dome = soften(belly, w, h, 3), tendon = soften(pale, w, h, 2), line = new Float32Array(w * h);
+    const cover = soften(all, w, h, 2), dome = soften(belly, w, h, 3), tendon = soften(pale, w, h, 2), line = new Float32Array(w * h);
     for (let i = w; i < own.length - w; i++) for (const k of [1, w]) if (own[i] && own[i + k] && own[i] !== own[i + k]) line[i] = line[i + k] = 255;
     const seam = soften(line, w, h, 2);
     if (c === 2) for (let i = 0; i < all.length; i++) { side[i * 4] = cover[i]; side[i * 4 + 1] = dome[i]; side[i * 4 + 2] = tendon[i]; side[i * 4 + 3] = Math.min(seam[i] * 3.6, 255); }
@@ -241,7 +265,7 @@ export const MOST = 0.03;
 export function makeNow() {
   const [w, h] = size(SHEET.now), wide = w * VIEWS.length * 2, data = new Uint8Array(wide * h * 4), at = [], who = [], much = [];
   VIEWS.forEach((view, c) => {
-    const masks = NAMES.map((name) => { const m = new Float32Array(w * h), heads = PARTS[name][view]; if (!heads) return null; for (const head of heads) for (const e of head.cord ? [head, strip(head.cord)] : [head]) fill(e, SHEET.now, w, h, (x, y) => { m[y * w + x] = 1; }); return soften(soften(m, w, h, 1), w, h, 1); });
+    const masks = NAMES.map((name) => { const m = new Float32Array(w * h), heads = PARTS[name][view]; if (!heads) return null; for (const head of heads) for (const e of [head, ...cordsOf(head).map(strip)]) fill(e, SHEET.now, w, h, (x, y) => { m[y * w + x] = 1; }); return soften(soften(m, w, h, 1), w, h, 1); });
     for (let i = 0; i < w * h; i++) { let sum = 0; for (const m of masks) if (m) sum += m[i]; if (sum < 1e-4) continue; masks.forEach((m, n) => { if (m && m[i] / sum > 0.02) { at.push(c * 2 * w + Math.floor(i / w) * wide + (i % w)); who.push(n); much.push(m[i] / sum); } }); }
   });
   const At = Uint32Array.from(at), Who = Uint8Array.from(who), Much = Float32Array.from(much), N = NAMES.length;

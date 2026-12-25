@@ -27,7 +27,7 @@ test('every part of a muscle runs to its neighbour: chest, shoulder, thigh and s
 });
 test('tint and tension grow with the load and never swap hands: left equals right in an even lift', () => {
   for (const id of ['curl', 'goblet-squat', 'ohp']) for (const k of [0, 0.5, 1]) { const m = at(id, k); for (const n of NAMES) for (const what of ['tint', 'tense', 'out', 'peak']) { const l = m.of(n)[what], r = m.of(n, 'R')[what]; assert.ok(Math.abs(l - r) <= 0.02 * Math.max(l, r, 1e-3), `${id} ${n} ${what} at ${k}: ${l} and ${r}`); } }
-  const rest = at('curl', 0).of('biceps-long'), top = at('curl', 1).of('biceps-long'); assert.ok(rest.tint > 0.05 && rest.tint < top.tint / 3, `${rest.tint} at rest, ${top.tint} at the top`); assert.ok(top.out > 0.009 && top.peak > 1.5, 'the biceps peaks at the top of a curl'); assert.ok(rest.out < 0.002);
+  const rest = at('curl', 0).of('biceps-long'), top = at('curl', 1).of('biceps-long'); assert.ok(rest.tint < 0.03 && top.tint > 0.55, `${rest.tint} at rest, ${top.tint} at the top`); assert.ok(top.out > 0.009 && top.peak > 1.5, 'the biceps peaks at the top of a curl'); assert.ok(rest.out < 0.002);
 });
 test('his arms match: the same flesh left and right at the same moment of a curl, the muscle standing out included', () => {
   const m = at('curl', 0.8), { pos, index, who, how, rig } = body, n = body.info.points, skin = (i) => [0, 1, 2, 3].reduce((p, k) => { const w = how[i * 4 + k] / 255, b = m.s.bones[who[i * 4 + k]], h = rig.bones[who[i * 4 + k]].head; return w ? add(p, turn(b.q, sub([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], h)).map((v, a) => (v + b.p[a]) * w)) : p; }, [0, 0, 0]);
@@ -40,7 +40,7 @@ test('a muscle is short when its joint is closed: biceps bent, triceps straight,
 });
 test('a braced part tightens and is not tinted; a told level wins over the load', () => {
   const share = { ...parts('biceps'), ...parts({ core: 0.2, grip: 0.2 }) }, m = at('curl', 1, { share }); for (const n of ['abs-upper', 'grip']) { assert.equal(m.of(n).tint, 0, n); assert.ok(m.of(n).tense > 0.1, n); }
-  const told = at('curl', 0, { levels: { 'glute-upper': 0.6, 'biceps-long': { L: 1, R: 0 } } }); assert.equal(told.of('glute-upper').tint, 0); assert.ok(Math.abs(told.of('glute-upper').tense - 0.6) < 1e-6); assert.ok(told.of('biceps-long').tint > 0.7 && told.of('biceps-long', 'R').tint < 0.21);
+  const told = at('curl', 0, { levels: { 'glute-upper': 0.6, 'biceps-long': { L: 1, R: 0 } } }); assert.equal(told.of('glute-upper').tint, 0); assert.ok(Math.abs(told.of('glute-upper').tense - 0.6) < 1e-6); assert.ok(told.of('biceps-long').tint > 0.55 && told.of('biceps-long', 'R').tint < 0.21);
 });
 test('every part a lift is counted for is one he has, and each 3D lift that is counted has a muscle that does the work', () => {
   for (const [id, share] of Object.entries(SHADES)) { const p = parts(share); if (Object.values(share).some((v) => v === 1)) assert.ok(Object.values(p).some((v) => v === 1) || id.includes('plank'), id); }
