@@ -58,7 +58,7 @@ import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
-import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
+import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, backLine } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
 import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
@@ -541,8 +541,9 @@ function begin(demo, picked = null, open = null) {
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
     run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
     run.limits.ears = Boolean(run.buddy);
-    if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
-    else speaker.retry(`${open.workout.name}, where you left it.`);
+    run.back = backLine(open, now);
+    if (run.buddy) voice.unlock(run.back);
+    else speaker.retry(run.back);
   } else {
     const kit = store.kit;
     const steps = (w) => stepsFor(w, kit);
@@ -900,10 +901,11 @@ function draw() {
     $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
     $('skip').classList.toggle('st-go', waiting);
   }
-  drawWorks($('works'), v.phase === 'rest' && !question && v.step.ex !== v.next.ex ? v.next.ex : null);
+  const guessed = !run.demo && Boolean(lastSet()?.byCount); // a number the coach put down itself: up until they lift again, with how to put it right
+  drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
   const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
   const chosen = loads.length && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
-  const keeps = !run.demo && !question && !b?.waiting && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
+  const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
   drawKept($('set-was'), keeps ? v.asking ?? chosen : null, { first: b?.named ? 'coach' : '', hears: buddy.hears() && !asks && canFix(v), open: canFix(v), next: v.next?.ex });
   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
   $('live').dataset.fix = String(Boolean(ask) && opened);
@@ -949,7 +951,7 @@ function footNow(v, { b, ask, said, now, step }) {
   const voice = Boolean(run.free && $('live').dataset.buttons === 'false'); // with buttons up the question has its own
   return restFoot({
     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
-    wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? `Back in ${run.workout.name}, where you left it.` : '',
+    wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
     answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
   });
@@ -957,7 +959,7 @@ function footNow(v, { b, ask, said, now, step }) {
 /** How long the question about a guessed weight has a rest to itself, ms. */
 const ASK_MS = 20000;
 /** How long a workout picked up again says which one it is, ms. */
-const BACK_MS = 8000;
+const BACK_MS = 12000;
 
 /** The last working set, as logged. */
 const lastSet = () => run.session.log.findLast((r) => r.kind === 'work') ?? null;

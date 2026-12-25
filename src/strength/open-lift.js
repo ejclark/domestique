@@ -34,7 +34,14 @@ export function loadOpen(storage) {
 export const dropOpen = (storage) => storage.removeItem(OPEN_KEY);
 
 /** Its session, ready to go on. @param {ReturnType<typeof loadOpen>} open @param {number} now */
-export const reopen = (open, now) => Session.restore(open.session, { now, savedAt: open.savedAt });
+export const reopen = (open, now) => Session.restore(open.session, { now, savedAt: open.savedAt, ...(isCold(open, now) && { restSec: COLD_REST }) });
+
+/** Away this long, the next set isn't lifted straight off: the rest is long enough for a light one first. Both numbers are our own; the light set is the program's warm-up. */
+const COLD_MS = 30 * 60000;
+const COLD_REST = 120;
+export const isCold = (open, now) => now - open.savedAt >= COLD_MS;
+/** What stands on the screen, and is said, as they come back. */
+export const backLine = (open, now) => (isCold(open, now) ? `Back in ${open.workout.name}. Do a light set first.` : `Back in ${open.workout.name}, where you left it.`);
 
 /** Back within a moment: does the clock wait for "ready"? null: not that quick, so it does. */
 export const briefly = (open, now) => (open.session.phase === 'rest' && open.session.restEnd && wasBrief(now, open.savedAt) ? { gate: Boolean(open.gate), answer: open.answer ?? '' } : null);

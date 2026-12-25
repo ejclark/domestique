@@ -355,8 +355,8 @@ export function setupLines(from, next) {
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 /** A question of the coach's, as the screen asks it: which set it is about, and what to say. */
 const ofLastSet = (question, hint) => ({ say: `Last set: ${lowerFirst(question)}`, hint, asks: true });
-/** A number for "I did 8" that is fewer than the set had. */
-const fewer = (reps) => Math.max(1, Math.min(8, reps - 2));
+/** A number for "I did 8" that is another than the set has: fewer, or more when it is kept as one or two. */
+const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
 
 /**
  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).

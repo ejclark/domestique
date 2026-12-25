@@ -168,7 +168,7 @@ test('Q: "It has my last set wrong. What now?" what was kept stands there, with 
   assert.equal(host.textContent, 'Last set10 reps · 20 lbFix: “coach, I got 8”');
   assert.equal(host.hidden, false);
   drawKept(host, { reps: 1, load: 'body', weight: 0 }, { hears: true });
-  assert.equal(host.textContent, 'Last set1 repFix: “I got 1”');
+  assert.equal(host.textContent, 'Last set1 repFix: “I got 8”', 'the words put another number, not the same one');
   const row = { ex: 'incline-press', reps: 10, load: 'each', weight: 22.5 };
   drawKept(host, row, { next: 'incline-press' });
   assert.deepEqual([host.textContent, host.disabled], ['Last set10 reps · 22.5 lb', false], 'nobody listens: no words to say, and a touch still puts it right');
