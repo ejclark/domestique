@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../strength/page-dom.js';
 import { RepCount, getInSec, repSec, LEAD } from '../../src/strength/count.js';
-import { aboutToCount, captionFor, countCell, moreThanLast, stripWord, countWords, gettingIn, isWaiting, lineShare, setMarks } from '../../src/strength/live-ui.js';
+import { aboutToCount, captionFor, countCell, countInWords, moreThanLast, stripWord, countWords, gettingIn, isWaiting, lineShare, setMarks } from '../../src/strength/live-ui.js';
 import { filmOf } from '../../src/strength/film.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -61,7 +61,8 @@ test('Q: "Why is it already lifting?" It isn’t: while they get in the figure g
 
 test('Q: "How do I end it?" The words come near the target, not before, and not again once they are known', () => {
   assert.deepEqual([2, IN + 5 * REP, IN + 7.5 * REP].map((s) => say(STEP, s, { setsDone: 0 })), ['', '', ''], 'nothing to read while nothing is needed');
-  assert.equal(say(STEP, IN + 8 * REP, { setsDone: 1 }), 'When you stop, say “coach, done”');
+  assert.equal(say(STEP, IN + 8 * REP, { setsDone: 1 }), 'At 10, say “coach, done”', 'two reps to go: the number, or it reads as "stop now"');
+  assert.equal(say({ ...STEP, open: true }, IN + 8 * REP, { setsDone: 0 }), '', 'as many as they can: no number to stop at');
   assert.equal(say(STEP, IN + 8 * REP), '', 'the third set knows');
   assert.equal(say(STEP, IN + 10 * REP), 'That’s it');
   assert.equal(say(STEP, IN + 10 * REP, { overSec: 6 }), 'Say “coach, done”', 'still there: how to go on');
@@ -87,5 +88,16 @@ test('Q: "Which arm?" Named before each side, and nothing while they lift', () =
 
 test('Q: "Nothing counts me on this one, how do I end it?" The same words, once its reps have had their time', () => {
   const own = (sec) => captionFor({ state: 'own', at: sec }, STEP, { done: 'done', setsDone: 5, plannedSec: 40 });
-  assert.deepEqual([own(5), own(41)], ['', 'When you stop, say “done”']);
+  assert.deepEqual([own(5), own(41)], ['', 'At 10, say “done”']);
+  const more = (o) => captionFor({ state: 'own', at: 41 }, { ...STEP, ...o }, { done: 'done', plannedSec: 40 });
+  assert.deepEqual([more({ side: true }), more({ open: true })], ['At 10 each side, say “done”', 'More if you can, then say “done”']);
+});
+
+test('Q: "Is that 5 my rep?" The seconds before a set always stand with "Starts in"; "Go" stands alone', () => {
+  assert.equal(countInWords(at(STEP, 1)), 'Starts in');
+  assert.equal(countInWords(at(ROW, 1), 'Right arm first'), 'Right arm first, starts in');
+  assert.equal(countInWords(aboutToCount(STEP, 5)), 'Starts in', 'the end of a rest too');
+  assert.equal(countInWords(aboutToCount(STEP, 5), 'Breathe in as you lower the weight, out as you press.'), 'Starts in', 'a sentence with a number after it reads as neither');
+  const go = at(STEP, IN + 0.1);
+  assert.deepEqual([stripWord(go), countInWords(go, 'anything')], ['Go', '']);
 });

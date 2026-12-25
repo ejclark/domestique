@@ -60,7 +60,7 @@ import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
-import { restFoot, drawFoot, drawClock, drawKept, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
+import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -473,7 +473,7 @@ function teachDo(what) {
   if (!step) return false;
   if (what === 'options' && document.body.dataset.sheet) return closeSheet(), true; // "close", said over the how-to sheet
   if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
-  if (what === 'options' || what === 'fixset') return restOpen(what);
+  if (['options', 'fixset', 'fixed'].includes(what)) return restOpen(what);
   if (what !== 'show') {
     if (what !== 'known' && !teaching()) return false;
     taughtOf(step.ex).hid = what;
@@ -901,12 +901,15 @@ function draw() {
     $('skip').classList.toggle('st-go', waiting);
   }
   drawWorks($('works'), v.phase === 'rest' && !question && v.step.ex !== v.next.ex ? v.next.ex : null);
-  const keeps = !run.demo && !question && !asks && !b?.waiting && canFix(v) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
-  drawKept($('set-was'), keeps ? v.asking : null, b?.named ? 'coach' : '');
+  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
+  const chosen = loads.length && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
+  const keeps = !run.demo && !question && !b?.waiting && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
+  drawKept($('set-was'), keeps ? v.asking ?? chosen : null, { first: b?.named ? 'coach' : '', hears: buddy.hears() && !asks && canFix(v), open: canFix(v), next: v.next?.ex });
   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
   $('live').dataset.fix = String(Boolean(ask) && opened);
   if (ask) {
     $('question').textContent = b?.counting ? FIND_LINE : ask.question;
+    $('ask-did').textContent = v.phase === 'rest' && !opened ? didText(v.asking) : '';
     $('hint').textContent = b?.counting ? '' : v.phase === 'rest' ? 'No answer is fine.' : ask.hint;
     $('rir-row').hidden = Boolean(b?.counting); // the coach asks for reps done: no second question beside it
     $('logged').textContent = ask.logged;
@@ -925,7 +928,6 @@ function draw() {
       }));
     }
   }
-  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
   if (offer) {
     drawOffer($('load-pick'), offer, (id) => { if (settled()) { buzz('tap'); paceDo(id); } });
     if (run.offered !== offer.id) {
@@ -995,7 +997,7 @@ function drawLiftCtl(v, question) {
   const fixing = v.phase === 'rest' && run.open === run.session.i && Boolean(v.asking); // its buttons have the options' place, and the same way out
   const open = v.phase === 'ready' || fixing || optionsAt !== null || Boolean(run.session.dropped);
   $('live').dataset.options = String(open);
-  $('options').textContent = open ? 'Close' : 'Options';
+  $('options').textContent = fixing ? 'Done' : open ? 'Close' : 'Options'; // what was put right is kept as it goes: "Close" read as if it might be thrown away
   $('options').setAttribute('aria-expanded', String(open));
 }
 
@@ -1017,7 +1019,7 @@ function drawHands(v, question) {
 }
 
 const rowKey = (row) => `${row.reps}|${row.weight}`;
-/** How long a set put right by voice stays up, so the new number is seen, ms. By hand it stays until "Close": the next tap may come. */
+/** How long a set put right by voice stays up, so the new number is seen, ms. By hand it stays until "Done": the next tap may come. */
 const FIXED_MS = 4000;
 function fixOver(v, now) {
   if (v.phase !== 'rest' || run.open !== run.session.i || !run.fix || !v.asking || $('live').dataset.buttons === 'true') return;
@@ -1029,7 +1031,8 @@ function fixOver(v, now) {
 function restOpen(what) {
   const v = run?.session.view(Date.now());
   if (!['rest', 'set'].includes(v?.phase) || (what === 'fixset' && !canFix(v))) return false;
-  if (what === 'options' && run.open === run.session.i) return (run.open = null, draw(), true); // "Close": the set stays as it reads
+  if (what === 'fixed' && run.open !== run.session.i) return false;
+  if (['options', 'fixed'].includes(what) && run.open === run.session.i) return (run.open = null, draw(), true); // "Done": the set stays as it reads
   if (what === 'fixset') Object.assign(run, { open: run.session.i, fix: { was: rowKey(v.asking), at: null } });
   optionsAt = what === 'options' && optionsAt === null ? `${v.phase}${run.session.i}` : null;
   draw();
@@ -1146,7 +1149,8 @@ function end() {
   run = null;
   drawStill(null);
   sureOff();
-  const vm = summaryView(sum, { demo, kept, dayId, next: demo ? '' : view().after });
+  const plan = demo ? null : view();
+  const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due });
   drawSummary(vm, kit);
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('rir-row').replaceChildren();

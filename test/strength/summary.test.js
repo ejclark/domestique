@@ -4,6 +4,8 @@ import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { nextMark, summarize } from '../../src/strength/summary.js';
 import { nextTime } from '../../src/strength/progression.js';
 import { summaryView } from '../../src/strength/render.js';
+import { finishLine } from '../../src/strength/words.js';
+import { workedSvg } from '../../src/strength/body-map.js';
 import { endWords } from '../../src/strength/still-ui.js';
 
 const w = { name: 'Test', items: [
@@ -59,9 +61,13 @@ test('Q: I stopped after a few sets. Does it say I finished, and are the lifts I
   assert.deepEqual(early.facts, ['4 of 6 sets', '43 reps', '1 min']);
   assert.deepEqual(early.lifts.map((l) => l.name), ['Goblet squat', 'Push-up']);
   assert.equal(early.left, 'Not today: Dumbbell curl.', 'lifts picked on the body: no plan to go back to');
-  const planned = (rows, n) => summaryView(summarize(w, rows, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }), { dayId: 'u4b' }).left;
+  const vm = (rows, n, o) => summaryView(summarize(w, rows, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }), { dayId: 'u4b', ...o });
+  const planned = (rows, n) => vm(rows, n).left;
   assert.equal(planned(log, 6), 'Not today: Dumbbell curl. It comes back with the next Test.');
-  assert.equal(planned(log, 20), 'Not today: Dumbbell curl. Under half is done, so Test is still to do.', 'and that is what the calendar does (didDay)');
+  assert.equal(planned(log, 20), 'Not today: Dumbbell curl.');
+  assert.deepEqual([vm(log, 6).still, vm(log, 20).still, vm([], 20).still], ['', 'Test is still to do.', ''], 'that is what the calendar does (didDay)');
+  assert.equal(vm(log, 20, { due: { id: 'u4b', when: 'today or tomorrow' } }).still, 'Test is still to do, today or tomorrow.');
+  assert.equal(vm(log, 20, { due: { id: 'l4b', when: 'tomorrow' } }).still, 'Test is still to do.', 'another day is next: its day is not this one\'s');
   assert.deepEqual([endWords({ setsDone: 3, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 12, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 3, setsTotal: 20 }).sub],
     ['3 of 20 sets done. Under half, so Upper 2 is still to do.', '12 of 20 sets done. The other 8 are skipped.', '3 of 20 sets done. The other 17 are skipped.']);
   const all = sum(log, 4);
@@ -78,9 +84,26 @@ test('Q: Ten rows with each arm. Is that ten or twenty? The screen counts both a
   assert.deepEqual([vm.lifts[0].reps, vm.lifts[0].each], ['2 × 10', 'each side']);
 });
 
-test('Q: Which parts of me did it work? The most worked is full, one not touched is nothing', () => {
+test('Q: Which parts of me did it work? What the lifts are for, what only helped, and nothing no lift lists', () => {
   const { worked } = summarize(w, log, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: 6 });
-  assert.equal(Math.max(...Object.values(worked)), 1);
-  assert.equal(worked.legs, 1);
-  assert.equal(worked.back, 0);
+  assert.equal(worked.quads, 'main');
+  assert.equal(worked.calves, undefined, 'no calf lift');
+  assert.equal(worked.back, undefined);
+  assert.equal(worked.biceps, undefined, 'the curl was not done');
+  const did = Object.entries(worked).map(([m, how]) => [m, how]);
+  for (const [m, how] of did) assert.ok([EXERCISES['goblet-squat'], EXERCISES['push-up']].some((ex) => ex[how === 'main' ? 'muscles' : 'also'].includes(m)), m);
+  assert.ok(did.some(([, how]) => how === 'helped'));
+  const [front, behind] = workedSvg({ quads: 'main', triceps: 'helped' }).split('</svg>').map((s) => [...s.matchAll(/data-tone="(full|some)"/g)].map((x) => x[1]));
+  assert.deepEqual([front, behind], [['full'], ['some']], 'the calves are a shape of their own');
+});
+
+test('Q: I stopped halfway through a lift. Does it ask for a rep more?', () => {
+  const rows = [{ kind: 'work', ex: 'push-up', reps: 10, weight: 0, rir: 2 }];
+  const vm = (log2, n) => { const s = summarize(w, log2, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }); return [summaryView(s), finishLine(s)]; };
+  const [half, said] = vm(rows, 6);
+  assert.deepEqual([half.up, half.lifts[0].mark, half.lifts[0].next], ['Same weights next time', { to: 'same', word: 'same' }, 'Same weight next time']);
+  assert.match(said, /\. Same weights next time\.$/);
+  const [whole, all] = vm([...rows, ...rows], 2);
+  assert.deepEqual([whole.up, whole.lifts[0].mark.word], ['Same weights next time, a rep more', '1 rep']);
+  assert.match(all, /a rep more\.$/);
 });

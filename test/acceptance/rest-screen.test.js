@@ -77,6 +77,11 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal($('fix-weight').hidden, true);
   assert.match(html, /Last set<\/b> <span class="st-you">you did<[^]*id="log-reps"[^>]*><\/b><span class="st-u">reps</);
   assert.equal($('set-was').hidden, true, 'once');
+  assert.equal(text('options'), 'Done', 'what is put right is kept: nothing to throw away');
+  await say('done');
+  assert.deepEqual([$('ask').hidden, $('set-was').hidden, text('options')], [true, false, 'Options'], 'and the button can be said');
+  assert.match(text('set-was'), /^Last setSquat13 reps/, 'the bench press comes next, so it says whose numbers these are');
+  await say('fix last set');
 });
 
 test('Q: "Did it freeze?" While it waits for them there is no number, one thing to say, and the finished set is out of the way', async () => {
@@ -112,6 +117,6 @@ test('Q: "How do I say that?" What a workout\'s button says is what you can say'
   const live = html.slice(html.indexOf('id="live"')).split('</section>')[0];
   const written = [...live.matchAll(/<button (?![^>]*(?:data-adj|class="st-said"))[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]);
   assert.ok(written.length >= 8, String(written));
-  const drawn = ["I'm ready", 'Undo skip', 'Close', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
+  const drawn = ["I'm ready", 'Undo skip', 'Close', 'Done', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
   for (const label of [...written, ...drawn]) assert.ok(parseHeard(label), `nothing happens on "${label}"`);
 });

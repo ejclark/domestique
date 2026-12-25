@@ -55,7 +55,7 @@ export const commands = {
           // not its own "done" in the line: theirs would be taken for the echo
           return this.reply('Over so soon? Tell me again.'), true;
         }
-        if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
+        if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? (this.teach('fixed'), true) : this.numbers(numbers, text);
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);

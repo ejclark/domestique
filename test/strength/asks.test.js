@@ -7,6 +7,7 @@ import { questionOf, usualLine } from '../../src/strength/ask-ui.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { ASKED, resolveDay } from '../../src/strength/program.js';
+import { usualRows } from '../../src/strength/usual-ui.js';
 import { usualIn } from '../../src/strength/heard.js';
 import { commands } from '../../src/strength/buddy-commands.js';
 import { hurt as hurtMethods } from '../../src/strength/buddy-hurt.js';
@@ -27,7 +28,7 @@ test('Q: "I missed what it asked." The question about usual weights stands on th
   assert.equal(first({ named: false }).q().say, 'Say “bench press 40” or “not sure”');
   assert.match(g.all(), /the pounds in each hand\. Or say “coach, not sure”\.$/, 'the voice asks for one hand, and teaches the words on the screen');
   assert.match(g.q().buttons[0][1], /^Not sure/, 'and so does the button');
-  assert.equal(g.q().lifts.at(-1).name, 'Dumbbell deadlift', 'not the one with a bar');
+  assert.equal(g.q().lifts.at(-1).name, 'Romanian deadlift', 'the lift it is, as on the touch page');
   assert.deepEqual(g.q().lifts.map((l) => l.ex), ASKED);
   assert.equal(questionOf({ session: g.session, kit }, { view: g.b.view(), hears: false }).say, 'Tap your answer');
 });
@@ -79,7 +80,7 @@ test('Q: "Where does my speech go?" While the microphone hears, the note says wh
   const hurt = new HurtAsk({ storage: memoryStorage(), workout: resolveDay('u4a', { kit }), kit, now: 1_000_000 });
   hurt.tap('yes');
   const sub = (hears) => questionOf({ hurt }, { view: { named: true, hearing: '' }, hears }).sub;
-  assert.deepEqual([sub(false), sub(true)], ['Kept on this device only.', 'Your answers stay on this device. Google turns your speech into words.']);
+  assert.deepEqual([sub(false), sub(true)], ['Your answers stay on this device.', 'What you say goes to Google to become words. Only the answer is saved, on this device.']);
   assert.equal(questionOf({ hurt }).main, null, '"Just tired" takes the answer back: never the bright one');
 });
 
@@ -98,6 +99,8 @@ test('picked by tap, the coach is told the line they could have said: every lift
   assert.deepEqual(usualIn(usualLine(picks)), picks);
   for (const ex of ASKED) assert.deepEqual(usualIn(usualLine({ [ex]: 12.5 })), { [ex]: 12.5 });
   assert.equal(usualLine({}), 'not sure');
+  for (const name of ['Romanian deadlift', 'deadlift', 'dumbbell deadlift', 'dumbbell Romanian deadlift']) assert.deepEqual(usualIn(`${name} 45`), { rdl: 45 }, name);
+  assert.equal(usualRows(kit).find((r) => r.ex === 'rdl').name, 'Romanian deadlift', 'and the touch page calls it that');
 });
 
 test('Q: "I said ready and nothing happened." Said over its own "say ready", it can\'t be told apart: the screen asks once more', async () => {
@@ -135,4 +138,23 @@ test('the coach is put together from three files: no two of them name a method t
   assert.ok(own.length > 30);
   const all = [...own, ...Object.keys(commands), ...Object.keys(hurtMethods)];
   assert.deepEqual(all.filter((name, i) => all.indexOf(name) !== i), []);
+});
+
+test('Q: "coach, my shoulder" are the words it taught. Said back to it right after, are they mine or its echo?', async () => {
+  const start = () => {
+    const hurt = new HurtAsk({ storage: memoryStorage(), workout: resolveDay('u4a', { kit }), kit, now: 1_000_000 });
+    return { hurt, g: gym({ named: true, key: null, hurt }) };
+  };
+  const { hurt, g } = start();
+  for (let n = 0; n < 40 && !/hurting/.test(g.last()); n += 1) await g.wait(0.5);
+  assert.match(g.last(), /Say “coach, no” or “coach, my shoulder”\.$/);
+  await g.wait(8);
+  g.b.heard('coach my shoulder', 0.95, false);
+  assert.deepEqual([hurt.step, hurt.area], ['move', 'shoulders'], 'the speaker is quiet: theirs');
+  const echo = start();
+  for (let n = 0; n < 40 && !/hurting/.test(echo.g.last()); n += 1) await echo.g.wait(0.5);
+  await echo.g.wait(5);
+  echo.g.b.heard('coach my shoulder', 0.95, true);
+  echo.g.b.heard('or coach my shoulder', 0.95, true);
+  assert.equal(echo.hurt.step, 'ask', 'out of its own speakers: nothing hurts yet');
 });

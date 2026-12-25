@@ -387,7 +387,7 @@ export class Buddy {
     if (!got || got * 2 >= row.reps) return;
     Object.assign(row, { reps: got, byCount: true });
     this.log.sets(log);
-    this.reply(`I'll put ${got}.`, { passing: true });
+    this.reply(`I'll put ${got} rep${got === 1 ? '' : 's'} for that set.`, { passing: true }); // a bare number could be the weight, or what was left
   }
 
   /** "Ready" with rest still to run, before a lift that waits for them: set up, not rested. Said again, it starts. @returns {boolean} handled */
@@ -468,7 +468,7 @@ export class Buddy {
   /** Did its last line teach these very words, whole ("say ready", "say coach, not sure")? */
   offered(word) {
     const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase().replace(/['’]/g, ''); // as normal() writes "that's all"
-    return Boolean(word) && new RegExp(`\\bsay (“coach, )?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)`).test(line);
+    return Boolean(word) && new RegExp(`\\bsay (“coach, )?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)|“(coach, )?${word}”`).test(line);
   }
 
   /**

@@ -127,9 +127,10 @@ export function captionFor(v, step, { done = '', setsDone = 0, plannedSec = Infi
   if (v?.state === 'switch' || (isWaiting(v) && v.side > 1)) return `Now the ${sideName(step, v.side)}`;
   if (isWaiting(v)) return v.sides > 1 ? `${upper(sideName(step, 1))} first` : '';
   if (v?.state === 'finished') return done && overSec >= THATS_IT_SEC ? `Say “${done}”` : 'That’s it';
-  const stop = done && `When you stop, say “${done}”`;
-  if (v?.state !== 'follow') return (v?.at ?? 0) > plannedSec ? stop : '';
-  if (step.open && v.n >= v.of) return done && `More if you can, then say “${done}”`;
+  const more = done && `More if you can, then say “${done}”`;
+  const stop = done && `At ${step.reps}${step.side && v?.state !== 'follow' ? ' each side' : ''}, say “${done}”`; // the number, or it reads as "stop now"
+  if (v?.state !== 'follow') return (v?.at ?? 0) > plannedSec ? (step.open ? more : stop) : '';
+  if (step.open) return v.n >= v.of ? more : '';
   return setsDone < EARLY && v.side === v.sides && v.n >= v.of - NEARLY ? stop : '';
 }
 const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -151,6 +152,14 @@ export function gettingIn(film, v, toGo) {
 /** What stands big under the floor, away from where the reps are counted: the seconds to the first rep, then the word; '' once they count. A number up there was read as reps. */
 export const stripWord = (v) => (isWaiting(v) ? String(v.left) : v?.state === 'follow' && !v.n ? 'Go' : '');
 
+/** As many letters as are read in one look beside the seconds, our own number. */
+const BESIDE = 24;
+/** The words the seconds stand with, so they are never a lone number, which was read as a rep: "Starts in", after what has to be known by then, if that is short. "Go" stands alone. */
+export function countInWords(v, say = '') {
+  if (!isWaiting(v)) return '';
+  return say && say.length <= BESIDE ? `${say.replace(/[.!]$/, '')}, starts in` : 'Starts in';
+}
+
 /** The same count, still to begin, for the last seconds of a rest that run on into it: 0 of its reps, and the seconds the rest has left. */
 export const aboutToCount = (step, left) => ({ state: 'lead', n: 0, of: step.reps, left, side: 1, sides: step.side ? 2 : 1 });
 
@@ -168,10 +177,11 @@ export function drawCount(v, on, { beat = null, say = '' } = {}) {
   const word = stripWord(v);
   big.hidden = !word;
   big.dataset.go = String(word === 'Go');
-  show(big, `${say}|${word}`, () => {
+  const words = countInWords(v, say);
+  show(big, `${words}|${word}`, () => {
     const n = el('b', '', word);
     n.setAttribute('aria-hidden', 'true'); // the line over the count says it (countWords)
-    return [...(say ? [el('span', '', say)] : []), n];
+    return [...(words ? [el('span', '', words)] : []), n];
   });
   const share = lineShare(v);
   const line = document.getElementById('set-line');
@@ -381,13 +391,23 @@ export function drawClock(host, text, soon) {
   show(host, `${text}|${soon}`, () => (zero ? [el('span', 'st-off', zero), sec] : [text]));
 }
 
-/** What the last set is kept as, quietly, and how to put it right: a touch, or the words. @param {{reps: number, load: string, weight: number}|null} row @param {string} [first] what to say before it */
-export function drawKept(host, row, first = '') {
+/** A set as it is kept: "10 reps · 20 lb". @param {{reps: number, weight: number}} row */
+export const didText = (row) => `${row.reps} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
+
+/**
+ * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
+ * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
+ * @param {{first?: string, hears?: boolean, open?: boolean, next?: string}} [o] first: what to say before it; hears: the microphone works; open: it can still
+ *   be put right here, by touch; next: the lift that comes: the last set's is named when it is another one, or its numbers read as this one's
+ */
+export function drawKept(host, row, { first = '', hears = false, open = true, next = row?.ex } = {}) {
   host.hidden = !row;
   if (!row) return;
-  const did = `${row.reps} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
-  host.setAttribute('aria-label', `Last set: ${did}. Fix it`);
-  show(host, `${did}|${first}`, () => [el('span', 'st-past', 'Last set'), el('b', '', did), el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)]);
+  const did = didText(row);
+  const lift = row.ex && row.ex !== next ? shortName(row) : '';
+  host.disabled = !open;
+  host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
+  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */

@@ -93,7 +93,7 @@ test('Q: I stopped at 3 of 10 and never answered. What is written down?', async 
     await g.wait(4);
     if (line) await g.say(line);
     await g.wait(30);
-    return [g.session.log[0].reps, /Did you get them all/.test(g.all()), /I'll put 3\./.test(g.all())];
+    return [g.session.log[0].reps, /Did you get them all/.test(g.all()), /I'll put 3 reps for that set\./.test(g.all())];
   };
   assert.deepEqual(await kept(3), [3, true, true], 'asked, no answer: what the count saw, and it says so');
   assert.deepEqual(await kept(7), [10, true, false], 'close to the whole set may be someone faster than the count');

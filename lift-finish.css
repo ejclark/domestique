@@ -47,7 +47,9 @@ body.st-lift:has(#open-lift:not([hidden])):has(#pick:not([hidden])) > :is(p[data
 .st-did-body { display: flex; gap: 6px; height: 176px; }
 .st-did-body .st-bm { width: auto; }
 .st-did-body .st-bm [data-tone="full"] { fill: var(--ok); }
-.st-did-body .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--ok) 45%, var(--bg)); }
+.st-did-body .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--ok) 32%, var(--bg)); } /* it only helped */
+.st-lift #sum-still { margin: 8px 0 0; color: var(--strong); font: 700 19px/1.3 var(--font-text); }
+#sum-still:empty { display: none; }
 .st-did-facts { display: grid; margin: 0; }
 .st-did-facts .st-cell { display: block; white-space: nowrap; }
 .st-did-facts .st-n { font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; }
@@ -103,9 +105,12 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   body.st-lift:has(#summary:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
   .st-lift #summary:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.26fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 34px; align-items: start; }
   .st-lift #summary > * { grid-column: 1 / -1; }
-  .st-lift #summary > :is(#sum-title, .st-did, .st-energy, .st-sum-out) { grid-column: 1; }
+  .st-lift #summary > :is(#sum-title, #sum-still, .st-did, .st-energy, .st-sum-out) { grid-column: 1; }
   #summary > .st-sum-lifts { grid-area: 1 / 2 / 5 / 3; }
+  .st-lift #summary:not([hidden]):has(> #sum-still:not(:empty)) { grid-template-rows: auto auto auto auto 1fr auto; }
+  #summary:has(> #sum-still:not(:empty)) > .st-sum-lifts { grid-row: 1 / 6; }
   .st-lift #summary > #sum-title { font-size: 34px; margin: 0; }
+  .st-lift #sum-still { font-size: 17px; } /* one line of its column */
   .st-did { margin: 8px 0 10px; }
   .st-did-body { height: 142px; }
   .st-lift .st-energy h2 { margin: 0 0 6px; font-size: 17px; }
@@ -145,6 +150,8 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   .st-lift #summary > #sum-title { font-size: 28px; }
   .st-did { margin: 4px 0 6px; }
   .st-did-body { height: 88px; }
+  .st-lift #sum-still { margin: 2px 0 0; font-size: 14px; }
+  #sum-still:not(:empty) + .st-did > .st-did-body { height: 70px; }
   .st-did-facts .st-n { font-size: 22px; }
   .st-did-facts .st-cell:first-child .st-n { font-size: 40px; }
   .st-lift .st-sum-out { padding: 4px 0 0; }

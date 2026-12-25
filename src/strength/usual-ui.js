@@ -5,6 +5,7 @@
  */
 import { EFFORTS, EXERCISES, KNOWS_EFFORT, hasKit, weightsFor } from './library.js';
 import { effortOf } from './build-up.js';
+import { shortName } from './buddy-words.js';
 import { ASKED } from './program.js';
 import { stillOf } from './week-ui.js';
 
@@ -26,9 +27,9 @@ export const asksUsual = (workout, usual) => !usual && workout.items.some((it) =
 /** "Not sure" is an answer for that morning: until a workout has settled the weights, the coach asks again another day. */
 export const asksAgain = (workout, usual, sessions, now) => Boolean(usual) && !Object.keys(usual.weights ?? {}).length && now - usual.at > 12 * 3600000 && !sessions.some((s) => s.at > usual.at) && asksUsual(workout, null);
 
-/** The lines to fill in. @param {object} kit @param {Record<string, number>} told */
+/** The lines to fill in, the deadlift by the name the voice page has (ask-ui.js). @param {object} kit @param {Record<string, number>} told */
 export const usualRows = (kit, told = {}) => ASKED.map((ex) => EXERCISES[ex]).filter((ex) => hasKit(ex, kit))
-  .map((ex) => ({ ex: ex.id, name: ex.name, counted: COUNTED[ex.load], weights: weightsFor(ex, kit), on: told[ex.id] ?? null }));
+  .map((ex) => ({ ex: ex.id, name: ex.id === 'rdl' ? shortName({ ex: 'rdl' }) : ex.name, counted: COUNTED[ex.load], weights: weightsFor(ex, kit), on: told[ex.id] ?? null }));
 
 /** The way in and the ways out, in words. first: asked at Start, so every way out says what becomes of the workout. any: a weight is picked. */
 export const usualWays = (first, any) => (first

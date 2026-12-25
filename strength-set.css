@@ -170,5 +170,6 @@
 .st-works .st-bm [data-tone="none"] { fill: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
 .st-works .st-bm [data-tone="works"] { fill: var(--works); }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
-  #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"], [data-into="true"], :has(> :is(.st-can-say, #load-pick:has(.st-offer), .st-ask-box):not([hidden]))) > .st-works:not([hidden]) { grid-area: 5 / 1 / -2 / 2; align-self: end; display: flex; gap: 8px; height: 138px; color: var(--text); font: 600 17px/1.15 var(--font-text); }
+  #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"], [data-into="true"], :has(> :is(.st-can-say, #load-pick:has(.st-offer), .st-ask-box):not([hidden]))) > .st-works:not([hidden]) { grid-area: 5 / 1 / -2 / 2; align-self: end; display: flex; gap: 8px; height: var(--tall-works, 138px); color: var(--text); font: 600 17px/1.15 var(--font-text); }
+  #live > .st-kept:not([hidden]):has(> .st-kept-lift) ~ .st-works { --tall-works: 116px; } /* the last set says whose it is: a line more over it */
 }

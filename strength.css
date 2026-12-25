@@ -366,9 +366,13 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* What the last set is kept as: quiet, by the clock, and no button to look at until a hand comes near */
 .st-lift #live > .st-kept { grid-area: said; align-self: start; justify-self: start; display: grid; justify-items: start; gap: 3px; min-height: 0; margin: 14px 0 0; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; }
 .st-lift #live > .st-kept[hidden] { display: none; }
-.st-kept b { color: var(--text); font: 600 18px/1.25 var(--font-text); }
+.st-kept b, .st-kept-lift, .st-ask-did { color: var(--text); font: 600 18px/1.25 var(--font-text); }
+.st-kept-lift { color: var(--strong); }
+.st-lift #live > .st-kept:disabled { opacity: 1; cursor: default; }
+#live:not([data-screen="rest"]) .st-ask-did { display: none; }
+#live[data-screen="rest"] .st-ask-did { margin-left: 8px; white-space: nowrap; }
 .st-kept .st-fix-word { color: var(--muted); font: 600 15px/1.25 var(--font-text); }
-.st-lift #live[data-buttons="true"] > .st-kept b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }
+.st-lift #live[data-buttons="true"] > .st-kept:enabled b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }
 #live:has(> .st-can-say:not([hidden])) > :is(.st-kept, .st-shown) { visibility: hidden; } /* the list of words has their place */
 .st-lift #live[data-options="true"] > .st-kept .st-fix-word, #live[data-options="true"] > .st-shown { display: none; }
 /* Lighter than the plan on purpose: it says so as loudly as the weight */
@@ -398,6 +402,12 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"][data-soon="true"] .st-clock:not([data-big=""]) { grid-row: 4 / 7; font-size: 150px; margin-top: 6px; }
   #live[data-screen="rest"][data-soon="true"] .st-clock[data-big="2"] { font-size: 110px; }
   #live[data-screen="rest"][data-soon="true"] #rest-line { visibility: hidden; }
+}
+/* The question has the narrow side column there: the tag and the numbers it is about share one line of it */
+@media (orientation: landscape), (min-width: 600px) {
+  #live[data-screen="rest"]:not([data-fix="true"]) .st-past-row { white-space: nowrap; }
+  #live[data-screen="rest"]:not([data-fix="true"]) .st-past-row > .st-past { padding: 1px 6px; font-size: 12px; letter-spacing: 0.02em; }
+  #live[data-screen="rest"] .st-past-row > .st-ask-did { margin-left: 2px; font-size: 14px; }
 }
 /* What they did last time, for the lift that is next: one quiet line under its weight (last-time.js) */
 .st-next > .st-last { margin-top: 8px; color: var(--muted); font: 600 17px/1.25 var(--font-text); }

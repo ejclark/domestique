@@ -254,7 +254,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('skip').click();
   assert.match(text('label'), /^Set 1 of 3 · start in \d+$/);
   assert.equal(text('target'), '0 / 10 reps first side × 10 lb each hand', 'the reps, none yet: the seconds have a place of their own');
-  assert.match(text('count-in'), /^First side first\d+$|^\D* first\d+$/);
+  assert.match(text('count-in'), /^\D* first, starts in\d+$/);
   assert.match(text('note'), /^Starting guess\. After this set you can go lighter or heavier\.$/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
   assert.deepEqual($('tank').children.filter((c) => c.dataset.aim === 'true').map((c) => c.textContent), ['2', '3'], 'the same words as marks');

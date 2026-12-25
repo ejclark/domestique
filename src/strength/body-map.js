@@ -65,13 +65,18 @@ const MUSCLES = {
 /** What a lift works, the main one first: at most two, the names a lifter uses. @param {{muscles: string[], also?: string[]}} ex library.js */
 export const worksOf = ({ muscles, also = [] }) => [...muscles, ...also].slice(0, 2);
 
-/** One lift's muscles on the body, front and back side by side: those parts in the figure's muscle color, the rest plain. @param {string[]} muscles */
-export const worksSvg = (muscles) => ['front', 'behind'].map((side) => {
-  const lit = muscles.flatMap((m) => MUSCLES[m] ?? []).filter(([s]) => s === side).map(([, a, k]) => `${a}${k}`);
+/** Muscles on the body, front and back side by side, each in its tone (body.css), the rest plain. @param {Record<string, string>} tones by muscle */
+const musclesSvg = (tones) => ['front', 'behind'].map((side) => {
+  const lit = Object.fromEntries(Object.entries(tones).flatMap(([m, tone]) => (MUSCLES[m] ?? []).filter(([s]) => s === side).map(([, a, k]) => [`${a}${k}`, tone])));
   const shapes = { ...PARTS.both, ...PARTS[side], legs: [...PARTS[side].legs, ...PARTS.both.legs], rest: [...(PARTS[side].rest ?? []), ...PARTS.both.rest] };
-  const parts = Object.entries(shapes).map(([a, ds]) => ds.map((d, k) => `<g data-tone="${lit.includes(`${a}${k}`) ? 'works' : 'none'}">${twice(d)}</g>`).join('')).join('');
+  const parts = Object.entries(shapes).map(([a, ds]) => ds.map((d, k) => `<g data-tone="${lit[`${a}${k}`] ?? 'none'}">${twice(d)}</g>`).join('')).join('');
   return `<svg class="st-bm" viewBox="24 4 152 358" aria-hidden="true">${HEAD}${parts}</svg>`;
 }).join('');
+
+/** One lift's muscles, in the figure's muscle color. @param {string[]} muscles */
+export const worksSvg = (muscles) => musclesSvg(Object.fromEntries(muscles.map((m) => [m, 'works'])));
+/** What a workout trained: the muscles its lifts are for, bright, and those that only helped, dim. @param {Record<string, 'main'|'helped'>} worked summary.js */
+export const workedSvg = (worked) => musclesSvg(Object.fromEntries(Object.entries(worked).map(([m, how]) => [m, how === 'main' ? 'full' : 'some'])));
 
 /** The six names' heights beside the figure (body.css stands them there), and the spot each one's line runs to on the sides that show it. */
 const NAMES = {

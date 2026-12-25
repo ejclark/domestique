@@ -156,8 +156,8 @@ export function askBox(host, { onPick, onWipe }) {
   };
 }
 
-/** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. The deadlift says it is the one with dumbbells: a bar's number is a great deal more. */
-const heard = (ex) => (ex === 'rdl' ? 'Dumbbell deadlift' : shortName({ ex }));
+/** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. */
+const heard = (ex) => shortName({ ex });
 /** The weights picked by tap, as the line that says the same out loud. @param {Record<string, number>} picks */
 export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${heard(ex)} ${w}`).join(', ') || 'not sure';
 /** The question itself, on the screen: a pair of dumbbells has two numbers, and it wants the one in each hand. */

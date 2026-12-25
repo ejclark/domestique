@@ -1,7 +1,6 @@
 /**
  * The after-workout summary: time, sets, and what goes up next time.
  */
-import { AREAS, setsIn } from './areas.js';
 import { BANDS, EXERCISES } from './library.js';
 import { nextForWorkout } from './progression.js';
 import { nextText, weightText } from './words.js';
@@ -18,9 +17,9 @@ function setsText(rows, ex) {
 /**
  * What next time brings, as a mark and a word or two: read from across the room, where nextText is the whole sentence.
  * to: 'up' heavier or harder, 'more' the same weight and more reps, 'same', 'down' lighter.
- * @param {object} n progression.js nextTime() @param {object} ex @param {object[]} rows today's sets of it @returns {{to: string, word: string}|null} null: not done today
+ * @param {object} n progression.js nextTime() @param {object} ex @param {object[]} rows today's sets of it @param {number} [planned] how many sets it was to have @returns {{to: string, word: string}|null} null: not done today
  */
-export function nextMark(n, ex, rows) {
+export function nextMark(n, ex, rows, planned = rows.length) {
   if (!rows.length) return null;
   const load = (w) => (ex.load === 'band' ? BANDS[w] ?? 'band' : `${w} lb`);
   if (n.action === 'up') return { to: 'up', word: load(n.weight) };
@@ -28,14 +27,16 @@ export function nextMark(n, ex, rows) {
   if (n.why === 'missed') return { to: 'down', word: load(n.weight) };
   if (n.action !== 'hold') return { to: 'same', word: 'your usual' };
   const more = n.reps - Math.min(...rows.filter((r) => r.weight === n.from).map((r) => r.reps));
-  return more > 0 ? { to: 'more', word: `${more} rep${more === 1 ? '' : 's'}` } : { to: 'same', word: 'same' };
+  return more > 0 && rows.length >= planned ? { to: 'more', word: `${more} rep${more === 1 ? '' : 's'}` } : { to: 'same', word: 'same' }; // sets left undone: no more is asked before they are done
 }
 
-/** The parts of the body the sets done went to, each 0 to 1 of the most worked one. @param {{ex: string, done: number}[]} lifts */
-function workedParts(lifts) {
-  const by = setsIn({ items: lifts.filter((l) => l.done).map((l) => ({ ex: l.ex, sets: l.done })) });
-  const most = Math.max(...Object.values(by), 1);
-  return Object.fromEntries(Object.keys(AREAS).map((a) => [a, by[a] / most]));
+/**
+ * The muscles the lifts done trained, by the library's own lists: 'main', or 'helped' for one that no lift was for. A muscle no lift
+ * lists isn't there: by areas, a squat lit the calves. @param {{ex: string, done: number}[]} lifts @returns {Record<string, 'main'|'helped'>}
+ */
+function workedMuscles(lifts) {
+  const did = lifts.filter((l) => l.done).map((l) => EXERCISES[l.ex]);
+  return { ...Object.fromEntries(did.flatMap((ex) => ex.also.map((m) => [m, 'helped']))), ...Object.fromEntries(did.flatMap((ex) => ex.muscles.map((m) => [m, 'main']))) };
 }
 
 /**
@@ -56,7 +57,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
       sets: rows.length ? setsText(rows, ex) : 'not done',
       rir: rirs.length ? rirs.join(', ') : null,
       ...(rows.length && ex.load !== 'body' && { top: Math.max(...rows.map((r) => r.weight)), past: wentPast(rows, it, kit) }),
-      reps: rows.map((r) => r.reps), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows),
+      reps: rows.map((r) => r.reps), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
       next: next[k], nextText: nextText(next[k], { ...ex, high: it.high }),
     };
   });
@@ -70,7 +71,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
     upCount: next.filter((n) => n.action === 'up').length,
     downCount: next.filter((n) => n.why === 'missed').length,
     lifts,
-    worked: workedParts(lifts),
+    worked: workedMuscles(lifts),
     next,
   };
 }

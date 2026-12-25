@@ -164,11 +164,18 @@ test('Q: "How long have I got?" from across the room: in the last seconds only t
 
 test('Q: "It has my last set wrong. What now?" what was kept stands there, with the words that put it right', () => {
   const host = new El('button');
-  drawKept(host, { reps: 10, load: 'each', weight: 20 }, 'coach');
+  drawKept(host, { ex: 'curl', reps: 10, load: 'each', weight: 20 }, { first: 'coach', hears: true });
   assert.equal(host.textContent, 'Last set10 reps · 20 lbFix: “coach, I got 8”');
   assert.equal(host.hidden, false);
-  drawKept(host, { reps: 1, load: 'body', weight: 0 });
+  drawKept(host, { reps: 1, load: 'body', weight: 0 }, { hears: true });
   assert.equal(host.textContent, 'Last set1 repFix: “I got 1”');
+  const row = { ex: 'incline-press', reps: 10, load: 'each', weight: 22.5 };
+  drawKept(host, row, { next: 'incline-press' });
+  assert.deepEqual([host.textContent, host.disabled], ['Last set10 reps · 22.5 lb', false], 'nobody listens: no words to say, and a touch still puts it right');
+  drawKept(host, row, { next: 'hammer-curl' });
+  assert.equal(host.textContent, 'Last setIncline press10 reps · 22.5 lb', 'another lift comes: whose numbers these are');
+  drawKept(host, row, { open: false });
+  assert.equal(host.disabled, true, 'only to be read');
   drawKept(host, null);
   assert.equal(host.hidden, true);
 });

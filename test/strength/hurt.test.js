@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
+import { sayName } from '../../src/strength/buddy-name.js';
 import { areaIn, dayWith } from '../../src/strength/hurt.js';
 import { readBody, saveHurt } from '../../src/strength/body-log.js';
 import { resolveDay } from '../../src/strength/program.js';
@@ -20,7 +21,8 @@ test('No is one tap: the day is as planned, and the no is kept so it breaks a ru
   const storage = memoryStorage();
   let over = null;
   const h = ask({ storage, onClose: (o) => { over = o; } });
-  assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'the coach says "say no, or say where": both are on the screen');
+  assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'no, and every part: both are on the screen');
+  assert.equal(sayName(h.line()), 'Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.', 'out loud, the words the screen shows');
   assert.equal(h.tap('no'), '');
   assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
   assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);
@@ -57,6 +59,7 @@ test('what an answer did, lift by lift: from one weight to another, and which on
   const h = ask({ workout: told });
   h.tap('arms');
   assert.equal(h.tap('no'), 'Lighter for your arms: close-grip press and hammer curl. Anywhere else?');
+  assert.equal(h.view().news.title, 'Only the close-grip press and hammer curl get lighter', 'the presses and rows stay as they were');
   const [press, curl] = h.view().news.lifts;
   assert.deepEqual([press, curl], [{ name: 'Bench press', same: true }, { name: 'One-arm row', same: true }]);
   const lighter = h.view().news.lifts.filter((l) => l.to);
@@ -99,7 +102,7 @@ test('two workouts running: that part rests without another question, and it say
   saveHurt(storage, T - 72 * HOUR, { arms: 'load' });
   const sessions = [{ at: T - 72 * HOUR + 60000 }];
   const h = ask({ storage, sessions });
-  assert.match(h.view().sub, /^Monday you said: arms\. Kept on this device only\.$/);
+  assert.match(h.view().sub, /^Monday you said: arms\. Your answers stay on this device\.$/);
   h.tap('yes');
   const line = h.tap('arms');
   assert.match(line, /^Your arms hurt two workouts running, so they rest today\. Get them looked at\./);
@@ -159,7 +162,7 @@ test('by voice, in one breath or in three, and "ready" is a no', () => {
   const h = ask({ onClose: (o) => { go = o.go; } });
   h.hear("I'm ready");
   assert.deepEqual([h.open, go], [false, true]);
-  assert.match(say('what is my first lift').last, /^Say no, or say where/);
+  assert.match(say('what is my first lift').last, /^Say “no” or “my shoulder”: legs/);
   assert.equal(say('blah', 'blah blah').last, 'Tap it on the screen.');
   for (const [t, a] of [['rotator cuff', 'shoulders'], ['lower back', 'back'], ['wrist', 'arms'], ['hamstring', 'legs'], ['nothing', null]]) assert.equal(areaIn(t), a, t);
 });

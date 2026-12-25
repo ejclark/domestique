@@ -238,10 +238,13 @@ export function nextText(n, ex) {
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
 
+/** Next time in one line, when nothing gets heavier or lighter: a rep more only if that is what every lift done brings (summary.js nextMark). */
+export const sameLine = (lifts = []) => `Same weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
+
 /** The spoken wrap-up. */
 export function finishLine(sum) {
   const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
   const down = sum.downCount ? `${n(sum.downCount, 'lift')} lighter` : '';
-  const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : 'Same weights next time, a rep more';
+  const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : sameLine(sum.lifts);
   return `${n(sum.setsDone, 'set')} in ${n(sum.minutes, 'minute')}. ${up}.`;
 }

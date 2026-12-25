@@ -3,8 +3,7 @@
  * then each lift on one line, what was done and a mark for what next time brings (summary.js nextMark). The whole sentences stay in the
  * page for a screen reader. The energy question between them is energy-ui.js's.
  */
-import { bodySvg } from './body-map.js';
-import { AREAS } from './areas.js';
+import { workedSvg } from './body-map.js';
 import { loadSvg } from './load-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,9 +39,9 @@ function liftRow(l, kit) {
 export function drawSummary(vm, kit) {
   $('summary').dataset.any = String(vm.any);
   $('sum-title').textContent = vm.title;
+  $('sum-still').textContent = vm.still;
   $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
-  const areas = Object.fromEntries(Object.keys(AREAS).map((a) => [a, { share: vm.worked[a], done: vm.worked[a] > 0 }]));
-  $('sum-body').innerHTML = ['front', 'behind'].map((side) => bodySvg({ areas, nudge: null }, { side })).join('');
+  $('sum-body').innerHTML = workedSvg(vm.worked);
   $('sum-up').textContent = vm.any ? vm.up : '';
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => liftRow(l, kit)));
   $('sum-lifts').dataset.many = String(vm.lifts.length > 5);
