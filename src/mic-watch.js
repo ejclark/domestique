@@ -46,7 +46,7 @@ export const DEAF_MS = 10000;
 export const OFF_MS = 6000;
 /** Android gives a page silence, not an error, while a call has the microphone (developer.android.com, Sharing audio
  * input), so a mic that is on and has not heard one word by now, with a question gone unanswered, is worth a line. A rider who was
- * asked nothing may just be quiet: the same line then is a fault alarm with no fault (critics, ADR 0088). */
+ * asked nothing may just be quiet: the same line then is a fault alarm with no fault (critics, ADR 0094). */
 export const NOTHING_MS = 60000;
 /** Trouble is said this many times a ride at most, so a flaky signal doesn't turn the coach into an alarm. */
 const MOST = 2;

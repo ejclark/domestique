@@ -1,5 +1,5 @@
 {
-  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. unwalked: sections the walk never opens, each with who looks at it.",
+  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. readers: who reads a whole one when it isn't looks and glance. unwalked: sections the walk never opens, each with who looks at it.",
   "pages": {
     "strength.html": {
       "judged": "every push",
@@ -14,7 +14,25 @@
       },
       "note": "One easy day by voice: about four of the lifts. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
     },
-    "ride.html": { "judged": "by hand", "walk": "ride", "note": "Scored on one past evening: 5 of 16 known corrections in one reading, against 1 for the plain question." },
+    "ride.html": {
+      "judged": "every push",
+      "walk": "ride",
+      "readers": ["looks", "bones", "talk"],
+      "unwalked": {
+        "pause-notes": "shows only with feedback waiting: test/acceptance/send-feedback.test.js and the send step of tools/e2e",
+        "invite-note": "opens only from an invite link: the page audit",
+        "power-view": "the Lab's own Power view, off unless switched on: the page audit",
+        "trace": "the older Focus and All views, reached only from Settings: the page audit",
+        "session": "the same older views",
+        "rest-card": "the same older views, in a rest",
+        "lab-now": "experiments, off unless switched on: test/acceptance/lab-mode.test.js",
+        "pivot": "an experiment, the same",
+        "try": "a page per experiment behind Settings: the page audit",
+        "summary": "past rides behind the menu: the page audit",
+        "rests": "the power curve behind the menu: the page audit"
+      },
+      "note": "One interval ride to the plan on a phone, by day, coached by power, and the coach's words over five rides. Scores: docs/critics.md."
+    },
     "today.html": { "judged": "no", "why": "plain-reader and the page audit" },
     "index.html": { "judged": "no", "why": "plain-reader and the page audit" },
     "dinner.html": { "judged": "no", "why": "plain-reader and the page audit" },

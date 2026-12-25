@@ -7,10 +7,11 @@
  *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at
  *   node tools/critic/critic.mjs missed "<what he found, reworded>" --kind layout [--caught]    a find of the owner's, against the last receipt
  *   node tools/critic/critic.mjs score           what the critics catch of his finds, by kind
- *   ... --page ride.html   --full (a whole reading, not a recheck)   --root <checkout> (judge another checkout)
+ *   ... --page ride.html (the lifting page without it)   --full (a whole reading, not a recheck)   --root <checkout> (judge another checkout)
  *
  * Cost: the walk is free (about 20 s). A whole reading is two fresh helpers, about 260,000 tokens; after a fix, one helper
- * rechecks (about 150,000), three times at most before the next whole reading.
+ * rechecks (about 150,000), three times at most before the next whole reading. The ride page has three readers, about 430,000: the
+ * ride, what stands where, and the coach's words by themselves. After a change only the one whose material changed reads again.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,20 +19,29 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, fingerprint, load, openStops } from './gate.mjs';
-import { glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
+import { bonesPrompt, glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
 import { codeHash, walk } from './walk.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const KINDS = ['missing', 'words', 'layout', 'timing', 'flow', 'teaching', 'idea'];
 const MOST_RECHECKS = 3;
 const MOST_GLANCES = 11;
+const LIFT = 'strength.html';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const read = (f) => readFileSync(f, 'utf8');
 
-/** What a walk showed and said, as one hash each: the words, and the pictures without their codes. */
-export function signature(rows, text) {
-  return { walk: sha(text), looks: sha(rows.filter((r) => r.who === 'PICTURE').map((r) => r.look).join(' ')) };
+/**
+ * What a walk showed and said, as one hash each: the words, and the pictures without their codes. With the talk of several rides
+ * (the ride page), that too, and what was drawn apart from what was said, so a change of words alone needs no reader of pictures.
+ */
+export function signature(rows, text, talk = null) {
+  const looks = sha(rows.filter((r) => r.who === 'PICTURE').map((r) => r.look).join(' '));
+  const mute = text.split('\n').filter((l) => !/^\d+:\d\d  (IT SAYS|I SAY)/.test(l)).join('\n');
+  return { walk: sha(text), looks, ...(talk === null ? {} : { drawn: sha(mute + looks), talk: sha(talk) }) };
 }
+
+/** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from */
+export const needed = (sig, was) => (sig.talk === undefined ? ['recheck'] : [...(sig.drawn === was.drawn ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
 /** The pictures a glance is asked about: one of each moving strip, spread over the walk. */
 export function glances(rows, most = MOST_GLANCES) {
@@ -39,10 +49,13 @@ export function glances(rows, most = MOST_GLANCES) {
   return all.length <= most ? all : Array.from({ length: most }, (_, i) => all[Math.round((i * (all.length - 1)) / (most - 1))]);
 }
 
+/** The pictures that show where things stand: one of each strip, and not the ones where only a number has moved. */
+export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2-9] of \d|just after Resume|the second interval|(over|under) the target/.test(r.why)).map((r) => r.what);
+
 /** How this version gets judged, going by the receipts of its page so far. */
 export function modeFor(rows, page, sig, full = false) {
   const mine = rows.filter((r) => r.page === page);
-  const same = mine.filter((r) => r.kind !== 'same' && r.walk === sig.walk && r.looks === sig.looks).at(-1);
+  const same = mine.filter((r) => r.kind !== 'same' && r.walk === sig.walk && r.looks === sig.looks && r.talk === sig.talk).at(-1);
   if (same) return { kind: 'same', of: same };
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
@@ -114,7 +127,8 @@ async function run({ root, ledger, page, full, at }) {
   const seen = read(join(dir, 'walk.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
   const broke = seen.find((r) => r.who === 'PAGE ERROR');
   if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
-  const sig = signature(seen, read(join(dir, 'walk.txt')));
+  const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
+  const sig = signature(seen, read(join(dir, 'walk.txt')), spoken);
   const mode = modeFor(rows, page, sig, full);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {
@@ -122,6 +136,7 @@ async function run({ root, ledger, page, full, at }) {
     add(ledger, { id, at, page, kind: 'same', of: mode.of.id, fingerprint: now, ...sig, sections });
     return `Every word and picture of the walk is as it was at ${mode.of.id}: free receipt ${id}. Commit metrics/critic.jsonl.`;
   }
+  const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
@@ -134,24 +149,31 @@ async function run({ root, ledger, page, full, at }) {
   };
   const codes = Object.fromEntries(pictures.map((r) => [r.what, r.code]));
   const names = pictures.map((r) => r.what);
-  if (mode.kind === 'recheck') {
+  const all = s.readers ?? ['looks', 'glance'];
+  const who = mode.kind === 'recheck' ? needed(sig, mode.of) : all;
+  if (who.includes('recheck')) {
     const d = changed(kept(mode.of.id) ?? '', heard);
     writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
-    set('recheck', recheckPrompt({ as: s.walk, dir, pictures: names, out: join(dir, 'recheck.json'), before: mode.of.stops ?? [] }), codes);
-  } else {
-    set('looks', looksPrompt({ as: s.walk, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
+    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'recheck.json'), before: mode.of.stops ?? [] }), codes);
+  }
+  if (who.includes('looks')) set('looks', looksPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
+  if (who.includes('bones')) {
+    const still = stills(seen);
+    set('bones', bonesPrompt({ ship, dir, pictures: still, out: join(dir, 'bones.json') }), Object.fromEntries(still.map((n) => [n, codes[n]])));
+  }
+  if (who.includes('glance')) {
     const picked = [...glances(seen), 'control.png'].map((n) => [n, sha(n + now)]).sort((a, b) => (a[1] < b[1] ? -1 : 1));
     mkdirSync(join(dir, 'glance'), { recursive: true });
-    const all = { ...codes, 'control.png': seen.find((r) => r.what === 'control.png').code };
+    const every = { ...codes, 'control.png': seen.find((r) => r.what === 'control.png').code };
     const names2 = {}, codes2 = {};
-    picked.forEach(([n], i) => { const as = `p${String(i + 1).padStart(2, '0')}.png`; copyFileSync(join(dir, n), join(dir, 'glance', as)); names2[as] = n; codes2[as] = all[n]; });
+    picked.forEach(([n], i) => { const as = `p${String(i + 1).padStart(2, '0')}.png`; copyFileSync(join(dir, n), join(dir, 'glance', as)); names2[as] = n; codes2[as] = every[n]; });
     set('glance', glancePrompt({ as: s.walk, dir: join(dir, 'glance'), pictures: Object.keys(names2), out: join(dir, 'glance.json') }), codes2, { names: names2 });
-    if (s.walk === 'ride') set('talk', talkPrompt({ dir, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   }
+  if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
   return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
-    ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), 'Then: node tools/critic/critic.mjs record'].join('\n');
+    ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');
 }
 
 /** Check the answers, then write the receipt, everything found, and what has to be answered. */
@@ -175,7 +197,7 @@ function record({ root, ledger, page, at }) {
       const was = rows.find((x) => x.id === job.of)?.stops?.find((x) => String(x.n) === n);
       if (was && state === 'still') found.push({ by: name, moment: was.moment, what: was.what, hurts: 'stops', seen: `still there since ${job.of}`, was: was.n });
     }
-    if (job.kind === 'recheck' && !a.worse) throw new Error(`${name} left out "worse": what did the change take away? Give it to a fresh helper again.`);
+    if (name === 'recheck' && !a.worse) throw new Error(`${name} left out "worse": what did the change take away? Give it to a fresh helper again.`);
     found.push(...(a.worse ?? []).map((f) => ({ by: name, ...f, hurts: 'worse' })), ...a.findings.map((f) => ({ by: name, ...f })));
   }
   const id = nextId(rows);
@@ -218,7 +240,7 @@ function missed({ ledger, page, what, kind, caught, at }) {
 
 async function main(a) {
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-  const o = { root: resolve(opt('--root', ROOT)), ledger: ROOT, page: opt('--page', 'strength.html'), full: a.includes('--full'), at: new Date().toISOString().slice(0, 10) };
+  const o = { root: resolve(opt('--root', ROOT)), ledger: ROOT, page: opt('--page', LIFT), full: a.includes('--full'), at: new Date().toISOString().slice(0, 10) };
   switch (a[0]) {
     case 'record': return record(o);
     case 'answer': return answer({ ...o, id: a[1], n: a[2], why: a[3] });

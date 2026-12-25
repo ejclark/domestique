@@ -17,7 +17,7 @@
 import { gradeTime, timeSaid, effortSaid, placeSaid, timeChoices, verdictSaid } from './quiz-words.js';
 import { K } from './saved.js';
 
-/** Asked first, in place of the opening question. Once: a second time was nagging in the warm-up (critics, ADR 0088). */
+/** Asked first, in place of the opening question. Once: a second time was nagging in the warm-up (critics, ADR 0094). */
 export const PLACE = 'Are you on the trainer, or out on the road?';
 export const ON_TRAINER = "Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.";
 export const ON_ROAD = 'Eyes on the road, then. No questions from me.';

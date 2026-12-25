@@ -58,7 +58,7 @@ export const targetText = (b, unit) => b.standIn ?? (b.open ? `under ${b.hi} ${u
 
 /**
  * With the coached sensor gone the step's own target can't be followed, so what to ride by instead stands in its place, as the
- * voice said it once (spotlight.js fallbackTarget; critics, ADR 0088).
+ * voice said it once (spotlight.js fallbackTarget; critics, ADR 0094).
  * @param {{by: string, detail: string}|null} [f] @returns {string|undefined} "Feel 6–7 of 10", "about 165 bpm"
  */
 export const standIn = (f) => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);

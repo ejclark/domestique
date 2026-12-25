@@ -41,7 +41,7 @@ export const UNCLEAR = 'I keep catching only bits of words. Is it the fans, or t
 /** Asked in this order, each once a ride, when it fits. @type {{id: string, when?: (s: object) => boolean, text: (s: object) => string}[]} */
 export const QUESTIONS = [
   { id: 'numbers', when: (s) => !s.known, text: () => 'What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
-  { id: 'both', text: () => 'Can you hear the class and me at the same time, or do we get in each other\'s way?' },
+  { id: 'both', text: () => 'Can you hear the class and me at the same time?' },
   { id: 'feel', when: (s) => s.watts > 0, text: (s) => `At ${s.watts} watts, how hard does this feel, from one to ten?` },
   { id: 'wish', text: () => 'What do you wish you could see or hear from me right now?' },
   { id: 'aim', text: () => 'What do you want from today, an easy spin or some work?' },
@@ -115,7 +115,7 @@ export class Starter {
     const quiet = now - this.talkedAt;
     const held = now - this.since;
     if (effort === 'hard') {
-      if (f.step?.kind === 'work') return null; // in an interval the coach has a target to talk about; chat waits (critics, ADR 0088)
+      if (f.step?.kind === 'work') return null; // in an interval the coach has a target to talk about; chat waits (critics, ADR 0094)
       const over = f[f.mode === 'hr' ? 'hr' : 'watts'] > f.band[1]; // the coach is asking for less: no cheering that on
       if (held < HARD_MS || over || quiet < SETTLED_MS || now - this.cheeredAt < CHEER_GAP_MS) return null;
       return { kind: 'cheer', text: CHEERS[this.cheers % CHEERS.length] };

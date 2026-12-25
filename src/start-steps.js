@@ -312,7 +312,7 @@ function setupStart() {
   };
   more?.addEventListener('click', () => {
     fold(body.dataset.wk !== 'open');
-    // choosing takes the screen: with the sensors above it only two workouts fit, and the picked one was out of sight (critics, ADR 0088)
+    // choosing takes the screen: with the sensors above it only two workouts fit, and the picked one was out of sight (critics, ADR 0094)
     if (body.dataset.wk === 'open') (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
   });
   cards?.addEventListener('click', (e) => {

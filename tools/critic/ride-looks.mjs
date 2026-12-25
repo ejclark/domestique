@@ -1,5 +1,5 @@
 /**
- * What the ride's critics are asked (ADR 0088), beside looks.mjs: the same way of asking, with a rider's questions. Structure
+ * What the ride's critics are asked (ADR 0094), beside looks.mjs: the same way of asking, with a rider's questions. Structure
  * comes first and the small things last, on purpose: a long list of small things hides the big one.
  *
  *   looks   one reader lives the whole ride in time order and judges it one way after the other

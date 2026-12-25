@@ -17,7 +17,7 @@ const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
  * The feed's groups, top to bottom.
  * @param {{live: object, snap: object, ftp: number, maxHr: number, mode: 'hr'|'power', totals?: object|null,
  *   zones?: {power: number[], hr: number[]}|null, lost?: string[], step?: ReturnType<typeof import('./cluster-views.js').stepFacts>}} s step: the
- *   workout's step and the next, first, since what comes next is on every view (critics, ADR 0088)
+ *   workout's step and the next, first, since what comes next is on every view (critics, ADR 0094)
  * @returns {{title: string, rows: [string, string][]}[]}
  */
 export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [], step = null }) {

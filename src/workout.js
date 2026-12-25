@@ -75,7 +75,7 @@ export const restLine = (mode, hi) => (mode === 'hr' ? 'Rest. Spin easy.' : `Res
 export function goLine(step, mode, lo, hi, room = false) {
   if (step.kind === 'rest') return restLine(mode, hi);
   const feel = mode === 'hr' ? feelSaid(step) : '';
-  // a ceiling, not a goal: "heart rate up to 181" is heard as "bring it up to 181" (critics, ADR 0088)
+  // a ceiling, not a goal: "heart rate up to 181" is heard as "bring it up to 181" (critics, ADR 0094)
   if (feel) return `Go. ${room ? 'A bit harder than the last one' : `Feel ${feel}`}. Stay under ${hi} beats.`;
   return `Go. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
 }
@@ -83,11 +83,11 @@ export function goLine(step, mode, lo, hi, room = false) {
 /**
  * The heads-up's "then ..." for the next step: what to do, not only the numbers.
  * "then" ties the action to the change, so nobody eases off 10 s early (round 4 check);
- * A rest needs no numbers yet: its own line gives them ten seconds later, when they are of use.
+ * A rest says how long it is, so the rider can decide what to spend now; its ceiling waits for its own line ten seconds later.
  */
 export function headsUpRange(next, mode, lo, hi) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
-  if (next.kind === 'rest') return '';
+  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
   if (feel) return `Then feel ${feel}.`;
   return `Then ${lo} to ${hi} ${unit}.`;
@@ -592,7 +592,7 @@ export class Workout {
       // coached by beats, graded in beats: the peak against the ceiling said, never watts the rider wasn't shown (A-2)
       const hi = bandOf(step, 'hr', this.coach.anchors.hr)[1];
       this.gained = '';
-      this.roomy = roomLeft(this.repHrMax, hi);
+      this.roomy = roomLeft(this.repHrMax, hi) && !this.mid?.fade; // told they were fading, nobody is asked for more next time
       return;
     }
     this.gained = sec < 10 && vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';

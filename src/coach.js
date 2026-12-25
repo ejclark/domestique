@@ -299,10 +299,12 @@ export class Coach {
 
   /**
    * Back after a pause or a stop: where to go, the number the screen asks for. "Ease back in" over a screen saying "Push
-   * +195 W" was two orders at once, and "ease" elsewhere means less power (critics, ADR 0088).
+   * +195 W" was two orders at once, and "ease" elsewhere means less power (critics, ADR 0094).
+   * @param {number|null} [watts] ridden now: already there, there is nothing to build
    */
-  backOn() {
+  backOn(watts = null) {
     if (this.ceilingOnly) return 'Back on. Keep it easy.';
+    if (this.mode === 'power' && this.low > 0 && watts >= this.low) return 'Back on.';
     return this.mode === 'power' && this.low > 0 ? `Back on. Build to ${this.low} watts.` : 'Back on. Build up again.';
   }
 
@@ -329,7 +331,7 @@ export class Coach {
         this.rampUntil = now + o.rampMs;
         this.lowSince = null;
         this.outSince = null;
-        return this.backOn();
+        return this.backOn(watts);
       }
       return undefined;
     }
@@ -510,7 +512,7 @@ export class Coach {
 /**
  * How to close a push, in one act: the cadence to spin at, or the resistance to add (fix.js). A cadence, not a change: "10 rpm
  * faster" goes stale like a watts gap does. Asked to ease, nothing: easing says how, and "Ease under 240 watts. Spin about 77
- * rpm, or ease resistance" was three numbers and a choice, with a "spin" that sounds like more (critics, ADR 0088).
+ * rpm, or ease resistance" was three numbers and a choice, with a "spin" that sounds like more (critics, ADR 0094).
  * @param {number|null} watts
  * @param {number|null} rpm
  * @param {number} low

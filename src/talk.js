@@ -280,7 +280,7 @@ const ANSWERS = {
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
   average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
-  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : `${saidTime(f.stepLeftMs)} left, ${saidTime(f.planLeftMs)} in the workout.`),
+  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${saidTime(f.stepLeftMs)} left, and this is the last one.` : `${saidTime(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? saidTime(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",

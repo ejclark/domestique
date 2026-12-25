@@ -286,7 +286,7 @@ test('Q: On a strap-only ride, do power numbers read as missing rather than zero
 
 test('Q: Do I hear the same plain opening and closing every ride, without a list of numbers?', async () => {
   const { OPENING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
-  assert.equal(OPENING, 'Rolling.'); // a rider needs the next thing to do, not word that lines will come (critics, ADR 0088)
+  assert.equal(OPENING, 'Rolling.'); // a rider needs the next thing to do, not word that lines will come (critics, ADR 0094)
   // free ride and workout both open with the same words, then the one thing to do
   assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. Power band 150 to 180.');
   assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. Heart rate band 140 to 150.');

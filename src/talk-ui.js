@@ -203,7 +203,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const openAnswers = () => {
     if (!asking) return show('', 'thinking'); // a plain line, said: a tap puts it away
     const at = Date.now();
-    const of = document.createElement('span'); // what they answer: "Trainer, Road, Not now" alone left a rider guessing (critics, ADR 0088)
+    const of = document.createElement('span'); // what they answer: "Trainer, Road, Not now" alone left a rider guessing (critics, ADR 0094)
     of.className = 'talk-of';
     of.textContent = asking.short;
     canned.replaceChildren(of, ...asking.answers.map((a) => {

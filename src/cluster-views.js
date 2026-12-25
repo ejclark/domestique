@@ -61,6 +61,18 @@ export function stepFacts(plan, mode = 'power', anchor = null) {
   return { leftMs: plan.left(), ms: step.ms, name: stepName(step, plan.reps()), ...(anchor ? { target: target(step) } : {}), next: next ? { name: short(next), kind: next.kind, ms: next.ms, ...(anchor ? { target: target(next) } : {}) } : null };
 }
 
+/** A harder step starts within this: the coach has said so (workout.js heads-up), and a good rider is already on the way up. */
+const WIND_UP_MS = 10000;
+
+/**
+ * Is the rider rightly winding up for the next step? The screen said "Ease -52 W" in amber the second before "Go" (critics, ADR 0094).
+ * @param {object|null} plan @param {'power'|'hr'} mode @param {number} anchor
+ */
+export function windingUp(plan, mode, anchor) {
+  const next = plan && !plan.done && plan.left() <= WIND_UP_MS ? plan.next() : null;
+  return Boolean(next) && bandOf(next, mode, anchor)[0] > bandOf(plan.current(), mode, anchor)[1];
+}
+
 let ride = null;
 
 /** Held seconds the ride got back when a pause ended by itself (auto-resume.js). @param {object[]} samples */
@@ -83,15 +95,17 @@ export function feed(live, elapsedMs, anchors, held = false) {
 /**
  * The two numbers' clusters this second, with what each is asked for: every view with a gauge or a strip draws these, so
  * they can't disagree. ease: brought down from near the limit, the coach names an effort, not a band; the coached number says the same words.
+ * rising: seconds before a harder step (windingUp), so more than this step asks is right.
  * held: paused, so the stretch to aim for stays and nothing is asked: no "on target", push or ease.
- * @param {Ride} r @param {{band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: object|null, held?: boolean}} o
+ * @param {Ride} r @param {{band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: object|null, held?: boolean, rising?: boolean}} o
  */
-export function numbersOf(r, { band = null, ease = null, mode, step = null, held = false }) {
+export function numbersOf(r, { band = null, ease = null, mode, step = null, held = false, rising = false }) {
   const ask = asksFor({ band, mode, step });
   const power = powerCluster(r, -1, ask.power);
   const hr = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
   if (held) for (const m of [power, hr]) Object.assign(m, { ask: null, held });
   else if (ease) (mode === 'hr' ? hr : power).ask = { state: 'over', words: ease, far: true };
+  else if (rising) for (const m of [power, hr]) if (m.ask?.state === 'over') m.ask = { state: 'on', words: 'build up', far: false };
   return { power, hr };
 }
 
@@ -102,7 +116,7 @@ export function numbersOf(r, { band = null, ease = null, mode, step = null, held
  */
 export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = false, lost = [] }) {
   const r = feed(live, snap?.elapsedMs, anchors, held);
-  const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null, held });
+  const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
   const had = { power: r.powered, hr: r.seen.hr !== null };
   const other = mode === 'hr' ? 'power' : 'hr';
   return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
@@ -176,7 +190,7 @@ export function renderClusters(o) {
   // on a view that isn't one of these, leave no drawing behind: Overview's own ± stands in for the button that the others need
   if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
-  const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step, held });
+  const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
   const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;

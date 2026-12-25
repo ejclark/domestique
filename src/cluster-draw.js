@@ -84,7 +84,7 @@ export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60
  * length (Eric: the upcoming step on every view; riders, Dec 22: "How much longer?" had no answer on these screens,
  * and the ride clock was read as time left).
  * Both steps give their target: a view that never said the watts to hold, now or next, sent its rider to another view to find
- * them (critics, ADR 0088). In the last seconds the next line lights, so the change finds you ready.
+ * them (critics, ADR 0094). In the last seconds the next line lights, so the change finds you ready.
  * @param {{leftMs: number, ms: number, name: string, target?: string, next: {name: string, ms: number, kind?: string, target?: string}|null}} s
  */
 export function stepSvg(s) {

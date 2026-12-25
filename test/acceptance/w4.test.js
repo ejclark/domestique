@@ -32,7 +32,7 @@ test('Q: While my heart rate is already coming down (screen in blue), does the v
 
 test('Q: If I ride a rest too hard right after the coach finishes a long line, do I still hear about it?', () => {
   // the ignorer rides rests hot; the warning came 8 s in, while the rest's own line still played, and was lost. It waits for
-  // that line to end and to work: a second later it only repeated it to a rider already easing (critics, ADR 0088)
+  // that line to end and to work: a second later it only repeated it to a rider already easing (critics, ADR 0094)
   const r = replay({ persona: 'ignorer', plan: 'vo2', mode: 'power', seconds: 900 });
   assert.equal(r.score.droppedUrgent, 0, JSON.stringify(r.lines.filter((l) => !l.spoken)));
   const rest = r.lines.find((l) => /^Rest\. Ease/.test(l.text));
@@ -56,7 +56,7 @@ test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call m
   const said = r.lines.filter((l) => l.spoken).map((l) => l.text);
   assert.deepEqual(said.filter((t) => /watts, (under|over|on) target|(Easing|Bumping) the rest of the ride/.test(t)), []);
   assert.deepEqual(disagreeing(r), []);
-  // room to go harder is told as the next one starts, never "stayed under 212 watts" (arc eval W-2, Dec 20; critics, ADR 0088)
+  // room to go harder is told as the next one starts, never "stayed under 212 watts" (arc eval W-2, Dec 20; critics, ADR 0094)
   assert.ok(said.some((t) => /^Go\. A bit harder than the last one\. Stay under \d+ beats\./.test(t)));
   assert.deepEqual(r.lines.filter((l) => l.spoken && l.kind === 'step' && /\bwatts\b/.test(l.text)).map((l) => l.text), []);
   // by power the verdict stays, as TrainerRoad shows after each interval

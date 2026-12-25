@@ -20,7 +20,7 @@ function legs(heartUrl) {
   window.setInterval(() => {
     for (; read < r.says.length; read += 1) {
       const t = r.says[read].text;
-      if (/ in \d+ seconds, /.test(t)) continue; // a heads-up is not yet the change
+      if (/ in \d+ seconds[,.]/.test(t)) continue; // a heads-up is not yet the change
       const band = /(\d+) to (\d+) watts/.exec(t);
       const top = /under (\d+) watts/i.exec(t);
       if (band) Object.assign(me, { aim: (Number(band[1]) + Number(band[2])) / 2, band: `${band[1]} to ${band[2]} W` });
@@ -109,6 +109,7 @@ export async function RIDE(w) {
   }
   for (let i = 0; i < 9 && await shows('[data-view-step="-1"]') && !await p.evaluate(`document.querySelector('[data-view-step="-1"]').disabled`); i += 1) { await p.tap('[data-view-step="-1"]'); await pass(2); }
   add({ s: await sec(), who: 'I TAP', what: 'the arrows back to the first view' });
+  if (await tap('#effort-tap', '±')) { await pass(2); await take('after I tapped ±'); await tap('#effort-tap', '± again'); await pass(1); }
   await pass(8);
   await say('how long is left in this one');
   await pass(1.75);

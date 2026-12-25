@@ -51,7 +51,7 @@
 .gear-lost { display: flex; align-items: center; gap: 5px; height: 44px; box-sizing: border-box; padding: 0 9px 0 8px; border-radius: 14px; background: var(--warn); color: var(--on-accent); font: 800 17px/1 var(--font-text); }
 .gear-lost[hidden] { display: none; }
 .gear-lost .gear { width: 22px; height: 22px; color: inherit; }
-/* the switch keeps its size and both arrows their place, or a thumb on its way to the next view lands on the warning (critics, ADR 0088) */
+/* the switch keeps its size and both arrows their place, or a thumb on its way to the next view lands on the warning (critics, ADR 0094) */
 .ridebar .views { anchor-name: --views; }
 .ridebar > .gear-lost, .ridebar .gears > .gear-lost { position: absolute; z-index: 1; left: anchor(--views center); top: anchor(--views center); translate: -50% -50%; pointer-events: none; }
 .ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-selected="true"] { opacity: 0; }

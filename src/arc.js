@@ -27,7 +27,7 @@ export const ROOM_BPM = 6;
 
 /**
  * Was there room to build? Said as the next interval starts ("A bit harder than the last one."), where it can be used, and not
- * in the rest before it (critics, ADR 0088). @param {number|null} peak highest heart rate in the interval @param {number} hi its ceiling
+ * in the rest before it (critics, ADR 0094). @param {number|null} peak highest heart rate in the interval @param {number} hi its ceiling
  */
 export const roomLeft = (peak, hi) => Number.isFinite(peak) && peak > 0 && hi - peak >= ROOM_BPM;
 
@@ -114,7 +114,7 @@ export const FADING_SAID = "You're fading. Push a little.";
 
 /**
  * Coached by heart rate, is the rider fading? Heart rate answers too late to show it, and the coach said nothing to a rider who
- * lost 15 watts in the second half of every interval (critics, ADR 0088). Compared only with this interval's own first part.
+ * lost 15 watts in the second half of every interval (critics, ADR 0094). Compared only with this interval's own first part.
  * @param {number[]} watts one a second since the interval began
  */
 export function fading(watts) {

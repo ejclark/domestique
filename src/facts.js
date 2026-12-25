@@ -8,7 +8,7 @@
  */
 export const SOURCE = 'power-levels';
 
-/** One fact per power zone, Z1 to Z7: one breath, no percentages. The numbers are on the screen and in Why (critics, ADR 0088). */
+/** One fact per power zone, Z1 to Z7: one breath, no percentages. The numbers are on the screen and in Why (critics, ADR 0094). */
 export const FACTS = [
   'Zone 1: recovery. Easy spinning between harder days.',
   'Zone 2: endurance. A pace you could hold all day.',

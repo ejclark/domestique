@@ -157,7 +157,7 @@ test('Q: How much longer, and what comes next? The step row says both, with the 
   const next = { name: 'rest', ms: 180000, target: 'under 110 W' };
   assert.match(stepSvg({ leftMs: 21000, ms: 180000, name: 'Interval 1 of 5', next }), /data-soon="false"/);
   assert.match(stepSvg({ leftMs: 20000, ms: 180000, name: 'Interval 1 of 5', next }), /data-soon="true"/, 'the change finds you ready');
-  // the watts to hold now, and the watts to come (critics, ADR 0088)
+  // the watts to hold now, and the watts to come (critics, ADR 0094)
   const both = stepSvg({ leftMs: 21000, ms: 600000, name: 'Warm-up', target: '112–150 W', next: { name: 'interval 1', kind: 'work', ms: 180000, target: '212–240 W' } });
   assert.match(both, /Warm-up<tspan[^>]*>112–150 W</);
   assert.match(both, />Next: 212–240 W, 3 min</);
