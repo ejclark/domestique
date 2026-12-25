@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
+- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
 - Flaky = a bug: force its moment; slow: profile [111, 123, 140, 153]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
@@ -639,3 +639,8 @@ Eric named elbows bending both ways; the fix and its test covered knees and elbo
 shape and things teleporting, and rules for what a real body and real gear can't do then found faults in 31 of 46 lifts, among them feet
 drawn backward on every bench lift.
 Rule: when he names one impossible thing, write down everything that kind of picture must obey, run it over all of them, then fix the shared cause.
+
+## 155. He mirrors the phone, and nobody had turned it (Dec 24, the lift coach on his TV)
+Every lifting screen was walked upright only. On the wall TV he turned the phone and Done fell off the screen, with most of the TV black.
+Fresh readers of the first wide layout then took a huge "Done" for "you have finished", because no word said go.
+Rule: walk a screen the ways it is really held and shown, sideways and mirrored too, and let the word for now lead, not the button.

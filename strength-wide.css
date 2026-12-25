@@ -3,46 +3,50 @@
    Left is the lift, right is where the thumb goes: Done during a set, the clock and its buttons during a rest. A phone on its
    side in Chrome leaves about 330 px of height, so big things are sized by height (vh) and small print steps back. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .st-lift main:has(> #live:not([hidden])) { --act: clamp(260px, 34vw, 340px); --head: 52px; --pics: clamp(250px, 76dvh, 330px); position: relative; max-width: none; padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .st-lift main:has(> #live:not([hidden])) { --act: clamp(210px, 27vw, 260px); --head: 52px; --fig: clamp(240px, 30vw, 300px); position: relative; max-width: none; padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .st-lift main:has(> #live[data-screen="rest"]:not([hidden])) { --act: clamp(260px, 31vw, 320px); }
   .st-lift #live:not([hidden]) { position: relative; }
 
   /* One line at the top: minutes left, a mark a set, the mic, Finish */
   .st-lift #live > .st-bar { height: var(--head); }
-  .st-time { width: 132px; }
+  .st-time { width: 164px; }
   .st-lift .st-bar button { width: 100px; padding: 4px 6px; font-size: 14px; line-height: 1.15; }
   .st-tag { margin-right: auto; }
-  .st-lift #live > .st-track { grid-area: auto; position: absolute; top: 20px; left: 148px; right: 116px; margin: 0; }
+  .st-lift #live > .st-track { grid-area: auto; position: absolute; top: 20px; left: 180px; right: 116px; margin: 0; }
   .st-lift #live > .st-bar:has(> .st-tag:not([hidden])) ~ .st-track { left: 280px; }
-  .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 376px; }
-  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 1; top: 8px; right: calc(max(14px, env(safe-area-inset-right)) + 108px); width: 252px; height: var(--head); margin: 0; padding: 0; gap: 8px; border-top: 0; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 492px; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 1; top: 8px; right: calc(max(14px, env(safe-area-inset-right)) + 108px); width: 368px; height: var(--head); margin: 0; padding: 0; gap: 8px; border-top: 0; }
   .st-lift main > .st-buddy .st-buddy-text b { font-size: 14px; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .st-lift main > .st-buddy .st-buddy-text span { font-size: 13px; line-height: 1.2; -webkit-line-clamp: 1; }
+  .st-lift main > .st-buddy .st-buddy-text span { font-size: 13px; line-height: 1.2; -webkit-line-clamp: 2; }
+  .st-lift main > .st-buddy[data-state="talking"] .st-buddy-text b { display: none; } /* its words need the room more than its name */
+  .st-lift main > .st-buddy[data-state="talking"] .st-buddy-text span { font-size: 15px; line-height: 1.15; -webkit-line-clamp: 3; }
   .st-lift .st-buddy button { padding: 6px 10px; }
 
   /* A set, and setting up for the first: the lift moving, its name over its two numbers, one big button */
-  #live:is([data-screen="set"], [data-screen="ready"]):not([hidden]) { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr) var(--act); grid-template-rows: var(--head) repeat(7, auto) minmax(0, 1fr); column-gap: 18px; }
+  #live:is([data-screen="set"], [data-screen="ready"]):not([hidden]) { display: grid; grid-template-columns: var(--fig) minmax(0, 1fr) var(--act); grid-template-rows: var(--head) repeat(7, auto) minmax(0, 1fr); column-gap: 18px; }
   #live:is([data-screen="set"], [data-screen="ready"]) > * { grid-column: 2; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-bar { grid-area: 1 / 1 / 2 / -1; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-label { grid-area: 2 / 2 / 3 / -1; font-size: 17px; }
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-label { grid-area: 2 / 2 / 3 / -1; font-size: 20px; line-height: 1.2; }
+  #live[data-screen="ready"] > .st-label { color: var(--mark-cyan); }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise { grid-area: 3 / 2 / 4 / -1; font-size: clamp(30px, 11.5dvh, 40px); margin: 0 0 6px; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise[data-long="true"] { font-size: 27px; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-exercise .st-where { display: inline; margin-left: 4px; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-demo-fig { grid-area: 2 / 1 / -1 / 2; min-height: 0; contain: size; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-done { grid-area: 4 / 3 / -1 / 4; min-height: 0; height: auto; margin: 0 0 58px; font-size: 48px; }
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-done { grid-area: 4 / 3 / -1 / 4; min-height: 0; height: auto; margin: 0 0 58px; font-size: 38px; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-lift-ctl { grid-area: auto; position: absolute; right: 0; bottom: 0; width: var(--act); margin: 0; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target { border-width: 0; grid-template-columns: auto minmax(0, 1fr); }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell { padding: 0 14px 0 0; align-content: start; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell { padding: 0 0 0 14px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: clamp(64px, 25dvh, 80px); line-height: 0.9; }
+  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: clamp(70px, 27dvh, 100px); line-height: 0.9; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-word { font-size: 23px; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-per { grid-column: 2; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the unit goes under its number: "20", then "lb each hand" */
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-tempo { position: absolute; top: calc(var(--head) + 1px); right: 0; padding: 0; line-height: 1.3; }
   #live:is([data-screen="set"], [data-screen="ready"]) > .st-plates { padding: 0; margin: 2px 0 0; font-size: 15px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-tank { grid-template-columns: auto repeat(5, 1fr); align-items: center; }
-  #live:is([data-screen="set"], [data-screen="ready"]) > .st-tank .st-key { grid-column: auto; width: 62px; font-size: 12px; line-height: 1.2; }
   #live[data-screen="set"]:not([data-long="true"]) > .st-note { display: none; }
-  #live > .st-tank:not([hidden]) + .st-rir { display: none; } /* the lit marks say it */
-  #live[data-screen="set"][data-long="true"] > .st-tank { display: none; } /* "Finished? Tap Done" takes its place */
+  /* How hard, in one sentence: from the bench, lit marks look like an answer already given */
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-tank { display: none; }
+  #live:is([data-screen="set"], [data-screen="ready"]) > .st-rir { grid-row: 6; font-size: 18px; line-height: 1.25; margin-top: 6px; }
+  #live[data-screen="set"][data-long="true"] > .st-rir { display: none; } /* "Finished? Tap Done" takes its place */
 
   /* A rest: the clock and its buttons where Done was, the next lift on the left */
   #live[data-screen="rest"]:not([hidden]) { padding-left: calc(100% - var(--act)); }
@@ -59,18 +63,23 @@
   #live[data-screen="rest"] .st-next > :is(.st-next-name, .st-next-target) { grid-column: 1 / -1; }
   #live[data-screen="rest"] .st-next-set { grid-area: 1 / 2; }
   .st-comma { display: none; }
-  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-next-target { display: none; } /* one question at a time */
+  #live[data-screen="rest"] .st-next-target { margin-top: 2px; }
   #live[data-screen="rest"] .st-next .st-key { font-size: 17px; }
   #live[data-screen="rest"] .st-next-name { font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #live[data-screen="rest"] .st-next-set { font-size: 17px; }
-  #live[data-screen="rest"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 20px; }
-  #live[data-screen="rest"] .st-next-target .st-n { font-size: 28px; }
-  #live[data-screen="rest"] > .st-next-pics { top: calc(var(--head) + 90px); bottom: 0; left: 0; right: auto; width: var(--pics); }
-  #live[data-screen="rest"] > :is(.st-lift-ctl, .st-load-pick) { left: calc(var(--pics) + 18px); }
+  #live[data-screen="rest"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 18px; }
+  #live[data-screen="rest"] .st-next-target .st-n { font-size: 27px; }
+  #live[data-screen="rest"] > .st-demo-fig { position: absolute; top: var(--head); bottom: 0; left: 0; width: var(--fig); min-height: 0; }
+  #live[data-screen="rest"]:not(:has(> .st-ask:not([hidden]))) .st-next, #live[data-screen="rest"] > :is(.st-lift-ctl, .st-load-pick) { left: calc(var(--fig) + 18px); }
+  #live[data-screen="rest"]:not(:has(> .st-ask:not([hidden]))) .st-next-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 26px; line-height: 1.1; }
   #live[data-screen="rest"] > .st-lift-ctl { bottom: 0; }
   #live[data-screen="rest"] > .st-load-pick { bottom: 52px; padding: 0; border: 0; }
   #live[data-screen="rest"] > .st-load-pick .st-q { font-size: 15px; margin-bottom: 4px; }
-  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 60px; padding: 4px; }
+  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 58px; padding: 4px 2px; }
+  #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) .st-next-name { -webkit-line-clamp: 1; font-size: 23px; }
+  #live[data-screen="rest"]:has(> .st-load-pick:not([hidden])) .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 16px; }
+  #live[data-screen="rest"] .st-loads .st-aim { font-size: 13px; margin-top: 0; }
+  #live[data-screen="rest"] .st-loads .st-n { font-size: 24px; }
   #live[data-screen="rest"] > .st-answered { display: none; }
 
   /* The check-in: five big answers, then the two numbers to put right */
@@ -105,4 +114,11 @@
   .st-lift[data-sheet] #tech-meta { display: none; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100dvh - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
+}
+/* Chrome with every bar out leaves the least */
+@media (orientation: landscape) and (max-height: 320px) {
+  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 48px; padding: 0 2px; line-height: 1.1; }
+  #live[data-screen="set"] .st-target .st-n { font-size: 66px; }
+  #live[data-screen="set"] > .st-rir { font-size: 16px; margin-top: 2px; }
+  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-next-target { display: none; }
 }
