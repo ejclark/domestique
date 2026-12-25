@@ -22,5 +22,8 @@ window.shot = (sec) => {
 window.nameOf = (sec) => { const m = clock.at(sec); return [(m.rep % lift.rep).toFixed(4), m.spot, m.go.toFixed(4), m.said, m.hold, m.show.toFixed(2)].join(); };
 // a still of one line, for a sheet of every lift: still(which line, counted over all spots); -1 the main view
 window.still = (n) => { let c = 0; for (const b of clock.beats) if (b.kind === 'look') { let t = b.from + 1.7; for (const w of b.says) { if (c++ === n) return shot(t + w.secs / 2); t += w.secs; } } return shot(lift.when.far * 0.5); };
-window.plan = () => ({ length: clock.length, beats: clock.beats, home }); window.stage = stage; window.ready = true; void FOV; shot(0);
+window.plan = () => ({ length: clock.length, beats: clock.beats, home }); window.stage = stage; // ?play: live, as it would run in the app. rate(): what a frame costs on this machine, the working-out apart from the drawing
+if (q.has('play')) { const from = performance.now(), go = (now) => { shot(((now - from) / 1000) % clock.length); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+window.rate = (n = 60) => { const r = stage.renderer, real = r.render.bind(r), mid = (a) => a.sort((x, y) => x - y)[a.length >> 1]; let drawn = 0; const all = [], think = []; r.render = (...a) => { const t = performance.now(); real(...a); r.getContext().finish(); drawn = performance.now() - t; }; for (let i = 0; i < n; i++) { const t = performance.now(); shot((i / n) * clock.length); const ms = performance.now() - t; all.push(ms); think.push(ms - drawn); } r.render = real; return { frameMs: mid(all), thinkMs: mid(think), slowestThinkMs: think[think.length - 1], pieces: r.info.render.calls, triangles: r.info.render.triangles }; };
+window.ready = true; void FOV; shot(0);
 </script>
