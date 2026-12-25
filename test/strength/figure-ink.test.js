@@ -217,6 +217,14 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   // no flash: a thirtieth of a second never changes it by much
   for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
+  // the shorts have one straight waistband, never two humps
+  const band = angledView(m, 0).filter((p) => p.c === 'kit' && p.k === 'poly' && Math.max(...p.pts.map(([x]) => x)) - Math.min(...p.pts.map(([x]) => x)) > 24).at(-1);
+  const [l, r, up] = [Math.min(...band.pts.map(([x]) => x)), Math.max(...band.pts.map(([x]) => x)), Math.min(...band.pts.map(([, y]) => y))];
+  assert.ok([l, r].every((e) => band.pts.some(([x, y]) => Math.abs(x - e) < 2 && y - up < 2)), 'the waistband is level: its ends are as high as its middle');
+  // empty hands rest where they are told, one shape with the arm, and no dumbbell is drawn
+  const rest = (o) => ({ shoulder: [126, 128, o * 20], elbow: [104, 132, o * 32], wrist: [98, 117, o * 10], tip: [94, 117, 0] });
+  const bare = angledView(m, 0, { arms: rest, only: 'body' });
+  assert.ok(!bare.some((p) => p.c === 'panel' || p.c === 'rule'), 'no plates, no bench');
   // the camera: nearer is bigger, higher is higher, the lifter's left is on your right
   const cam = camera(STAND);
   assert.ok(cam.size([39, 137, 0]) > cam.size([140, 126, 0]) && cam.at([100, 80, 0])[1] < cam.at([100, 130, 0])[1] && cam.at([100, 100, 20])[0] > cam.at([100, 100, -20])[0]);
