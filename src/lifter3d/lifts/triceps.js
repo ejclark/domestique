@@ -16,6 +16,8 @@ function arm(S, { l1, l2 }, s, k) {
   const z = (o * IN - elbow[2]) / l2, c = Math.sqrt(1 - z * z);
   return { elbow, wrist: [elbow[0] + Math.sin(back) * c * l2, elbow[1] + Math.cos(back) * c * l2 - (s === 'R' ? UNDER : 0), o * IN] };
 }
+/** Fingers closed under the weight's head, thumbs crossed round the handle: laid flat, or loosely up, the hands seemed to hold nothing. */
+export const GRIP = { bend: [20, 75, 50], near: 1, thumb: 0.6 };
 export default {
   id: 'triceps', starts: 'top', still: ['feet', 'hips', 'elbows'], elbowMost: 0.04,
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
@@ -30,7 +32,7 @@ export default {
       legs: footing(-0.52),
     };
   },
-  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [30, 38, 22], near: 1, thumb: 0.2 }), solved), // up round the head of the weight: laid flat, the hands seemed to hold nothing
+  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, GRIP), solved),
   sourced: [
     'Forearms stop about level, elbows near a right angle (triceps-overhead-growth, ace-overhead-triceps); elbows about shoulder width, upper arms still and by the ears (ace-overhead-triceps, hk-triceps).',
     'The dumbbell touches nothing behind the head (ace-overhead-triceps, arm-load-study).',
