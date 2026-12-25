@@ -55,7 +55,8 @@ const WEIGHTS = Object.entries(JSON.parse(read('rigs/standard/weights.default.js
 { const id = Object.fromEntries(Object.keys(rig).map((b, i) => [b, i])); for (const [b, list] of WEIGHTS) if (rig[b]) for (const [i, w] of list) W[i][id[b]] = (W[i][id[b]] ?? 0) + w; }
 // ---- finer skin where the muscles show; the face and the hands are fine enough already --------------------------------
 { const rough = new Set(Object.keys(rig).map((b, i) => [b, i]).filter(([b]) => /finger|wrist|metacarpal|foot|toe|^head|eye|jaw|oris|levator|risor|tempor|tongue|oculi|special|orbic/.test(b)).map(([, i]) => i));
-  const fine = (i) => Object.entries(W[i]).reduce((t, [b, k]) => t + (rough.has(Number(b)) ? k : 0), 0) < 0.5;
+  const under = (i) => V[i][1] > 0.73 && V[i][1] < 0.97 && Math.abs(V[i][0]) < 0.25; // the shorts cover it, and are cut from it
+  const fine = (i) => !under(i) && Object.entries(W[i]).reduce((t, [b, k]) => t + (rough.has(Number(b)) ? k : 0), 0) < 0.5;
   groups.body = refine(V, W, groups.body, fine);
   const S = spot(rig['upperarm01.L'].head), belly = (i) => Math.abs(V[i][0]) < 0.155 && V[i][1] < S[1] - 0.12 && V[i][1] > S[1] - 0.38 && V[i][2] > 0.04; // the belly and the ribs once more
   groups.body = refine(V, W, groups.body, (i) => fine(i) && belly(i)); }
@@ -104,6 +105,32 @@ for (let n = 0; n < 3; n++) {
   for (const i of allIds) { const w = Object.entries(W[i]).reduce((t, [b, k]) => t + (trunk.has(Number(b)) ? k : 0), 0); if (w < 0.01) continue; const y = V[i][1], n2 = levels.findIndex(([u]) => u > y); if (n2 <= 0) continue; const [a, b] = [levels[n2 - 1], levels[n2]], f = 1 + (a[1] + (b[1] - a[1]) * step(a[0], b[0], y) - 1) * w; V[i][0] *= f; V[i][2] = 0.01 + (V[i][2] - 0.01) * f; }
 }
 show('after');
+// ---- the hand: the pack's is splayed and thin; ours is a working hand with its fingers side by side, so it closes to a fist ----
+/** Knuckle to knuckle (metres, first finger to little), each finger's half-thickness at its three parts, and how much longer it gets. */
+const HAND = { pitch: [0.0225, 0.021, 0.0188], thick: { 2: [0.0114, 0.0103, 0.0088], 3: [0.0118, 0.0106, 0.0092], 4: [0.0114, 0.0102, 0.0088], 5: [0.0098, 0.0087, 0.0077] }, long: { 2: 1, 3: 0.96, 4: 1, 5: 1.16 }, palm: 0.92 };
+function gather(s) {
+  const unitOf = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const wr = spotOf(`wrist.${s}`), knuckle = (n) => spotOf(`finger${n}-1.${s}`), K = { 2: knuckle(2), 3: knuckle(3), 4: knuckle(4), 5: knuckle(5) }, reach = less(K[3], wr), far = Math.hypot(...reach), point = unitOf(reach);
+  const across = less(K[5], K[2]), row = unitOf(across.map((v, k) => v - point[k] * dot(across, point))), up = cross(point, row), local = (v) => { const d = less(v, wr); return [dot(d, point), dot(d, row), dot(d, up)]; }, world = ([a, b, c]) => wr.map((v, k) => v + point[k] * a + row[k] * b + up[k] * c);
+  const old = Object.fromEntries([2, 3, 4, 5].map((n) => [n, local(K[n])])), wide = { 2: -HAND.pitch[0], 3: 0, 4: HAND.pitch[1], 5: HAND.pitch[1] + HAND.pitch[2] };
+  const f = { in: wide[2] / old[2][1], out: wide[5] / old[5][1] }, palm = (v) => { const [a, b, c] = local(v), u = step(0.1, 0.85, a / far), k = b < 0 ? f.in : f.out; return world([a * (1 + (HAND.palm - 1) * u), b * (1 + (k - 1) * u), c]); };
+  const T = {}, ids = new Map(); for (const b of ['wrist', 'metacarpal1', 'metacarpal2', 'metacarpal3', 'metacarpal4']) T[at0[`${b}.${s}`]] = palm;
+  const thumb = less(palm(knuckle(1)), knuckle(1)), shove = (v) => v.map((x, k) => x + thumb[k]); for (const k of [1, 2, 3]) T[at0[`finger1-${k}.${s}`]] = shove;
+  const cube = (n, k) => [...new Set(groups[`joint-${s.toLowerCase()}-finger-${n}-${k}`].flat())]; for (const k of [1, 2, 3, 4]) for (const i of cube(1, k)) ids.set(i, shove);
+  const dirOf = (n) => local(spotOf(`finger${n}-3.${s}`)).map((v, k) => v - old[n][k]), midway = Math.atan2(dirOf(3)[1], dirOf(3)[0]);
+  for (const n of [2, 3, 4, 5]) {
+    const P = [1, 2, 3].map((k) => local(spotOf(`finger${n}-${k}.${s}`))).concat([local(spotOf(`finger${n}-3.${s}`, 'tail'))]), d = dirOf(n), a = (midway - Math.atan2(d[1], d[0])) * 0.8, [co, si] = [Math.cos(a), Math.sin(a)], home = [old[n][0] * HAND.palm, wide[n], old[n][2]];
+    const onLine = (v) => { let best = null; for (let k = 0; k < 3; k++) { const e = less(P[k + 1], P[k]), u = Math.min(Math.max(dot(less(v, P[k]), e) / dot(e, e), 0), 1), m = along(P[k], P[k + 1], u), q = Math.hypot(...less(v, m)); if (!best || q < best.q) best = { q, m, u: k + u }; } return best; };
+    const now = [1, 2, 3].map((k) => { const b = at0[`finger${n}-${k}.${s}`], r = allIds.filter((i) => (W[i][b] ?? 0) > 0.6).map((i) => onLine(local(V[i]))).filter((x) => x.u > k - 0.8 && x.u < k - 0.2).map((x) => x.q).sort((p, q) => p - q); return r[r.length >> 1]; }), grow = now.map((r, k) => HAND.thick[n][k] / r);
+    const knots = [[0, 1], [0.5, grow[0]], [1.5, grow[1]], [2.4, grow[2]], [3, grow[2]]];
+    const move = (v) => { const q = local(v), l = onLine(q), i = Math.max(knots.findIndex(([u]) => u >= l.u), 1), [x, y] = [knots[i - 1], knots[i]], g = x[1] + (y[1] - x[1]) * step(x[0], y[0], l.u), p = l.m.map((m, k) => (m + (q[k] - m) * g - old[n][k]) * HAND.long[n]); return world([home[0] + p[0] * co - p[1] * si, home[1] + p[0] * si + p[1] * co, home[2] + p[2]]); };
+    for (const k of [1, 2, 3]) T[at0[`finger${n}-${k}.${s}`]] = move; for (const k of [1, 2, 3, 4]) for (const i of cube(n, k)) ids.set(i, move);
+  }
+  const next = new Map([...ids].map(([i, m]) => [i, m(V[i])]));
+  for (const i of allIds) { const list = Object.entries(W[i]).filter(([, w]) => w > 0), sum = list.reduce((t, [, w]) => t + w, 0); if (!list.some(([b]) => T[b])) continue; const o = [0, 0, 0]; for (const [b, w] of list) { const p = T[b] ? T[b](V[i]) : V[i]; p.forEach((v, k) => { o[k] += (v * w) / sum; }); } next.set(i, o); }
+  for (const [i, v] of next) V[i] = v;
+}
+for (const s of ['L', 'R']) gather(s);
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const boneOf = Object.keys(rig).map((b) => at[home(b)]);
@@ -149,18 +176,65 @@ const shade = new Map();
   for (const i of bodyIds) shade.set(i, (d.get(i) - wide.get(i)) / 0.0022);
   if (process.env.GIRTHS) { const q = [...shade.values()].sort((x, y) => x - y); console.error('hollow', q[(q.length * 0.05) | 0], q[(q.length * 0.95) | 0]); } }
 
-const waist = J('spine05')[1] + 0.075, hem = J('upperleg01.L')[1] - (J('upperleg01.L')[1] - J('lowerleg01.L')[1]) * 0.6;
-const shorts = groups['helper-tights'].filter((f) => f.some((i) => V[i][1] < waist && V[i][1] > hem) && f.every((i) => Math.abs(V[i][0]) < 0.3));
-const shortIds = [...new Set(shorts.flat())];
-for (const i of shortIds) V[i][1] = Math.min(Math.max(V[i][1], hem), waist);
-smooth(shortIds, (i) => (V[i][1] <= hem || V[i][1] >= waist ? 0.15 : 1), 10, 0.5);
-{ const N = normals(shorts); for (const i of shortIds) { const d = 0.0065; V[i] = V[i].map((v, a) => v + N[i][a] * (a === 1 ? d * 0.3 : d)); if (V[i][1] > waist) V[i][1] = waist; if (V[i][1] < hem) V[i][1] = hem; } }
-// the cloth has a thickness: every open edge is turned in, so nothing looks hollow
-{ const N = normals(shorts), count = new Map(), key = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`); for (const f of shorts) f.forEach((v, k) => { const e = key(v, f[(k + 1) % f.length]); count.set(e, (count.get(e) ?? 0) + 1); });
-  const inner = new Map(), turned = (i, deep) => { const id = `${i}:${deep}`; if (!inner.has(id)) { const up = V[i][1] < (waist + hem) / 2 ? 1 : -1; V.push(V[i].map((v, a) => v - N[i][a] * (deep ? 0.017 : 0.005) + (a === 1 ? up * (deep ? 0.03 : 0.002) : 0))); W.push(W[i]); inner.set(id, V.length - 1); } return inner.get(id); };
-  for (const f of [...shorts]) f.forEach((v, k) => { const n = f[(k + 1) % f.length]; if (count.get(key(v, n)) !== 1) return; shorts.push([n, v, turned(v, 0), turned(n, 0)], [turned(n, 0), turned(v, 0), turned(v, 1), turned(n, 1)]); }); }
+// ---- the shorts: cut from his own skin between two flat cuts, eased off it, smoothed, and hung on the same bones, so no skin can come through -----
+const waist = J('spine05')[1] + 0.075, WAISTBAND = 0.034, TURNUP = 0.018;
+const legCut = Object.fromEntries(['L', 'R'].map((s) => { const h = J(`upperleg01.${s}`), k = J(`lowerleg01.${s}`), d = less(h, k), l = Math.hypot(...d); return [s, { at: along(h, k, 0.6), up: d.map((v) => v / l) }]; }));
+const hem = legCut.L.at[1];
+/** How far inside the shorts a point is from the leg cut, and from the waist cut (lower in front), metres. */
+const overHem = (v) => { const c = legCut[v[0] > 0 ? 'L' : 'R']; return less(v, c.at).reduce((t, x, a) => t + x * c.up[a], 0); }, underWaist = (v) => waist - 0.1 * (v[2] - 0.02) - v[1];
+const shortsOf = () => {
+  const P = [], H = [], first = new Map(), take = (i) => { if (!first.has(i)) { first.set(i, P.length); P.push([...V[i]]); } return first.get(i); };
+  let faces = body.filter((f) => f.every((i) => Math.abs(V[i][0]) < 0.26) && f.some((i) => overHem(V[i]) > 0 && underWaist(V[i]) > 0)).map((f) => f.map(take));
+  /** Cut faces along a level of `depth`: the part past it, and the rest. New points land right on the cut. */
+  const cut = (fs, depth) => { const made = new Map(), over = [], rest = [], d = P.map(depth), on = (a, b) => { const id = a < b ? `${a},${b}` : `${b},${a}`; if (!made.has(id)) { const u = d[a] / (d[a] - d[b]); made.set(id, P.length); if (H[a] && H[b]) { const w = {}; for (const [m, k] of [[H[a], 1 - u], [H[b], u]]) for (const [n, x] of Object.entries(m)) w[n] = (w[n] ?? 0) + x * k; H[P.length] = w; } P.push(along(P[a], P[b], u)); } return made.get(id); };
+    for (const f of fs) { const p = [], q = []; f.forEach((a, k) => { const b = f[(k + 1) % f.length]; (d[a] >= 0 ? p : q).push(a); if ((d[a] >= 0) !== (d[b] >= 0)) { const m = on(a, b); p.push(m); q.push(m); } }); if (p.length > 2) over.push(p); if (q.length > 2) rest.push(q); }
+    return [over, rest]; };
+  [faces] = cut(faces, overHem); [faces] = cut(faces, underWaist);
+  // every face in four, so the outline runs smooth
+  const split = (fs, mids) => fs.flatMap((f) => { const c = P.length; P.push([0, 1, 2].map((a) => f.reduce((s, i) => s + P[i][a], 0) / f.length)); const m = f.map((i, k) => { const j = f[(k + 1) % f.length], id = i < j ? `${i},${j}` : `${j},${i}`; if (!mids.has(id)) { mids.set(id, P.length); P.push(along(P[i], P[j], 0.5)); } return mids.get(id); }); return f.map((i, k) => [i, m[k], c, m[(k + f.length - 1) % f.length]]); });
+  faces = split(faces, new Map());
+  const next = P.map(() => new Set()), edges = new Map(); for (const f of faces) f.forEach((a, k) => { const b = f[(k + 1) % f.length], id = a < b ? `${a},${b}` : `${b},${a}`; next[a].add(b); next[b].add(a); edges.set(id, (edges.get(id) ?? 0) + 1); });
+  const rim = new Map(); for (const [id, n] of edges) if (n === 1) { const [a, b] = id.split(',').map(Number); for (const [x, y] of [[a, b], [b, a]]) rim.set(x, [...(rim.get(x) ?? []), y]); }
+  const used = [...new Set(faces.flat())], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const normalsOf = (fs, Q) => { const N = Q.map(() => [0, 0, 0]); for (const f of fs) for (let k = 1; k + 1 < f.length; k++) { const p = less(Q[f[k]], Q[f[0]]), q = less(Q[f[k + 1]], Q[f[0]]), n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; for (const i of [f[0], f[k], f[k + 1]]) n.forEach((v, a) => { N[i][a] += v; }); } return N.map((n) => { const l = Math.hypot(...n) || 1; return n.map((v) => v / l); }); };
+  // the skin under it, as many points with which way is out and what they hang on
+  const skinN = normals(body), S = []; for (const f of body) { const near2 = f.some((i) => V[i][1] > hem - 0.08 && V[i][1] < waist + 0.06 && Math.abs(V[i][0]) < 0.26); if (!near2) continue; const put = (ids) => { const w = {}; for (const i of ids) for (const [b, k] of Object.entries(W[i])) w[b] = (w[b] ?? 0) + k / ids.length; const n = [0, 1, 2].map((a) => ids.reduce((s, i) => s + skinN[i][a], 0)), l = Math.hypot(...n); S.push({ p: mean(ids), n: n.map((v) => v / l), w }); }; put(f); f.forEach((i, k) => { put([i]); put([i, f[(k + 1) % f.length]]); }); }
+  const under = (v, many = 1) => { const best = []; for (const s of S) { const q = (v[0] - s.p[0]) ** 2 + (v[1] - s.p[1]) ** 2 + (v[2] - s.p[2]) ** 2; if (best.length < many || q < best.at(-1).q) { best.push({ q, s }); best.sort((a, b) => a.q - b.q); if (best.length > many) best.pop(); } } return best; };
+  /** How far the cloth stands off the skin: snug at the waist, a little loose at the leg, more behind the thigh, where it hangs when he sits or lies. */
+  const ease = (v) => 0.004 + 0.0025 * (1 - step(0.02, 0.07, underWaist(v))) + 0.0045 * (1 - step(0.02, 0.2, overHem(v))) + 0.0035 * (1 - step(0.02, 0.16, overHem(v))) * step(0.02, -0.06, v[2]);
+  for (let round = 0; round < 5; round++) {
+    for (let n = 0; n < (round ? 3 : 26); n++) { const was = P.map((p) => p); for (const i of used) { const by = rim.get(i) ?? [...next[i]], m = [0, 1, 2].map((a) => by.reduce((s, j) => s + was[j][a], 0) / by.length); P[i] = was[i].map((v, a) => v + (m[a] - v) * (rim.has(i) ? 0.5 : 0.6)); } }
+    for (const i of used) { const [{ s }] = under(P[i]); if (P[i][2] < 0 && Math.abs(P[i][0]) < 0.05 && Math.abs(s.n[0]) > 0.4) continue; const off = dot(less(P[i], s.p), s.n), want = ease(P[i]); if (off < want || (rim.has(i) && off > want + (underWaist(P[i]) < 0.02 ? 0.007 : 0))) P[i] = P[i].map((v, a) => v + s.n[a] * (want - off)); }
+    // behind, the cloth goes straight across from one side of the seat to the other
+    { const seat = J('root')[1] - 0.03, was = P.map((p) => p); for (const i of used) { const [x, y, z] = was[i], k = step(0.055, 0.035, Math.abs(x)) * step(seat - 0.05, seat, y); if (!k || z > 0) continue; let back = z; for (const j of used) if (Math.abs(was[j][1] - y) < 0.014 && Math.abs(was[j][0]) < 0.075) back = Math.min(back, was[j][2]); P[i] = [x, y, z + (back - z) * k * 0.9]; }
+      for (let n = 0; n < 14; n++) { const now = P.map((p) => p); for (const i of used) if (P[i][2] < 0 && Math.abs(P[i][0]) < 0.06 && P[i][1] > seat - 0.05) { const by = rim.get(i) ?? [...next[i]]; P[i] = now[i].map((v, a) => v + (by.reduce((s, j) => s + now[j][a], 0) / by.length - v) * 0.5); } } }
+    for (const i of rim.keys()) { const hemSide = Math.abs(overHem(P[i])) < Math.abs(underWaist(P[i])), c = legCut[P[i][0] > 0 ? 'L' : 'R']; if (hemSide) { const d = overHem(P[i]); P[i] = P[i].map((v, a) => v - c.up[a] * d); } else P[i][1] += underWaist(P[i]); } // the edges stay flat cuts
+  }
+  for (const i of used) { const list = under(P[i], 4), w = {}; let all = 0; for (const { q, s } of list) { const k = 1 / (q + 1e-7); all += k; for (const [b, x] of Object.entries(s.w)) w[b] = (w[b] ?? 0) + x * k; } for (const b in w) w[b] /= all; H[i] = w; }
+  // away from the edges the cloth bends more softly than the skin it hides
+  for (let n = 0; n < 8; n++) { const was = H.slice(); for (const i of used) { const k = 0.6 * step(0.04, 0.09, Math.min(overHem(P[i]), underWaist(P[i]))); if (!k) continue; const w = {}; for (const [b, x] of Object.entries(was[i])) w[b] = x * (1 - k); for (const j of next[i]) for (const [b, x] of Object.entries(was[j])) w[b] = (w[b] ?? 0) + (x * k) / next[i].size; H[i] = w; } }
+  // three panels: the waistband, the leg, and the turned-up hem, each a hair proud of the next so the seams catch the light
+  let [main, top] = cut(faces, (v) => underWaist(v) - WAISTBAND); let turn; [main, turn] = cut(main, (v) => overHem(v) - TURNUP);
+  const N = normalsOf(faces.length ? [...main, ...top, ...turn] : [], P), out = { shorts: [], band: [] };
+  const add = (p, w) => { V.push(p); W.push(w); return V.length - 1; }, panel = (fs, lift, into) => { const id = new Map(), at2 = (i) => { if (!id.has(i)) id.set(i, add(P[i].map((v, a) => v + N[i][a] * lift), H[i])); return id.get(i); }; for (const f of fs) for (let k = 1; k + 1 < f.length; k += 2) into.push([f[0], f[k], f[k + 1], ...(k + 2 < f.length ? [f[k + 2]] : [])].map(at2));
+    const seen = new Map(); for (const f of fs) f.forEach((a, k) => { const b = f[(k + 1) % f.length], key = a < b ? `${a},${b}` : `${b},${a}`; seen.set(key, seen.has(key) ? null : [a, b]); });
+    const inn = new Map(), lip = (i, k) => { const key = `${i}:${k}`; if (!inn.has(key)) { const c = legCut[P[i][0] > 0 ? 'L' : 'R'].up, dh = overHem(P[i]), leg = dh < 0.05, edge = dh < 0.002 || underWaist(P[i]) < 0.002, away = leg ? c : [0, -1, 0]; inn.set(key, add(P[i].map((v, a) => v + N[i][a] * (k ? -(ease(P[i]) + (leg ? 0.004 : 0.009)) : lift - 0.0018) + (edge ? away[a] * (k ? 0.004 : -0.0012) : 0)), H[i])); } return inn.get(key); };
+    for (const e of seen.values()) if (e) { const [a, b] = e; into.push([at2(b), at2(a), lip(a, 0), lip(b, 0)], [lip(b, 0), lip(a, 0), lip(a, 1), lip(b, 1)]); } };
+  panel(main, 0, out.shorts); panel(turn, 0.0012, out.shorts); panel(top, 0.0012, out.band); return out;
+};
+const cloth = shortsOf(), shorts = cloth.shorts;
 const ankle = J('foot.L')[1] + 0.012; // the shoe covers everything below
-const hidden = (i) => V[i][1] < ankle - 0.03 || (V[i][1] < waist - 0.03 && V[i][1] > hem + 0.07 && Math.abs(V[i][0]) < 0.24);
+// the socks: his own skin above the shoe, a couple of millimetres out, cut level at the top with the edge turned in
+const SOCK = { from: ankle - 0.012, to: ankle + 0.05 };
+const socks = (() => {
+  const N = normals(body), P = [], H = [], first = new Map(), take = (i) => { if (!first.has(i)) { first.set(i, P.length); P.push(V[i].map((v, a) => v + N[i][a] * 0.0022)); H.push(W[i]); } return first.get(i); }, blend = (a, b, u) => { const w = {}; for (const [m, k] of [[a, 1 - u], [b, u]]) for (const [n, x] of Object.entries(m)) w[n] = (w[n] ?? 0) + x * k; return w; };
+  let fs = body.filter((f) => f.every((i) => V[i][1] > SOCK.from) && f.some((i) => V[i][1] < SOCK.to)).map((f) => f.map(take)); const fall = new Map();
+  fs = fs.map((f) => f.flatMap((a, k) => { const b = f[(k + 1) % f.length], [p, q] = [SOCK.to - P[a][1], SOCK.to - P[b][1]], list = p >= 0 ? [a] : []; if ((p >= 0) !== (q >= 0)) { const id = a < b ? `${a},${b}` : `${b},${a}`; if (!fall.has(id)) { const u = p / (p - q); fall.set(id, P.length); P.push(along(P[a], P[b], u)); H.push(blend(H[a], H[b], u)); } list.push(fall.get(id)); } return list; })).filter((f) => f.length > 2);
+  const rim = new Set(fall.values()), mids = {}; for (const i of rim) { const s = P[i][0] > 0 ? 'L' : 'R'; (mids[s] ??= []).push(P[i]); } for (const s in mids) mids[s] = mids[s].reduce((t, p) => t.map((v, a) => v + p[a] / mids[s].length), [0, 0, 0]);
+  const id = P.map((p, i) => { V.push(p); W.push(H[i]); return V.length - 1; }), inn = new Map(), turnIn = (i) => { if (!inn.has(i)) { const m = mids[P[i][0] > 0 ? 'L' : 'R'], d = less(m, P[i]), l = Math.hypot(...d); V.push(P[i].map((v, a) => v + (a === 1 ? 0.001 : (d[a] / l) * 0.005))); W.push(H[i]); inn.set(i, V.length - 1); } return inn.get(i); };
+  return fs.flatMap((f) => { const list = []; for (let k = 1; k + 1 < f.length; k++) list.push([f[0], f[k], f[k + 1]].map((i) => id[i])); f.forEach((a, k) => { const b = f[(k + 1) % f.length]; if (rim.has(a) && rim.has(b)) list.push([id[b], id[a], turnIn(a), turnIn(b)]); }); return list; });
+})();
+const hidden = (i) => V[i][1] < ankle + 0.03 || (underWaist(V[i]) > 0.03 && overHem(V[i]) > 0.028 && Math.abs(V[i][0]) < 0.24);
 // the inside of the mouth, the nose and behind the eyes: nobody ever sees it, so it is not sent
 const buried = (() => {
   const top = J('head')[1] - 0.09, faces = [...body, ...groups['helper-l-eye'], ...groups['helper-r-eye']].filter((f) => f.some((i) => V[i][1] > top)), T = [], ways = [];
@@ -205,7 +279,7 @@ const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 // a plain face still has eyes that look, brows and a mouth: shade only
 for (const s of ['l', 'r']) { const e = [...new Set(groups[`helper-${s}-eye`].flat())], m = mean(e); for (const i of e) ink.set(i, Math.hypot(V[i][0] - m[0], V[i][1] - m[1]) < 0.0062 && V[i][2] > m[2] ? -4 : 1.2);
   for (const i of bodyIds) { const x = (V[i][0] - m[0]) * (s === 'l' ? 1 : -1), y = V[i][1] - m[1] - 0.021 + ((x - 0.006) / 0.03) ** 2 * 0.006; if (V[i][2] > m[2] - 0.02) { const k = Math.exp(-((y / 0.0045) ** 2)) * (1 - step(0.02, 0.03, Math.abs(x))); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 2.4); } } }
-const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], shorts, hair, band };
+const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], shorts, hair, band: [...band, ...cloth.band, ...socks] };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
 const lo = [0, 1, 2].map((a) => Math.min(...ids.map((i) => V[i][a]))), hi = [0, 1, 2].map((a) => Math.max(...ids.map((i) => V[i][a])));
@@ -223,6 +297,10 @@ const INK = Number(process.env.INK ?? 0.2), DEEP = Number(process.env.DEEP ?? 0.
 const tone = Uint8Array.from(ids, (i) => Math.round(128 + 127 * Math.min(Math.max((ink.get(i) ?? 0) * INK + Math.min(Math.max(shade.get(i) ?? 0, -1), 1) * DEEP, -1), 1)));
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'body.bin'), Buffer.concat([pos, index, who, how, tone].map((a) => Buffer.from(a.buffer))));
+// how much flesh each finger part has on its palm side, near its start, middle and end: the rig keeps that between bone and handle
+for (const s of ['L', 'R']) { const dot = (a, b) => a.reduce((t, v, k) => t + v * b[k], 0), wr = J(`wrist.${s}`), X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], up = X(less(J(`finger3-1.${s}`), wr), less(J(`finger5-1.${s}`), J(`finger2-1.${s}`))).map((v) => v * (s === 'L' ? -1 : 1));
+  for (const n of [2, 3, 4, 5]) for (const k of [1, 2, 3]) { const b = bones[at[`finger${n}-${k}.${s}`]], d = less(b.tail, b.head), dd = dot(d, d), flat = up.map((v, a) => v - (d[a] * dot(up, d)) / dd), l = Math.hypot(...flat), mine = bodyIds.filter((i) => (W[i][at[b.name]] ?? 0) > 0.5).map((i) => { const v = less(V[i], b.head); return [dot(v, d) / dd, dot(v, flat) / l]; });
+    b.flesh = [0.2, 0.5, 0.8].map((u) => { const q = mine.filter((x) => Math.abs(x[0] - u) < 0.17).map((x) => x[1]); return +Math.min(q.length ? Math.max(...q) : 0.01, HAND.thick[n][k - 1] * [1, 1.25, 1.65][k - 1]).toFixed(4); }); } }
 const foot = bodyIds.filter((i) => V[i][0] > 0 && V[i][1] < ankle);
 const span = (a) => [Math.min(...foot.map((i) => V[i][a])), Math.max(...foot.map((i) => V[i][a]))].map((v) => +v.toFixed(4));
 writeFileSync(join(OUT, 'body.json'), JSON.stringify({ license: 'CC0 1.0, MakeHuman base mesh and rig: SOURCE.md', points: ids.length, lo, hi, parts: Object.fromEntries(Object.entries(tris).map(([n, t]) => [n, t.length])), foot: { x: span(0), z: span(2), top: +ankle.toFixed(4) }, waist, hem, bones }) + '\n');
