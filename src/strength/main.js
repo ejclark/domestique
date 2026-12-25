@@ -899,7 +899,7 @@ function draw() {
   $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
   $('ask').hidden = !ask || Boolean(question); // one question at a time
   if (ask) {
-    const reps = b?.counting ? FIND_LINE : b?.all ? QUICK_LINE : ''; // what the coach asks first: no second question beside it
+    const reps = b?.counting ? FIND_LINE : b?.all && run.open !== run.session.i ? QUICK_LINE : ''; // what the coach asks first: no second question beside it
     $('question').textContent = reps || ask.question;
     $('hint').textContent = reps ? '' : ask.hint;
     $('rir-row').hidden = Boolean(reps);
