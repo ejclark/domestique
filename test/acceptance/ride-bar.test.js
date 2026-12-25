@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pauseButton, startStopButton, HOLD_MS, PAUSE_HELD_MS, SLIP_PX, ASK_MS } from '../../src/start-stop.js';
 
-const wait = (t, ms) => t.mock.timers.tick(ms);
+/** Time goes by a little at a time, as it does: one big jump is a page that was busy (stop-hold.test.js). */
+const wait = (t, ms) => { for (let left = ms; left > 0; left -= 50) t.mock.timers.tick(Math.min(left, 50)); };
 const BOX = { left: 100, right: 290, top: 700, bottom: 776 };
 
 /** A button that takes events like the page's own: at the middle of its box, from a finger, unless said otherwise. */

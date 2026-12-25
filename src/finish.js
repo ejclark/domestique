@@ -69,12 +69,13 @@ export function finishHtml(m) {
 
 /**
  * The line on the start screen after the choice, with the one tap that may be wanted next.
- * @param {'saved'|'failed'|'discarded'} what @param {string} time the ride's time
+ * @param {'saved'|'failed'|'unkept'|'discarded'} what unkept: part of it is only in this page @param {string} time the ride's time
  */
 export function noteHtml(what, time) {
   const [text, act, word] = {
     saved: [`${time} ride saved.`, 'see', 'See it'],
     failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
+    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
     discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
   }[what];
   return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;

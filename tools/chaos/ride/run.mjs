@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+/**
+ * Chaos for the ride: thousands of made-up rides in the real page, each with trouble drawn from a seed, judged by plain rules
+ * (rules.mjs) and no AI (ADR 0085). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
+ *
+ *   CHROME=/path/to/chrome node tools/chaos/ride/run.mjs --n 500 [--from 1] [--jobs 4] [--out rides.jsonl]
+ *   ... --clean                 rides with no trouble: anything they raise is the harness's own fault
+ *   ... --seed 123 [--log]      one ride again, with what was said
+ *   ... --only drop,reload      only these kinds of trouble
+ *   ... --min 10                stop after this many minutes, whatever --n says
+ *   ... --causes [--most 24]    group what broke by cause: ride it again, take trouble away until it holds
+ *   ... --night                 15 minutes of new rides, their causes, a report; red when a cause is new (nightly-ux.yml)
+ *   ... --root /path            another checkout (to see whether an old build breaks)
+ */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { serve, launch, findChrome, Cdp } from '../../e2e/run.mjs';
+import { worldSource } from '../../rehearse/world.js';
+import { rideOf, said } from './seed.mjs';
+import { trouble } from './trouble.js';
+import { drive } from './drive.js';
+import { finish } from './finish.js';
+import { causes, report } from './shrink.mjs';
+
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+/** Every ride starts at this made-up moment, so a seed plays the same on any day. */
+const BASE = Date.UTC(2030, 5, 3, 15, 0, 0);
+
+/** Lengths shortened, so a few minutes hold several step changes. Targets, rules and words stay the app's own. */
+const SHORTER = [
+  [/sec: 600/g, 'sec: 50'], ['intervals(2, 720, 300)', 'intervals(2, 110, 50)'], ['intervals(3, 480, 240)', 'intervals(3, 90, 45)'], ['intervals(5, 180, 180)', 'intervals(5, 60, 45)'],
+];
+
+/** The site as it is, copied aside with short workouts. @param {string} [root] @returns {string} a folder */
+export function shortSite(root = ROOT) {
+  const out = mkdtempSync(join(tmpdir(), 'domestique-chaos-'));
+  cpSync(root, out, { recursive: true, filter: (f) => !/[\\/](\.git|node_modules|test|docs|metrics|\.claude|tools)([\\/]|$)/.test(f.slice(root.length)) });
+  const at = join(out, 'src/plan.js');
+  let text = readFileSync(at, 'utf8');
+  for (const [a, b] of SHORTER) {
+    const next = text.replace(a, b);
+    if (next === text) throw new Error(`src/plan.js no longer has ${a}: update SHORTER in tools/chaos/ride/run.mjs`);
+    text = next;
+  }
+  writeFileSync(at, text);
+  return out;
+}
+
+const INIT = (now, ride) => `if (location.protocol.startsWith('http')) {
+  const Real = Date.now.bind(Date), began = Real();
+  Date.now = () => ${BASE} + Real() - began;
+  if (${now ?? 0} && !sessionStorage.getItem('rehearsal:clock')) sessionStorage.setItem('rehearsal:clock', '${now ?? 0}');
+  if (!localStorage.getItem('ride-coach:claude')) {
+    localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real');
+    localStorage.setItem('ride-coach:plan', '${ride.plan}');
+    localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: '${ride.mode}', anchors: { hr: 190, power: 200, lthr: 173 } }));
+  }
+  (() => { ${worldSource()} })();
+  (${trouble.toString()})();
+  window.addEventListener('domestique:booted', () => { window.started = true; });
+}`;
+
+/** One tab. @param {Cdp} cdp @param {string} ctx browser context */
+async function tab(cdp, ctx, ride, now) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId: ctx });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  const send = (m, p = {}) => cdp.send(m, p, sessionId);
+  await Promise.all([send('Page.enable'), send('Runtime.enable')]);
+  await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 813, deviceScaleFactor: 1, mobile: true });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: INIT(now, ride) });
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n').slice(0, 3).join(' ') ?? r.exceptionDetails.text}`);
+    return r.result.value;
+  };
+  let n = 0;
+  return {
+    evaluate,
+    shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
+    async open(base) {
+      const url = `${base}ride.html?n=${++n}`;
+      await send('Page.navigate', { url });
+      for (let i = 0; i < 300; i++) {
+        if (await evaluate(`location.href === ${JSON.stringify(url)} && window.started === true`).catch(() => false)) return;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      throw new Error('the page never started');
+    },
+    close: () => cdp.send('Target.closeTarget', { targetId }).catch(() => {}),
+  };
+}
+
+const call = (fn, o) => `(${fn.toString()})(${JSON.stringify(o)})`;
+const ROWS = `new Promise((ok) => { const q = indexedDB.open('domestique-history', 1); q.onupgradeneeded = () => q.result.createObjectStore('rides', { keyPath: 'id' }); q.onerror = () => ok([]); q.onsuccess = () => { const db = q.result; const all = db.transaction('rides').objectStore('rides').getAll(); all.onsuccess = () => { db.close(); ok(all.result.map((r) => ({ id: r.id, n: r.samples.length, gone: Boolean(r.discarded) }))); }; }; })`;
+const LOG = `(() => { try { const d = JSON.parse(localStorage.getItem('ride-coach:current-log')); return d && { n: d.samples.length, open: d.open, dropped: d.dropped, filed: d.filed }; } catch (e) { return { broken: String(e) }; } })()`;
+
+/**
+ * Ride one made-up ride, start to saved.
+ * @param {Cdp} cdp @param {string} base @param {object} ride seed.mjs rideOf @param {{keep?: boolean, shot?: Function}} [o] keep: with the log
+ * @returns {Promise<{seed: number, found: object[], sec: number, log?: any[]}>}
+ */
+export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {}) {
+  const { browserContextId: ctx } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
+  const p = await tab(cdp, ctx, ride);
+  const found = [];
+  const log = [];
+  const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
+  const T = { sec: 0, away: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
+  let truth = T;
+  const fail = (rule, why) => { if (!truth.failed[rule]) { truth.failed[rule] = truth.sec; found.push({ rule, sec: truth.sec, why, amid: truth.on.filter((t) => truth.sec < t.until + 20).map((t) => t.kind) }); } };
+  try {
+    await p.open(base);
+    await run(1000);
+    await p.evaluate(`document.getElementById('setup-bike')?.click(); chaos.sensors.hr.want = 92; chaos.sensors.power.want = 60;`);
+    for (const k of ['hr', 'power']) { await p.evaluate(`document.getElementById('connect-${k}').click()`); await run(1500); }
+    await p.evaluate(`document.getElementById('start').click()`);
+    for (let guard = 0; guard < 12; guard++) {
+      const r = await p.evaluate(call(drive, { ride, truth: { ...truth, slack: Math.min(truth.slack, 1e9), stepSlack: Math.min(truth.stepSlack, 1e9) } }));
+      truth = r.truth;
+      found.push(...r.found);
+      log.push(...r.log);
+      if (r.end === 'done') break;
+      if (r.end === 'tab') await other(r.t);
+      if (r.end === 'reload' && !(await again(r.t))) return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
+    }
+    if (shot) await shot(p);
+    const r = await p.evaluate(call(finish, { truth }));
+    found.push(...r.found);
+    log.push([truth.sec, 'at the end', r.said]);
+    if (!truth.failed['stop-fails']) await kept(r.said);
+  } finally {
+    await p.close();
+    await cdp.send('Target.disposeBrowserContext', { browserContextId: ctx }).catch(() => {});
+  }
+  return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
+
+  /** The page is loaded again: the ride has to be there, whole, and go on. */
+  async function again(t) {
+    if (t.of === 'closed') await p.evaluate('chaos.hide(true)');
+    const blind = truth.wasFull;
+    const asleep = Math.max(1, t.sec);
+    await p.evaluate(`chaos.sleep(${asleep}); sessionStorage.setItem('rehearsal:clock', String(rehearsal.now()))`);
+    await p.open(base);
+    await run(1200);
+    const saved = await p.evaluate(LOG);
+    const there = await p.evaluate(`Boolean(document.querySelector('[data-finish-act="resume"]')?.getClientRects().length)`);
+    if (!there || !saved || saved.n < truth.sec - 8 - (truth.lost ?? 0)) {
+      if (!blind) fail('lost-ride', `after the page closed at ${truth.sec} s the phone holds ${saved?.n ?? 'no'} seconds${there ? '' : ', and no way back to the ride'}`); // no room: he was told to keep the page open (the rule unsaved)
+      truth.lost = truth.sec - (saved?.n ?? 0);
+      truth.slack = truth.stepSlack = Infinity; // what comes after is that same loss, not another
+    }
+    if (!there) return false;
+    const from = await p.evaluate('rehearsal.now()');
+    await p.evaluate(`document.querySelector('[data-finish-act="resume"]').click()`);
+    await run(1500);
+    for (const k of ['power', 'hr']) { await p.evaluate(`document.querySelector('#platform-note [data-note="${k}"]')?.click()`); await run(1200); }
+    const went = Math.round(((await p.evaluate('rehearsal.now()')) - from) / 1000);
+    truth.sec += went;
+    if (!truth.done) truth.into += went;
+    truth.slack += 9;
+    truth.stepSlack += 9;
+    truth.paused = false;
+    truth.legs = true;
+    truth.had = { hr: false, power: false };
+    truth.near = {};
+    truth.unsaved = 0;
+    truth.wrong = {};
+    for (const o of truth.on) if (['lock', 'call', 'pause', 'legs'].includes(o.kind)) o.ended = true;
+    return true;
+  }
+
+  /** The app in a second tab, over the ride in the first. */
+  async function other(t) {
+    const q = await tab(cdp, ctx, ride, await p.evaluate('rehearsal.now()'));
+    try {
+      await q.open(base);
+      await q.evaluate('rehearsal.run(2000)');
+      if (t.of !== 'look') await q.evaluate(`document.querySelector('[data-finish-act="${t.of === 'save' ? 'done' : 'discard'}"]')?.click()`);
+      await q.evaluate('rehearsal.run(2500)');
+    } finally {
+      await q.close();
+    }
+  }
+
+  /** Saved: in Past rides, whole; or still on the phone, and the screen says it isn't saved yet. */
+  async function kept(words) {
+    let rows = [];
+    for (let i = 0; i < 20; i++) { rows = (await p.evaluate(ROWS)).filter((r) => !r.gone); if (rows.some((x) => x.n >= truth.sec - 8 - (truth.lost ?? 0))) break; await run(100); words = await p.evaluate(`document.getElementById('ride-note')?.textContent ?? null`) || words; }
+    const most = Math.max(0, ...rows.map((r) => r.n));
+    const want = truth.sec - 8 - (truth.lost ?? 0);
+    if (most >= want) return;
+    const left = await p.evaluate(LOG);
+    if (/not saved/.test(words ?? '') && (left?.n ?? 0) >= want) { // it says so, and it is still there: once there is room it has to be filed
+      await p.open(base);
+      await run(2500);
+      const now = (await p.evaluate(ROWS)).filter((r) => !r.gone);
+      if (!now.some((r) => r.n >= want)) fail('lost-ride', `"${words}", and it was not filed when the app opened again: ${JSON.stringify(now)}`);
+      return;
+    }
+    if (/is not saved.*Save the file/s.test(words ?? '')) { // no room anywhere, and it says so: the file it offers has to hold the ride
+      const bytes = await p.evaluate(`(async () => { document.querySelector('#ride-note button')?.click(); await rehearsal.run(1500); return chaos.files.at(-1) ?? 0; })()`);
+      if (bytes < want * 8) fail('lost-ride', `the phone had no room, and the file it offered for ${truth.sec} s has ${bytes} bytes`);
+      return;
+    }
+    fail('lost-ride', `Save was tapped after ${truth.sec} s; Past rides holds ${rows.length ? `${most} s` : 'no ride'}, the phone ${left?.n ?? 'nothing'}, and the screen says "${words}"`);
+  }
+}
+
+/**
+ * A few browsers that ride what they are handed.
+ * @param {{root?: string, jobs?: number}} [o]
+ * @returns {Promise<{play: (ride: object, o?: {keep?: boolean}) => Promise<object>, stop: () => Promise<void>}>}
+ */
+export async function stable({ root = ROOT, jobs = 4 } = {}) {
+  const chrome = findChrome();
+  if (!chrome) throw new Error('no Chrome: set CHROME=/path/to/chrome');
+  const site = shortSite(root);
+  const server = await serve(site);
+  const idle = [];
+  const waiting = [];
+  const fresh = async (b) => { await b.c?.stop(); b.c = await launch(chrome); b.cdp = await Cdp.open(b.c.ws); b.used = 0; return b; };
+  const all = await Promise.all(Array.from({ length: jobs }, () => fresh({})));
+  idle.push(...all);
+  const take = () => (idle.length ? idle.pop() : new Promise((ok) => waiting.push(ok)));
+  const back = (b) => { const next = waiting.shift(); if (next) next(b); else idle.push(b); };
+  return {
+    async play(ride, { keep = false } = {}) {
+      const b = await take();
+      const t0 = Date.now();
+      let r;
+      for (let i = 0; i < 2; i++) { // a browser that dies is the machine's trouble, not the ride's
+        let late;
+        try {
+          r = await Promise.race([rideOne(b.cdp, server.url, ride, { keep }), new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck for 90 s')), 90000); })]);
+          break;
+        } catch (err) {
+          r = { seed: ride.seed, found: [], broke: String(err.message ?? err), sec: 0 };
+          await fresh(b);
+        } finally {
+          clearTimeout(late);
+        }
+      }
+      if (++b.used >= 60) await fresh(b);
+      back(b);
+      return { ...r, ms: Date.now() - t0 };
+    },
+    async stop() {
+      await Promise.all(all.map((b) => b.c.stop()));
+      server.close();
+      rmSync(site, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Many rides. @param {object[]} rides @param {{pool: object, until?: number, keep?: boolean, onRide?: (r: object, ride: object) => void}} o @returns {Promise<object[]>} */
+export async function rideAll(rides, { pool, until = Infinity, keep = false, onRide = () => {} }) {
+  const out = [];
+  await Promise.all(rides.map(async (ride) => {
+    if (Date.now() > until) return;
+    const r = await pool.play(ride, { keep });
+    out.push(r);
+    onRide(r, ride);
+  }));
+  return out;
+}
+
+const run = async () => {
+  const arg = (k, d = null) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
+  const has = (k) => process.argv.includes(`--${k}`);
+  const o = { clean: has('clean'), only: arg('only')?.split(',') ?? null };
+  const one = arg('seed');
+  const night = has('night');
+  const from = Number(one ?? arg('from', night ? Math.floor(Date.now() / 864e5) * 10000 : 1)); // every night its own rides, and the date gives them back
+  const n = one ? 1 : Number(arg('n', night ? 5000 : 100));
+  const file = arg('out');
+  const t0 = Date.now();
+  const until = t0 + Number(arg('min', night ? 15 : Infinity)) * 60000;
+  const broken = [];
+  const pool = await stable({ root: arg('root') ?? ROOT, jobs: Number(arg('jobs', 4)) });
+  const all = [];
+  const lanes = Number(arg('jobs', 4));
+  let next = from;
+  await Promise.all(Array.from({ length: lanes }, async () => {
+    while (next < from + n && Date.now() < until) {
+      const ride = rideOf(next++, o);
+      const r = await pool.play(ride, { keep: has('log') });
+      all.push(r);
+      if (r.found.length || r.broke) broken.push({ ride, found: r.found });
+      if (file) appendFileSync(file, `${JSON.stringify({ ...r, ride: said(ride), mode: ride.mode, plan: ride.plan })}\n`);
+      if (has('log')) for (const l of r.log ?? []) console.log(l.join(' | '));
+      if (!has('quiet') && !night && (r.found.length || r.broke)) console.log(`seed ${r.seed} (${ride.mode} ${ride.plan} ${ride.sec}s; ${said(ride)})${r.broke ? ` BROKE ${r.broke}` : ''}${r.found.map((f) => `\n   ${f.rule} at ${f.sec}s: ${f.why}`).join('')}`);
+    }
+  }));
+  const count = {};
+  for (const r of all) for (const f of r.found) count[f.rule] = (count[f.rule] ?? 0) + 1;
+  const sum = { rides: all.length, withTrouble: broken.length, broke: all.filter((r) => r.broke).length, hours: +(all.reduce((a, r) => a + r.sec, 0) / 3600).toFixed(1), seconds: Math.round((Date.now() - t0) / 1000), rules: count };
+  if (night || has('causes')) {
+    const list = await causes(broken, async (ride) => (await pool.play(ride)).found, { most: Number(arg('most', 24)), until: Date.now() + Number(arg('dig', 10)) * 60000 });
+    console.log(report(list, sum));
+    if (night && list.some((c) => c.repeats && !c.known)) process.exitCode = 1;
+    if (sum.broke > sum.rides / 20 || sum.rides < 20) { console.log(`\nThe harness itself is unwell: ${sum.rides} rides, ${sum.broke} never finished.`); process.exitCode = 1; }
+  }
+  console.log(JSON.stringify(sum));
+  await pool.stop();
+};
+if (process.argv[1] === fileURLToPath(import.meta.url)) await run();

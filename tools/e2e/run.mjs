@@ -514,7 +514,9 @@ export const SCENARIOS = [
       await p.evaluate(`${mic}.click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said', 12000);
-      check(!(await p.evaluate(visible('talk-bar'))), 'an answer that is said is written too');
+      // headless Chrome refuses the voice (not-allowed): an answer nobody hears has to be there to read, and one that is said must not be
+      const unsaid = await p.evaluate(`/"unspoken",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`);
+      check((await p.evaluate(visible('talk-bar'))) === unsaid, unsaid ? 'the voice failed and the answer is not written' : 'an answer that is said is written too');
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');

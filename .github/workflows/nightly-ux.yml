@@ -6,6 +6,10 @@
 # demo ride, intervals.icu in mock mode, diagnostics) against a local server
 # and the live site. The gate runs the Pixel 6 on every change (ADR 0049); the
 # Mac laptop (tools/e2e/devices.mjs) and the live site are only here.
+# A third job rides made-up rides with trouble in them (ADR 0085), new ones
+# every night: first the old bugs are put back and have to be caught, then
+# 15 minutes of rides. Red when a break has a cause not yet on the list of
+# known ones (tools/chaos/ride/rules.mjs); the report names a seed for each.
 name: nightly-ux
 
 on:
@@ -47,4 +51,20 @@ jobs:
       - name: End to end, the live site
         if: always()
         run: npm run e2e -- --url https://ejclark.github.io/domestique/ | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+
+  chaos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Old bugs put back are caught
+        run: node tools/chaos/ride/fixed.mjs --plants | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - name: New rides with trouble in them
+        if: always()
+        run: node tools/chaos/ride/run.mjs --night | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
