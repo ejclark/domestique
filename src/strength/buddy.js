@@ -353,12 +353,12 @@ export class Buddy {
     this.confirm = null;
   }
 
-  /** Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. */
+  /** Nobody answered "did you get them all?", or it was a "no" with no number after it. Under half by the count is no slow finish, and a "no" is their word that it wasn't all: that number is kept, and said. */
   leftAt() {
-    const { got, log } = this.session;
+    const { got, log, quick } = this.session;
     const row = log.at(-1);
     this.settled();
-    if (!got || got * 2 >= row.reps) return;
+    if (!quick || !got || (!this.fewer && got * 2 >= row.reps)) return;
     Object.assign(row, { reps: got, byCount: true });
     this.log.sets(log);
     this.reply(`I'll put ${got}.`, { passing: true });
@@ -576,7 +576,7 @@ export class Buddy {
     if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;
     const cmd = parseHeard(text);
-    if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
+    if (this.wantReps && !this.askedCount && !this.fewer) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
     return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 

@@ -167,3 +167,25 @@ test('Q: I pause after the last set, or before the first. Does it end, or start,
   await g.wait(40);
   assert.equal(g.session.phase, 'done');
 });
+
+test('Q: "Did you get them all?" "No." Then I ask something else and forget the number. Is 10 kept all the same?', async () => {
+  const stopped = async (after) => {
+    const g = gym({ workout: S, named: true });
+    g.session.getIn = (x) => getInSec(x.ex);
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(getInSec('db-bench') + 7 * 4 + 3);
+    await g.say('coach done');
+    await g.wait(3);
+    for (const line of after) { await g.say(line); await g.wait(3); }
+    await g.wait(40);
+    return g;
+  };
+  const no = await stopped(['no']);
+  assert.match(no.all(), /How many did you get\?/);
+  assert.equal(no.session.log[0].reps, no.session.got ?? 6, 'the count knows how far it got, and he said that it was not all');
+  assert.ok(no.session.log[0].reps < 10);
+  const late = await stopped(['no', 'coach, how long is left', '7']);
+  assert.equal(late.session.log[0].reps, 7, 'the number still answers it after a question in between');
+  assert.equal((await stopped([])).session.log[0].reps, 10, 'no answer at all: a slow count is no proof');
+});
