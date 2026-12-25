@@ -94,11 +94,11 @@ test('Q: The laptop hears its own speakers. Can a piece of its own sentence star
     if (named) g.b.heard('coach, go', 0.9, false); // or written down just after it
     await g.wait(8);
     assert.equal(g.session.phase, 'ready', 'nobody said go');
-    g.b.cue(() => 'Or say start light.');
+    g.b.cue(() => 'Or say not sure.');
     await g.wait(5);
-    await g.say(named ? 'coach start light' : 'start light');
+    await g.say(named ? 'coach not sure' : 'not sure');
     await g.wait(12);
-    assert.match(g.all(), /Starting light/, 'the very words it taught me are mine, right after it');
+    assert.match(g.all(), /settle/, 'the very words it taught me are mine, right after it');
     await g.say(named ? 'coach ready' : 'ready');
     assert.equal(g.session.phase, 'set', 'mine still works');
   }

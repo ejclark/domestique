@@ -228,7 +228,7 @@ export const commands = {
     if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
     this.checking = false;
     if (light) this.check.onUsual({});
-    this.reply(`Starting light. ${first()}`);
+    this.reply(`${W.unsureLine(this.session.steps.find((x) => x.kind === 'work' && x.guess && ['each', 'one'].includes(x.load)) ?? null, this.kit)} ${first()}`);
     this.noKey();
     return true;
   },

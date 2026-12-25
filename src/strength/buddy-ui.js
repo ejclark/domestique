@@ -216,6 +216,11 @@ export function setupBuddy({ storage, voice, wanted }) {
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
+    /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
+    beat: (word) => buddy?.beat(word),
+    countedOut: () => buddy?.countedOut(),
+    /** "Not sure", by tap, to what they usually lift. */
+    unsure: () => buddy?.checked('not sure'),
     view: () => buddy?.view() ?? null,
     /** Paused because something hurt, and which lift; kept with an open workout. */
     paused: () => buddy?.paused ?? null,

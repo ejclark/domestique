@@ -47,11 +47,14 @@ export function askBox(host, { onPick, onWipe }) {
   };
 }
 
-/** What the screen asks now, if anything. @param {{hurt?: object|null, limits?: object|null}} run */
-export function questionOf({ hurt = null, limits = null }) {
+/** "What do you usually lift?", as the coach asks it before a first workout (buddy-words.js, CHECK_LINE). */
+const USUAL_Q = { line: 'What do you usually lift for ten reps?', sub: 'Say the lift and the pounds: “bench 25, rows 20”.', buttons: [['unsure', 'Not sure']], first: true, plain: true };
+
+/** What the screen asks now, if anything. @param {{hurt?: object|null, limits?: object|null}} run @param {boolean} [checking] the coach is asking what they lift */
+export function questionOf({ hurt = null, limits = null }, checking = false) {
   const h = hurt?.view();
   if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: true, plain: hurt.step === 'move' };
-  return limits?.view() ?? null;
+  return checking ? USUAL_Q : limits?.view() ?? null;
 }
 
 /**
