@@ -73,7 +73,8 @@ export const pausedScenario = {
     const look = async (v) => {
       const [sign, bar, clock, shown, now, words, reach] = [await p.evaluate(box('#paused-sign')), await p.evaluate(box('.controls')), await p.evaluate(text('clock')), await p.evaluate(text('paused-for')), await p.evaluate('rehearsal.now()'), await p.evaluate(WORDS), await p.evaluate(REACH)];
       check(clock === at, `${v}: paused at ${at}, the clock says ${clock}`);
-      check(Math.abs(secs(shown) - (now - began) / 1000) <= 1.5, `${v}: paused for ${(now - began) / 1000} s, the sign says ${shown}`);
+      const behind = (now - began) / 1000 - secs(shown); // whole seconds, drawn once a second: up to two behind, never ahead
+      check(behind > -0.5 && behind < 2.2, `${v}: paused for ${(now - began) / 1000} s, the sign says ${shown}`);
       check(sign.height >= 56 && Math.abs(sign.bottom - bar.top) < 1 && sign.left === bar.left && sign.right === bar.right, `${v}: the sign is not one piece with the bar: ${JSON.stringify([sign, bar])}`);
       const over = await p.evaluate(`(() => { const s = document.getElementById('paused-sign'), r = s.getBoundingClientRect(); return [.03, .25, .5, .75, .97].map((f) => document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)).filter((e) => !s.contains(e)).map((e) => e?.id || e?.className || e?.nodeName).join(); })()`);
       check(!over, `${v}: ${over} lies over the sign`);

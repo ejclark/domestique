@@ -84,7 +84,10 @@ speed in a second. Two misread the talk. So look at the picture before you act.
 altogether, was already stopped by the layout test. One plant and one reader: it shows the wire works, not how often it does.
 
 **Unchanged is free, but not by hash.** The ride's clock and legs never fall twice on the same half second. Two walks are compared phrase by phrase, live numbers left
-out. What that lets through: a part that only flashes, and a motion that starts and ends as before.
+out. What that lets through: a part that only flashes, a motion that starts and ends as before, and a wrong live number.
+
+**What they miss that a reader of the code finds.** A builder's reviewer then found nine faults in the same branch that no critic had seen. The worst: back from a
+pause with a heart near its limit, the coach said to build. The walk never paused in that state. Critics judge what the walk meets; keep both.
 
 ## Limits
 - All readers are one family of models, so they share blind spots; a second family needs another account.
