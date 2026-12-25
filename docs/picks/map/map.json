@@ -1,5 +1,5 @@
 {
- "asOf": "12:03 AM",
+ "asOf": "12:08 AM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -202,11 +202,36 @@
   ],
   "lines": [
    {
+    "id": "body",
+    "name": "Every lift in 3D",
+    "detail": "New body",
+    "since": "2026-12-25T05:53Z",
+    "hours": "~1 h",
+    "stops": [
+     {
+      "text": "New body",
+      "state": "building",
+      "before": "lift"
+     }
+    ],
+    "steps": [
+     {
+      "text": "press and squat",
+      "state": "judge"
+     },
+     {
+      "text": "Other lifts, later",
+      "after": "release"
+     }
+    ],
+    "later": true
+   },
+   {
     "id": "screens",
     "name": "Every screen judged and fixed",
     "stops": [
      {
-      "text": "New rest screen",
+      "text": "Filming the rest screen",
       "state": "building",
       "before": "lift"
      }
@@ -214,39 +239,8 @@
     "hours": "~7 h",
     "detail": "New rest screen",
     "since": "2026-12-25T05:45Z",
-    "steps": [
-     {
-      "text": "Judge passes each one",
-      "state": "judge",
-      "after": "release"
-     }
-    ]
-   },
-   {
-    "id": "body",
-    "name": "Every lift in 3D",
-    "detail": "Body first, then motion and gym",
-    "since": "2026-12-25T05:59Z",
-    "hours": "~1 h",
-    "stops": [
-     {
-      "text": "Rebuilding the body",
-      "state": "building",
-      "before": "lift"
-     },
-     {
-      "text": "The other lifts",
-      "state": "next",
-      "before": "lift"
-     }
-    ],
-    "steps": [
-     {
-      "text": "Judge: every lift's motion",
-      "state": "judge",
-      "after": "release"
-     }
-    ]
+    "steps": [],
+    "into": "rehearse"
    },
    {
     "id": "drawings",
@@ -263,18 +257,19 @@
     "hours": "~11 h",
     "steps": [
      {
-      "text": "Judge: all 47 lifts",
+      "text": "all 47 lifts",
       "state": "judge",
       "after": "release"
      }
-    ]
+    ],
+    "into": "rehearse"
    },
    {
     "id": "rules",
     "name": "The right weight, short cues",
     "stops": [
      {
-      "text": "Fixing saved reps",
+      "text": "Fixed reps going in",
       "state": "building",
       "before": "lift"
      },
@@ -289,16 +284,11 @@
       "before": "lift"
      }
     ],
-    "detail": "Fixing saved reps",
-    "since": "2026-12-25T05:40Z",
+    "detail": "Saved reps fixed, going in",
+    "since": "2026-12-25T06:06Z",
     "hours": "~13 h",
-    "must": "needed to lift",
-    "steps": [
-     {
-      "text": "Rehearse the workout",
-      "after": "release"
-     }
-    ]
+    "steps": [],
+    "into": "rehearse"
    },
    {
     "id": "ride",
@@ -330,8 +320,12 @@
    "lifter3d"
   ],
   "goal": "Building a strength coach that keeps you on task, start to finish",
-  "judge": "AI judge: going in front of every line",
+  "judge": "AI judge: learning on every line",
   "judgeHours": "~3 h",
-  "judgeNow": "practicing on screens broken on purpose"
+  "judgeNow": "practicing on screens broken on purpose",
+  "join": {
+   "id": "rehearse",
+   "text": "Rehearse|the workout"
+  }
  }
 }
