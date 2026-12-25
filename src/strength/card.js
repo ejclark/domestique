@@ -42,6 +42,7 @@ import { placeWords, roomFor } from './arrow-words.js';
 import { gripOf } from './grips.js';
 import { loadOf, glow, LATELY } from './load.js';
 import { ON_ARM } from './ink-muscle.js';
+import { guideLines } from './guides.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
@@ -374,7 +375,7 @@ function arrowWords({ lines, at, end, shaft }, drawn) {
  * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null, guide = null, guideO = 1 } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -414,7 +415,8 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime' || p.works)); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (depth && guide === null && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (guide !== null) P.push(...guideLines(move, j, guide, guideO)); // one line or angle to hold, only when a lesson asks
   if (typeof more === 'function') P.push(...more(j));
   const big = mode !== 'full';
   const words = []; // arrow words: placed with the figure, kept at their size

@@ -23,7 +23,7 @@ import { goal } from './ink-goal.js';
 import { placeStance } from './ink-stance.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';
 import { brush, press, path, edged, solid, grain } from './ink-brush.js';
-import { headband, wake } from './ink-cloth.js';
+import { headband } from './ink-cloth.js';
 import { hand, handParts } from './ink-hands.js';
 import { placeCloseup } from './ink-closeups.js';
 import { frontInk, facing, frontShape } from './ink-front.js';
@@ -89,12 +89,11 @@ function side(j, { tone = 'body', ...told } = {}) {
   }
   const m = told.motion ?? { sec: 0, at: () => j };
   const band = headband(m.at, m.sec, told);
-  const stroke = told.motion && !told.band && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
   return {
     farArm: armInk(j, 'far', 'far', told),
     farLeg: [...legInk(j, 'far', 'far'), ...band.behind],
     trunk: [...torso(j), ...band.over],
-    nearLeg: [...legInk(j, 'near', 'body'), ...stroke],
+    nearLeg: legInk(j, 'near', 'body'),
     nearArm: armInk(j, 'near', 'body', told),
   };
 }

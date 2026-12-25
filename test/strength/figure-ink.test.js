@@ -10,7 +10,7 @@ import { len, sub, worn } from '../../src/strength/figure.js';
 import { gearIn } from '../../src/strength/rig.js';
 import { legParts, armParts, trunk, headParts } from '../../src/strength/anatomy.js';
 import { inkSkin } from '../../src/strength/figure-ink.js';
-import { wake, headband } from '../../src/strength/ink-cloth.js';
+import { headband } from '../../src/strength/ink-cloth.js';
 import { GRIPS, gripOf } from '../../src/strength/grips.js';
 import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
@@ -143,15 +143,6 @@ test('the close-up shows only when asked for: before the set, never over a rep',
   assert.ok(words({ grip: true }).includes('Palms face'));
   assert.ok(!words({}).includes('Palms face'));
 }));
-
-test('the stroke is where the weight just was: below it going up, above it coming down, gone at a hold', () => {
-  const m = MOVES.curl; // up 1 s, hold 0.5 s, down 2 s, hold 0.5 s
-  const wrist = (s) => at(m)(s).near.wrist;
-  const midY = (sec) => { const ys = wake(wrist, sec).flatMap((p) => p.pts.map((q) => q[1])); return ys.reduce((a, b) => a + b, 0) / ys.length; };
-  assert.ok(midY(0.5) > wrist(0.5)[1] + 2, 'lifting: the stroke hangs below');
-  assert.ok(midY(2.5) < wrist(2.5)[1] - 2, 'lowering: the stroke is above');
-  assert.deepEqual(wake(() => [100, 100], 1), [], 'no movement, no stroke');
-});
 
 test('headband tails follow the head: up as a squat drops, down as it rises, the same when the head is still', () => {
   const tip = (ja, sec) => { const ys = headband(ja, sec).over[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };

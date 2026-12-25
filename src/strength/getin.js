@@ -33,7 +33,9 @@ import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './
 import { gripOf } from './grips.js';
 import { gearIn, GEAR } from './rig.js';
 import { tween } from './tween.js';
-import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, esc, tempoLine, PIC } from './card.js';
+import { loadOf, glow } from './load.js';
+import { ON_ARM } from './ink-muscle.js';
+import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, scene, esc, tempoLine, PIC } from './card.js';
 
 /** Seconds a step takes (eased) and the hold at each end of the loop. */
 export const STEP_S = 1.5;
@@ -234,6 +236,13 @@ function thingAt(t, i, u, j) {
 
 // ---- the picture -------------------------------------------------------------------
 
+const marked = new Map();
+/** The muscles a lift's rep marks, by name (some lifts add theirs on a card, not in `muscles`). */
+function targets(move) {
+  if (!marked.has(move.id)) marked.set(move.id, [...new Set(scene(move, 0).filter((p) => p.works).map((p) => p.works))]);
+  return marked.get(move.id);
+}
+
 /**
  * A loop frame as primitives, drawn like the rep loop's frames (card.js
  * scene mode 'demo': a 200 x 200 picture, no title, words or cues).
@@ -244,10 +253,15 @@ export function wayScene(move, at, { start = null } = {}) {
   const held = (side) => items.filter((t) => t.hand === side).flatMap((t) => t.prims);
   const f = body(j, { load: { near: held('near'), far: held('far') }, ...gripOf(move.id) });
   const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j, gripOf(move.id)) : t.prims));
+  // the target muscle is marked from the first moment, in the calm green, and comes up to the rep's own as the way in ends
+  const last = wayIn(move).length - 1;
+  const near = Math.min(Math.max(at - last + 1, 0), 1);
+  const marks = worn() ? targets(move).flatMap((m) => (worn().muscle(j, m, 'work') ?? []).map((p) => (p.c === 'work' ? { ...p, o: near * glow(loadOf(move, m, j)) } : p))) : [];
+  const [onArm, onBody] = [marks.filter((p) => ON_ARM.has(p.works)), marks.filter((p) => !ON_ARM.has(p.works))];
   const P = [
     ...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
-    ...pick(false, false), ...f.nearArm, ...pick(false, true),
+    ...onBody, ...pick(false, false), ...f.nearArm, ...onArm, ...pick(false, true),
   ];
   const out = [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
   if (start) out.push(startLine(start));

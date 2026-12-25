@@ -5,10 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { jointsOf, scene } from '../../src/strength/card.js';
+import { jointsOf, scene, repPhase } from '../../src/strength/card.js';
 import { worn } from '../../src/strength/figure.js';
 import { setLook, LOOK } from '../../src/strength/look.js';
 import { gripOf } from '../../src/strength/grips.js';
+import { wayIn, wayScene } from '../../src/strength/getin.js';
+import { fromStart } from '../../src/strength/leadin.js';
 import { handParts } from '../../src/strength/ink-hands.js';
 import { faults, judge, read as readAt } from '../../tools/strength/hands.mjs';
 
@@ -58,6 +60,20 @@ test('the target muscle is there from the first frame, strongest where it works 
         return Math.max(...P.filter((p) => p.c === 'work').map((p) => p.o ?? 1));
       });
       assert.ok(Math.max(...strong) > 0.85, `${m.id}: never at its full ${strong}`);
+    }
+  } finally { setLook(LOOK); }
+});
+
+test('the target muscle is marked on the whole way in too, and meets the rep at the same strength', () => {
+  setLook('ink');
+  try {
+    for (const m of Object.values(MOVES)) for (const w of [m, fromStart(m)]) {
+      const n = w && wayIn(w) ? wayIn(w).length - 1 : -1;
+      if (n < 0 || jointsOf(m, 0).view === 'front') continue;
+      const first = scene(m, 0).filter((p) => p.works && p.c === 'work');
+      for (let k = 0; k <= n; k++) assert.ok(wayScene(w, k).some((p) => p.works && p.c === 'idle'), `${m.id}, step ${k}: no muscle marked`);
+      const end = wayScene(w, n).filter((p) => p.works && p.c === 'work');
+      for (const p of end) assert.ok(Math.abs((p.o ?? 1) - (first.find((q) => q.works === p.works)?.o ?? 1)) < 0.02, `${m.id}: ${p.works} jumps as the rep starts`);
     }
   } finally { setLook(LOOK); }
 });
