@@ -89,11 +89,9 @@ export function armParts(j, side) {
   const up = along(j.shoulder, s.elbow, j.face);
   const fo = along(s.elbow, s.wrist, j.face);
   const k = folded(j.shoulder, s.elbow, s.wrist);
-  const long = Math.max(Math.hypot(...sub(s.wrist, s.elbow)), 14);
   return {
     up, fo, fold: foldAt(j.shoulder, s.elbow, s.wrist, mul(up.n, -1), 4.6),
     tip: round(s.elbow, 3.9),
-    wrist: limb(fo, [[Math.max(1 - 13 / long, 0.2), 3, 2.9], [1 - 5 / long, 2.7, 2.6], [1 - 1 / long, 2.4, 2.3]]), // laid over the hand's own edge, so the hand grows out of the arm
     upper: limb(up, [[-0.24, 1.6, 2.2], [-0.16, 4.4, 5], [0.02, 6.1, 6.4], [0.22, 6, 6.3], [0.42, 5.2 + k, 5.4], [0.64, 5 + 1.6 * k, 5.2], [0.86, 4, 4.4], [1.04, 3.6, 4]]),
     elbow: s.elbow,
     fore: limb(fo, [[-0.05, 4, 3.8], [0.14, 5, 4.7], [0.34, 4.8, 4.5], [0.58, 3.7, 3.5], [0.8, 2.8, 2.7], [0.92, 2.7, 2.6]]),
@@ -131,25 +129,5 @@ export function headParts(j) {
     jaw: [at(-9.4, 4.4), at(-7.2, 0.4), at(-4.6, -2.4)],
     band: [at(6, 7.4), at(6.4, 3), at(5.4, -4), at(3.6, -9.4)],
     knot: at(3.4, -9.8),
-  };
-}
-
-/**
- * A closed hand round a handle that points at you, seen from the thumb side
- * (palms up in a curl). The handle runs through the wrist point, where the
- * weight has always hung. Behind it the palm, under it the fingers coming
- * round, over it the thumb: so the open side of the grip says which way the
- * palm faces. big draws the hand larger than life, about the same point.
- */
-export function gripEnd(j, side, big = 1) {
-  const s = j[side];
-  const { d, n } = along(s.elbow, s.wrist, j.face);
-  const at = (out, palm) => add(s.wrist, add(mul(d, out * big), mul(n, palm * big)));
-  return {
-    at,
-    palm: smooth([at(-8.5, 2.6), at(-5, 2.6), at(-2.6, 0.4), at(1.6, -1), at(4.8, 0.4), at(6.8, -1.4), at(5.4, -5), at(1, -6), at(-4.4, -4.6), at(-8.5, -2.8)], 4, true),
-    fingers: smooth([at(4.6, -3.4), at(6.9, -0.4), at(6.3, 3.6), at(3, 5.8), at(-0.6, 5.2)], 5),
-    thumb: smooth([at(-5.4, 0.8), at(-3.6, 3.8), at(-0.6, 5.4), at(2.2, 4.8)], 5),
-    handle: s.wrist,
   };
 }

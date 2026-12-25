@@ -37,14 +37,26 @@ export const lifts = {
   },
   'goblet-squat': {
     family: 'squat',
-    grip: 'One dumbbell upright, hugged to your chest. Palms under the top plate.',
+    grip: 'Hands round the handle, one over the other. Top on your chest.',
     cues: {
       avoid: { at: 'back', say: 'Weight stays on your chest', src: ['nasm-goblet', 'hk-goblet', 'ace-goblet'], safety: true },
     },
     first: 'avoid',
-    more: 'At the bottom your elbows just reach the insides of your knees. If your heels lift or your back starts to round before that, stop a little higher.',
+    more: 'Swap which hand is on the handle every set. At the bottom your elbows just reach the insides of your knees. If your heels lift or your back starts to round before that, stop a little higher.',
     moreSrc: ['hk-goblet', 'ace-squat'],
     differ: 'Depth: Human Kinetics and NASM stop with the thighs about level, ACE goes until the hips are below the knees. We use level. NASM starts with the feet at hip width, the others at the shoulders or a little wider.',
+  },
+  'db-squat': {
+    family: 'squat',
+    grip: 'A dumbbell in each hand, arms hanging. Palms face your legs.',
+    cues: {
+      avoid: { at: 'back', say: 'Keep your chest up', src: ['ace-squat', 'squat-assessment'], safety: true },
+    },
+    also: { at: 0.5, say: 'Arms just hang', src: ['common'] },
+    first: 'avoid',
+    more: 'The dumbbells go straight down beside your legs. If your heels lift or your back starts to round, stop a little higher.',
+    moreSrc: ['ace-squat', 'squat-assessment'],
+    differ: 'Coaches agree on the arms and the feet. We found no study of this exact lift; depth and lean come from other squats.',
   },
   'split-squat': {
     family: 'split',

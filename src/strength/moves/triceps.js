@@ -49,7 +49,7 @@ const atChest = seated([88, 104], -1, { arms: { near: arm([88, 104], -1), far: a
 // Get in 1: the dumbbell stood on end on the right thigh, both hands round it
 const onThigh = seated([74, 117], 1, { arms: { near: arm([74, 117], 1), far: arm([77, 115], 1) } });
 // in front of the chest or face the forearm would hide the hanging dumbbell: drawn over the arm (same place as cupped)
-const shown = (j) => inFront(j, { deg: 90, scale: 0.6, nudge: [0, 10.6] });
+const shown = (j) => inFront(j, { deg: 90, scale: 0.6, nudge: [0, 5.6] });
 /** The palms tip back as the forearms go down behind the head, so the dumbbell's lower end swings clear of it. */
 const tiltOf = (j) => { const f = [j.near.wrist[0] - j.near.elbow[0], j.near.wrist[1] - j.near.elbow[1]]; return Math.min(Math.max((Math.atan2(f[1], f[0]) * 180) / Math.PI + 84, 0) * 0.6, 24); };
 const bare = () => ({ near: [], far: [] });

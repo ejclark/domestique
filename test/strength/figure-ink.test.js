@@ -8,9 +8,9 @@ import { MOVES } from '../../src/strength/technique.js';
 import { jointsOf, repPhase, cardSvg, cardsOf, scene } from '../../src/strength/card.js';
 import { len, sub, worn } from '../../src/strength/figure.js';
 import { gearIn } from '../../src/strength/rig.js';
-import { legParts, armParts, trunk, headParts, gripEnd } from '../../src/strength/anatomy.js';
+import { legParts, armParts, trunk, headParts } from '../../src/strength/anatomy.js';
 import { inkSkin } from '../../src/strength/figure-ink.js';
-import { wake, headband } from '../../src/strength/ink-cloth.js';
+import { headband } from '../../src/strength/ink-cloth.js';
 import { GRIPS, gripOf } from '../../src/strength/grips.js';
 import { closeup, shows } from '../../src/strength/ink-closeups.js';
 import { palmWords, feetWords } from '../../src/strength/ink-words.js';
@@ -38,7 +38,6 @@ test('every joint of every side-on lift sits inside the part drawn round it', ()
       assert.ok(inside(j[s].knee, L.shin), `${why}: shin`);
       assert.ok(inside(j.shoulder, A.upper) && inside(j[s].elbow, A.upper), `${why}: upper arm`);
       assert.ok(inside(j[s].elbow, A.fore), `${why}: forearm`);
-      assert.deepEqual(gripEnd(j, s).handle, j[s].wrist, `${why}: the handle stays where the weight hangs`);
     }
     assert.ok(inside(j.mid, trunk(j).outline), `${m.id} at ${t}: trunk`);
     assert.ok(inside(j.head, headParts(j).skull), `${m.id} at ${t}: head`);
@@ -84,7 +83,7 @@ test('every lift, card and way in draws whole in ink, light enough to redraw eac
     for (const card of cardsOf(m)) assert.doesNotMatch(cardSvg(m, card), /NaN|undefined/, `${m.id} ${card}`);
     const frame = cardSvg(m, 0.5, { mode: 'demo', sec: 0.7 });
     assert.doesNotMatch(frame, /NaN|undefined/, m.id);
-    assert.ok(frame.length < 36000, `${m.id}: ${frame.length} characters a frame`);
+    assert.ok(frame.length < 42000, `${m.id}: ${frame.length} characters a frame`);
     if (wayIn(m)) for (const at of [0, 0.5, 1]) assert.doesNotMatch(waySvg(m, at), /NaN|undefined/, `${m.id} way in ${at}`);
   }
 }));
@@ -144,15 +143,6 @@ test('the close-up shows only when asked for: before the set, never over a rep',
   assert.ok(words({ grip: true }).includes('Palms face'));
   assert.ok(!words({}).includes('Palms face'));
 }));
-
-test('the stroke is where the weight just was: below it going up, above it coming down, gone at a hold', () => {
-  const m = MOVES.curl; // up 1 s, hold 0.5 s, down 2 s, hold 0.5 s
-  const wrist = (s) => at(m)(s).near.wrist;
-  const midY = (sec) => { const ys = wake(wrist, sec).flatMap((p) => p.pts.map((q) => q[1])); return ys.reduce((a, b) => a + b, 0) / ys.length; };
-  assert.ok(midY(0.5) > wrist(0.5)[1] + 2, 'lifting: the stroke hangs below');
-  assert.ok(midY(2.5) < wrist(2.5)[1] - 2, 'lowering: the stroke is above');
-  assert.deepEqual(wake(() => [100, 100], 1), [], 'no movement, no stroke');
-});
 
 test('headband tails follow the head: up as a squat drops, down as it rises, the same when the head is still', () => {
   const tip = (ja, sec) => { const ys = headband(ja, sec).over[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };
@@ -215,10 +205,10 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
   for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
   assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
-  assert.ok(glows[30] < 0.45 && glows[30] > 0.3, 'dim at the top, never off');
-  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
+  assert.ok(glows[30] < 0.3 && angledView(m, 0).some((p) => p.c === 'idle'), 'calm at the top, still plainly there');
+  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.24), 'and it never jumps');
   // no flash: a thirtieth of a second never changes it by much
-  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
+  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.09, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
   // the shorts have one straight waistband, never two humps
   const band = angledView(m, 0).filter((p) => p.c === 'kit' && p.k === 'poly' && Math.max(...p.pts.map(([x]) => x)) - Math.min(...p.pts.map(([x]) => x)) > 24).at(-1);

@@ -10,8 +10,8 @@ import { triceps, lime, flareFromAbove, pressed, kneeDrive, feetUp } from '../fi
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
-/** The numbers it is drawn from (the technique sheet): elbows about 30° out at the bottom, the hands nearer each other than the shoulders. */
-const PRESS = { open: 30, dip: 4, top: [54, -8] };
+/** The numbers it is drawn from (the technique sheet): elbows about 40° from the ribs at the bottom (30 would send the hands 27 cm down the body), forearms tipped a little toward the head, the hands nearer each other than the shoulders. */
+const PRESS = { open: 40, dip: 4, tip: 2.6, top: [54, -8] };
 const lying = (near, far = [near[0] + 2, near[1] - 2]) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) } });
 // palms facing: the handles run head to foot, so each dumbbell shows its full length,
 // and the pair sit side by side (the far one dim, just behind)

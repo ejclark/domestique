@@ -16,6 +16,7 @@ export { default as csRow } from './cs-row.js';
 export { default as curl } from './curl.js';
 export { default as dbBench } from './db-bench.js';
 export { default as dbHipThrust } from './db-hip-thrust.js';
+export { default as dbSquat } from './db-squat.js';
 export { default as deadBug } from './dead-bug.js';
 export { default as ezCurl } from './ez-curl.js';
 export { default as ezFloorPress } from './ez-floor-press.js';

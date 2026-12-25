@@ -8,6 +8,7 @@
  *   down  palms back (presses, hinges and rows with the knuckles in front)
  *   in    palms facing each other or your legs
  *   cup   both palms flat under the top end of one dumbbell
+ *   wrap  one hand round an upright handle, the other over it
  *   flat  the hand flat on the floor, the pad or the hips
  *   hold  a fist round the bench or a post, not a weight
  *   open  nothing to hold
@@ -32,12 +33,12 @@ export const GRIPS = {
   ...of('down', ['ez-floor-press', 'skull-crusher'], { bar: true, press: 'feet' }),
   ...of('down', ['ez-ohp'], { bar: true, press: 'front' }),
   ...of('down', ['band-pull-apart', 'face-pull'], { band: true }),
-  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
+  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'db-squat', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
   ...of('in', ['calf-raise'], { one: true }),
   ...of('in', ['close-press'], { press: 'feet' }),
   ...of('in', ['lean-lateral-raise'], { facing: true }),
   ...of('in', ['band-row', 'band-lateral-raise'], { band: true }),
-  ...of('cup', ['goblet-squat']),
+  ...of('wrap', ['goblet-squat']),
   ...of('cup', ['triceps'], { tuck: true }),
   ...of('flat', ['push-up', 'glute-bridge', 'db-hip-thrust', 'reverse-crunch']),
   ...of('hold', ['leg-extension'], { tuck: true }),

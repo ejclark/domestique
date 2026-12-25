@@ -270,12 +270,12 @@ export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = nul
 
 /**
  * A short dumbbell hanging straight down from the hands: both palms cupped
- * flat under its top end, the handle and lower end below them. On the
+ * round its top end, the handle and lower end below them. On the
  * near hand at j.near.wrist; faint draws it dim (behind the head). tilt:
  * degrees its lower end swings out toward +x (away from the head).
  */
 export function cupped(at, { scale = 0.6, faint = false, tilt = 0 } = {}) {
-  const half = 10 * scale + Math.max(2.6, 4 * scale) + 2;
+  const half = 10 * scale + Math.max(2.6, 4 * scale) - 3; // the top end lies in the hands, a little past the wrists
   return dumbbell(add(at, [half * Math.sin(rad(tilt)), half * Math.cos(rad(tilt))]), { deg: 90 - tilt, scale, faint, cup: true });
 }
 

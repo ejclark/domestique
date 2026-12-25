@@ -55,7 +55,7 @@ const skull = (move) => { const feet = feetOf(move); return {
  */
 const seatLead = (move, { feet = feetOf(move), hip, at, lean, x = (feet.near[0] + feet.far[0]) / 2, nod = 34, rest, say, one = false, scale = 1, says = { 'setup-1': UP }, supports, then, back }) => {
   const legs = legsAt(feet);
-  // one: a single light dumbbell, taken from the start the way it will be held, both palms under its top end
+  // one: a single light dumbbell, taken from the start the way it will be held, both palms round its top end
   const gearAt = () => (one ? cupped(at, { scale }) : pairAt(at, { scale }));
   const both = one ? [3, -2] : [5, -2];
   const seated = (m) => ({ face: -1, hip, lean: -4, head: 0, legs, arms: { near: arm(rest, 1), far: arm(add(rest, [6, -2]), 1) }, ...m });
@@ -77,7 +77,7 @@ export const BENCH_LEADS = {
   'incline-press': (move) => seatLead(move, { says: { 'setup-1': SLIDE, 'setup-2': KICK, setup: CHEST, start: PRESS }, hip: [70, 124], at: [32, ON_END], lean: -76, rest: [44, 116], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
   'seated-ohp': (move) => seatLead(move, { says: { 'setup-1': SLIDE, 'setup-2': 'Kick one knee up: its dumbbell rides to that shoulder', setup: 'Now the other knee and the other dumbbell', start: 'Both feet flat, dumbbells at your shoulders, palms forward' }, hip: [84, 135], at: [40, ON_END], lean: -62, rest: [57, 126], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
   'incline-curl': (move) => seatLead(move, { hip: [70, 122], at: [27, ON_END], lean: -76, rest: [44, 114], back: { hip: [79, 124], hands: [51, 109] }, then: ['start'], says: { start: 'Lie back on the pad, arms hanging, palms turned forward' }, supports: [{ x0: 30, x1: 92, y: 132 }], say: [OVER, 'Sit down on the front of the seat', 'Lean forward, back flat, and take one in each hand'] }),
-  triceps: (move) => seatLead(move, { hip: [84, 135], at: [40, FLOOR - 12 - 10.6], lean: -58, rest: [57, 126], one: true, scale: 0.6, then: ['setup-2', 'setup', 'start'],
+  triceps: (move) => seatLead(move, { hip: [84, 135], at: [40, FLOOR - 12 - 5.6], lean: -58, rest: [57, 126], one: true, scale: 0.6, then: ['setup-2', 'setup', 'start'],
     say: ['Back to the pad, feet either side of the seat, dumbbell between them', 'Sit down on the front of the seat', 'Lean forward, back flat, both palms under its top end'],
     says: { 'setup-2': 'Slide back to the pad and bring it to your chest', setup: 'Press it up in front of your face', start: 'Straighten your arms, the dumbbell over your head' } }),
 };

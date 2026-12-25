@@ -8,11 +8,11 @@
  * decides how the lift is done. A lift asks for this view with `angled` in its
  * move file. Original art: no face, no brand's dumbbell.
  */
-import { rad, SEG } from './figure.js';
+import { rad, SEG, partPoint } from './figure.js';
+import { guideLines } from './guides.js';
 import { jointsOf, repPhase, toSvg, esc, PIC } from './card.js';
 import { smooth } from './anatomy.js';
 import { brush, press, path } from './ink-brush.js';
-import { wake } from './ink-cloth.js';
 import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
 import { loadOf, glow, LATELY } from './load.js';
 
@@ -23,6 +23,47 @@ export const ANGLED_H = 200;
  * head in the picture; from here up is up. High enough to see over the knees how far the elbows open and where the head lies.
  */
 export const STAND = { lift: 36, round: 0, aim: [112, 116, 0], far: 260, zoom: 1.12, mid: [100, 120] };
+/** The side view turned toward the feet and raised: both weights apart, the elbows' width, and the whole chest in sight when it works hardest (from straight aside the arm covers it). Pass as `stand`. */
+export const TURNED = { round: 45, lift: 32, zoom: 1.3, mid: [110, 108] };
+/** Is this lift's rep shown turned (the arm would hide the muscle from straight aside)? */
+export const isTurned = (move) => !!move.angled?.turned;
+const mixAt = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * u) : a + (b - a) * u);
+/** Where the camera stands on its way from straight aside (0, where the way in was drawn) to turned (1). */
+export function swing(move, u) {
+  const own = move.angled.stand ?? {};
+  const aim = own.aim ?? STAND.aim;
+  const from = { round: 90, lift: 0, zoom: 1, far: 2000, mid: [aim[0] - 12, aim[1]] };
+  const to = { far: STAND.far, ...TURNED };
+  return { aim, ...Object.fromEntries(Object.keys(from).map((k) => [k, mixAt(from[k], to[k], k === 'far' ? u ** 0.5 : u)])) };
+}
+/**
+ * The rep of a turned lift, as the set and the lesson draw it. o: { sec, phase, ring: parts to circle, guide, guideO,
+ * turn: 0..1 how far the camera has come round (1: there) }.
+ */
+export function turnedView(move, at, { sec = null, phase = null, ring = [], guide = null, guideO = 1, turn = 1 } = {}) {
+  const marks = ({ cam, j, armOf: arm }) => {
+    const spots = { hands: (o) => arm(o).wrist, elbow: (o) => arm(o).elbow, shoulder: (o) => arm(o).shoulder };
+    const near = (part) => (spots[part] ? spots[part](1) : part === 'handsFar' ? arm(-1).wrist : [...partPoint(j, part), 0]);
+    return [
+      ...ring.map((part) => ({ k: 'circle', at: cam.at(near(part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 })),
+      ...(guide === null ? [] : guideLines(move, j, guide, guideO, { cam, arm })),
+    ];
+  };
+  return angledView(move, at, { sec, phase, marks, gate: guide === null, stand: swing(move, turn) }).map((p) => (p.k === 'poly' && p.pts.length > 8 ? { ...p, pts: fewer(p.pts) } : p));
+}
+/** The same outline with the points nobody could see left out (closer than `off` to the line past them): this view redraws many times a second. */
+function fewer(pts, off = 0.18) {
+  const out = [pts[0]];
+  let from = 0;
+  for (let i = 2; i < pts.length; i++) {
+    const [a, b] = [pts[from], pts[i]];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const long = Math.hypot(dx, dy) || 1;
+    for (let k = from + 1; k < i; k++) if (Math.abs((pts[k][0] - a[0]) * dy - (pts[k][1] - a[1]) * dx) / long > off) { out.push(pts[i - 1]); from = i - 1; break; }
+  }
+  out.push(pts.at(-1));
+  return out;
+}
 const HALF = 20; // middle of the body to a shoulder
 const FLOOR = 179;
 const PAD = 17; // half the bench's width
@@ -104,7 +145,7 @@ function fist(cam, at, o) {
 }
 
 /** The bench: a padded board and its two feet, long way on. */
-function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
+function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0, seat = 0 }, onFloor = []) {
   const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
   const post = (x, top = y) => [box(x - 1.6, x + 1.6, 1.8, top + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
   // the floor in square mats, lines running the same way as the bench: both are level, so the bench reads as level too
@@ -123,7 +164,7 @@ function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
   return [
     ...floor, shade, ...onFloor,
     ...post(x1 - 16, incline ? y - 40 : y), ...post(x0 + 22),
-    ...(incline ? [...board([hinge, y], incline, x1 - hinge), ...board([x0, y], 0, hinge - x0)] : board([x0, y], 0, x1 - x0)),
+    ...(incline ? [...board([hinge, y], incline, x1 - hinge), ...board([x0, y - (hinge - x0) * Math.tan(rad(seat))], -seat, (hinge - x0) / Math.cos(rad(seat)))] : board([x0, y], 0, x1 - x0)),
   ];
 }
 
@@ -175,7 +216,15 @@ function headOf(cam, j) {
 /** One chest muscle as an outline on the trunk; upper: only the part under the collarbone. */
 function chest(cam, B, o, upper = false) {
   const p = upper ? [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [117.4, 0.86], [115.8, 0.5], [116.8, 0.09]] : [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
-  return smooth(p.map(([x, s]) => cam.at(B.at(skin(x, o * s)))), 4, true);
+  return smooth(p.map(([x, s]) => cam.at(B.at(skin(x, seen(cam, B, x, o * s))))), 4, true);
+}
+/** How far round the trunk (side) a point can lie and still face you: past the edge it stops at the edge, so a turned view keeps both halves. */
+function seen(cam, B, x, side) {
+  const [, w, h] = slice(x);
+  const faces = (v) => { const p = skin(x, v); const out = [p[0], p[1] - Math.sqrt(1 - v * v) / h, p[2] + v / w]; return cam.depth(B.at(out)) < cam.depth(B.at(p)); };
+  let v = side;
+  while (Math.abs(v) > 0.03 && !faces(v)) v *= 0.93;
+  return v;
 }
 
 function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
@@ -187,8 +236,8 @@ function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
   const works = muscles.includes('chest') && show > 0.01;
   return [
     ...solid(joined(slices), 'body'),
-    ...(works ? both((o) => [
-      path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
+    ...(works ? [-1, 1].flatMap((o) => [
+      ...(hue === 'work' ? [path(chest(cam, B, o), 'idle', { o: show })] : []),
       path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : glow(load)) * show }), // one color, only brighter as the load builds
       ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),
@@ -317,11 +366,9 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
     const A = armOf(j, o);
     const hold = [A.wrist[0] - 2.4, A.wrist[1] - 2.6, A.wrist[2]]; // the handle lies in the palm, on the side of the feet
     const B = bell(cam, hold, lies(told.turn, o));
-    // one stroke behind each stack of plates: where the weight has just been
-    const trail = sec === null ? [] : [-9.7, 9.7].flatMap((d) => wake((s) => { const w = armOf(jointsOf(move, when(s)), o).wrist; return cam.at([w[0] - 2.4, w[1] - 2.6, w[2] + d]); }, sec, 'body', { span: 0.8, reach: 9, wide: 11 }));
     const W = armOf(low, o).wrist; // where the weight comes down to: a mark each side of it, lime when it is there
     const mark = (a, b) => ({ k: 'line', pts: [cam.at([W[0], W[1], o * (Math.abs(W[2]) + a)]), cam.at([W[0], W[1], o * (Math.abs(W[2]) + b)])], w: 3, c: there ? 'lime' : 'cyan' });
-    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
+    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
   };
   const body = [
     ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),

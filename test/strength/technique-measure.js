@@ -45,7 +45,9 @@ export function solid(j) {
       const lost = hidden(Math.hypot(x, y), length);
       return front ? [lost * toward.f, -y, x * sign] : [x, -y, lost * toward.o];
     };
-    const upper = seg(front ? s.shoulder : j.shoulder, s.elbow, SEG.upper, { f: 1, o: 1 });
+    // an arm solved in depth: the far one is drawn a step over so it shows, its own shoulder with it
+    const step = s.z && j.near.z && !front ? minus(s.wrist, j.near.wrist) : [0, 0];
+    const upper = seg(front ? s.shoulder : [j.shoulder[0] + step[0], j.shoulder[1] + step[1]], s.elbow, SEG.upper, { f: 1, o: 1 });
     const fore = seg(s.elbow, s.wrist, SEG.fore, { f: 1, o: -1 });
     if (s.z && !front) { upper[2] = s.z.elbow; fore[2] = s.z.wrist - s.z.elbow; }
     const thigh = seg(front ? s.hip : j.hip, s.knee, SEG.thigh, { f: 1, o: 1 });

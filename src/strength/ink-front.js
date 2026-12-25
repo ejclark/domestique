@@ -12,7 +12,8 @@ import { add, sub, mul, unit, lerp2, len } from './figure.js';
 import { smooth, along, limb } from './anatomy.js';
 import { path, brush, press, edged, solid, grain } from './ink-brush.js';
 import { lit } from './ink-muscle.js';
-import { wake, TAIL_LAG } from './ink-cloth.js';
+import { posed } from './ink-hands.js';
+import { TAIL_LAG } from './ink-cloth.js';
 import { FRONT } from './figure-views.js';
 
 /** +1 for the lifter's side on the right of the picture, -1 for the left: the way "out" points. */
@@ -115,45 +116,37 @@ function armFront(s, o) {
 }
 
 /**
- * A hand from the front, about the wrist point. closed: round a handle. Palms in
- * show the thumb side, the grip open toward the body; palms back or down show
- * four knuckles in a row across the handle.
+ * A hand from the front, about the wrist point: { ring, on }, the same hand as from the side (ink-hands.js). Palms in show
+ * the thumb side and the handle's end; palms back or down show four fingers over the handle.
  */
 function handFront(s, o, { grip, closed, tone }) {
   const { d, n } = along(s.elbow, s.wrist, o);
-  const lay = tone === 'ghost' ? (p) => [path(p, tone)] : (p) => edged(p, tone);
-  const line = (pts, w) => ({ k: 'line', pts, w, c: 'bg' });
-  if (!closed) {
+  const line = (pts, w, c = 'bg') => ({ k: 'line', pts, w, c });
+  if (!closed) { // its back toward you
     const at = (a, b) => add(s.wrist, add(mul(d, a), mul(n, b)));
-    return [...lay(smooth([at(-4, 2.6), at(1, 3.6), at(6, 3.2), at(10.4, 1.6), at(10.4, -1.4), at(6, -3), at(1, -4.4), at(-4, -2.6)], 3, true)),
-      ...(tone === 'ghost' ? [] : [1.8, 0.1, -1.6].map((x) => line([at(4.8, x), at(9.4, x * 0.7)], 0.8)))];
+    const thumb = smooth([at(-1.6, -1.6), at(1.4, -4), at(4.6, -5)], 4);
+    return {
+      ring: smooth([at(-8.5, 2.6), at(-4, 2.6), at(1, 3.6), at(6, 3.2), at(10.4, 1.6), at(10.4, -1.4), at(6, -3), at(1, -3.6), at(-4, -2.6), at(-8.5, -2.6)], 3, true),
+      on: tone === 'ghost' ? [] : [...[1.8, 0.1, -1.6].map((x) => line([at(4.8, x), at(9.4, x * 0.7)], 0.8)), line(thumb, 4.6), line(thumb, 2.7, tone)],
+    };
   }
-  if (grip === 'in') {
-    const at = (a, b) => add(s.wrist, add(mul(d, a), mul(n, -b))); // b: toward the palm, which faces the body
-    const fingers = smooth([at(4.8, -3.4), at(7, -0.2), at(6.2, 3.8), at(2.8, 5.9), at(-0.8, 5.2)], 5);
-    const thumb = smooth([at(-5.4, 0.8), at(-3.6, 3.8), at(-0.6, 5.4), at(2.2, 4.8)], 5);
-    const palm = smooth([at(-8.4, 2.7), at(-5, 2.7), at(-2.6, 0.4), at(1.6, -1), at(5, 0.4), at(7, -1.4), at(5.6, -5.2), at(1, -6.2), at(-4.4, -4.8), at(-8.4, -2.9)], 3, true);
-    if (tone === 'ghost') return [path(palm, tone), { k: 'line', pts: fingers, w: 4, c: tone }];
-    return [...edged(palm, tone), { k: 'circle', at: s.wrist, r: 2.5, c: 'kit', stroke: 'bg', sw: 1.6 },
-      line(fingers, 6), { k: 'line', pts: fingers, w: 4, c: tone }, line(thumb, 5.8), { k: 'line', pts: thumb, w: 3.6, c: tone }];
-  }
-  // knuckles: across the picture when the arm points at you, else across the end of the forearm
-  const [a, b] = s.ahead ? [[0, 1], [o, 0]] : [d, n];
-  const k = s.ahead ? 1.2 : 1;
-  const at = (down, out) => add(s.wrist, add(mul(a, down * k), mul(b, out * k)));
-  const fist = smooth([at(-4.6, -4.6), at(-5, 0), at(-4.6, 4.8), at(0, 6.2), at(4.2, 5.2), at(4.8, 0), at(4.2, -5), at(0, -6)], 3, true);
-  if (tone === 'ghost') return [path(fist, tone)];
-  return [...edged(fist, tone), ...[-2.9, 0.1, 3.1].map((x) => line([at(-3.4, x), at(2.2, x)], 1)),
-    path(brush(smooth([at(3.6, -5.4), at(4.4, -1.6), at(3.6, 2.4)], 5), () => 3.6 * k), tone, { stroke: 'bg', sw: 1.8, under: true })]; // the thumb, under the fingers
+  // an arm that points at you: its fist hangs over the handle and no wrist shows; as the arm swings out, the fist turns with it
+  const away = s.ahead ? 1 - Math.min(Math.max((Math.abs(s.wrist[0] - s.shoulder[0]) - 8) / 34, 0), 1) : 0;
+  const turn = Math.atan2(d[1], d[0] * o); // 0: straight out to the side, a quarter turn: hanging
+  const q = turn + (Math.PI / 2 - turn) * away;
+  const [a, b] = s.ahead ? [[Math.cos(q) * o, Math.sin(q)], [-Math.sin(q) * o, Math.cos(q)]] : [d, mul(n, -1)];
+  const k = 1 + 0.15 * away;
+  const at = (x, y) => add(s.wrist, add(mul(a, Math.max(x, -8.5 + 3.7 * away) * k), mul(b, y * k)));
+  return posed(grip === 'in' ? 'end' : 'fist', at, tone);
 }
 
 function armInk(s, o, told, tone) {
   const A = armFront(s, o);
   const h = handFront(s, o, { ...told, closed: told.grip !== 'open' && told.grip !== 'flat', tone });
-  if (tone === 'ghost') return [path(A.upper, tone), path(A.fore, tone), ...h];
-  return [...solid([A.upper, stub(add(s.elbow, [0, -0.1]), s.elbow, 3.7, 3.7), A.fore], tone),
+  if (tone === 'ghost') return [path(A.upper, tone), path(A.fore, tone), path(h.ring, tone), ...h.on];
+  return [...solid([A.upper, stub(add(s.elbow, [0, -0.1]), s.elbow, 3.7, 3.7), A.fore, h.ring], tone), // shoulder to fingertips, one edge round it
     ...(A.plain ? [] : grain(A.up, [[0.1, 0.5, -3.8, 0.4, 1.4, 0.4], [0.5, 0.92, 2.6, 2.2, 1.3, 0.5]])), // under the shoulder cap; between biceps and triceps
-    ...h];
+    ...h.on];
 }
 
 /** The band's ends: tucked out of sight while the head is still, out to one side when it travels. */
@@ -174,8 +167,6 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
   const legs = sides.flatMap((s) => legInk(j[s], OUT[s], tone));
   const arms = sides.flatMap((s) => armInk(j[s], OUT[s], j.nape && s === 'far' ? { ...told, grip: 'down' } : told, tone)); // facing(): the far hand grips the door frame
   if (tone === 'ghost') return { farArm: [], farLeg: legs, trunk: [H.neck, T.outline, H.skull].map((p) => path(p, tone)), nearLeg: [], nearArm: arms };
-  const loaded = ['near', 'far', 'over'].some((s) => told.load?.[s]?.length);
-  const strokes = told.motion && loaded ? sides.flatMap((s) => wake((t) => told.motion.at(t)[s].wrist, told.motion.sec)) : [];
   const s = (list, w, peak) => ink(list.map((q) => T.at(...q)), w, peak);
   const both = (list, w, peak) => [1, -1].map((o) => s(list.map(([v, x, u]) => [v, x * o, u]), w, peak));
   return {
@@ -194,7 +185,7 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
       path(brush(smooth(H.band, 5), () => 3), 'mood'),
       { k: 'circle', at: H.knot, r: 1.9, c: 'mood' },
     ],
-    nearLeg: strokes, nearArm: arms,
+    nearLeg: [], nearArm: arms,
   };
 }
 

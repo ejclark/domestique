@@ -11,7 +11,7 @@ export default {
     end: 'Tall, knees and hips straight, weight still on the chest.',
     out: 'Bend the knees with a flat back and stand the dumbbell on the floor. Do not drop it.',
   },
-  hold: { grip: 'cup' },
+  hold: { grip: 'wrap' },
   checks: [
     { at: [0, 1], measure: 'travel', min: -5, max: 5, aim: 1, guards: 'both', part: 'lower back',
       fault: 'the dumbbell swings out or in as you go down', why: 'Held close over the middle of the feet, it goes straight down and up. The distance is ours.',
