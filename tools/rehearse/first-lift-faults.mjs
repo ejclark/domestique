@@ -1,7 +1,8 @@
 /** What went wrong in a rehearsed workout, by arithmetic (first-lift.mjs): what was done against what was kept, and time with nothing to do. */
 
 /** Worst first. kept: his record is wrong. lost: sets or the workout gone. began: a set ran without him. deaf: a word did nothing. hand: he had to walk over. wait: nothing to do and nobody says so. gap: a word fell between two sessions of the microphone, which Chrome does by itself. warm: a warm-up's count, which nothing is planned from. */
-export const RANK = ['lost', 'kept', 'note', 'stuck', 'began', 'hand', 'deaf', 'wait', 'page', 'gap', 'warm'];
+/** down: weights over them and no word on how to get them down. arm: the side changes and nobody says so, or too soon. twice: a rest run out, and then another countdown. */
+export const RANK = ['lost', 'kept', 'down', 'arm', 'note', 'stuck', 'began', 'hand', 'deaf', 'twice', 'wait', 'page', 'gap', 'warm'];
 
 const same = (a, b) => a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
@@ -32,6 +33,7 @@ export function faults(r, log) {
     add(l.tap ? 'hand' : /not ready|no rest/.test(l.what) ? 'began' : /without my workout/.test(l.what) ? 'lost' : 'kept', l.s, l.what);
   }
   for (const l of log) if (l.who === 'SAYS' && l.again) add(l.again === 'gap' ? 'gap' : 'deaf', l.s, `said again: “${l.what}”`);
+  for (const f of changeovers(log)) add(f.kind, f.s, f.what);
   const waits = waitsIn(log);
   for (const w of waits) add('wait', w.s, w.what);
   for (const n of lostNotes(r)) add('note', n.s, `“${n.said}” (${n.screen}) isn't in his notes`);
@@ -46,6 +48,34 @@ export function waitsIn(log, least = 20) {
   for (const l of log) {
     if (l.who === 'LIFTER' && l.what.startsWith('last rep')) from = l.s;
     else if (from !== null && ['COACH', 'SAYS', 'SCREEN'].includes(l.who)) { if (l.s - from >= least) out.push({ s: from, what: `${Math.round(l.s - from)} s after the last rep with nothing said or shown` }); from = null; }
+  }
+  return out;
+}
+
+/** The moments between lifting and resting (hunt.md R10 to R12), read from what was said and shown. @param {object[]} log */
+export function changeovers(log) {
+  const out = [];
+  const says = (from, sec, re) => log.some((l) => l.who === 'COACH' && l.s >= from - 1 && l.s <= from + sec && re.test(l.what));
+  const came = (l, re) => l.who === 'SCREEN' && l.came?.map((x) => re.exec(x)).find(Boolean);
+  let set = null; // { lift, lb, began }
+  let rest = null; // { at, sec }
+  for (const l of log) {
+    const begins = l.who === 'LIFTER' && /^set \d+ begins: (.*?), (?:warm|set).* at (\S+) lb/i.exec(l.what);
+    if (begins) {
+      if (rest?.sec && set && set.lift === begins[1] && set.lb === begins[2] && l.s - rest.at >= rest.sec - 1) {
+        const first = log.find((x) => x.s >= l.s && x.who === 'LIFTER' && x.what.startsWith('first rep'));
+        if (first && first.s - rest.at > rest.sec + 5) out.push({ kind: 'twice', s: l.s, what: `${begins[1]}: “rest ${rest.sec}” ran out, then ${Math.round(first.s - l.s)} s more of counting in` });
+      }
+      set = { lift: begins[1], lb: begins[2] };
+      rest = null;
+    }
+    if (l.who === 'SCREEN' && l.is === 'rest' && !rest) rest = { at: l.s, sec: 0 };
+    const told = rest && l.who === 'COACH' && /\bRest (\d+)\./.exec(l.what);
+    if (told) rest.sec = Number(told[1]);
+    if (came(l, /that's \d+/i) && /press/i.test(set?.lift ?? '') && !says(l.s, 6, /chest.*sit/i)) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
+    const other = came(l, /now the (.*?) · start in (\d+)/i);
+    if (other && !says(l.s, 4, new RegExp(other[1], 'i'))) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: over to the ${other[1]}, and nobody says so` });
+    if (other && Number(other[2]) < 18) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to put it down, walk round and kneel` });
   }
   return out;
 }

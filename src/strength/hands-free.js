@@ -1,0 +1,21 @@
+/**
+ * While the microphone works, the lift has the screen: a rest and a set show no buttons (Eric, Dec 25: "if we're going mostly
+ * for voice command, it's kind of strange"). The moment it can't hear, they are there, and stay. A touch, a mouse or a key
+ * brings them back for a while, over the picture and never moving it. "Options" lists what can be said, and goes by itself.
+ */
+
+/** How long buttons stay after a touch, and the list after "options", ms. Our own numbers. */
+export const NEAR_MS = 6000;
+export const LIST_MS = 9000;
+
+/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number}} o @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
+export function handsFree({ phase, hears, touchedAt, now }) {
+  const free = hears && (phase === 'set' || phase === 'rest');
+  return { free, buttons: !free || (touchedAt !== null && now - touchedAt < NEAR_MS) };
+}
+
+/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */
+export function canSay({ phase, counting = false, canFix = false }) {
+  if (phase === 'rest') return ['ready', 'more rest', 'show me how', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
+  return ['done', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
+}

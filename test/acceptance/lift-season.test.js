@@ -10,7 +10,7 @@ import { dayPlan, goEasy } from '../../src/strength/build-up.js';
 import { RepCount } from '../../src/strength/count.js';
 import { hardAreas } from '../../src/strength/limits.js';
 import { buildSteps } from '../../src/strength/planner.js';
-import { nextForWorkout, nextTime } from '../../src/strength/progression.js';
+import { liftUpdates, nextForWorkout, nextTime } from '../../src/strength/progression.js';
 import { summarize } from '../../src/strength/summary.js';
 import { finishLine, nextText, rirText, targetText } from '../../src/strength/words.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -98,4 +98,22 @@ test('Q: Saturday I did Monday\'s workout. Is it offered again on Sunday?', () =
   const sessions = ['u4a', 'l4a', null, 'u4b', 'l4b', 'u4a'].map((id, n) => id && { dayId: id, at: at(n), setsDone: 12, setsPlanned: 12 }).filter(Boolean);
   const next = nextUp({ days: 4, sessions, planAt: at(0), now: sunday });
   assert.notEqual(next.id, 'u4a');
+});
+
+test('Q: One step on a curl is a sixth heavier. Do I go up on one good day, and is one rep short a failure?', () => {
+  const curl = { ex: 'curl', low: 10, high: 15, reps: 15, sets: 2, weight: 15 };
+  const did = (reps, weight) => reps.map((n) => ({ reps: n, weight, rir: null }));
+  const once = nextTime(curl, did([15, 15], 15), kit);
+  assert.deepEqual([once.action, once.weight, once.why], ['hold', 15, 'again']);
+  assert.match(nextText(once, EXERCISES.curl), /once more and it goes up/);
+  const kept = liftUpdates({ items: [curl] }, [{ ex: 'curl', ...once }]).curl;
+  assert.equal(kept.last, 'again');
+  assert.deepEqual([nextTime({ ...curl, ...kept }, did([15, 15], 15), kit)].map((n) => [n.action, n.weight]), [['up', 17.5]]);
+  assert.equal(nextTime({ ...curl, last: 'again' }, did([15, 13], 15), kit).why, 'short', 'not twice running: it starts over');
+  const heavier = { ...curl, weight: 17.5, reps: 10, last: 'up' };
+  assert.deepEqual([nextTime(heavier, did([8, 7], 17.5), kit)].map((n) => [n.weight, n.why]), [[17.5, 'near']], 'two short on a new weight: a second go');
+  assert.equal(nextTime({ ...heavier, last: 'hold' }, did([8, 7], 17.5), kit).weight, 15, 'and only one');
+  assert.equal(nextTime(heavier, did([6, 5], 17.5), kit).weight, 15);
+  const bench = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 20 };
+  assert.equal(nextTime(bench, did([12, 12, 12], 20), kit).action, 'up', 'the big lifts go up as before');
 });

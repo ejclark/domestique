@@ -14,6 +14,7 @@
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
 import { planSec } from './pace.js';
+import { atOwnPace } from './teach.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
@@ -152,7 +153,7 @@ export function programView(s) {
   const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
   const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
-  const minutesOf = (wk) => Math.round(planSec(buildSteps(wk, { superset: s.superset, kit: s.kit })) / 60); // the length the finish time is made of (pace.js), so the two always agree
+  const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now)) / 60); // the length the finish time is made of (pace.js), so the two always agree
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
   const w = s.short && !DAYS[pick].outside ? shortW : full;
@@ -272,7 +273,7 @@ export function liveView(v) {
     if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
-      screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
+      screen: 'rest', progress, left, label: v.toGoSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.toGoSec <= SOON_SEC, clock: clock(v.restLeftSec),
       why: restWhy(v.restSec, { warm: s.kind === 'warmup', pair: Boolean(s.pair) }),
       next: `Next: ${nextSetText(n)}`,
       ask, more: 'More rest', skip: 'Skip rest',

@@ -26,7 +26,7 @@ function heard(step) {
 
 test('Q: I lie on the bench and look at the ceiling. When do I start, and which rep am I on?', () => {
   assert.deepEqual(heard({ ex: 'db-bench', reps: 8 }), ['Go.', '1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']);
-  assert.deepEqual(heard({ ex: 'row', reps: 3, side: true }), ['Go.', '1.', '2.', '3.', 'Other side.', 'Go.', '1.', '2.', '3.']);
+  assert.deepEqual(heard({ ex: 'row', reps: 3, side: true }), ['Go.', '1.', '2.', '3.', 'Go.', '1.', '2.', '3.'], 'what to do between the arms comes after the number: lift-changeover.test.js');
   assert.deepEqual(heard({ ex: 'goblet-squat', reps: 8 }), [], 'standing up I can see it');
   for (const ex of OUT_OF_SIGHT) assert.ok(EXERCISES[ex], ex);
 });

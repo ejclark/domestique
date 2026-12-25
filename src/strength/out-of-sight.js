@@ -5,6 +5,10 @@
  * Every rep, not only the last three: the count can't see anyone. Heard from the first rep, it is a pace to keep and a gap shows
  * by rep two. "Three more" after half a minute of quiet sounds sure and is off by as many reps as they have drifted.
  */
+import { moveFor } from './technique.js';
+import { WALK_ROUND } from './count.js';
+import { putsDown, DOWN_LINE } from './put-down.js';
+
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
 export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
@@ -12,7 +16,7 @@ export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 /** Said once a workout, before the first of them. */
 export const FOLLOW_LINE = 'Follow my count.';
 /** The set is counted through and nobody has said done for this long: asked once (six seconds put the weight down). */
-export const DONE_SEC = 12;
+export const DONE_SEC = 20;
 
 /**
  * What the count says out loud as it moves on, '' for nothing. The 3, 2, 1 before it are ticks.
@@ -21,7 +25,20 @@ export const DONE_SEC = 12;
  */
 export function countSay(v, was, ex) {
   if (!was || !OUT_OF_SIGHT.has(ex)) return '';
-  if (v.state === 'switch' && was.state !== 'switch') return 'Other side.';
   if (v.state === 'follow' && was.state === 'lead') return 'Go.';
   return ['follow', 'finished'].includes(v.state) && v.n > was.n ? `${v.n}.` : '';
+}
+
+/**
+ * What the coach says when a side or a set is counted through, after the last number and never lost under it (buddy.js after):
+ * how the weights come down, or which arm is next. '' for nothing.
+ * @param {{state: string}} v @param {{state: string}|null} was the view before it @param {{ex: string}} step @returns {string}
+ */
+export function sayAfter(v, was, { ex }) {
+  if (!was || v.state === was.state) return '';
+  if (v.state === 'finished' && putsDown(ex)) return DOWN_LINE;
+  if (v.state !== 'switch' || !OUT_OF_SIGHT.has(ex)) return '';
+  if (!WALK_ROUND.has(ex)) return 'Other side.';
+  const side = moveFor(ex)?.sides?.[1];
+  return `Set it down. Now ${side ? `your ${side}` : 'the other arm'}, from the other side.`;
 }
