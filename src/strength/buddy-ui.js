@@ -17,10 +17,10 @@ const $ = (id) => document.getElementById(id);
 
 /** On the start screen: is it on, and what is missing. @param {{on: boolean, key: boolean, ears: boolean}} o */
 export function pickLine({ on, key, ears }) {
-  if (!ears) return { title: "Gym buddy can't listen here", sub: 'This browser has no speech recognition. Chrome on your phone does.', tone: 'off' };
-  if (!on) return { title: 'Gym buddy off', sub: 'Buttons only. Tap to turn the buddy on.', tone: 'off' };
-  if (!key) return { title: 'Gym buddy on, but it can\'t chat', sub: "No Claude key on this phone. It still runs your sets and keeps your feedback. Add the key on the ride page: Preflight, Coach's voice.", tone: 'warn' };
-  return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
+  if (!ears) return { title: "Gym buddy can't listen here", sub: 'This browser cannot turn speech into words. Chrome can. The buttons work.', tone: 'off' };
+  if (!on) return { title: 'Gym buddy off', sub: 'Buttons only. Tap to turn on.', tone: 'off' };
+  if (!key) return { title: 'Gym buddy on, but it can\'t chat', sub: "No Claude key on this device. It still runs your sets. Add the key on the ride page: Preflight, Coach's voice.", tone: 'warn' };
+  return { title: 'Gym buddy on', sub: 'Runs your sets by voice. Tap to turn off.', tone: 'on' };
 }
 
 /** After the workout the coach asks what should change: the button that says nothing should. */

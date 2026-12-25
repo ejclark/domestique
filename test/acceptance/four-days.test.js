@@ -140,8 +140,8 @@ test('Q: "It asks what got in the way." Once, about the latest missed day, one t
   const miss = missedDay(see(1));
   assert.deepEqual(miss, { day: MON, id: 'u4a', to: dayAt(MON, 1) });
   const w = missWords(miss, at(1));
-  assert.equal(w.title, "Monday's Upper 1 didn't happen. What got in the way?");
-  assert.equal(w.sub, 'Upper 1 moves to today. The rest of the week makes room.');
+  assert.equal(w.title, "Monday's Upper 1 didn't happen.");
+  assert.equal(w.sub, 'It moves to today, and the week follows. What got in the way?');
   assert.equal(missedDay(see(0)), null, 'not on the day itself');
   assert.equal(missedDay(see(1, [], { misses: [{ day: isoOf(MON), why: 'time', at: at(1) }] })), null);
   assert.equal(missedDay(see(2, [did('u4a', 1)])), null, 'back at it: not brought up again');
@@ -150,7 +150,7 @@ test('Q: "It asks what got in the way." Once, about the latest missed day, one t
   const full = [did('u4b', 3), did('l4a', 1), did('u4a', 0)];
   const late = missedDay(see(7, full)); // Friday's slid to Saturday, then Sunday, and never happened
   assert.deepEqual(late, { day: dayAt(MON, 6), id: 'l4b', to: null });
-  assert.equal(missWords(late, at(7)).sub, 'No open day left this week, so on to the next workout.');
+  assert.equal(missWords(late, at(7)).sub, 'No open day left this week, so on to the next workout. What got in the way?');
 });
 
 test('Q: "Again?" The same reason twice in four weeks works on the cause; a different one does not', () => {
@@ -216,9 +216,10 @@ test('Q: "I missed a day" on the start screen: Start stays first, one question u
   assert.equal(vm.note.kind, 'miss');
   const text = toText(vm);
   assert.ok(text.indexOf('[Big button] Start Upper 1') < text.indexOf('[Note]'));
-  assert.match(text, /\[Slept badly\] \[No time\] \[Sore or hurt\] \[Couldn't get going\] \[I did it anyway\]/);
+  assert.match(text, /\[Slept badly\] \[No time\] \[Sore or hurt\] \[Couldn't get going\] \[I did it, mark it done\] \[Skip the question\]/);
   const after = pick(1, [], { misses: [{ day: isoOf(MON), why: 'time', at: at(1) }] }).note;
   assert.deepEqual([after.kind, after.options.length], ['answer', 0]);
+  assert.equal(pick(1, [], { misses: [{ day: isoOf(MON), why: 'skip', at: at(1) }] }).note, null, 'skipped: gone, and nothing said back');
   assert.equal(pick(1, [], { days: 3 }).note, null, 'three days keep no calendar');
 });
 
@@ -249,10 +250,11 @@ test('what an outside read of the code found: each stays fixed', () => {
 
 test('Q: "Do I have to lift today?" With nothing due it says so, and Start steps back to "early"', () => {
   const full = [did('l4a', 1), did('u4a', 0)];
-  assert.deepEqual([pick(2, full).today.none, pick(2, full).start], ['No workout today.', 'Start Upper 2 early']);
-  assert.deepEqual([pick(1, full).today.none, pick(1, full).start], ['Done for today. This one is for Thursday.', 'Start Upper 2 early']);
-  assert.deepEqual([pick(3, full).today.none, pick(3, full).start], ['', 'Start Upper 2']);
-  assert.equal(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.none, '');
+  const said = (vm) => [vm.today.rest?.word, vm.today.rest?.next, vm.start];
+  assert.deepEqual(said(pick(2, full)), ['Rest day', 'Next: Upper 2 tomorrow, about 30 min.', 'Start Upper 2 early']);
+  assert.deepEqual(said(pick(1, full)), ['Done', 'Next: Upper 2 on Thursday, about 30 min.', 'Start Upper 2 early']);
+  assert.deepEqual(said(pick(3, full)), [undefined, undefined, 'Start Upper 2']);
+  assert.equal(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.rest, null);
 });
 
 test('the edges the bug planter found loose', () => {
