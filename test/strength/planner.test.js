@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
-import { resolveDay } from '../../src/strength/program.js';
+import { DAYS, resolveDay } from '../../src/strength/program.js';
 import { buildSteps, estimates, estimateSec, TIMING, groups, restText } from '../../src/strength/planner.js';
 
 const kit = DEFAULT_KIT;
@@ -86,4 +86,20 @@ test('rest words for the plain list', () => {
   assert.equal(pair('cs-row', 20, 'lateral-raise', 5, { ...kit, lightdb: false }), 'rest 25 s between, 75 s after each pair');
   assert.equal(restText([1], true), 'rest 90 s between sets');
   assert.equal(restText([1, 2], false), 'rest 90 s between sets');
+});
+
+test('a short day: a small lift done alone rests a minute between its sets; big lifts, pairs, the way to another lift and other days rest as before', () => {
+  const small = { ex: 'curl', sets: 3, low: 10, high: 12, reps: 10, weight: 10 };
+  const big = { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 };
+  const rests = (w, o = {}) => buildSteps(w, { kit: DEFAULT_KIT, warmup: false, ...o }).map((s) => s.restSec);
+  assert.deepEqual(rests({ brisk: true, items: [small, big] }), [60, 60, 90, 90, 0]);
+  assert.deepEqual(rests({ items: [small, big] }), [90, 90, 90, 90, 0]);
+  assert.deepEqual(rests({ brisk: true, items: [small, big, small] }, { superset: true }).slice(-3), [60, 60, 0], 'the one left without a partner');
+  assert.deepEqual(rests({ brisk: true, items: [small, big, small] }, { superset: true }).slice(0, -3), rests({ items: [small, big, small] }, { superset: true }).slice(0, -3), 'the pair is the same');
+});
+
+test('the four short days are brisk, and no other day is', () => {
+  assert.deepEqual(Object.values(DAYS).filter((d) => d.brisk).map((d) => d.id), ['u4a', 'l4a', 'u4b', 'l4b']);
+  assert.equal(resolveDay('u4a', { kit: DEFAULT_KIT }).brisk, true, 'and it reaches the workout');
+  assert.equal(resolveDay('easy', { kit: DEFAULT_KIT }).brisk, undefined);
 });

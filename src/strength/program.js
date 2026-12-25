@@ -61,24 +61,25 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
-  // Four short days (about 35 minutes each): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for. Curls and rows are palms facing or palms up. A pair
+  // Four short days (about 35 minutes each): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for.
+  // brisk: a small lift done alone rests a minute between its sets (planner.js). Curls and rows are palms facing or palms up. A pair
   // never moves the bench: flat all of the bench day and the hips day, two notches along the way on the incline day, the leg attachment on the thigh day only.
-  u4a: { id: 'u4a', name: 'Bench and rows', focus: 'Chest, back, arms', items: [
+  u4a: { id: 'u4a', name: 'Bench and rows', focus: 'Chest, back, arms', brisk: true, items: [
     S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
     S('close-press', 4, 10, 12, 12.5), S('hammer-curl', 4, 10, 12, 12.5),
     S('lateral-raise', 3, 12, 20, 5),
   ] },
-  l4a: { id: 'l4a', name: 'Thighs and calves', focus: 'Split squat, leg curl and extension', items: [
+  l4a: { id: 'l4a', name: 'Thighs and calves', focus: 'Split squat, leg curl and extension', brisk: true, items: [
     S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5, { alt: 'sl-rdl' }),
     S('rdl', 3, 8, 12, 15), S('leg-extension', 3, 12, 15, 10),
     S('calf-raise', 3, 10, 15, 20),
   ] },
-  u4b: { id: 'u4b', name: 'Incline and curls', focus: 'Incline press, curls, back', items: [
+  u4b: { id: 'u4b', name: 'Incline and curls', focus: 'Incline press, curls, back', brisk: true, items: [
     S('incline-press', 4, 8, 12, 15), S('curl', 4, 10, 12, 12.5),
     S('cs-row', 4, 8, 12, 20), S('lateral-raise', 3, 12, 20, 5, { keep: true }), // the bench day's swaps; one side at a time twice a week is too long
     S('triceps', 3, 10, 15, 8), S('band-pull-apart', 2, 15, 20, 1),
   ] },
-  l4b: { id: 'l4b', name: 'Hips and core', focus: 'Hip thrust, squat, core', items: [
+  l4b: { id: 'l4b', name: 'Hips and core', focus: 'Hip thrust, squat, core', brisk: true, items: [
     S('db-hip-thrust', 4, 8, 12, 25), S('calf-raise', 2, 10, 15, 20),
     S('db-squat', 3, 8, 12, 15), S('reverse-crunch', 3, 8, 15, 0),
     S('sl-rdl', 3, 10, 12, 15),
@@ -239,7 +240,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
     if (start != null && ex !== slot.ex) base.weight = start;
     return withNumbers(base, day, { kit, lifts, told, fresh });
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit);
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */
@@ -311,7 +312,7 @@ export const SHORT_MIN = 25;
 export function fitMinutes(workout, minutes, kit) {
   let items = workout.items.slice();
   const dropped = [];
-  const fits = (its) => estimates({ items: its }, kit).superset <= minutes;
+  const fits = (its) => estimates({ brisk: workout.brisk, items: its }, kit).superset <= minutes;
   const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
     if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes

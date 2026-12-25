@@ -62,8 +62,8 @@ test('a row counts half a set for biceps', () => {
   assert.deepEqual(weeklySets([{ items: [{ ex: 'row', sets: 3 }] }]), { back: 3, biceps: 1.5, 'rear-delts': 1.5 });
 });
 
-test('session length with supersets: 3 days about 37 to 41 min, 4 days 30 to 35, 2 days 45 to 50', () => {
-  const band = { 3: [35, 41], 4: [30, 35], 2: [44, 50] };
+test('session length with supersets: 3 days about 37 to 41 min, 4 days 29 to 35, 2 days 45 to 50', () => {
+  const band = { 3: [35, 41], 4: [29, 35], 2: [44, 50] };
   for (const n of [2, 3, 4]) {
     for (const w of week(n)) {
       const m = estimates(w, kit).superset;

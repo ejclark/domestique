@@ -15,13 +15,13 @@ const buttons = () => $('note-options').children;
 const on = (n, h = 7) => { mock.timers.setTime(new Date(2026, 11, n, h).getTime()); $('superset').checked = true; $('superset').change(); };
 
 test('the phone opens on four days from Monday, his weights and last lift intact, with the way back in reach', () => {
-  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 29 min', 'the first week, with fewer sets');
+  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 28 min', 'the first week, with fewer sets');
   assert.match($('lead').textContent, /Dumbbell bench press3 × 8-12 \(aim 9\) · 25 lb each hand/);
   assert.match($('note-title').textContent, /four short days/);
   assert.match($('build-up').textContent, /^Week 1 of 2, lighter on purpose/);
   $('ease').checked = false;
   $('ease').change();
-  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 43 min', 'all of it, one switch away; his bench is heavier than the row, so the dials turn');
+  assert.equal($('today-title').textContent, 'Monday · Bench and rows · about 42 min', 'all of it, one switch away; his bench is heavier than the row, so the dials turn');
   assert.equal($('build-up').textContent, '');
   assert.equal(kept().ease, false);
   $('ease').checked = true;
@@ -37,7 +37,7 @@ test('the phone opens on four days from Monday, his weights and last lift intact
 
 test('Tuesday, after a missed Monday: one tap answers, the strip shows where it went, and the same reason twice works on the cause', () => {
   on(29);
-  assert.equal($('today-title').textContent, 'Today · Bench and rows · about 29 min', 'the first week, with fewer sets');
+  assert.equal($('today-title').textContent, 'Today · Bench and rows · about 28 min', 'the first week, with fewer sets');
   assert.deepEqual($('strip').children.map((c) => c.dataset.state), ['plan', 'plan', 'plan', 'plan', 'open', 'open', 'plan'], 'from today on');
   assert.deepEqual($('strip').children.map((c) => c.textContent), ['TodayBench', 'WedThighs', 'ThuIncline', 'FriHips', 'Satoff', 'Sunoff', 'MonBench']);
   assert.match($('note-title').textContent, /Bench and rows didn't happen on Monday/);
