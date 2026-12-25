@@ -32,7 +32,7 @@ async function liveSha() {
 }
 
 /** That version's files, in a folder of their own. CI has one commit, so older ones are fetched. @returns {Promise<{sha: string, dir: string}>} */
-async function liveCheckout() {
+export async function liveCheckout() {
   const sha = await liveSha();
   const has = () => { try { git('cat-file', '-e', `${sha}^{commit}`); return true; } catch { return false; } };
   if (!has()) git('fetch', '--quiet', '--depth=60', 'origin', 'main');
