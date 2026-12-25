@@ -19,9 +19,9 @@ const legs = (front = leg(FRONT, 0, -1)) => ({ near: front, far: leg(BACK, 182, 
 const stance = (hip, lean, head, front) => { const p = { hip, lean, head, legs: legs(front) }; return { ...p, arms: hanging(p) }; };
 
 // the top of each rep (the true start): tall, front leg nearly straight, back foot on the pad
-const start = stance([102, 101.9], 5, -4);
+const start = stance([107, 100.4], 5, -4);
 // the front knee travels forward to about the middle of the foot (fine), heel flat
-const bottom = stance([98, 133.5], 20, -6); // shin tilted forward: the knee over the middle of the foot
+const bottom = stance([98.5, 133.5], 20, -6); // shin tilted forward: the knee over the middle of the foot
 const MIDFOOT = FRONT[0] + 6; // the middle of the front foot (heel 136, toes 155)
 // set-up step 1: dumbbells already in hand, standing tall where the front foot goes, back to the bench
 // set-up steps 1-2: out of the cradles to the floor by the feet, then squat down to pick them up (fix list r7)
