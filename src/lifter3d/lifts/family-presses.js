@@ -57,6 +57,8 @@ export function leaning(set, sunk = 0.012) {
     { bones: /root|pelvis|spine|shoulder|clavicle/, from: P.back.from, up: P.back.up, slide: P.seat.along, inside: on(P.back), sunk },
   ];
 }
+/** Sitting up on the seat, back off the pad. */
+export const seatedOn = (set, sunk) => leaning(set, sunk).slice(0, 1).map((r) => ({ ...r, slide: [0, 1, 0] }));
 /** What holds up a body flat on a bench (y its top) or on the floor (y 0): the lowest of his back and seat. */
 export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.012) => [{ bones: /root|pelvis|spine|shoulder|clavicle/, from: [0, y, 0], up: [0, 1, 0], inside: (p) => Math.abs(p[2]) < wide, sunk }];
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
@@ -66,3 +68,15 @@ export const breath = (k, push) => clamp(k) * (1 - 0.6 * push);
 /** How hard a press is at this moment: the way the elbow hangs outside the line of the weight. */
 export const levered = (s, side = 'L') => { const j = s.joints[side]; return clamp(Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / 0.235); };
 export { mix, facing };
+
+/**
+ * Both palms up under the top plate of one dumbbell standing on end, its handle down between thumbs and forefingers. The plate
+ * lies level on the outer halves of the palms all the way; they slope in to the handle like a funnel, which leaves the thumbs
+ * room under the plate. So the wrists are bent back with the arms up and nearly straight with the forearms level.
+ * cupWrist: a wrist from the middle of the plate's underside. The right hand lies a finger's half under the left.
+ */
+const [INWARD, SLOPE] = [rad(42), rad(24)]; // the fingers point this far inward of straight back; the palms slope this much
+const fingers = (s) => [Math.cos(INWARD), 0, -sign(s) * Math.sin(INWARD)], thumbs = (s) => [-Math.sin(INWARD), 0, -sign(s) * Math.cos(INWARD)];
+export const UNDER = 0.007;
+export const cupWrist = (s) => add(mul(add(mul(fingers(s), 0.085), mul(thumbs(s), 0.046)), -1), [0, -0.041 - (s === 'R' ? UNDER : 0), 0]);
+export const cupHand = (s) => ({ handle: null, hand: { point: fingers(s), palm: add([0, Math.cos(SLOPE), 0], mul(thumbs(s), Math.sin(SLOPE))) }, curl: 0.04 });
