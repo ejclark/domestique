@@ -1,7 +1,7 @@
 /** Puts a lift's data on the rig: its pose at any moment, let down onto whatever holds him, with its clock. No page here. */
 import { solve } from '../rig.js';
 import { add, mul } from '../maths.js';
-import { liftClock, glow } from './kit.js';
+import { liftClock, glow, spin } from './kit.js';
 import { skinOf, gap } from './skin.js';
 
 /** Move a pose until his skin just touches a pad. Each rest slides the whole body along its own `slide` (default: the pad's up). */
@@ -24,11 +24,13 @@ export function settleOn(body, rests) {
 /**
  * A lift ready to run on a body: at(sec) -> { k, push, solved, load }, or by(k).
  * The rest is found once a moment and kept, so hips that must stay put do.
+ * A lift done across the bench is written facing -x like any other and says `turned: { by, at }`: the whole of him is turned last.
  */
 export function perform(lift, body) {
+  const stand = (pose) => solve(body.rig, lift.turned ? spin(pose, lift.turned.by, lift.turned.at) : pose);
   const clock = liftClock(lift.beat, lift.starts), rests = typeof lift.rest === 'function' ? lift.rest(body) : lift.rest, down = rests ? settleOn(body, rests) : (pose) => ({ pose, solved: solve(body.rig, pose) });
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
-  const by = (k, push = 0) => { const pose = lift.pose(k, { push, body }); return first ? solve(body.rig, { ...pose, hips: first }) : down(pose).solved; };
+  const by = (k, push = 0) => { const pose = lift.pose(k, { push, body }); return first ? stand({ ...pose, hips: first }) : rests ? (lift.turned ? stand(down(pose).pose) : down(pose).solved) : stand(pose); };
   const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
   return { clock, by, at, total: clock.total };
 }

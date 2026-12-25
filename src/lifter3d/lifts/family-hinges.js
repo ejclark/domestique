@@ -2,7 +2,9 @@
  * What every standing hinge shares: the hips travel back over the heels on nearly still knees, the trunk tips as one
  * piece, and the arms hang from the shoulders like ropes with the weight kept just off the front of the legs.
  */
-import { solve } from '../rig.js';
+import { solve, reach } from '../rig.js';
+import { slerp, swing, NONE, between } from '../maths.js';
+import { BENCH } from '../bench.js';
 import { skinOf } from './skin.js';
 import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
 
@@ -52,13 +54,13 @@ export const offBar = (p, { at, axis }) => { const v = sub(p, at), n = unit(axis
 const found = new WeakMap();
 /**
  * How far in front of the leg's middle line the weight has to hang to slide `gap` metres off this body's own skin, for every
- * moment of the rep. Worked out once a body: pose(k, clear) is the lift with that much room, far(point, solved) how far skin is from the weight.
+ * moment of the rep. Worked out once a body: pose(k, clear) is the lift with that much room, far(point, solved, k, clear) how far skin is from the weight.
  */
-export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 10 } = {}) {
+export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 10, from = -0.02, to = 0.2 } = {}) {
   if (!found.has(body)) found.set(body, {});
   const mine = found.get(body);
   if (!mine[id]) {
-    const skin = skinOf(body, bones, { every: 3 }), at = (k) => { let lo = -0.02, hi = 0.2; for (let n = 0; n < 9; n++) { const c = (lo + hi) / 2, s = solve(body.rig, pose(k, c)); let near = 1; for (const p of skin.at(s)) near = Math.min(near, far(p, s)); if (near < gap) lo = c; else hi = c; } return hi; };
+    const skin = skinOf(body, bones, { every: 3 }), at = (k) => { let lo = from, hi = to; for (let n = 0; n < 9; n++) { const c = (lo + hi) / 2, s = solve(body.rig, pose(k, c)); let near = 1; for (const p of skin.at(s)) near = Math.min(near, far(p, s, k, c)); if (near < gap) lo = c; else hi = c; } return hi; };
     const raw = Array.from({ length: steps + 1 }, (_, i) => at(i / steps)), g = (i) => raw[clamp(i, 0, steps)];
     mine[id] = raw.map((v, i) => Math.max(v, (g(i - 1) + 2 * v + g(i + 1)) / 4)); // a hand's path has no corners in it
   }
@@ -72,5 +74,39 @@ export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 1
  */
 export function onHip(s, hips, pelvis, { at = [0.2, 0.085, -0.035], elbow = [0.75, 0.1, -0.75] } = {}) {
   const o = sign(s), W = (v) => turn(pelvis, [o * v[0], v[1], v[2]]);
-  return { wrist: add(hips, W(at)), pole: W(elbow), ...openHand(W([-0.32, -0.42, 0.85]), W([-0.94, -0.05, -0.34]), 0.35) };
+  return { wrist: add(hips, W(at)), pole: W(elbow), ...openHand(W([-0.4, -0.4, 0.82]), W([-0.9, -0.05, -0.42]), 0.35) };
 }
+
+/** The near long edge of a pad he lies across, in his own terms (he faces -x, his head beyond the pad), and how that is turned to the bench as it stands. */
+export const EDGE = [-BENCH.wide / 2, BENCH.top];
+export const ACROSS = { by: 90, at: [0.225, -0.225] }; // his middle ends up 45 cm up the back pad, his left side toward the head end
+const backs = new WeakMap();
+/** Where his back is on the edge: the height, standing, of the bit of back that stays on the corner of the pad. */
+const ON_EDGE = 1.2;
+/**
+ * Put a pose's trunk on the bench: the same bit of his back stays over the pad's edge all rep, so it turns there and never slides,
+ * and he is let down until his skin rests on the pad. Answers the middle of the hips and where the shoulders are.
+ */
+export function backOnEdge(body, { pelvis, chest, curve, blades }, { at = ON_EDGE, sunk = 0.012 } = {}) {
+  if (!backs.has(body)) backs.set(body, { back: skinOf(body, /spine|shoulder01|clavicle|root/, { every: 2, keep: (x, y, z) => z < -0.01 }), line: skinOf(body, /spine/, { every: 1, keep: (x, y, z) => z < -0.05 && Math.abs(y - at) < 0.02 && Math.abs(x) < 0.09 }) });
+  const { back, line } = backs.get(body), up = [0, 1, 0], arm = { wrist: (S) => add(S, [-0.4, 0, 0]), pole: [0, -1, 0] }, leg = { ankle: [-1, 0, 0], pole: up, foot: [0, 0, 0, 1] };
+  const s = solve(body.rig, { hips: [0, 0, 0], pelvis, chest, curve, blades, arms: { L: arm, R: arm }, legs: { L: leg, R: leg } });
+  const spots = line.at(s), x = EDGE[0] - spots.reduce((a, p) => a + p[0], 0) / spots.length;
+  let low = Infinity; for (const p of back.at(s)) if (p[0] + x > EDGE[0] && p[0] + x < EDGE[0] + BENCH.wide && Math.abs(p[2]) < 0.3) low = Math.min(low, p[1]);
+  const hips = [x, EDGE[1] - low - sunk, 0]; return { hips, shoulders: { L: add(s.joints.L.shoulder, hips), R: add(s.joints.R.shoulder, hips) } };
+}
+/**
+ * A hand laid on something: `on` is where the root of its fingers goes (or a function of which way the palm ends up facing, for a round thing), fingers along `point`, palm facing `palm`. The wrist gives
+ * only so far (`most` degrees), so where the forearm comes in too steep the fingers follow the forearm. S is the shoulder.
+ */
+export function layHand(rig, s, S, on, point, palm, pole, { curl = 0.3, skin = 0.0165, most = 28 } = {}) {
+  const { arm, hand } = rig[s], span = dot(hand.hold, hand.point); let p = unit(point), wrist, n;
+  for (let i = 0; i < 6; i++) {
+    n = unit(sub(palm, mul(p, dot(palm, p)))); wrist = sub(typeof on === 'function' ? on(n) : on, add(mul(p, span), mul(n, skin)));
+    const E = reach(S, wrist, pole, arm.l1, arm.l2), fore = unit(sub(E.end, E.mid)), bend = between(fore, unit(point));
+    p = turn(slerp(NONE, swing(fore, unit(point)), Math.min(1, most / Math.max(bend, 1))), fore);
+  }
+  return { wrist, pole, ...openHand(p, n, curl) };
+}
+/** Where something that lies on his hips is: `at` in the pelvis's own terms (o to his left, u up him, f out of the belly). The first bone is the pelvis. */
+export const onPelvis = (solved, [o, u, f]) => add(solved.joints.hips, turn(solved.bones[0].q, [o, u, f]));

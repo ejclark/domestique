@@ -11,7 +11,7 @@ function pose(k, clear, push = 0) {
     R: legTo('R', onBall('R', 0.195, KICK, 32, { toes: 6, height: 0.03 }), { apart: 0.12 }),
   };
   const arms = {
-    L: onHip('L', hips, pelvis, { elbow: [0.8, 0.1, mix(-0.75, -0.6, k)] }),
+    L: onHip('L', hips, pelvis, { elbow: [0.8, 0.1, mix(-0.75, -0.67, k)] }),
     R: rope('R', (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: mix(0.08, -0.015, smooth(0, 0.7, k)), pole: [0.9, 0, 0.5], handle: [0.1, 0, 1] }),
   };
   return { hips, pelvis, chest, head, blades: { back: mix(9, 3, k), up: mix(-6, -4, k) }, arms, legs };
