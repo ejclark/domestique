@@ -17,7 +17,7 @@ const TITLE = `document.querySelector('#devices h1')?.textContent`;
 const RIDES = `import('./src/saved.js').then(({ records }) => records('ride').all())`;
 
 /** Before the page's scripts: where the home is, and Google's button as one that hands over a made-up card. */
-const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
+export const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
   globalThis.google = { accounts: { id: { initialize: (o) => { globalThis.gotCard = o.callback; }, renderButton: (at) => {
     const b = document.createElement('button'); b.id = 'google'; b.textContent = 'Sign in with Google'; b.onclick = () => gotCard({ credential: ${JSON.stringify(card)} }); at.append(b); } } } };`;
 

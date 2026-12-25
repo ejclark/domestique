@@ -23,6 +23,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
+        // an answer that isn't the file never takes the good copy's place, and while the host itself is down the copy answers
+        if (!res.ok) return res.status >= 500 ? caches.match(e.request).then((kept) => kept ?? res) : res;
         const copy = res.clone();
         e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {})); // or the phone may stop the worker with a file half stored
         return res;
