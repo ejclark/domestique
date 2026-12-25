@@ -7,4 +7,10 @@ export const EVERY = {
     { say: 'Lower slower than you lift', src: ['squat-assessment'] },
     { say: 'Breathe out as you lift', src: ['ace-squat', 'ace-chest-press'] },
   ],
+  /** What fits behind any lift's "tell me more". */
+  more: { say: 'If you have to swing, twist or lean to finish a rep, go lighter.', src: ['nsca-lifts', 'ace-one-arm-row'] },
+  /** By piece of kit (library.js kit): said before the first lift of the day that uses it. */
+  gear: {
+    bands: { say: 'Check the band for cuts', src: ['ace-band-use', 'band-eye-injuries'] },
+  },
 };

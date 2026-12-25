@@ -4,7 +4,8 @@
  * weight, and two sentences for "tell me more". Data only; no screen.
  *
  * Three layers. A line lives in the highest one where it is true:
- *   every.js   every lift: `lines`, said once a workout at most
+ *   every.js   every lift: `lines`, said once a workout at most; `more`, for
+ *              behind any "tell me more"; `gear`, by piece of kit
  *   families   lifts that move the same way: `cues` a lift takes when it
  *              has none of its own for that role
  *   lifts      one lift
@@ -28,6 +29,7 @@
  *   ('setup', 'setup-1', ...). One still a moment.
  */
 import { moveFor } from '../technique.js';
+import { EXERCISES } from '../library.js';
 import { farCard, backCard, isSetup, setupCards } from '../card.js';
 import { SHARED_SOURCES } from './sources.js';
 import { EVERY } from './every.js';
@@ -74,7 +76,7 @@ export function holdAt(at) {
 /**
  * A lift's teaching, ready to show and say, or null when it has none.
  * cues come in ROLES order, stills in the order of the rep; a still that
- * a cue speaks for carries its role.
+ * a cue speaks for carries its role. gear: what to check on this kit first.
  * @param {string} id
  */
 export function teachingFor(id) {
@@ -89,5 +91,10 @@ export function teachingFor(id) {
   const stills = [...cues, ...(lift.also ? [{ role: null, ...lift.also }] : [])]
     .map(({ at, say, role }) => ({ at, say, role, picture: pictureAt(move, at), hold: holdAt(at) }))
     .sort((a, b) => order(move, a.at) - order(move, b.at));
-  return { id, family: lift.family, grip: lift.grip, cues, stills, first: cues.find((c) => c.role === lift.first), more: lift.more };
+  return {
+    id, family: lift.family, grip: lift.grip, cues, stills,
+    first: cues.find((c) => c.role === lift.first),
+    more: lift.more,
+    gear: EXERCISES[id].kit.flatMap((k) => EVERY.gear[k]?.say ?? []),
+  };
 }
