@@ -37,10 +37,10 @@ export const GRIPS = {
   ...of('in', ['band-row', 'band-lateral-raise', 'face-pull'], { band: true }),
   ...of('cup', ['goblet-squat']),
   ...of('cup', ['triceps'], { tuck: true }),
-  ...of('flat', ['push-up', 'glute-bridge', 'db-hip-thrust']),
+  ...of('flat', ['push-up', 'glute-bridge', 'db-hip-thrust', 'reverse-crunch']),
   ...of('hold', ['leg-extension'], { tuck: true }),
   ...of('hold', ['leg-curl']),
-  ...of('open', ['bodyweight-squat', 'calf-raise-bw']),
+  ...of('open', ['bodyweight-squat', 'calf-raise-bw', 'dead-bug']),
 };
 
 /** A lift's grip: { grip, bar?, band? } (nothing known: an open hand). */

@@ -2,7 +2,7 @@
  * Which look the lifting figure wears, everywhere at once. This one line is
  * the switch: 'flat' (the plain figure) or 'ink' (figure-ink.js).
  */
-export const LOOK = 'flat';
+export const LOOK = 'ink';
 
 import { wear } from './figure.js';
 import { inkSkin } from './figure-ink.js';
