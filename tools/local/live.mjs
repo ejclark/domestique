@@ -135,7 +135,7 @@ function gymPage({ root, at, tweaks }) {
   const files = readdirSync(join(root, dir, 'lifts')).filter((f) => f.endsWith('.js')).map((f) => `${dir}/lifts/${f}`);
   const id = plates ? 'db-bench' : at.lift.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^(dumbbell-)?bench-press$/, 'db-bench');
   if (id !== 'db-bench' && !files.includes(`${dir}/lifts/${id}.js`)) throw new Error(`the 3D lifter doesn't know ${at.lift}`);
-  const modules = Object.assign({}, ...['tools/lifter3d/lift-source.mjs', ...readdirSync(join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`), ...files].map((f) => modulesOf(root, f)));
+  const modules = Object.assign({}, ...['tools/lifter3d/lift-source.mjs', 'src/strength/library.js', ...readdirSync(join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`), ...files].map((f) => modulesOf(root, f)));
   for (const [p, t] of Object.entries(modules)) modules[p] = t.replace(/(['"`])\/src\//g, '$1app/src/').replace(/import\(`\.\//g, `import(\`app/${dirname(p)}/`);
   const own3d = plates ? 'live-plates.js' : 'live-gym.js';
   modules[own3d] = readFileSync(join(HERE, own3d), 'utf8');

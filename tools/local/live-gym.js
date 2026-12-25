@@ -5,7 +5,7 @@
  *   camera: { round, up, near, side, high, turn }   degrees round him (0 his left side, 90 his front), degrees above level, how near
  *            (1.2: a fifth nearer), metres sideways and up, and degrees a second to go on turning
  *   first, second: { round, up, near, side, high }  the same for the places the camera swings to
- *   pace: 0.8    hold, go, back: seconds at a place, getting there, coming home    swing: false   the reps alone     words: false
+ *   pace: 0.8    hold, go, back: seconds at a place, getting there, coming home    swing: false   the reps alone     words: false     name: false
  *   freeze: 'top' | 'bottom' | 'first' | 'second' | a second in the clip, or false: run on
  *   lines: false | true | 'stay'   the line or angle to hold: none, each in its turn, or all of them all the time in the main view
  *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
@@ -17,15 +17,17 @@ import { swingClock, swingAt, camera, seatOf, PACE } from 'app/src/lifter3d/swin
 import { SPOTS, PLAIN } from 'app/src/lifter3d/spots.js';
 import { HOLD, holdTime } from 'app/src/lifter3d/hold.js';
 import { LIFTS } from 'app/src/lifter3d/lifts/index.js';
-import { drawMark } from 'app/src/lifter3d/marks.js';
+import * as Marks from 'app/src/lifter3d/marks.js';
+import { EXERCISES } from 'app/src/strength/library.js';
 import { LOOKS, LOOK } from 'app/src/lifter3d/looks.js';
 import * as T from 'app/src/lifter3d/vendor/three.js';
 import { liftFor } from 'app/tools/lifter3d/lift-source.mjs';
 
+const { drawMark, drawName } = Marks; // drawName: since Dec 25
 const spec = window.liveSpec;
 const born = performance.now();
 const PLACES = ['first', 'second'];
-const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, lines: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string', lb: 'number' };
+const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', name: 'boolean', freeze: null, lines: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string', lb: 'number' };
 const INSIDE = { camera: ['round', 'up', 'near', 'side', 'high', 'turn'], first: ['round', 'up', 'near', 'side', 'high'], second: ['round', 'up', 'near', 'side', 'high'], light: ['all', 'key', 'edge', 'fill'], line: ['text'], colors: ['skin', 'cloth', 'shoe', 'band', 'hair'] };
 const number = (c) => Number.parseInt(c.slice(1), 16);
 
@@ -96,6 +98,7 @@ function draw() {
   const cam = swingAt(m, home(), places(), solved);
   stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), held: lift.held });
   x.drawImage(gl, 0, 0, W, H);
+  if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name);
   if (m.said != null && now.words !== false) drawMark(x, W, H, stage.project, spots[m.spot].say[m.said].mark?.(solved, lift.gear(solved, m.rep)), m.line, m.show, lift.outline(solved, m.rep));
   if (now.lines === false || m.go > 0) return;
   const round = home().round;
