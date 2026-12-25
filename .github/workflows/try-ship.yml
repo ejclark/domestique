@@ -1,0 +1,22 @@
+# Temporary: proves the ship job's rule on GitHub itself. Removed in the next commit.
+name: try-ship
+on:
+  workflow_call:
+    inputs:
+      sha: { type: string, default: '' }
+      unit: { type: string, default: 'pass' }
+      e2e: { type: string, default: 'pass' }
+jobs:
+  unit:
+    if: ${{ !inputs.sha }}
+    runs-on: ubuntu-latest
+    steps: [{ run: '[ "${{ inputs.unit }}" = pass ]' }]
+  e2e:
+    if: ${{ !inputs.sha }}
+    runs-on: ubuntu-latest
+    steps: [{ run: '[ "${{ inputs.e2e }}" = pass ]' }]
+  ship:
+    if: ${{ !cancelled() && true && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success')) }}
+    needs: [unit, e2e]
+    runs-on: ubuntu-latest
+    steps: [{ run: 'echo would go live' }]
