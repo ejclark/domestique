@@ -12,12 +12,12 @@ import { repBox, PIC } from './card.js';
 const PRESSES = new Set(['db-bench', 'incline-press', 'close-press', 'floor-press']);
 export const putsDown = (ex) => PRESSES.has(ex);
 
-/** Said as the last number has been; short, because they do it while they hear it. */
-export const DOWN_LINE = 'Weights to your chest. Knees up. Sit up with them.';
+/** Said once the last number has been, one plain step at a time: they do it while they hear it. */
+export const DOWN_STEPS = ['Weights to your chest', 'Knees up, sit up'];
 /** Before a set that goes on until they stop: nobody can see when that is. */
-export const DOWN_FIRST = `When you stop: ${DOWN_LINE.charAt(0).toLowerCase()}${DOWN_LINE.slice(1)}`;
-/** Beside the count's last number, on the screen. */
-export const DOWN_LABEL = 'chest, knees up, sit up';
+export const DOWN_FIRST = 'When you stop: weights to your chest, then knees up, sit up.';
+/** The step to show so many seconds after the last rep: the one the figure is doing. */
+export const downStep = (sec) => DOWN_STEPS[sec < STEP_S ? 0 : 1];
 
 const ease = (x) => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, x))) / 2;
 

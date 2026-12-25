@@ -221,7 +221,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),
-    after: (text) => buddy?.after(text),
+    after: (lines) => buddy?.after(lines),
     /** "Not sure", by tap, to what they usually lift. */
     unsure: () => buddy?.checked('not sure'),
     view: () => buddy?.view() ?? null,

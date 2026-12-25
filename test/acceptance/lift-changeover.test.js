@@ -26,12 +26,11 @@ test('Q: My last rep is up and I’m on my back with a weight in each hand. How 
   for (const ex of PRESSES) {
     const v = new RepCount({ ex, reps: 2 }, { now: 0 }).view(400e3);
     const say = sayAfter(v, { state: 'follow', n: 2 }, step({ ex }));
-    assert.match(say, /chest.*knees.*sit/i, ex);
-    assert.ok(say.split(' ').length <= 14, `short enough to do while it is said: ${say}`);
-    assert.match(countLabel(v, step({ ex, reps: 2 })), /chest.*knees.*sit/i, 'and on the screen');
+    assert.deepEqual(say, ['Weights to your chest.', 'Knees up, sit up.'], `${ex}: one plain step at a time`);
+    assert.deepEqual([0, 1, 2, 9].map((s) => countLabel(v, step({ ex, reps: 2 }), s)), ['Weights to your chest', 'Weights to your chest', 'Knees up, sit up', 'Knees up, sit up'], 'and on the screen, the one the figure is doing');
   }
-  assert.equal(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step({ ex: 'curl' })), '', 'standing up there is nothing to say');
-  assert.equal(sayAfter({ state: 'finished', n: 10 }, { state: 'finished', n: 10 }, step()), '', 'said once a set');
+  assert.deepEqual(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step({ ex: 'curl' })), [], 'standing up there is nothing to say');
+  assert.deepEqual(sayAfter({ state: 'finished', n: 10 }, { state: 'finished', n: 10 }, step()), [], 'said once a set');
 });
 
 test('Q: An open set stops when I stop, and nobody can see that. Do I know the way out before it begins?', async () => {
@@ -52,8 +51,8 @@ test('Q: Is it said after the last number, and not lost under it?', async () => 
   await g.wait(60);
   g.b.beat('10.');
   g.b.after(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step()));
-  await g.wait(4);
-  assert.match(g.last(), /chest.*knees.*sit/i);
+  await g.wait(6);
+  assert.match(g.all(), /10\.[^]*Weights to your chest\.[^]*Knees up, sit up\./);
   await g.say('coach done');
   await g.wait(2);
   assert.equal(g.session.phase, 'rest', '“coach, done” over that line is mine, not its echo');
@@ -92,8 +91,8 @@ test('Q: I face the floor and row. Right arm done: what now, and have I time to 
   const c = new RepCount({ ex: 'row', reps: 3, side: true }, { now: 0 });
   const said = [];
   let was = null;
-  for (let t = 0; t < 200e3; t += 100) { const v = c.view(t); const s = sayAfter(v, was, step({ ex: 'row', side: true })); if (s) said.push(s); was = v; }
-  assert.deepEqual(said, ['Set it down. Now your left arm, from the other side.']);
+  for (let t = 0; t < 200e3; t += 100) { const v = c.view(t); const s = sayAfter(v, was, step({ ex: 'row', side: true })); said.push(...s); was = v; }
+  assert.deepEqual(said, ['Set it down.', 'Now your left arm, from the other side.']);
 });
 
 test('Q: Which arm does the picture row with?', async () => {

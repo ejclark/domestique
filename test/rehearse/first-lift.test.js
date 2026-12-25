@@ -30,7 +30,7 @@ test('the minutes add up, and only what goes past the rest it asked for counts a
 
 test('weights nobody says how to put down, a silent change of arm and a second countdown are each seen, and a good one is not', () => {
   const press = (say, first) => [
-    { s: 0, who: 'LIFTER', what: 'set 1 begins: Bench press, set 1, 10 at 20 lb' }, { s: 50, who: 'SCREEN', came: ["Set 1 of 3 · that's 10"], is: 'set' }, ...(say ? [{ s: 51, who: 'COACH', what: say }] : []),
+    { s: 0, who: 'LIFTER', what: 'set 1 begins: Bench press, set 1, 10 at 20 lb' }, { s: 50, who: 'SCREEN', came: ['Weights to your chest'], is: 'set' }, ...(say ? [{ s: 51, who: 'COACH', what: say }] : []),
     { s: 60, who: 'SCREEN', came: ['Rest'], is: 'rest' }, { s: 60, who: 'COACH', what: 'Rest 90.' }, { s: first - 15, who: 'LIFTER', what: 'set 2 begins: Bench press, set 2, 10 at 20 lb' }, { s: first, who: 'LIFTER', what: 'first rep' },
   ];
   const kinds = (log) => changeovers(log).map((f) => f.kind);

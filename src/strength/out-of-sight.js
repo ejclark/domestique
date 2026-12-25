@@ -7,7 +7,7 @@
  */
 import { moveFor } from './technique.js';
 import { WALK_ROUND } from './count.js';
-import { putsDown, DOWN_LINE } from './put-down.js';
+import { putsDown, DOWN_STEPS } from './put-down.js';
 
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
@@ -31,14 +31,14 @@ export function countSay(v, was, ex) {
 
 /**
  * What the coach says when a side or a set is counted through, after the last number and never lost under it (buddy.js after):
- * how the weights come down, or which arm is next. '' for nothing.
- * @param {{state: string}} v @param {{state: string}|null} was the view before it @param {{ex: string}} step @returns {string}
+ * how the weights come down, a line a step, or which arm is next. [] for nothing.
+ * @param {{state: string}} v @param {{state: string}|null} was the view before it @param {{ex: string}} step @returns {string[]}
  */
 export function sayAfter(v, was, { ex }) {
-  if (!was || v.state === was.state) return '';
-  if (v.state === 'finished' && putsDown(ex)) return DOWN_LINE;
-  if (v.state !== 'switch' || !OUT_OF_SIGHT.has(ex)) return '';
-  if (!WALK_ROUND.has(ex)) return 'Other side.';
+  if (!was || v.state === was.state) return [];
+  if (v.state === 'finished' && putsDown(ex)) return DOWN_STEPS.map((x) => `${x}.`);
+  if (v.state !== 'switch' || !OUT_OF_SIGHT.has(ex)) return [];
+  if (!WALK_ROUND.has(ex)) return ['Other side.'];
   const side = moveFor(ex)?.sides?.[1];
-  return `Set it down. Now ${side ? `your ${side}` : 'the other arm'}, from the other side.`;
+  return ['Set it down.', `Now ${side ? `your ${side}` : 'the other arm'}, from the other side.`];
 }

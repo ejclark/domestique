@@ -758,10 +758,10 @@ export class Buddy {
   }
 
   /** A side or the whole set is counted through: what to do with the weights now (out-of-sight.js sayAfter), once the number has been said. */
-  after(text) {
-    if (!text || this.mode === 'off' || this.hush || this.paused) return;
+  after(lines) {
+    if (this.mode === 'off' || this.hush || this.paused) return;
     const { i } = this.session;
-    this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
+    for (const text of lines) this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
   }
 
   /** The count is through and nobody has said done. */
