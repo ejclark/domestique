@@ -43,7 +43,7 @@ const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1
 export async function makeLive(canvas, ids, { quality = 'laptop' } = {}) {
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   stage.set({ bells: 'dial' });
-  for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial'); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
+  for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
   const home = (id, w, h, room) => { const l = lifts[id], key = [w, h, ...room].join(); if (!l.seats.has(key)) l.seats.set(key, fit(camera({ at: [0, 0.8, 0], tall: 2, ...(SPOTS[id] ?? PLAIN).main }), l.keep(), w / h, room)); return l.seats.get(key); };
   const turnTo = (ex, lb, fixed) => {

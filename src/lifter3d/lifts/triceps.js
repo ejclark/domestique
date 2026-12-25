@@ -1,4 +1,5 @@
 /** Overhead triceps extension, seated: one dumbbell on both palms, the forearms go down behind the head and come up again. */
+import { fingers } from './hands.js';
 import { SIDES, sign, add, sub, mul, mix, rad, clamp, turn, about } from './kit.js';
 import { footing, leaning, breath, facing, cupWrist, cupHand, UNDER } from './family-presses.js';
 
@@ -24,11 +25,12 @@ export default {
   pose(k, { push }) {
     const b = breath(k, push);
     return {
-      hips: HIPS, pelvis: facing(LEAN + 6), chest: facing(LEAN - 1 - 1.5 * b), head: facing(LEAN - 5 - b), blades: { back: 0, up: 16 },
+      hips: HIPS, pelvis: facing(LEAN + 6), chest: facing(LEAN - 1 - 1.5 * b), head: facing(LEAN - 5 - b), blades: { back: 0, up: 28 },
       arms: Object.fromEntries(SIDES.map((s) => [s, { wrist: (S, a) => arm(S, a, s, k).wrist, pole: (S, a) => { const p = arm(S, a, s, k); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); }, ...cupped(s, k) }])),
       legs: footing(-0.52),
     };
   },
+  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [30, 38, 22], near: 1, thumb: 0.2 }), solved), // up round the head of the weight: laid flat, the hands seemed to hold nothing
   sourced: [
     'Forearms stop about level, elbows near a right angle (triceps-overhead-growth, ace-overhead-triceps); elbows about shoulder width, upper arms still and by the ears (ace-overhead-triceps, hk-triceps).',
     'The dumbbell touches nothing behind the head (ace-overhead-triceps, arm-load-study).',

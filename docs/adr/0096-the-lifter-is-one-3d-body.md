@@ -33,5 +33,6 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
 
 ## Consequences
 - A page that shows him loads about 280 KB of body plus three.js, once. It has not been measured on a real phone.
-- The flat drawings stay until a lift's 3D version beats them with fresh readers.
+- The flat drawings stay until a lift's 3D version beats them with fresh readers. Dec 25: all 48 lifts are in 3D in a set and the rest before it, after
+  four fresh readers saw every one of them; the flat drawing is left for the how-to sheet, the body page, and devices that can't draw 3D.
 - A new muscle, a slimmer leg or other shorts is a change in one place for every lift.

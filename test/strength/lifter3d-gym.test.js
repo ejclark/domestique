@@ -80,7 +80,7 @@ test('a set with the light fixed pair shows that pair with its own number, not t
 /** Every lift's name, from the files. */
 const ids = () => readdirSync(new URL('../../src/lifter3d/lifts/', import.meta.url)).filter((f) => !/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f)).map((f) => f.slice(0, -3));
 /** Lifts whose dumbbell stands on end or hangs so that no level view shows its number: there the words under the name carry it. */
-const WORDS_ONLY = ['goblet-squat', 'triceps', 'kickback', 'db-bench', 'row', 'incline-press']; // the last three: a set is watched from where the working muscle shows best, and there the handles lie across the picture
+const WORDS_ONLY = ['goblet-squat', 'triceps', 'kickback', 'db-bench', 'row', 'incline-press', 'calf-raise', 'rfe-split-squat', 'rfe-1half']; // from the bench press on: a set is watched from where the working muscle, or the foot on the bench, shows best, and there the handles lie across the picture
 test('in the main view of every dumbbell lift the number on at least one weight can be read at some moment of the rep', async () => {
   const [{ loadLifts }, { perform }, { whereIs }, { readBody }, { camera }, { SPOTS, PLAIN }] = await Promise.all([import('../../src/lifter3d/lifts/index.js'), import('../../src/lifter3d/lifts/move.js'), import('../../src/lifter3d/lifts/where.js'), import('../../tools/lifter3d/body.mjs'), import('../../src/lifter3d/swing.js'), import('../../src/lifter3d/spots.js')]);
   const body = await readBody(), bad = [];

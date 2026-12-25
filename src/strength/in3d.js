@@ -5,14 +5,21 @@
  *
  *   IN_3D       the switch for everybody. In the address, for one page: ?lifter=3d, ?lifter=flat, and ?lifter=3d-any (3D however slow: for
  *               the checks, on machines with no graphics card)
- *   MOVED       the lifts that have been looked at beside their scene on the TV. Any other lift shows the flat figure.
+ *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
  *   prepare(ids)            load and warm up; again with other lifts: only what is new
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   undim()                 the workout is over: a light page is light again
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 export const IN_3D = true;
-export const MOVED = ['bodyweight-squat', 'curl', 'db-bench', 'incline-press', 'row'];
+export const MOVED = [
+  'split-squat', 'rfe-split-squat', 'rfe-1half', 'goblet-squat', 'db-squat', 'bodyweight-squat', 'reverse-lunge', 'leg-extension', 'leg-curl', 'calf-raise', 'calf-raise-bw',
+  'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
+  'db-bench', 'incline-press', 'close-press', 'floor-press', 'ez-floor-press', 'push-up', 'seated-ohp', 'ohp', 'ez-ohp',
+  'lateral-raise', 'lean-lateral-raise', 'band-lateral-raise', 'triceps', 'skull-crusher', 'kickback',
+  'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
+  'curl', 'hammer-curl', 'incline-curl', 'preacher-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl',
+];
 
 /** Slower than this for SLOW_FOR pictures in a row, on average, and the flat figure takes over, ms a picture: about 30 a second. */
 export const SLOW_MS = 1000 / 29;

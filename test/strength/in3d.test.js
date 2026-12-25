@@ -8,6 +8,13 @@ import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
 import { moveFor } from '../../src/strength/technique.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { loadLifts } from '../../src/lifter3d/lifts/index.js';
+import { perform } from '../../src/lifter3d/lifts/move.js';
+import { headUp } from '../../src/lifter3d/lifts/family-ways.js';
+import { camera } from '../../src/lifter3d/swing.js';
+import { turn } from '../../src/lifter3d/maths.js';
+import { readBody } from '../../tools/lifter3d/body.mjs';
 
 test('3D is on for the lifts that have moved, and one page can ask for it or against it', () => {
   assert.equal(IN_3D, true);
@@ -35,7 +42,23 @@ test('his rep starts, turns and ends when the count says, whichever end it start
 test('shown at any point of the rep, he is there, on the way out and on the way back', () => {
   for (const starts of ['top', 'bottom']) { const c = liftClock({}, starts), own = parts(starts, c.beat), k = (s) => c.at(s).k; for (let x = 0; x <= 1; x += 0.05) for (const back of [false, true]) { const s = secondAt(x, back, k, own); assert.ok(Math.abs(k(s) - x) < 0.01, `${starts} ${x} ${back}`); assert.equal(s > own[0] + own[1] / 2, back || x === 1 && s > own[0]); } }
 });
-test('only lifts with a scene of their own on the TV are moved', () => { for (const id of MOVED) assert.ok(SPOTS[id] && moveFor(id), id); });
+test('every lift in the library is done by the 3D lifter, each with a main view of its own, and his rep starts and ends where the app counts it', async () => {
+  const lifts = await loadLifts();
+  assert.deepEqual(Object.keys(EXERCISES).filter((id) => !MOVED.includes(id)), [], 'these still show the flat figure'); assert.deepEqual(MOVED.filter((id) => !SPOTS[id] || !lifts[id]), []);
+  for (const id of MOVED) {
+    const move = moveFor(id); if (!move) continue; // the two-dumbbell squat: ready here before it is in the library
+    assert.equal(lifts[id].starts ?? 'top', move.starts ?? 'top', `${id} starts at the other end`);
+    const { tempo, starts = 'top' } = move, c = id === 'db-bench' ? repClock() : liftClock({ ...lifts[id].beat, half: null }, starts), own = parts(starts, c.beat), app = parts(starts, { ...tempo, turn: 0.5, top: 0.5 }), at = (sec) => { const a = c.at(warp(sec, app, own)); return typeof a === 'number' ? a : a.k; };
+    assert.ok(at(0) < 0.02 && at(app[0]) > 0.98 && at(app[0] + app[1] - 1e-6) > 0.98 && at(app[0] + app[1] + app[2]) < 0.03, id);
+  }
+});
+test('from the main view of a set nobody lying on his back hangs upside down', async () => {
+  const lifts = await loadLifts(), body = await readBody();
+  for (const id of MOVED) {
+    const c = camera({ at: [0, 0.8, 0], tall: 2, ...SPOTS[id].main }), v = c.from.map((x, i) => x - c.to[i]), l = Math.hypot(...v), show = perform(lifts[id], body);
+    const s = show.by(0); if (turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6) assert.ok(headUp(v.map((x) => x / l), s) > -0.12, `${id}: ${headUp(v.map((x) => x / l), s).toFixed(2)}`);
+  }
+});
 test('a machine that would draw 3D with its processor is told apart before anything is fetched', () => {
   const card = (name) => () => ({ getContext: (kind, o) => { assert.equal(kind, 'webgl2'); assert.equal(o.failIfMajorPerformanceCaveat, true); return name && { getExtension: (x) => (x === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : { loseContext() {} }), getParameter: () => name }; } });
   assert.equal(noCard(card('ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)')), '');
