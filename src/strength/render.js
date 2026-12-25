@@ -294,7 +294,7 @@ export function techView(id, start = null) {
 }
 
 /** The end of a rest, when it is time to be back at the weights: as the ten-second call (session.js). */
-const SOON_SEC = 10;
+export const SOON_SEC = 10;
 
 /** The live screen, from Session.view(). */
 export function liveView(v) {

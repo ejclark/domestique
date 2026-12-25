@@ -62,70 +62,61 @@
   #live[data-screen="ready"] > .st-lift-ctl { margin: 0 0 8px; gap: 6px; align-self: end; grid-template-columns: minmax(0, 1fr); }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 44px; font-size: 15px; padding: 4px; }
 
-  /* A rest: the lifter stands where they stand in a set, as big (the set's own cell). What comes next is beside them on the left,
-     the clock small on the right, and under it one line: the point the figure is showing (ADR 0077) */
-  #live[data-screen="rest"]:not([hidden]) { --side: 160px; display: grid;
-    grid-template-columns: var(--side) minmax(0, 1fr) 84px 160px; /* arms held out wide pass between the two sides */
-    grid-template-rows: var(--head) auto auto auto auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "bar bar bar bar" "next . label label" "next . clock clock" "next . line line" "next . wait wait" "next . step step" ". . talk talk" "slot slot slot act" "ctl ctl ctl act"; }
-  #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
-  #live[data-screen="rest"] > :not(.st-stage, .st-bar, .st-track), #live[data-screen="rest"] > #rest > * { z-index: 1; }
-  .st-lift #live[data-screen="rest"] > .st-stage { grid-area: 2 / 1 / -1 / -1; }
-  .st-lift #live[data-screen="rest"][data-options="true"]:not([data-buttons="false"]) > .st-stage { grid-row: 2 / 8; }
-  #live[data-screen="rest"] > .st-label:not(:empty) { margin-top: 8px; justify-self: end; }
+  /* A rest: the clock on the left, what comes next on the right, and between them the lifter, from the header to the foot line, with
+     that column to itself: no lift reaches out of it. Buttons, when there are any, stand at the foot of the column they are about */
+  #live[data-screen="rest"]:not([hidden]) { display: grid; column-gap: 14px;
+    grid-template-columns: 186px minmax(0, 1fr) 200px;
+    grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 40px;
+    grid-template-areas: "bar bar bar" "label stage next" "clock stage next" "line stage next" "said stage next" "act stage pick" "act foot pick"; }
+  #live[data-screen="rest"] > .st-label { margin-top: 8px; }
   .st-mark { height: 11px; border-radius: 4px; }
   .st-track { gap: 4px; }
-  #live[data-screen="rest"] .st-clock { grid-area: clock; font-size: 58px; line-height: 0.95; margin: 2px 0 4px; text-align: right; font-variant-numeric: tabular-nums; }
-  #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 27px; line-height: 1.15; margin: 4px 0; }
-  #live[data-screen="rest"] .st-rest-line { grid-area: line; justify-self: end; width: 116px; height: 11px; }
-  #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
-  #live[data-screen="rest"] .st-wait { grid-area: wait; font-size: 16px; line-height: 1.25; margin: 10px 0 0; text-align: right; text-wrap: balance; }
-  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 56px 0 0; text-align: right; } /* under the hands, however wide the arms */
-  #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: start; justify-self: end; margin: 56px 0 0; }
-  #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
-  #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }
-  .st-lift #live[data-screen="rest"] > #rest-ctl { grid-area: 7 / 4 / -1 / -1; align-self: end; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .st-lift #live[data-screen="rest"] #rest-ctl button { min-height: 50px; }
-  .st-lift #live[data-screen="rest"] > .st-lift-ctl { grid-area: ctl; margin: 0 12px 0 0; align-self: end; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #live[data-screen="rest"][data-hands="free"] > :is(.st-load-pick, .st-lift-ctl) { background: var(--bg); }
-  #live[data-screen="rest"] > .st-load-pick { grid-area: slot; align-self: end; margin: 0 12px 8px 0; padding: 0; border: 0; }
-  /* A question goes under the clock, no wider than the room beside a bench: the lifter stays put */
-  #live[data-screen="rest"] > .st-ask { grid-area: 7 / 3 / -1 / -1; align-self: end; justify-self: end; width: 218px; margin: 0; padding: 8px 0 0 12px; border: 0; background: var(--bg); }
-  .st-lift #live[data-screen="rest"] .st-rir-row { gap: 4px; }
-  .st-lift #live[data-screen="rest"] .st-rir-row button { font-size: 22px; }
-  .st-lift #live[data-screen="rest"]:has(> .st-ask:not([hidden])) > #rest-ctl { display: none; }
-  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-talk { display: none; }
-  #live[data-screen="rest"] .st-ask .st-q { font-size: 15.5px; margin-bottom: 6px; }
-  #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
-  #live[data-screen="rest"] .st-ask .st-adj { padding: 2px 0; border: 0; }
-  .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-height: 40px; }
-  #live[data-screen="rest"] .st-next { grid-area: next; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; line-height: 1.2; margin: 8px 0 0; }
-  #live[data-screen="rest"] .st-next-set { grid-row: 1; font-size: 17px; line-height: 1.2; }
-  .st-comma { display: none; }
-  #live[data-screen="rest"] .st-next .st-key { font-size: 17px; line-height: 1.2; letter-spacing: 0.05em; }
-  #live[data-screen="rest"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 17px; }
-  #live[data-screen="rest"] .st-next-target .st-none { font-size: 26px; white-space: nowrap; }
-  #live[data-screen="rest"] .st-next > .st-next-name { grid-row: 2; font-size: 22px; line-height: 1.1; margin-top: 3px; white-space: normal; text-wrap: balance; }
-  #live[data-screen="rest"] .st-next > .st-next-target { grid-row: 3; --tall: 40px; margin: 6px 0 0; display: grid; gap: 6px; justify-items: start; }
-  #live[data-screen="rest"] .st-next-target .st-n { font-size: 42px; line-height: 0.95; }
-  #live[data-screen="rest"] .st-next-target > .st-load-mark { width: 182px; } /* the old weight and the new one, side by side */
-  #live[data-screen="rest"] .st-next > .st-gear { font-size: 20px; line-height: 1.2; margin: 4px 0 0; }
-  #live[data-screen="rest"] .st-next > .st-grip { font-size: 16px; line-height: 1.25; margin: 3px 0 0; font-weight: 600; }
-  #live[data-screen="rest"] > .st-load-pick .st-q { font-size: 15px; margin-bottom: 4px; }
-  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 58px; padding: 4px 6px; }
-  #live[data-screen="rest"] .st-loads .st-aim { font-size: 13px; margin-top: 0; }
-  #live[data-screen="rest"] .st-loads .st-n { font-size: 24px; }
+  #live[data-screen="rest"] .st-clock { font-size: 88px; line-height: 0.95; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+  #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 42px; line-height: 1.1; margin: 6px 0; }
+  .st-lift #live[data-screen="rest"] > .st-stage { margin: 0; }
+  #live[data-screen="rest"] .st-next { margin: 8px 0 0; }
+  #live[data-screen="rest"] .st-demo-fig svg { overflow: visible; } /* a foot in the way in reaches past its picture */
+  #live[data-screen="rest"] .st-demo-fig { clip-path: inset(-10px -12px -10px -28px); }
+  #live[data-screen="rest"][data-buttons="true"] .st-demo-fig { clip-path: inset(-10px 0); }
+  #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
+  #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
+  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
+  #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+  #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
+  .st-lift #live[data-screen="rest"] > #rest-ctl button, .st-lift #live[data-screen="rest"] > .st-lift-ctl button { min-height: 40px; }
+  #live[data-screen="rest"][data-options="true"] > #rest-ctl > :is(#more, #skip) { display: none; } /* what is unfolded needs their room, and "Close" gives it back */
+  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row { gap: 4px; }
+  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; border-radius: 10px; font-size: 22px; }
+  #live[data-screen="rest"] > .st-ask .st-q { font-size: 17px; }
+  #live[data-screen="rest"] > .st-ask > #hint { margin: 2px 0 0; line-height: 1.2; }
+  #live[data-screen="rest"] > .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+  #live[data-screen="rest"] > .st-ask .st-adj { padding: 1px 0; border: 0; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .st-lift #live[data-screen="rest"] > .st-ask .st-adj button { min-height: 40px; min-width: 44px; }
+  #live[data-screen="rest"] > .st-lift-ctl { grid-area: said; align-self: end; margin: 0 0 6px; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+  #live[data-screen="rest"] > .st-load-pick { grid-area: pick; align-self: end; margin: 0; padding: 0; border: 0; }
+  #live[data-screen="rest"] .st-loads { grid-auto-flow: row; }
+  .st-lift #live[data-screen="rest"] .st-loads button { min-height: 58px; padding: 6px 8px; }
+  /* the ways to get time back stand under the clock, in the buttons' place */
+  #live[data-screen="rest"] > .st-load-pick:has(.st-offer) { grid-area: said; }
+  #live[data-screen="rest"][data-buttons="false"] > .st-load-pick:has(.st-offer) { grid-row-end: -1; }
+  #live[data-screen="rest"]:has(> .st-load-pick > .st-offer) > #rest-ctl > #options { display: none; }
+  .st-lift #live[data-screen="rest"] .st-offer button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; min-height: 40px; padding: 3px 8px; line-height: 1.1; text-align: left; }
+  .st-lift #live[data-screen="rest"] .st-offer button b { font-size: 14px; }
+  #live[data-screen="rest"] .st-offer .st-aim { margin: 0; font-size: 13px; }
+  #live[data-screen="rest"] > .st-load-pick:has(.st-offer) { padding-bottom: 6px; }
+  #live[data-screen="rest"] > .st-load-pick .st-q { margin: 0 0 6px; font-size: 16px; }
+  #live[data-screen="rest"] > .st-can-say { inset: auto auto 0 0; }
 
   /* The check-in: five answers in one line, then the two numbers to put right. The lift that comes next keeps its picture */
   #live[data-screen="checkin"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--head) auto minmax(0, 1fr) auto; }
   #live[data-screen="checkin"] > :is(.st-bar, .st-label, .st-ask, .st-said) { grid-area: auto; }
   #live[data-screen="checkin"] > .st-label { font-size: 34px; }
   #live[data-screen="checkin"] > .st-ask { grid-row: 4; padding: 0; border: 0; }
-  #live .st-ask :is(#hint, .st-set-check) { display: none; }
+  #live[data-screen="checkin"] .st-ask :is(#hint, .st-set-check) { display: none; }
   #live .st-ask .st-logged { margin-top: 4px; }
-  #live[data-screen="rest"] .st-ask .st-q { font-size: 17px; margin-bottom: 6px; }
   .st-lift .st-rir-row button { min-height: 48px; }
-  #live[data-screen="rest"] .st-ask .st-logged { display: none; } /* the two numbers under it say the same */
 
   /* The end of the rest, over the whole TV */
   .st-goflash { gap: 0; }
@@ -155,36 +146,32 @@
   #live[data-screen="ready"] .st-target .st-n { font-size: 34px; }
   .st-lift #live[data-screen="ready"] > .st-done { min-height: 48px; font-size: 20px; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 40px; }
-  #live[data-screen="rest"]:not([hidden]) { grid-template-columns: var(--side) minmax(0, 1fr) 66px 160px; }
+  /* 330 px of height: the same three columns, less in each */
+  #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
+  .st-can-say .st-key { grid-column: 1 / -1; }
   .st-steps-3 li { font-size: 19px; }
-  #live[data-screen="rest"] .st-clock { font-size: 46px; }
-  #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 22px; }
-  #live[data-screen="rest"] > .st-label { margin-top: 2px; }
-  #live[data-screen="rest"] .st-next { margin: 2px 0; }
-  #live[data-screen="rest"] :is(.st-next > .st-next-name, .st-over b) { font-size: 19px; }
-  #live:has(> .st-can-say:not([hidden])) :is(#label, #rest-line, #clock) { visibility: hidden; } /* the list of words needs their room */
+  #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
+  #live[data-screen="rest"] > .st-label { margin-top: 0; }
+  #live[data-screen="rest"] .st-next { margin-top: 4px; }
+  #live[data-screen="rest"] .st-clock { font-size: 68px; margin: 0 0 2px; }
+  #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
+  #live[data-screen="rest"] .st-rest-line { height: 9px; }
+  #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
+  #live[data-screen="rest"] .st-next-name { font-size: 18px; }
+  #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
+  #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
+  .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-lift-ctl, .st-loads) button { min-height: 44px; font-size: 13px; }
+  .st-lift #live[data-screen="rest"] .st-rir-row button { min-height: 40px; font-size: 20px; }
+  #live[data-screen="rest"] > .st-ask { margin-top: 4px; }
+  #live[data-screen="rest"] > .st-ask > :is(.st-past, #hint) { display: none; }
+  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) > #rest-ctl { grid-template-columns: 1fr 1fr; }
+  #live[data-screen="rest"][data-options="false"]:has(> .st-ask:not([hidden])) > #rest-ctl > #options, #live[data-screen="rest"][data-fix="true"] > .st-ask > :is(#question, #rir-row) { display: none; }
+  #live[data-screen="rest"] > .st-ask .st-q { font-size: 14px; margin: 0 0 4px; }
+  #live[data-screen="rest"] > .st-lift-ctl { grid-template-columns: 1fr 1fr; }
+  #live[data-screen="rest"][data-options="true"] :is(.st-rest-line, .st-clock) { font-size: 40px; }
   .st-bench { grid-auto-flow: column; align-items: center; gap: 8px; margin: 4px 0 0; }
   .st-bench-pic { width: auto; height: 44px; }
   .st-bench b { font-size: 16px; }
-  #live[data-screen="rest"] .st-next > .st-next-target { --tall: 34px; gap: 3px; margin-top: 3px; }
-  #live[data-screen="rest"] .st-next-target .st-n { font-size: 34px; }
-  #live[data-screen="rest"] .st-next-target .st-none { font-size: 21px; }
-  #live[data-screen="rest"] .st-next > .st-gear { font-size: 16px; margin: 0; }
-  #live[data-screen="rest"] .st-next > .st-grip { font-size: 13px; }
-  #live[data-screen="rest"] .st-wait { font-size: 14px; margin: 4px 0 0; }
-  #live[data-screen="rest"] > .st-steps-3 { margin-top: 16px; }
-  .st-talk b { font-size: 14px; line-height: 1.2; }
-  .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-loads) button { min-height: 44px; }
-  .st-lift .st-rir-row button { min-height: 40px; font-size: 21px; }
-  #live[data-screen="rest"] .st-ask .st-q { font-size: 13.5px; letter-spacing: -0.01em; margin: 0 0 2px; }
-  #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: 1fr 1fr; }
-  #live[data-screen="rest"] .st-ask .st-fix:has(> [hidden]) { grid-template-columns: 1fr; }
-  .st-lift #live[data-screen="rest"] .st-ask .st-adj { grid-template-columns: 38px minmax(0, 1fr) 38px; padding: 2px 0; border: 0; }
-  #live[data-screen="rest"] .st-ask .st-adj .st-cell { grid-template-columns: 1fr; justify-items: center; }
-  #live[data-screen="rest"] .st-ask .st-adj .st-u { font-size: 12px; }
-  .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-width: 38px; padding: 0; }
-  #live[data-screen="rest"] > .st-load-pick .st-q { display: none; }
-  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-wait { display: none; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming
