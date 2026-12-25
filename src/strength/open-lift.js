@@ -10,12 +10,12 @@ export const OPEN_KEY = K.liftOpen;
 
 /**
  * Write the workout down. Nothing is kept before the first set starts.
- * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push; gate: the clock was waiting for "ready"; answer: the coach's last, still up @param {number} now
+ * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push; gate: the clock was waiting for "ready"; answer: the coach's last, still up; pace: when it was to be over (pace.js) @param {number} now
  */
-export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false, gate = false, answer = '' }, now) {
+export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false, gate = false, answer = '', pace = null }, now) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
-    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, gate, answer, session: session.snapshot() }));
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, gate, answer, pace, session: session.snapshot() }));
   } catch {
     /* storage full: the workout goes on, and saves as usual if it reaches its end */
   }

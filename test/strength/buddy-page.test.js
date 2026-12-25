@@ -4,7 +4,7 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage, html } from './page-dom.js';
+import { byId, startWell, storage, html } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
@@ -57,11 +57,11 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 });
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
-  $('start').click();
+  startWell(mock);
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Say ready/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Keep feet hip width apart\. Knee just above the floor\. Push through your front heel\. Say ready/);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Just talk', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
@@ -69,15 +69,17 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('done'), "I'm ready");
   await say('ready');
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
-  assert.equal(text('done'), 'Done');
+  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.equal(text('done'), 'Set done');
 });
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
+  /** A heavier warm-up waits for "I'm ready"; with rest left that only says the weights are set, and the button then skips the rest. */
+  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Skip rest') { await advance(750); $('skip').click(); } };
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 1
+  await on(); // warm-up 1
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 2
+  await on(); // warm-up 2
   await advance(12000);
   await say('done');
   await advance(40000);
@@ -127,11 +129,11 @@ test('feedback is written down whole on screen, then in the report under the sum
 test('switched off, Start behaves as before: no microphone, no waiting', async () => {
   $('again').click();
   $('buddy-row').click();
-  $('start').click();
+  startWell(mock);
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
+  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
   $('finish').click(); $('finish').click();
 });
 

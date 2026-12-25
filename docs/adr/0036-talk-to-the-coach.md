@@ -139,6 +139,15 @@ Today's shape costs about $0.17 for 20 minutes. If a ride's report still shows l
 [c7]: https://ai.google.dev/gemini-api/docs/pricing
 [c8]: https://ai.google.dev/gemini-api/docs/live-api/capabilities
 
+### His own coach talked over his answers (Dec 24)
+Made-up rides in the real page, with no trouble in them (`tools/chaos/ride`), lost about one answer in nine to the coach's own
+lines: a heads-up cut an answer off as it began, or a rest's long first line outlasted the 8 seconds an answer waited, and
+nothing was said or shown. Only his own words cutting one off gave it back. Now a cue does too, once, after the cue; behind
+the coach's own line an answer waits `OWED_MS` (15 s), not 8; one that still never gets its turn is written to read. It is
+worked out again as it comes back, since the cue may have changed the step; "stop", a tap to talk and a heart near its max let
+it go. And when Claude can't be reached, a line that calls the coach by name is told so aloud, once until one gets through;
+one that only sounds like his ("should I") is written, because a class says that too.
+
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome
   never dropped out, but 5 of 7 lines would have gone to Claude and he expected to hear a reply. So remarks that aren't about

@@ -81,21 +81,23 @@ async function onward({ plan: first, name }) {
     if (p !== 'live') { if (p === 'summary' && r.now() - w.since > 20000) return { over: true, end: true, key: 'summary', at: t() }; continue; }
     const s = (r.now() - w.since) / 1000;
     const once = (id, at, fn) => { if (!(s >= at) || w.did[id]) return false; w.did[id] = true; fn(); return true; };
+    /** What goes wrong goes wrong once a set, however often the screen comes back. */
+    const slip = (id, at, fn) => once(id, at, () => { const k = `${w.sets}${id}`; if (!(w.slips ??= {})[k]) { w.slips[k] = true; fn(); } });
     const talking = speechSynthesis.speaking;
     const screen = $('live').dataset.screen;
     if (screen === 'ready') { if (!talking) once('ready', 25, () => say('ready')); continue; }
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
       const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
-      if (o.mid) once('mid', 12, () => say(o.mid));
+      if (o.mid) slip('mid', 12, () => say(o.mid));
       const sec = o.sec ?? reps * 3.5 + 5;
       if (once('done', sec, () => say(o.say ?? 'done'))) { w.sets += 1; w.did.saidAt = s; continue; }
       if (w.did.done) once('again', w.did.saidAt + 15, () => { note('LIFTER THINKS', 'It did not hear me'); tap('done'); });
       continue;
     }
     const o = plan[w.sets]?.rest ?? {};
-    for (const [at, id] of o.tap ?? []) once(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'undo') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
-    for (const [at, line] of o.say ?? []) once(`say${at}`, at, () => say(line));
+    for (const [at, id] of o.tap ?? []) slip(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'undo') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
+    for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
     if ($('wait').checkVisibility() && /ready/i.test($('wait').textContent) && !talking) once('ready', o.away ?? 40, () => say('ready'));

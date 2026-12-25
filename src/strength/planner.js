@@ -29,7 +29,7 @@ function workStep(it, set, kit) {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
-    ...(it.light && { light: true }),
+    ...(it.light && { light: true }), ...(it.asIs && { asIs: true }),
   };
 }
 

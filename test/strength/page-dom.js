@@ -55,3 +55,14 @@ globalThis.document = {
   body: { dataset: {} },
   visibilityState: 'visible',
 };
+
+/** "No" to "Anything hurting?", once it has settled on the screen. @param {{timers: {tick: (ms: number) => void}}} mock */
+export function nothingHurts(mock) {
+  mock.timers.tick(700);
+  byId['ask-box'].all().find((e) => e.tagName === 'BUTTON' && e.textContent === 'No')?.click();
+}
+/** Start, on an ordinary day. */
+export function startWell(mock) {
+  byId.start.click();
+  nothingHurts(mock);
+}

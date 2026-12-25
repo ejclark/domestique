@@ -22,6 +22,9 @@ export const laptopScenario = {
       must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
       await p.tap('#buddy-row'); // by taps from here: there is no microphone
       await p.tap('#start');
+      await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+      await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
+      await p.tap('#ask-box button'); // "No"
       await p.waitFor(screen('set'), 'the first set');
       const lift = await p.evaluate(text('exercise'));
       await p.evaluate('globalThis.before = true');
@@ -33,7 +36,7 @@ export const laptopScenario = {
       must(await p.evaluate('globalThis.before === true'), 'the page went away in the middle of a set');
       await p.tap('#done');
       await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
-      must((await p.evaluate(text('progress'))).startsWith('1 of '), 'the set just done is gone');
+      must(/\b1 of \d+ sets/.test(await p.evaluate(text('progress'))), 'the set just done is gone');
       must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
       await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
       await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');

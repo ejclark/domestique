@@ -26,8 +26,14 @@ export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
  */
 export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
 
+/** For this set: a long one at the figure's pace (count.js: 4 s a rep) is not a set left open. */
+export const longSetSec = (step) => Math.max(step.side ? LONG_SET.sideSec : LONG_SET.sec, step.reps * 4 * (step.side ? 2 : 1) + 45);
+
 /** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;
+
+/** The time a set's reps need, both sides, at the pace the figure moves (card.js). */
+export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
 
 export class Session {
   /**
@@ -47,19 +53,22 @@ export class Session {
     this.startedAt = null;
     this.endedAt = null;
     this.setAt = null; // when the set on screen began
+    this.clocked = false;
+    this.quick = false;
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
     this.chosen = null; // the lift whose next weight was picked by hand or voice since its last set
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.js), by voice or by tap
+    this.limits = []; // what was asked about a raise and what they answered (limits-live.js)
     this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
     this.awayMs = 0; // the page was closed this long in the middle of it (open-lift.js)
   }
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, times, restSec, restEnd } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], times, ...(phase === 'rest' && { restSec, restEnd }) };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, limits, times, restSec, restEnd } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], limits, times, ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -68,7 +77,7 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), times: data.times ?? {} });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
@@ -94,13 +103,15 @@ export class Session {
   /** A set begins (or is gone back to): its own clock starts over. */
   begun(now = null) {
     this.setAt = now;
+    this.clocked = now !== null; // gone back to, or restored: how long it has taken isn't known
+    this.quick = false;
     this.calledBack = 0;
   }
 
   /** The set on screen has been open too long. */
   callBack(now) {
     this.setAt ??= now;
-    const first = this.step.side ? LONG_SET.sideSec : LONG_SET.sec;
+    const first = longSetSec(this.step);
     if (this.calledBack >= LONG_SET.times || now - this.setAt < (first + this.calledBack * LONG_SET.againSec) * 1000) return [];
     if (this.calledBack && now - this.calledAt < LONG_SET.againSec * 1000) return []; // the phone slept through some: one call, not all of them
     this.calledBack += 1;
@@ -108,10 +119,15 @@ export class Session {
     return [{ type: 'set-long', step: this.step }];
   }
 
-  /** The set on screen is finished. */
-  done(now) {
+  /**
+   * The set on screen is finished. A working set done in under a third of the time its reps need is a slip, or stopped
+   * short: it is logged as said, and `quick` stays true until they answer (fix, adjust, sure) or the next set begins.
+   * @param {number} now @param {{counted?: boolean}} [o] counted: they said how many with it
+   */
+  done(now, { counted = false } = {}) {
     if (this.phase !== 'set') return [];
     const s = this.step;
+    this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < setMs(s) / 3;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
     this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now, ...this.times });
@@ -136,6 +152,7 @@ export class Session {
    */
   undo(now = Date.now()) {
     if (this.phase !== 'rest' && this.phase !== 'checkin') return [];
+    this.quick = false;
     if (this.dropped) {
       const midSet = this.step.kind === 'skipped';
       this.steps = this.dropped;
@@ -154,6 +171,11 @@ export class Session {
     return [{ type: 'undone', step: this.step }];
   }
 
+  /** "Did you get them all?" Yes, or no answer: the count stands. */
+  sure() {
+    this.quick = false;
+  }
+
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
   rir(n, now) {
     if (this.pending == null) return [];
@@ -168,6 +190,7 @@ export class Session {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
     if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null) this.quick = false;
     if (weight != null) row.weight = Math.max(0, weight);
   }
 
@@ -183,7 +206,7 @@ export class Session {
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go(now);
+      return this.go(now, true);
     }
     let latest = null;
     for (const [k, sec] of marks) {
@@ -198,14 +221,14 @@ export class Session {
     return [{ type: 'tick', n: latest.sec }];
   }
 
-  /** Rest is over: the next set is on. */
-  go(now = null) {
+  /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. */
+  go(now = null, ranOut = false) {
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
     this.phase = 'set';
-    this.begun();
-    return [{ type: 'go', step: this.step }];
+    this.begun(now);
+    return [{ type: 'go', step: this.step, from: this.steps[this.i - 1], ranOut }];
   }
 
   /** Add time to the rest. */
@@ -235,6 +258,7 @@ export class Session {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
     if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null && i === this.log.length - 1) this.quick = false;
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
     row.told = true;
     if (rir != null && this.pending === i) this.pending = null;
@@ -266,6 +290,22 @@ export class Session {
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
+  }
+
+  /** Another day before the first set of this one: something hurts, so lifts went or got lighter (hurt.js). */
+  replan(steps) {
+    if (this.phase !== 'ready' || !steps.length) return;
+    this.steps = steps;
+    this.i = 0;
+  }
+
+  /** More sets after the last one, a whole rest later. @returns {boolean} false: the last set is already down */
+  addSets(steps) {
+    if (!['ready', 'set', 'rest'].includes(this.phase) || !this.next) return false;
+    const last = this.steps.at(-1);
+    this.steps = [...this.steps.slice(0, -1), { ...last, restSec: FULL_REST }, ...steps];
+    this.dropped = null; // an Undo of a skipped lift would bring back a day without them
+    return true;
   }
 
   /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */
@@ -336,6 +376,7 @@ export class Session {
       restSec: this.restSec,
       long: this.phase === 'set' && this.calledBack > 0,
       leftSec: leftSec(this, now),
+      quick: this.quick, // the set just logged came too soon: "All 10?"
       asking: this.pending != null ? this.log[this.pending] : null,
       elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt - this.awayMs) / 1000),
       setsDone: this.log.filter((l) => l.kind === 'work').length,

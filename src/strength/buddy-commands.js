@@ -3,9 +3,10 @@
  * and the three ways talk can change the workout: numbers for a set, a step up or down, a lift dropped.
  */
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
-import { EXERCISES, atOrBelow, maxFor } from './library.js';
+import { EXERCISES, atOrBelow, maxFor, nextWeight } from './library.js';
+import { numbersIn } from './heard.js';
 import { warmWeight } from './planner.js';
-import { repsAt, followSet, takeLoad } from './next-load.js';
+import { repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import * as W from './buddy-words.js';
 
@@ -15,11 +16,13 @@ export const commands = {
   command(cmd, text) {
     const t = this.now();
     const s = this.session;
+    if (this.hurried && !s.quick) this.settled(); // they answered on the screen
     const numbers = cmd.type === 'number' ? (s.phase === 'set' ? null : this.wantReps ? { reps: cmd.n } : s.pending !== null && cmd.n <= 4 ? { rir: cmd.n } : null) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       this.confirm = null;
       if (cmd.type === 'yes') yes();
+      else if (this.wantReps) this.reply('How many did you get?', { asks: true });
       else this.reply('Okay, carrying on.');
       return true;
     }
@@ -36,10 +39,10 @@ export const commands = {
       case 'done':
         if (s.phase === 'ready') return false;
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
-        this.play(s.done(t));
+        this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);
-          followSet(s, s.log.at(-1), this.kit);
+          this.limitSays(this.limits.follow(s.log.at(-1)));
         }
         this.log.sets(s.log);
         return true;
@@ -47,11 +50,13 @@ export const commands = {
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
         if (s.phase === 'set' && cmd.reps > 2 && t - this.setAt > 8000 && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
-        if (s.phase === 'set') return cmd.type === 'number';
+        if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
         if (s.phase === 'ready') this.onStart();
+        else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
         else if (this.paused) return false;
+        else if (this.setUp()) return true;
         else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'skip':
@@ -70,13 +75,41 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
-        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit));
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false)));
         return true;
+      case 'recount':
+        return this.count('again');
+      case 'countoff':
+        return this.count('off');
+      case 'slower':
+      case 'faster':
+        return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'show':
+        return this.teach('show');
+      case 'known':
+        if (!this.teach('known')) return false;
+        this.reply("Okay. Say show me if you want it back.");
+        return true;
+      case 'shortrests':
+      case 'droplast': {
+        const last = s.steps.at(-1);
+        if (!this.pace(cmd.type === 'droplast' ? 'last' : 'rests')) return false;
+        this.reply(cmd.type === 'droplast' ? `Dropping the ${W.liftName(last).toLowerCase()}.` : 'A minute between sets from here.');
+        return true;
+      }
+      case 'resume':
+        return this.pace('keep');
       case 'lighter':
       case 'heavier': {
         if (s.phase === 'ready') return false;
+        const first = !this.lastWork() && s.phase === 'rest' && s.next; // still warming up: it is about the lift ahead
+        if (first && cmd.type === 'heavier') {
+          const step = s.steps.slice(s.i + 1).find((x) => x.ex === first.ex && x.kind === 'work');
+          const up = step && nextWeight(EXERCISES[step.ex], this.kit, step.weight);
+          if (up) return this.reply(this.weightTo(up)), true;
+        }
         const line = this.changeWeight(cmd.type, '', { theirs: true });
-        if (line) this.reply(line);
+        if (line) this.reply(line, { passing: line.includes('for the next set') }); // the new weight and what the hands do are on the screen already
         return Boolean(line);
       }
       case 'down': {
@@ -87,7 +120,7 @@ export const commands = {
       case 'weight': {
         // "20 pounds" right after the buddy said it is most likely the speaker, heard back
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
-        this.reply(this.weightTo(cmd.weight));
+        this.reply(this.weightTo(cmd.weight, cmd.lift));
         return true;
       }
       case 'used': {
@@ -118,7 +151,7 @@ export const commands = {
         this.reply("I'm here.");
         return true;
       default:
-        return false; // yes, no, resume with nothing to answer
+        return false; // yes, no with nothing to answer
     }
   },
 
@@ -128,14 +161,15 @@ export const commands = {
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
     this.session.fix(i, { reps, rir });
-    followSet(this.session, this.session.log[i], this.kit);
+    const limit = this.limits.follow(this.session.log[i]);
     this.wantReps = false;
     this.log.sets(this.session.log);
     const row = this.session.log[i];
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
+    if (limit) return this.limitSays(limit);
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
-      if (line) return this.reply(`That missed the range. ${line}`), true;
+      if (line) return this.reply(`That missed the range. ${line}`, { passing: true }), true;
     }
     if (this.hush) return true;
     const more = rir == null && / (and|with|but) /.test(normal(text)); // "got eight and that was heavy" is worth an answer
@@ -152,6 +186,12 @@ export const commands = {
     return true;
   },
 
+  /** Say a limit's question, if there is one. @returns {boolean} there was */
+  limitSays(line) {
+    if (line) this.reply(line);
+    return Boolean(line);
+  },
+
   lastWork() {
     return this.session.log.findLast((r) => r.kind === 'work') ?? null;
   },
@@ -161,19 +201,30 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true, theirs = false } = {}) {
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, gear: withGear = true } = {}) {
     const row = this.lastWork();
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
-    const { to, why } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
+    const { to, why, code, could, by } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
     this.log.add('weight', { lift: row.name, dir, from: row.weight, to, why: to == null ? why : null });
+    const go = (lb) => {
+      if (dir === 'heavier') this.raised.add(row.ex);
+      this.session.setWeight(row.ex, lb);
+      const aim = withAim ? repsAt(row, lb) : null;
+      if (aim) this.session.setLoad(row.ex, lb, aim);
+      this.loads[row.ex] = lb;
+      return aim;
+    };
+    const up = dir === 'heavier' ? to ?? could : null;
+    const limit = up != null && this.limits.ask({ ex: row.ex, to: up, row, no: to == null ? { code, by } : null, apply: (lb) => void go(lb) });
+    if (limit) return limit;
     if (to == null) return dir === 'lighter' ? said || null : `Staying at ${load(row.weight)}: ${why}.`;
-    if (dir === 'heavier') this.raised.add(row.ex);
-    this.session.setWeight(row.ex, to);
-    const aim = withAim ? repsAt(row, to) : null;
-    if (aim) this.session.setLoad(row.ex, to, aim);
-    this.loads[row.ex] = to;
-    return said || `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} next time round${aim ? `, about ${aim} reps` : ''}.`;
+    const aim = go(to);
+    if (said) return said;
+    const about = aim ? `, about ${aim} reps` : '';
+    const next = this.session.phase === 'rest' ? this.session.next : null;
+    const gear = withGear && next?.ex === row.ex ? W.gearSay(row, next, this.kit) : '';
+    return gear ? `${dir === 'lighter' ? 'Lighter' : 'Heavier'} for the next set${about}. ${gear}` : `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} for the next set${about}.`;
   },
 
   /** "What's the next weight down?": told, not taken. @returns {string|null} */
@@ -187,16 +238,19 @@ export const commands = {
 
   /**
    * "Make it 20": the lift just done, or the next one while it is being set up. While a weight is still a starting
-   * guess it is theirs to set, on every set of that first time, to any weight the gear sets. After that down is always
-   * theirs to take and up goes by the program's rule. Says the change back.
-   * @param {number} want pounds @returns {string}
+   * guess it is theirs to set, on every set of that first time; down is always theirs. A big step up, or one the program
+   * would wait with, is asked about first (limits-live.js). Says the change back.
+   * @param {number} want pounds @param {string} [lift] the lift they named, in a word: "curl" @returns {string}
    */
-  weightTo(want) {
+  weightTo(want, lift = '') {
     const s = this.session;
     const now = s.phase === 'ready' || s.phase === 'set';
     const ahead = s.steps.slice(now ? s.i : s.i + 1).filter((x) => x.kind === 'work');
     const last = this.lastWork()?.ex;
-    const ex = now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex; // between a warm-up and set 1 it is the lift ahead
+    const has = (x) => Boolean(x) && EXERCISES[x.ex].name.toLowerCase().includes(lift) && ahead.some((y) => y.ex === x.ex);
+    const named = lift ? [s.next, this.lastWork(), ...ahead].find(has)?.ex : null; // "the press" is the one at hand
+    if (lift && !named) return `There's no ${lift} left today.`;
+    const ex = named ?? (now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex); // between a warm-up and set 1 it is the lift ahead
     const step = ahead.find((x) => x.ex === ex);
     if (EXERCISES[ex].load === 'body') return 'No weight on this one. Tell me when the next lift comes up.';
     if (!step) return "There's nothing left to change on that one.";
@@ -204,21 +258,27 @@ export const commands = {
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
-    if (to > step.weight && !step.guess) {
-      const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
-      if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
+    if (to > step.weight && step.asIs) return `Staying at ${load(step.weight)}: this one stays light today.`;
+    const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
+    const set = (lb) => {
+      if (lb > step.weight) this.raised.add(ex);
+      s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
+      const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
+      const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
+      if (fits && lb < just.weight) takeLoad(s, just, lb);
+      else if (fits) s.setLoad(ex, lb, Math.max(step.plan?.low ?? step.low, repsAt(just, lb) ?? 0)); // "4 or more" says little about a big jump: the low end of the range, and the set tells
+      const next = now ? s.step : s.next;
+      this.loads[ex] = next.ex === ex ? next.weight : lb;
+      this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to: lb });
+      const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
+      return `${W.liftName(step)}, ${load(lb)}${lb === want || lb !== to ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}`;
+    };
+    if (to > step.weight) {
+      const no = step.guess ? null : mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
+      const limit = this.limits.ask({ ex, to, row: did, no: no && no.to !== to ? { code: no.code ?? 'plan', by: no.by } : null, apply: set });
+      if (limit) return limit;
     }
-    if (to > step.weight) this.raised.add(ex);
-    s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set), { now });
-    const did = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
-    const fits = !now && did?.ex === ex && did.kind === 'work' && did.rir != null && to !== step.weight;
-    if (fits && to < did.weight) takeLoad(s, did, to);
-    else if (fits) s.setLoad(ex, to, Math.max(step.plan?.low ?? step.low, repsAt(did, to) ?? 0)); // "4 or more" says little about a big jump: the low end of the range, and the set tells
-    const next = now ? s.step : s.next;
-    this.loads[ex] = next.ex === ex ? next.weight : to;
-    this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to });
-    const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
-    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}`;
+    return set(to);
   },
 
   /** "I used 25": the set just done was really at that weight, so the sets to come follow it. @param {number} was @returns {string|null} */
@@ -226,16 +286,35 @@ export const commands = {
     const s = this.session;
     const row = this.lastWork();
     if (!row || s.phase === 'set' || s.phase === 'ready' || EXERCISES[row.ex].load === 'body' || was > maxFor(EXERCISES[row.ex], this.kit)) return null;
+    const ahead = s.steps.slice(s.i + 1).find((x) => x.ex === row.ex && x.kind === 'work');
     row.weight = atOrBelow(EXERCISES[row.ex], this.kit, was);
     this.log.add('weight', { lift: row.name, used: was, to: row.weight });
     this.log.sets(s.log);
-    if (row.rir != null) {
-      s.chosen = null;
-      followSet(s, row, this.kit);
-    } else s.setWeight(row.ex, row.weight);
+    s.chosen = null;
+    let limit = null;
+    if (row.rir != null) limit = this.limits.follow(row);
+    else if (ahead) {
+      const keep = (lb) => { s.setWeight(row.ex, lb); this.raised.add(row.ex); this.loads[row.ex] = lb; };
+      limit = row.weight > ahead.weight ? this.limits.ask({ ex: row.ex, to: row.weight, row, apply: keep }) : null;
+      if (!limit) s.setWeight(row.ex, row.weight);
+    }
     const next = s.steps.slice(s.i + 1).find((x) => x.ex === row.ex && x.kind === 'work');
     if (next) this.loads[row.ex] = next.weight;
+    if (limit) return `${row.weight} for that one. ${limit}`;
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
+  },
+
+  /** A weight in a line nothing else understood: said plainly that nothing changed, and what does it. @param {string} said @returns {string|null} */
+  unchanged(said) {
+    const s = this.session;
+    const [n, ...rest] = numbersIn(said).filter((x) => x >= 5);
+    const step = s.phase === 'rest' ? s.next : null;
+    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said))) return null;
+    const by = /\b(add|up|more|plus|another|extra)\b/.test(normal(said)) && n < step.weight; // "bump it up 10"
+    const name = EXERCISES[step.ex].name.toLowerCase();
+    const word = ['bench', 'close-grip', 'row', 'curl', 'raise', 'press', 'squat', 'lunge', 'deadlift'].find((w) => name.includes(w));
+    this.hint = `${by ? step.weight + n : n}${word ? ` on the ${word}` : ' pounds'}`;
+    return `Still ${W.loadSay(step, this.kit)}. Say ${this.hint} to change it.`;
   },
 
   skipLift(ex, tell = false) {

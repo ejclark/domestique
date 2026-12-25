@@ -48,6 +48,7 @@ export const PALETTE = {
   cyan: ['--mark-cyan', '#22d3ee'],
   amber: ['--warn', '#e09a1c'],
   ink: ['--on-bright', '#0b0f1a'],
+  mood: ['--mood-strength', '#e155a1'], // identity only: the ink figure's headband, never a state
 };
 
 /** Body parts a cue may point at. */
@@ -181,11 +182,19 @@ export function blend(a, b, t) {
   };
 }
 
+/** The look the figure wears (look.js): { side, front, mark } or null for the plain one drawn here. */
+let skin = null;
+/** Put a look on, or take it off (null). It paints the same joints; it can't move them. */
+export const wear = (look) => { skin = look; };
+export const worn = () => skin;
+
 /**
  * A figure's body as primitive groups, drawn far side first. tone 'ghost'
  * draws the whole body in the ghost color (a faded earlier position).
+ * told: what a look may want to know (figure-ink.js): grip, load, motion.
  */
-export function body(j, { tone = 'body' } = {}) {
+export function body(j, { tone = 'body', ...told } = {}) {
+  if (skin) return skin.side(j, { tone, ...told });
   const near = tone === 'ghost' ? 'ghost' : 'body';
   const far = tone === 'ghost' ? 'ghost' : 'far';
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
@@ -210,6 +219,8 @@ export function body(j, { tone = 'body' } = {}) {
 
 /** Lime highlight on a working muscle (amber on a mistake card). */
 export function muscle(j, name, c = 'lime') {
+  const own = skin?.muscle?.(j, name, c);
+  if (own) return own;
   const n = j.near;
   const f = front(j);
   const thigh = (s) => {
@@ -292,8 +303,10 @@ export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
  * yaw: degrees the handle is turned to point at you (palms up in a curl):
  * the handle shortens and each head shows its face, as a real one does, so
  * at 90 you see one end; the height of a head never changes.
+ * inset: a small panel's picture of one, drawn as asked whatever the look.
  */
-export function dumbbell(at, { deg = 0, scale = 1, faint = false, yaw = 0, cup = false } = {}) {
+export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw: turn = 0, cup = false, inset = false } = {}) {
+  const [deg, scale, yaw] = skin?.level && !cup && !inset ? skin.level(way, size, turn) : [way, size, turn];
   const d = [Math.cos(rad(deg)), Math.sin(rad(deg))];
   const n = [-d[1], d[0]];
   const c = faint ? 'far' : 'kit';
@@ -310,7 +323,7 @@ export function dumbbell(at, { deg = 0, scale = 1, faint = false, yaw = 0, cup =
   return gear([
     { k: 'line', pts: [add(at, mul(d, -half)), add(at, mul(d, half))], w: 3.5, c },
     head(-out, hw), head(out, hw),
-  ], { kind: 'db', at, deg, scale, yaw, faint, cup, make: dumbbell });
+  ], { kind: 'db', at, deg: way, scale: size, yaw: turn, faint, cup, make: dumbbell });
 }
 
 /**

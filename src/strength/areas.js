@@ -36,7 +36,8 @@ function savedItem(l) {
   return EXERCISES[ex] && sets > 0 ? { ex, sets } : null;
 }
 /** A day marked done before its lifts were kept counts as that day's own. */
-const itemsOf = (s) => (!s.lifts && s.coached === false ? DAYS[s.dayId]?.items ?? [] : (s.lifts ?? []).map(savedItem).filter(Boolean));
+/** A saved workout's lifts and sets. */
+export const liftedItems = (s) => (!s.lifts && s.coached === false ? DAYS[s.dayId]?.items ?? [] : (s.lifts ?? []).map(savedItem).filter(Boolean));
 /** Hard sets by area from workouts: a helper muscle counts half (program.js weeklySets). */
 const byArea = (workouts) => {
   const w = weeklySets(workouts);
@@ -45,13 +46,13 @@ const byArea = (workouts) => {
 /** Sets by area in one workout: what it trains. */
 export const setsIn = (workout) => byArea([workout]);
 /** Sets by area over the last seven days. */
-export const setsByArea = (sessions, now) => byArea(sessions.filter((s) => s.at > now - WINDOW && s.at <= now).map((s) => ({ items: itemsOf(s) })));
+export const setsByArea = (sessions, now) => byArea(sessions.filter((s) => s.at > now - WINDOW && s.at <= now).map((s) => ({ items: liftedItems(s) })));
 
 /** 'today' or 'yesterday' by this phone's calendar when an area was lifted directly, else null. */
 function workedOn(area, sessions, now) {
   const midnight = new Date(now).setHours(0, 0, 0, 0);
   const before = new Date(midnight).setDate(new Date(midnight).getDate() - 1);
-  const last = Math.max(0, ...sessions.filter((s) => itemsOf(s).some((it) => EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)))).map((s) => s.at));
+  const last = Math.max(0, ...sessions.filter((s) => liftedItems(s).some((it) => EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)))).map((s) => s.at));
   return last >= midnight ? 'today' : last >= before ? 'yesterday' : null;
 }
 

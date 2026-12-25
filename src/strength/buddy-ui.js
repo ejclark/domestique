@@ -55,7 +55,7 @@ export function micSwitch(v, mic) {
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';
   if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
-  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `New lift. Take your time: press I'm ready, or say “${say}ready”.`;
+  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `${v.dial ? 'New weight' : 'New lift'}. Take your time: press I'm ready, or say “${say}ready”.`;
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 
@@ -182,12 +182,12 @@ export function setupBuddy({ storage, voice, wanted }) {
     active: () => Boolean(buddy),
     drawReport,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null }) {
+    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();
       openEar();
@@ -201,8 +201,16 @@ export function setupBuddy({ storage, voice, wanted }) {
       return true;
     },
     events: (evs) => buddy?.events(evs),
+    /** Say what a tap led to. */
+    say: (line) => buddy?.reply(line, { passing: true }),
+    /** The question about what hurts, tapped along: its next line, and then the first lift. */
+    ownWords: (line) => buddy?.ownWords(line),
+    hurtDone: (go) => buddy?.hurtDone(go),
+    tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
+    /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
+    setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
     view: () => buddy?.view() ?? null,

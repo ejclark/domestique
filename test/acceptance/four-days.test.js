@@ -193,7 +193,7 @@ test('every lift on the four days and the bonus has its pictures, and DAYS names
 const pick = (n, sessions = [], more = {}) => programView({ days: 4, phase: 'build', short: false, superset: true, kit, lifts: {}, sessions, startAt: MON - 9 * 86400000, planAt: MON, now: at(n), ...more });
 
 test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and yesterday\'s look is forgotten', () => {
-  assert.match(pick(0).today.header, /^Today · Upper 1 · about 23 min$/, 'the first week is lighter (first-weeks.test.js)');
+  assert.match(pick(0).today.header, /^Today · Upper 1 · about 28 min$/, 'the first week is lighter (first-weeks.test.js)');
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Tomorrow · Lower 1 ·/);
   assert.match(pick(-2).today.header, /^Monday · Upper 1 ·/);
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Monday · Upper 1 ·/, 'all four done');
@@ -206,7 +206,7 @@ test('Q: "What is today?" The top line names the day it is for, the strip shows 
 test('Q: "Where did my three days go?" One note says what changed, from when, and the way back; then it never returns', () => {
   const vm = pick(-2, [], { was: 3 });
   assert.equal(vm.note.kind, 'plan');
-  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 30 to 34 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
+  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 39 to 42 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
   assert.deepEqual(vm.note.options.map(([, l]) => l), ['Sounds good', 'Back to 3 days']);
   assert.equal(pick(-2).note, null);
 });
@@ -225,11 +225,11 @@ test('Q: "I missed a day" on the start screen: Start stays first, one question u
 test('Q: "Nothing today?" A spare day offers the bonus; a lift day, a day already lifted and the bonus done do not', () => {
   const full = [did('l4a', 1), did('u4a', 0)];
   assert.equal(pick(2, full).bonus.offer, true);
-  assert.match(toText(pick(2, full)), /^\[Row ›\] Spare day\? Do the bonus: Core, shoulders, calves, about 14 min\. No bench needed$/m);
+  assert.match(toText(pick(2, full)), /^\[Row ›\] Spare day\? Do the bonus: Core, shoulders, calves, about 19 min\. No bench needed$/m);
   assert.equal(pick(1, [did('u4a', 0)]).bonus.offer, false);
   assert.equal(pick(1, full).bonus.offer, false);
   assert.equal(pick(2, [did('bonus', 2), ...full]).bonus.offer, false);
-  assert.match(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.header, /^Today · Bonus · about 14 min$/);
+  assert.match(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.header, /^Today · Bonus · about 19 min$/);
   assert.equal(pick(2, []).bonus.offer, false, 'nothing lifted in weeks: the easy day is offered instead');
 });
 
