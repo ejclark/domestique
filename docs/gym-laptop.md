@@ -38,6 +38,6 @@ Pain or feeling faint needs no name. The **M** key turns the microphone off and 
 
 ## Good to know
 - It needs Git and Node 18 or newer. Nothing is installed.
-- A change pushed to this branch, or saved in that folder, is on the screen at your next rest. New looks show at once.
+- A change pushed to this branch comes in by itself, on the start screen: a workout ends on the version it began with. In a practice run it comes in at your next rest.
 - Your lifts are in that browser at `http://localhost:8765`, and each is also a file in **Domestique lifts** in your home folder. They don't reach your phone yet.
 - If it says something is already running there, use the window that is open.
