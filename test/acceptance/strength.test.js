@@ -112,9 +112,9 @@ test('Q11 "What exactly do I do right now?" (coach) The lift, reps each side x w
   has('set', /HUGE: Split squat/, /10 reps each side × 10 lb each hand/, /Giant button.*Done/);
 });
 
-test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each set starts', () => {
+test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each lift starts', () => {
   has('set', /^Big: Stop while you could still do 2 to 3 more good reps$/m);
-  assert.equal(speechFor({ type: 'go', step: { kind: 'work', rir: [1, 3] } }).say, 'Go. Stop while you could still do 1 to 3 more good reps.');
+  assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 left.');
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
@@ -135,7 +135,7 @@ test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown
 
 test('Q13 "Phone on the floor: will it tell me the next set before rest ends?" A heads-up with the target at 10 s', () => {
   const line = speechFor({ type: 'heads-up', sec: 10, next: { kind: 'work', name: 'Goblet squat', load: 'one', set: 2, of: 3, reps: 8, weight: 25 } });
-  assert.equal(line.say, '10 seconds. Next: Goblet squat, Set 2 of 3, 8 reps at 25 pounds.');
+  assert.equal(line.say, 'Goblet squat. Set 2 of 3, 8 reps at 25 pounds.');
   assert.equal(line.chime, 'heads');
 });
 

@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/strength/look.js';
+import { joints } from '../../src/strength/figure.js';
 import { MOVES } from '../../src/strength/technique.js';
 import { jointsOf, scene } from '../../src/strength/card.js';
 import { FRONT_VIEWS } from '../../src/strength/split-front.js';
@@ -43,4 +44,16 @@ test('front views of the one-leg lifts: two tracks apart, the front knee over it
   }
   const [a, b] = FRONT_VIEWS['sl-rdl'].draw().find((p) => p.c === 'cyan').pts;
   assert.ok(Math.abs(a[1] - b[1]) < 0.01, 'shoulders level');
+});
+
+test('a Don\'t card bends the back the way its words say: arched is belly out, rounded is belly in', () => {
+  // which side of the hip-to-shoulder line the middle of the back is on: + toward the belly
+  const belly = (id) => { const j = joints(MOVES[id].cards.mistake.pose); const [L, M] = [j.shoulder, j.mid].map((q) => [q[0] - j.hip[0], q[1] - j.hip[1]]); return (j.face * (M[1] * L[0] - M[0] * L[1])) / Math.hypot(...L); };
+  let seen = 0;
+  for (const [id, m] of Object.entries(MOVES)) {
+    if (!m.mistake || m.cards.mistake.pose.upper === undefined) continue;
+    if (/arch/i.test(m.mistake.fault)) { seen += 1; assert.ok(belly(id) > 3, `${id}: ${m.mistake.fault}, drawn ${belly(id).toFixed(1)}`); }
+    if (/round/i.test(m.mistake.fault)) { seen += 1; assert.ok(belly(id) < -3, `${id}: ${m.mistake.fault}, drawn ${belly(id).toFixed(1)}`); }
+  }
+  assert.ok(seen >= 5, `${seen} lifts`);
 });

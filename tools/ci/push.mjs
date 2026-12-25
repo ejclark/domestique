@@ -2,7 +2,8 @@
 /**
  * The shared push for every builder (CLAUDE.md push rule, ADR 0019):
  * refuse untracked code files, rebase on main, refuse merge-conflict
- * markers in changed files and unparseable metrics rows, run the full tests on a
+ * markers in changed files, unparseable metrics rows and a judged page no critic
+ * has looked at (tools/critic, ADR 0083), run the full tests on a
  * clean checkout of the commit (so a file that was never committed fails
  * here, not on main), then push; if main moved meanwhile, repeat.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
@@ -25,6 +26,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { check, readLedgers, renumber } from './ledgers.mjs';
+import { check as unjudged } from '../critic/gate.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
 const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
@@ -99,7 +101,7 @@ function cleanTest(root) {
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000 });
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: '1' } });
     const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
     const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
     // the deploy gate fails under the floor too (P-319); say so here, before the queue
@@ -118,7 +120,7 @@ function hygiene(root) {
   for (const f of changed) {
     try { for (const n of conflictLines(readFileSync(join(root, f), 'utf8'))) out.push(`${f}:${n} merge-conflict marker`); } catch { /* deleted or binary */ }
   }
-  return [...out, ...ledgerGuard(root)];
+  return [...out, ...unjudged(root).map((r) => r.why), ...ledgerGuard(root)]; // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
 }
 
 /** Lines a diff adds (`+` lines, not the `+++` header). */

@@ -203,7 +203,8 @@ export function parseHeard(text) {
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
-  const reps = words <= 12 ? repsIn(t) : null;
+  const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left
+  const reps = flat && Number(flat[1]) > 4 ? Number(flat[1]) : words <= 12 ? repsIn(t) : null;
   const more = { ...(reps !== null && { reps }), ...(rir !== null && { rir }) };
   // "eight nine ten done", "ok I'm done, got nine"; not "I'm not done", "when I'm done"
   if (t === 'next' || (words <= 12 && /^(ok |okay |alright |and |that |thats |set |im |i am |all )*(done|finished)\b|\b(done|finished|racked it)$/.test(t) && !NOT.test(t) && !(rir !== null && /\bdone\b/.test(t) && !/^(ok |okay |im |all )*done\b/.test(t)))) return { type: 'done', ...more };

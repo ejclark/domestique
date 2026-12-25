@@ -2,7 +2,7 @@
 
 - Status: accepted (the owner settled both on Dec 24)
 - Date: 2026-12-24
-- Structural: the saved lifting value gains `usual` and `effort`; a set gains `aim` and `away`
+- Structural: the saved lifting value gains `usual` and `effort`; a set gains `aim`, `away`, `open` and `byCount`
 
 ## Context
 Every first weight was a guess for a beginner, and a start worked out from a real lift stopped at 1.5 times the program's own, so someone
@@ -21,13 +21,19 @@ and is across the room from the screen. And a set nobody finished ran on for an 
 - Warm-ups: half, then three quarters, once the work is over three times the day's one light set.
 - `effort`: `[low, high]` reps left. Someone who gives a weight is taken to stop at 1 to 2; anyone else keeps 2 to 3 and the question. Changed in words ("closer to failure") or in Plan settings.
 - A set with nothing said keeps `rir: null` and `aim: [low, high]`: what it counts as, never an answer. With it the weight goes up only when every set reached
-  the top of its range; a set said to end under the range holds it. "That was easy" and "that was zero" are 4 and 0. The question is still asked once a lift, on set 1, where the weight itself is a guess.
+  the top of its range; a set said to end under the range holds it. "That was easy" and "that was zero" are 4 and 0. The question is still asked once a lift, where the weight itself is a guess.
+- The last set of a lift is open: as many as they can, leaving their usual one or two, and the count (the owner, Dec 24: "the natural
+  organic point to get that feedback"). It is the one place the app asks how a lift went. A number they say wins; with none it asks once,
+  and unanswered the count on the screen stands, where it went past the plan, less six seconds to put the weight down. Two past the top is a step up. Not on a lift new to them, one kept light, bodyweight, a "go easy" day, or the first workout after two weeks away.
+- A lift new to them is asked for its count on set 1 instead, and that set finds its weight the same day.
+- Every set under the range starts a step lighter next time; a step up needs half the lift's sets. Swapped-in small lifts start at 5 lb.
+- The coach is direct and dry: the number, the next thing, safety. A weight, a cue and an effort are said once, and nothing at the half minute.
 - The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.
 - Six minutes past what the set or rest takes, with no tap and no word to the coach, the workout stands still (`view().still`): said once, carry on or finish.
   The gap comes off the workout's time and the times kept with the set (`away`, seconds).
 
 ## Consequences
 - The two new screens (`usual-ui.js`, `still-ui.js`) cover the page; the live screens only read `view().assumed` and `view().still`.
-- `test/acceptance/lift-usual.test.js`, `lift-effort.test.js` and the end of `lift-hunt.test.js` hold the rules.
+- `test/acceptance/lift-usual.test.js`, `lift-effort.test.js`, `lift-season.test.js`, `lift-chaos.test.js` and the end of `lift-hunt.test.js` hold the rules.
 - An older page reads the saved value and ignores the new fields.
 - Reversal: `effort` to `[2, 3]` in Plan settings brings the old stop back; clearing `usual` brings the light starts back.

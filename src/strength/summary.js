@@ -43,6 +43,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
     setsPlanned,
     reps: work.reduce((t, l) => t + l.reps, 0),
     upCount: next.filter((n) => n.action === 'up').length,
+    downCount: next.filter((n) => n.why === 'missed').length,
     lifts,
     next,
   };

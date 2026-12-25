@@ -6,7 +6,7 @@ import { danger } from './buddy-safety.js';
 import { normal } from '../talk.js';
 
 /** "Coach, ready", "hey coach that was easy", and what speech recognition makes of the word. */
-const CALLED = /^\s*(?:(?:hey|ok|okay|so|and|um|uh|yo)[\s,]+)*(?:coach(?:es)?|couch|buddy)\b[\s,.!?:]*/i;
+const CALLED = /^\s*(?:(?:hey|ok|okay|so|and|um|uh|yo)[\s,]+)*(?:coach(?:es)?|couch|coats|koch|roach|buddy)\b[\s,.!?:]*/i;
 /** What was said after the name; '' for the name alone; null when it wasn't called. @param {string} text @returns {string|null} */
 export const afterName = (text) => (CALLED.test(text) ? text.replace(CALLED, '') : null);
 /** After the name alone, this long for the rest of it. */

@@ -50,14 +50,14 @@ export const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles
  * @param {{ex: string, reps: number, rir: number|null, weight: number}|null} row @param {number} to @param {number} low
  */
 export function earned(row, to, low, kit) {
-  if (!row || row.rir == null || row.rir < 2) return false; // it stopped closer to the end than the plan does
+  if (!row || row.rir == null || row.rir < (row.aim?.[0] ?? 2)) return false; // it stopped closer to the end than the plan does
   if (row.rir >= 4 && row.reps >= low && to <= nextWeight(EXERCISES[row.ex], kit, row.weight)) return true;
   return (repsAt(row, to) ?? 0) >= low;
 }
 
 /** Areas with two sets or more pushed to the end today. @param {object[]} log Session.log */
 export function hardAreas(log) {
-  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && (r.aim ?? RIR[EXERCISES[r.ex].kind])[0] > NEAR.left);
+  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && !(r.open && r.rir > 0) && (r.aim ?? RIR[EXERCISES[r.ex].kind])[0] > NEAR.left); // an open last set is meant to end near the end (build-up.js)
   return Object.keys(AREAS).filter((a) => near.filter((r) => areasOf(r.ex).includes(a)).length >= NEAR.sets);
 }
 

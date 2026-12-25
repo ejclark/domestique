@@ -6,7 +6,7 @@
  *
  *   node tools/season/run.mjs                      # 1,000 mixed lifters and 100 of each named one, on this copy of the app
  *   ... --at <commit or branch>                    # the rules as another commit has them
- *   ... --try room                                 # a change of rules from tries.js, beside the rules as they are
+ *   ... --try twice                                # a change of rules from tries.js, beside the rules as they are
  *   ... --shake                                    # each number of the made-up body at its low and high end: what flips?
  *   ... --one 17 [--as grinder]                    # one lifter's season, set by set
  *   ... --lifters 4000 --json out.json             # more of them; everything, for another tool

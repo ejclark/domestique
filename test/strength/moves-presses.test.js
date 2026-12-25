@@ -15,10 +15,10 @@ const J = (id, card) => jointsOf(MOVES[id], card);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const has = (id) => Boolean(MOVES[id]);
 
-test('presses: the working muscle shows in lime on the Start, Bottom and Up cards only', () => {
+test('presses: the working muscle shows green on the Start, Bottom and Up cards only', () => {
   for (const id of ['incline-press', 'seated-ohp', 'skull-crusher', 'triceps', 'ez-floor-press', 'floor-press', 'ohp', 'ez-ohp', 'close-press', 'kickback'].filter(has)) {
-    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}`);
-    for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}: no lime`);
+    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'work'), `${id} ${c}`);
+    for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}: no lime`);
   }
 });
 
@@ -159,13 +159,13 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.ok(fj.near.knee[1] < fj.hip[1] - 25 && fj.far.knee[1] < fj.hip[1] - 25, `${id}: the way out, both knees up under the dumbbells`);
     const fin = scene(m, 'finish');
     assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up') && fin.some((p) => p.k === 'text' && p.s === '2'), `${id}: the Finish card draws step 2, sitting up`);
-    assert.ok(!fin.some((p) => p.c === 'lime'), `${id}: no lime on the way out`);
+    assert.ok(!fin.some((p) => ['work', 'lime'].includes(p.c)), `${id}: no lime on the way out`);
     const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
     assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
     assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
     assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
-    assert.match(m.cards.start.say, /elbows about 45° from your sides/);
-    assert.equal(m.cards.bottom.inset.label, '✓ elbows 50°', `${id}: the inset says which arms are right`);
+    assert.match(m.cards.start.say, id === 'db-bench' ? /elbows halfway out from your sides/ : /elbows about 45° from your sides/);
+    assert.equal(m.cards.bottom.inset.label, `✓ elbows ${id === 'db-bench' ? 60 : 50}°`, `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
     assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
