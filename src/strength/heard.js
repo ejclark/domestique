@@ -67,17 +67,25 @@ const USED = new RegExp(`${LEAD}(?:that was|i used|used|i was (?:at|using|liftin
 const MOST_REPS = 20;
 
 /** The lift it is for, when they name one: "give me 35 for the curls". */
-const ON = / (?:for|on|in) (?:the |my |these |those |this )?(curls?|rows?|bench|press(?:es)?|raises?|squats?|lunges?|deadlifts?)(?= |$)/;
+const LIFTS = '(?:the |my |these |those |this )?(curls?|rows?|bench|close grip|press(?:es)?|raises?|squats?|lunges?|deadlifts?)(?: press)?';
+const ON = new RegExp(` (?:back )?(?:for|on|in) ${LIFTS}(?= |$)`);
+/** "Make the bench 40", "bench at 40". */
+const NAMED = new RegExp(`${LEAD}(?:make |change |set |put )?${LIFTS} (?:to |at |with )?${LB}${TAIL}`);
 
 /** A line about pounds, or one that could be pounds or reps, or null. @param {string} t */
 function weightIn(t) {
-  const on = t.match(ON);
-  if (on) {
-    const w = weightIn(t.replace(ON, '').trim());
-    return w?.type === 'weight' ? { ...w, lift: on[1].replace(/(press)es$|s$/, '$1') } : null;
-  }
   const d = digits(t);
   const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
+  const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const on = t.match(ON);
+  if (on) {
+    const rest = t.replace(ON, '').trim();
+    const bare = digits(rest).match(BARE);
+    const w = weightIn(rest) ?? (bare && { type: 'weight', weight: lb(bare) });
+    return ['weight', 'unclear'].includes(w?.type) ? { type: 'weight', weight: w.weight ?? w.n, lift: one(on[1]) } : null;
+  }
+  const named = d.match(NAMED);
+  if (named) return { type: 'weight', weight: lb(named.slice(1)), lift: one(named[1]) };
   for (const r of USING) {
     const m = d.match(r);
     if (m) return { type: 'weight', weight: lb(m) };

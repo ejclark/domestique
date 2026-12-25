@@ -79,7 +79,7 @@ test('a hard day looks ahead to the day that part is trained again', async () =>
 });
 
 test('a weight for a lift they name, in the words people use; what is not understood is not called done', async () => {
-  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }]]) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
+  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]]) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
   const g = await resting({ left: 3 });
   await g.say('put 15 on the curls');
   await g.wait(3);
@@ -87,5 +87,28 @@ test('a weight for a lift they name, in the words people use; what is not unders
   assert.equal(weightOf(g, 'db-bench'), 20);
   await g.say('how about thirty then buddy');
   await g.wait(3);
-  assert.match(g.last(), /^Still .*20 pounds.*Say make it 30 to change it\.$/);
+  assert.match(g.last(), /^Still .*20 pounds\. Say 30 on the row to change it\.$/);
+  await g.wait(3);
+  await g.say('30 on the row');
+  await g.wait(3);
+  assert.match(g.last(), /^30 is a big jump from 20\./, 'and those very words do it');
+  await g.say('no');
+  await g.wait(9);
+  await g.say('bump it up 5 pounds');
+  await g.wait(3);
+  assert.match(g.last(), /Say 25 on the row to change it\.$/);
+});
+
+test('it never sends them under what the day planned, and names a hard part of the body once a workout', async () => {
+  const g = await resting({ reps: 5 });
+  assert.ok(weightOf(g, 'db-bench') < 20, 'eased');
+  g.session.adjust({ weight: 40 });
+  g.tap(() => g.limits.follow(g.session.log.at(-1)));
+  assert.match(g.limits.open.line, /Go back to 20, or say 40 anyway\.$/);
+  assert.match(g.limits.take('safe'), /^Bench press: back to 20\./);
+  assert.equal(weightOf(g, 'db-bench'), 20);
+  for (let n = 0; n < 40 && g.session.phase !== 'done' && g.session.phase !== 'checkin'; n++) {
+    if (g.session.phase === 'set') { g.play(g.session.done(g.now())); g.left(0); g.limits.take('no'); } else g.play(g.session.skipRest(g.now()));
+  }
+  assert.equal(g.session.limits.filter((x) => x.why === 'hard').length, 1);
 });

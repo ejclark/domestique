@@ -214,7 +214,8 @@ export const commands = {
     const now = s.phase === 'ready' || s.phase === 'set';
     const ahead = s.steps.slice(now ? s.i : s.i + 1).filter((x) => x.kind === 'work');
     const last = this.lastWork()?.ex;
-    const named = lift ? ahead.find((x) => EXERCISES[x.ex].name.toLowerCase().includes(lift))?.ex : null;
+    const has = (x) => Boolean(x) && EXERCISES[x.ex].name.toLowerCase().includes(lift) && ahead.some((y) => y.ex === x.ex);
+    const named = lift ? [s.next, this.lastWork(), ...ahead].find(has)?.ex : null; // "the press" is the one at hand
     if (lift && !named) return `There's no ${lift} left today.`;
     const ex = named ?? (now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex); // between a warm-up and set 1 it is the lift ahead
     const step = ahead.find((x) => x.ex === ex);
@@ -276,7 +277,11 @@ export const commands = {
     const [n, ...rest] = numbersIn(said).filter((x) => x >= 5);
     const step = s.phase === 'rest' ? s.next : null;
     if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said))) return null;
-    return `Still ${W.loadSay(step, this.kit)}. Say make it ${n} to change it.`;
+    const by = /\b(add|up|more|plus|another|extra)\b/.test(normal(said)) && n < step.weight; // "bump it up 10"
+    const name = EXERCISES[step.ex].name.toLowerCase();
+    const word = ['bench', 'close-grip', 'row', 'curl', 'raise', 'press', 'squat', 'lunge', 'deadlift'].find((w) => name.includes(w));
+    this.hint = `${by ? step.weight + n : n}${word ? ` on the ${word}` : ' pounds'}`;
+    return `Still ${W.loadSay(step, this.kit)}. Say ${this.hint} to change it.`;
   },
 
   skipLift(ex, tell = false) {

@@ -118,14 +118,16 @@ export class Limits {
     if (!v) return null;
     const step = this.ahead(ex);
     const one = nextWeight(EXERCISES[ex], this.kit, step.weight);
-    const safe = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
+    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
+    const back = row?.weight > step.weight;
+    const safe = back ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
     const { session: s } = this;
     const before = s.log.filter((r) => r.ex === ex && r.kind === 'work' && r !== row).map((r) => r.weight);
     const from = Math.max(step.weight, this.knew[ex] ?? 0, ...before); // what they know, not a weight the coach has just lowered
     const creep = to === nextWeight(EXERCISES[ex], this.kit, step.weight) || (from > (this.planned[ex] ?? 0) && to <= 1.25 * from);
     const here = ['ready', 'set'].includes(s.phase) ? s.step : s.next;
     const lift = here && here.ex !== ex ? liftName(step) : ''; // in a pair the screen shows the other lift
-    return this.put({ ...v, ex, to, now: step.weight, from, creep, lift, back: row?.weight > step.weight, safe, by: no?.by ? liftName({ ex: no.by }).toLowerCase() : '', apply });
+    return this.put({ ...v, ex, to, now: step.weight, from, creep, lift, back, safe, by: no?.by ? liftName({ ex: no.by }).toLowerCase() : '', apply });
   }
 
   put(q) {
@@ -170,12 +172,12 @@ export class Limits {
     return this.hard(row);
   }
 
-  /** A second set pushed to the end for the same part of the body, with more of it to come. Said once. */
+  /** A second set pushed to the end for the same part of the body, with more of it to come. Said once a workout: by the third part it is a nag. */
   hard(row) {
     const { session: s } = this;
     if (this.open) return null;
     const a = hardAreas(s.log).find((x) => areasOf(row.ex).includes(x));
-    if (!a || s.limits.some((x) => x.why === 'hard' && x.area === a)) return null;
+    if (!a || s.limits.some((x) => x.why === 'hard')) return null;
     if (!s.steps.slice(s.i + 1).some((x) => x.kind === 'work' && areasOf(x.ex).includes(a))) return null;
     return this.put({ why: 'hard', area: a, ex: row.ex, to: null, now: null, safe: null });
   }
@@ -204,9 +206,9 @@ export class Limits {
       return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 2 left.`;
     }
     if (o.to == null) return (took === 'safe' && o.extra && this.add(o.extra)) || 'Okay.';
-    const up = took === 'safe' && o.safe > o.now;
-    if (up) o.apply(o.safe);
-    const held = `${o.lift ? `${o.lift}: ` : ''}${up ? `${o.safeSay} next` : `${o.back ? 'back to' : 'staying at'} ${o.nowSay}`}.`;
+    const up = took === 'safe' && wayOf(o) === 'up';
+    if (took === 'safe' && o.safe > o.now) o.apply(o.safe);
+    const held = `${o.lift ? `${o.lift}: ` : ''}${up ? `${o.safeSay} next` : took === 'safe' && wayOf(o) === 'back' ? `back to ${o.safeSay}` : `staying at ${o.nowSay}`}.`;
     // the weight is settled, so now, and not before, somewhere for what is left
     const more = this.extra() ? this.put({ why: 'more', area: null, ex: o.ex, to: null, now: null, safe: null }) : '';
     return [upper(held), more].filter(Boolean).join(' ');
