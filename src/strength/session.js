@@ -24,7 +24,10 @@ export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
  * A set still open after this long has most likely ended without a Done, or never begun: call the lifter back, then again
  * every AGAIN_SEC, three times in all. Our own numbers: a set of 12 takes about 40 s, one side at a time about twice that.
  */
-export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 3 };
+export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
+
+/** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
+export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 
 export class Session {
   /**
@@ -49,13 +52,14 @@ export class Session {
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
     this.chosen = null; // the lift whose next weight was picked by hand or voice since its last set
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.js), by voice or by tap
+    this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
     this.awayMs = 0; // the page was closed this long in the middle of it (open-lift.js)
   }
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised] };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, times, restSec, restEnd } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], times, ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -64,8 +68,9 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised) });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), times: data.times ?? {} });
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
+    if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
   }
 
@@ -81,6 +86,7 @@ export class Session {
   start(now) {
     this.startedAt = now;
     this.phase = 'set';
+    this.times.go = now;
     this.begun(now);
     return [{ type: 'set-start', step: this.step, first: true }];
   }
@@ -108,7 +114,8 @@ export class Session {
     const s = this.step;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now, ...this.times });
+    this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
     if (!this.next) {
@@ -140,7 +147,8 @@ export class Session {
     }
     if (this.step?.kind === 'skipped') return []; // nothing left to bring back
     this.begun();
-    this.log.pop();
+    const { wait, ready, go } = this.log.pop();
+    this.times = { ...(wait && { wait }), ...(ready && { ready }), ...(go && { go }) };
     this.pending = null;
     this.phase = 'set';
     return [{ type: 'undone', step: this.step }];
@@ -175,7 +183,7 @@ export class Session {
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go();
+      return this.go(now);
     }
     let latest = null;
     for (const [k, sec] of marks) {
@@ -191,8 +199,9 @@ export class Session {
   }
 
   /** Rest is over: the next set is on. */
-  go() {
+  go(now = null) {
     this.i += 1;
+    if (now) this.times.go = now;
     this.dropped = null;
     this.phase = 'set';
     this.begun();
@@ -300,10 +309,11 @@ export class Session {
     return [{ type: 'rest-start', step: this.step, next: this.next, sec: FULL_REST, ask: false, move: true }];
   }
 
-  /** Cut the rest short. */
-  skipRest() {
+  /** Cut the rest short. @param {number} [now] @param {boolean} [ready] it was waiting for them to say so */
+  skipRest(now = null, ready = false) {
     if (this.phase !== 'rest') return [];
-    return this.go();
+    if (ready && now) this.times.ready = now;
+    return this.go(now);
   }
 
   /** End the workout now (early or after the last check-in). */

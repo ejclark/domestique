@@ -234,7 +234,7 @@ test('Q: "What do I set up while I rest?" Before the incline press it says to ra
   await g.wait(12);
   await toLift(g, 'incline-press');
   await g.wait(4);
-  assert.match(g.all(), /Incline press next, 15 pounds each hand\. Raise the bench back\./);
+  assert.match(g.all(), /Incline press next, 15 pounds each hand\. Bench: back pad to the 2nd notch up from flat, seat up one notch\. Get the second dumbbell and dial it to 15 pounds too\./);
 });
 
 test('Q: "That\'s 12." Said at the end of a set it is the reps, and never the weight', async () => {

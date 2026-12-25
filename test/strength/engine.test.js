@@ -281,7 +281,9 @@ test('the strength page\'s own classes are prefixed st- so none collides with th
     used.push(...[...js.matchAll(/classList\.\w+\('([^']*)'/g)].map((m) => m[1]));
     used.push(...[...js.matchAll(/class="([^"$]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
   }
-  for (const c of used.filter(Boolean)) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
+  const theRides = ['gears', 'gear-sw', 'ping']; // gear.css: the ride page's own microphone switch, the same part on purpose
+  assert.match(read('strength.html'), /href="gear\.css"/);
+  for (const c of used.filter((x) => x && !theRides.includes(x))) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
 });
 
 test('front view: standing legs are straight and hip-width, never knock-kneed (coach review round 2)', () => {

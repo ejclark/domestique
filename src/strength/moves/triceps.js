@@ -66,6 +66,7 @@ export default {
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
   // r8: no weight number here (the start line owns it); the setup words lead Get in 1, so they stay short
+  bench: 'Bench: back pad one notch below the top, seat up one notch.',
   setup: 'Back pad one notch below the top (75°), seat one notch up (10°). Use a fixed dumbbell: its ends can\'t slide.',
   // r8: riders feared lowering behind the head: how far is theirs to choose, up to forearms level
   depth: 'only as far as feels easy; forearms about level is the deepest, less is fine',

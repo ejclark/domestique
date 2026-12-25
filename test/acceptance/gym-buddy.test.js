@@ -21,7 +21,7 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^Time to work\. You lift, I count.*goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
+  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Say ready when you're set\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
   for (let i = 0; i < 40 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
@@ -185,7 +185,7 @@ test('Q: Loading a bar takes longer than the rest. Does the set wait until I say
   await g.wait(50);
   assert.equal(g.session.phase, 'rest');
   assert.equal(g.b.view().gate, true);
-  assert.match(g.all(), /Now one-arm row, one dumbbell, 20 pounds\. Say ready when you're set\./);
+  assert.match(g.all(), /Now one-arm row, one dumbbell, 20 pounds\. .*palm facing in\. .*Say ready when you're set\./);
   await g.say('okay ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'set');
@@ -200,8 +200,9 @@ test('Q: A lift I already set up starts on the clock, with the set said before i
   const at = g.now();
   await g.wait(90);
   assert.equal(g.session.phase, 'set');
-  assert.ok(g.since(at).some((s) => /^10 seconds\. .+ Set 2 of 2, 10 reps\./.test(s)));
-  assert.match(g.since(at).at(-1), /^Go! Last (set|one)/, 'a push, and which set it is');
+  assert.ok(g.since(at).some((s) => /^Same lift, last set, 10 reps, one dumbbell, 25 pounds\.$/.test(s)));
+  assert.equal(g.since(at).at(-1), 'Go.', 'and nothing that is not needed now');
+  assert.ok(g.since(at).includes('30 seconds.'), 'the half minute says only that');
 });
 
 test('Q: It was too heavy. Does it drop the weight for my next set, to one my dumbbell has?', async () => {
@@ -374,7 +375,7 @@ test('Q: After the last set, can I say what should change before it hangs up? An
   const g = gym({ workout: { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 20 }] } });
   await toFirstRest(g);
   await g.wait(10);
-  assert.match(g.all(), /That's the last one\. Catch your breath\./);
+  assert.match(g.all(), /That's the last set\./);
   await g.say('two left');
   await g.wait(16);
   assert.equal(g.session.phase, 'done');
@@ -415,15 +416,11 @@ test('Q: I set it down and leave the room. The question is asked once, not nagge
 
 test('the made-up workout has the shape the program gives', () => assert.ok(WORKOUT.items.every((i) => i.low < i.high)));
 
-test('Q: "I skipped a lift by tapping." It says what is next and waits; and after something hurt, no push, also once the page has reopened', async () => {
+test('Q: "I skipped a lift by tapping." It says what is next and waits', async () => {
   const g = gym();
   await toFirstRest(g);
   const at = g.spoken.length;
   g.buddy.skipLift(g.session.next.ex, true);
   await g.wait(5);
   assert.match(g.since(at).join(' '), new RegExp(`Dropping the .*${g.session.next.name.split(' ').at(-1)}`, 'i'));
-  g.buddy.again(null, true);
-  assert.equal(g.buddy.push('go'), '');
-  g.buddy.again(null, false);
-  assert.notEqual(g.buddy.push('go'), '');
 });

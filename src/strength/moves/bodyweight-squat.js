@@ -18,6 +18,7 @@ export default {
   short: 'Squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
+  grip: 'Arms straight out in front of you.',
   setup: 'Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance.',
   depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall.',
