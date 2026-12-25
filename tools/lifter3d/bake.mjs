@@ -20,8 +20,8 @@ const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
 const mixOf = (dir, tail = '') => [['average', 1 - MUSCLE], ['max', MUSCLE]].flatMap(([m, k]) => [['average', 1 - LEAN], ['min', LEAN]].map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
-const EYES = Number(process.env.EYES ?? 0.28);
-const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.55), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
+const EYES = Number(process.env.EYES ?? 0.3);
+const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.3), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
 const BUILD = [...EXTRA, ...third, ...mixOf('universal-'), ...mixOf('proportions/', '-idealproportions').map(([f, k]) => [f, k * IDEAL])];
 
 // ---- the mesh -------------------------------------------------------------
@@ -195,7 +195,7 @@ const root = J('root'), plain = (i) => { const [x, y, z] = V[i], up = y - root[1
 for (const s of ['L', 'R']) for (const [name, limb, up] of [['cap', /^upperarm0[12]/, /^(shoulder01|clavicle|spine0[123])/], ['fold', /^upperleg0[12]/, /^(pelvis|root|spine0[45])/], ['elbow', /^lowerarm0[12]/, /^upperarm0[12]/], ['knee', /^lowerleg0[12]/, /^upperleg0[12]/]]) {
   const joint = bones[at[`${{ cap: 'upperarm01', fold: 'upperleg01', elbow: 'lowerarm01', knee: 'lowerleg01' }[name]}.${s}`]], mine = (re) => new Set(bones.flatMap((b, i) => (re.test(b.name) && (!/\.[LR]$/.test(b.name) || b.name.endsWith(s)) ? [i] : []))), A = mine(limb), B = mine(up);
   bones.push({ name: `${name}.${s}`, parent: joint.parent, head: joint.head, tail: joint.tail }); const id = at[`${name}.${s}`] = bones.length - 1;
-  for (const i of bodyIds) { let a = 0, b = 0; for (const [n, w] of Object.entries(W[i])) { if (A.has(+n)) a += w; else if (B.has(+n)) b += w; } const [px, py] = less(V[i], joint.head), rib = name === 'cap' ? step(-0.005, 0.055, -px * (s === 'L' ? 1 : -1)) * step(0.0, 0.06, -py) : 0, h = Math.min(a, b) * 0.92 * (1 - 0.8 * rib); // the ribs under the arm stay with the trunk
+  for (const i of bodyIds) { let a = 0, b = 0; for (const [n, w] of Object.entries(W[i])) { if (A.has(+n)) a += w; else if (B.has(+n)) b += w; } const [px, py] = less(V[i], joint.head), rib = name === 'cap' ? step(-0.005, 0.055, -px * (s === 'L' ? 1 : -1)) * step(0.0, 0.06, -py) : 0, h = Math.min(a, b) * 0.92 * (1 - 0.2 * rib); // the ribs under the arm stay with the trunk
     if (h < 0.004) continue; const w = {}; for (const [n, x] of Object.entries(W[i])) w[n] = A.has(+n) ? (x * (a - h)) / a : B.has(+n) ? (x * (b - h)) / b : x; w[id] = 2 * h; W[i] = w; }
 }
 const hidden = (i) => V[i][1] < ankle - 0.03;
@@ -244,9 +244,9 @@ const bandAt = wave(20, 17, 8);
 const band = shell(bandAt, (a) => bandAt(a) + 15, 6, flat);
 // eyes: plain balls under the lids, so nothing is hollow
 const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
-// a plain face still has eyes that look, brows and a mouth: shade only
-for (const s of ['l', 'r']) { const e = [...new Set(groups[`helper-${s}-eye`].flat())], m = mean(e); for (const i of e) ink.set(i, Math.hypot(V[i][0] - m[0], V[i][1] - m[1]) < 0.0062 && V[i][2] > m[2] ? -4 : 1.2);
-  for (const i of bodyIds) { const x = (V[i][0] - m[0]) * (s === 'l' ? 1 : -1), y = V[i][1] - m[1] - 0.021 + ((x - 0.006) / 0.03) ** 2 * 0.006; if (V[i][2] > m[2] - 0.02) { const k = Math.exp(-((y / 0.0045) ** 2)) * (1 - step(0.02, 0.03, Math.abs(x))); if (k > 0.05) ink.set(i, (ink.get(i) ?? 0) - k * 4); } } }
+// a plain face still has eyes that look and brows: lifter.js colors them from where the eyeball is
+const ball = [...new Set(groups['helper-l-eye'].flat())].map((i) => V[i]), look = [0, 1, 2].map((a) => ball.reduce((t, p) => t + p[a], 0) / ball.length); for (const i of new Set([...groups['helper-l-eye'], ...groups['helper-r-eye']].flat())) ink.set(i, 0);
+wear.eye = { at: look.map((v) => +v.toFixed(5)), r: +Math.max(...ball.map((p) => Math.hypot(...less(p, look)))).toFixed(5) }; if (process.env.GIRTHS) console.error('eye', JSON.stringify(wear.eye), Math.min(...ball.map((p) => Math.hypot(...less(p, look)))));
 const parts = { skin: [...skin, ...eyes.filter((f) => !f.every((i) => buried.has(i)))], band };
 const ids = [...new Set(Object.values(parts).flat(2))], slot = new Map(ids.map((i, k) => [i, k]));
 const tris = Object.fromEntries(Object.entries(parts).map(([n, fs]) => [n, fs.flatMap((f) => (f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f)).map((i) => slot.get(i))]));
