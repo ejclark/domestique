@@ -85,7 +85,7 @@ export default {
       title: 'Arm straight',
       verb: 'straighten',
       ghost: 'start',
-      depthAt: { x0: 60, x1: 100, y: 78 },
+      depthAt: { x0: 60, x1: 100, y: 92 },
       cues: [
         { word: 'Pause 1 s', part: 'hands', at: [8, 50] },
         { word: 'Only the\nforearm moves', part: 'elbow', at: [100, 150] },

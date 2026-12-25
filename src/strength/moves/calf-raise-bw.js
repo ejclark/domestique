@@ -9,18 +9,19 @@
 import { leg, arm, blend, add } from '../figure.js';
 import { calf, ghostPose } from '../figure-legs.js';
 
-/** Up on the balls of the feet: the ankle rises so the toes stay on the floor. */
+/** Up on the balls of the feet: the ankle rises round the toes, which stay where they are, so the body comes up and a little forward over them. */
 export const TOES = 40;
 export const RISE = 9.6; // 15 sin 40°: how far the ankle (and the body) rises
+export const OVER = 3.5; // 15 (1 - cos 40°): how far it comes forward
 const hang = (hip) => add(hip, [5, 6]); // hands hang at the sides
-const pose = (hip, ankleY, foot, more = {}) => ({
+const pose = (hip, ankleY, foot, more = {}, x = 104) => ({
   hip, lean: 2, head: 0, ...more,
-  legs: { near: leg([104, ankleY], foot, -1), far: leg([100, ankleY], foot, -1) },
+  legs: { near: leg([x, ankleY], foot, -1), far: leg([x - 4, ankleY], foot, -1) },
   arms: { near: arm(hang(hip), -1), far: arm(add(hang(hip), [-3, -1]), -1) },
 });
 
 const flat = pose([102, 97.2], 177, 0);
-const up = pose([102, 97.2 - RISE], 177 - RISE, TOES);
+const up = pose([102 + OVER, 97.2 - RISE], 177 - RISE, TOES, {}, 104 + OVER);
 const lime = (j) => calf(j);
 
 export default {

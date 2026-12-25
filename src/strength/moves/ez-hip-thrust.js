@@ -37,8 +37,11 @@ export const benchAbove = (x, y) => {
   P.push({ k: 'text', at: [x + 37, y + 58], s: 'long side to wall', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 };
-export const top = thrust([88, 136], -90, [88, 121]);
-export const low = thrust([79, 164], -54.3, [87, 152]);
+/** A thrust pose with the hands on the load, r out from the hips. */
+export const holding = (hip, lean, r) => thrust(hip, lean, onHips(joints(thrust(hip, lean, hip)), r));
+/** The two ends of the thrust for a load r out from the hips. */
+export const ends = (r) => ({ top: holding([88, 136], -90, r), low: holding([79, 164], -54.3, r) });
+const { top, low } = ends(23);
 export const sit = thrust([62, 168], -10, [76, 165], { head: 5 });
 // the way out: hips down on the floor, sitting up, the bar lifted off the hips onto the thighs
 const down = thrust([62, 168], -10, [91, 134], { head: 5 });
@@ -47,8 +50,8 @@ const onThighs = (j) => add(j.near.knee, [-3, -20]);
 // set-up step 1: sitting, the bar on the thighs, about to slide up onto the pad on the hips
 const ON_THIGHS = [90, 135];
 const sitThighs = thrust(Object.assign([62, 168], { thighs: true }), -10, add(ON_THIGHS, [-9, 3]), { head: 5 });
-/** Shared rep cards (start low, top flat, down), with the load's own cue words. */
-export const repCards = {
+/** Shared rep cards (start low, top flat, down) for a load's two ends, with the load's own cue words. */
+export const repCards = ({ top, low }) => ({
   start: {
     pose: low,
     say: 'Hips down, bench edge just under your shoulder blades. Feet hip-width, set so your shins are upright at the top.',
@@ -66,7 +69,7 @@ export const repCards = {
     cues: [{ word: 'Back pivots\non the edge', part: 'shoulder', at: [6, 62] }, { word: 'Heels\ndown', part: 'heel', at: [150, 140] }],
     arrows: [{ a: [150, 56], b: [150, 104], label: 'down\n2 s', at: [194, 70], anchor: 'end' }],
   },
-};
+});
 
 export default {
   id: 'ez-hip-thrust',
@@ -96,11 +99,11 @@ export default {
         { pose: low, say: 'Shoulder blades on the pad edge' },
       ],
     },
-    ...repCards,
+    ...repCards({ top, low }),
     start: {
-      ...repCards.start,
+      ...repCards({ top, low }).start,
       say: 'Pad edge just under your shoulder blades, hands just outside your hips. Bar\'s straight middle over your hip bones.',
-      cues: [...repCards.start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
+      cues: [...repCards({ top, low }).start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
     },
     finish: {
       pose: down,

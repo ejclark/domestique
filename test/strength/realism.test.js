@@ -90,7 +90,8 @@ test('both ends of a move are exactly its two poses, and a foot that changes pla
     assert.deepEqual(joints(tween(a, b, 1)), joints(b), m.id);
   }
   const lunge = (t) => card.jointsOf(MOVES['reverse-lunge'], t).far.ankle;
-  assert.ok(lunge(0.5)[1] < Math.min(lunge(0)[1], lunge(1)[1]) - 5, 'the back foot is off the floor halfway');
+  assert.ok(lunge(0.3)[1] < Math.min(lunge(0)[1], lunge(1)[1]) - 5, 'the back foot is off the floor on its way back');
+  assert.ok(Math.hypot(lunge(0.6)[0] - lunge(1)[0], lunge(0.6)[1] - lunge(1)[1]) < 0.01, 'and down before the body drops onto it');
 });
 
 test('feet point the way feet do: lying on a bench the toes point away from the head', () => {

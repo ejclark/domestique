@@ -16,7 +16,7 @@ const stand = (wrist) => ({ hip: [100, 99], lean: 2, head: 0, legs: { near: leg(
 const start = stand(hang([101.7, 51]));
 // setting the dumbbells down (and picking them up): knees bent, back flat, dumbbells beside the feet
 const setDown = { hip: [74, 148], lean: 45, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm([104, 168], -1), far: arm([101, 167], -1) } };
-const bottom = { hip: [74, 129], lean: 10, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) }, arms: { near: arm([86, 135], -1), far: arm([83, 134], -1) } };
+const bottom = { hip: [74, 129], lean: 10, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) }, arms: { near: arm(hang([82.3, 81.7]), -1), far: arm(add(hang([82.3, 81.7]), [-3, -1]), -1) } };
 
 export default {
   id: 'reverse-lunge',

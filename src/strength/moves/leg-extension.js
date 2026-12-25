@@ -9,7 +9,7 @@
  * pegs, handles and "knees in line with the pivot" are from the maker's
  * pages (leg-attachment).
  */
-import { leg, arm, blend, add, sub, mul, unit, lerp2 } from '../figure.js';
+import { leg, arm, add, sub, mul, unit, lerp2 } from '../figure.js';
 import { lever, hangs, pivotMark, uprightBench, handle, kitNote, plateInHand, pegAt } from '../figure-legs.js';
 
 const SEAT = { x0: 65, x1: 118, y: 140 };
@@ -17,9 +17,12 @@ const HIP = [80, 131]; // thigh flat on the seat, the back of the knee at its ed
 const HAND = [97, 135]; // on the side handle beside the thigh
 const seat = (near, far, more = {}) => ({ hip: HIP, lean: 0, head: 0, ...more, legs: { near, far }, arms: { near: arm(HAND, 1), far: arm(add(HAND, [-3, -1]), 1) } });
 
-const top = seat(leg([159.5, 129], -92, -1), leg([155.5, 129], -92, -1));
+// the thigh lies still on the seat; only the shin turns about the knee (deg on screen: 90 hanging, 0 level)
+const KNEE = add(HIP, [40 * Math.cos(0.05), 40 * Math.sin(0.05)]);
+const shin = (deg, foot) => leg(add(KNEE, [39.8 * Math.cos((deg * Math.PI) / 180), 39.8 * Math.sin((deg * Math.PI) / 180)]), foot, -1);
+const top = seat(shin(4, -92), shin(7, -92));
 // toes pulled up toward the shins, so the pad stays on the shin, not the foot
-const low = seat(leg([121, 171], -16, -1), leg([117, 171], -16, -1));
+const low = seat(shin(86, -16), shin(90, -16));
 // the pad rides on the front of the shin just above the ankle; the lever pivots at the knee
 const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.74), mul([d[1], -d[0]], 9)); };
 const pivot = (j) => add(j.near.knee, [1, 1]);
@@ -55,12 +58,12 @@ const cards = {
   },
   top: {
     pose: top,
-    depthAt: { x0: 150, x1: 196, y: 120 },
+    depthAt: { x0: 150, x1: 196, y: 136 },
     cues: [{ word: 'Squeeze\nthighs', part: 'thigh', at: [96, 84] }, { word: 'No snap\nat the top', part: 'knee', at: [122, 44] }, { word: 'Sit tall,\nhips down', part: 'hips', at: [6, 150] }],
     arrows: [{ a: [150, 174], b: [182, 140], bow: 14, label: 'up\n1 s', at: [194, 168], anchor: 'end' }],
   },
   down: {
-    pose: blend(top, low, 0.45),
+    pose: seat(shin(41, -58), shin(45, -58)),
     ghost: 'top',
     cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [6, 150] }, { word: 'Slow,\nunder control', part: 'shin', at: [96, 44] }, { word: 'Toes\npulled up', part: 'foot', at: [136, 182] }],
     arrows: [{ a: [186, 118], b: [162, 168], bow: -14, label: 'down\n2 s', at: [196, 98], anchor: 'end' }],
@@ -95,8 +98,8 @@ export default {
   sources: ['leg-attachment'],
   kit: (j) => (j.hip.stand
     ? [...uprightBench({ ...SEAT, x0: SEAT.x0 + SHIFT, x1: SEAT.x1 + SHIFT }), ...lever({ ...REST, post: [SEAT.x1 + SHIFT - 6, 172], plate: false }), ...bare(REST)]
-    : [...uprightBench(SEAT), ...handle(HAND), ...lever({ ...arm_(j), post: [SEAT.x1 - 6, 172], both: true })]),
+    : [...uprightBench(SEAT), ...handle(HAND)]),
   // set-up step 1: the plate in both hands, about to slide onto the peg (bare until then)
-  hold: (j) => ({ near: j.hip.stand ? plateInHand(PLATE_IN_HAND(j)) : [], far: [] }),
+  hold: (j) => ({ near: j.hip.stand ? plateInHand(PLATE_IN_HAND(j)) : lever({ ...arm_(j), post: [SEAT.x1 - 6, 172], both: true }), far: [] }),
   cards,
 };

@@ -9,11 +9,11 @@ import { leg, arm, blend, add, mul, rad, ghost } from '../figure.js';
 
 const ANKLE = [12, 164];
 const HANDS = [132, 176];
-const FEET = { near: leg(ANKLE, 76, -1), far: leg(add(ANKLE, [4, 0]), 76, -1) }; // on the toes, heels up
-/** A straight body from the ankle at angle deg from vertical; hip 79 units along. */
+const FEET = { near: leg(ANKLE, 76, -1), far: leg(add(ANKLE, [0.2, 0]), 76, -1) }; // on the toes, heels up
+/** A straight body from the ankle at angle deg from vertical; hip 79.9 units along (knees locked). */
 const plank = (deg, more = {}) => {
   const d = [Math.sin(rad(deg)), -Math.cos(rad(deg))];
-  return { hip: add(ANKLE, mul(d, 79)), lean: deg, head: -4, legs: FEET, arms: { near: arm(HANDS, 1), far: arm(add(HANDS, [4, -2]), 1) }, ...more };
+  return { hip: add(ANKLE, mul(d, 79.9)), lean: deg, head: -4, legs: FEET, arms: { near: arm(HANDS, 1), far: arm(add(HANDS, [4, -2]), 1) }, ...more };
 };
 
 const top = plank(70.7);

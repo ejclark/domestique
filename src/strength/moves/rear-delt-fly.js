@@ -15,6 +15,7 @@
  * results.
  */
 import { bench, leg, arm, add, arrow, ghost } from '../figure.js';
+import { frontJoints } from '../figure-views.js';
 import { dbEnd, miniSide, stepBadge, padFront } from '../figure-pulls.js';
 
 // ---- side view (set up, finish, don't): the chest-supported row's bench and body
@@ -35,9 +36,12 @@ const FAR_FLOOR = { x0: 82, x1: 118, y: 156 };
 const FEET = { near: leg([113, 145], 90, -1), far: leg([87, 145], 90, 1) };
 const face = (near, more = {}) => ({ hip: [100, 130], lean: 45, head: 30, legs: FEET,
   arms: { near: arm(near, -1), far: arm([200 - near[0], near[1]], 1) }, ...more });
-const hang = face([118, 146]); // arms hang under the shoulders, elbows a little bent
-const wide = face([163, 104]); // arms out wide, hands about level with the back
-const half = face([150, 128]);
+// the hand goes round the shoulder on one long arm: the elbow keeps its small bend (it used to fold into a row half way)
+const SH = frontJoints(face([118, 146])).near.shoulder;
+const round = (deg) => [SH[0] + 53 * Math.sin((deg * Math.PI) / 180), SH[1] + 53 * Math.cos((deg * Math.PI) / 180)];
+const hang = face(round(5)); // arms hang under the shoulders, elbows a little bent
+const wide = face(round(84)); // arms out wide, hands about level with the back
+const half = face(round(45));
 const PAD_TOP = 103; // the pad's end, just under the chin
 
 export default {

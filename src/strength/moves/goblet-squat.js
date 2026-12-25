@@ -18,7 +18,7 @@ const start = pose([102, 98], 1, [117, 58]);
 const bottom = pose([84, 141], 18, [118, 92], { head: -10 });
 // held upright, both palms cupped under the top plate (dial fully clicked in so the
 // plates are locked): the hands sit just under the bell's top head
-const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint });
+const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint, cup: true });
 // picking it up and setting it down: knees bent, back flat, the bell standing on its end on the floor
 const floorPick = pose([76, 138], 42, [120, 153], { head: -6 });
 

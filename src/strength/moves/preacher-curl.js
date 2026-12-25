@@ -12,7 +12,7 @@ import { bench, leg, arm, add } from '../figure.js';
 import { biceps, preacherPad, ezLight } from '../figure-arms.js';
 
 const BENCH = { x0: 10, x1: 100, y: 140 };
-const PAD = { a: [79.8, 94.6], b: [105.2, 120.1], px: 92 }; // top edge, under the upper arm
+const PAD = { a: [89.5, 101.5], b: [110.5, 122.6], px: 100, back: [87.5, 117] }; // top edge, under the upper arm
 const ELBOW = [98.1, 104.5]; // resting on the pad
 const hand = (deg) => add(ELBOW, [27 * Math.cos((deg * Math.PI) / 180), 27 * Math.sin((deg * Math.PI) / 180)]);
 const sit = (wrist, bend = 1, more = {}) => ({
@@ -40,7 +40,7 @@ export default {
   sources: [],
   kit: () => [...bench(BENCH), ...preacherPad(PAD.a, PAD.b, PAD.px, { cushion: false })],
   // the cushion sits between the body and the near arm: drawn over the near thigh, under the arm
-  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false }), ...ezLight(add(j.near.wrist, [1, 1]))], far: [] }),
+  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false, back: PAD.back }), ...ezLight(add(j.near.wrist, [1, 1]))], far: [] }),
   cards: {
     setup: {
       pose: bottom,

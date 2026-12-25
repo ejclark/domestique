@@ -42,7 +42,7 @@ export default {
   sources: [],
   kit: () => bandUnderfoot(78, 122),
   // the band runs from under each foot up to the hand on that side (front view: both sides bright)
-  hold: (j) => ({ near: [...bandLine([117, 180], j.near.wrist, { bow: 4 }), ...bandLine([83, 180], j.far.wrist, { bow: -4 }), ...grip(j.near.wrist), ...grip(j.far.wrist)], far: [] }),
+  hold: (j) => ({ near: [...bandLine([117, 180], j.near.wrist, { bow: 0 }), ...bandLine([83, 180], j.far.wrist, { bow: 0 }), ...grip(j.near.wrist), ...grip(j.far.wrist)], far: [] }),
   cards: {
     setup: {
       view: F,

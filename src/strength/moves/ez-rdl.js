@@ -16,15 +16,15 @@
  * results (no source in sources.js covers form).
  */
 import { leg, arm, add, arrow } from '../figure.js';
-import { ezEndSmall, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
+import { ezEndSmall, onLegs, hingeHip, HINGE_FEET, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
 
-const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
-const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
+const FEET = HINGE_FEET;
+const stand = (hip, lean, wrist, more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the bar against the legs
 
 // knees bent a little and kept that way (fix list r7, as the dumbbell RDL): the knee sits about a hand's
 // width forward of the ankle and stays there on Start, Bottom and Up (the shin keeps its angle)
-const start = stand([98, 99.6], 2, [107, 104]);
-const bottom = stand([80, 110.9], 64, [108, 140], { head: -2 }); // bar just under the knees, on the legs; neck long, eyes on the floor ahead
+const start = stand(hingeHip(13.5), 2);
+const bottom = stand(hingeHip(46), 64, null, { head: -2 }); // bar just under the knees, on the legs; neck long, eyes on the floor ahead
 // getting the bar: it waits across the end of the bench pad at about knee height; the KNEES bend (chest up, back flat) to reach it
 const pickup = ezPick();
 const bar = (j) => ezEndSmall(add(j.near.wrist, [1, 1]));
@@ -76,7 +76,7 @@ export default {
     },
     up: {
       // halfway up on the hinge: the knee stays where it was
-      pose: stand([88, 104.2], 33, [107, 116], { head: -6 }),
+      pose: stand(hingeHip(30), 33, null, { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglutes', part: 'glutes', at: [8, 150] }, { word: 'No lean\nback', part: 'shoulder', at: [8, 52] }],
       arrows: [

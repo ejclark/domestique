@@ -26,7 +26,15 @@ feet drawn backward on every bench lift, curls whose elbows swung out and back, 
 - A fresh reader is the second look: shown frames only, asked whether a real person with real gear could move like that, with clips
   from the old engine mixed in to show the reader can tell.
 
+- **`test/strength/lift-rules.js`** (added Dec 24, after four fresh readers saw all 46 reps) asks the next question: does the rep read
+  as this lift? The weight is in the hand, hangs from a long arm, passes through nobody; what a lift keeps still stays still. 23 of 46
+  lifts broke one though every realism rule passed. Their fixes sit in the shared engine where they could: `tween.js` (a lunge's foot
+  lands first, a rising heel turns on its toes, long arms stay long, a press goes up past the face), `dumbbell()`'s `yaw` (a palms-up
+  curl shows the end of the dumbbell, so it no longer looks like a hammer curl), `onLegs()` (a hinge's weight rests against the legs).
+
 ## Consequences
 - A new lift gets the rules for free, and fails the push if it breaks one.
 - Gear drawn by hand inside a move file, not by a helper, isn't carried until it is wrapped in `gear()`.
 - The rules see geometry, not whether a lift looks natural; that stays with the reader and Eric.
+- Readers earn their trust: every set mixes in planted faults and known good clips (16 of 16 plants caught by the readers of Dec 24, no
+  good clip called wrong), and a find counts once someone has looked at the frames.

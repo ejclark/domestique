@@ -40,13 +40,13 @@ export function delt(j, side = 'near', c = 'lime') {
  * The figure seen from the front: the far arm and leg repainted in the near
  * color (both sides are equally close to you), with the same navy edge.
  */
-export function frontBody(j, { arms = true, legs = true } = {}) {
+export function frontBody(j, { arms = true, legs = true, shoulders = true } = {}) {
   const f = body(j);
   const bright = (list) => [
     ...list.map((p) => (p.k === 'cap' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, r: p.r + 1.75, c: 'bg' })),
     ...list.map((p) => ({ ...p, c: 'body' })),
   ];
-  return [...(legs ? bright(f.farLeg) : []), ...(arms ? bright(f.farArm) : []), ...yoke(j)];
+  return [...(legs ? bright(f.farLeg) : []), ...(arms ? bright(f.farArm) : []), ...(shoulders ? yoke(j) : [])];
 }
 
 /** A shoulder yoke, so the arms leave the body at the shoulders, not the neck. */
@@ -67,13 +67,13 @@ export function shrug(j, sides = [-1, 1], { len = 20 } = {}) {
 export function dbEnd(at, { faint = false, size = 1 } = {}) {
   const w = 17 * size;
   const h = 19 * size;
-  return [
+  return gear([
     { k: 'rect', x: at[0] - w / 2, y: at[1] - h / 2, w, h, rx: 5 * size, c: 'panel', stroke: faint ? 'far' : 'kit', sw: KIT_W },
     { k: 'rect', x: at[0] - w / 2 + 3.5, y: at[1] - h / 2 + 3.5, w: w - 7, h: h - 7, rx: 3, c: 'none', stroke: 'far', sw: 1.1 },
-  ];
+  ], { kind: 'db', at, faint, yaw: 90 });
 }
 
-/** A band from under the foot (at) to the hand, a gentle curve. */
+/** A band from under the foot (at) to the hand: straight when it is stretched (bow 0), a gentle curve when slack. */
 export function bandLine(a, b, { bow = 3, faint = false } = {}) {
   const d = sub(b, a);
   const mid = add(lerp2(a, b, 0.5), mul(unit([-d[1], d[0]]), bow));
@@ -82,7 +82,7 @@ export function bandLine(a, b, { bow = 3, faint = false } = {}) {
     return add(add(mul(a, (1 - t) ** 2), mul(mid, 2 * t * (1 - t))), mul(b, t * t));
   });
   // a navy edge parts the band from the leg it runs past
-  return [...(faint ? [] : [{ k: 'line', pts, w: 7, c: 'bg' }]), { k: 'line', pts, w: 4, c: faint ? 'far' : 'kit' }];
+  return [...(faint ? [] : [{ k: 'line', pts, w: 7, c: 'bg', band: true }]), { k: 'line', pts, w: 4, c: faint ? 'far' : 'kit', band: true }];
 }
 
 /** The band's middle flat under the shoes (x0..x1), on the floor. */
@@ -101,8 +101,10 @@ export function doorFrame(x, top = 40) {
 /**
  * Preacher pad on its post: a pad sloping down toward +x, its top edge from
  * a (high, near the chest) to b (low, toward the hands), on a post at px.
+ * back: its lower corner on the chest side, so it stands in front of the
+ * chest instead of cutting into it.
  */
-export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13 } = {}) {
+export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13, back = null } = {}) {
   const d = unit(sub(b, a));
   const n = [d[1], -d[0]]; // up side of the pad
   const under = (p) => add(p, mul(n, -thick));
@@ -114,7 +116,7 @@ export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13 
       { k: 'line', pts: [[px - 13, foot], [px + 13, foot]], w: 5, c: 'kit' },
       { k: 'line', pts: [midUnder, [px, midUnder[1]]], w: 4, c: 'kit' },
     ] : []),
-    ...(cushion ? [{ k: 'poly', pts: [a, b, under(b), under(a)], c: 'panel', stroke: 'kit', sw: KIT_W }] : []),
+    ...(cushion ? [{ k: 'poly', pts: [a, b, under(b), back ?? under(a)], c: 'panel', stroke: 'kit', sw: KIT_W }] : []),
   ];
 }
 
@@ -140,15 +142,18 @@ export function standSide(wrist, { hip = [101, 98], lean = 0, head = 0, farOff =
 
 /**
  * A dumbbell in a hand, its handle across the palm: drawn square to the
- * forearm. scale < 1 foreshortens it when the handle points partly at you
- * (palms up), 1 shows it whole (palms facing in, the hammer grip).
+ * forearm, the way a fist holds it. yaw turns the handle to point at you
+ * (palms up: you see its end); 0 shows it whole (palms facing in, the
+ * hammer grip).
  */
-export function dbInHand(j, side = 'near', { scale = 0.9, faint } = {}) {
+export function dbInHand(j, side = 'near', { scale = 1, yaw = 0, faint } = {}) {
   const s = j[side];
   const d = sub(s.wrist, s.elbow);
   const deg = (Math.atan2(d[1], d[0]) * 180) / Math.PI + 90;
-  return dumbbell(s.wrist, { deg, scale, faint: faint ?? side === 'far' });
+  return dumbbell(s.wrist, { deg, scale, yaw, faint: faint ?? side === 'far' });
 }
+/** How far a palms-up curl turns the handle toward you: the end shows, with a little of the far head behind it. */
+export const PALMS_UP = 78;
 
 /**
  * A small front-view panel showing the grip (top-left at x, y): two
@@ -164,7 +169,7 @@ export function gripInset(x, y, grip, label) {
   const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) {
     const at = [cx + s * 20, cy];
-    if (grip === 'in') P.push(...dbEnd(at, { size: 0.9 }), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
+    if (grip === 'in') P.push(...unmarked(dbEnd(at, { size: 0.9 })), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
     else {
       P.push(...unmarked(dumbbell(at, { scale: 0.75 })));
       P.push({ k: 'rect', x: at[0] - 4.5, y: at[1] - 5, w: 9, h: 10, rx: 3.5, c: 'body' });
@@ -249,17 +254,11 @@ export function ezLight(at, { faint = false } = {}) {
 }
 
 /**
- * A hammer-curl dumbbell (palms facing in), whole from the side: its handle
- * runs front to back when the arm hangs and turns to up-and-down as the
- * forearm rises, staying upright from forearm-level to the top.
+ * A hammer-curl dumbbell (palms facing in), whole from the side: square to
+ * the forearm all the way up. (It used to stay upright from forearm-level
+ * on, which no wrist can do: it ended up lying along the forearm.)
  */
-export function hammerDb(j, side = 'near', { faint } = {}) {
-  const s = j[side];
-  const d = sub(s.wrist, s.elbow);
-  const phi = (Math.atan2(d[1], d[0]) * 180) / Math.PI; // 90 hanging, 0 level, < 0 above level
-  const deg = phi >= 0 ? phi + 90 : 90;
-  return dumbbell(s.wrist, { deg, scale: 1, faint: faint ?? side === 'far' });
-}
+export const hammerDb = (j, side = 'near', opts = {}) => dbInHand(j, side, opts);
 
 /** A light fixed dumbbell (3, 5 or 8 lb) seen end-on: a small plate face. */
 export const lightDb = (at) => dbEnd(at, { size: 1.1 });

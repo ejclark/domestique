@@ -15,8 +15,8 @@ import { paint, ezEndSmall, ezClipsPanel, ezPick, padEnd } from '../figure-pulls
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const bent = (wrist, more = {}) => ({ hip: [70, 108], lean: 46, head: -8, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) }, ...more });
 
-const top = bent([86, 98]); // bar at the belly button, elbows past the sides
-const hang = bent([106, 128]); // arms long, bar hanging around the knees over mid-foot, chest about 45°
+const top = bent([96.3, 101.5]); // bar at the belly button, elbows past the sides
+const hang = bent([111, 127]); // arms long, bar hanging around the knees over mid-foot, chest about 45°
 // set up: the bar waits across the end of the bench pad at knee height; the KNEES bend (chest up, back flat) to reach it
 const pickup = ezPick();
 const bar = (j) => ezEndSmall(add(j.near.wrist, [1, 1]));
@@ -58,7 +58,7 @@ export default {
       pose: top,
       verb: 'row',
       ghost: 'start',
-      depthAt: { x0: 74, x1: 110, y: 119 },
+      depthAt: { x0: 74, x1: 110, y: 100 },
       cues: [
         { word: 'Bar to belly\nbutton', part: 'hands', at: [128, 136] },
         { word: 'Elbows\nback', part: 'elbow', at: [8, 56] },
