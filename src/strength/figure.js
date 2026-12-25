@@ -16,6 +16,8 @@
  * cyan = the plan (which way, how fast, how deep), amber = the mistake.
  */
 
+import { gear } from './rig.js';
+
 /** Segment lengths in view-box units (floor at y 182). */
 export const SEG = { torso: 24, neck: 15, thigh: 40, shin: 40, foot: 15, upper: 28, fore: 27 };
 /** Thickness of each body part: the silhouette. */
@@ -28,6 +30,8 @@ export const FLOOR = 182;
  * figure tests check every card, rep frame and way-in frame against them.
  */
 export const JOINT_LIMITS = { knee: [-5, 160], elbow: [-8, 155] };
+/** How far a foot may turn off its shin, in degrees (90 = flat under a straight leg, 0 = toes pointed, more = toes pulled up). */
+export const ANKLE_LIMITS = [-12, 145];
 
 /** Role -> theme token and its night hex (the PNG frames use the hex). */
 export const PALETTE = {
@@ -82,6 +86,26 @@ export function ik(a, target, l1, l2, bend, maxFlex = 180) {
   return [mid, add(a, mul(u, d))];
 }
 
+/** How far a foot is turned off its shin, in degrees (ANKLE_LIMITS). */
+export function footOff(foot, knee, ankle, face) {
+  const shin = (Math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]) * 180) / Math.PI;
+  return ((((shin - foot) * face) % 360) + 540) % 360 - 180;
+}
+
+/**
+ * The way a foot points (degrees on screen), given its shin: a foot drawn
+ * backward (toes under the bench, lying down) is turned to face the right
+ * way, and one bent too far stops at the ankle's limit (ANKLE_LIMITS).
+ */
+export function footAngle(foot, knee, ankle, face) {
+  const [lo, hi] = ANKLE_LIMITS;
+  const ok = (deg) => { const d = footOff(deg, knee, ankle, face); return d >= lo && d <= hi; };
+  if (ok(foot)) return foot;
+  const d = footOff(foot, knee, ankle, face);
+  if ((d < -45 || d > 165) && ok(180 - foot)) return 180 - foot;
+  return foot + face * (d - (d > hi || d < -90 ? hi : lo)); // to the nearer limit
+}
+
 /**
  * Joint positions for a pose.
  * pose: { hip, lean, upper?, head?, face?, legs: {near, far}, arms: {near, far} }
@@ -103,9 +127,11 @@ export function joints(pose) {
     // file, so a pose can't bend a joint backward. A limb out of the side-view plane (free: true, like an
     // arm raised out to the side) keeps its own bend.
     const [knee, ankle] = ik(hip, L.ankle, SEG.thigh, SEG.shin, L.free ? L.bend : -face, JOINT_LIMITS.knee[1]);
-    const fd = [Math.cos(rad(L.foot)), Math.sin(rad(L.foot))];
-    const [elbow, wrist] = ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
-    return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), elbow, wrist };
+    const foot = footAngle(L.foot, knee, ankle, face);
+    const fd = [Math.cos(rad(foot)), Math.sin(rad(foot))];
+    // elbow: set by tween.js while an arm swings out of the side view (it looks shorter, its elbow coming at you)
+    const [elbow, wrist] = A.elbow ? [A.elbow, A.wrist] : ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
+    return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), foot, elbow, wrist };
   };
   return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
 }
@@ -270,10 +296,10 @@ export function dumbbell(at, { deg = 0, scale = 1, faint = false } = {}) {
     return { k: 'poly', pts, c: 'panel', stroke: c, sw: KIT_W };
   };
   const hw = Math.max(2.6, 4 * scale);
-  return [
+  return gear([
     { k: 'line', pts: [add(at, mul(d, -half)), add(at, mul(d, half))], w: 3.5, c },
     head(-half - hw, hw), head(half + hw, hw),
-  ];
+  ], { kind: 'db', at, deg, scale, faint, make: dumbbell });
 }
 
 /**
@@ -282,11 +308,11 @@ export function dumbbell(at, { deg = 0, scale = 1, faint = false } = {}) {
  */
 export function ezEnd(at, { faint = false } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  return gear([
     { k: 'circle', at, r: 17, c: 'none', stroke: c, sw: KIT_W + 0.8 },
     { k: 'circle', at, r: 11.5, c: 'none', stroke: 'far', sw: 1.2 },
     { k: 'circle', at, r: 3.4, c },
-  ];
+  ], { kind: 'bar', at, faint });
 }
 
 /** EZ bar seen from the front (the zig-zag), with plates and hand marks. */

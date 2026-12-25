@@ -9,6 +9,7 @@
  * the shoulders and arms for moves whose arms travel out to the sides,
  * which a side view can't show. Same primitives and colors as figure.js.
  */
+import { gear, unmarked } from './rig.js';
 import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
@@ -45,7 +46,7 @@ export function paint(j, card, names) {
  */
 export function dbEnd(at, { r = 10, faint = false } = {}) {
   const hex = (o, c, sw) => ({ k: 'poly', pts: Array.from({ length: 6 }, (_, i) => add(add(at, o), [r * Math.cos(rad(30 + 60 * i)), r * Math.sin(rad(30 + 60 * i))])), c: 'panel', stroke: c, sw });
-  return [hex([4, -3], 'far', 2), hex([0, 0], faint ? 'far' : 'kit', 2.6)];
+  return gear([hex([4, -3], 'far', 2), hex([0, 0], faint ? 'far' : 'kit', 2.6)], { kind: 'db', at, faint });
 }
 
 /** A band anchor: a door edge with a strap, the anchor point at y. */
@@ -115,7 +116,7 @@ export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30,
     if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
     return q;
   };
-  const figure = [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...more(j), ...g.nearArm].map(fit);
+  const figure = [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...unmarked(more(j)), ...g.nearArm].map(fit);
   const floor = T([x0, y1])[1];
   return [
     { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
@@ -298,7 +299,7 @@ export const PHONE_WORDS = ['Back flat? Film one set from the', 'side, phone at 
  */
 export function fromCradle(at, { x0 = 150, w = 44, n = 2, label = 'cradles' } = {}) {
   const P = [
-    { k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 },
+    ...gear([{ k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 }], { kind: 'cradle', still: true }),
     { k: 'text', at: [x0 + w / 2, 162], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
     ...arrowLine([x0 + 4, 172], add(at, [14, -2])),
   ];

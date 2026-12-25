@@ -36,9 +36,10 @@ const pickUp = (x) => ({
 });
 // feet together where the back foot stays: the dumbbells come up here, and go down here at the end
 // (the front foot steps back beside the other first)
-const setDown = pickUp(BACK[0] + 8);
+// (its toes don't move when the front foot strides: the heel comes up over them)
+const setDown = pickUp(BACK[0]);
 // stood up with them, feet together on the same spot: then the left foot steps forward
-const tall = (() => { const p = { hip: [BACK[0] + 4, 99], lean: 1, head: 0, legs: { near: leg([BACK[0] + 8, 177], 0, -1), far: leg([BACK[0] + 4, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
+const tall = (() => { const p = { hip: [BACK[0] - 4, 99], lean: 1, head: 0, legs: { near: leg([BACK[0], 177], 0, -1), far: leg([BACK[0] - 4, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
 
 export default {
   id: 'split-squat',
@@ -62,8 +63,8 @@ export default {
       pose: start,
       frames: [
         // where they come from: out of the cradles, down on the floor beside the feet (not rep 1)
-        { pose: setDown, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(146, [112, 158]) },
-        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown), arrows: [{ a: [112, 150], b: [112, 106] }] },
+        { pose: setDown, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(164, [104, 158], { w: 32, labelAt: [172, 195] }) },
+        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown), arrows: [{ a: [104, 150], b: [104, 106] }] },
         { pose: start, say: 'Left foot a long step forward', arrows: [{ a: [84, 160], b: [138, 160], bow: 14 }] },
       ],
     },
