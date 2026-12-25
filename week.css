@@ -1,0 +1,161 @@
+/*
+ * The week, Plan settings and "What do you usually lift?" on the lifting page (week-ui.js, settings-ui.js, usual-ui.js).
+ * Cyan is the plan and what is picked, lime is done, amber a missed day, the light outline is today: as everywhere on the page.
+ */
+
+/* ---------- the week at a glance, on the start screen ---------- */
+.st-lift button.st-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; min-height: 0; margin: 6px 0 12px; padding: 0; border: 0; border-radius: 10px; }
+.st-day { display: grid; gap: 2px; justify-items: center; padding: 7px 0; border-radius: 10px; background: var(--track); color: var(--strong); font: 700 14px/1.2 var(--font-text); }
+.st-day b { font: 600 13px/1.2 var(--font-num); color: var(--muted); }
+.st-day[data-state="open"] { background: none; color: var(--muted); font-weight: 500; }
+.st-day[data-state="done"] :is(b, span) { color: var(--ok); }
+.st-day[data-state="missed"] { background: none; color: var(--muted); }
+.st-day[data-state="missed"] > span { text-decoration: line-through; }
+.st-day[data-today] { box-shadow: 0 0 0 2px var(--strong) inset; }
+.st-day[data-today] b { color: var(--strong); }
+
+/* These screens have the page to themselves: the foot of the page (which build, your account) waits */
+body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
+.st-lift main:has(> :is(#week-panel, #settings-panel, #usual):not([hidden])) { padding-bottom: 14px; }
+.st-lift :is(.st-wks, .st-set, .st-usual) > .st-sheet-bar h1 { font-size: 30px; }
+.st-lift :is(.st-wks, .st-set) h2 { margin: 18px 0 6px; }
+
+/* ---------- the week ---------- */
+/* Upright, a row a day: when and what on the left, the lift on the right */
+#week-line { margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+:is(.st-wks, .st-set) > .st-sheet-bar { flex-wrap: wrap; }
+:is(.st-wks, .st-set) > .st-sheet-bar > p { order: 3; flex: 1 1 100%; }
+.st-week { display: grid; gap: 8px; margin: 12px 0; }
+.st-wk { box-sizing: border-box; display: grid; grid-template: "when pic" auto "name pic" auto "lifts pic" auto "line pic" auto "min act" auto / minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+.st-lift .st-week button { padding: 12px 14px; text-align: left; border-radius: 16px; background: var(--panel-solid); }
+.st-wk-when { grid-area: when; color: var(--text); font: 700 15px/1.3 var(--font-num); }
+.st-wk-state { grid-area: when; justify-self: end; color: var(--mark-cyan); font: 700 14px/1.4 var(--font-text); }
+.st-wk-name { grid-area: name; color: var(--strong); font: 700 24px/1.15 var(--font-num); letter-spacing: -0.02em; }
+.st-wk-pic { grid-area: pic; width: 116px; height: 104px; }
+.st-wk-pic svg { display: block; width: 100%; height: 100%; }
+.st-wk-pic svg > rect:first-child { fill: none; stroke: none; }
+.st-wk-lifts { grid-area: lifts; display: block; margin-top: 4px; color: var(--text); font: 500 14px/1.4 var(--font-text); }
+.st-wk-lifts > span:not(:last-child)::after { content: ', '; }
+.st-wk-line { grid-area: line; margin-top: 4px; color: var(--text); font: 500 14px/1.35 var(--font-text); }
+.st-wk-min { grid-area: min; margin-top: 8px; color: var(--strong); font: 700 16px/1.3 var(--font-num); }
+.st-wk-act { grid-area: act; margin-top: 8px; justify-self: end; color: var(--mark-cyan); font: 700 15px/1.4 var(--font-text); }
+.st-lift .st-week button[aria-pressed="true"] { border-color: var(--mark-cyan); box-shadow: 0 0 0 1px var(--mark-cyan) inset; }
+.st-wk[data-done="true"] :is(.st-wk-state, .st-wk-min) { color: var(--ok); }
+.st-wk[data-done="true"] :is(.st-wk-pic, .st-wk-lifts) { opacity: 0.6; }
+.st-wk[data-done="true"] .st-wk-act { color: var(--muted); }
+.st-wk:is([data-kind="rest"], [data-kind="missed"], [data-kind="did"]) { grid-template: "when name state" auto / 3em auto minmax(0, 1fr); align-items: baseline; padding: 6px 14px; border: 1px solid transparent; border-radius: 16px; }
+.st-wk:is([data-kind="rest"], [data-kind="missed"]) :is(.st-wk-when, .st-wk-name) { color: var(--muted); }
+.st-wk:is([data-kind="rest"], [data-kind="missed"], [data-kind="did"]) .st-wk-name { font: 600 15px/1.3 var(--font-text); letter-spacing: 0; }
+.st-wk[data-kind="missed"] .st-wk-name { text-decoration: line-through; }
+.st-wk:is([data-kind="missed"], [data-kind="did"]) .st-wk-state { grid-area: state; }
+.st-wk[data-kind="missed"] .st-wk-state { color: var(--warn); }
+.st-wk[data-now="true"] > .st-wk-when { justify-self: start; padding: 0 8px; margin-left: -2px; border-radius: 6px; background: var(--strong); color: var(--bg); }
+.st-lift .st-wk-outside { margin: 8px 0 0; }
+.st-wk-break { display: none; }
+
+/* ---------- plan settings ---------- */
+.st-set-next { display: grid; gap: 2px; margin: 0; padding: 6px 0 6px 12px; border-left: 4px solid var(--mark-cyan); }
+.st-set-next b { color: var(--strong); font: 700 21px/1.25 var(--font-num); letter-spacing: -0.01em; }
+.st-set-next > span:last-child { color: var(--text); font: 500 14px/1.4 var(--font-text); }
+.st-lift .st-set .st-seg button { display: grid; gap: 1px; align-content: center; min-height: 64px; }
+.st-set .st-seg b { font: 700 18px/1.2 var(--font-num); }
+.st-set .st-seg span { color: var(--text); font: 500 13px/1.3 var(--font-text); }
+.st-switch { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 9px 0; color: var(--text); font: 500 14px/1.35 var(--font-text); cursor: pointer; }
+#settings-panel input[type="checkbox"] { appearance: none; display: grid; place-items: center; box-sizing: border-box; width: 26px; height: 26px; margin: 0; flex: none; border: 2px solid var(--muted); border-radius: 8px; background: none; }
+#settings-panel input[type="checkbox"]:checked { border-color: var(--mark-cyan); background: var(--mark-cyan); }
+#settings-panel input[type="checkbox"]:checked::after { content: ''; width: 6px; height: 12px; margin-top: -3px; border: solid var(--bg); border-width: 0 3px 3px 0; rotate: 45deg; }
+.st-switch b { display: block; color: var(--strong); font: 700 17px/1.4 var(--font-text); }
+.st-lift .st-set .st-set-under { margin: -4px 0 4px 38px; font-size: 13px; line-height: 1.35; }
+.st-lift .st-set > #kit { margin-top: 10px; }
+#kit summary > b { font: 700 17px/1.4 var(--font-text); }
+#kit summary > span { margin-left: 10px; color: var(--text); font: 500 14px/1.4 var(--font-text); }
+.st-kit-bar { display: block; margin: 14px 0 0; font-size: 15px; }
+
+/* ---------- what they usually lift ---------- */
+.st-lift .st-usual #usual-sub { margin: 4px 0 10px; color: var(--text); font: 500 16px/1.4 var(--font-text); }
+.st-us-lift { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); color: var(--strong); font: 700 17px/1.2 var(--font-text); }
+.st-us-pic { width: 64px; height: 60px; }
+.st-us-pic svg { display: block; width: 100%; height: 100%; }
+.st-us-pic svg > rect:first-child { fill: none; stroke: none; }
+.st-us-effort { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; color: var(--strong); font: 700 17px/1.25 var(--font-text); }
+.st-usual small { display: block; margin-top: 2px; color: var(--text); font: 500 14px/1.3 var(--font-text); }
+.st-usual select { min-height: 52px; min-width: 124px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel-solid); color: var(--strong); font: 700 19px var(--font-num); }
+.st-usual select:has(> option[value=""]:checked) { color: var(--muted); font-weight: 600; }
+.st-usual > .st-sheet-foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.st-lift .st-usual > .st-sheet-foot button { min-height: 60px; font: 700 18px/1.2 var(--font-num); }
+
+/* ---------- on anything but a phone held upright: the whole width, in one window ---------- */
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift main:has(> :is(#week-panel, #settings-panel, #usual):not([hidden])) { padding: 10px max(24px, env(safe-area-inset-right)) 6px max(24px, env(safe-area-inset-left)); }
+  .st-lift :is(.st-wks, .st-set, .st-usual) > .st-sheet-bar h1 { font-size: 28px; }
+  .st-wks:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100 * var(--dvh) - 20px); box-sizing: border-box; }
+  :is(.st-wks, .st-set) > .st-sheet-bar { flex-wrap: nowrap; gap: 24px; }
+  :is(.st-wks, .st-set) > .st-sheet-bar > p { order: 0; flex: 1; }
+  .st-wks > .st-sheet-bar > #week-line { font-size: 17px; }
+
+  /* Seven days side by side: a workout has a card, a day off only its name */
+  .st-week { flex: 1; display: flex; flex-wrap: wrap; align-content: stretch; gap: 8px; margin: 8px 0 6px; }
+  .st-week > * { flex: 1 1 118px; }
+  .st-wk { grid-template: "when when" auto "name min" auto "pic pic" auto "lifts lifts" 1fr "act act" auto / minmax(0, 1fr) auto; align-items: baseline; }
+  .st-lift .st-week button { position: relative; padding: 9px 11px 10px; }
+  .st-wk-state { font-size: 13px; }
+  .st-wk-name { font-size: 20px; line-height: 1.25; white-space: nowrap; }
+  .st-wk-pic { width: 100%; height: 74px; margin: 3px 0 5px; }
+  .st-wk-lifts { align-self: start; margin: 0; font-size: 12.5px; line-height: 1.36; letter-spacing: -0.005em; }
+  .st-wk-lifts > span { display: block; }
+  .st-wk-lifts > span:not(:last-child)::after { content: none; }
+  .st-wk-min { margin: 0; justify-self: end; font-size: 14px; }
+  .st-wk-act { margin: 6px 0 0; justify-self: start; }
+  .st-week > .st-wk:is([data-kind="rest"], [data-kind="missed"], [data-kind="did"]) { flex: 0 0 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 2px; border-radius: 12px; }
+  .st-week > .st-wk:is([data-kind="missed"], [data-kind="did"]) { flex-basis: 68px; }
+  .st-wk:is([data-kind="missed"], [data-kind="did"]) .st-wk-state { order: 1; }
+  /* Five cards, the week done and the next one beside it: how long goes under the name */
+  .st-week[data-narrow="true"] > [data-kind="day"] { grid-template: "when" auto "name" auto "min" auto "pic" auto "lifts" 1fr "act" auto / minmax(0, 1fr); }
+  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-min { justify-self: start; }
+  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-pic { height: 46px; }
+  /* Two or three workouts and no calendar: the lift stands beside its list */
+  .st-week[data-calendar="false"] > [data-kind="day"] { grid-template: "when when" auto "name min" auto "lifts pic" 1fr "act act" auto / minmax(0, 1fr) auto; }
+  .st-week[data-calendar="false"] > [data-kind="day"] > .st-wk-pic { width: 118px; height: 118px; align-self: center; }
+  .st-week > .st-wk-break { display: block; flex: 1 0 100%; margin-top: -8px; }
+  .st-week > .st-wk-outside { flex: 0 0 78px; align-self: center; margin: 0; font-size: 13px; line-height: 1.35; }
+  .st-lift .st-week button[data-kind="extra"] { flex: 1 1 280px; grid-template: "pic name when min" auto "pic line line act" auto / 66px auto minmax(0, 1fr) auto; column-gap: 9px; row-gap: 2px; align-content: center; padding: 6px 14px; }
+  .st-wk[data-kind="extra"] .st-wk-pic { height: 52px; margin: 0; align-self: center; }
+  .st-wk[data-kind="extra"] .st-wk-when { font-size: 13px; white-space: nowrap; }
+  .st-wk[data-kind="extra"] .st-wk-name { font-size: 19px; }
+  .st-wk[data-kind="extra"] .st-wk-line { margin: 0; font-size: 13px; line-height: 1.3; }
+  .st-wk[data-kind="extra"] :is(.st-wk-min, .st-wk-act) { margin: 0; justify-self: end; }
+  .st-wk-foot { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .st-lift .st-wk-foot > .st-sub { margin: 0; font-size: 13px; line-height: 1.35; }
+
+  /* Three groups side by side, the gear under them */
+  .st-set:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .st-set > :is(.st-sheet-bar, #kit) { grid-column: 1 / -1; }
+  .st-set-next { padding: 0 0 0 14px; }
+  .st-lift .st-set h2 { margin: 10px 0 4px; }
+  .st-lift .st-set #phase-line { font-size: 14px; }
+  .st-lift .st-set .st-seg button { min-height: 60px; padding: 5px 4px; }
+  .st-switch { padding: 6px 0; font-size: 13.5px; }
+  .st-switch b { font-size: 16px; line-height: 1.35; }
+  .st-lift .st-set > #kit { margin-top: 4px; }
+  .st-lift #kit > summary { padding: 9px 4px; }
+  .st-kit { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+
+  /* Six lifts, three across, and the answer in sight under them */
+  .st-usual:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100 * var(--dvh) - 20px); box-sizing: border-box; }
+  #usual-lifts { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: center; }
+  .st-us-lift { grid-template: "pic name" auto "pic pick" auto / 92px minmax(0, 1fr); gap: 6px 10px; padding: 8px 12px 8px 8px; border: 1px solid var(--rule); border-radius: 16px; }
+  .st-us-lift > .st-us-pic { grid-area: pic; width: 92px; height: 92px; }
+  .st-us-lift > select { width: 100%; }
+  .st-us-lift > span:not(.st-us-pic) { align-self: end; font-size: 15px; }
+  .st-us-lift > select { align-self: start; }
+  .st-us-effort { grid-column: 1 / -1; padding: 0 12px; }
+  .st-usual select { min-height: 44px; }
+  .st-lift .st-usual > .st-sheet-foot { padding: 6px 0 0; }
+  .st-lift .st-usual > .st-sheet-foot button { min-height: 54px; }
+}
+/* A phone on its side: the same places, narrower cards */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-wk-name { font-size: 17px; }
+  .st-wk-min { font-size: 13px; }
+  .st-lift .st-set .st-seg span { font-size: 12px; }
+}

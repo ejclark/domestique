@@ -1,7 +1,7 @@
 /**
  * The strength page. Thin DOM over the pure modules: the program screen
  * (render.programView: today first, the first lift as a big picture card
- * and Start, the week and plan settings behind two rows), the live
+ * and Start; the week and plan settings are screens of their own, week-ui.js and settings-ui.js), the live
  * loop (session.js on the real clock, words.js for what is said), the
  * summary (summary.js), saved with store.js. Voice and chimes reuse the
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
@@ -44,6 +44,8 @@ import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, setupUsual } from './usual-ui.js';
+import { drawStrip, drawWeek, wireSheet } from './week-ui.js';
+import { wireSettings } from './settings-ui.js';
 import { effortOf, goEasy } from './build-up.js';
 import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
@@ -83,19 +85,11 @@ const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: () => !run });
 
 const usual = setupUsual({ store, onChange: () => drawPick() });
+const settings = wireSettings({ store, onChange: () => drawPick() });
+const settingsSheet = wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen: () => !run, onChange: () => { settings.opened(); drawPick(); } });
+const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen: () => !run, onChange: () => drawPick() });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
-
-/** A row of radio-style buttons. */
-function seg(host, items, onPick) {
-  host.replaceChildren(...items.map((it) => {
-    const b = el('button', { type: 'button', textContent: it.label });
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(it.on));
-    b.addEventListener('click', () => onPick(it.value));
-    return b;
-  }));
-}
 
 /** How much of this lift is still taught (teach.js). */
 const teach = (ex) => teachLevel(ex, store.sessions, Date.now(), { weight: run && !run.demo ? weightOf(run.session.steps, ex) : null, hid: store.data.known?.[ex] });
@@ -135,31 +129,16 @@ function drawPick() {
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
-  $('kit-line').textContent = vm.kitLine;
-  seg($('days'), vm.daysOptions.map((d) => ({ label: d.label, on: d.on, value: d.n })), (n) => { store.setPrefs({ days: n }); drawPick(); });
-  seg($('phase'), vm.phases.map((p) => ({ label: p.name, on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); drawPick(); });
-  $('phase-line').textContent = vm.phaseLine;
-  $('week-line').textContent = vm.weekLine;
+  settings.draw(vm);
   $('easy-row').hidden = !vm.easy.offer;
   $('easy-title').textContent = `${vm.easy.title} ›`;
   $('easy-sub').textContent = vm.easy.sub;
   $('bonus-row').hidden = !vm.bonus.offer;
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
-  drawWeekStrip();
+  drawStrip(vm.strip);
   drawNote();
-  $('week').replaceChildren(...[...vm.week, ...[vm.easy, vm.bonus].map((x) => ({ ...x.tile, id: x.id, on: x.on }))].map((d) => {
-    const b = el('button', { type: 'button' },
-      el('span', { className: 'st-when', textContent: d.when }),
-      el('span', { className: 'st-name', textContent: d.name }),
-      el('span', { className: 'st-blurb', textContent: d.done ? 'done ✓' : d.today ? 'next up' : d.focus }));
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(d.on));
-    if (d.done) b.classList.add('st-is-done');
-    b.addEventListener('click', () => { store.setPrefs({ pick: d.id }); drawPick(); });
-    return b;
-  }));
-  $('suggest').textContent = vm.suggest;
+  drawWeek(vm.weekScreen, (id) => { store.setPrefs({ pick: id }); drawPick(); weekSheet.close({ up: true }); });
   $('gear-row').hidden = !vm.gear.first;
   $('gear-row-title').textContent = `${vm.gear.row} ›`;
   $('gear-row-sub').textContent = vm.gear.sub;
@@ -174,13 +153,6 @@ function drawPick() {
   labeled($('effort'), vm.effort);
   labeled($('load'), vm.load);
   $('guide').open = !store.sessions.length;
-  $('short').checked = vm.short;
-  $('short-line').textContent = vm.shortLine;
-  $('superset').checked = vm.superset;
-  $('superset-line').textContent = vm.supersetLine;
-  $('ease-row').hidden = vm.ease === null;
-  $('ease').checked = Boolean(vm.ease);
-  $('ease-line').textContent = vm.easeLine;
   $('build-up').textContent = vm.buildUp;
   $('start').textContent = vm.start;
   $('mark').textContent = vm.markDone;
@@ -188,25 +160,12 @@ function drawPick() {
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
   $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
-  $('count').checked = store.data.count !== false;
   drawDoneBy();
   body.draw();
   progress.draw();
   drawBuddyRow();
   drawEdit();
   drawKit();
-}
-
-/** The week at a glance: seven cells, today outlined, a missed day struck through and where it went (week-plan.js). */
-function drawWeekStrip() {
-  $('strip').hidden = !vm.strip.length;
-  $('strip').replaceChildren(...vm.strip.map((c) => {
-    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || '·' }));
-    n.dataset.state = c.state;
-    if (c.today) n.dataset.today = 'true';
-    return n;
-  }));
-  $('strip').setAttribute('aria-label', vm.strip.map((c) => `${c.day}${c.today ? ', today' : ''}: ${{ open: 'nothing planned', done: `${c.name} done`, missed: `${c.name} missed`, plan: c.name }[c.state]}`).join(', '));
 }
 
 /** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */
@@ -284,15 +243,6 @@ function labeled(node, text) {
   node.replaceChildren(...(i > 0 ? [el('b', { textContent: text.slice(0, i + 1) }), text.slice(i + 1)] : [text]));
 }
 
-/** A compact row that opens its panel in place (This week, Plan settings). */
-function wireRow(rowId, panelId) {
-  $(rowId).addEventListener('click', () => {
-    const open = $(panelId).hidden;
-    $(panelId).hidden = !open;
-    $(rowId).setAttribute('aria-expanded', String(open));
-  });
-}
-
 function drawEdit() {
   const w = vm.workout;
   const rows = w.items.map((it) => {
@@ -340,8 +290,6 @@ function markDone(dayId = vm.today.id, at = Date.now()) {
 
 function wirePick() {
   for (const x of ['easy', 'bonus']) $(`${x}-row`).addEventListener('click', () => { store.setPrefs({ pick: vm[x].id }); drawPick(); });
-  wireRow('week-row', 'week-panel');
-  wireRow('settings-row', 'settings-panel');
   $('ease').addEventListener('change', (e) => { store.setPrefs({ ease: e.target.checked }); drawPick(); });
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
@@ -1067,7 +1015,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
@@ -1094,5 +1042,6 @@ if (linked) {
 drawPick();
 watch.check();
 globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+for (const s of [weekSheet, settingsSheet]) s.look();
 takeIn(store, liftRows).then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
 document.documentElement.dataset.ready = 'strength';

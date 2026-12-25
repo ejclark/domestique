@@ -173,7 +173,7 @@
   .st-lift main:has(> #pick:not([hidden])) { max-width: none; padding: 10px max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left)); }
   .st-lift #pick:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(13, auto) minmax(min-content, 1fr); column-gap: 36px; align-items: start; }
   .st-lift #pick > * { grid-column: 1 / -1; min-width: 0; }
-  .st-lift #pick > :is(.fr-bar, #today-title, #today-meta, #dropped, #done-by, #start, #buddy-row, #easy-row, .st-rows, #week-panel, #settings-panel, #body-row, #gear-row, #watch-pick) { grid-column: 1; }
+  .st-lift #pick > :is(.fr-bar, #today-title, #today-meta, #dropped, #done-by, #start, #buddy-row, #easy-row, .st-rows, #body-row, #gear-row, #watch-pick) { grid-column: 1; }
   .st-lift #pick > #lead-group { grid-area: 1 / 2; align-self: end; margin: 0; }
   .st-lift #pick > #lead { grid-area: 2 / 2 / 15 / 3; }
   .st-lift #pick > .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 36px; align-items: start; }

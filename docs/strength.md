@@ -72,9 +72,11 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   leaning). No food numbers here.
 - **Short on time**: a 25-minute switch keeps the first two pairs (main
   lifts), names what it skipped, and fits the window.
-- **This week**: the split's days with suggested weekdays (Mon/Wed/Fri for 3),
-  done marks, and "next up" after the last session. "I did Day A without the
-  coach" marks it done without logging numbers.
+- **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`): a card a day with its lifts and how long,
+  days off narrow, a missed day struck through with where it went, next week's first beside a week all done; the easy day and the bonus
+  apart. A tap puts that workout behind Start and starts nothing. "I did Day A without the coach" marks a day done with no numbers.
+- **Plan settings** (`settings-ui.js`, `strength.html#settings`): the next workout stands on top and changes with every choice. A look at
+  another number of days and back leaves the week where it was.
 
 ## Progression (double progression)
 When every set reaches the top of the range at the planned effort (big lifts
