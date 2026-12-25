@@ -15,11 +15,6 @@ export default {
     url: 'https://link.springer.com/doi/10.1007/s00421-019-04181-y',
     says: 'Abstract only. 17 men, 10 weeks, twice a week, full or half squats. Full grew the glutes 6.7 against 2.2 percent and inner thighs 6.2 against 2.7; front thigh muscles about the same (4.9 and 4.6); rectus femoris and hamstrings did not grow. Loaded squats, not bodyweight.',
   },
-  'low-load-failure': {
-    who: 'Lasevicius et al. 2022, Journal of Strength and Conditioning Research: failure with low and high loads', kind: 'growth',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/31895290/',
-    says: 'Abstract only. 25 untrained men, 8 weeks of knee extensions, equal volume. At 30 percent of max, sets to failure grew the thigh about 7.8 percent, sets stopped well short about 2.8 percent (not significant). At 80 percent, stopping short made no difference. Not squats.',
-  },
   'failure-meta': {
     who: 'Refalo et al. 2022, Sports Medicine: closeness to failure and muscle growth', kind: 'growth',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748',

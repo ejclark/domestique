@@ -27,7 +27,7 @@ export const lifts = {
     grip: 'One dumbbell. Palm faces the bench.',
     cues: {
       in: { at: 'start', say: 'Back flat as the bench', src: ['ace-one-arm-row'] },
-      feel: { at: 'far', say: 'Elbow to your back pocket', src: ['common'] },
+      feel: { at: 'far', say: 'Elbow to your back pocket', src: ['gentilcore-row', 'lifetime-row'] },
       avoid: { at: 'back', say: 'Chest faces the floor', src: ['ace-one-arm-row'], safety: true },
     },
     also: { at: 'setup', say: 'Pick it up, knee bent', src: ['common'] },
@@ -153,6 +153,16 @@ export const lifts = {
 };
 
 export const sources = {
+  'lifetime-row': {
+    who: 'Experience Life (Life Time), Lauren Bedosky with Tony Gentilcore, CSCS: refine your row', kind: 'coaching',
+    url: 'https://experiencelife.lifetime.life/article/fitness-fix-refine-your-row/',
+    says: 'Magazine. Pull the elbow back toward the hip as the weight comes toward the rib cage, stop when the back of the upper arm is level with the floor, arm straight with a slight stretch at the bottom, shoulder blade free to move. An elbow far past the ribs rolls the shoulder forward.',
+  },
+  'gentilcore-row': {
+    who: 'Tony Gentilcore, CSCS, strength coach: one-arm dumbbell row faults', kind: 'coaching',
+    url: 'https://tonygentilcore.com/tag/db-row-mistakes/',
+    says: 'A coach\'s blog. Elbow toward the hip or back pocket in an arc, not straight up. Not past the body, which he says pushes the shoulder forward. Let the shoulder blade move instead of pinning it. Push away through the support arm. Lower the weight if the torso moves much. Same coach as in lifetime-row, so the two count as one voice.',
+  },
   'ace-one-arm-row': {
     who: 'American Council on Exercise, exercise library: single arm row (dumbbell, bench)',
     url: 'https://www.acefitness.org/resources/everyone/exercise-library/126/single-arm-row/',

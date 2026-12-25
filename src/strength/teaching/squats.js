@@ -31,8 +31,8 @@ export const lifts = {
     },
     also: { at: 0.5, say: 'Knees follow your toes', src: ['squat-assessment', 'ace-squat'] },
     first: 'avoid',
-    more: 'If your heels lift or your back rounds before your thighs are level, stop there: that is your depth today. Knees may pass your toes as long as your heels stay down.',
-    moreSrc: ['ace-squat', 'squat-assessment'],
+    more: 'If your heels lift or your back rounds, stop there: that is your depth today. When 15 reps feel easy, hold a dumbbell: easy sets build little.',
+    moreSrc: ['low-load-failure', 'ace-squat', 'squat-assessment'],
     differ: 'ACE puts the feet a little wider than the hips, Myer at the shoulders. ACE rests the arms at the sides; arms in front are common practice, for balance.',
   },
   'goblet-squat': {
@@ -113,6 +113,11 @@ export const lifts = {
 };
 
 export const sources = {
+  'low-load-failure': {
+    who: 'Lasevicius et al. 2022, Journal of Strength and Conditioning Research: failure with low and high loads', kind: 'growth',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31895290/',
+    says: 'Abstract only. 25 untrained men, 8 weeks of knee extensions, equal volume. At 30 percent of max, sets to failure grew the thigh about 7.8 percent, sets stopped well short about 2.8 percent (not significant). At 80 percent, stopping short made no difference. Not squats.',
+  },
   'ace-goblet': {
     who: 'American Council on Exercise, exercise library: goblet squat',
     url: 'https://www.acefitness.org/resources/everyone/exercise-library/362/goblet-squat/',
