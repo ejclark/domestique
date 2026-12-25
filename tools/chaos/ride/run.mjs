@@ -146,6 +146,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     await run(1200);
     const saved = await p.evaluate(LOG);
     const there = await p.evaluate(`Boolean(document.querySelector('[data-finish-act="resume"]')?.getClientRects().length)`);
+    if (!there && truth.on.some((o) => o.kind === 'tab' && o.of === 'save') && (await p.evaluate(ROWS)).some((x) => !x.gone && x.n >= truth.sec - 30)) return false; // he saved it in the other tab: over, and kept
     if (!there || !saved || saved.n < truth.sec - 8 - (truth.lost ?? 0)) {
       if (!blind) fail('lost-ride', `after the page closed at ${truth.sec} s the phone holds ${saved?.n ?? 'no'} seconds${there ? '' : ', and no way back to the ride'}`); // no room: he was told to keep the page open (the rule unsaved)
       truth.lost = truth.sec - (saved?.n ?? 0);
@@ -165,6 +166,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     truth.legs = true;
     truth.had = { hr: false, power: false };
     truth.near = {};
+    truth.aimAt = from + 9000; // Resume says the step it came back to, which may be over a second later
     truth.unsaved = 0;
     truth.wrong = {};
     for (const o of truth.on) if (['lock', 'call', 'pause', 'legs'].includes(o.kind)) o.ended = true;
