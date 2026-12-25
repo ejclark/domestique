@@ -78,9 +78,11 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
 - **Tried and taken back:** version 5 asked more in the same breath (the fold at the hips, how the arm joins the chest, the tilt of the bench). Same exam, same matchers: 26 of 52
   against 31, hidden 8 against 11. So version 4 stayed, and what is known about a lift and the gear at hand goes along as facts (`--lift`), not as more questions.
 - **One reading is enough:** the two versions agreed on 25, and the second reading added one catch the first had missed.
-- **On words said after it had judged,** the score that counts: 5 of 11 for sure, 2 more in part, over six files. What it lacked was mostly not in the picture: how the gear at hand looks and stands.
+- **On words said after it had judged,** the score that counts: 6 of 12 for sure, 2 more in part, over six files. What it lacked was mostly not in the picture: how the gear at hand looks and stands.
   So facts go along by themselves (the gear, the lift, the sizes of a real body), and "the working muscle shows from the first moment" became free code: it stops the squat he had found
   too faint and passes the six newer clips.
+- **What a still can't show:** `tools/critic/effort.mjs` asks one thing, does he carry the weight or do only his arms move, on a rep in even steps of time, a picture of what moved at all, and its
+  speed. Old against new, blind. On a curl that had been called robotic it said why: fastest exactly where a curl is hardest. Given one clip twice, it found no difference.
 - **What no picture shows:** a drawing can be right in itself and wrong for the gear. `tools/critic/setup.mjs` holds our setup words and the drawn bench of every lift against what the
   maker says, text only, 93,000 tokens for all of them at once. Given the maker's page alone it put first what the owner had caught: a leg curl taught flat on a bench that declines 15 degrees.
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it

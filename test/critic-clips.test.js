@@ -103,3 +103,15 @@ test('the working muscle shows from the first half second, and grows with the lo
   assert.deepEqual(rules(clip(wave(0.34, 0.8))), ['the muscle shows from the start']);
   assert.deepEqual(rules(clip(wave(0.6, 0.62))), ['color follows the load']);
 });
+
+test('effort: where a rep is fastest and what stood still come from plain code, and two versions are asked blind', async () => {
+  const { pace, moved, effortPrompt } = await import('../tools/critic/effort.mjs');
+  const v = pace([...Array(20).fill(4), ...Array(20).fill(1)]);
+  assert.equal(v.length, 20);
+  assert.equal(v[0], 100);
+  assert.equal(v[19], 25);
+  assert.deepEqual([...moved([Uint8Array.from([10, 10]), Uint8Array.from([10, 40])], 2)], [0, 90]);
+  const text = effortPrompt({ names: ['A', 'B'], paces: [v, v], long: 4, about: '', dir: '/x', out: '/x/a.json' });
+  assert.match(text, /not told which is newer/);
+  assert.match(text, /"better"/);
+});
