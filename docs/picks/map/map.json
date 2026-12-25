@@ -1,5 +1,5 @@
 {
- "asOf": "11:17 PM",
+ "asOf": "11:34 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -28,12 +28,12 @@
     {
      "at": 1,
      "text": "Getting into each lift",
-     "state": "built"
+     "state": "building"
     },
     {
      "at": 0,
      "text": "Leg lifts redrawn",
-     "state": "building"
+     "state": "live"
     },
     {
      "at": 2,
@@ -171,7 +171,8 @@
    },
    {
     "text": "Leg lifts redrawn",
-    "state": "building"
+    "state": "live",
+    "t": "23:26"
    },
    {
     "text": "Four-day plan on the laptop",
@@ -188,7 +189,7 @@
   ]
  },
  "road": {
-  "main": "drawings",
+  "main": "body",
   "walls": [
    {
     "id": "release",
@@ -197,30 +198,27 @@
    {
     "id": "lift",
     "text": "Next lift"
-   },
-   {
-    "id": "after",
-    "text": "The one after"
    }
   ],
   "lines": [
+   {
+    "id": "body",
+    "name": "A real 3D lifter",
+    "stops": [
+     {
+      "text": "Making two to compare",
+      "state": "building",
+      "before": "lift"
+     }
+    ]
+   },
    {
     "id": "drawings",
     "name": "Each lift drawn correctly",
     "stops": [
      {
-      "text": "Redrawing 4 lifts",
+      "text": "Putting the bench in",
       "state": "building",
-      "before": "lift"
-     },
-     {
-      "text": "Check technique",
-      "state": "next",
-      "before": "lift"
-     },
-     {
-      "text": "Onto the laptop",
-      "state": "next",
       "before": "lift"
      }
     ]
@@ -232,6 +230,11 @@
      {
       "text": "Fixing faults",
       "state": "building",
+      "before": "lift"
+     },
+     {
+      "text": "Say bench numbers",
+      "state": "next",
       "before": "lift"
      },
      {
@@ -254,17 +257,6 @@
       "text": "Four ride fixes",
       "state": "built",
       "before": "release"
-     }
-    ]
-   },
-   {
-    "id": "later",
-    "name": "The next lifts drawn",
-    "stops": [
-     {
-      "text": "Redrawing upper lifts",
-      "state": "building",
-      "before": "after"
      }
     ]
    }
