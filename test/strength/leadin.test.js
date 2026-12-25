@@ -47,7 +47,7 @@ test('the lift itself is untouched: same cards, same short loop, and the long lo
     const old = MOVES[m.id];
     assert.equal(old.way, undefined, m.id);
     assert.deepEqual(card.cardsOf(m), card.cardsOf(old), `${m.id}: no lead-in step shows up as a card`);
-    assert.equal(m.way.at(-1), 'start', m.id);
+    assert.equal(m.way.at(-1) === 'start', old.cards.start.view !== 'front', `${m.id}: ends on Start, unless the rep turns to face you`);
     assert.equal(m.way[0], 'lead-1', m.id);
     assert.equal(getin.wayCard(m, 'lead-1'), 'in');
     assert.equal(fromStart(old), m, 'made once');

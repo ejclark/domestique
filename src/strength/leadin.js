@@ -12,6 +12,8 @@
  * wayLead() take it as they take any move, and it ends on the rep's Start
  * pose, so the rep can follow with no gap. The move itself, its Set up cards
  * and its shorter loop don't change. null for a lift with no steps written.
+ * A lift whose rep is drawn from the front (then: []) ends on a step of its
+ * own: the same standing start, still seen from the side.
  *
  * The steps are data, one file a family (leads/*.js); how a body moves
  * between them is tween.js, how a weight is carried is getin.js, how
