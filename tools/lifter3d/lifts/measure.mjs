@@ -6,8 +6,8 @@
  *   node tools/lifter3d/lifts/measure.mjs curl --plot out.svg   the weight's path and speed
  *   --json for a machine
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { unpack } from '../../../src/lifter3d/body.js';
+import { writeFileSync } from 'node:fs';
+import { readBody } from '../body.mjs';
 import { sign, SIDES } from '../../../src/lifter3d/rig.js';
 import { add, sub, mul, dot, len, unit, turn, qmul, about, between, clamp } from '../../../src/lifter3d/maths.js';
 import { BENCH, pads } from '../../../src/lifter3d/bench.js';
@@ -18,8 +18,7 @@ import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
 import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
 
-const dir = new URL('../../../src/lifter3d/body/', import.meta.url), raw = readFileSync(new URL('body.bin', dir));
-export const body = unpack(JSON.parse(readFileSync(new URL('body.json', dir), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+export const body = await readBody();
 const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');
 
 /** A lift done across the bench, turned back so he faces -x like the rest: the readings are all taken there. */

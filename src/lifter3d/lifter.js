@@ -33,11 +33,11 @@ function bender({ info, pos, who, how }) {
 const WEAR = { skin: () => paint(COLOR.skin, 0.64), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
 /** The body as one skinned mesh a part, posed by solve()'s answer. */
 export function makeBody(body, { bend = 'card', band = false } = {}) {
-  const { info, pos, index, who, how } = body, n = info.points, group = new T.Group();
+  const { info, pos, index, who, how } = body, group = new T.Group();
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
-  const tone = new T.BufferAttribute(new Uint8Array(who.buffer, who.byteOffset + n * 8, n), 1, true); // how hollow each point is: last in body.bin
+  const tone = new T.BufferAttribute(body.tone, 1, true); // how hollow each point is
   const own = bend === 'own' ? bender(body) : null, meshes = {}; let from = 0;
   for (const [name, count] of Object.entries(info.parts)) {
     const m = own ? own.mesh(geo(from, count), WEAR[name]()) : new T.SkinnedMesh(geo(from, count), WEAR[name]());

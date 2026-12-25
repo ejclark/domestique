@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 /** Measures the press in the solved body, not in its settings: joint angles, the hands' path and speed, what stays put. --json, or --plot <file.svg> */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { makeRig, solve } from '../../src/lifter3d/rig.js';
 import { lying, settle, undersides, PRESS } from '../../src/lifter3d/poses.js';
 import { repClock, workAt } from '../../src/lifter3d/rep.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
-import { unpack } from '../../src/lifter3d/body.js';
+import { readBody } from './body.mjs';
 import { sub, len, between, dot, unit } from '../../src/lifter3d/maths.js';
 
-const dir = new URL('../../src/lifter3d/body/', import.meta.url), raw = readFileSync(new URL('body.bin', dir));
-export const body = unpack(JSON.parse(readFileSync(new URL('body.json', dir), 'utf8')), raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+export const body = await readBody();
 const low = undersides(body);
 export const at = (k, how = PRESS) => settle(body.rig, lying(k, how), (s) => low(s) - BENCH.top).solved;
 /** The numbers of a press at k of the way down. */
