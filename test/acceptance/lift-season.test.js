@@ -1,0 +1,100 @@
+/**
+ * What nine pretend weeks of the plan found (hunt.md S1 to S12, Dec 24), and the open last set the owner settled that night:
+ * "the natural organic point to get that feedback". Each is the lifter's question. Numbers are made up.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gym } from '../strength/buddy-gym.js';
+import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
+import { dayPlan, goEasy } from '../../src/strength/build-up.js';
+import { RepCount } from '../../src/strength/count.js';
+import { hardAreas } from '../../src/strength/limits.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { nextForWorkout, nextTime } from '../../src/strength/progression.js';
+import { summarize } from '../../src/strength/summary.js';
+import { finishLine, nextText, rirText, targetText } from '../../src/strength/words.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { nextUp } from '../../src/strength/week-plan.js';
+
+const DAY = 86400000;
+const NOW = new Date(2030, 0, 21, 7).getTime(); // a Monday
+const bench = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 30, assume: true, rir: [1, 2] };
+const did = (...reps) => reps.map((r, k) => ({ kind: 'work', ex: 'db-bench', reps: r, weight: 30, rir: null, aim: [1, 2], ...(k === reps.length - 1 && { open: true }) }));
+const lifted = (id, days, exs = []) => ({ id: NOW - days * DAY, dayId: id, at: NOW - days * DAY, setsDone: 12, setsPlanned: 12, lifts: exs.map((ex) => ({ ex, done: 3 })) });
+const state = (more = {}) => ({ days: 4, planAt: NOW - 21 * DAY, startAt: NOW - 90 * DAY, now: NOW, kit, sessions: [lifted('u4a', 7, ['db-bench']), lifted('l4a', 6)], lifts: { 'db-bench': { weight: 30, reps: 10, guess: false } }, usual: { at: 1, weights: { 'db-bench': 30 } }, ease: false, ...more });
+const opened = (s, id = 'u4a') => buildSteps(dayPlan(id, s), { kit }).filter((x) => x.open).map((x) => `${x.ex} ${x.set}/${x.of}`);
+
+test('Q: "It was too easy and I never said a word. Does it notice?" The last set says it: as many as I can, two past the top is a step up', () => {
+  assert.deepEqual([nextTime(bench, did(10, 10, 14), kit).action, nextTime(bench, did(10, 10, 14), kit).weight], ['up', 35]);
+  assert.equal(nextTime(bench, did(10, 10, 13), kit).action, 'hold');
+  assert.deepEqual([nextTime(bench, did(10, 10, 13), kit).weight, nextTime(bench, did(10, 10, 13), kit).reps], [30, 11]);
+  assert.equal(nextTime(bench, did(10, 7, 14), kit).action, 'hold', 'a set that missed the range still holds it');
+  const hard = did(10, 10, 14).map((r, k) => (k === 2 ? { ...r, rir: 1 } : r));
+  assert.equal(nextTime({ ...bench, assume: false, rir: undefined }, hard, kit).action, 'up', 'ending it with one left is the plan, not a warning');
+  assert.deepEqual(hardAreas([...hard, { ...hard[2], ex: 'incline-press' }]), []);
+});
+
+test('Q: Which sets are open? The last of each lift I know, and only there', () => {
+  const s = state();
+  const last = dayPlan('u4a', s).items.find((it) => it.ex === 'db-bench').sets;
+  assert.deepEqual(opened(s), [`db-bench ${last}/${last}`], 'the others are still new to me');
+  assert.deepEqual(opened(state({ sessions: [lifted('u4a', 20, ['db-bench'])] })), [], 'the first one back after two weeks away');
+  assert.deepEqual(buildSteps(goEasy(dayPlan('u4a', s)), { kit }).filter((x) => x.open), [], 'nor on a day I go easy');
+  const step = buildSteps(dayPlan('u4a', s), { kit }).find((x) => x.open);
+  assert.match(targetText(step), /^\d+\+ reps × 30 lb each hand$/);
+  assert.equal(rirText(step), 'As many as you can. Leave 1 or 2');
+});
+
+test('Q: Does it ask only there, once, and take my number, or the count on the screen?', async () => {
+  const workout = { name: 'S', items: [{ ...bench, sets: 2, open: true }] };
+  const go = async (words, n = null) => {
+    const g = gym({ workout, named: true, key: null });
+    g.session.countOf = () => n;
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(45);
+    await g.say('coach done');
+    await g.wait(110);
+    assert.match(g.all(), /Last set\. As many as you can, leave 1 or 2\. Then say how many\./);
+    const at = g.now();
+    await g.wait(40);
+    for (const w of words) { await g.say(w); await g.wait(9); }
+    return { reps: g.session.log.at(-1).reps, asked: g.since(at).filter((l) => /How many did you get/.test(l)).length };
+  };
+  assert.deepEqual(await go(['coach done fourteen']), { reps: 14, asked: 0 });
+  assert.deepEqual(await go(['coach done', 'coach fourteen']), { reps: 14, asked: 0 });
+  assert.deepEqual(await go(['coach done'], 15), { reps: 15, asked: 0 }, 'the count on the screen');
+  assert.deepEqual(await go(['coach done', 'fourteen']), { reps: 14, asked: 1 }, 'no count on, nothing said: it asks, once');
+  assert.deepEqual(await go(['coach done'], 6), { reps: 10, asked: 1 }, 'a count short of the plan means nothing by itself');
+});
+
+test('Q: Does the count on the screen go on past the number?', () => {
+  const c = new RepCount({ ex: 'db-bench', reps: 10, open: true }, { now: 0, lead: 0 });
+  const t = 12.4 * c.rep * 1000;
+  assert.deepEqual([c.view(t).state, c.view(t).n], ['follow', 12]);
+  assert.equal(c.sofar(t), 12);
+  assert.equal(new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 }).view(t).state, 'finished');
+});
+
+test('Q: I missed the range on every set and said nothing. Is it as heavy next time?', () => {
+  const n = nextTime(bench, did(6, 5, 5), kit);
+  assert.deepEqual([n.weight, n.reps, n.why], [25, 8, 'missed']);
+  assert.equal(nextText(n, EXERCISES['db-bench']), 'Lighter next time: 30 lb each hand → 25 lb each hand, aim for 8 reps');
+  assert.equal(nextTime(bench, did(8, 7, 6), kit).weight, 30, 'one set in the range: it stays');
+  const sum = summarize({ name: 'S', items: [bench] }, did(6, 5, 5), kit, { startedAt: 0, endedAt: 60000, setsPlanned: 3 });
+  assert.equal(finishLine(sum), '3 sets in 1 minute. 1 lift lighter next time.');
+});
+
+test('Q: "Easy", every set, for weeks. Does saying so move the weight? And one good set before I left?', () => {
+  const easy = did(9, 9, 9).map((r) => ({ ...r, open: false, rir: 4 }));
+  assert.equal(nextTime(bench, easy, kit).action, 'up', 'not only while the weight is a guess');
+  assert.equal(nextForWorkout({ items: [bench] }, did(12), kit)[0].action, 'hold', 'one set of three earns nothing');
+});
+
+test('Q: Saturday I did Monday\'s workout. Is it offered again on Sunday?', () => {
+  const sunday = new Date(2030, 0, 27, 9).getTime();
+  const at = (n) => new Date(2030, 0, 21 + n, 7).getTime();
+  const sessions = ['u4a', 'l4a', null, 'u4b', 'l4b', 'u4a'].map((id, n) => id && { dayId: id, at: at(n), setsDone: 12, setsPlanned: 12 }).filter(Boolean);
+  const next = nextUp({ days: 4, sessions, planAt: at(0), now: sunday });
+  assert.notEqual(next.id, 'u4a');
+});

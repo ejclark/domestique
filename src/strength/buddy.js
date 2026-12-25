@@ -223,9 +223,10 @@ export class Buddy {
       const gate = first || Boolean(dial);
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
-      this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step)) && sec >= LONG_REST ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
+      this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
       this.saidDone = true;
+      this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
       this.rushed();
     } else if (ev.type === 'rest-call') {
@@ -235,11 +236,14 @@ export class Buddy {
       if (this.rest) this.rest.headed = this.session.i + 1;
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       this.loads[ev.next.ex] = ev.next.weight;
-      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: this.known(ev.next), gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })));
+      const known = this.known(ev.next);
+      if (!again) this.saidOpen ||= Boolean(ev.next.open);
+      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: known, gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })));
     } else if (ev.type === 'ask-last') {
       this.over();
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
+      this.wantReps = Boolean(ev.step.open);
       this.cue(() => W.LAST_LINE);
       this.rushed();
     } else if (ev.type === 'still') {
@@ -268,12 +272,13 @@ export class Buddy {
 
   /** "Stop with 1 or 2 left" is one fact about the whole workout for someone who chose it: said with the first set, not with every lift. */
   known(step) {
-    return step.assume && this.saidStop ? { ...step, known: true } : step;
+    return (step.open ? this.saidOpen : step.assume && this.saidStop) ? { ...step, known: true } : step;
   }
 
   stops(step) {
     const line = W.stopLine(this.known(step));
-    if (line && step.assume) this.saidStop = true;
+    if (step.open) this.saidOpen = true;
+    else if (line && step.assume) this.saidStop = true;
     return line;
   }
 
@@ -689,8 +694,9 @@ export class Buddy {
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
       if (this.session.pending === null && !two) return; // already told us
       const { step } = this.session;
-      if (finds(step)) { // the count is what settles a guessed weight today
-        if (this.session.log.at(-1)?.toldReps) return;
+      if (finds(step) || step.open) { // the count is what settles a guessed weight today, and an open set's next weight
+        const row = this.session.log.at(-1);
+        if (row?.toldReps || row?.byCount) return;
         this.wantReps = true;
         this.queue.push({ kind: 'ask', asks: true, line: () => W.FIND_LINE, ok: () => this.session.phase !== 'set', open: () => this.wantReps });
         return;

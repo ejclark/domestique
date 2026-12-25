@@ -100,7 +100,7 @@ DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and 
 export const EASY = 'easy';
 
 /**
- * The bonus for a day with no workout: core, shoulders, calves in under 15 minutes. No bench and no dials, so there is nothing
+ * The bonus for a day with no workout: core, shoulders, calves in about 20 minutes. No bench and no dials, so there is nothing
  * to set up. Never "next" and never missed.
  */
 DAYS.bonus = { id: 'bonus', name: 'Bonus', focus: 'Core, shoulders, calves', outside: true, items: [
@@ -138,15 +138,17 @@ export const DEFAULT_DAYS = 3;
 
 /** Weeks per block before the accessories swap (variation: keep lifts 4 to 8 weeks, then swap one per muscle). */
 export const BLOCK_WEEKS = 5;
+/** The most sets of one lift in a day (progression.js CEILING). */
+const MOST_SETS = 5;
 
 /** Block 2 accessory swaps: one per muscle; main lifts stay. [lift, starting weight guess]. */
 export const ROTATION = {
   'ez-curl': ['incline-curl', 20],
   'hammer-curl': ['curl', 12.5],
   curl: ['hammer-curl', 12.5],
-  'lateral-raise': ['lean-lateral-raise', 15],
+  'lateral-raise': ['lean-lateral-raise', 5],
   'skull-crusher': ['close-press', 35],
-  triceps: ['kickback', 8],
+  triceps: ['kickback', 5],
   'face-pull': ['rear-delt-fly', 8],
 };
 
@@ -166,6 +168,9 @@ export function weekInfo(startAt, now) {
   const inBlock = ((week - 1) % BLOCK_WEEKS) + 1;
   return { week, block, inBlock, swapWeek: block * BLOCK_WEEKS + 1 };
 }
+
+/** The day the blocks are counted from: a split that keeps to a calendar counts from its own first day, not from the day the app was first opened. */
+export const blockStart = (s) => (SPLITS[s.days].on ? s.planAt ?? s.startAt : s.startAt);
 
 /** The lift that fills a slot this block. */
 export function rotate(ex, block, kit) {
@@ -237,9 +242,9 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
     if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
     if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
     const high = Math.max(slot.high, mine.high ?? 0);
-    const sets = slot.sets + (mine.addSets ?? 0);
+    const sets = day.id === BONUS ? slot.sets : Math.min(MOST_SETS, slot.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
     const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
-    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
+    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
   });
   return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
 }

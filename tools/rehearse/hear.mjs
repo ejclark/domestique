@@ -109,7 +109,7 @@ async function onward({ plan: first, name }) {
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if ($('wait').checkVisibility() && /ready/i.test($('wait').textContent) && !talking) once('ready', o.away ?? 40, () => say('ready'));
+    if (/ready/i.test(`${$('clock').textContent} ${$('wait').textContent}`) && !talking) once('ready', o.away ?? 40, () => say('ready'));
   }
   return { over: true, end: true, timedOut: true };
 }

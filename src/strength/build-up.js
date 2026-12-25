@@ -6,7 +6,7 @@
  * The cuts are our own rule, not a sourced one: one switch turns them off (Plan settings; EASED for everyone).
  */
 import { EXERCISES, KNOWS_EFFORT } from './library.js';
-import { BONUS, DAYS, EASY, SPLITS, didDay, isAway, resolveDay, weekInfo } from './program.js';
+import { BONUS, blockStart, DAYS, EASY, SPLITS, didDay, isAway, longAway, resolveDay, weekInfo } from './program.js';
 import { dayAt, mondayOf } from './week-plan.js';
 
 /** The lighter start is on unless the lifter says otherwise (store.js `ease`, null until they do). One line to change it for everyone. */
@@ -70,14 +70,22 @@ function toldBy({ usual, lifts, sessions }) {
 export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
 
 /** "Go easy today": a set less of everything, never under 2, and a rep further from failure. The weights stay. */
-export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });
+export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, open: false, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });
+
+/**
+ * Its last set is open: as many as they can, leaving their usual one or two, and the count. The one place the app asks how a
+ * lift went (the owner, Dec 24). Not where the answer would mislead: a lift new to them, one kept light, one with no weight to
+ * change, a workout after two weeks away.
+ */
+const opens = (it, s) => it.sets > 1 && !it.light && !it.guess && Boolean(s.lifts[it.ex]) && EXERCISES[it.ex].load !== 'body' && !longAway(s.sessions, s.now);
 
 /** A day as it is to be done now. @param {string} id @param {{days: number, kit: object, lifts: object, sessions: object[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null}} s */
 export function dayPlan(id, s) {
-  const day = resolveDay(id, { kit: s.kit, block: weekInfo(s.startAt, s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
+  const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
-  return isEased(s) ? easeDay(at, buildWeek(s)) : at;
+  const eased = isEased(s) ? easeDay(at, buildWeek(s)) : at;
+  return { ...eased, items: eased.items.map((it) => (opens(it, s) ? { ...it, open: true } : it)) };
 }
 
 /** The one line that says why a day is short, '' when it isn't. */

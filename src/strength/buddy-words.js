@@ -82,7 +82,7 @@ export const effortSay = ([low, high]) => `${low} or ${high} left from here on.`
 export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(step)}.`, cueOf(step, guide), step.tempo ? 'Three seconds down.' : '');
 
 /** How far to go, in the program's numbers. */
-export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go until ${step.rir[0]} or ${step.rir[1]} are left, then tell me your count.` : step.kind === 'work' && step.set === 1 && !step.quiet && !step.known ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
+export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go until ${step.rir[0]} or ${step.rir[1]} are left, then tell me your count.` : step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.${step.known ? '' : ' Then say how many.'}` : step.kind === 'work' && step.set === 1 && !step.quiet && !step.known ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
@@ -106,10 +106,10 @@ export function restLine({ sec, from = null, next, kit, move, gate, dial = false
 export function headsUpLine({ from, next, gate, told = false }) {
   const change = liftChange(from, next);
   const load = next.load === 'body' || told || (change === 'Same lift' && from.weight === next.weight) ? '' : next.load === 'band' ? ` with the ${BANDS[next.weight] ?? 'band'}` : ` at ${next.weight}`;
-  const what = `${reps(next)}${load}.`;
+  const what = next.open ? load && `${upper(load.trim().replace(/^with /, ''))}.` : `${reps(next)}${load}.`;
   const last = next.kind === 'work' && next.set === next.of && next.of > 1;
-  const first = change !== 'Same lift' ? `${upper(lower(liftName(next)))}.` : next.kind === 'warmup' ? 'Warm-up.' : from.kind === 'warmup' ? 'First real set.' : from.weight === next.weight ? 'Same again.' : 'Next set.';
-  return sentence(first, upper(what), last ? 'Last set.' : '', stopLine(next), gate ? READY : '');
+  const first = change !== 'Same lift' ? `${upper(lower(liftName(next)))}.` : next.kind === 'warmup' ? 'Warm-up.' : from.kind === 'warmup' ? 'First real set.' : next.open ? '' : from.weight === next.weight ? 'Same again.' : 'Next set.'; // "Last set" says enough
+  return sentence(first, what && upper(what), last ? 'Last set.' : '', stopLine(next), gate ? READY : '');
 }
 
 /** The set begins, and the ten-second call already gave it: what the body does, the first time only. */

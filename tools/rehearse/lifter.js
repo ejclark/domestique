@@ -64,7 +64,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
       if (other(`${sets}:rest`, 8, t)) continue;
       const asked = r.says.slice(-3).find((s) => /left|tank|many more/.test(s.text) && r.now() - s.at < 9000 && s.end);
       if (asked && !talking && r.now() - asked.end > 1500 && !said.left) { said.left = true; say('two left'); continue; }
-      if (/say .ready/i.test($('wait').textContent) && !talking) once('ready', 55, 'ready');
+      if (/say .*ready/i.test(`${$('clock').textContent} ${$('wait').textContent}`) && !talking) once('ready', 55, 'ready');
     }
   }
   return { log, sets, over: false, timedOut: true };

@@ -43,7 +43,7 @@ export function earned(row, to, low, kit) {
 
 /** Areas with two sets or more pushed to the end today. @param {object[]} log Session.log */
 export function hardAreas(log) {
-  const near = log.filter((r) => r.kind === 'work' && r.rir != null && (r.aim ? r.rir < r.aim[0] : r.rir <= NEAR.left && RIR[EXERCISES[r.ex].kind][0] > NEAR.left)); // aim: where they said they always stop is no harder than usual
+  const near = log.filter((r) => r.kind === 'work' && r.rir != null && !(r.open && r.rir > 0) && (r.aim ? r.rir < r.aim[0] : r.rir <= NEAR.left && RIR[EXERCISES[r.ex].kind][0] > NEAR.left)); // aim: where they said they always stop is no harder than usual; an open last set is meant to end there
   return Object.keys(AREAS).filter((a) => near.filter((r) => areasOf(r.ex).includes(a)).length >= NEAR.sets);
 }
 
