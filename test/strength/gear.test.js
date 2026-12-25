@@ -132,7 +132,7 @@ test('the sheet in words (blind lifters see this): every card, then each card\'s
   assert.match(t, /^Pictures, left to right: 1 Adjustable dumbbells · 2 Fixed dumbbells · 3 Bench notches · 4 Leg attachment · 5 Extension or curl · 6 EZ bar · 7 Bands$/m);
   assert.match(t, /^1\. Adjustable dumbbells: Named: dial \(one on each end\), plates, cradle\. Dials: /m);
   assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, roller, handle\./m);
-  assert.match(t, /\[Big button\] Back to the workout$/);
+  assert.match(t, /\[Big button\] Back to the program$/);
   assert.equal(GEAR_ROW, 'New to this gear? 30-second look');
   assert.match(GEAR_LATER, /^Your gear/);
 });

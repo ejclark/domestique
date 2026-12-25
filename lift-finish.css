@@ -27,7 +27,8 @@
 .st-ways .st-primary small { color: inherit; }
 /* Something is thrown away: staying is the big one, and what it costs is in the caution colour */
 .st-ways #open-drop small, .st-lift #sure[data-loses="true"] #sure-go { color: var(--warn); }
-.st-lift #sure[data-loses="true"] #sure-go { order: 2; border-color: var(--warn); }
+.st-lift #sure[data-loses="true"] #sure-go { border-color: var(--warn); }
+.st-lift #sure #sure-go { order: 2; } /* staying is on top, whatever ends */
 .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) { grid-template-rows: minmax(0, 1fr) auto; row-gap: 24px; }
 .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > .st-stop-say { align-self: end; } /* no picture: the words stand by the buttons */
 .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > .st-ways { grid-row: 2; }
@@ -59,6 +60,7 @@ body.st-lift:has(#open-lift:not([hidden])):has(#pick:not([hidden])) > :is(p[data
 #sum-lifts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; padding: 9px 0; border-top: 1px solid var(--rule); }
 #sum-lifts b { grid-column: 1 / 3; color: var(--strong); font: 700 17px/1.15 var(--font-num); }
 .st-lift-reps { grid-row: 2; font: 700 19px/1.2 var(--font-num); color: var(--text); }
+.st-lift-reps small { margin-left: 5px; color: var(--muted); font: 600 0.72em/1.1 var(--font-text); }
 #sum-lifts .st-load-mark { grid-row: 2; justify-self: start; --tall: 26px; }
 #sum-lifts .st-load-pic { overflow: visible; }
 .st-lift-next { grid-area: 1 / 3 / 3 / 4; display: flex; align-items: center; gap: 7px; font: 700 20px/1.1 var(--font-num); color: var(--mark-cyan); }
@@ -68,9 +70,10 @@ body.st-lift:has(#open-lift:not([hidden])):has(#pick:not([hidden])) > :is(p[data
 .st-lift-next[data-to="down"] { color: var(--warn); }
 .st-lift .st-sum-out { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 6px; }
 .st-lift .st-sum-out button { width: 100%; min-height: 68px; font: 700 24px var(--font-num); border-radius: 18px; }
+.st-sum-next { margin: 8px 0 0; text-align: center; color: var(--strong); font: 700 18px/1.3 var(--font-text); }
+.st-sum-next:empty { display: none; }
 .st-saved { margin: 6px 0 0; text-align: center; font: 600 15px/1.35 var(--font-text); color: var(--text); }
 .st-saved[data-failed="true"] { color: var(--warn); font-size: 18px; text-align: left; }
-.st-lift #buddy-report button.st-primary { background: transparent; color: var(--strong); border-color: var(--rule); } /* one filled button a screen */
 #sum-more { margin-top: 10px; }
 body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; } /* one place that scrolls, not the page around it too */
 .st-lift main:has(> .st-buddy:not([hidden])) > #summary > #sum-more { display: none; } /* the coach still asks and still writes: one thing at a time, and the report isn't whole yet */
@@ -104,10 +107,12 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   #summary > .st-sum-lifts { grid-area: 1 / 2 / 5 / 3; }
   .st-lift #summary > #sum-title { font-size: 34px; margin: 0; }
   .st-did { margin: 8px 0 10px; }
-  .st-did-body { height: 156px; }
+  .st-did-body { height: 142px; }
   .st-lift .st-energy h2 { margin: 0 0 6px; font-size: 17px; }
   .st-lift .st-energy-row button { min-height: 46px; font-size: 22px; }
   .st-lift .st-energy .st-sub { display: none; }
+  .st-sum-next { margin-top: 5px; font-size: 16px; }
+  .st-saved { margin-top: 0; }
   .st-lift .st-sum-out { position: static; padding: 10px 0 0; align-self: start; }
   #sum-more { margin-top: 6px; }
   .st-lift #sum-more > summary { padding: 10px 4px 0; }
@@ -118,6 +123,8 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   #sum-lifts[data-many="false"] :is(b, .st-lift-reps) { font-size: 19px; }
   #sum-lifts :is(b, .st-lift-reps, .st-load-mark, .st-lift-next) { grid-area: auto; margin: 0; }
   #sum-lifts .st-load-mark { --tall: 27px; }
+  .st-lift-reps { text-align: right; }
+  .st-lift-reps small { display: block; margin: 0; } /* under its number: beside it, it takes the name's room */
   .st-lift main:has(> #summary:not([hidden])) > .st-buddy .st-buddy-text b { font-size: 15px; font-weight: 700; color: var(--strong); }
   .st-lift main:has(> #summary:not([hidden])) > .st-buddy { flex-basis: 52px; height: 52px; margin: 0 -20px; padding: 4px 20px 0; }
 }
