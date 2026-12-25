@@ -54,6 +54,8 @@ test('two weeks through the real page and through the season leave the same weig
     clock = new Date(2026, 11, 28 + w.day, 7).getTime();
     $('superset').change(); // the page looks at the day again
     startWell(pageClock);
+    tick(700);
+    if ($('live').dataset.screen === 'ready' && !$('done').hidden) $('done').click(); // a new lift with a lesson waits for a tap (lesson/)
     for (let t = 0; t < 12 && !$('label').textContent; t++) tick(250); // a moment to get there; each loop draws once
     for (let k = 0; k < 100 && $('summary').hidden; k++) {
       const warm = /Warm-up/i.test($('label').textContent);

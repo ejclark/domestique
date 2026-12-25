@@ -5,7 +5,7 @@
  * one line is up at a time, whole and uncovered, that no set begins over a lesson, that a set shows no teaching, and that a lift
  * done twice before gets none. Not in the gate.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/lesson.mjs [--shots dir] [--only words]
+ *   CHROME=/path/to/chrome node tools/rehearse/lesson.mjs [--shots dir [--all]] [--only words]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -111,7 +111,7 @@ const scenario = (size, voice) => ({ name: `new lifts, ${size}, ${voice ? 'by vo
         if (v.tone === 'wrong') { ex = lines[v.line]; seen[ex] ??= []; }
         if (ex) seen[ex].push(v.tone);
         const first = ex && seen[ex].filter((t) => t === v.tone).length === 1;
-        if (first && Object.keys(seen).length <= 2) { await run(900); sec += 1; await look(`${ex}-${v.tone}`, ['steps', 'stage']); }
+        if (first && (Object.keys(seen).length <= 2 || process.argv.includes('--all'))) { await run(900); sec += 1; await look(`${ex}-${v.tone}`, ['steps', 'stage']); }
       }
       if (v.lesson && v.tone && !v.line) found.push(`a line of a lesson is said and not shown (${v.tone})`), await look('hidden-line', []);
       was = v.line;

@@ -57,6 +57,12 @@ test('a joint: the pain question with the place filled in, one yes or no, and wh
   h.q.hear('my knee');
   h.q.hear('no');
   assert.deepEqual(readBody(h.storage).hurt.map((x) => x.where), [{ legs: 'load' }], 'by voice, "only with weight" is a no');
+  assert.deepEqual([h.changed.out, h.changed.less.map((it) => [it.ex, it.weight < 15])], [[], [['sl-rdl', true]]], 'the crunch has no weight to take off');
+  assert.match(h.said[0], /^Lighter: single-leg r d l\. If/);
+  const u = ask('reverse-lunge');
+  u.q.hear('my knee');
+  assert.equal(u.q.hear('the left side'), 'Yes, or only with weight?');
+  assert.ok(u.q.open && u.q.mine('the left side') && !u.q.mine('can you tell me what the next lift is'));
   const n = ask('db-hip-thrust');
   n.q.tap('low-back');
   n.q.tap('not');

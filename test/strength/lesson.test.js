@@ -26,6 +26,7 @@ test('Q: "Have I done this before?" New until two workouts with a finished set; 
   assert.deepEqual([of(day(7)).first, Boolean(of(day(7)).lesson)], [false, true], 'the second time: the cue, not the way in');
   assert.equal(of(day(7), day(7)).lesson !== null, true, 'two workouts on one day are one');
   assert.equal(of(day(7), day(4)).lesson, null);
+  assert.equal(of(day(7, 1)).first, false, 'one whole set is having done it');
   assert.equal(of(day(40), day(GAP_DAYS + 1)).lesson !== null, true, 'away for four weeks: once more');
   assert.equal(askedFor('reverse-lunge', [day(7), day(4)], NOW).right, 'Step back long, front heel down', 'asked for, it always comes back');
   assert.equal(daysWith('reverse-lunge', [day(7), day(4), day(1, 3, 'row')]).length, 2);
@@ -82,6 +83,10 @@ for (const ex of Object.keys(LESSONS)) {
     assert.ok(worst[0] <= 9, `a joint moves ${worst[0].toFixed(1)} between two pictures at ${worst[1].toFixed(2)} s`);
   });
 }
+
+test('Friday\'s five cues, word for word: the ones the readers read', () => {
+  assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Stop before your back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
+});
 
 test('red is one small spot on the joint at risk, only in the mistake; a ring only ever means "like this"', () => {
   for (const ex of ON) {
