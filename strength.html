@@ -218,30 +218,35 @@
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
       <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
       <div class="st-bm-map">
-        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
+        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button></div>
         <div id="body-fig" class="st-bm-fig"></div>
-        <div class="st-bm-side"><button id="body-back" type="button">Back</button><button id="body-chest" type="button">Chest</button><button id="body-legs" type="button">Legs</button></div>
+        <div class="st-bm-side"><button id="body-chest" type="button">Chest</button><button id="body-back" type="button">Back</button><button id="body-legs" type="button">Legs</button></div>
+        <button id="body-turn" class="st-bm-turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20.5 3v4.5H16"/></svg>Turn around</button>
       </div>
       <h2 id="body-pick" role="status"></h2>
       <p id="body-line"></p>
-      <div id="body-lifts" class="st-bm-lifts"></div>
       <div id="body-go" class="st-bm-go"></div>
     </section>
 
     <section id="progress-sheet" class="st-sheet st-pg" role="dialog" aria-labelledby="progress-title" hidden>
       <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button">Close</button></div>
       <div id="progress-body"></div>
-      <h2>Tape</h2>
-      <div id="progress-tape"></div>
-      <details id="tape-add"><summary>Add a reading</summary><form id="tape-form" class="st-pg-form">
-        <label>Day <input id="tape-day" type="date"></label>
-        <label>Right arm, relaxed <span><input id="tape-arm" type="number" inputmode="decimal" step="0.05"> in</span></label>
-        <label>Chest <span><input id="tape-chest" type="number" inputmode="decimal" step="0.05"> in</span></label>
-        <button id="tape-save" type="button">Save reading</button>
-        <p id="tape-said" class="st-sub" role="status">Mid bicep, arm hanging. Same spots and time of day each time. One of the two is fine. Stays on this phone.</p>
-      </form></details>
+      <div id="progress-work"></div>
+      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" role="status"></p></div>
+      <div id="progress-lifts"></div>
       <div id="progress-more"></div>
       <details id="progress-how"><summary>How this is worked out</summary><ul id="progress-why" class="st-rules"></ul></details>
+      <!-- Measuring has the sheet to itself: where the tape goes, then the box to write it in, with the last reading beside it -->
+      <form id="tape-form" class="st-pg-form" hidden>
+        <div class="st-pg-spot"><div id="tape-arm-pic" class="st-pg-pic"></div><h2>Right arm</h2><p>Halfway from shoulder to elbow. Let the arm hang.</p>
+          <label><input id="tape-arm" type="number" inputmode="decimal" step="0.05" aria-label="Right arm, inches"> in</label><p id="tape-arm-last" class="st-pg-last"></p></div>
+        <div class="st-pg-spot"><div id="tape-chest-pic" class="st-pg-pic"></div><h2>Chest</h2><p>Under the arms, across the nipples, level all round. Arms down.</p>
+          <label><input id="tape-chest" type="number" inputmode="decimal" step="0.05" aria-label="Chest, inches"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>
+        <p class="st-pg-rule">Snug, not tight. Same time of day each time. One of the two is fine.</p>
+        <label class="st-pg-day">Day <input id="tape-day" type="date"></label>
+        <button id="tape-save" class="st-primary" type="button">Save reading</button>
+        <p id="tape-said" class="st-sub" role="status">Stays on this device.</p>
+      </form>
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
@@ -258,9 +263,7 @@
       <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button">Close</button></div>
       <p id="gear-meta" class="st-sub"></p>
       <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
-      <h2>In words</h2>
-      <ol id="gear-steps" class="st-tech-steps"></ol>
-      <p class="st-sub">Drawings are our own, not the makers' pictures.</p>
+      <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
       <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>
 

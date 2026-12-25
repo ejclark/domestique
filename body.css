@@ -1,5 +1,5 @@
 /*
- * The body map on the lifting page (src/strength/body-ui.js, ADR 0045): the row that opens it and its sheet.
+ * The body map on the lifting page (src/strength/body-ui.js, ADR 0045): the row that opens it and its sheet; and the gear sheet's grid.
  * One colour job each: cyan = the picked area or the nudge. The rest is one quiet grey that brightens as more of an
  * area's share of the week is done; an area not worked yet is simply unlit, never red or amber.
  */
@@ -17,21 +17,51 @@
 .st-bm-row .st-bm-row-words { display: grid; gap: 1px; }
 .st-row-btn .st-bm-row-words b { font-size: 17px; color: var(--strong); }
 
-.st-lift #body:not([hidden]) { display: flex; flex-direction: column; gap: 8px; }
-/* The figure takes the height the words, pictures and buttons leave (about 350 px), so the sheet fits one screen */
-.st-bm-map { --bm-h: clamp(250px, min(calc(100vh - 350px), calc((100vw - 232px) * 2.033)), 440px); --bm-h: clamp(250px, min(calc(100dvh - 350px), calc((100vw - 232px) * 2.033)), 440px); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--bm-h) * 180 / 366) minmax(0, 1fr); gap: 6px; }
-.st-bm-side { display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; }
-.st-lift .st-bm-side button { min-height: 52px; padding: 4px; font-size: 16px; }
-.st-lift .st-bm-side button[data-nudge="true"] { border-color: var(--mark-cyan); }
+.st-lift #body:not([hidden]) { display: flex; flex-direction: column; gap: 6px; }
+/* The figure takes the height the words, pictures and buttons leave (about 440 px), so the sheet fits one screen */
+.st-bm-map { --bm-h: clamp(250px, min(calc(100vh - 440px), calc((100vw - 232px) * 2.033)), 440px); --bm-h: clamp(250px, min(calc(100dvh - 440px), calc((100vw - 232px) * 2.033)), 440px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--bm-h) * 180 / 366) minmax(0, 1fr); }
+/* Each name stands at the height its line leaves from (body-map.js NAMES), so a name is beside its part */
+.st-bm-side { position: relative; height: var(--bm-h); }
+.st-lift .st-bm-side button { position: absolute; left: 0; right: 0; transform: translateY(-50%); min-height: min(52px, calc(var(--bm-h) * 0.17)); padding: 2px 4px; font-size: 16px; line-height: 1.15; }
+.st-bm-side button:nth-child(1) { top: 16.9%; }
+.st-bm-side button:nth-child(2) { top: 35.5%; }
+.st-bm-side button:nth-child(3) { top: 54.6%; }
+.st-bm-side #body-legs { top: 58.7%; }
 .st-lift .st-bm-side button[aria-pressed="true"] { background: var(--strong); color: var(--bg); border-color: transparent; }
-.st-lift .st-bm-side button.st-bm-turn { background: transparent; color: var(--muted); font-size: 14px; }
+.st-bm-side button[data-far="true"]::after { content: 'other side'; display: block; font: 600 12px/1.2 var(--font-text); color: var(--muted); }
+.st-lift button.st-bm-turn { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0; border: 0; color: var(--muted); font-size: 14px; }
+.st-bm-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .st-bm-fig { height: var(--bm-h); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.st-lift #body-pick { margin: 6px 0 0; font: 700 22px/1.2 var(--font-num); letter-spacing: 0; text-transform: none; color: var(--strong); }
-.st-lift #body-line { margin: 0; min-height: 1.4em; color: var(--text); font-size: 15px; }
-.st-bm-lifts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.st-bm-lift { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: center; color: var(--text); font: 700 14px/1.25 var(--font-text); }
-.st-bm-pic { height: 76px; }
-.st-bm-pic svg { display: block; width: 76px; height: 76px; }
+.st-bm-lead { pointer-events: none; }
+.st-bm-lead path { fill: none; stroke: var(--text); stroke-width: 1.2; opacity: 0.7; }
+.st-bm-lead circle { fill: var(--text); stroke: var(--bg); stroke-width: 1.2; }
+.st-bm-lead[data-on="true"] path { stroke: var(--strong); stroke-width: 2.4; opacity: 1; }
+.st-lift #body-pick { margin: 6px 0 0; font: 700 24px/1.2 var(--font-num); letter-spacing: 0; text-transform: none; color: var(--strong); }
+.st-lift #body-line { margin: 0; color: var(--text); font-size: 15px; }
+/* What it can start: a card a lift, all of it the button; both, under them */
 .st-bm-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-.st-lift .st-bm-go button { min-height: 60px; font-size: 18px; }
+.st-lift button.st-bm-card { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding: 8px; text-align: center; }
+.st-bm-pic svg { display: block; width: 100%; height: 110px; }
+.st-bm-pic svg > rect:first-child { fill: none; stroke: none; } /* the card is the frame */
+.st-bm-card b { align-self: center; font: 700 16px/1.2 var(--font-num); }
+.st-bm-start { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--muted); font: 700 16px/1.2 var(--font-text); }
+.st-bm-start.st-first { background: var(--go); color: var(--on-go); border-color: transparent; }
+.st-lift .st-bm-both { grid-column: 1 / -1; min-height: 52px; }
+/* Nothing picked: each part's week so far, a bar long as its share */
+.st-lift button.st-bm-share { grid-column: 1 / -1; display: grid; grid-template-columns: 6em minmax(0, 1fr) 7em; gap: 12px; align-items: center; min-height: 44px; padding: 4px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; text-align: left; font-size: 16px; }
+.st-bm-share i { height: 10px; border-radius: 5px; background: linear-gradient(var(--text), var(--text)) 0 0 / calc(var(--share) * 100%) 100% no-repeat var(--track); }
+.st-bm-share span { text-align: right; font: 600 14px var(--font-num); color: var(--text); }
+.st-bm-go:has(.st-bm-share) { gap: 0; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  /* The body stands on the left, what it brings on the right */
+  .st-lift #body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 36px; row-gap: 2px; align-content: start; }
+  .st-lift #body > * { grid-column: 2; }
+  .st-lift #body > .st-sheet-bar { grid-column: 1 / -1; }
+  .st-lift #body > .st-bm-map { grid-area: 2 / 1 / 5 / 2; align-self: start; --bm-h: clamp(220px, calc(100 * var(--dvh) - 104px), 440px); }
+  .st-lift #body > .st-bm-go { align-content: start; margin-top: 8px; }
+  .st-bm-pic svg { height: min(170px, calc(100 * var(--dvh) - 330px)); min-height: 60px; }
+  /* Your gear (gear-ui.js): four across, so every piece is there to find; nothing to swipe with a mouse */
+  .st-lift #gear-cards { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 4px 0 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .st-bm [data-tone] { transition: none; } }

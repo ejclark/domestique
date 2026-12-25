@@ -78,8 +78,8 @@ test('the words and shares at their edges', () => {
   assert.match(bodyText(n), /^Back: 0 of 9 planned sets \(lit\)$/m);
   assert.doesNotMatch(bodyText(n), /Chest: .*\(lit\)/);
   assert.match(bodyText(n, 'back'), /^Back is next to fill in\. /m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] 1 lift, 10 min: One-arm dumbbell row$/m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] 2 lifts, 17 min: One-arm dumbbell row \+ Chest-supported row/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] Start, 10 min: One-arm dumbbell row$/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] Start both, 17 min: One-arm dumbbell row \+ Chest-supported row/m);
   assert.match(bodyText(see([extra('row', 3, 60)]), 'arms'), /^Arms\. 2 of 21 planned sets/m, '1.5 sets of help reads as 2');
   assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Your week is even so far/);
 });
@@ -146,7 +146,7 @@ test('"What about my core?" It has two lifts of its own; where the week gives it
   const v = see([day('f3a', 100), day('f3b', 52), day('f3c', 30)]);
   assert.match(bodyText(v, 'core'), /^Core\. Not part of your week: extra, whenever you like\.$/m);
   assert.match(bodyText(v, 'core'), /^Core: extra$/m);
-  assert.match(bodyText(v, 'core'), /\[Button\] 2 lifts, \d+ min: Dead bug \+ Reverse crunch/);
+  assert.match(bodyText(v, 'core'), /\[Button\] Start both, \d+ min: Dead bug \+ Reverse crunch/);
   assert.equal(v.nudge, null);
   assert.match(bodyText(see([], { days: 4 }), 'core'), /^Core\. 0 of 2 planned sets in the last 7 days\.$/m);
 });
