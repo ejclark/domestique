@@ -34,6 +34,17 @@ Answer: `bones` (one `{p, q}` a bone), `joints.L/R.{shoulder, elbow, wrist, hip,
 - `MUSCLES` in `muscles.js`: each muscle is one or more heads, curves drawn on the body at rest, from the front or the back. `stage.lifter.work(["quads", "glutes"])` (or `{ quads: 1, glutes: 0.6 }`, second argument `"L"` or `"R"` for one side) lights them on the skin and through the shorts; `load` in `draw` runs them from dim to bright.
 - `makeStage(canvas, body, size)` then `stage.draw(solved, camera, { held, load })`, `stage.lifter.work('chest')`, `stage.bench.userData.set({ incline, seat })`, `fit(camera, points, aspect)` to fill the picture.
 
+## The gym: gear, looks, camera pauses, lines to hold
+- `stage.set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step, lb, bells: 'round' or 'dial' })` puts the gear out; `stage.bell(lb)` makes one dumbbell for a lift that places its own.
+- **Bench** (`gear.js`): back at 0, 15, 30, 45, 60, 75, 85 degrees, seat in four notches, each prop on a real rung. Sizes from the published dimensions of current adjustable benches; the shapes are ours.
+- **Round dumbbell**: length and head for each weight from a published table of fixed rubber dumbbells.
+- **Adjustable dumbbell** (`dial-stack.js` numbers, `dial-bell.js` shapes, `makeStand(lb)` the stand with the plates left behind). `stackFor(lb)` answers which plates are on. From a maker's owner's manual: 15 settings, plates of 1.25, 2.5, 5, 7.5 and 7.5 lb an end, whole length about 0.43 m. **Ours:** the plates' order along the handle, their outline and gaps, the fewest plates where two sets make the same weight.
+  One hand fits on its handle and its head is 20 cm wide: a grip made for the round one goes through its plates.
+- **Looks** (`looks.js`): `makeStage(..., { look, quality })`; quality is film, laptop, phone or draft.
+- **Camera pauses** (`spots.js`, `swing.js`): the set keeps a still camera. In the rest lesson he freezes, the camera swings to the one thing the main view hides, one line a thing, and swings back without a cut. `node tools/lifter3d/pauses.mjs` prints every lift's table.
+- **Lines to hold** (`hold.js`): the angle or line to keep, thin and dotted, one at a time, lesson only, never a trail behind the weight. Worked out from the solved body. A number only where the lift's technique sheet has one with a source.
+- See them: `tools/lifter3d/swing.html?lift=goblet-squat&before=0&bells=round&lb=30`, `tools/lifter3d/gear.html` with `shot(25,'stand')`, `'end'`, `'row'`, or `play(T)`.
+
 ## See it, measure it
 ```sh
 node tools/lifter3d/film.mjs out.png tools/lifter3d/page.html "shot(T,'three')" 0,1,2.1,3   # stills on one sheet
