@@ -24,3 +24,8 @@ export function drawMark(x, W, H, project, mark, line, show, body = []) {
   }
   x.restore();
 }
+
+/** The lift's name, small, always in the same corner clear of him: top left. name: the app's own (strength/library.js). */
+export function drawName(x, W, H, name) {
+  if (!name) return; const k = H / 720; x.save(); x.font = `700 ${26 * k}px system-ui, "Liberation Sans", sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top'; x.shadowColor = '#000c'; x.shadowBlur = 8 * k; x.fillStyle = '#dfe7f5'; x.fillText(name, 28 * k, 26 * k); x.restore();
+}

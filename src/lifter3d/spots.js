@@ -80,7 +80,7 @@ export const SPOTS = {
   'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
   'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
-  'incline-press': { main: { round: 34, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 60 }), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
+  'incline-press': { main: { round: 55, up: 24 }, spots: [{ when: 'far', seat: above({ round: 90, up: 60 }), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
   // low and nearly square on, so level thighs look level
   'goblet-squat': {
