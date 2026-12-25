@@ -27,13 +27,13 @@ export function mainLesson(ex) {
   const l = LESSONS[ex];
   if (!l) return null;
   const cue = l.cue && teachingFor(ex)?.cues.find((c) => c.role === l.cue);
-  return { ex, wrong: l.shown === false ? null : l.wrong, right: l.right ?? cue.say, why: l.why, risk: l.risk ?? null };
+  return { ex, wrong: l.shown === false ? null : l.wrong, right: l.right ?? cue.say, why: l.why, risk: l.risk ?? null, look: l.look ?? null };
 }
 
 /** The cue that answers "I felt it there", or null when that was the right place, or nobody has one. */
 export function feltLesson(ex, spot) {
   const next = LESSONS[ex]?.felt.find((f) => f.id === spot)?.next;
-  return next ? { ex, wrong: null, right: next.right, why: next.why, risk: null } : null;
+  return next ? { ex, wrong: null, right: next.right, why: next.why, risk: null, look: next.look ?? null } : null;
 }
 
 /**

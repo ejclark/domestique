@@ -15,7 +15,6 @@ import { partPoint, lerp2 } from '../figure.js';
 import { filmOf, STAND_SEC, SLOW_SEC, LOOK_SEC, REPS_AFTER_SEC } from '../film.js';
 import { waySvg, wayFrame } from '../getin.js';
 import { moveFor } from '../technique.js';
-import { partIn } from '../teach.js';
 import { speechMs } from '../../director.js';
 
 /** Our own numbers, seconds: into the mistake (never quicker), out of it on the spot, the least it is held wrong, a mark coming and going, and air after a line. */
@@ -61,11 +60,15 @@ function withMistake(move) {
   return wrongs.get(move);
 }
 
-/** Where the red spot goes. */
-function spotOf(j, risk) {
+/** The ring that says "look here", as on the rep's own film (card.js). */
+const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
+/** One mark over the picture. */
+const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
+/** Where a mark goes: a part of the figure, or the low back. */
+function placeOf(j, risk) {
   if (risk !== 'low back') return partPoint(j, risk);
   const [skin, mid] = [partPoint(j, 'back'), j.mid]; // at the skin of the back, down by the belt: an arm in front of it is no elbow marked
-  return lerp2(j.hip, mid, 0.62).map((v, k) => v + (skin[k] - mid[k]) * 1.15);
+  return lerp2(j.hip, mid, 0.8).map((v, k) => v + (skin[k] - mid[k]) * 1.15);
 }
 
 /**
@@ -73,11 +76,12 @@ function spotOf(j, risk) {
  * @param {{lead?: boolean, cut?: number, way?: 'mend'|'right'|'contrast'}} [o] lead: the way in from standing first; cut: sent away at this second
  */
 export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' } = {}) {
-  const { ex, right, why, risk } = lesson;
+  const { ex, right, why, risk, look: eye } = lesson;
   const move = moveFor(ex);
   if (!move) return null;
   const intro = lead ? filmOf(ex, { lead: true }) : null;
   const inSec = intro?.sec || STAND_SEC;
+  const spot = (j, part) => ({ k: 'circle', at: toCard(move, placeOf(j, part)) });
   const tw = lesson.wrong && way !== 'right' ? wrongAt(move) : null;
   const bad = tw === null ? null : withMistake(move);
   const says = [];
@@ -85,10 +89,10 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
   let t = inSec;
   let was = 0;
   /** @param {{kind?: string, to: number, sec: number, tone?: string|null, say?: boolean, look?: number}} s */
-  const go = ({ kind = 'rep', to, sec, tone = null, look = 0, on = [] }) => {
+  const go = ({ kind = 'rep', to, sec, tone = null, look = 0, ring = false }) => {
     if (t > cut) return;
     const from = was;
-    const seg = { kind, a: from, b: to, t0: t, t1: t + sec, t2: t + sec + look, tone, on };
+    const seg = { kind, a: from, b: to, t0: t, t1: t + sec, t2: t + sec + look, tone, ring };
     segs.push(seg);
     t = seg.t2;
     was = to;
@@ -101,14 +105,13 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
     was = 0;
     const into = Math.max(INTO_SEC, slow(0, tw));
     go({ kind: 'way', to: 1, sec: into, tone: 'wrong', look: Math.max(BEAT_SEC, spoken('wrong', t) - into) }); // the words come as it goes wrong
-    const said = spoken('right', t);
-    go({ kind: 'way', to: 2, sec: FIX_SEC, tone: 'right' });
+    go({ kind: 'way', to: 2, sec: FIX_SEC }); // no words while it is neither wrong nor right
     was = tw;
-    go({ to: tw, sec: 0, tone: 'right', look: Math.max(LOOK_SEC, said - FIX_SEC) }); // it stands there done right, the muscle lit
+    go({ to: tw, sec: 0, tone: 'right', look: spoken('right', t), ring: true }); // it stands there done right, the muscle lit
   };
   if (tw !== null && way === 'contrast') { go({ to: 1, sec: slow(0, 1) }); go({ to: 0, sec: slow(0, 1) }); }
   if (tw !== null) mend();
-  else go({ to: cueAt, sec: slow(0, cueAt), tone: 'right', look: Math.max(LOOK_SEC, spoken('right', t) - slow(0, cueAt)), on: [partIn(right)].filter(Boolean) });
+  else go({ to: cueAt, sec: slow(0, cueAt), tone: 'right', look: Math.max(LOOK_SEC, spoken('right', t) - slow(0, cueAt)), ring: true });
   const whySec = spoken('why', t);
   const back = slow(was, 1) * (was < 1) + slow(1, 0);
   if (was < 1) go({ to: 1, sec: slow(was, 1), tone: 'why' });
@@ -123,9 +126,11 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
   const box = repBox(move);
   const svgWay = (g, s) => {
     const x = through(g, s);
-    const o = risk ? Math.min(clamp((x - 0.6) / 0.4), clamp((2 - x) / 0.7)) : 0; // comes as it goes wrong, fades as it is put right
+    const o = risk || eye ? Math.min(clamp((x - 0.6) / 0.4), clamp((2 - x) / 0.7)) : 0; // comes as it goes wrong, fades as it is put right
     const svg = waySvg(bad, x).replace(`0 0 ${PIC} ${PIC}`, box).replace(/aria-label="[^"]*"/, `aria-label="${move.name}: ${g.tone === 'wrong' ? `the mistake, ${lower(lesson.wrong)}` : `put right, ${lower(right)}`}"`);
-    return o > 0.02 ? svg.replace('</svg>', `${toSvg({ k: 'circle', at: toCard(move, spotOf(wayFrame(bad, x).j, risk)), r: 5.5, c: 'risk', o: Math.round(o * 100) / 100 })}</svg>`) : svg;
+    if (o <= 0.02) return svg;
+    const j = wayFrame(bad, x).j;
+    return marked(svg, risk ? { ...spot(j, risk), r: 5.5, c: 'risk', o } : { ...spot(j, eye), ...RING, o });
   };
   return {
     ex, sec, says, at: rep,
@@ -139,8 +144,9 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
       if (s < inSec && intro) return intro.svg(s);
       const g = segAt(s);
       if (g?.kind === 'way') return svgWay(g, s);
-      const ringO = g?.on.length ? Math.min(clamp((s - g.t0) / EASE_SEC), clamp((g.t2 - s) / EASE_SEC)) : 0;
-      return cardSvg(move, rep(s), { mode: 'demo', clean: true, sec: s, phase: (q) => rep(Math.max(q, inSec)), box, ...(ringO > 0 && { ring: g.on, ringO: Math.round(ringO * 10) / 10 }) });
+      const o = g?.ring && eye ? Math.min(clamp((s - g.t0) / EASE_SEC), clamp((g.t2 - s) / EASE_SEC)) : 0;
+      const svg = cardSvg(move, rep(s), { mode: 'demo', clean: true, sec: s, phase: (q) => rep(Math.max(q, inSec)), box });
+      return o > 0.02 ? marked(svg, { ...spot(jointsOf(move, rep(s)), eye), ...RING, o }) : svg;
     },
   };
 }
@@ -149,7 +155,7 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
 function home(segs, { bad, tw, slow }) {
   let last = segs.at(-1);
   Object.assign(last, { t2: last.t1 });
-  const add = (g) => { segs.push({ tone: null, on: [], ...g, t0: last.t2, t1: last.t2 + g.sec, t2: last.t2 + g.sec }); last = segs.at(-1); };
+  const add = (g) => { segs.push({ tone: null, ring: false, ...g, t0: last.t2, t1: last.t2 + g.sec, t2: last.t2 + g.sec }); last = segs.at(-1); };
   if (bad && last.kind === 'way' && last.b === 1) add({ kind: 'way', a: 1, b: 2, sec: FIX_SEC });
   const at = last.kind === 'way' ? tw : last.b;
   if (at > 0) add({ kind: 'rep', a: at, b: 0, sec: slow(at, 0) });
