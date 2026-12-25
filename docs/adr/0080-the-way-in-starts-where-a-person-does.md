@@ -27,6 +27,7 @@ the floor.
 ## Consequences
 - Blind model readers, three rounds, two readers a clip, on the plain figure: of 32 lifts both could copy 28, one of two could copy 3 (both hip
   thrusts, the floor press), and neither the bar floor press without a hard moment: that bar must come over bent knees, which is true of
-  the lift. They caught 24 of 28 planted faults. A filter, not proof: nobody has yet lifted from one.
+  the lift. They caught 24 of 28 planted faults. Read again in ink, one reader found nothing untrue in either hip thrust and caught both
+  faults planted beside them. A filter, not proof: nobody has yet lifted from one.
 - A lift whose Start pose changes is re-read: its clip ends there, and the rules say so if it no longer does.
 - The rules read the plain figure's shapes; a look paints the same joints. Getting in takes longer than the short loop: `sec` says how long.
