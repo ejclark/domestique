@@ -36,6 +36,10 @@ node tools/local/tv.mjs pack "Could you copy this?" clip.mp4 --now --id bench --
 Put it in the file box with the browser tool's file upload. Ready ahead of time without `--now`, it then goes up with `tv.show('bench')`. Any picture, clip or
 page works by itself too: it waits in line under its own file name.
 
+**One scene after another, him talking and nobody typing:** `node tools/local/tv.mjs scene clip.mp4 "Rest, squat" "What do you do next?"` makes the
+file, squeezes a clip that is too big, refuses a question over eight words, and prints the three calls to run. Nothing moves until `tv.show`, and
+`tv.hold(true)` keeps a pushed round off the screen too. About half a second a clip here, 0.2 s in the page, 0.06 s to show.
+
 ### By a push
 ```sh
 node tools/local/pick.mjs "Resting: more or less?" a.png b.png [--now]  # A or B; three to nine pictures are numbered
