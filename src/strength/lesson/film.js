@@ -67,6 +67,9 @@ function withMistake(move) {
 const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
 /** One mark over the picture. */
 const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
+/** Where it goes wrong with no joint at risk: a cross, since red is only for a joint. An edge of the page's own colour parts it from the body. */
+const CROSS = 6;
+const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
 /** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
 const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
 /** Where a mark goes: a part of the figure, or the low back. */
@@ -135,7 +138,8 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
     const svg = waySvg(bad, x).replace(`0 0 ${PIC} ${PIC}`, box).replace(/aria-label="[^"]*"/, `aria-label="${move.name}: ${g.tone === 'wrong' ? `the mistake, ${lower(lesson.wrong)}` : `put right, ${lower(right)}`}"`);
     if (o <= 0.02) return svg;
     const dim = faint(svg, 1 - (1 - FAINT) * o);
-    return risk ? marked(dim, { ...spot(wayFrame(bad, x).j, risk), r: 5.5, c: 'risk', o }) : dim; // no ring here: it means "like this", and readers copied what wore it
+    const mark = spot(wayFrame(bad, x).j, risk ?? eye); // no ring here: it means "like this", and readers copied what wore it
+    return risk ? marked(dim, { ...mark, r: 5.5, c: 'risk', o }) : crossed(dim, mark.at, o);
   };
   return {
     ex, lesson, sec, says, at: rep,
