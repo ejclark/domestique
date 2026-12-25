@@ -97,7 +97,7 @@ function fist(cam, at, o) {
 }
 
 /** The bench: a padded board and its two feet, long way on. */
-function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }) {
+function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
   const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
   const post = (x, top = y) => [box(x - 1.6, x + 1.6, 1.8, top + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
   // the floor in square mats, lines running the same way as the bench: both are level, so the bench reads as level too
@@ -114,7 +114,7 @@ function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }) {
   };
   const shade = path(hull([[x0 - 2, -PAD], [x0 - 2, PAD], [x1 + 4, -PAD], [x1 + 4, PAD]].map(([x, z]) => cam.at([x, FLOOR, z * 1.25]))), 'panel');
   return [
-    ...floor, shade,
+    ...floor, shade, ...onFloor,
     ...post(x1 - 16, incline ? y - 40 : y), ...post(x0 + 22),
     ...(incline ? [...board([hinge, y], incline, x1 - hinge), ...board([x0, y], 0, hinge - x0)] : board([x0, y], 0, x1 - x0)),
   ];
@@ -148,7 +148,8 @@ function trunkOf(cam, j, muscles, glow) {
   const B = onBody(j);
   const slices = TRUNK.map(([x, w, h, y]) => ring(cam, B.at([x, y, 0]), [0, 0, w], B.thick(h)));
   const line = (pts, w, peak = 0.4) => path(brush(smooth(pts.map(([x, s]) => cam.at(B.at(skin(x, s)))), 5), press(w, peak)), 'bg');
-  const both = (f) => [-1, 1].flatMap(f);
+  // only what faces you: from the side the far half of the chest is out of sight
+  const both = (f) => [-1, 1].filter((o) => cam.depth(B.at(skin(110, o * 0.55))) < cam.depth(B.at([110, 128.6, 0]))).flatMap(f);
   const works = muscles.includes('chest');
   return [
     ...solid(joined(slices), 'body'),
@@ -212,13 +213,16 @@ const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
  * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
- * @param {{sec?:number, phase?:(s:number)=>number, glow?:boolean}} when for a moving picture: the second, and where the rep is at a second
+ * @param {{sec?:number, phase?:(s:number)=>number, glow?:boolean, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
+ *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; tint: { c, o } a wash over the upper arms; gate: the marks at the height to reach
  */
-export function angledView(move, at, { sec = null, phase = null, glow = GLOW, stand = {} } = {}) {
+export function angledView(move, at, { sec = null, phase = null, glow = GLOW, stand = {}, marks = null, beside = null, under = null, tint = null, gate = true } = {}) {
   const told = move.angled;
   const j = jointsOf(move, at);
   if (!told || !j.near.z) return null;
-  const cam = camera({ ...STAND, ...told.stand, ...stand });
+  const from = { ...STAND, ...told.stand, ...stand };
+  const cam = camera(from);
+  const aside = from.round > 40; // seen more from the side than from the feet: the far arm and leg go behind the body
   const when = phase ?? ((s) => repPhase(move.tempo, s, move.starts));
   const low = jointsOf(move, 'bottom');
   const there = Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
@@ -230,15 +234,17 @@ export function angledView(move, at, { sec = null, phase = null, glow = GLOW, st
     const trail = sec === null ? [] : [-9.7, 9.7].flatMap((d) => wake((s) => { const w = armOf(jointsOf(move, when(s)), o).wrist; return cam.at([w[0] - 2.4, w[1] - 2.6, w[2] + d]); }, sec, 'body', { span: 0.8, reach: 9, wide: 11 }));
     const W = armOf(low, o).wrist; // where the weight comes down to: a mark each side of it, lime when it is there
     const mark = (a, b) => ({ k: 'line', pts: [cam.at([W[0], W[1], o * (Math.abs(W[2]) + a)]), cam.at([W[0], W[1], o * (Math.abs(W[2]) + b)])], w: 3, c: there ? 'lime' : 'cyan' });
-    return [mark(17.5, 25), ...trail, ...armInk(cam, A), ...B.behind, ...(told.turn > 45 ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
+    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
   };
   return [
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'bg', stroke: 'rule', sw: 1 },
-    ...benchOf(cam, told.pad),
+    ...benchOf(cam, told.pad, under ? under({ cam, armOf: (o) => armOf(j, o) }) : []),
+    ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
     ...headOf(cam, j),
     ...trunkOf(cam, j, move.muscles, glow && sec !== null ? effort(when, sec) : 0),
-    ...side(-1), ...side(1),
-    ...legOf(cam, j, -1), ...legOf(cam, j, 1),
+    ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
+    ...(aside ? [...legOf(cam, j, 1), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1)]),
+    ...(marks ? marks({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'none', stroke: 'rule', sw: 1 }, // the frame, over the legs it cuts off
   ];
 }
