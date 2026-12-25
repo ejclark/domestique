@@ -29,6 +29,13 @@ export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
 /** For this set: a long one at the figure's pace (count.js: 4 s a rep) is not a set left open. */
 export const longSetSec = (step) => Math.max(step.side ? LONG_SET.sideSec : LONG_SET.sec, step.reps * 4 * (step.side ? 2 : 1) + 45);
 
+/**
+ * Nobody has finished the set, or come back from the rest, for this long beyond the time it takes: the workout stands still
+ * (view().still) until they do anything. Our own number: longer than a phone call answered on the bench, far shorter than
+ * a walk away. The time it stood still is nobody's set, rest or change of lift.
+ */
+export const STILL_SEC = 360;
+
 /** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 
@@ -62,13 +69,16 @@ export class Session {
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.js), by voice or by tap
     this.limits = []; // what was asked about a raise and what they answered (limits-live.js)
     this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
-    this.awayMs = 0; // the page was closed this long in the middle of it (open-lift.js)
+    this.awayMs = 0; // the page was closed (open-lift.js), or the workout stood still, this long in the middle of it
+    this.aliveAt = -Infinity; // the last sign of them: a tap, or a word to the coach
+    this.restAt = 0; // when the rest on screen began
+    this.stillFrom = null; // it stands still, and this is when it should have moved on
   }
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, limits, times, restSec, restEnd } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], limits, times, ...(phase === 'rest' && { restSec, restEnd }) };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, limits, times, stillFrom, restSec, restEnd } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], limits, times, stillFrom, ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -77,7 +87,9 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt), dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+    s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
+    s.restAt = now;
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;
@@ -108,6 +120,42 @@ export class Session {
     this.calledBack = 0;
   }
 
+  /** Since when has nothing happened that should have, or null: the set's reps are long done, the rest long over. */
+  overdue(now) {
+    const due = this.phase === 'set' ? (this.setAt ?? now) + setMs(this.step) : this.phase === 'rest' ? this.restAt + this.restSec * 1000 : this.phase === 'checkin' ? this.log.at(-1)?.t ?? now : now;
+    const from = Math.max(due, this.aliveAt);
+    return now - from >= STILL_SEC * 1000 ? from : null;
+  }
+
+  /** This much of the clock was nobody's: the workout's time and the times kept with the set to come leave it out. */
+  gone(ms) {
+    this.awayMs += ms;
+    for (const k of ['wait', 'ready', 'go']) if (this.times[k]) this.times[k] += ms;
+    if (ms >= 8000) this.times.away = (this.times.away ?? 0) + Math.round(ms / 1000); // seconds; kept with the set, for whoever reads the gap between two sets
+  }
+
+  /** A sign of them. Ends a workout standing still, where it was. @returns {boolean} it was standing still */
+  alive(now) {
+    if (!Number.isFinite(now)) return false;
+    const from = this.stillFrom ?? this.overdue(now); // or a phone that slept through it
+    if (from != null) {
+      this.gone(now - from);
+      this.clocked = false;
+    }
+    this.stillFrom = null;
+    this.aliveAt = now;
+    return from != null;
+  }
+
+  /** "Carry on": back where it was. A set starts its own time over; a rest goes on waiting for them, with a moment to get back to it. */
+  carryOn(now) {
+    if (!this.alive(now)) return [];
+    if (this.phase === 'rest') this.hold(now, this.calls.headsUpSec * 2);
+    if (this.phase !== 'set') return [];
+    this.begun(now);
+    return [{ type: 'back', step: this.step }];
+  }
+
   /** The set on screen has been open too long. */
   callBack(now) {
     this.setAt ??= now;
@@ -126,11 +174,12 @@ export class Session {
    */
   done(now, { counted = false } = {}) {
     if (this.phase !== 'set') return [];
+    this.alive(now);
     const s = this.step;
     this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < setMs(s) / 3;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now, ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), t: now, ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
@@ -141,6 +190,7 @@ export class Session {
     }
     this.phase = 'rest';
     this.restSec = s.restSec;
+    this.restAt = now;
     this.restEnd = now + s.restSec * 1000;
     this.fired = new Set();
     return [{ type: 'rest-start', step: s, next: this.next, sec: s.restSec, ask, move: this.next.ex !== s.ex }];
@@ -152,6 +202,7 @@ export class Session {
    */
   undo(now = Date.now()) {
     if (this.phase !== 'rest' && this.phase !== 'checkin') return [];
+    this.alive(now);
     this.quick = false;
     if (this.dropped) {
       const midSet = this.step.kind === 'skipped';
@@ -164,8 +215,8 @@ export class Session {
     }
     if (this.step?.kind === 'skipped') return []; // nothing left to bring back
     this.begun();
-    const { wait, ready, go } = this.log.pop();
-    this.times = { ...(wait && { wait }), ...(ready && { ready }), ...(go && { go }) };
+    const { wait, ready, go, away } = this.log.pop();
+    this.times = { ...(wait && { wait }), ...(ready && { ready }), ...(go && { go }), ...(away && { away }) };
     this.pending = null;
     this.phase = 'set';
     return [{ type: 'undone', step: this.step }];
@@ -179,6 +230,7 @@ export class Session {
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
   rir(n, now) {
     if (this.pending == null) return [];
+    this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
@@ -196,6 +248,11 @@ export class Session {
 
   /** Move the clock on; fires rest calls and starts the next set at 0. */
   tick(now) {
+    if (this.stillFrom != null) return [];
+    if (this.phase === 'set' || this.phase === 'rest') {
+      this.stillFrom = this.overdue(now);
+      if (this.stillFrom != null) return [{ type: 'still', step: this.step }];
+    }
     if (this.phase === 'set') return this.callBack(now);
     if (this.phase !== 'rest') return [];
     const left = this.restEnd - now;
@@ -234,6 +291,7 @@ export class Session {
   /** Add time to the rest. */
   addRest(sec, now) {
     if (this.phase !== 'rest') return [];
+    this.alive(now);
     this.restEnd += sec * 1000;
     this.restSec += sec;
     const left = this.restEnd - now;
@@ -310,6 +368,7 @@ export class Session {
 
   /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */
   skipLift(ex, now) {
+    this.alive(now);
     const later = this.steps.slice(this.i + 1);
     const keep = later.filter((s) => s.ex !== ex);
     if (keep.length === later.length) return [];
@@ -345,13 +404,14 @@ export class Session {
     this.pending = null;
     if (!left.length) return this.finish(now);
     this.steps = [...this.steps.slice(0, this.i), { ...this.step, kind: 'skipped', restSec: FULL_REST }, ...left];
-    Object.assign(this, { phase: 'rest', restSec: FULL_REST, restEnd: now + FULL_REST * 1000, fired: new Set() });
+    Object.assign(this, { phase: 'rest', restSec: FULL_REST, restAt: now, restEnd: now + FULL_REST * 1000, fired: new Set() });
     return [{ type: 'rest-start', step: this.step, next: this.next, sec: FULL_REST, ask: false, move: true }];
   }
 
   /** Cut the rest short. @param {number} [now] @param {boolean} [ready] it was waiting for them to say so */
   skipRest(now = null, ready = false) {
     if (this.phase !== 'rest') return [];
+    this.alive(now);
     if (ready && now) this.times.ready = now;
     return this.go(now);
   }
@@ -359,6 +419,7 @@ export class Session {
   /** End the workout now (early or after the last check-in). */
   finish(now) {
     if (this.phase === 'done') return [];
+    this.alive(now);
     this.phase = 'done';
     this.endedAt = now;
     this.pending = null;
@@ -376,9 +437,11 @@ export class Session {
       restSec: this.restSec,
       long: this.phase === 'set' && this.calledBack > 0,
       leftSec: leftSec(this, now),
+      still: this.stillFrom != null, // nobody there: say so, with carryOn() and finish()
       quick: this.quick, // the set just logged came too soon: "All 10?"
+      assumed: this.pending != null && this.log[this.pending].rir == null ? this.log[this.pending].aim ?? null : null, // [low, high] reps left it counts as while nothing is said: needs no answer
       asking: this.pending != null ? this.log[this.pending] : null,
-      elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt - this.awayMs) / 1000),
+      elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? this.stillFrom ?? now) - this.startedAt - this.awayMs) / 1000),
       setsDone: this.log.filter((l) => l.kind === 'work').length,
       setsTotal: work,
     };

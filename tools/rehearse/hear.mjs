@@ -85,7 +85,12 @@ async function onward({ plan: first, name }) {
     const slip = (id, at, fn) => once(id, at, () => { const k = `${w.sets}${id}`; if (!(w.slips ??= {})[k]) { w.slips[k] = true; fn(); } });
     const talking = speechSynthesis.speaking;
     const screen = $('live').dataset.screen;
-    if (screen === 'ready') { if (!talking) once('ready', 25, () => say('ready')); continue; }
+    if (screen === 'ready') { // the check before the first workout, answered with made-up weights
+      const check = r.says.some((x) => /^Quick check/.test(x.text));
+      if (!talking && check) once('usual', 3, () => say('!bench thirty five and rows forty'));
+      if (!talking && (!check || w.did.usual)) once('ready', check ? 45 : 25, () => say('ready'));
+      continue;
+    }
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
       const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
@@ -100,7 +105,7 @@ async function onward({ plan: first, name }) {
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if ($('wait').checkVisibility() && /ready/i.test($('wait').textContent) && !talking) once('ready', o.away ?? 40, () => say('ready'));
+    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) once('ready', o.away ?? 40, () => say('ready'));
   }
   return { over: true, end: true, timedOut: true };
 }

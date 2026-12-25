@@ -24,7 +24,7 @@ const SIZES = {
   laptop: { width: 1512, height: 860, deviceScaleFactor: 1, mobile: false },
 };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const store = (more = {}) => ({ days: 4, planAt: MON, startAt: MON - 20 * 86400000, buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], ...more });
+const store = (more = {}) => ({ days: 4, planAt: MON, startAt: MON - 20 * 86400000, buddy: false, watch: false, gearSeen: true, usual: { at: 1, weights: {} }, superset: true, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false } }, sessions: [], ...more });
 
 /** In the page: is every button of the question in reach? @returns {string[]} what is wrong */
 function reach() {
@@ -104,7 +104,7 @@ const scenario = (size) => ({ name: `a great day, ${size}`, long: true, async ru
     await pick('No');
     await run(2500);
     await set({ left: 3 }); await set({ left: 3 }); // to warm up
-    await set({ left: 1, more: 5 });
+    await set({ left: 0, more: 5 });
     said.jump = await look('a-big-jump');
     check(/^Bench press: 40 is a big jump from 20\./.test(said.jump), `after 40 for 20 it said: ${said.jump}`);
     await pick('22.5');
@@ -115,7 +115,7 @@ const scenario = (size) => ({ name: `a great day, ${size}`, long: true, async ru
     await set({ left: 3 });
     await set({ left: 0 });
     said.hard = await look('two-near-the-end');
-    check(/^Two hard sets for your chest/.test(said.hard), `after two sets near the end it said: ${said.hard}`);
+    check(/^Two all-out sets for your chest/.test(said.hard), `after two sets near the end it said: ${said.hard}`);
     await pick('Okay');
     const plan = await p.evaluate(`document.getElementById('progress').textContent`);
     check(/ of 14 /.test(plan), `two sets should have come on top of 12: ${plan}`);

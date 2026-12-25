@@ -4,11 +4,17 @@ import assert from 'node:assert/strict';
 import { gym } from './buddy-gym.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { resolveDay } from '../../src/strength/program.js';
+import { dayPlan } from '../../src/strength/build-up.js';
+import { hardAreas } from '../../src/strength/limits.js';
+import { HurtAsk } from '../../src/strength/hurt-ask.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { memoryStorage } from '../../src/strength/store.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 
 /** In the rest after the first working set of the bench, the row next: a weight said now is for the row. */
-async function resting({ left = 0, reps = 8, next } = {}) {
-  const g = gym({ key: null, workout: resolveDay('u4a', { kit }), superset: true, history: next && { best: {}, most: {}, past: {}, week: {}, next } });
+async function resting({ left = 0, reps = 8 } = {}) {
+  const g = gym({ key: null, workout: resolveDay('u4a', { kit }), superset: true });
+  g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false })); // their own numbers, not our guesses
   await g.say('ready');
   await g.wait(30);
   g.play(g.session.done(g.now()));
@@ -47,7 +53,7 @@ test('it names the lift when the screen shows another, and measures from what wa
   g.session.adjust({ weight: 40 });
   g.tap(() => g.limits.follow(g.session.log.at(-1)));
   assert.equal(g.limits.open.line, 'Bench press: 40 is a big jump from 20. Go back to 20, or say 40 anyway.');
-  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Stop with 2 left\.$/);
+  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Stop with 1 or 2 left\.$/);
 });
 
 test('the offer of easy sets comes after the weight is settled, once, and a question is not a yes', async () => {
@@ -57,7 +63,7 @@ test('the offer of easy sets comes after the weight is settled, once, and a ques
   assert.doesNotMatch(g.last(), /calves|core/);
   await g.say('okay');
   await g.wait(6);
-  assert.match(g.last(), /^22\.5 next\. Got more in you\? Say calves for two sets at the end\.$/);
+  assert.match(g.last(), /^Staying at 20\. Got more in you\? Say calves for two sets at the end\.$/);
   await g.say('calves? what calves');
   assert.equal(g.session.steps.some((s) => s.ex === 'calf-raise-bw'), false);
   await g.say('sure');
@@ -69,18 +75,10 @@ test('the offer of easy sets comes after the weight is settled, once, and a ques
   assert.doesNotMatch(g.last(), /Got more/);
 });
 
-test('a hard day looks ahead to the day that part is trained again', async () => {
-  const g = await resting({ left: 1, next: { chest: new Date(2030, 0, 10).getTime() } });
-  await g.say('ready'); await g.wait(30); await g.say('done'); await g.wait(2);
-  await g.say('ready'); await g.wait(30);
-  g.play(g.session.done(g.now()));
-  g.left(0);
-  assert.equal(g.limits.open.line, 'Two hard sets for your chest already. Leave 2 in the tank. Chest again Thursday. Got more in you? Say calves for two sets at the end.');
-});
-
 test('a weight for a lift they name, in the words people use; what is not understood is not called done', async () => {
   for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]]) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
   const g = await resting({ left: 3 });
+  g.session.steps = g.session.steps.map((s) => ({ ...s, guess: true }));
   await g.say('put 15 on the curls');
   await g.wait(3);
   assert.equal(weightOf(g, 'hammer-curl'), 15);
@@ -130,6 +128,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     assert.deepEqual(hurt.hurts, {});
   }
   const { g } = await start();
+  g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false }));
   await g.say('no');
   await g.say('coach, ready');
   await g.wait(30);
@@ -143,4 +142,53 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
   await g.say('40 anyway');
   assert.equal(g.limits.open, null);
   assert.equal(weightOf(g, 'row'), 40);
+});
+
+test('no word after a set is what they always do, never proof of more: two silent sets do not lift the measure, and are no hard day', async () => {
+  const day = dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual: { at: 1, weights: { 'db-bench': 30 } } });
+  const g = gym({ key: null, workout: day, superset: true });
+  await g.say('ready');
+  for (let n = 0; n < 2; n++) {
+    while (g.session.step.ex !== 'db-bench' || g.session.phase !== 'set') g.play(g.session.phase === 'set' ? g.session.done(g.now()) : g.session.skipRest(g.now()));
+    g.play(g.session.done(g.now()));
+  }
+  assert.equal(g.limits.open, null, 'nothing to say about two sets on target');
+  const row = g.session.log.findLast((r) => r.ex === 'db-bench');
+  assert.deepEqual([row.rir, row.aim], [null, [1, 2]]);
+  assert.equal(g.limits.ask({ ex: 'db-bench', to: 45, row, apply: () => {} }), 'Bench press: 45 is a big jump from 30. Take 35, or say 45 anyway.', 'measured from what they said');
+});
+
+test('someone who chose to go all out is not told off for it', () => {
+  const bench = (aim) => [1, 2].map((set) => ({ kind: 'work', ex: 'db-bench', set, rir: 0, ...(aim && { aim }) }));
+  assert.deepEqual([hardAreas(bench([0, 1])), hardAreas(bench([1, 2])), hardAreas(bench())], [[], ['chest'], ['chest']]);
+});
+
+test('a first workout asks what hurts, then what they usually lift, and an answer keeps what hurts', async () => {
+  let g = null;
+  const days = (usual) => dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual });
+  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(w, { kit, superset: true })), onClose: () => g.b.hurtDone() });
+  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(hurt.fit(days({ at: 1_000_000, weights })), { kit, superset: true })) });
+  g = gym({ key: null, workout: hurt.workout, superset: true, warmup: true, hurt, check });
+  await g.wait(3);
+  assert.match(g.last(), /^Anything hurting/);
+  await g.say('my arms');
+  await g.wait(4);
+  await g.say('only with weight');
+  await g.wait(6);
+  await g.say('no');
+  await g.wait(8);
+  assert.match(g.last(), /What do you usually lift/);
+  await g.say('bench 40, rows 40');
+  await g.wait(3);
+  const at = (ex) => g.session.steps.find((s) => s.ex === ex && s.kind === 'work');
+  assert.deepEqual([at('db-bench').weight, at('row').weight, at('row').asIs, at('row').told], [40, 40, true, true]);
+});
+
+test('on a later day "bench 40" before the first set is a jump for today, not a new usual', async () => {
+  let told = null;
+  const g = gym({ key: null, workout: dayPlan('u4a', { days: 4, kit, lifts: { 'db-bench': { weight: 20, guess: false } }, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual: { at: 1, weights: {} } }), check: () => ({ asks: false, onUsual: (w) => { told = w; } }) });
+  await g.wait(12);
+  await g.say('bench 40');
+  await g.wait(1);
+  assert.deepEqual([told, g.limits.open?.line], [null, '40 is a big jump from 20. Stay at 20, or say 40 anyway.']);
 });

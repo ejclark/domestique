@@ -182,10 +182,30 @@ const rotationStart = (ex, block, kit) => {
 
 /** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
 const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl' };
+/** Further off, a smaller muscle or a harder balance: a told weight moves these too, never past MOST. */
+const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'ez-curl': 'curl' };
+/** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
+export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
 export const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
 /** A start is never raised past this much of the program's own (our own rule): too light costs a set, too heavy a shoulder. */
 export const MOST = 1.5;
+
+/**
+ * A first weight from what they say they usually lift (store.js, usual): that lift at just that, its near ones as far from the
+ * program's start as it is. A lift that is light on purpose (an easy day) moves only by its own kind, and stays as much lighter.
+ * @param {{ex: string, weight: number, light?: boolean}} it @param {Record<string, number>} told lb, by lift
+ */
+function startTold(it, told, kit) {
+  const { ex } = it;
+  if (!START[ex] || !['each', 'one', 'ez'].includes(EXERCISES[ex].load)) return null;
+  const at = (weight, more) => ({ weight: atOrBelow(EXERCISES[ex], kit, weight), ...more });
+  if (told[ex]) return at(it.light ? (told[ex] * it.weight) / START[ex] : told[ex], { told: true });
+  const like = told[LIKE[ex]] ? LIKE[ex] : null;
+  if (like && NEAR[ex] !== like) return at((it.weight * told[like]) / START[like], { like });
+  const near = NEAR[ex];
+  return !it.light && told[near] ? at(it.weight * Math.min(MOST, told[near] / START[near]), { like: near }) : null;
+}
 
 /** A first weight worked out from what was really lifted: as far from the program's start as the lift nearest to it is. Null when that one is a guess too. */
 function startLike(ex, weight, lifts, kit) {
@@ -200,9 +220,10 @@ function startLike(ex, weight, lifts, kit) {
  * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
  * (lifts[ex]) or, before it has any, a start from its nearest lift, then swaps for missing kit.
  * @param {string} dayId
- * @param {{kit: object, block?: number, lifts?: Record<string, object>}} o
+ * @param {{kit: object, block?: number, lifts?: Record<string, object>, told?: Record<string, number>, fresh?: Record<string, number>}} o
+ *   told: what they say they usually lift; fresh: the ones of those not lifted since they said so, which win over an older saved weight
  */
-export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
+export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh = told }) {
   const day = DAYS[dayId];
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
   const items = day.items.map((slot) => {
@@ -212,6 +233,8 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
     const mine = lifts[ex];
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
+    const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold({ ...base, light: slot.light }, told, kit) : null;
+    if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
     if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
     const high = Math.max(slot.high, mine.high ?? 0);
     const sets = slot.sets + (mine.addSets ?? 0);

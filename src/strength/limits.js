@@ -10,9 +10,9 @@
  */
 import { AREAS, setsIn, liftedItems } from './areas.js';
 import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.js';
-import { DAYS, MOST, START, weeklySets } from './program.js';
+import { MOST, weeklySets } from './program.js';
 import { repsAt } from './next-load.js';
-import { dayAt, keepsDays, planWeek } from './week-plan.js';
+import { dayAt } from './week-plan.js';
 
 /** After the warning the lifter may go up anyway. False: the coach holds the weight, and says so. The one line to change it. */
 export const THEIR_CALL = true;
@@ -24,8 +24,22 @@ export const LOOK_BACK_DAYS = 30;
 const AGAIN_DAYS = 6;
 /** A day with this many times the sets of the area's biggest day in the last 30 is a big one for it. */
 const BIG_DAY = 1.5;
-/** Sets with this few reps left count as pushed to the end, where the plan keeps 2 or more; this many of them make a hard day. */
-const NEAR = { left: 1, sets: 2 };
+/** Sets with nothing left are past the target, which is 1 to 2 left; this many of them make a hard day for a part. A set nobody rated was on target. */
+const NEAR = { left: 0, sets: 2 };
+/** A set with this many left shows only that the weight was light, not what the lifter can do. */
+const LIGHT = 4;
+
+/**
+ * Where a weight came from: the lifter said it, the lifter has lifted it, or it is our own starting guess.
+ * A jump is only ever measured from the first two: warning someone away from our own mistake would be scolding them for it.
+ * @param {{told?: boolean, guess?: boolean}} x a step, or a lift of the day (program.js startTold) @returns {'said'|'lifted'|'guess'}
+ */
+export const cameFrom = (x) => (x.told ? 'said' : x.guess ? 'guess' : 'lifted');
+/** The heaviest a guessed lift was done at today by a set that says how hard it was, or null: nothing is known yet. @param {string} ex @param {object[]} log */
+export function shownBy(ex, log) {
+  const sets = log.filter((r) => r.ex === ex && r.kind === 'work' && r.rir != null && r.rir < LIGHT);
+  return sets.length ? Math.max(...sets.map((r) => r.weight)) : null;
+}
 
 /** The parts of the body a lift trains directly. */
 export const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles.some((m) => EXERCISES[ex].muscles.includes(m)));
@@ -43,7 +57,7 @@ export function earned(row, to, low, kit) {
 
 /** Areas with two sets or more pushed to the end today. @param {object[]} log Session.log */
 export function hardAreas(log) {
-  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && RIR[EXERCISES[r.ex].kind][0] > NEAR.left);
+  const near = log.filter((r) => r.kind === 'work' && r.rir != null && r.rir <= NEAR.left && (r.aim ?? RIR[EXERCISES[r.ex].kind])[0] > NEAR.left);
   return Object.keys(AREAS).filter((a) => near.filter((r) => areasOf(r.ex).includes(a)).length >= NEAR.sets);
 }
 
@@ -78,40 +92,28 @@ export function historyOf(sessions, now) {
   for (const items of Object.values(days)) for (const [a, n] of Object.entries(setsIn({ items }))) most[a] = Math.max(most[a] ?? 0, n);
   return { best, most, past, week: weeklySets(recent.filter((s) => s.at > now - 7 * DAY).map((s) => ({ items: liftedItems(s) }))) };
 }
-/**
- * When each area is trained next after today, on a split that keeps a calendar. @param {{days: number, sessions: object[], planAt: number, now: number}} s week-plan.js
- * @returns {Record<string, number>} area -> day
- */
-export function aheadOf(s) {
-  const next = {};
-  if (!keepsDays(s.days) || s.planAt == null) return next;
-  for (const c of planWeek(s).cells) {
-    if (c.state !== 'plan' || c.at <= s.now) continue;
-    for (const it of DAYS[c.id].items) for (const a of areasOf(it.ex)) next[a] ??= c.at;
-  }
-  return next;
-}
 /** Nothing saved yet. */
 export const NO_HISTORY = historyOf([], 0);
 
-/** How far a lift may go without a word: a step past what it has been done at; a first guess can be further off than that, as far as the program itself would trust one. */
-export const reach = (ex, base, guess, kit) => (guess ? MOST * Math.max(base, START[ex] ?? 0) : nextWeight(EXERCISES[ex], kit, base) ?? base);
+/** How far a lift may go without a word: a step past what it has been done at; while its weight is still being found, half as much again. */
+export const reach = (ex, base, guess, kit) => (guess ? MOST * base : nextWeight(EXERCISES[ex], kit, base) ?? base);
 
 /** Working sets of a list of steps, by area. */
 const planned = (steps) => setsIn({ items: steps.filter((s) => s.kind === 'work').map((s) => ({ ex: s.ex, sets: 1 })) });
 
 /**
  * Is this weight too much to take without a word?
- * @param {{ex: string, to: number, row: object|null, base: number, guess: boolean, up: boolean, low: number, steps: object[], log: object[], history: object, kit: object, code?: string|null}} o
- *   row: the lift's last set; base: the heaviest it has been done at lately, or today's plan; guess: that is only a first guess; up: it already went up today; code: why the program itself would wait (buddy-plan.js)
+ * @param {{ex: string, to: number, row: object|null, base: number|null, back?: number, guess: boolean, up: boolean, low: number, steps: object[], log: object[], history: object, kit: object, code?: string|null}} o
+ *   row: the lift's last set; base: the heaviest it has been done at lately, or their own number, null when all there is is our guess; back: the same without the last set; guess: its weight is still being found; up: it already went up today; code: why the program itself would wait (buddy-plan.js)
  * @returns {{why: 'hard'|'day'|'jump'|'again'|'big'|'plan', area: string|null}|null}
  */
-export function tooMuch({ ex, to, row, base, guess, up, low, steps, log, history, kit, code = null }) {
+export function tooMuch({ ex, to, row, base, back = base ?? 0, guess, up, low, steps, log, history, kit, code = null }) {
+  if (base == null && !log.some((r) => r.ex === ex && r.kind === 'work')) return null; // not lifted yet, and all there is is our guess: their word is the start
   const areas = areasOf(ex);
   const pushed = hardAreas(log).find((a) => areas.includes(a));
   if (pushed) return { why: 'hard', area: pushed };
-  if (to <= base) return null; // back to what they know
-  const sure = earned(row, to, low, kit);
+  if (to <= back) return null; // back to what they know
+  const sure = base == null || to <= base || earned(row, to, low, kit); // no measure, or just lifted: no jump to speak of
   if (!sure && (to > reach(ex, base, guess, kit) || (up && row?.rir != null))) return { why: 'jump', area: areas[0] ?? null };
   if (code === 'day') return { why: 'day', area: areas[0] ?? null };
   // feeling strong is no answer to these two: they are about how much a part of the body has had, not what it can lift
@@ -140,9 +142,9 @@ export function extraFor(steps, history, sore = []) {
  */
 export function typedLimit(ex, lb, { was, history, kit }) {
   const lift = EXERCISES[ex];
-  if (lift.load === 'body' || !was) return null;
+  if (lift.load === 'body' || !was || cameFrom(was) === 'guess') return null;
   const from = Math.max(history.best[ex] ?? 0, was.weight);
   const safe = nextWeight(lift, kit, from);
-  if (safe == null || atOrBelow(lift, kit, lb) <= reach(ex, from, Boolean(was.guess), kit)) return null;
+  if (safe == null || atOrBelow(lift, kit, lb) <= reach(ex, from, false, kit)) return null;
   return { why: 'jump', ex, to: lb, from, safe, line: `${lb} is a big jump from ${from}.` };
 }

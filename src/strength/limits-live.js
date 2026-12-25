@@ -13,7 +13,7 @@ import { numbersIn } from './heard.js';
 import { liftName, loadSay } from './buddy-words.js';
 import { longDay } from './week-plan.js';
 import { normal } from '../talk.js';
-import { NO_HISTORY, THEIR_CALL, areasOf, extraFor, hardAreas, tooMuch } from './limits.js';
+import { NO_HISTORY, THEIR_CALL, areasOf, cameFrom, extraFor, hardAreas, shownBy, tooMuch } from './limits.js';
 
 const area = (a) => AREAS[a].name.toLowerCase();
 const has = (a) => (/s$/.test(area(a)) ? 'have' : 'has');
@@ -21,7 +21,7 @@ const has = (a) => (/s$/.test(area(a)) ? 'have' : 'has');
 /** What the step is, as a fact. */
 const FACT = {
   jump: (o) => (o.creep ? `${o.toSay} would be another step up today.` : `${o.toSay} is a big jump from ${o.fromSay}.`),
-  hard: (o) => `Two hard sets for your ${area(o.area)} already.`,
+  hard: (o) => `Two all-out sets for your ${area(o.area)}.`,
   again: (o) => `Your ${area(o.area)} went up on ${o.day}.`,
   big: (o) => `That's the most your ${area(o.area)} ${has(o.area)} done in a month.`,
   day: (o) => `One ${area(o.area).replace(/s$/, '')} lift goes up a day, and the ${o.by} already did.`,
@@ -38,12 +38,11 @@ const wayOf = (o) => (o.back && o.safe <= o.from ? 'back' : o.safe > o.now ? 'up
 
 /** The whole line, the same on the screen as out loud. @param {object} o the open question @param {boolean} [ears] someone listens; with buttons only, what to say is left out */
 export function limitLine(o, theirCall = THEIR_CALL, ears = true) {
-  const next = o.next ? `${upper(area(o.area))} again ${o.next}.` : ''; // the other place for the energy: this same part, soon
   const more = o.extra ? offer(o.extra.word, ears) : '';
   if (o.why === 'more') return more;
-  if (o.to == null) return [FACT.hard(o), 'Leave 2 in the tank.', next, more].filter(Boolean).join(' ');
+  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more].filter(Boolean).join(' ');
   const keep = `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}`;
-  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), next, `${keep}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`].filter(Boolean).join(' ');
+  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), `${keep}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`].filter(Boolean).join(' ');
 }
 
 /** The answers as buttons: the first is ours. */
@@ -95,7 +94,12 @@ export class Limits {
     return s.steps.slice(s.phase === 'ready' || s.phase === 'set' ? s.i : s.i + 1).find((x) => x.ex === ex && x.kind === 'work') ?? null;
   }
 
-  base(ex) {
+  /** What a jump of this lift is measured from: what they have lifted or said, null while there is only our guess. */
+  base(ex, step, but = null) {
+    const from = cameFrom(step);
+    const shown = shownBy(ex, this.session.log.filter((r) => r !== but));
+    if (from === 'guess') return shown;
+    if (from === 'said') return Math.max(step.weight, shown ?? 0, this.history.best[ex] ?? 0);
     const passed = this.session.limits.filter((x) => x.ex === ex && x.took === 'anyway').map((x) => x.to);
     return Math.max(this.history.best[ex] ?? 0, this.planned[ex] ?? 0, ...passed);
   }
@@ -105,7 +109,7 @@ export class Limits {
     const { session: s, kit, history } = this;
     const step = this.ahead(ex);
     if (!step || EXERCISES[ex].load === 'body') return null;
-    return tooMuch({ ex, to, row, base: this.base(ex), guess: Boolean(step.guess), up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
+    return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: cameFrom(step) === 'guess', up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
   }
 
   /**
@@ -120,10 +124,10 @@ export class Limits {
     const one = nextWeight(EXERCISES[ex], this.kit, step.weight);
     const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
     const back = row?.weight > step.weight;
-    const safe = back ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
+    const safe = back && !step.guess ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
     const { session: s } = this;
     const before = s.log.filter((r) => r.ex === ex && r.kind === 'work' && r !== row).map((r) => r.weight);
-    const from = Math.max(step.weight, this.knew[ex] ?? 0, ...before); // what they know, not a weight the coach has just lowered
+    const from = cameFrom(step) === 'guess' ? this.base(ex, step) : Math.max(step.weight, this.knew[ex] ?? 0, ...before); // what they know, not a weight the coach has just lowered
     const creep = to === nextWeight(EXERCISES[ex], this.kit, step.weight) || (from > (this.planned[ex] ?? 0) && to <= 1.25 * from);
     const here = ['ready', 'set'].includes(s.phase) ? s.step : s.next;
     const lift = here && here.ex !== ex ? liftName(step) : ''; // in a pair the screen shows the other lift
@@ -132,7 +136,7 @@ export class Limits {
 
   put(q) {
     const say = (w) => (w == null ? '' : EXERCISES[q.ex].load === 'band' ? loadSay({ load: 'band', weight: w }, this.kit) : String(w));
-    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', next: ['hard', 'big', 'again'].includes(q.why) && this.history.next?.[q.area] ? longDay(this.history.next[q.area]) : '', extra: q.to == null ? this.extra() : null };
+    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', extra: q.to == null ? this.extra() : null };
     o.line = limitLine(o, this.theirCall, this.ears);
     o.buttons = limitButtons(o, this.theirCall);
     o.at = this.session.i;
@@ -203,7 +207,7 @@ export class Limits {
     this.note.took = took;
     if (took === 'anyway') {
       const said = o.apply(o.to);
-      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 2 left.`;
+      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 1 or 2 left.`;
     }
     if (o.to == null) return (took === 'safe' && o.extra && this.add(o.extra)) || 'Okay.';
     const up = took === 'safe' && wayOf(o) === 'up';

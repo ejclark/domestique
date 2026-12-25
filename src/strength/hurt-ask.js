@@ -136,6 +136,13 @@ export class HurtAsk {
     return r;
   }
 
+  /** The day was laid out again (their own weights came in): what hurts, fitted to that. @returns {object} the workout */
+  fit(day) {
+    this.day = day;
+    this.workout = dayWith(day, this.hurts, this.kit).workout;
+    return this.workout;
+  }
+
   save() { saveHurt(this.storage, this.at, this.hurts); }
 
   close(go = false, off = false) {

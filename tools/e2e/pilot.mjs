@@ -12,7 +12,7 @@ const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
 /** The rider's own settings before the first tap; the key is a stand-in and reaches nobody. */
-const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`;
+const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: 1, weights: {} } }))`; // asked before what they usually lift
 const open = async (p, url, ready) => {
   await p.go(url);
   await p.waitFor(`location.href === ${JSON.stringify(url)} && window.rehearsal && ${ready}`, 'the page');
@@ -36,8 +36,8 @@ export const liftScenario = {
     await p.tap('#start');
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
-    const left = await p.evaluate(`/\\d+ of 22/.exec(document.getElementById('progress').textContent)?.[0]`);
-    check(one.sets === 6 && /^[56] /.test(left), `the lifter got ${left} sets done`);
+    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
+    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} sets done`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
     await open(p, `${page}?back`, ready); // the phone closed the page, with no warning
@@ -45,7 +45,7 @@ export const liftScenario = {
     const says = await p.evaluate(`document.getElementById('open-lift')?.innerText ?? 'the start screen, with every set gone'`);
     // The sixth set can land between reading the count and the page closing: never fewer than it showed, never more than he did.
     const kept = Number(/(\d+) of 22/.exec(says)?.[1]);
-    check(/still open/.test(says) && kept >= parseInt(left, 10) && kept <= one.sets, `after the page closed at ${left} sets it shows: ${says}`);
+    check(/still open/.test(says) && kept >= left && kept <= one.sets, `after the page closed at ${left} sets it shows: ${says}`);
     check(await p.evaluate(`!document.getElementById('start').getClientRects().length`), 'Start can be tapped over an open lift');
     await p.tap('#open-go');
     const two = await p.evaluate(`(window.lifterSets = 6, (${lifter})({ maxMin: 45 }))`);

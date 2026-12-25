@@ -7,7 +7,7 @@ import { EXERCISES, nextWeight, prevWeight } from './library.js';
 import { AREAS } from './areas.js';
 import { weightText } from './words.js';
 
-/** Reps left that count as "to spare" on top of the 2 the program keeps in the tank. */
+/** Reps left the program keeps in the tank, where the lifter has not said how close they go. */
 const KEEP_BACK = 2;
 
 const steps = (session, ex) => session.steps.slice(session.i + 1).filter((s) => s.ex === ex && s.kind === 'work');
@@ -43,9 +43,10 @@ export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (theirs && plan.guess) return { to, why: '' };
   if (raised.has(row.ex)) return { to: null, code: 'plan', could: to, why: 'it already went up once today' };
   if (!plan.guess) return { to: null, code: 'plan', could: to, why: 'it goes up next session if today goes well' };
-  const need = plan.high + KEEP_BACK - row.reps; // reps left that would make room for more weight; 4 is the most anyone reports
+  const keep = plan.assume ? plan.rir[0] : KEEP_BACK;
+  const need = plan.high + keep - row.reps; // reps left that would make room for more weight; 4 is the most anyone reports
   if (row.rir == null && need <= 4) return { to: null, why: `only with ${need} or more left in the tank` };
-  if (need > Math.min(4, row.rir ?? 0)) return { to: null, why: `you'd want ${plan.high} reps with ${KEEP_BACK} to spare first` };
+  if (need > Math.min(4, row.rir ?? 0)) return { to: null, why: `you'd want ${plan.high} reps with ${keep} to spare first` };
   return { to, why: '' };
 }
 
