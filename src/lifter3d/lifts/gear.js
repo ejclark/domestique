@@ -8,6 +8,7 @@
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
  *   lever   at -> { pivot: [x, y], roller: [x, y], weight? }     the leg attachment, across the bench at z 0
+ *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
  *   wall    { x, z? }     towel { at -> { at, axis } }
  */
 import * as T from '../vendor/three.js';
@@ -65,6 +66,10 @@ const MAKE = {
       post.userData.set([from[0], from[1], 0], P, 0.026); beam.userData.set(P, R, 0.024); axle.userData.set([rx, ry, -0.2], [rx, ry, 0.2], 0.011); roller.userData.set([rx, ry, -0.19], [rx, ry, 0.19], 0.048); hub.userData.set([x, y, -0.045], [x, y, 0.045], 0.032);
       peg.userData.set([q[0], q[1], -0.13], [q[0], q[1], 0.13], 0.012); weights.forEach((w, i) => { const o = i ? 1 : -1; w.userData.set([q[0], q[1], o * 0.045], [q[0], q[1], o * (0.045 + plates)], 0.1); });
     } };
+  },
+  post: ({ x, y, z = 0 }) => {
+    const g = new T.Group(), pole = rod(paint(COLOR.steel, 0.4, 0.7), 24), foot = rod(paint(COLOR.steel, 0.4, 0.7), 32), loop = solid(new T.TorusGeometry(0.052, 0.0085, 10, 32), paint(0x4f9bd8, 0.45));
+    pole.userData.set([x, 0, z], [x, y + 0.35, z], 0.045); foot.userData.set([x, 0, z], [x, 0.012, z], 0.1); loop.rotation.x = Math.PI / 2; loop.position.set(x, y, z); g.add(pole, foot, loop); return { g };
   },
   wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x18223c, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
   towel: () => { const g = new T.Group(), m = rod(paint(0x55688f, 0.95), 20); g.add(m); return { g, put: ({ at, axis, long = 0.34, r = 0.035 }) => m.userData.set(sub(at, mul(unit(axis), long / 2)), add(at, mul(unit(axis), long / 2)), r) }; },

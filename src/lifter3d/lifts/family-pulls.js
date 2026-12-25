@@ -28,3 +28,7 @@ export const tail = (s, long = 0.2) => (solved) => {
   let p = points[1]; for (const d of [12, 38, 62, 80, 88]) { p = add(p, add(mul(out, Math.cos(rad(d)) * 0.026), [0, -Math.sin(rad(d)) * 0.026, 0])); points.push(p); }
   return { points: [...points, add(p, add(mul(out, 0.003), [0, -long * 0.55, 0])), add(p, add(mul(out, -0.012), [0, -long, 0]))], slack: 0.16 };
 };
+/** A band's handle in the fist, and the band from it to a point (or a list of them). As two gear lines. */
+export const handled = (s, to) => [{ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) }, { kind: 'band', at: ({ grip }) => ({ points: [grip[s].at, ...to] }) }];
+/** A direction that goes a, b (half way or at `mid`), c without a corner. */
+export const through = (a, b, c, k, mid = 0.5) => unit(add(mul(a, ((k - mid) * (k - 1)) / mid), add(mul(b, (k * (k - 1)) / (mid * (mid - 1))), mul(c, (k * (k - mid)) / (1 - mid)))));
