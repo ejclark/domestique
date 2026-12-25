@@ -1,10 +1,14 @@
 /**
- * What the gym buddy says by itself, before Claude has a turn: the walk through the session. Short, because every
- * second it talks is a second the lifter can't. Order is always the same: the lift, the load, the reps, one form
+ * What the gym buddy says by itself, before Claude has a turn: the walk through the session. Direct and dry, facts only (the
+ * owner, Dec 24): the number, the next thing, and safety. Nothing is said twice, and nothing the lifter just did. Order is always the same: the lift, the load, the reps, one form
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
-import { BANDS, platesText, hornText } from './library.js';
-import { moveFor } from './technique.js';
+import { finds } from './next-load.js';
+import { PAIR_MOVE } from './planner.js';
+import { BANDS, EXERCISES, platesText, hornText } from './library.js';
+import { benchLine, moveFor, sidesLine } from './technique.js';
+import { holdLine } from './hold-line.js';
+import { gearStep, liftChange } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
 const CUE_WORDS = 14;
@@ -36,7 +40,7 @@ export function formCue(ex, set = 1) {
 /** The load, with how to build it: "20 pounds each hand", "40 pounds total, a 10 on each side". */
 export function loadSay(step, kit) {
   const w = plural(step.weight, 'pound');
-  if (step.load === 'body') return 'bodyweight';
+  if (step.load === 'body') return 'no weight';
   if (step.load === 'band') return `the ${BANDS[step.weight] ?? 'band'}`;
   if (step.load === 'each') return `${w} each hand`;
   if (step.load === 'one') return `one dumbbell, ${w}`;
@@ -44,64 +48,104 @@ export function loadSay(step, kit) {
   return `${w}${step.load === 'ez' ? ' total' : ''}${on ? `, ${say(on)}` : ''}`;
 }
 
+/** How to hold it, said once, before the lift's first set. */
+export const gripSay = (step) => say([sidesLine(step), holdLine(step.ex)].filter(Boolean).join(' '));
+
+/** What the hands do before the next set, said. */
+export const gearSay = (from, next, kit) => say(gearStep(from, next, kit));
+/** The same with only what has to be known: the number. Where the old one goes is on the screen. */
+const handsSay = (from, next, kit) => say(gearStep(from, next, kit)).replace(/^Put (both|it) back in (their|its) cradles?\. (?=Dial)/, '').replace(/^Dial both dumbbells to ([\d.]+) pounds\.$/, 'Dial both to $1.').replace(/^Dial one dumbbell to ([\d.]+) pounds\.$/, 'Dial one to $1.');
+
 const reps = (step) => `${plural(step.reps, 'rep')}${step.side ? ' each side' : ''}`;
 const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`;
 const sentence = (...bits) => bits.filter(Boolean).join(' ');
 
-/** Before the first set; the Start tap has just said the day's name. */
-export const introLine = (step, kit, first = '') => `${first ? `${first} ` : ''}Time to work. You lift, I count, and I keep the clock. First up, ${lower(liftName(step))}, ${loadSay(step, kit)}. Say ready when you're set.`;
+/** How a lift is done, while it is set up: the guidelines it is still taught (teach.js), or how to hold it where none are written. @param {string[]|null} guide */
+const howSay = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : gripSay(step));
+export const introLine = (step, kit, first = '', guide = null) => sentence(first, `First up, ${lower(liftName(step))}${step.load === 'body' ? '' : `, ${loadSay(step, kit)}`}.`, howSay(step, guide), READY);
+
+/** One thing to think of in this set. */
+const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : formCue(step.ex, step.set));
+
+/** The one word it waits for. */
+export const READY = 'Say ready.';
+
+/** Asked once, before the first workout. No lift with a number in it: heard back from the speakers it would be an answer. */
+export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say not sure.';
+/** They don't know: the plan's own starts stand, said as what they are. @param {object|null} step the first guessed set */
+export const unsureLine = (step, kit) => (step ? `${upper(lower(liftName(step)))} starts at ${loadSay(step, kit)}, a guess. Its first set settles it.` : 'The first sets settle the weights.');
+export const EASY_LINE = `A set less of each today, and one more rep left. ${READY}`;
+/** What they usually lift, said back. @param {Record<string, number>} told lb by lift, as the gear sets it */
+export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName(EXERCISES[ex])))} ${w}`).join(', ')}.`;
+/** How close every set goes from here on. */
+export const effortSay = ([low, high]) => `${low} or ${high} left from here on.`;
 
 /** The set itself, said as it starts. first: the lifter has just said ready. */
-export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, formCue(step.ex, step.set), step.tempo ? 'Three seconds down.' : '');
+export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(step)}.`, cueOf(step, guide), step.tempo ? 'Three seconds down.' : '');
 
 /** How far to go, in the program's numbers. */
-export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
-
-/** What to do to the bench before a lift that needs it changed: the gear waits on this, so it is said as the rest starts. */
-const BENCH = { 'incline-press': 'Raise the bench back.' };
+export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go until ${step.rir[0]} or ${step.rir[1]} are left, then tell me your count.` : step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.${step.known ? '' : ' Then say how many.'}` : step.kind === 'work' && step.set === 1 && !step.quiet && !step.known ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
 /**
- * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.
- * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, changed: boolean}} o
+ * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
+ * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean}} o
  */
-export function restLine({ sec, next, kit, move, gate, changed }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null }) {
   const name = lower(liftName(next));
-  if (sec <= 20) return gate ? `Now ${name}, ${loadSay(next, kit)}. Say ready when you're set.` : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
-  const bench = move && next.set === 1 ? BENCH[next.ex] ?? '' : '';
-  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench) : changed ? `Next one's ${loadSay(next, kit)}.` : move ? `Then ${name}.` : '');
+  const gear = handsSay(from, next, kit);
+  const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
+  const what = hands ? '' : `, ${loadSay(next, kit)}`;
+  const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(`Now ${name}${what}.`, gear, gate ? grip : '', READY) : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
+  const bench = move && next.set === 1 ? say(benchLine(from, next)) : '';
+  return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? `Then ${name}.` : '');
 }
 
-/** Ten seconds out. */
-export const headsUpLine = ({ sec, next, gate, move, load = '', push = '' }) => sentence(gate ? "Say ready when you're set." : `${sec} seconds. ${push}`.trim(), load && !gate ? `${upper(load)}.` : '', move && !gate ? `${upper(lower(liftName(next)))}.` : '', setLine(next), stopLine(next));
+/**
+ * Ten seconds out: the reps, and what is new about it. The same lift is "Same again"; a weight is said only when this is the first
+ * time it is lifted, and not when the rest began with it (told).
+ */
+export function headsUpLine({ from, next, gate, told = false }) {
+  const change = liftChange(from, next);
+  const load = next.load === 'body' || told || (change === 'Same lift' && from.weight === next.weight) ? '' : next.load === 'band' ? ` with the ${BANDS[next.weight] ?? 'band'}` : ` at ${next.weight}`;
+  const what = next.open ? load && `${upper(load.trim().replace(/^with /, ''))}.` : `${reps(next)}${load}.`;
+  const last = next.kind === 'work' && next.set === next.of && next.of > 1;
+  const first = change !== 'Same lift' ? `${upper(lower(liftName(next)))}.` : next.kind === 'warmup' ? 'Warm-up.' : from.kind === 'warmup' ? 'First real set.' : next.open ? '' : from.weight === next.weight ? 'Same again.' : 'Next set.'; // "Last set" says enough
+  return sentence(first, what && upper(what), last ? 'Last set.' : '', stopLine(next), gate ? READY : '');
+}
+
+/** The set begins, and the ten-second call already gave it: what the body does, the first time only. */
+export const goLine = (step, go = 'Go.', guide = null) => sentence(go, step.side && step.set === 1 ? `${step.reps} on one side, then switch.` : '', step.set === 1 ? cueOf(step, guide) : '');
 
 /** The last set is down. */
-export const LAST_LINE = "That's the last one. Catch your breath.";
+export const LAST_LINE = 'Last set done.';
+
+/** Done came far too soon for that many reps (buddy.js, rushed). No number in it, or its own echo would answer it. */
+export const QUICK_LINE = 'Did you get them all?';
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
-const HOW = ['How was that one? How many left in the tank?', "How'd that feel, and how many more did you have?", 'Talk to me. How many were left?', 'Honest number: how many left in the tank?'];
-const HOW_TWO = ['How did those two go? Any left in the tank?', "How'd that pair feel? How many left on each?", 'Which of those two was worse, and how many were left?'];
+const HOW = ['How many more could you have done?'];
+const HOW_TWO = ['How many were left on each?'];
 export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HOW).length];
 
-/** Openers for a quiet rest: easy to answer, nothing to prove. Each is used once a workout. */
-export const OPENERS = [
-  'Which lift today are you dreading?',
-  "What's one thing about this you'd change? I'll write it down.",
-  'Anything in the pictures look off to you?',
-  'Is my timing right, or am I rushing you?',
-  'What did you train last, bike or weights?',
-  'Better with music, or with me talking?',
-];
-
 /** The next set again, on request. */
-export const againLine = (step, kit) => `${upper(lower(liftName(step)))}, ${loadSay(step, kit)}. ${setLine(step)}`;
+export const againLine = (step, kit, guide = null) => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
+
+/** Nobody has moved the workout on in a good while (session.js, still). */
+export const PAUSED_LINE = 'Paused. Say carry on.';
+export const STILL_LINE = 'Paused. Say carry on, or finish.';
+
+/** The first set of a lift whose weight was a guess: its count, asked for once the breath is back. */
+export const FIND_LINE = 'How many did you get?';
+export const foundLine = ({ reps: n, load }, kit) => `${n}. Too light. ${upper(loadSay(load, kit))} next set.`;
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
-export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');
+export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : 'Got it.');
 
 /** A count, said back with the next set it leads to. @param {{reps: number, rir: number|null, next: object|null}} o */
-export const countLine = ({ reps: n, rir, next }, kit) => `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}. ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : 'Got it.'}`;
+export const countLine = ({ reps: n, rir, next }, kit) => `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}. ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : ''}`.trim();
 
 /** After the workout: the last chance to say what should change. */
-export const WRAP_LINE = "Anything you'd change for next time? Say it now and it goes in the report. Otherwise we're done.";
-export const NO_KEY_LINE = "There's no Claude key on this phone, so I can't chat back. I'll still run the sets and write down what you say.";
-export const DEAF_LINE = "I can't hear you, so use the buttons.";
+export const WRAP_LINE = 'Anything to change next time?';
+export const NO_KEY_LINE = 'No Claude key, so I run the sets and write down what you say.';
+export const DEAF_LINE = "I can't hear you. Use the buttons.";

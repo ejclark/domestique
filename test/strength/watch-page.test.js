@@ -1,7 +1,7 @@
 /** Reps from the watch on the page: from the switch, through a workout, to the card and Save, with a stand-in intervals.icu. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, startWell, storage } from './page-dom.js';
 import { ICU_KEY } from '../../src/icu.js';
 import { KEY } from '../../src/strength/store.js';
 import { gzBuffer } from './watch-fit.js';
@@ -15,6 +15,8 @@ globalThis.fetch = async (url) => (String(url).includes('intervals.icu') ? { ok:
 storage.set(ICU_KEY, JSON.stringify({ athlete: '0', key: 'made-up' }));
 const T0 = Date.parse('2026-12-21T13:30:00Z');
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T0 });
+const SKEY = 'domestique:strength:v2';
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
 await import('../../src/strength/main.js');
 
 const $ = (id) => byId[id];
@@ -28,7 +30,7 @@ const kept = () => JSON.parse(storage.get(KEY));
 test('with intervals.icu on this phone the watch is on, and Start says so once', async () => {
   assert.equal($('watch').checked, true);
   assert.equal($('watch-pick').hidden, true, 'nothing on the start screen until there is something to bring in');
-  $('start').click();
+  startWell(mock);
   await advance(3000);
   assert.match(said.join(' '), /Start Strength on your watch\./);
 });
@@ -43,7 +45,7 @@ test('the workout ends, the card waits, then fills itself; an odd set is fixed i
     await advance(1000);
   }
   assert.equal($('summary').hidden, false);
-  assert.match(said.at(-1), /^Stop and save on your watch\. .*Workout done\./);
+  assert.match(said.at(-1), /^Stop and save on your watch\. \d+ sets in /);
   assert.match($('watch-sum').textContent, /Its reps show up here by themselves/);
   const { log } = kept().watched;
   const work = log.findIndex((r) => r.kind === 'work');
@@ -67,7 +69,7 @@ test('switched off, it never mentions the watch', async () => {
   $('watch').checked = false;
   $('watch').change();
   said.length = 0;
-  $('start').click();
+  startWell(mock);
   await advance(3000);
   assert.doesNotMatch(said.join(' '), /watch/i);
 });

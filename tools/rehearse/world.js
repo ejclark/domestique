@@ -65,6 +65,8 @@ export function world(opts = {}) {
     turning = false;
     sessionStorage.setItem('rehearsal:clock', String(t));
   };
+  /** The phone's screen went off: time passes and nothing on the page runs until it is back. */
+  const sleep = (ms) => { t += ms; };
   // while nobody turns it (the page loading, a screenshot) it runs at the usual speed
   Real.setInterval(() => {
     if (turning || window.rehearsal.held) return;
@@ -236,7 +238,7 @@ export function world(opts = {}) {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.rehearsal.copied = s; } } });
   navigator.vibrate = () => true;
 
-  window.rehearsal = { run, says, heard, ear, claude, ble, devices, errors: [], outside: [], picked: [], copied: null, held: false, now: () => t, sec: () => Math.round((t - t0) / 1000) };
+  window.rehearsal = { run, sleep, says, heard, ear, claude, ble, devices, errors: [], outside: [], picked: [], copied: null, held: false, now: () => t, sec: () => Math.round((t - t0) / 1000) };
 }
 
 /** The world as text for Page.addScriptToEvaluateOnNewDocument. @param {object} [opts] */

@@ -16,9 +16,10 @@
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
-import { moveFor } from './technique.js';
-import { cardsOf, repCards, farCard, firstHalf, cardSvg, repPhase, steps, title, tempoLine } from './card.js';
+import { moveFor, withFixed } from './technique.js';
+import { cardsOf, repCards, farCard, firstHalf, cardSvg, repBox, repPhase, steps, title, tempoLine } from './card.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
+import { outBox } from './put-down.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -30,6 +31,7 @@ const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: re
 const raf = (fn) => (globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(fn) : 0);
 const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
+const DRY_MS = 700;
 
 /**
  * A lift of today's list ({id, tag, name, line, note}) as a picture card.
@@ -96,7 +98,7 @@ function tapCard(node, move, card, start) {
     return;
   }
   const lead = card === farCard(move) ? firstHalf(move) : card === 'start' ? 0 : firstHalf(move) + 0.5;
-  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo' }));
+  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo', sec }));
 }
 
 /**
@@ -118,9 +120,10 @@ export function tapWay(node, move, card, dir, start = null) {
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
-/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card). */
-export function openSheet(id, { start = null, live = false } = {}) {
-  const move = moveFor(id);
+/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). */
+export function openSheet(id, { start = null, live = false, fixed = '' } = {}) {
+  const drawn = moveFor(id);
+  const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
   if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();
@@ -166,25 +169,36 @@ let demo = null; // { id, raf }
 /**
  * The set screen's demo: loops the lift's rep above Done (a still Bottom
  * with reduced motion, or where frames can't run). id null hides it.
- * start: the set's weight in words ("Start: 25 lb each hand"), under the floor.
+ * where: what the figure does right now, asked at every frame ({ at: 0..1 through the rep, ring: parts to circle }); without
+ * it the rep loops at its own pace.
  */
-export function showDemo(id, start = null) {
+export function showDemo(id, where = null) {
   const host = $('demo-fig');
   const move = id ? moveFor(id) : null;
-  const key = move ? `${id}|${start ?? ''}` : null;
-  if (demo?.id === key) return;
+  if (demo) demo.where = where;
+  if (demo?.id === id) return;
   if (demo) unraf(demo.raf);
-  demo = { id: key, raf: 0 };
+  demo = { id, raf: 0, where };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', start }); return; }
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', box: repBox(move) }); return; }
   const mine = demo;
   const t0 = performance.now();
   let last = 0;
+  let was = '';
+  let moved = 0;
   const frame = (now) => {
     if (demo !== mine) return;
-    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000, move.starts), { mode: 'demo', start }); }
+    if (now - last >= FPS_MS) {
+      last = now;
+      const w = mine.where?.(Date.now()) ?? { at: repPhase(move.tempo, (now - t0) / 1000, move.starts), ring: [], sec: (now - t0) / 1000 };
+      const key = w.way == null ? `${w.at.toFixed(3)}|${w.ring}` : `way ${w.way.toFixed(3)}`;
+      if (key !== was) moved = now;
+      // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
+      if (now - moved < DRY_MS) host.innerHTML = w.way != null ? waySvg(move, w.way, { box: outBox(move, w.sec ?? 0) }) : cardSvg(move, w.at, { mode: 'demo', ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
+      was = key;
+    }
     mine.raf = raf(frame);
   };
   mine.raf = raf(frame);

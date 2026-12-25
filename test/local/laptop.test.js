@@ -1,0 +1,357 @@
+/**
+ * The lifting app from the owner's laptop, the coach on Claude Code (ADR 0075). The questions are his; Claude is made up.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { request } from 'node:http';
+import { mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.js';
+import { gym, says } from '../strength/buddy-gym.js';
+import { afterName } from '../../src/strength/buddy-name.js';
+import { LONG_SET_MS } from '../../src/strength/buddy.js';
+import { micSwitch, liveLine } from '../../src/strength/buddy-ui.js';
+import { createMind, laptopMark } from '../../src/strength/mind.js';
+import { Session } from '../../src/strength/session.js';
+import { briefly } from '../../src/strength/open-lift.js';
+import { memoryStorage } from '../../src/strength/store.js';
+import { MODEL, saveClaude } from '../../src/talk-claude.js';
+import { claudeArgs, createClaude, detail, planEnv, reason } from '../../tools/local/claude.mjs';
+import { createKeeper } from '../../tools/local/keep.mjs';
+import { coachReady } from '../../tools/local/ready.mjs';
+import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
+
+const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
+const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
+const claude = (how, more = {}) => createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, bin, env: { ...process.env, PRETEND: how }, ...more });
+const folder = () => mkdtempSync(join(tmpdir(), 'lifts-'));
+
+/** A server on a port of its own, and a way to ask it anything, headers and all. */
+async function serve(o = {}) {
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const keeper = createKeeper(folder());
+  const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
+  await local.listen();
+  const send = (method, path, { headers = {}, body } = {}) => new Promise((ok, no) => {
+    const req = request({ host: '127.0.0.1', port, method, path, headers: { host: `localhost:${port}`, ...headers } }, (res) => {
+      let text = '';
+      res.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => ok({ status: res.statusCode, headers: res.headers, text }));
+    });
+    req.on('error', no).end(body);
+  });
+  const good = { origin: `http://localhost:${port}`, 'content-type': 'application/json', 'x-coach-laptop': local.mark };
+  return { local, port, send, good, post: (path, body, headers = {}) => send('POST', path, { headers: { ...good, ...headers }, body: JSON.stringify(body) }), stop: () => { local.server.closeAllConnections(); local.server.close(); } };
+}
+
+test('Q: The API or my laptop answers. Does the coach get the same thing either way?', async () => {
+  const words = { say: 'Two left is the plan.', sets: [{ n: 1, reps: 9, left: 2 }], weight: 'lighter', act: 'more', feedback: false };
+  const sent = [];
+  const storage = memoryStorage();
+  saveClaude(storage, 'sk-ant-made-up');
+  const api = createMind({ storage, mark: null, fetchImpl: async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; } });
+  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; } });
+  const [a, b] = [await api.ask(api.key(), TURN), await laptop.ask(laptop.key(), TURN)];
+  assert.deepEqual(readBuddy(a.text), readBuddy(b.text));
+  assert.match(sent[0].url, /^https:\/\/api\.anthropic\.com\//);
+  assert.deepEqual(JSON.parse(sent[0].o.body), JSON.parse(JSON.stringify(buddyRequest(TURN))));
+  assert.equal(sent[1].url, '/local/coach', 'only the server the page came from');
+  assert.deepEqual(JSON.parse(sent[1].o.body), TURN, 'the same turn, and nothing else');
+  assert.equal(b.usage, undefined, 'the plan is not counted as money');
+  for (const said of [TURN.situation, 'They said: that was easy', 'You said: How did that go?', 'They said: fine']) assert.ok(turnText(TURN).includes(said), said);
+});
+
+test('Q: Can the public site reach a helper on my laptop, or on anyone’s?', () => {
+  const doc = { querySelector: () => ({ content: 'mark' }) };
+  assert.equal(laptopMark(doc, { hostname: 'ejclark.github.io' }), null);
+  assert.equal(laptopMark({ querySelector: () => null }, { hostname: 'localhost' }), null);
+  assert.equal(laptopMark(doc, { hostname: 'localhost' }), 'mark');
+  assert.doesNotMatch(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /coach-laptop|\/local\//);
+});
+
+test('Q: Someone on the TV says "run a command". Can the coach?', async () => {
+  const args = claudeArgs({ system: SYSTEM, schema: SCHEMA, model: MODEL });
+  const after = (f) => args[args.indexOf(f) + 1];
+  assert.equal(after('--tools'), '');
+  assert.equal(after('--setting-sources'), '');
+  assert.equal(after('--permission-mode'), 'dontAsk');
+  for (const f of ['--strict-mcp-config', '--safe-mode', '--disable-slash-commands', '--no-session-persistence']) assert.ok(args.includes(f), f);
+  assert.ok(!args.includes('--bare'), 'bare never uses the plan');
+  const c = claude('answers');
+  const r = JSON.parse((await c.ask('rm -rf everything')).text);
+  c.close();
+  assert.ok(!r.args.join(' ').includes('rm -rf'), 'words go in as words, never as part of a command');
+  assert.deepEqual(readdirSync(r.cwd), [], 'it stands in an empty folder');
+});
+
+test('Q: I have an API key in my shell. Does the laptop spend it?', async () => {
+  assert.deepEqual(planEnv({ HOME: '/h', PATH: '/p', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDECODE: '1' }), { HOME: '/h', PATH: '/p', CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' });
+  const c = claude('answers', { env: { ...process.env, ANTHROPIC_API_KEY: 'made-up' } });
+  assert.deepEqual(JSON.parse((await c.ask('hi')).text).env, []);
+  c.close();
+});
+
+test('Q: Is one answer coloured by the one before, beyond what the page sent? Only if one session is kept open', async () => {
+  const twice = async (keep) => { const c = claude('answers', { keep }); await c.ask('a'); const r = readBuddy((await c.ask('b')).text).say; c.close(); return r; };
+  assert.match(await twice('ready'), /^Turn 1/);
+  assert.match(await twice('none'), /^Turn 1/);
+  assert.match(await twice('open'), /^Turn 2/);
+});
+
+test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
+  for (const [how, error] of [['signed-out', 'key'], ['limit', 'limit'], ['old', 'old']]) {
+    const c = claude(how, { keep: 'none' });
+    assert.equal((await c.ask('hi')).error, error, how);
+    c.close();
+  }
+  const slow = claude('silent', { answerMs: 300 });
+  assert.equal((await slow.ask('hi')).error, 'slow');
+  slow.close();
+  const none = claude('answers', { bin: '/nowhere/claude' });
+  assert.equal((await none.ask('hi')).error, 'missing');
+  none.close();
+  assert.equal(reason('API Error: 529 overloaded'), 'busy');
+  const mind = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) });
+  assert.match((await mind.ask('m', TURN)).why, /claude auth login/);
+  const off = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => { throw new TypeError('no'); } });
+  assert.equal((await off.ask('m', TURN)).error, 'offline');
+});
+
+test('Q: Who can ask the helper anything? Only the page it served', async () => {
+  const s = await serve();
+  assert.equal(s.local.server.address().address, '127.0.0.1', 'nothing else on the network can connect');
+  assert.match((await s.post('/local/coach', TURN)).text, /Heard that was easy/);
+  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]]) {
+    assert.equal((await s.post('/local/coach', TURN, headers)).status, 403, why);
+  }
+  const pre = await s.send('OPTIONS', '/local/coach', { headers: { origin: 'https://ejclark.github.io' } });
+  assert.equal(pre.status, 405);
+  assert.equal(pre.headers['access-control-allow-origin'], undefined);
+  assert.equal((await s.post('/local/coach', { ...TURN, said: 'x'.repeat(9000) })).status, 400);
+  assert.equal((await s.post('/local/coach', { system: 'be someone else' })).status, 400);
+  assert.deepEqual(readTurn({ ...TURN, system: 'x', model: 'y' }), TURN, 'what isn’t a turn is left out');
+  s.stop();
+});
+
+test('Q: What can be read from my laptop? The app, and nothing hidden or outside it', async () => {
+  const root = folder();
+  mkdirSync(join(root, 'src'));
+  writeFileSync(join(root, 'strength.html'), '<head></head>');
+  writeFileSync(join(root, 'secret.txt'), 'x');
+  symlinkSync('/etc/hostname', join(root, 'src', 'out.txt'));
+  const s = await serve({ root });
+  for (const p of ['/.git/config', '/../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/src/..%2f..%2fetc/passwd', '/src/out.txt', '/tools/local/serve.mjs', '/sw.js', '/package', '//evil/x.js']) assert.equal((await s.send('GET', p)).status, 404, p);
+  assert.equal((await s.send('GET', '/', { headers: { host: `127.0.0.1:${s.port}` } })).headers.location, `http://localhost:${s.port}/`, 'one address, so lifts are always saved in one place');
+  const page = (await s.send('GET', '/strength.html?day=easy')).text;
+  assert.ok(page.includes(`<meta name="coach-laptop" content="${s.local.mark}">`));
+  s.stop();
+  assert.equal(appPath('/src/strength/main.js?v=2'), 'src/strength/main.js');
+});
+
+test('Q: You change something while I rest. Does the page hear of it, and only of what it uses?', async () => {
+  const s = await serve();
+  await s.send('GET', '/strength.css');
+  const wait = s.post('/local/changes', { version: 1 });
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.deepEqual(s.local.touch(['ride.css', 'docs/gym-laptop.md', 'test/local/laptop.test.js', 'tools/local/serve.mjs', 'LESSONS.md', 'package.json']), []);
+  s.local.touch(['strength.css']);
+  assert.deepEqual(JSON.parse((await wait).text), { version: 2, changed: ['strength.css'] });
+  assert.deepEqual(JSON.parse((await s.post('/local/changes', { version: 1 })).text).changed, ['strength.css'], 'one that asks late still hears');
+  s.stop();
+});
+
+test('Q: The browser loses everything. Are my lifts still on the laptop, whole, and is nothing written over?', async () => {
+  const dir = folder();
+  const k = createKeeper(join(dir, 'Domestique lifts'));
+  const row = { id: Date.UTC(2026, 0, 2, 3, 4, 5), name: 'Day T', log: [{ ex: 'row', reps: 10 }], form: 1 };
+  await k.save({ lifts: [row], open: { savedAt: 1 } });
+  await k.save({ lifts: [row] });
+  const files = () => readdirSync(join(dir, 'Domestique lifts')).sort();
+  assert.deepEqual(files(), [`lift 2026-01-02T03-04-05 ${row.id}.json`, 'under way.json']);
+  await k.save({ lifts: [{ ...row, log: [] }] });
+  assert.equal(files().length, 3, 'a changed one goes beside the first');
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
+  assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
+  assert.equal(files().length, 3);
+});
+
+test('Q: I’m on a call with someone while I lift. Can what I say to them move the workout?', async () => {
+  const g = gym({ named: true });
+  await g.wait(8);
+  for (const w of ['ready', 'okay I am ready', 'done', 'lets go']) await g.say(w);
+  assert.equal(g.session.phase, 'ready', 'nothing starts');
+  await g.say('coach ready');
+  await g.wait(2);
+  assert.equal(g.session.phase, 'set');
+  await g.wait(12);
+  for (const w of ['done', 'I am done with that', 'that is twelve', 'skip this lift', 'the build failed', 'it got stuck when the page loaded again', 'make it 20 pounds', 'finish the workout', 'yes', 'be quiet']) await g.say(w);
+  assert.equal(g.session.phase, 'set', 'the set goes on');
+  await g.say('coach done');
+  assert.equal(g.session.phase, 'rest');
+  const before = JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]);
+  for (const w of ['two', 'got nine', 'that was too heavy', 'make it 15', 'skip', 'we could add a bigger clock there']) await g.say(w);
+  assert.equal(JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]), before, 'no number, weight or lift moved');
+  assert.equal(g.calls.length, 0, 'and Claude was sent none of it');
+  assert.doesNotMatch(JSON.stringify(g.log.workouts), /build failed|bigger clock/, 'nor is it kept');
+  await g.say('coach I got nine and that was too heavy for me');
+  await g.wait(4);
+  assert.ok(g.session.log[0].reps === 9 || g.calls.length > 0, 'called by name, it listens');
+  assert.ok(g.spoken.some((s) => /say “coach, (ready|done)”/i.test(s.text)), 'its own lines give the exact words');
+});
+
+test('Q: And if something really is wrong? Then no name is needed', async () => {
+  for (const [w, line] of [['my shoulder hurts', /Stop there/], ['I feel dizzy', /911/], ['help', /set's over/]]) {
+    const g = gym({ named: true });
+    await g.wait(14); // the first line now says how to hold it too
+    await g.say('coach, ready');
+    await g.wait(10);
+    await g.say(w);
+    await g.wait(1);
+    assert.match(g.spoken.map((s) => s.text).join(' '), line, w);
+  }
+});
+
+test('Q: I say its name and stop to think. Does it still get the rest?', async () => {
+  const g = gym({ named: true });
+  await g.wait(14);
+  await g.say('coach');
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set');
+  for (const [said, left] of [['Coach, ready', 'ready'], ['hey couch, done', 'done'], ['coach', ''], ['the coach said ready', null], ['approach it slowly', null]]) assert.equal(afterName(said), left, said);
+});
+
+test('Q: Can I do a dry run that leaves nothing behind?', async () => {
+  let saves = 0;
+  const s = await serve({ practice: true, keeper: { save: async () => { saves += 1; } } });
+  await s.post('/local/keep', { lifts: [{ id: 5 }] });
+  assert.equal(saves, 0, 'no file');
+  const page = (await s.send('GET', '/strength.html')).text;
+  assert.ok(page.indexOf('localStorage.clear()') < page.indexOf('/local/page.js') && page.includes(s.local.mark), 'it starts empty, once for each start');
+  s.stop();
+  const real = await serve();
+  assert.doesNotMatch((await real.send('GET', '/strength.html')).text, /clear\(\)|deleteDatabase/, 'the real one never clears anything');
+  real.stop();
+  assert.notEqual(PORT, PRACTICE_PORT);
+});
+
+test('Q: A change came in while I rested. Is my rest still where it was? After a real break it starts over', async () => {
+  const g = gym({ superset: false });
+  await g.wait(8); await g.say('ready'); await g.wait(12); await g.say('done'); await g.wait(5);
+  assert.equal(g.session.phase, 'rest');
+  const at = g.now();
+  const kept = JSON.parse(JSON.stringify(g.session.snapshot()));
+  const left = g.session.view(at).restLeftSec;
+  assert.ok(Math.abs(Session.restore(kept, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec - (left - 1)) <= 1);
+  assert.equal(Session.restore(kept, { now: at + 60000, savedAt: at }).view(at + 60000).restLeftSec, 30);
+  assert.equal(Session.restore({ ...kept, restEnd: at + 2000 }, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec, 10, 'room for the call before the set');
+  assert.deepEqual(briefly({ savedAt: at, gate: true, session: kept }, at + 900), { gate: true, answer: '' }, 'a new lift still waits for me');
+  assert.equal(briefly({ savedAt: at, session: kept }, at + 60000), null);
+});
+
+test('Q: I signed in after I started. Does the coach answer my next question, with nothing restarted?', async () => {
+  for (const keep of ['ready', 'open']) {
+    const env = { ...process.env, PRETEND: 'signed-out' };
+    const c = claude('', { env, keep });
+    env.PRETEND = 'answers'; // the one already waiting began signed out; one that begins now is let in
+    assert.match(readBuddy((await c.ask('hi')).text).say, /^Turn 1/, keep);
+    c.close();
+  }
+  const out = claude('signed-out');
+  const { error, detail: said } = await out.ask('hi');
+  assert.deepEqual([error, said], ['key', 'Not logged in · Please run /login'], 'still signed out: once more, then it says so');
+  out.close();
+});
+
+test('Q: "Isn’t signed in." Is it ever that when signing in wouldn’t help?', () => {
+  for (const s of ['Not logged in · Please run /login', 'OAuth token has expired', 'Failed to authenticate. API Error: 401 {"type":"error","error":{"type":"authentication_error"}}', 'Invalid API key · Please run /login']) assert.equal(reason(s), 'key', s);
+  for (const s of ['API Error: 403 forbidden', 'request 4013 failed', 'API Error: 500', 'login.example unreachable']) assert.equal(reason(s), 'busy', s);
+  assert.equal(reason("There's an issue with the selected model (x). It may not exist"), 'old');
+  assert.equal(detail('[claude-code:unrecognized_model] {}\nBad key sk-ant-REDACTED for me@home.net'), 'Bad key (left out) for (address)');
+});
+
+test('Q: Do I find out before the workout, not in the middle of a set?', async () => {
+  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise(() => {}) }) => {
+    const said = [];
+    const end = await coachReady({ status: async () => (states.length > 1 ? states.shift() : states[0]), ask: async () => (answers.length > 1 ? answers.shift() : answers[0]), trouble: { limit: 'at its limit' }, say: (s) => said.push(s), skip, pause: async () => {} });
+    return { end, said: said.join('\n') };
+  };
+  const signsIn = await run({ states: [{ loggedIn: false }, { loggedIn: false }, { loggedIn: true }] });
+  assert.equal(signsIn.end, 'ready');
+  assert.equal(signsIn.said.match(/claude auth login/g).length, 1, 'said once, then waited for');
+  assert.match(signsIn.said, /answered in 1\.9 s/);
+  assert.match((await run({ states: [{ loggedIn: true }], answers: [{ error: 'key', detail: 'OAuth token has expired' }, { text: '{}', parts: { allMs: 900 } }] })).said, /expired[\s\S]*claude auth login/, 'signed in on paper only');
+  assert.deepEqual((await run({ states: [{ loggedIn: true }], answers: [{ error: 'limit' }] })).end, 'without', 'nothing to wait for');
+  assert.equal((await run({ states: [{ missing: true }], skip: Promise.resolve() })).end, 'without', 'Return goes on');
+  assert.equal((await run({ states: [{ loggedIn: false }], skip: null })).end, 'without', 'nobody at the keys');
+});
+
+test('Q: I ask again and it still can’t. Does it say so again, or go silent on me?', async () => {
+  const g = gym({ named: true, reply: () => ({ error: 'key', why: 'Not signed in.' }) });
+  for (let i = 0; i < 2; i += 1) { await g.say('coach what comes next and why is that'); await g.wait(12); }
+  assert.equal(g.spoken.filter((s) => /Not signed in/.test(s.text)).length, 2);
+});
+
+test('Q: I couldn’t hear it, and I was still talking. Can I read the answer later, and have it said again?', async () => {
+  const words = 'Five squats are left. They wake the legs up before the bench.';
+  const g = gym({ named: true, reply: () => says(words) });
+  await g.say('coach ready');
+  await g.wait(2);
+  await g.say('coach done');
+  await g.say('coach what comes after this one and why is it there');
+  await g.wait(6);
+  assert.equal(g.buddy.view().answer, words);
+  await g.wait(25);
+  assert.equal(g.session.phase, 'rest');
+  assert.equal(g.buddy.view().answer, words, 'no timer takes it down, and neither do the clock’s own lines');
+  const times = () => g.spoken.filter((s) => s.text === words).length;
+  for (const w of ['coach say that again', "coach I didn't catch that"]) {
+    const before = times();
+    await g.say(w);
+    await g.wait(6);
+    assert.equal(times(), before + 1, w);
+  }
+  g.buddy.repeat(); // the tap
+  await g.wait(6);
+  assert.equal(times(), 4);
+  await g.say('coach skip');
+  await g.say('coach ready');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'set');
+  assert.equal(g.buddy.view().answer, '', 'the next set takes the screen back');
+  await g.wait(LONG_SET_MS / 1000 + 4);
+  assert.match(g.last(), /^Still going\?/);
+  await g.say('coach done');
+  assert.equal(g.buddy.view().answer, '', 'its own nudge never stays up as if it were an answer');
+});
+
+test('Q: The page loads a change while I’m reading the answer. Is it still there?', () => {
+  const open = { savedAt: 1000, answer: 'Two left is the plan.', session: { phase: 'rest', restEnd: 9000 } };
+  assert.equal(briefly(open, 2000).answer, 'Two left is the plan.');
+});
+
+test('Q: Its own “coach, done” comes out of the TV and back into the microphone. Does it end my set?', async () => {
+  const g = gym({ named: true });
+  await g.say('coach ready');
+  await g.wait(0.5);
+  g.buddy.cue(() => 'Still going? Say done when you finish.');
+  await g.wait(12);
+  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]]) {
+    g.buddy.heard(w, 0.9, over);
+    assert.equal(g.session.phase, 'set', w);
+  }
+  assert.equal(g.calls.length, 0);
+  g.buddy.heard('coach done', 0.9, false);
+  assert.equal(g.session.phase, 'rest', 'said by me, after it');
+});
+
+test('Q: Is the mic on? One icon says so, and there are words only when something is wrong or still to be learned', () => {
+  const v = { state: 'listening', named: true, first: false, saidIsNewer: false, heard: '', said: '' };
+  assert.deepEqual([micSwitch(v, 'listening').state, liveLine(v, 'listening').title], ['on', '']);
+  assert.deepEqual([micSwitch(v, 'off').state, liveLine(v, 'off').title], ['off', '']);
+  assert.equal(micSwitch(v, 'blocked').state, 'lost');
+  assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
+  assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
+  assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “coach”, then what any button says. Not your day? “Go easy”');
+});

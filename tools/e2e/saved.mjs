@@ -41,7 +41,11 @@ export const savedScenario = {
     await p.go(`${base}strength.html`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.waitFor(`${LIFTS}.then((l) => l.length === 3)`, 'a row for each of the three lifts');
-    check((await value()) === was, 'the old copy of the lifts was changed');
+    // the plan it was on moves to four days, once (ADR 0074); nothing he did or set moves with it
+    const now = await value();
+    const kept = (v) => { const { lifts, sessions, startAt, phase = 'build', buddy } = JSON.parse(v); return JSON.stringify({ lifts, sessions, startAt, phase, buddy, ezBar: JSON.parse(v).kit.ezBar }); };
+    check(kept(now) === kept(was), 'the old copy of the lifts was changed');
+    check(JSON.parse(now).days === 4 && JSON.parse(now).was === 3, 'the way back to three days is not kept');
     const rows = await p.evaluate(`${LIFTS}.then((l) => l.sort((a, b) => b.id - a.id).map(({ id, form, changed, ...x }) => x))`);
     check(JSON.stringify(rows) === JSON.stringify(JSON.parse(was).sessions), 'a lift is not word for word what it was');
 
@@ -59,7 +63,7 @@ export const savedScenario = {
       await p.go(base + page);
       await p.waitFor(ready, `${page} on a full phone`);
     }
-    check((await value()) === was, 'a full phone changed the old copy of the lifts');
+    check((await value()) === now, 'a full phone changed the old copy of the lifts');
     const stray = await p.evaluate(`import('./src/saved.js').then(({ kindOf }) => Object.keys(localStorage).filter((k) => !k.startsWith('filler') && !kindOf(k)))`);
     check(!stray.length, `saved under a name that is not on the list: ${stray}`);
     return { lifts: rows.length, readings: ride.n };
