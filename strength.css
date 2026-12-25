@@ -266,7 +266,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* The check-in */
 .st-ask { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .st-q { font: 700 19px/1.2 var(--font-text); color: var(--strong); margin: 0 0 8px; }
-.st-rir-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.st-rir-row:not([hidden]) { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .st-lift .st-rir-row button { min-height: 62px; font: 700 28px var(--font-num); padding: 0; background: var(--track); border-color: transparent; }
 .st-lift .st-ask .st-sub { font-size: 13px; margin: 5px 0 0; }
 .st-logged { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font: 600 14px/1.3 var(--font-text); margin: 10px 0 0; }

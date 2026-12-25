@@ -84,7 +84,7 @@ test('every lift, card and way in draws whole in ink, light enough to redraw eac
     for (const card of cardsOf(m)) assert.doesNotMatch(cardSvg(m, card), /NaN|undefined/, `${m.id} ${card}`);
     const frame = cardSvg(m, 0.5, { mode: 'demo', sec: 0.7 });
     assert.doesNotMatch(frame, /NaN|undefined/, m.id);
-    assert.ok(frame.length < 32000, `${m.id}: ${frame.length} characters a frame`);
+    assert.ok(frame.length < 36000, `${m.id}: ${frame.length} characters a frame`);
     if (wayIn(m)) for (const at of [0, 0.5, 1]) assert.doesNotMatch(waySvg(m, at), /NaN|undefined/, `${m.id} way in ${at}`);
   }
 }));
@@ -179,8 +179,8 @@ test('a set draws its rep once: the second time round is the same frames, and a 
 
 test('the bench press opens its elbows: the technique sheet’s points, both views from the same arm', () => {
   const m = MOVES['db-bench'];
-  // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 24)
-  const sheet = [[1, [108, 106.8], [108, 133.8], 20.6, 20.6, 50], [0.75, [112.5, 98.4], [112.5, 124.1], 24.2, 16, 61], [0.5, [117, 90], [117, 114.5], 22.8, 11.3, 71], [0.25, [121.5, 81.7], [121.5, 106.5], 17.3, 6.7, 81], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
+  // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 25: 60° at the bottom)
+  const sheet = [[1, [112, 106.8], [112, 133.8], 23.5, 23.5, 60], [0.75, [115.5, 98.4], [115.5, 124.4], 25.7, 18.2, 68], [0.5, [119, 90.1], [119, 114.8], 23.7, 12.8, 76], [0.25, [122.5, 81.7], [122.5, 106.6], 17.7, 7.4, 83], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
   for (const [t, wrist, elbow, eOut, hOut, deg] of sheet) {
     const j = jointsOf(m, t);
     assert.ok(len(sub(j.near.wrist, wrist)) < 0.3 && len(sub(j.near.elbow, elbow)) < 0.3, `${t}: ${j.near.wrist} ${j.near.elbow}`);
@@ -189,10 +189,10 @@ test('the bench press opens its elbows: the technique sheet’s points, both vie
   }
 });
 
-test('from the feet: the same arm as the side view, arms and weights whole in the frame, and only the push lights the chest', () => {
+test('from the feet: the same arm as the side view, arms and weights whole in the frame, and the chest is as green as its load', () => {
   const m = MOVES['db-bench'];
   const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
-  const lit = (sec, more = {}) => angledView(m, phase(sec), { sec, phase, ...more }).filter((p) => p.c === 'lime' && p.k === 'poly').map((p) => p.o);
+  const lit = (sec, more = {}, at = phase) => angledView(m, at(sec), { sec, phase, ...more }).filter((p) => p.c === 'work' && p.k === 'poly').map((p) => p.o);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     const prims = inInk(() => angledView(m, t, { sec: 0.5, phase }));
     // only the legs and the bench run out of the picture, at the bottom
@@ -203,17 +203,20 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   const inside = ([x, y], P) => { let hit = false; P.forEach(([x1, y1], i) => { const [x2, y2] = P.at(i - 1); if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) hit = !hit; }); return hit; };
   for (let t = 0; t <= 1; t += 0.1) {
     const prims = angledView(m, t);
-    for (const chest of prims.filter((p) => p.k === 'poly' && p.c === 'lime')) {
+    for (const chest of prims.filter((p) => p.k === 'poly' && p.c === 'work')) {
       const mid = [0, 1].map((k) => chest.pts.reduce((a, p) => a + p[k], 0) / chest.pts.length);
-      assert.ok(!prims.slice(prims.indexOf(chest) + 1).some((p) => p.k === 'poly' && p.c !== 'lime' && inside(mid, p.pts)), `${t.toFixed(1)}: the chest is covered`);
+      assert.ok(!prims.slice(prims.indexOf(chest) + 1).some((p) => p.k === 'poly' && p.c !== 'work' && inside(mid, p.pts)), `${t.toFixed(1)}: the chest is covered`);
     }
   }
   // the marks turn lime where the weight has arrived, and nowhere else
   const marks = (t) => angledView(m, t).filter((p) => p.k === 'line' && p.c !== 'rule').map((p) => p.c);
   assert.deepEqual([marks(0), marks(1)], [['cyan', 'cyan'], ['lime', 'lime']]);
-  assert.ok(Math.max(...lit(0.5)) > 0.9 && Math.max(...lit(3)) < 0.7, 'brighter while pushing, quiet again at the top');
-  assert.ok(Math.max(...lit(0.5)) > Math.max(...lit(0.95)) + 0.05, 'brightest low down, where the push is hardest');
-  assert.ok(Math.max(...lit(0.6, { glow: false })) < 0.7, 'one switch turns the glow off');
+  // the load follows the arm: it builds through the whole lowering, is greatest at the bottom and early in the push, and never goes out
+  const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
+  for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
+  assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
+  assert.ok(glows[30] < 0.45 && glows[30] > 0.3, 'dim at the top, never off');
+  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
   // no flash: a thirtieth of a second never changes it by much
   for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');

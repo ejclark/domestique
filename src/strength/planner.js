@@ -29,7 +29,8 @@ function workStep(it, set, kit) {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
-    ...(it.light && { light: true }), ...(it.told && { told: true }), ...(it.asIs && { asIs: true }),
+    ...(it.light && { light: true }), ...(it.asIs && { asIs: true }), ...(it.told && { told: true, by: it.by }),
+    ...(it.open && set === it.sets && { open: true }), // the last one: as many as they can (build-up.js)
     ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing
     ...(it.assume && { assume: true }), // no word after a set means it ended where they always stop
   };

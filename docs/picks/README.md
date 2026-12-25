@@ -26,7 +26,8 @@ tv.next()   tv.back()   tv.map()   tv.hold(true)   tv.hold(false)   tv.state()
 ```
 `show` answers once it can be seen: what is on, its `version` and the `ms` it took (`hidden` when another tab is in front). A card has an
 `ask` and one of `html`, `picture`, `pair` (two, or up to nine), `both`, `open`; add `name` (a few words for the strip), `id`, `seconds` (seen that long, then only the
-question). `hold(true)` stops even what is sent to go up at once, and the strip stands still too.
+question). Hand over a better one under the same `id` and it is a thing of its own: the one on the screen stays until you `show` it, and keeps its own guess.
+The last thing asked for wins. What can't be shown changes nothing. One tab at a time: a second one waits for the first to close. `hold(true)` stops even what is sent to go up at once, and the strip stands still too.
 
 ### By a file
 ```sh
@@ -67,7 +68,7 @@ tv.said('his words, exactly', { at: '2026-01-02T03:04:05Z' })                   
 tv.unsaved()                                                                               // lines to write down
 ```
 A line holds when, what was on (with its exact version, and where a mock-up stood), his words, our guess and the critics' words. What came after his first look is left out, and
-so is anything not known. A press on A or B is a line too. Write them to disk:
+so is anything not known. A press on A or B is a line too. They stay in his browser over a reload; a `warning` means they don't. Write them to disk:
 
 ```sh
 node tools/local/tv.mjs keep lines.jsonl        # into the private log; then run the tv.kept([...]) it prints

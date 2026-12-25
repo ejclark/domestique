@@ -75,9 +75,9 @@ test('every number says where it comes from, and its low and high ends stand on 
 /** A rule broken on purpose: the check that must see it, and the lifters to look at. */
 const P = 'src/strength/progression.js';
 const PLANTS = {
-  'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (item.guess && !item.light', 'if (false']], check: 'not-up', as: 'leaves two' },
+  'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (up != null && !tooClose', 'if (false'], [P, 'if (!item.light && up != null', 'if (false']], check: 'not-up', as: 'leaves two' },
   'two steps at a time': { edits: [[P, ': nextWeight(ex, kit, from);', ': nextWeight(ex, kit, nextWeight(ex, kit, from) ?? from);']], check: 'jumped', as: 'ordinary' },
-  'a missed range never comes down': { edits: [['src/strength/buddy-plan.js', 'return Boolean(plan && row.reps < plan.low);', 'return false;']], check: 'never-comes-down', as: 'starts too heavy' },
+  'a missed range never comes down': { edits: [['src/strength/buddy-plan.js', 'return Boolean(plan && row.reps < plan.low);', 'return false;'], [P, 'if (half && lighter < from', 'if (false']], check: 'never-comes-down', as: 'starts too heavy' },
   'upper days may run together': { edits: [['src/strength/week-plan.js', 'if (before !== null && (before - left[0]) % 2 === 0) return cell;', '']], check: 'piled-up', as: 'loses a week', also: [['src/strength/program.js', 'by: [5, 6, 5, 6], ease', 'by: [6, 6, 6, 6], ease'], ['src/strength/program.js', "days: ['u4a', 'l4a', 'u4b', 'l4b']", "days: ['u4a', 'u4b', 'l4a', 'l4b']"]] },
   'a workout counted in the week after': { edits: [['src/strength/finish-line.js', 'const w = Math.floor(daysFrom(line.from, d) / 7);', 'const w = Math.floor(daysFrom(line.from, d) / 7) + 1;']], check: 'wrong-count', as: 'ordinary' },
   'done shown a day late': { edits: [['src/strength/week-plan.js', "&& didDay(s) && dayAt(s.at) === dayAt(monday, n))", "&& didDay(s) && dayAt(s.at, 1) === dayAt(monday, n))"]], check: 'wrong-day', as: 'ordinary' },

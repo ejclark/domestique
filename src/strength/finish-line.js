@@ -7,7 +7,7 @@
  * tape can be wrong by (tape-change); energy and chest are shown and not judged: we hold no source that says how much is a lot.
  */
 import { EXERCISES } from './library.js';
-import { BONUS, DAYS, SPLITS, didDay, weeklySets } from './program.js';
+import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
 export const LINE = { from: '2026-12-28', weeks: 9, perWeek: 4, goal: 30 };
@@ -33,11 +33,14 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
 
 /** Days of the program done from the first day of the line, one a day: marking a day done twice is one, and the bonus is extra. @returns {number[]} for each week, how many */
 function byWeek(sessions, line) {
-  const days = new Set(sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s)).map((s) => dayOf(s.at)));
+  const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
+  const days = new Set(did.map((s) => dayOf(s.at)));
+  const early = new Set(did.filter((s) => s.dayId !== EASY).map((s) => dayOf(s.at))); // the first week's, done on the weekend before it (week-plan.js)
   const weeks = Array(line.weeks).fill(0);
   for (const d of days) {
     const w = Math.floor(daysFrom(line.from, d) / 7);
     if (w >= 0 && w < line.weeks) weeks[w] += 1;
+    else if (early.has(d) && daysFrom(line.from, d) >= -2 && daysFrom(line.from, d) < 0) weeks[0] += 1;
   }
   return weeks;
 }
