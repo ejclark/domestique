@@ -12,6 +12,7 @@
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
+import { SHADES } from './shades.js';
 import * as T from '../vendor/three.js';
 import { COLOR } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
@@ -71,7 +72,7 @@ void BENCH; void turn;
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
-  stage.lifter.work(lift.muscles ?? [], lift.lights); // the whole muscles, on the skin and through the shorts (../muscles.js)
+  stage.lifter.work(SHADES[lift.id] ?? lift.muscles ?? [], lift.lights); // the whole muscles, on the skin and through the shorts (../muscles.js)
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },

@@ -14,7 +14,7 @@ import { sub, len, turn } from '../../src/lifter3d/maths.js';
 import * as lessons from '../../src/lifter3d/lessons.js';
 import { makeBody } from '../../src/lifter3d/stage.js';
 import { statSync } from 'node:fs';
-import { MUSCLES, SHEET } from '../../src/lifter3d/muscles.js';
+import { GROUPS, HIDDEN, NAMES, PARTS, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
 import { STROKES } from '../../tools/lifter3d/muscle.mjs';
 import { AREAS } from '../../src/strength/areas.js';
 
@@ -149,7 +149,7 @@ test('the shorts and socks are his own skin, so no bend can lift them off or let
 test('nothing of the belly shows below the waistband: no muscle line and no light', () => {
   const { waist, slope } = body.info.wear, low = (z) => waist - slope * (z - 0.02), belly = STROKES.filter((s) => s.on === 'front' && s.line.some((p) => p[1] < 1.2));
   assert.ok(belly.length > 5); for (const s of belly) for (const p of s.line) assert.ok(p[1] > low(0.1), `a line runs down to ${p[1]}`);
-  for (const h of MUSCLES.core.front) for (const [, y] of h.edge) assert.ok(y > low(0.1), `the core's light runs down to ${y}`);
+  for (const h of [...PARTS['abs-upper'].front, ...PARTS['abs-lower'].front, ...PARTS.obliques.front]) for (const [, y] of h.edge) assert.ok(y > low(0.1), `the core's light runs down to ${y}`);
 });
 
 test('he is plain between the legs: the front of the shorts has no bump', () => {
@@ -158,7 +158,10 @@ test('he is plain between the legs: the front of the shorts has no bump', () => 
 });
 
 test('every muscle the app names can light up, each as whole heads on the left half of the body', () => {
-  for (const name of Object.values(AREAS).flatMap((a) => a.muscles)) { const heads = [...(MUSCLES[name]?.front ?? []), ...(MUSCLES[name]?.back ?? [])]; assert.ok(heads.length, name); for (const h of heads) { assert.ok(h.root || h.run, name); for (const [x, y] of h.edge) assert.ok(x >= 0 && x < SHEET.wide && y > 0 && y < SHEET.high, `${name} ${x},${y}`); } }
+  for (const name of Object.values(AREAS).flatMap((a) => a.muscles)) assert.ok(Object.keys(parts(name)).length, name);
+  for (const [name, p] of Object.entries(PARTS)) { const heads = [...(p.front ?? []), ...(p.back ?? [])]; assert.ok(heads.length, name); for (const h of heads) { assert.ok(h.root || h.run, name); for (const [x, y] of h.edge) assert.ok(x >= 0 && x < SHEET.wide && y > 0 && y < SHEET.high, `${name} ${x},${y}`); } }
+  for (const g of Object.values(GROUPS)) for (const p of Object.keys(g)) assert.ok(PARTS[p], p);
+  assert.deepEqual(parts('quad-deep'), {}); assert.throws(() => parts('elbow')); assert.equal(HIDDEN.filter((h) => PARTS[h]).length, 0);
 });
 
 test('two flat shoes: soles on the floor, the same length and angle on each side', () => {
