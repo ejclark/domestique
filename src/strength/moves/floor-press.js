@@ -26,7 +26,7 @@ const onChest = lying([100, 140]);
 // sitting on the floor, dumbbells standing on the thighs
 const sitting = {
   face: -1, hip: [70, 169.5], lean: 28, head: -10,
-  legs: { near: leg([16, 177], 0, 1), far: leg([22, 177], 0, 1) },
+  legs: { near: leg([24, 177], 180, 1), far: leg([30, 177], 180, 1) },
   arms: { near: arm([52, 136], 1), far: arm([57, 133], 1) },
 };
 // impact marks under the elbow: the bounce
