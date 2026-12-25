@@ -32,7 +32,7 @@ export const GRIPS = {
   ...of('down', ['ez-floor-press', 'skull-crusher'], { bar: true, press: 'feet' }),
   ...of('down', ['ez-ohp'], { bar: true, press: 'front' }),
   ...of('down', ['band-pull-apart', 'face-pull'], { band: true }),
-  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
+  ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'reverse-lunge', 'db-squat', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
   ...of('in', ['calf-raise'], { one: true }),
   ...of('in', ['close-press'], { press: 'feet' }),
   ...of('in', ['lean-lateral-raise'], { facing: true }),

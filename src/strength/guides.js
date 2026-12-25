@@ -97,6 +97,7 @@ const PRESS = [{ kind: 'flare', at: 1, still: 'bottom', say: 'Elbows halfway out
 const GUIDES = {
   'goblet-squat': [{ kind: 'plumb', at: 0.5, still: 'up', say: 'Weight stays on your chest' }, LEVEL],
   'bodyweight-squat': [LEVEL],
+  'db-squat': [LEVEL],
   'db-bench': PRESS,
   'incline-press': PRESS,
   row: [{ kind: 'back', at: 0, still: 'start', say: 'Back flat as the bench' }, { kind: 'elbow', at: 1, still: 'top', say: 'Elbow to your back pocket' }],

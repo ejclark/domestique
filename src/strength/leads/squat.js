@@ -25,6 +25,7 @@ const already = (says) => () => ({ steps: [], says });
 
 export const SQUAT_LEADS = {
   'goblet-squat': before('Stand close to the dumbbell, on end, feet a bit wider than your shoulders', { 'setup-1': 'Squat down, back flat, both hands round its top end', start: 'Stand up, hugging it to your chest' }),
+  'db-squat': before('Stand with a dumbbell on each side of your feet', { 'setup-1': TAKE, start: TALL }),
   'reverse-lunge': before('Stand between the dumbbells', { 'setup-1': TAKE, start: TALL }),
   'split-squat': before('Stand behind the dumbbells', { 'setup-1': TAKE, 'setup-2': TALL, start: 'Take a long step forward with your right foot' }),
   'rfe-split-squat': before('Stand with your back to the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall and step forward, one long stride from the bench', start: 'Put your left foot back on the bench, laces down' }),
