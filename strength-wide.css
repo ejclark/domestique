@@ -80,7 +80,8 @@
   #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
   #live[data-screen="rest"] .st-wait { grid-area: wait; font-size: 16px; line-height: 1.25; margin: 10px 0 0; text-align: right; text-wrap: balance; }
   #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 56px 0 0; text-align: right; } /* under the hands, however wide the arms */
-  #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > .st-steps-3 { display: none; }
+  #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: start; justify-self: end; margin: 56px 0 0; }
+  #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }
   .st-lift #live[data-screen="rest"] > #rest-ctl { grid-area: 7 / 4 / -1 / -1; align-self: end; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .st-lift #live[data-screen="rest"] #rest-ctl button { min-height: 50px; }
@@ -197,6 +198,7 @@
   #live[data-screen="rest"] > .st-label { margin-top: 2px; }
   #live[data-screen="rest"] .st-next { margin: 2px 0; }
   #live[data-screen="rest"] :is(.st-next > .st-next-name, .st-over b) { font-size: 19px; }
+  #live:has(> .st-can-say:not([hidden])) :is(#label, #rest-line, #clock) { visibility: hidden; } /* the list of words needs their room */
   .st-bench { grid-auto-flow: column; align-items: center; gap: 8px; margin: 4px 0 0; }
   .st-bench-pic { width: auto; height: 44px; }
   .st-bench b { font-size: 16px; }

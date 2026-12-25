@@ -9,6 +9,7 @@
  * showing, or -1. without(t): the same film with the rest of its teaching sent away at t. How it moves is card.js, getin.js and leadin.js; the words are teaching/'s. figure-clock.js gives it its time.
  */
 import { taughtIn } from './teach.js';
+import { repSec } from './count.js';
 import { teachingFor } from './teaching/index.js';
 import { moveFor } from './technique.js';
 import { cardSvg, farCard, backCard, repBox, repPhase, jointsOf, viewOf, PIC } from './card.js';
@@ -41,7 +42,7 @@ function pointsOf(ex, move, core) {
 /**
  * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; from: the lift
  *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
- * @returns {{ex: string, sec: number, without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
+ * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
 export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC } = {}) {
   const pass = from && passage(from, ex);
@@ -80,7 +81,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps. */
   const box = (s) => (way ? wayBox(move).map((v, k) => lerp(v, rep[k], ease(s / inSec))) : rep).map((v) => v.toFixed(2)).join(' ');
   return {
-    ex, sec, at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand }),
     step: (s) => legAt(s)?.step ?? -1,
     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),
@@ -97,11 +98,26 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
 function joined(pass, film) {
   const at = (t, a, b) => (t < pass.sec ? a(t) : b(t - pass.sec));
   return {
-    ex: film.ex, sec: pass.sec + film.sec, over: (t) => t < pass.over,
+    ex: film.ex, sec: pass.sec + film.sec, rep: film.rep, over: (t) => t < pass.over,
     at: (t) => at(t, () => 0, film.at), step: (t) => at(t, () => -1, film.step),
     without: (t) => joined(pass, film.without(Math.max(0, t - pass.sec))),
     joints: (t) => at(t, pass.joints, film.joints), box: (t) => at(t, pass.box, film.box), svg: (t) => at(t, pass.svg, film.svg),
   };
+}
+
+/**
+ * The clean reps counted, so that the last one ends as the rest does: whole reps only, and stood still for the part of one that
+ * is left over. More time than the set takes: the first ones go by without a number.
+ * @param {number} left seconds of rest when they begin @returns {{wait: number, skip: number}}
+ */
+export function countdown({ rep }, reps, left) {
+  const whole = Math.floor(left / rep);
+  return { wait: left - whole * rep, skip: Math.max(0, whole - reps) };
+}
+/** The number to show t seconds in, 0 for none. */
+export function repShown({ sec, rep }, { skip }, reps, t) {
+  const n = Math.floor((t - sec) / rep + 1e-6) - skip;
+  return t < sec || n > reps ? 0 : Math.max(0, n);
 }
 
 /** The film there is time for before a set. A rest too short for the way in goes without it; one too short for every guideline shows the one that matters most. The rest is never made longer for it. @param {{level: number, hidden?: boolean, room: number}} o */

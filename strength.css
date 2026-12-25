@@ -120,7 +120,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-mark[data-at="next"] { --glow: var(--mark-cyan); opacity: 1; scale: 1.12; border: 2px solid var(--glow); box-shadow: 0 0 9px 0 var(--glow); }
 /* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
 .st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
-.st-steps-3[hidden] { display: none; }
+.st-steps-3[hidden], .st-shown[hidden] { display: none; }
+.st-shown { margin: 0; font: 700 44px/1 var(--font-num); color: var(--muted); opacity: 0.55; } /* the figure's reps, not theirs: smaller and dimmer than the set's own number */
 .st-steps-3 li { grid-area: 1 / 1; color: var(--mark-cyan); font: 700 23px/1.15 var(--font-text); text-wrap: balance; transition: opacity 0.3s 0.15s; }
 .st-steps-3 li:not([data-on="true"]) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; } /* gone before the next one comes: never two lines in one place */
 .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
@@ -164,6 +165,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"] .st-next-target { gap: 10px; --tall: 34px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 36px; }
   #live[data-screen="rest"] .st-wait { grid-area: 6 / 1 / 7 / 3; justify-self: end; text-align: right; max-width: 132px; font-size: 14px; line-height: 1.15; margin: 0; }
+  #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: center; }
   #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: center; margin: 0; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: stage; align-self: end; z-index: 1; background: var(--bg); }
   #live[data-screen="rest"] .st-why-rest { display: none; }

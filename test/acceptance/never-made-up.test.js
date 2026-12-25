@@ -58,3 +58,11 @@ test('Q: "One rep, too heavy, down it went. It asked how many and I said one." I
   await g.say('coach one');
   assert.equal(g.session.log[0].reps, 1);
 });
+
+test('Q: "I only did one." It ends the set with one', async () => {
+  const g = gym({ named: true });
+  await g.say('coach ready');
+  await g.wait(25);
+  await g.say('coach I only did 1');
+  assert.deepEqual(g.session.log.map((r) => r.reps), [1]);
+});

@@ -22,7 +22,7 @@ import { RepCount, LEAD, getInSec } from './count.js';
 import { countSay, DONE_SEC } from './out-of-sight.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
-import { filmFor, filmOf } from './film.js';
+import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -695,6 +695,14 @@ const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
+/** The film moves on by so many seconds: it stands still first for what would leave its last rep unfinished at the end of the rest. */
+function filmOn(sec) {
+  const { line } = run.film;
+  const held = Math.min(line?.wait ?? 0, sec);
+  if (held) line.wait -= held;
+  run.film.t += sec - held;
+}
+
 /** The lift this rest walks away from: over for today, in a rest where things can move. */
 const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
 
@@ -713,6 +721,7 @@ function filmNow(lift, before, v, now) {
   if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
   run.film.now = now;
   if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
+  if (v.phase === 'rest' && film && !run.film.line && t >= film.sec) run.film.line = countdown(film, lift.reps, v.restLeftSec);
   if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
   return run.film?.film ?? null;
 }
@@ -758,6 +767,9 @@ function draw() {
   const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
+  const counted = v.phase === 'rest' && !run.look && !lesson && v.restLeftSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
+  $('shown').textContent = counted || '';
+  $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawCount(c, v.phase === 'set' && !run.demo && !run.look);
@@ -766,7 +778,7 @@ function draw() {
     $('stage').hidden = !id;
     const move = id && moveFor(id);
     if (id && film) {
-      showDemo(`${id}|${run.film.key}`, (_, by) => { run.film.t += by / 1000; return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };

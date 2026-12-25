@@ -739,7 +739,7 @@ export class Buddy {
   countedOut() {
     if (this.nudged || this.now() - this.wordsAt < 5000) return;
     this.nudged = true;
-    this.reply(`That's ${this.session.step.reps}. Say done.`, { passing: true });
+    this.reply(`That's ${this.session.step.reps}. ${this.saidDone ? 'Through?' : 'Say done.'}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
 
   speak(item, urgent = false) {

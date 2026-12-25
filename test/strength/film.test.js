@@ -1,7 +1,7 @@
 /** The next lift as one figure (film.js) and its time (figure-clock.js): nothing jumps, nothing races, nothing goes back (Eric, Dec 25). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filmFor, filmOf, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
+import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
 import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
 import { RepCount } from '../../src/strength/count.js';
 import { stepsNow } from '../../src/strength/teach.js';
@@ -127,4 +127,18 @@ test('pictures that stop coming, or are always slow, are no stall: the count goe
     for (let now = 0; now <= 60000; now += 100) { if (now % every === 0) clock.frame(now); else clock.check(now); }
     assert.equal(count.view(60000).state, 'finished', `a picture every ${every} ms`);
   }
+});
+
+test('Q: "It might as well count along." The clean reps in a rest are counted, and the last one ends as the rest does', () => {
+  const film = filmFor('goblet-squat', { level: 1, room: 75 });
+  for (const [reps, left] of [[13, 50], [10, 33], [5, 60]]) {
+    const line = countdown(film, reps, left);
+    const seen = [];
+    for (let t = 0; t <= left - line.wait + 1e-6; t += 0.05) { const n = repShown(film, line, reps, film.sec + t); if (n !== seen.at(-1)) seen.push(n); }
+    const most = Math.min(reps, Math.floor(left / film.rep));
+    assert.deepEqual(seen, Array.from({ length: most + 1 }, (_, k) => k), `${reps} reps, ${left} s`);
+    assert.ok(line.wait < film.rep, 'it stands still for less than a rep');
+    assert.equal(film.at(film.sec + left - line.wait), 0, 'and ends where a rep ends');
+  }
+  assert.equal(repShown(film, { skip: 0 }, 3, film.sec + 5 * film.rep), 0, 'nothing once they are done');
 });

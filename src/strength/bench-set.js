@@ -55,6 +55,6 @@ export function benchSvg({ back, seat, was }) {
     pad(back, 54, 1, was && was.back === back ? 'kit' : 'cyan'),
     { k: 'text', at: [at[0] - 8, at[1] - (back ? 5 : 10)], s: back ? `${back}°` : 'flat', size: 21, c: 'cyan', anchor: 'end', weight: 700 },
   ];
-  const top = back ? Math.min(tip(back, 60, 1)[1], 26) : 24;
+  const top = Math.min(tip(back, 58, 1)[1] - 4, at[1] - (back ? 5 : 10) - 17); // the pad's end or the number, whichever is higher
   return `<svg class="st-bench-pic" viewBox="0 ${top.toFixed(0)} 120 ${(90 - top).toFixed(0)}" aria-hidden="true">${prims.map(toSvg).join('')}</svg>`;
 }

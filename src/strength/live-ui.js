@@ -183,7 +183,7 @@ function benchKid(bench) {
   if (!bench) return [];
   const pic = el('span', 'st-bench');
   pic.innerHTML = benchSvg(bench);
-  pic.append(el('b', '', bench.say.replace(/\.$/, '')));
+  pic.append(el('b', '', bench.say.replace('Back to', 'Back').replace(/\.$/, '')));
   return [pic];
 }
 
