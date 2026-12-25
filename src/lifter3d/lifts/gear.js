@@ -9,6 +9,8 @@
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
  *   lever   at -> { pivot: [x, y], roller: [x, y], plates?, gap? }  the leg attachment, across the bench at z 0; gap: how far each plate is off the middle
  *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
+ *   slope   { from: [x, y], to: [x, y], wide, post: x }          a preacher pad: its top face from the armpits down, on a post
+ *   frame   { x, z }                                            the edge of a doorway, to hold on to: x its front, z its near face
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
@@ -54,6 +56,19 @@ const MAKE = {
     } };
   },
   wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
+  slope: ({ from, to, wide = 0.58, thick = 0.06, post: px }) => {
+    const g = new T.Group(), foam = paint(0x1d2740, 0.8), steel = paint(COLOR.steel, 0.38, 0.75), A = [...from, 0], B = [...to, 0], d = unit(sub(B, A)), up = [d[1], -d[0], 0], n = up[1] < 0 ? mul(up, -1) : up, long = len(sub(B, A));
+    const at = (u, v, z) => add(add(A, mul(d, u)), add(mul(n, v), [0, 0, z])), r = thick / 2, slab = solid(new T.BoxGeometry(long - 2 * r, thick, wide - 2 * r), foam), m = at(long / 2, -r, 0), board = solid(new T.BoxGeometry(long * 0.8, 0.012, wide * 0.8), steel), b = at(long / 2, -thick - 0.004, 0);
+    for (const [x, c] of [[slab, m], [board, b]]) { x.quaternion.set(...fromAxes(d, n, cross(d, n))); x.position.set(...c); g.add(x); }
+    // round edges all the way about: an arm rests on padding, not on a corner
+    const c = [at(r, -r, r - wide / 2), at(long - r, -r, r - wide / 2), at(long - r, -r, wide / 2 - r), at(r, -r, wide / 2 - r)];
+    c.forEach((p, i) => { const e = rod(foam, 20), k = solid(new T.SphereGeometry(r, 16, 12), foam); e.userData.set(p, c[(i + 1) % 4], r); k.position.set(...p); g.add(e, k); });
+    const pole = rod(steel, 4), foot = rod(steel, 4), t = (px - A[0]) / d[0]; pole.userData.set([px, 0.02, 0], at(t, -thick, 0), 0.026); foot.userData.set([px, 0.02, -0.2], [px, 0.02, 0.2], 0.026); g.add(pole, foot); return { g };
+  },
+  frame: ({ x = 0, z }) => { // the wall runs away behind him, its near edge is the jamb he holds
+    const g = new T.Group(), jamb = solid(new T.BoxGeometry(0.1, 2.05, 0.05), paint(0x55688f, 0.8)), wall = solid(new T.BoxGeometry(0.7, 2.05, 0.036), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.45 }));
+    wall.castShadow = false; jamb.position.set(x + 0.05, 1.025, z - 0.025); wall.position.set(x + 0.45, 1.025, z - 0.025); g.add(jamb, wall); return { g };
+  },
   toes: ({ height = 0 }, stage) => {
     const shoes = stage.lifter.group.children.filter((c) => c.isGroup), at = 0.15, soft = 0.03; // the ball of the foot, along the foot at rest
     const parts = shoes.map((h) => { const l = []; h.traverse((m) => { if (m.isMesh) l.push({ m, was: m.geometry.attributes.position.array.slice() }); }); return l; }), last = [0, 0];

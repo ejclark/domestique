@@ -41,10 +41,10 @@ export function solid(world, lift) {
     const j = s.joints[k], fq = B(`foot.${k}`).q, foot = (x, z) => add(j.ankle, turn(fq, [sign(k) * (x - ANK[0]), -ANK[1], z - ANK[2]])), mid = (FOOT.x[0] + FOOT.x[1]) / 2, up = toes ? (toes.lift(k, 0) * Math.PI) / 180 : 0, tip = FOOT.z[1] - 0.15; // a shoe that bends at the ball
     return [k, { upper: v(sub(j.elbow, j.shoulder), k), fore: v(sub(j.wrist, j.elbow), k), hand: v(sub(j.wrist, j.shoulder), k), thigh: v(sub(j.knee, j.hip), k), shin: v(sub(j.ankle, j.knee), k), toe: up ? add(j.ankle, turn(fq, [sign(k) * (mid - ANK[0]), tip * Math.sin(up) - ANK[1], 0.15 + tip * Math.cos(up) - ANK[2]])) : foot(mid, FOOT.z[1]), ball: foot(mid, 0.15), heel: foot(mid, FOOT.z[0]), axis: v(s.grip[k].axis, k) }];
   }));
-  const up = (q) => { const d = turn(q, [0, 1, 0]); return [d[0] * face, d[1], 0]; };
+  const up = (q) => { const d = turn(q, [0, 1, 0]); return [d[0] * face, d[1], lift.sideways ? d[2] * (lift.near === 'R' ? -side : side) : 0]; }; // sideways: he leans to his near side, so the lean is read there
   const low = up(B('root').q), high = up(B('spine01').q), neck = up(B('head').q), trunk = sub(s.joints.neck, s.joints.hips);
   const near = lift.near ?? (L.shoulder[2] > R.shoulder[2] ? 'L' : 'R');
-  return { s, world, face, low, high, neck, torso: mul(unit([low[0] + high[0], low[1] + high[1], 0]), len(trunk) * 0.97), near: limbs[near], far: limbs[near === 'L' ? 'R' : 'L'], names: { near, far: near === 'L' ? 'R' : 'L' }, limbs, v };
+  return { s, world, face, low, high, neck, torso: mul(unit([low[0] + high[0], low[1] + high[1], low[2] + high[2]]), len(trunk) * 0.97), near: limbs[near], far: limbs[near === 'L' ? 'R' : 'L'], names: { near, far: near === 'L' ? 'R' : 'L' }, limbs, v };
 }
 const DOWN = [0, -1, 0], deg = (r) => (r * 180) / Math.PI;
 const frontOf = (t) => [t[1], -t[0], 0].map((x) => x / len(t)); // square to the trunk, on the belly's side
@@ -70,7 +70,7 @@ export const MEASURES = {
   handFromChest: (S, k) => dot(S[k].hand, frontOf(S.torso)) / (len(S[k].upper) + len(S[k].fore)),
   handAhead: (S, k) => S[k].hand[0] / UNIT,
   elbowBehind: (S, k) => -dot(S[k].upper, frontOf(S.torso)) / UNIT,
-  torsoLean: (S) => between(S.torso, UP) * (S.torso[0] < 0 ? -1 : 1),
+  torsoLean: (S) => between(S.torso, UP) * (S.torso[0] + Math.abs(S.torso[2]) < 0 ? -1 : 1),
   backBend: (S) => between(S.low, S.high),
   headOff: (S) => between(S.high, S.neck),
   torsoSway: (S, k, first) => between(S.torso, first.torso),

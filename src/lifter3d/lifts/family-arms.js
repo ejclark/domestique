@@ -44,7 +44,7 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
 /** The forearm's own weight arm on the solved body, 0..1: the green of every curl. */
 export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
-export { mix, clamp, smooth, rad, SIDES, sign, facing, way };
+export { mix, clamp, smooth, rad, SIDES, sign, facing, way, swung, legTo, flat };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
  * @param {string} s side
