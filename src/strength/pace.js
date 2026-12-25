@@ -13,8 +13,8 @@ import { paceOf } from './count.js';
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
 export const CHANGE = 30;
-/** Moved in minutes, when the time on screen is this wrong. */
-const MOVE_MS = 75000;
+/** The time on screen holds still until it is this wrong: one that flips by a minute and back says nothing. */
+export const MOVE_MS = 2 * 60000;
 /** Behind by this much is worth a word, and by this much more is worth another. */
 export const LATE_MIN = 4;
 export const MORE_LATE_MIN = 5;
@@ -70,7 +70,12 @@ export class Pace {
   /** Not started yet: the promise is as if they began now. */
   hold(steps, now) {
     this.promise = now + planSec(steps) * 1000;
-    if (Math.abs(this.promise - this.shown) >= 60000) this.shown = toMinute(this.promise);
+    this.show(this.promise);
+  }
+
+  /** Put a finish time on screen, if it is far enough from the one there. */
+  show(t) {
+    if (Math.abs(t - this.shown) >= MOVE_MS) this.shown = toMinute(t);
   }
 
   /** Look at where the workout is; learns from each stretch as it ends. */
@@ -85,7 +90,7 @@ export class Pace {
       else this.at = null;
     }
     const v = this.finish(session, now);
-    if (Math.abs(v - this.shown) >= MOVE_MS) this.shown = toMinute(v);
+    this.show(v);
     if (phase !== 'rest') this.up = null;
   }
 

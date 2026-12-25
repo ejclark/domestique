@@ -164,12 +164,11 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
-/** The lift's three short steps, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, lit; -1 none. @param {string[]} says @param {number} [on] */
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
 export function drawSteps(host, says, on = -1) {
   host.hidden = !says.length;
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
-  host.dataset.on = String(on >= 0);
 }
 
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */

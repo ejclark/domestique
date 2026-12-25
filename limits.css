@@ -21,7 +21,7 @@
 
 /* Wide windows (strength-wide.css): the right column under the clock, where the check-in was a moment ago */
 @media (orientation: landscape), (min-width: 600px) {
-  #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-column: 3; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
+  #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-area: 7 / 3 / -1 / -1; align-self: end; margin: 0; padding: 0; border: 0; }
   #live:is([data-screen="ready"], [data-screen="set"]) > .st-ask-box:not([hidden]) { grid-area: 2 / 1 / -1 / -1; align-self: center; margin: 0; padding: 0; border: 0; background: var(--bg); z-index: 1; }
   .st-ask-box:not([data-first="true"]) .st-ask-line { font-size: 17px; line-height: 1.25; margin-bottom: 8px; }
   .st-ask-box:not([data-first="true"]) .st-ask-ways[data-n="2"], .st-ask-box[data-first="true"] .st-ask-ways:is([data-n="2"], [data-n="3"]) { grid-template-columns: 1fr 1fr; }
@@ -31,9 +31,6 @@
   .st-ask-box[data-first="true"] .st-ask-ways[data-n="many"] > button:last-child { grid-column: span 2; }
 }
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
-  #live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) .st-clock { font-size: 46px; }
-  #live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) > .st-label { display: none; }
-  #live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) { grid-template-rows: var(--head) 0 50px auto auto minmax(0, 1fr) auto auto; }
   .st-ask-box:not([data-first="true"]) .st-ask-line { font-size: 15px; margin-bottom: 5px; }
   .st-lift .st-ask-box:not([data-first="true"]) .st-ask-ways button { min-height: 46px; font-size: 15px; }
   .st-lift .st-ask-box[data-first="true"] .st-ask-ways[data-n="many"] button { min-height: 62px; }

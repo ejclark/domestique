@@ -118,13 +118,11 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-mark[data-at="done"] { opacity: 1; background: var(--strong); border-color: transparent; }
 .st-mark[data-at="now"] { --glow: var(--ok); opacity: 1; scale: 1.12; background: var(--glow); border-color: transparent; box-shadow: 0 0 9px 1px var(--glow); }
 .st-mark[data-at="next"] { --glow: var(--mark-cyan); opacity: 1; scale: 1.12; border: 2px solid var(--glow); box-shadow: 0 0 9px 0 var(--glow); }
-/* The lift in three short steps, beside it in a rest */
-.st-steps-3 { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 8px; align-content: center; }
+/* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
+.st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
 .st-steps-3[hidden] { display: none; }
-.st-steps-3 li { counter-increment: s; display: grid; grid-template-columns: 22px 1fr; color: var(--strong); font: 600 17px/1.2 var(--font-text); }
-.st-steps-3 li { transition: opacity 0.35s; }
-.st-steps-3[data-on="true"] li[data-on="false"] { opacity: 0.45; } /* the one the figure is showing stays lit */
-.st-steps-3 li::before { content: counter(s); color: var(--mark-cyan); font: 700 17px/1.2 var(--font-num); }
+.st-steps-3 li { grid-area: 1 / 1; color: var(--mark-cyan); font: 700 23px/1.15 var(--font-text); text-wrap: balance; transition: opacity 0.3s 0.15s; }
+.st-steps-3 li:not([data-on="true"]) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; } /* gone before the next one comes: never two lines in one place */
 .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
 .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
 
@@ -140,32 +138,48 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-lift .st-count-ctl button { min-height: 44px; padding: 4px 12px; font-size: 14px; border-color: transparent; background: none; color: var(--muted); }
 :is(.st-count-in, .st-count-ctl, .st-talk, .st-adj)[hidden] { display: none; }
 @media (orientation: portrait) and (max-width: 599px) {
-  .st-lift #live[data-screen="set"]:not([hidden]) { display: grid; grid-template: "bar bar" auto "track track" auto "stage stage" minmax(0, 1fr) "ctl ctl" auto "opts done" auto / 92px minmax(0, 1fr); column-gap: 8px; }
+  .st-lift #live[data-screen="set"]:not([hidden]) { display: grid; grid-template: "bar bar" auto "track track" auto "top top" 178px "stage stage" minmax(0, 1fr) "ctl ctl" auto "opts done" auto / 92px minmax(0, 1fr); column-gap: 8px; }
   .st-lift #live[data-screen="set"] > .st-bar { grid-area: bar; }
   .st-lift #live[data-screen="set"] > .st-track { grid-area: track; }
   .st-lift #live[data-screen="set"] > .st-stage { grid-area: stage; }
-  .st-lift #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: stage; align-self: start; justify-self: start; }
+  .st-lift #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: top; align-self: start; justify-self: start; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin-bottom: 8px; }
   .st-lift #live[data-screen="set"] > .st-done { grid-area: done; }
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; margin: 0; padding: 0; grid-template-columns: 1fr; align-self: end; }
   .st-lift #live[data-screen="set"] > #voice-note { grid-area: stage; align-self: end; }
-  .st-lift #live[data-screen="set"][data-hands="free"] > .st-stage { grid-row: 3 / -1; }
-  .st-lift #live[data-screen="rest"][data-hands="free"] { position: relative; }
+  .st-lift #live[data-screen="set"][data-hands="free"] > .st-stage { grid-row: 4 / -1; }
+  /* A rest: what's next on the left, the clock small on the right, one line under both, and the lifter in the very cell a set gives them (the rows above it add up to a set's "top") */
+  .st-lift #live[data-screen="rest"]:not([hidden]) { position: relative; display: grid; column-gap: 12px;
+    grid-template: "bar bar" auto "track track" auto "next label" 24px "next clock" 54px "next line" 16px "next wait" 38px "step step" 46px "stage stage" minmax(0, 1fr) "ask ask" auto "slot slot" auto "ctl ctl" auto "act act" auto / minmax(0, 1fr) 132px; }
+  #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
+  #live[data-screen="rest"] > .st-bar { grid-area: bar; }
+  #live[data-screen="rest"] > .st-track { grid-area: track; }
+  .st-lift #live[data-screen="rest"] > .st-stage { grid-area: stage; }
+  .st-lift #live[data-screen="rest"][data-hands="free"]:not(:has(> :is(.st-ask, .st-ask-box):not([hidden]))) > .st-stage { grid-row: 8 / -1; }
+  #live[data-screen="rest"] .st-clock { grid-area: clock; font-size: 52px; line-height: 1; margin: 0 0 0 -2px; }
+  #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 23px; line-height: 1.1; align-self: center; }
+  #live[data-screen="rest"] .st-rest-line { grid-area: line; height: 11px; }
+  #live[data-screen="rest"] .st-next { grid-area: 3 / 1 / 7 / 2; margin: 0; align-content: start; }
+  #live[data-screen="rest"] .st-next-name { font-size: 21px; line-height: 1.1; margin-top: 3px; text-wrap: balance; }
+  #live[data-screen="rest"] .st-next-target { gap: 10px; --tall: 34px; }
+  #live[data-screen="rest"] .st-next-target .st-n { font-size: 36px; }
+  #live[data-screen="rest"] .st-wait { grid-area: 6 / 1 / 7 / 3; justify-self: end; text-align: right; max-width: 132px; font-size: 14px; line-height: 1.15; margin: 0; }
+  #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: center; margin: 0; }
+  #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: stage; align-self: end; z-index: 1; background: var(--bg); }
+  #live[data-screen="rest"] .st-why-rest { display: none; }
+  #live[data-screen="rest"] > :is(.st-ask, .st-ask-box) { grid-area: ask; }
+  #live[data-screen="rest"] > .st-load-pick { grid-area: slot; }
+  #live[data-screen="rest"] > .st-lift-ctl { grid-area: ctl; }
+  #live[data-screen="rest"] > :is(#rest-ctl) { grid-area: act; }
   .st-lift #live[data-screen="rest"][data-hands="free"] > :is(#rest-ctl, #load-pick) { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); }
   .st-lift #live[data-screen="rest"][data-hands="free"]:has(> #load-pick:not([hidden])) > #load-pick { bottom: 74px; }
-  #live[data-screen="rest"][data-same="true"]:has(> .st-ask:not([hidden])) .st-clock { font-size: 72px; }
-  #live[data-screen="rest"] > .st-ask > #hint { display: none; }
-  /* A new lift leaves room for nothing that can wait: the clock steps back, and what its buttons say isn't said again */
-  #live[data-screen="rest"][data-same="false"] .st-clock { font-size: 64px; }
-  #live[data-screen="rest"][data-same="false"] :is(.st-why-rest, .st-wait, .st-answered) { display: none; }
+  #live[data-screen="rest"] > .st-ask > #hint, #live[data-screen="rest"] > .st-answered { display: none; }
+  /* A new lift leaves room for nothing that can wait */
+  #live[data-screen="rest"][data-same="false"] .st-wait { display: none; }
   #live[data-screen="rest"][data-same="false"]:has(> .st-ask:not([hidden])) :is(.st-lift-ctl, .st-next > .st-grip), #live[data-screen="rest"][data-same="false"] > .st-ask > :is(.st-sub, .st-logged, .st-set-check) { display: none; }
   #live[data-screen="rest"][data-same="false"] > .st-ask { padding-top: 4px; }
   .st-lift #live[data-screen="rest"][data-same="false"] :is(.st-rir-row, #rest-ctl) button { min-height: 50px; }
 }
-/* In a rest: the clock, what is next, and under it that lift moving */
-#live[data-screen="rest"] > .st-stage { order: 1; }
-#live[data-screen="rest"] > .st-steps-3 { order: 1; margin: 10px 0; }
-#live[data-screen="rest"] > #rest ~ * { order: 2; }
 /* What was said last between them: once, so the line by the mic steps back; also while the screen asks, or waits for them */
 .st-lift main:has(> #live:not([hidden]):is([data-screen="rest"], [data-screen="set"])) > .st-buddy:not([data-state="trouble"]) .st-buddy-text { visibility: hidden; }
 .st-talk { display: grid; align-content: end; gap: 4px; margin: 10px 0 0; min-height: 0; overflow: hidden; }
@@ -183,7 +197,6 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */
 #live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live .st-why-rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #live[data-options="false"] > .st-lift-ctl { display: none; }
-@media (orientation: portrait) and (max-width: 599px) { #live[data-screen="rest"]:is([data-options="true"], :has(> .st-ask:not([hidden]))) > .st-steps-3 { display: none; } }
 /* A set is just the lift (ADR 0077): the figure, a light count, the set marks and two buttons. Every other word is said, or was in the rest */
 #live[data-screen="set"] { position: relative; }
 #live[data-screen="set"] > :is(.st-exercise, .st-label), #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time, #live[data-screen="set"] > .st-target > :not(:first-child), #live[data-screen="set"] > .st-target .st-per { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
