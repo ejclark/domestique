@@ -111,7 +111,7 @@ const cards = {
   start: {
     pose: straight,
     // r8: "knees in line with the pivot" in words a rider can see: just past the end of the bench pad
-    say: 'Knees just past the end of the bench pad, in line with the pivot. Hold the front of the pad (or the bench legs), hips pressed down.',
+    say: 'Knees just past the high end of the bench pad, at the pivot. Hold the low end of the pad (or the bench legs), hips down.',
     // r8: "toes to shins" was a puzzle: said in full
     cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [30, 88] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [118, 48] }, { word: 'Toes pulled\ntoward shins', part: 'foot', at: [140, 88] }],
     extra: (j) => pivotMark(pivot(j), 'pivot', [140, 162]),
@@ -150,7 +150,7 @@ export default {
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
   // r8: these words lead Get in 1, beside the roller step: no repeat of the pin or the plates
-  setup: 'Pads flat (0°). The roller ends up just above your heels, on the lower calf, knees at the pivot.',
+  setup: 'Back pad up a notch, seat down a notch: one 15° slope, head low. Knees at the pivot, roller just above your heels.',
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',

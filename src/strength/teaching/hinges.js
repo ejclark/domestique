@@ -102,22 +102,22 @@ export const lifts = {
   },
   'leg-curl': {
     family: 'leg-attachment',
-    grip: 'Hands on the bench legs below your head. Palms face each other.',
+    grip: 'Hands round the low end of the bench. Palms face each other.',
     cues: {
       feel: { at: 'far', say: 'Curl until shins point up', src: ['ace-leg-curl'] },
     },
     first: 'avoid',
-    more: 'Kneecaps go just off the end of the bench, level with the point the lever turns on. Lower to just short of straight.',
+    more: 'The bench is one slope: head at the low end, kneecaps just off the high end, level with the point the lever turns on. Lower to just short of straight.',
     moreSrc: ['common', 'ace-leg-curl', 'nasm-leg-curl'],
   },
   'leg-extension': {
     family: 'leg-attachment',
-    grip: 'Hands on the side handles, beside your thighs. Palms face in.',
+    grip: 'Hands on the side handles, beside your hips. Palms face in.',
     cues: {
       feel: { at: 'far', say: 'Stop just before knees lock', src: ['leg-extension-course'] },
     },
     first: 'avoid',
-    more: 'Sit with the backs of your knees at the seat edge, level with the point the lever turns on. Lower until your knees make a right angle: that part builds the most.',
+    more: 'The bench is one slope: sit on the high end, knees over its edge, nothing behind your back. Lower until your knees make a right angle: that part builds the most.',
     moreSrc: ['common', 'leg-extension-course', 'leg-extension-range'],
     differ: 'The trial went to fully straight knees; the course stops just short. We stop just short: it is easier to end a rep there without a snap.',
   },

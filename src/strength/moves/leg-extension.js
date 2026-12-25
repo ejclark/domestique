@@ -1,6 +1,7 @@
 /**
- * Leg extension on the bench's leg attachment: back pad up (most upright
- * notch), sit so the backs of the knees meet the seat edge and the knees
+ * Leg extension on the bench's leg attachment: the bench is one 15° slope
+ * (back pad a notch up, seat a notch down), high at the lever; sit on the
+ * high end, no backrest, the backs of the knees at its edge and the knees
  * line up with the lever's pivot, the pad on the lower shins, hands on the
  * side handles. The rep starts low (knees about 90°), straightens without
  * snapping into lockout, and lowers under control. The feet hang under the
@@ -51,7 +52,7 @@ const cards = {
   },
   start: {
     pose: low,
-    say: 'Grip the side handles (or the seat edges). Sit tall against the pad, knees bent about 90°, in line with the pivot.',
+    say: 'Sit on the high end, nothing behind you. Grip the side handles (or the pad edges), knees at the pivot, bent about 90°.',
     cues: [{ word: 'Knee in line\nwith pivot', part: 'knee', at: [100, 44] }, { word: 'Grip the\nhandles', part: 'hands', at: [6, 150] }],
     // the roller rides on the lower shin, just above the ankle (a kit note on the roller itself)
     extra: (j) => [...pivotMark(pivot(j), 'pivot', [138, 120]), ...kitNote([196, 156], ['roller just', 'above ankle'], add(pad(j.near), [6, 0]), { anchor: 'end' })],
@@ -86,14 +87,14 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  // r8: the roller's extension spot first, to match the leg curl's roller step (no picture fits beside the bench)
-  setup: 'Pull the pin, roller to the hole nearest the pivot, pin in. Back pad all the way up (85°), seat flat.',
+  // the same slope as the leg curl: technique-sheets/benches.js
+  setup: 'Back pad up a notch, seat down a notch: one 15° slope, high end at the pivot. That end is where you sit.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',
   finish: 'Stop while you could still do 2-3 more good reps. Lower until the plates rest, slide your feet out, stand up.',
   tooHeavy: 'your hips lift or the weight swings: swap to 2.5 lb on each peg, then the attachment alone.',
-  mistake: { fault: 'Hips lift, weight swings', fix: 'grip the handles, hips on the seat', parts: ['hips'] },
+  mistake: { fault: 'Hips lift, weight swings', fix: 'grip the handles, hips on the pad', parts: ['hips'] },
   supports: [SEAT, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   kit: (j) => (j.hip.stand

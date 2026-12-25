@@ -60,6 +60,9 @@ test('the bench card draws every notch with its angle, flat and all the way up, 
   assert.equal(SEAT_NOTCHES[SEAT_NOTCHES.indexOf(0) + 1], 10);
   assert.match(named(gearFor('bench')), /2nd notch up is 30°/);
   assert.match(named(gearFor('bench')), /one notch up is 10°/);
+  // the leg attachment holds the back pad's end up, so the bench is one slope, never flat or upright
+  assert.match(named(gearFor('leg-positions')), /back pad up a notch, seat down a notch/i);
+  assert.equal(BACK_NOTCHES[1], -SEAT_NOTCHES[SEAT_NOTCHES.indexOf(0) - 1]);
 });
 
 test('each card is the technique card\'s size, with a numbered title and one or two short lines (three at most) that fit the caption band', () => {
@@ -116,7 +119,7 @@ test('the dumbbell card says how the dial works and the shake-test; the leg atta
   assert.deepEqual(db.parts.map((p) => p.word.split(/[,:\n]/)[0]), ['dial', 'plates', 'cradle']);
   const leg = gearFor('leg-attachment');
   assert.deepEqual(leg.parts.map((p) => p.word.split(/[:\n]/)[0]), ['pegs', 'pivot', 'roller', 'handle']);
-  assert.match(leg.lines.join(' '), /Pegs: a plate on each, clips on\. Pivot: knee lines up here\. Roller: just above ankles or heels\./);
+  assert.match(leg.lines.join(' '), /Pegs: a plate on each, clips on\. Pivot: knee lines up here\. Lower roller: extensions\. Upper roller: curls\./);
   const ez = gearFor('ez-bar');
   assert.match(ez.lines[0], /^Outer bends: the wider grip/);
   assert.match(gearDescribe(ez), /Named: outer bends, inner bends, plates, clip/);

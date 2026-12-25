@@ -205,9 +205,9 @@ export function positionsCard() {
     P.push(...mini(pose, { box: { x: 6, y: 112, w: 188, h: 70 }, k: 0.5, from: [100, FLOOR], to: [58, 178], kit: (j) => curl.kit(j, 'start'), hold: (j) => curl.hold(j, 'start'), n: 'B', say: 'Curl: face down' }));
   }
   const words = (x, y, lines) => lines.map((s, i) => txt([x, y + i * 12], s, { size: 10, c: 'text', anchor: 'start' }));
-  P.push(...words(14, 66, ['back pad up,', 'roller on the', 'front of your', 'shins']));
+  P.push(...words(14, 66, ['at the high', 'end, roller', 'in front of', 'your shins']));
   // r7: the curl's roller sits just above the heels (on the lower calf), as the leg curl's cards say
-  P.push(...words(114, 134, ['pads flat,', 'roller just', 'above your', 'heels']));
+  P.push(...words(114, 134, ['head low,', 'roller just', 'above your', 'heels']));
   return P;
 }
 

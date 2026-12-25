@@ -17,7 +17,9 @@ import { SHEETS, SOURCES, WAITING } from '../../src/strength/technique-sheets/in
 import { LISTS } from '../../src/strength/technique-sheets/sources/index.js';
 import { arm, dumbbell } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
-import { misses, gaps, moments } from './technique-truth.js';
+import { misses, gaps, moments, benchMisses, padsOf } from './technique-truth.js';
+import { BENCHES } from '../../src/strength/technique-sheets/benches.js';
+import { BACK_NOTCHES, SEAT_NOTCHES } from '../../src/strength/gear-draw.js';
 import { MEASURES, picture, handleOf } from './technique-measure.js';
 import { RIGHT } from './technique-right.js';
 
@@ -91,6 +93,33 @@ test('the muscles a sheet maps are the ones the week counts', () => {
     for (const m of ex.muscles) assert.ok(s.map.main.includes(m), `${s.id}: the week counts ${m} as main, the sheet does not`);
     for (const m of ex.also) assert.ok([...s.map.main, ...s.map.helpers].includes(m), `${s.id}: the week counts ${m} as a helper, the sheet does not`);
     for (const m of [...s.map.main, ...s.map.helpers, ...s.map.steady]) assert.ok(MUSCLES.includes(m), `${s.id}: muscle ${m}`);
+  }
+});
+
+// ---- the bench stands as it really does ------------------------------------------------------
+
+test('every lift drawn on the bench says how it is set, on notches the bench has', () => {
+  for (const [id, b] of Object.entries(BENCHES)) {
+    assert.ok(MOVES[id], id);
+    assert.ok(BACK_NOTCHES.includes(b.back) && SEAT_NOTCHES.includes(b.seat), `${id}: ${b.back} and ${b.seat} are notches`);
+  }
+  // hip thrusts and the ready position of a bar on the bench use it as a box, not a bed
+  const box = ['db-hip-thrust', 'ez-hip-thrust'];
+  const on = Object.values(MOVES).filter((m) => padsOf(m, 'start').length).map((m) => m.id);
+  assert.deepEqual(on.filter((id) => !BENCHES[id] && !box.includes(id)), [], 'drawn on a bench, no setting in benches.js');
+});
+
+test('with the leg attachment on, both lifts share one slope, high end at the lever: flat, upright and head-high all miss', () => {
+  // Dec 24: the leg curl was drawn on a flat bench and the leg extension against an upright back pad, which that bench cannot do
+  for (const id of ['leg-curl', 'leg-extension']) {
+    const on = (kit) => benchMisses({ ...MOVES[id], kit: () => kit }, SHEETS[id]).filter((m) => m.check !== 'bench words').map((m) => m.check);
+    const ramp = (rise) => [{ k: 'cap', a: [10, 150], b: [40, 150 - 30 * rise], w: 5, c: 'panel' }, { k: 'cap', a: [44, 150 - 34 * rise], b: [124, 150 - 114 * rise], w: 5, c: 'panel' }];
+    const tan15 = Math.tan(Math.PI / 12);
+    assert.deepEqual(on(ramp(tan15)), [], `${id}: the slope passes`);
+    assert.deepEqual(on(ramp(-tan15)), ['bench ends'], `${id}: head high fails`);
+    assert.deepEqual(on(ramp(0)), ['bench slope'], `${id}: flat fails`);
+    assert.deepEqual(on([]), ['bench slope'], `${id}: no bench fails`);
+    assert.deepEqual(benchMisses(MOVES[id], SHEETS[id]).filter((m) => m.check === 'bench words'), [], `${id}: the words give both notches`);
   }
 });
 

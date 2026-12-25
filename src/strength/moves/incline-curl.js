@@ -32,7 +32,7 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 60°. Sit, dumbbells on thighs, lie back, head on the pad.',
+  setup: 'Back pad at 60°, seat one notch up (10°). Sit, dumbbells on thighs, lie back, head on the pad.',
   depth: 'curl until the dumbbells reach your shoulders',
   up: 'curl both arms together to your shoulders. The elbows keep pointing at the floor.',
   down: 'lower slowly until your arms hang straight. Stop the set while you could still do 2-3 more good reps.',
