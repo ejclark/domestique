@@ -46,7 +46,7 @@ const SIZES = [desk(1000, 700), desk(1280, 744), desk(1512, 860), desk(1920, 120
 /** What is wrong with a look, in words; [] when nothing is. */
 export const faults = (v) => [
   ...(/^(set|rest)/.test(v.screen) && v.words.length > MOST_WORDS ? [`${v.words.length} words: ${v.words.join(' ')}`] : []),
-  ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
+  ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !(/finished/.test(v.screen) && /press/i.test(v.lift)) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > STEP_WORDS) ? [`steps: ${v.steps.join(', ')}`] : []),
   ...(v.buttons.length && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
   ...(v.lines > 1 ? [`${v.lines} lines of teaching at once`] : []),

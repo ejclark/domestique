@@ -27,6 +27,9 @@ and is across the room from the screen. And a set nobody finished ran on for an 
   and unanswered the count on the screen stands, where it went past the plan, less six seconds to put the weight down. Two past the top is a step up. Not on a lift new to them, one kept light, bodyweight, a "go easy" day, or the first workout after two weeks away.
 - A lift new to them is asked for its count on set 1 instead, and that set finds its weight the same day.
 - Every set under the range starts a step lighter next time; a step up needs half the lift's sets. Swapped-in small lifts start at 5 lb.
+- A new weight that ends within two reps of the range gets one more go. A step of an eighth or more on a small lift or the triceps waits for
+  the top twice running (`last: 'again'`). In the made-up season raises that came back went from 15% to 5%, and the end weights stayed (41 to 42% heavier).
+- On lifts face up or face down the count is spoken, every rep (`out-of-sight.js`): the screen can't be seen from there.
 - The coach is direct and dry: the number, the next thing, safety. A weight, a cue and an effort are said once, and nothing at the half minute.
 - The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.
 - Six minutes past what the set or rest takes, with no tap and no word to the coach, the workout stands still (`view().still`): said once, carry on or finish.

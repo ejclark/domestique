@@ -87,13 +87,13 @@ function placeOf(j, risk) {
 
 /**
  * @param {{ex: string, wrong: string|null, right: string, why: string, risk: string|null}} lesson index.js
- * @param {{lead?: boolean, from?: string|null, cut?: number, way?: 'mend'|'right'|'contrast'}} [o] lead: the way in from standing first; from: the way over from the lift just finished, in its place (passage.js); cut: sent away at this second
+ * @param {{lead?: boolean, from?: string|null, cut?: number, way?: 'mend'|'right'|'contrast'}} [o] lead: the way in from standing first; from: the way over from the lift just finished, in its place (passage.js); down: steps of sitting up already done as it begins (put-down.js); cut: sent away at this second
  */
-export function lessonFilm(lesson, { lead = false, from = null, cut = Infinity, way = 'mend' } = {}) {
+export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut = Infinity, way = 'mend' } = {}) {
   const { ex, right, why, risk, look: eye } = lesson;
   const move = moveFor(ex);
   if (!move) return null;
-  const intro = from || lead ? filmOf(ex, { lead, from }) : null;
+  const intro = from || lead ? filmOf(ex, { lead, from, down }) : null;
   const inSec = intro?.sec || STAND_SEC;
   const spot = (j, part) => ({ k: 'circle', at: toCard(move, placeOf(j, part)) });
   const tw = lesson.wrong && way !== 'right' ? wrongAt(move) : null;
@@ -152,7 +152,7 @@ export function lessonFilm(lesson, { lead = false, from = null, cut = Infinity, 
     step: (s) => (s < inSec ? -1 : 0),
     line: (s) => { const g = segAt(s); return s < inSec || (g?.tone === 'wrong' && s < g.t0 + (g.t1 - g.t0) * WORDS_AT) ? null : g?.tone ? { text: line[g.tone], tone: g.tone } : g ? null : { text: right, tone: 'right' }; },
     pose: (s) => { const g = segAt(s); if (!g) return { from: rep(s), to: rep(s), u: 0 }; const ends = (v) => (g.kind === 'rep' ? v : ['start', 'mistake', tw][v]); return { from: ends(g.a), to: ends(g.b), u: ease((s - g.t0) / (g.t1 - g.t0 || 1)) }; },
-    without: (s) => (s >= sec ? filmOf(ex) : lessonFilm(lesson, { lead, from, way, cut: s })),
+    without: (s) => (s >= sec ? filmOf(ex) : lessonFilm(lesson, { lead, from, down, way, cut: s })),
     joints: (s) => { if (s < inSec && intro) return intro.joints(s); const g = segAt(s); return g?.kind === 'way' ? wayFrame(bad, through(g, s)).j : jointsOf(move, rep(s)); },
     box: (s) => (s < inSec && intro ? intro.box(s) : box.split(' ').map(Number)),
     svg: (s) => {
@@ -178,6 +178,6 @@ function home(segs, { bad, tw, slow, cut }) {
 }
 
 /** The film there is time for: with the way in when it fits, else the lesson alone, else null (the page then makes the rest long enough). @param {object} lesson @param {{first: boolean, room: number, from?: string|null}} o */
-export function lessonFor(lesson, { first, room, from = null, way = 'mend' }) {
-  return [...(from ? [{ from }] : []), ...(first ? [{ lead: true }] : []), {}].map((o) => [o, lessonFilm(lesson, { ...o, way })]).find(([o, f]) => f && (!o.from || f.over) && f.sec <= room - REPS_AFTER_SEC)?.[1] ?? null;
+export function lessonFor(lesson, { first, room, from = null, down = 0, way = 'mend' }) {
+  return [...(from ? [{ from, down }] : []), ...(first ? [{ lead: true }] : []), {}].map((o) => [o, lessonFilm(lesson, { ...o, way })]).find(([o, f]) => f && (!o.from || f.over) && f.sec <= room - REPS_AFTER_SEC)?.[1] ?? null;
 }

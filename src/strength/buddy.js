@@ -14,7 +14,8 @@ import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, FOLLOW_LINE } from './out-of-sight.js';
-import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn } from './heard.js';
+import { putsDown, DOWN_FIRST } from './put-down.js';
+import { parseHeard, isFeedback, isFeedbackEnd, startsLight, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
 import { speechMs } from '../director.js';
@@ -29,6 +30,7 @@ import { finds } from './next-load.js';
 import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
+import { Deaf } from './deaf.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -52,6 +54,8 @@ export const LONG_SET_MS = 180000;
 export const SHORT_NUDGE_MS = 75000;
 /** After the coach's own question, a bare answer needs no name for this long: a phone call can hold a stray "two", so not longer. */
 export const ANSWER_MS = 8000;
+/** "End the workout here?" waits this long for a bare yes. */
+const ENDING_MS = 30000;
 /** After the workout, quiet for this long closes the microphone. */
 export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
@@ -91,6 +95,7 @@ export class Buddy {
     this.calledAt = -Infinity; // by name alone: what comes next is for the coach
     this.canHear = false;
     this.wasDeaf = false;
+    this.deaf = new Deaf(); // on, and hearing nothing
     this.hint = ''; // the words we last told them to say: just those are an answer, not our echo
     this.turn = null; // what they're saying: { kind: 'talk'|'feedback', texts, at, noted, applied }
     this.wordsAt = -Infinity;
@@ -109,6 +114,8 @@ export class Buddy {
     this.setAt = 0;
     this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
     this.confirm = null;
+    this.ending = 0; // "End the workout here?" was asked then
+    this.lastSaid = null; // the kind of number they gave last ('reps', 'rir', 'weight', 'used'), for "I mean ten"
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
@@ -192,7 +199,7 @@ export class Buddy {
     if (s.phase === 'set') {
       this.events([{ type: 'go', step: s.step }]);
       this.queue = [];
-      return this.cue(() => `${W.againLine(s.step, this.kit, this.guide(s.step, false))} Say done.`);
+      return this.cue(() => `${W.againLine(s.step, this.kit, this.guide(s.step, false))} ${this.sayDone()}`);
     }
     this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
     this.rest.gate = true; // the microphone isn't open yet; if it never opens, mic() lets the clock run
@@ -235,8 +242,8 @@ export class Buddy {
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
       const cue = this.guide(step, false); // null: the lift's own form cue
       const go = this.counting() ? '' : 'Go.'; // the figure's 3, 2, 1 says go
-      const follow = this.follows(step);
-      if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ' Say done.'}${follow}`);
+      const follow = this.follows(step) + (step.open && this.counting() && putsDown(step.ex) ? ` ${DOWN_FIRST}` : '');
+      if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ` ${this.sayDone()}`}${follow}`);
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
       this.over();
@@ -276,8 +283,12 @@ export class Buddy {
     } else if (ev.type === 'still') {
       this.queue = [];
       this.answer = null;
-      if (this.rest) this.rest.gate = this.canHear; // whoever comes back says when
-      if (!this.paused) this.cue(() => W.STILL_LINE);
+      if (this.rest && !ev.asked) this.rest.gate = this.canHear; // whoever comes back says when
+      if (ev.asked) this.reply(W.PAUSED_LINE);
+      else if (!this.paused) this.cue(() => W.STILL_LINE);
+    } else if (ev.type === 'on') {
+      Object.assign(this, { queue: [], setAt: t, nudged: false });
+      this.reply('Carrying on.', { passing: true });
     } else if (ev.type === 'back') {
       this.queue = [];
       Object.assign(this, { setAt: t, nudged: false, wantReps: false });
@@ -328,22 +339,33 @@ export class Buddy {
     if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
     this.hurried = true;
-    this.confirm = () => { this.settled(); };
+    this.confirm = () => { this.settled(true); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
     this.quickBy = this.now() + 2 * BREATH_MS;
     this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.session.quick, open: () => this.session.quick });
   }
 
   /** Answered, by voice or on the screen, or let go by: a number is what was left in the tank again. */
-  settled() {
-    this.session.sure();
+  settled(yes = false) {
+    this.session.sure(yes);
     this.hurried = this.wantReps = false;
     this.confirm = null;
   }
 
+  /** Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. */
+  leftAt() {
+    const { got, log } = this.session;
+    const row = log.at(-1);
+    this.settled();
+    if (!got || got * 2 >= row.reps) return;
+    Object.assign(row, { reps: got, byCount: true });
+    this.log.sets(log);
+    this.reply(`I'll put ${got}.`, { passing: true });
+  }
+
   /** "Ready" with rest still to run, before a lift that waits for them: set up, not rested. Said again, it starts. @returns {boolean} handled */
   setUp() {
-    const left = this.session.view(this.now()).restLeftSec;
+    const left = this.session.view(this.now()).toGoSec;
     if (this.session.phase !== 'rest' || !this.rest?.gate || left <= HOLD_SEC) return false;
     this.rest.gate = false;
     this.session.times.ready = this.now(); // kept with the set to come, as when "ready" starts it
@@ -353,13 +375,36 @@ export class Buddy {
 
   /** The microphone opened or failed (talk-listen.js states). @param {string} s */
   mic(s) {
-    this.canHear = s === 'listening' || (this.canHear && s === 'offline');
+    this.deaf.mic(s, this.now());
+    this.canHear = !this.deaf.why && (s === 'listening' || (this.canHear && s === 'offline'));
     if (s === 'listening') return;
     if (['blocked', 'no-mic', 'unsupported'].includes(s)) {
       if (this.rest) this.rest.gate = false; // nobody can say ready to a dead microphone
       if (!this.wasDeaf && this.mode === 'lift') this.cue(() => W.DEAF_LINE);
       this.wasDeaf = true;
     }
+  }
+
+  /** A word came in, whoever's: the microphone works. */
+  hearsAgain() {
+    if (this.deaf.why) this.canHear = true;
+    this.deaf.heard();
+  }
+
+  /** On, and hearing nothing: said once, and nothing waits for a word any more. */
+  listensInVain(t, speaking) {
+    const was = this.deaf.why;
+    const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' });
+    if (was && !this.deaf.why) this.canHear = true;
+    if (!this.deaf.why) return;
+    this.canHear = false;
+    if (this.rest) this.rest.gate = false;
+    if (line) this.reply(line, { passing: true });
+  }
+
+  /** What ends a set, for who can be heard and who can't. */
+  sayDone() {
+    return this.deaf.why ? 'Press Done.' : 'Say done.';
   }
 
   /* ---------- listening ---------- */
@@ -371,6 +416,7 @@ export class Buddy {
 
   /** Words coming in, not finished yet: their voice wins, so the buddy stops. @param {string} text */
   words(text) {
+    this.hearsAgain();
     const over = this.voice.active();
     const mine = this.echo.strip(text, { over });
     if (!mine || !isDialogue(mine)) return;
@@ -427,6 +473,7 @@ export class Buddy {
    */
   heard(text, confidence, over = false) {
     if (this.mode === 'off') return;
+    this.hearsAgain();
     const t = this.now();
     this.partial = null;
     let mine = this.unheard(this.echo.strip(text, { over }) || ((over && (this.answers(text) || this.early(text, t))) || (this.limits.open && plainAnswer(text, this.limits.open)) || (this.hint && normal(text) === normal(this.hint)) ? text : ''), t);
@@ -521,9 +568,11 @@ export class Buddy {
   /** Only an answer, just after the coach's own question: "two", "about three left", "yes". On a call it would come with more around it. */
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
-    if (this.checking && startsLight(text)) return true;
-    if (t - this.askedAt > ANSWER_MS || normal(text).split(' ').length > 4) return false;
-    if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text);
+    if (this.checking && !this.hurt?.open && (startsLight(text) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
+    if (normal(text).split(' ').length > 4) return false;
+    if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
+    if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
+    if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;
     const cmd = parseHeard(text);
     if (this.wantReps && !this.askedCount) return ['yes', 'no'].includes(cmd?.type); // a stray number may say how hard it was, never how many: that takes a "no" first
@@ -735,11 +784,18 @@ export class Buddy {
     this.voice.say(text);
   }
 
+  /** A side or the whole set is counted through: what to do with the weights now (out-of-sight.js sayAfter), once the number has been said. */
+  after(lines) {
+    if (this.mode === 'off' || this.hush || this.paused) return;
+    const { i } = this.session;
+    for (const text of lines) this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
+  }
+
   /** The count is through and nobody has said done. */
   countedOut() {
-    if (this.nudged || this.now() - this.wordsAt < 5000) return;
+    if (this.nudged || this.session.stillFrom !== null || this.now() - this.wordsAt < 5000) return;
     this.nudged = true;
-    this.reply(`That's ${this.session.step.reps}. ${this.saidDone ? 'Through?' : 'Say done.'}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
+    this.reply(`That's ${this.session.step.reps}. ${this.saidDone && !this.deaf.why ? 'Through?' : this.sayDone()}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
 
   speak(item, urgent = false) {
@@ -757,8 +813,8 @@ export class Buddy {
   /** Ask how it went, or open an easy subject, when it's time. */
   start(t) {
     const r = this.rest;
-    if (!r || this.hush || this.paused || this.hurt?.open || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
-    if (this.hurried && t >= this.quickBy && t - this.wordsAt > 3000) this.settled(); // no answer: the count stands
+    if (!r || this.hush || this.paused || this.hurt?.open || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
+    if (this.hurried && t >= this.quickBy && t - this.wordsAt > 3000) this.leftAt(); // no answer
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
@@ -785,6 +841,7 @@ export class Buddy {
     const t = this.now();
     const speaking = this.voice.active();
     if (!speaking) this.saying = null;
+    if (this.mode === 'lift') this.listensInVain(t, speaking);
     if (this.partial && t - this.wordsAt >= PARTIAL_MS) {
       const { text, over } = this.partial;
       this.heard(text, null, over);
@@ -796,17 +853,17 @@ export class Buddy {
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
-    this.keepClock(t, speaking);
+    if (!this.session.asked) this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
       this.nudged = true;
-      this.reply('Still going? Say done.', { passing: true });
+      this.reply(`Still going? ${this.sayDone()}`, { passing: true });
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
       const q = this.queue.shift();
       if (q) return this.speak({ ...q, text: q.line().replace(/\s+/g, ' ').trim() });
     }
-    if (this.idle(t)) this.close(t);
+    if (this.idle(t) && !this.session.asked) this.close(t);
     else {
       if (this.rest) this.rest.quietAt = null;
       if (!this.leaving) this.wrapAt = t;
@@ -829,7 +886,7 @@ export class Buddy {
     }
     const busy = this.talking(t) || this.asking || (speaking && this.saying?.kind !== 'cue') || this.queue.some((q) => q.kind !== 'cue');
     const waiting = r.gate; // for as long as it takes: a set that starts to an empty room is a wrong set
-    const low = this.session.view(t).restLeftSec <= HOLD_SEC;
+    const low = this.session.view(t).toGoSec <= HOLD_SEC;
     if (low && (busy || waiting)) r.held += t - r.heldAt;
     r.heldAt = t;
     r.waiting = Boolean(this.paused || (low && (waiting || busy)));
@@ -907,6 +964,7 @@ export class Buddy {
       words: f ? wordsIn([this.turn.before, ...this.turn.texts].filter(Boolean).join(' ')) : 0,
       heard: f ? this.turn.texts.at(-1) : this.last.heard,
       heardAt: this.last.heardAt ?? null, // a line that counted
+      deaf: this.deaf.why,
       first: this.session.phase === 'ready',
       said: this.last.said,
       saidIsNewer: this.last.saidIsNewer,

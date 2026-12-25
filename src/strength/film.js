@@ -44,13 +44,15 @@ function pointsOf(ex, move, core) {
  *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
  * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC } = {}) {
-  const pass = from && passage(from, ex);
+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0 } = {}) {
+  const pass = from && passage(from, ex, down);
   if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2 }));
   const move = moveFor(ex);
   if (!move) return null;
-  const way = lead && viewOf(move, 'start') !== 'front' ? fromStart(move) : null; // a rep seen from the front starts there: turning the camera would be a cut
-  const n = way ? wayIn(way).length - 1 : 0;
+  const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
+  const way = back ? move : lead && viewOf(move, 'start') !== 'front' ? fromStart(move) : null; // a rep seen from the front starts there: turning the camera would be a cut
+  const keys = way ? wayIn(way).length - 1 : 0;
+  const n = back || keys;
   const inSec = way ? stand + n * STEP_S : 0;
   const legs = []; // the slow rep: { t0, t1, a, b } moving, then a look until t2
   let t = inSec;
@@ -74,14 +76,14 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   /** Along the way in: every key passed without coming to a stop. */
   const wayAt = (s) => {
     const x = clamp((s - stand) / (n * STEP_S)) * n;
-    const i = Math.min(Math.floor(x), n - 1);
-    return i + lerp(x - i, ease(x - i), 0.6);
+    const i = Math.max(0, Math.min(Math.floor(x), n - 1));
+    return keys - n + i + lerp(x - i, ease(x - i), 0.6);
   };
   const rep = repBox(move).split(' ').map(Number);
-  /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps. */
-  const box = (s) => (way ? wayBox(move).map((v, k) => lerp(v, rep[k], ease(s / inSec))) : rep).map((v) => v.toFixed(2)).join(' ');
+  /** The camera: near enough for the whole way in, then slowly up to the rep. It never jumps, and waits for a leg that swings out. */
+  const box = (s) => (way ? (back ? [0, 0, PIC, PIC] : wayBox(move)).map((v, k) => lerp(v, rep[k], ease(back ? 2 * (s / inSec) - 1 : s / inSec))) : rep).map((v) => v.toFixed(2)).join(' ');
   return {
-    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down }),
     step: (s) => legAt(s)?.step ?? -1,
     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),
@@ -121,9 +123,9 @@ export function repShown({ sec, rep }, { skip }, reps, t) {
 }
 
 /** The film there is time for before a set. A rest too short for the way in goes without it; one too short for every guideline shows the one that matters most. The rest is never made longer for it. @param {{level: number, hidden?: boolean, room: number}} o */
-export function filmFor(ex, { level, hidden = false, room, from = null }) {
+export function filmFor(ex, { level, hidden = false, room, from = null, down = 0 }) {
   const full = level === 3 || hidden ? null : level === 1 ? 'all' : 'core';
-  const own = full ? [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}] : [{}];
-  const over = from ? [{ from, teach: full }, { from, teach: full && 'core' }, { from }] : [];
+  const own = full ? [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}] : [...(down && !from ? [{ down }] : []), {}];
+  const over = from ? [{ from, teach: full, down }, { from, teach: full && 'core', down }, { from, down }] : [];
   return [...over, ...own].map((o) => filmOf(ex, o)).find((f, k) => !f || (f.sec === 0 || f.sec <= room - REPS_AFTER_SEC) && (k >= over.length || f.over)) ?? null;
 }

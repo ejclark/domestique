@@ -273,7 +273,7 @@ export function liveView(v) {
     if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
-      screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
+      screen: 'rest', progress, left, label: v.toGoSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.toGoSec <= SOON_SEC, clock: clock(v.restLeftSec),
       why: restWhy(v.restSec, { warm: s.kind === 'warmup', pair: Boolean(s.pair) }),
       next: `Next: ${nextSetText(n)}`,
       ask, more: 'More rest', skip: 'Skip rest',

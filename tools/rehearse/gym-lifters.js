@@ -120,9 +120,10 @@ export async function live(o) {
         g.place = place;
         g.since = r.now();
         g.did = {};
-        const again = screen === 'set' && ((g.back && g.wasIn === 'set') || (was === 'still' && g.sets.at(-1)?.lift === text('exercise'))); // the same set, from the top
+        const again = screen === 'set' && ((g.back && g.wasIn === 'set') || (was === 'still' && g.sets.at(-1)?.lift === text('exercise'))); // the same set
+        const on = again && g.held && !g.held.on && r.now() - g.held.back < 15000; // after a pause it goes on from its rep
         if (again) Object.assign(g, { first: null, doneAt: null, secondSide: false, setName: /(warm-up|set) \d+ of \d+/i.exec(label())?.[0] ?? g.setName });
-        if (again) note('LIFTER', 'I do the set again from the start');
+        if (again) note('LIFTER', on ? 'I go on with the set' : 'I do the set again from the start');
         if (screen === 'set' && !again) {
           if (was === 'set') note('OOPS', 'the next set came straight after the last, with no rest');
           g.k += 1;
@@ -174,7 +175,7 @@ export async function live(o) {
       if (g.held.on && r.now() - g.held.at > 60000) { g.held.on = false; g.held.back = r.now(); say('coach, carry on'); note('LIFTER', `back from my pause: the screen was “${g.held.was}” and is “${label() || text('clock')}”`); g.since += r.now() - g.held.at; if (g.first) g.first += r.now() - g.held.at; }
       if (g.held.on) continue;
     }
-    if (p.pauses?.[at] && s >= p.pauses[at] && !g.did.pause) { g.did.pause = r.now(); g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('coach, pause'); continue; }
+    if (p.pauses?.[at] && s >= p.pauses[at] && !(window.gymPaused ??= new Set()).has(at)) { window.gymPaused.add(at); g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('coach, pause'); continue; }
     const b = p.breaks[at];
     if (b && s >= b.at && !g.broke[at]) { g.broke[at] = true; note('ROOM', b.what === 'sleep' ? `the laptop goes to sleep for ${b.sec} s` : b.what === 'offline' ? `the internet is gone for ${b.sec} s` : 'the page is opened again'); return out({ breaks: b }); }
     if (g.offTill && r.now() > g.offTill) { g.offTill = 0; window.gymOffline = false; note('ROOM', 'the internet is back'); }
@@ -230,7 +231,7 @@ export async function live(o) {
       const t = (r.now() - g.first) / 1000;
       const doneReps = g.pace ? t / g.pace - (did.sides > 1 && t / g.pace > did.did ? p.getIn / g.pace : 0) : null;
       if (did.sides > 1 && /now the/i.test(v)) g.secondSide = true;
-      const over = g.pace ? doneReps >= need : /that's \d/i.test(v) ? true : !/count with me/i.test(v) ? false : counted >= did.did && (did.sides === 1 || g.secondSide);
+      const over = g.pace ? doneReps >= need : /that's \d|weights to your chest|knees up/i.test(v) ? true : !/count with me/i.test(v) ? false : counted >= did.did && (did.sides === 1 || g.secondSide);
       if (over && g.doneAt == null) { g.doneAt = r.now(); g.secondSide = false; note('LIFTER', `last rep: ${did.did}${did.sides > 1 ? ' a side' : ''} done${did.did !== did.asked ? `, not ${did.asked}` : ''}${/count with me/i.test(v) ? ` (the screen counts ${counted})` : ''}`); }
       if (g.doneAt != null && r.now() - g.doneAt >= p.down * 1000) {
         const odd = p.tells && did.did !== did.asked;
