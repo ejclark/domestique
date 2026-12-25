@@ -3,6 +3,7 @@
  * An elbow only opens and shuts, so the forearm's way comes from the upper arm's: how far it hangs ahead and wide, and how it is
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
+import { handle, meets } from './where.js';
 import { add, sub, mul, dot, mix, rad, clamp, smooth, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
 import { pads, BENCH } from '../bench.js';
 import { solve } from '../rig.js';
@@ -118,7 +119,7 @@ export function barCurl(rig, pose, { ahead, bend, wide = 5, over = false, ...mor
 export function underfoot({ x = -0.075, out = 0.115 } = {}) {
   const shoe = (s) => [out + 0.062, out - 0.045].map((z) => [x, 0.007, sign(s) * z]);
   return [
-    ...SIDES.map((s) => ({ kind: 'towel', at: ({ grip }) => ({ at: grip[s].at, axis: grip[s].axis, long: 0.125, r: 0.0145 }) })),
-    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...shoe('L'), ...shoe('R').reverse(), R.at], slack: 1.6 }) },
+    ...SIDES.flatMap((s) => handle(s, shoe(s)[0])),
+    { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [meets(L, shoe('L')[0]), ...shoe('L'), ...shoe('R').reverse(), meets(R, shoe('R')[0])], slack: 1.6 }) },
   ];
 }

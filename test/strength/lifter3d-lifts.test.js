@@ -11,6 +11,7 @@ import { LIFTS, FILES, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
 import { waysOf, headUp } from '../../src/lifter3d/lifts/ways.js';
+import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -87,4 +88,12 @@ test('a lifter who lies down is never shown upside down: from every camera his h
     if (lies && !(headUp(way, s) > -0.12)) bad.push(`${id} from ${name}${wrong ? ', the mistake' : ''}: ${headUp(way, s).toFixed(2)}`);
   }
   assert.deepEqual([...new Set(bad)], []); assert.ok(headUp([0.5, 0.866, 0.0001], perform(LIFTS['db-bench'], body).by(0)) < -0.5, 'from behind his head he is upside down');
+});
+
+test('flat on his back, his seat rests as well as his upper back: neither hangs a centimetre in the air', () => {
+  const low = (bones, s, wide) => Math.min(...skinOf(body, bones).at(s).filter((p) => Math.abs(p[2]) < wide).map((p) => p[1]));
+  for (const id of ['db-bench', 'close-press', 'skull-crusher', 'floor-press', 'ez-floor-press']) for (const k of [0, 1]) {
+    const lift = LIFTS[id], s = perform(lift, body).by(k), on = lift.rest[0].from[1];
+    for (const [part, bones] of [['seat', /root|pelvis|upperleg01/], ['upper back', /spine0[12]/]]) assert.ok(low(bones, s, 0.13) - on < 0.01, `${id} at ${k}: his ${part} is ${((low(bones, s, 0.13) - on) * 100).toFixed(1)} cm up`);
+  }
 });

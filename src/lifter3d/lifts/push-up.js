@@ -1,12 +1,12 @@
 /** Push-up: one straight line from heels to head turns about the toes; the elbows go back at about 45 degrees and the chest stops a fist above the floor. */
 import { SIDES, sign, way, reachTo, openHand, onBall, hipsAt, facing, mix, rad, clamp } from './kit.js';
 import { braced } from './family-presses.js';
+import { FLAT } from './family-pulls.js';
 import { fingers } from './hands.js';
 
-const TOP = 71.7, LOW = 86.8; // the line's tip from upright at straight arms and at the bottom, degrees
+const TOP = 72.5, LOW = 86.8; // the line's tip from upright at straight arms and at the bottom, degrees
 const LEG = 0.8638; // hip to ankle with the knees a hair off locked
-const HAND = { x: -1.337, y: 0.045, out: 0.255 };
-const PALM = { bend: [2, 10, 8], near: 0.55, thumb: -0.4 };
+const HAND = { x: -1.337, y: 0.034, out: 0.255 };
 export default {
   id: 'push-up', starts: 'top', still: ['feet'],
   beat: { down: 2.1, turn: 0.2, up: 1.25, top: 0.45 },
@@ -19,12 +19,12 @@ export default {
     for (const s of SIDES) {
       const foot = onBall(s, 0, 0.1, mix(66, 74, k), { toes: 2 });
       legs[s] = { ...foot, pole: [d[1] * -1, d[0], sign(s) * 0.05] };
-      arms[s] = { ...reachTo([HAND.x, HAND.y, sign(s) * HAND.out], way(s, -0.7, 0.35, 0.72)), ...openHand(way(s, 1, 0.05, 0.06), way(s, 0.05, -1, 0), 0.05) };
+      arms[s] = { ...reachTo([HAND.x, HAND.y, sign(s) * HAND.out], way(s, -0.7, 0.35, 0.72)), ...openHand(way(s, 1, 0.03, 0.06), way(s, -0.04, -1, 0), -0.09) };
     }
     const A = legs.L.ankle, pelvis = facing(-tip + 0.9 * give), hip = [A[0] + d[0] * LEG, A[1] + d[1] * LEG];
     return { hips: hipsAt(hip, pelvis), pelvis, chest: facing(-tip + 1.2 * push - 0.8 * fill), head: facing(-tip + 6 + 1.5 * push), blades: { back: mix(-6, 12, k), up: 1 - 2 * give }, legs, arms };
   },
-  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, PALM), solved),
+  hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, FLAT), solved),
   camera: {},
   sourced: [],
   ours: [
