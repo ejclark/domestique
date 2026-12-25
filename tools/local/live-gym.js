@@ -9,7 +9,7 @@
  *   freeze: 'top' | 'bottom' | 'first' | 'second' | 'wide' (elbows too far out) | a second in the clip, or false: run on
  *   lines: false | true | 'stay'   the line or angle to hold: none, each in its turn, or all of them all the time in the main view
  *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
- *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'dial' (its plates and its number are the weight's) or 'round', lb: 30
+ *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'dial' (its plates and its number are the weight's) or 'round', lb: 30 (the lift's own unless said)
  */
 import { makeStage, fit } from 'app/src/lifter3d/stage.js';
 import * as Body from 'app/src/lifter3d/body.js';
@@ -47,8 +47,8 @@ async function build() {
   W = innerWidth; H = innerHeight; c.width = W; c.height = H;
   stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
   const bells = now.bells ?? 'dial';
-  stage.set({ bells, lb: now.lb ?? 30 });
-  lift = await liftFor(spec.at.lift, body, stage, bells, now.lb ?? 30);
+  stage.set({ bells, lb: now.lb }); // unsaid: the lift's own
+  lift = await liftFor(spec.at.lift, body, stage, bells);
   ({ spots, main: base } = SPOTS[spec.at.lift] ?? PLAIN);
   holds = HOLD[spec.at.lift]?.show ?? [];
   const end = (t) => { const s = lift.solved(t); return [s, lift.gear(s, t)]; };
