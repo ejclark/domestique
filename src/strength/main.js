@@ -21,7 +21,7 @@ import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, cloc
 import { RepCount, LEAD, getInSec, figureSide } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
 import { putDown, putsDown } from './put-down.js';
-import { Pace, planSec } from './pace.js';
+import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
@@ -124,7 +124,7 @@ const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: sto
 function drawDoneBy() {
   if (run || $('pick').hidden || !vm) return;
   const steps = stepsFor(vm.workout, store.kit);
-  $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
+  $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps, ownPace(store.sessions)) * 1000)}.`;
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
 
@@ -191,7 +191,7 @@ function drawPick() {
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${DAYS[last.dayId]?.name ?? last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  $('last').textContent = last ? `Last: ${DAYS[last.dayId]?.name ?? last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min${last.spent ? ` (${last.spent.planned} planned)` : ''}`}.` : '';
   $('count').checked = store.data.count !== false;
   drawDoneBy();
   body.draw();
@@ -587,7 +587,7 @@ function begin(demo, picked = null, open = null) {
     const workout = hurt.workout; // an answer from a moment ago already counts
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
-    run.pace = new Pace(session.steps, now);
+    run.pace = new Pace(session.steps, now, ownPace(store.sessions));
     clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
@@ -1106,10 +1106,11 @@ function end() {
   clearInterval(run.timer);
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
+  if (!demo && run.pace) sum.spent = run.pace.spent();
   let kept = true;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
-    const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) };
+    const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);
@@ -1128,6 +1129,7 @@ function end() {
   const vm = summaryView(sum, { demo, kept });
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
+  $('sum-time').textContent = vm.time;
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));

@@ -13,8 +13,9 @@
  */
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
-import { planSec } from './pace.js';
+import { ownPace, planSec } from './pace.js';
 import { atOwnPace } from './teach.js';
+import { spentLine } from './summary.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
@@ -159,7 +160,8 @@ export function programView(s) {
   const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
   const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
-  const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now)) / 60); // the length the finish time is made of (pace.js), so the two always agree
+  const pace = ownPace(s.sessions);
+  const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now), pace) / 60); // the length the finish time is made of (pace.js), so the two always agree
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
   const w = s.short && !DAYS[pick].outside ? shortW : full;
@@ -306,7 +308,8 @@ export function summaryView(sum, { demo = false, kept = true } = {}) {
   return {
     screen: 'summary',
     title: `${sum.name} done`,
-    facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
+    facts: [`${sum.minutes} min`, ...(sum.spent?.planned ? [`${sum.spent.planned} min planned`] : []), `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
+    time: spentLine(sum),
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || 'Same weights next time, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
     saved: savedLine(sum, { demo, kept }),
@@ -410,6 +413,7 @@ export function toText(vm, { open = [] } = {}) {
   } else if (vm.screen === 'summary') {
     push(`# ${vm.title}`);
     push(vm.facts.join(' · '));
+    push(vm.time);
     push(vm.up);
     for (const l of vm.lifts) push(`- ${l.name}: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`);
     push(vm.saved);

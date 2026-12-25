@@ -245,7 +245,8 @@ const scenarios = [
     check(s.dayId === 'u4a' && s.setsDone === s.setsPlanned, `saved ${s.setsDone} of ${s.setsPlanned}`);
     const [row] = await l.rows();
     check(row.log.some((x) => x.ready), 'no set kept when they said ready');
-    return { sets: s.setsDone, minutes: s.minutes };
+    check(s.spent?.planned > 0 && s.spent.set.n > 5 && (await l.text('sum-facts')).includes(`${s.spent.planned} min planned`), `the plan is kept and shown beside the ${s.minutes} min: ${JSON.stringify(s.spent)}`);
+    return { sets: s.setsDone, minutes: s.minutes, planned: s.spent.planned };
   }),
   scenario('the other squat, by voice and back by tap', page, async (l) => {
     await l.open(at(4), held({ buddy: true, usual: { at: at(4), weights: {} }, lifts: { 'goblet-squat': { weight: 30, reps: 10, guess: false } }, sessions: ['u4a', 'l4a', 'u4b'].map((dayId, n) => ({ at: at(n + (n > 1), 1), dayId, setsDone: 12, setsPlanned: 12, minutes: 25, lifts: [] })).reverse() }));

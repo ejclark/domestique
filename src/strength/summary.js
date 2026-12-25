@@ -6,6 +6,21 @@ import { nextForWorkout } from './progression.js';
 import { nextText, weightText } from './words.js';
 import { wentPast } from './limits.js';
 
+/** Said when a workout ran this many minutes past its plan. */
+const OVER_MIN = 5;
+/**
+ * Where the extra time went, in minutes that add up to it: their pace in sets, rests and changes, and what was neither. '' when near the plan.
+ * @param {{minutes: number, spent?: ReturnType<import('./pace.js').Pace['spent']>}} sum
+ */
+export function spentLine({ minutes, spent }) {
+  const over = spent?.planned ? minutes - spent.planned : 0;
+  if (over < OVER_MIN) return '';
+  const stops = Math.min(over, Math.round(spent.stops / 60));
+  const of = [['slower sets', spent.set], ['longer rests', spent.rest], ['setting up the next lift', spent.change]].filter(([, k]) => k.n * k.each >= 60).map(([w]) => w);
+  const parts = [over - stops > 0 && of.length && `${over - stops} in ${of.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, stops > 0 && `${stops} in long stops`].filter(Boolean);
+  return `${over} min over the plan${parts.length ? `: ${parts.join(', ')}` : ''}.`;
+}
+
 /** "3 × 12, 12, 11 at 35 lb dumbbell" for one lift's logged sets. */
 function setsText(rows, ex) {
   const reps = rows.map((r) => r.reps).join(', ');
