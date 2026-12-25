@@ -12,6 +12,8 @@ import { BENCH, notched, pads, BACK_NOTCHES, SEAT_NOTCHES } from '../../src/lift
 import { LIMITS } from '../../src/lifter3d/rig.js';
 import { sub, len, turn } from '../../src/lifter3d/maths.js';
 import * as lessons from '../../src/lifter3d/lessons.js';
+import { makeBody } from '../../src/lifter3d/stage.js';
+import { statSync } from 'node:fs';
 
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20), low = undersides(body);
 const bench = (u, x, more) => settle(body.rig, onBench(u, x, more), (s) => low(s) - BENCH.top).solved;
@@ -110,4 +112,51 @@ test('the lessons stop on the mistake, end on right, and show red only on the mi
   const wrong = lessons.elbows.at(3.5), s = settle(body.rig, wrong.pose, (q) => low(q) - BENCH.top).solved;
   assert.ok(wrong.sore.show > 0.9 && s.joints.L.elbow[0] > s.joints.L.shoulder[0] - 0.05, 'elbows straight out from the shoulders');
   void lying;
+});
+
+// ---- what he wears and how he holds on, checked on the skin and cloth themselves ----
+const names = body.info.bones.map((b) => b.name), heads = body.info.bones.map((b) => b.head), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Where a point of the body is in a pose. */
+const put = (s, i) => { const o = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = body.how[i * 4 + k] / 255; if (!w) continue; const b = body.who[i * 4 + k], v = turn(s.bones[b].q, sub([body.pos[i * 3], body.pos[i * 3 + 1], body.pos[i * 3 + 2]], heads[b])); for (let a = 0; a < 3; a++) o[a] += (s.bones[b].p[a] + v[a]) * w; } return o; };
+const partTris = (name) => { let from = 0; for (const [n, c] of Object.entries(body.info.parts)) { if (n === name) return Array.from({ length: c / 3 }, (_, t) => [0, 1, 2].map((k) => body.index[from + t * 3 + k])); from += c; } return []; };
+const skinIds = [...new Set(partTris('skin').flat())], pointsOf = (bone) => { const b = names.indexOf(bone); return skinIds.filter((i) => { let w = 0; for (let k = 0; k < 4; k++) if (body.who[i * 4 + k] === b) w = body.how[i * 4 + k]; return w > 127; }); };
+
+test('count the fingers: four apart on the handle and a thumb under them, both hands, all through the rep', () => {
+  const parts = Object.fromEntries(['L', 'R'].map((d) => [d, [1, 2, 3, 4, 5].map((n) => [2, 3].map((k) => pointsOf(`finger${n}-${k}.${d}`)))])), palm = Object.fromEntries(['L', 'R'].map((d) => [d, pointsOf(`wrist.${d}`)]));
+  for (const k of [0, 0.25, 0.5, 0.75, 1]) for (const d of ['L', 'R']) {
+    const s = at(k), g = s.grip[d], on = (p) => { const v = sub(p, g.at), along = dot(v, g.axis); return { along, off: Math.sqrt(Math.max(dot(v, v) - along * along, 0)) }; }, inPalm = palm[d].map((i) => put(s, i));
+    const mids = parts[d].map((list, n) => {
+      const all = list.flat().map((i) => on(put(s, i))), near = Math.min(...all.map((p) => p.off));
+      assert.ok(near > 0.0105, `finger ${n + 1} ${d} goes ${((0.0145 - near) * 1000).toFixed(1)} mm into the handle`); assert.ok(near < 0.0175, `finger ${n + 1} ${d} stands off the handle: ${near}`);
+      const tip = list[1].map((i) => put(s, i)); for (const p of tip) for (const q of inPalm) assert.ok(len(sub(p, q)) > 0.002, `finger ${n + 1} ${d} touches the palm`);
+      const a = all.map((p) => p.along).sort((x, y) => x - y); assert.ok(a.at(-1) < 0.068 && a[0] > -0.068, `finger ${n + 1} ${d} is past the end of the handle`); return a[a.length >> 1];
+    });
+    for (let n = 1; n < 4; n++) assert.ok(mids[n + 1] - mids[n] > 0.017 && mids[n + 1] - mids[n] < 0.034, `${d}: finger ${n + 1} and ${n + 2} are ${((mids[n + 1] - mids[n]) * 1000).toFixed(0)} mm apart`);
+    const low = (list) => Math.min(...list.map((i) => dot(sub(put(s, i), g.at), turn(g.q, body.rig[d].hand.point)))), top = Math.max(...parts[d][0][1].map((i) => dot(sub(put(s, i), g.at), turn(g.q, body.rig[d].hand.point))));
+    for (let n = 1; n < 5; n++) assert.ok(low(parts[d][n][1]) > top - 0.012, `the thumb covers fingertip ${n + 1} ${d}`);
+  }
+});
+
+test('no skin comes through the shorts: pressing, sitting, lying back, legs together or astride', () => {
+  const cloth = [...partTris('shorts'), ...partTris('band')], { waist, hem } = body.info, near = skinIds.filter((i) => body.pos[i * 3 + 1] > hem - 0.02 && body.pos[i * 3 + 1] < waist + 0.02 && Math.abs(body.pos[i * 3]) < 0.26);
+  const tris = partTris('skin'), touching = new Map(near.map((i) => [i, tris.filter((t) => t.includes(i))])), clothIds = [...new Set(cloth.flat())];
+  /** Is there cloth over this skin point, looking straight out of it? */
+  const over = (P, Q, i) => { const n = touching.get(i).reduce((s, [a, b, c]) => { const x = cross(sub(P(b), P(a)), sub(P(c), P(a))); return s.map((v, k) => v + x[k]); }, [0, 0, 0]), l = len(n), d = n.map((v) => v / l), p = P(i);
+    for (const [a, b, c] of cloth) { const A = Q.get(a), t = sub(p, A); if (Math.abs(t[0]) > 0.12 || Math.abs(t[1]) > 0.12 || Math.abs(t[2]) > 0.12) continue; const e = sub(Q.get(b), A), f = sub(Q.get(c), A), h = cross(d, f), det = dot(e, h); if (Math.abs(det) < 1e-14) continue; const u = dot(t, h) / det; if (u < -1e-6 || u > 1 + 1e-6) continue; const q = cross(t, e), v = dot(d, q) / det; if (v < -1e-6 || u + v > 1 + 1e-6) continue; const far = dot(f, q) / det; if (far > 0 && far < 0.04) return true; } return false; };
+  const rest = (i) => [body.pos[i * 3], body.pos[i * 3 + 1], body.pos[i * 3 + 2]], covered = near.filter((i) => over(rest, new Map(clothIds.map((c) => [c, rest(c)])), i));
+  assert.ok(covered.length > 60, `only ${covered.length} points to check`);
+  for (const [name, s] of [['press top', at(0)], ['press bottom', at(1)], ...[0, 0.35, 0.7, 1].flatMap((u) => [[`sitting to lying ${u}`, bench(u, SEAT.x)], [`astride ${u}`, bench(u, SEAT.x + SEAT.tooFar)]])]) {
+    const memo = new Map(), P = (i) => { if (!memo.has(i)) memo.set(i, put(s, i)); return memo.get(i); }, Q = new Map(clothIds.map((c) => [c, put(s, c)])), bare = covered.filter((i) => !over(P, Q, i));
+    assert.equal(bare.length, 0, `${name}: ${bare.length} of ${covered.length} skin points show through, first at rest ${bare.slice(0, 2).map((i) => rest(i).map((v) => v.toFixed(3)))}`);
+  }
+});
+
+test('two flat shoes: soles on the floor, the same length and angle on each side', () => {
+  const made = makeBody(body), s = at(1); made.pose(s); const found = [];
+  made.group.updateMatrixWorld(true); for (const g of made.group.children.filter((c) => !c.isMesh)) { const P = []; g.traverse((m) => { if (!m.isMesh) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const e = m.matrixWorld.elements, [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)]; P.push([0, 1, 2].map((k) => e[k] * x + e[4 + k] * y + e[8 + k] * z + e[12 + k])); } }); found.push(P); }
+  assert.equal(found.length, 2);
+  const [a, b] = found.map((P) => { const lo = [0, 1, 2].map((k) => Math.min(...P.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...P.map((p) => p[k]))), flat = P.filter((p) => p[1] < lo[1] + 0.0004).map((p) => p[0]); return { lo, hi, long: hi[0] - lo[0], flat: Math.max(...flat) - Math.min(...flat) }; });
+  for (const f of [a, b]) { assert.ok(Math.abs(f.lo[1]) < 0.0015, `the sole is ${(f.lo[1] * 1000).toFixed(1)} mm off the floor`); assert.ok(f.flat > 0.24, `only ${f.flat} m of the sole is down`); }
+  assert.ok(Math.abs(a.long - b.long) < 0.001 && Math.abs(a.lo[0] - b.lo[0]) < 0.001, `${a.long} and ${b.long}`);
+  assert.ok(statSync(new URL('../../src/lifter3d/body/body.bin', import.meta.url)).size < 500_000, 'the body stays a small file');
 });

@@ -28,7 +28,7 @@ export function makeRig(bones) {
     const bar = unit(add(row, mul(point, dot(unit(sub(p, i)), point) * 1.2))); // a handle lies a little across the palm: high under the first finger, lower under the last
     return {
       arm: { u, f, n: unit(cross(u, f)), l1: len(sub(E, S)), l2: len(sub(W, E)) },
-      hand: { point, row, palm, bar, hold: add(mul(point, len(sub(mid, W)) * 0.95), add(mul(palm, 0.037), mul(bar, s === 'L' ? 0.016 : 0.002))) },
+      hand: { point, row, palm, bar, hold: add(mul(point, len(sub(mid, W)) * 0.95), add(mul(palm, 0.037), mul(bar, s === 'L' ? 0.014 : 0.004))) },
       leg: { u: unit(sub(K, H)), f: unit(sub(A, K)), n: [1, 0, 0], l1: len(sub(K, H)), l2: len(sub(A, K)) },
     };
   };
@@ -41,9 +41,9 @@ export function makeRig(bones) {
 
 /** The handle's radius, and how far skin gives where it is pressed on it, metres. */
 export const HANDLE = 0.0145, GIVE = 0.0008;
-/** The small sideways turn that brings a spread finger in beside the others. */
+/** The small sideways turn that lays a finger square across the handle beside the others; the first one stands a little off the middle, so a dark line shows between them. */
 function together(rig, s, n) {
-  const { point, palm, bar } = rig[s].hand, aim = unit(add(unit(square(point, bar)), mul(point, 0.6))), d = unit(square(sub(rig.head(`finger${n}-2.${s}`), rig.head(`finger${n}-1.${s}`)), palm));
+  const { point, palm, bar, row } = rig[s].hand, aim = unit(add(add(unit(square(point, bar)), mul(point, 0.6)), mul(row, n === 2 ? -0.15 : 0))), d = unit(square(sub(rig.head(`finger${n}-2.${s}`), rig.head(`finger${n}-1.${s}`)), palm));
   return slerp(NONE, swing(d, aim), 0.9);
 }
 /** How far each joint of a finger bends to lie on a handle, degrees: the three bends that leave its flesh nearest the handle all along, going in counted far worse than standing off. */
