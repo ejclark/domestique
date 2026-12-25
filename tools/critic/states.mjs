@@ -71,7 +71,7 @@ async function open(cdp, base, { device, now, saved = {}, path = 'strength.html'
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${now}'); ${seed} }${worldSource()};${deaf ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition;' : ''}` });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${looker})()` });
   await p.go(`${base}${path}`);
-  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 90000);
   await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
   return p;
 }
@@ -142,7 +142,7 @@ export const WALKS = [
     const line = 'bench press, 40';
     await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)}), rehearsal.run(1200)`);
     await snap('usual-hearing', 'The coach asked what you usually lift. You just said your bench press.');
-    await h.until(`!document.querySelector('#ask-box .st-primary') && document.querySelector('.st-ask-tile[data-on="true"]') && document.querySelector('.st-ask-line').textContent === 'Got it'`, 8);
+    await h.until(`document.querySelector('.st-ask-board')?.dataset.got === 'true'`, 8);
     await snap('usual-told', 'You told the coach your bench press, 40 pounds.');
     await h.until(`document.getElementById('ask-box').hidden`, 8);
     await h.until('!speechSynthesis.speaking', 30);

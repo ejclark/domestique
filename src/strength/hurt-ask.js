@@ -27,8 +27,8 @@ const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const NOTE = 'Kept on this device only.';
-/** The parts as answers, less the ones already told. @param {string[]} [told] @returns {[string, string][]} */
-const parts = (told = []) => Object.keys(AREAS).filter((a) => !told.includes(a)).map((a) => [a, AREAS[a].name]);
+/** The parts as answers. One already told stays where it was: naming it again changes the answer. @type {[string, string][]} */
+const PARTS = Object.keys(AREAS).map((a) => [a, AREAS[a].name]);
 const YES = /^(yes|yeah|yep|yup|a bit|a little|kind of|kinda|sort of|it does|sure)\b/;
 const NO = /^(no|nope|nah|nothing|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
 
@@ -85,11 +85,11 @@ export class HurtAsk {
     const was = last && Object.keys(last.where);
     const wipe = saved.length ? `Delete ${saved.length === 1 ? 'this answer' : `all ${saved.length} answers`}` : '';
     const sub = was?.length ? `${longDay(last.at)} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
-    if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ...parts()], wipe, say: ['no', 'my shoulder'] };
-    if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [['no', this.sore.length ? 'Nowhere else' : 'Just tired'], ...parts(this.sore)], wipe: '', say: [this.sore.length ? 'no' : 'just tired', 'my shoulder'] };
+    if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ...PARTS], wipe, say: ['no', 'my shoulder'] };
+    if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [['no', this.sore.length ? 'Nowhere else' : 'Just tired'], ...PARTS], wipe: '', say: [this.sore.length ? 'no' : 'just tired', 'my shoulder'] };
     if (this.step === 'move') return { title: `Does it hurt to move your ${part(this.area)}?`, sub: '', options: [['yes', 'Yes'], ['no', 'Only with weight'], ['not', "It doesn't hurt"]], wipe: '', back: ['where', `Not my ${part(this.area)}`], say: ['yes', 'only with weight'] };
     if (this.step === 'more' && !this.workout.items.length) return { title: this.said, sub: NOTE, options: [['leave', 'Back']], wipe: '', say: [] };
-    if (this.step === 'more') return { title: 'Anywhere else?', sub: NOTE, options: [['no', 'No'], ...parts(this.sore)], wipe: '', say: ['no', 'my shoulder'], news: this.news() };
+    if (this.step === 'more') return { title: 'Anywhere else?', sub: NOTE, options: [['no', 'No'], ...PARTS], wipe: '', say: ['no', 'my shoulder'], news: this.news() };
     return null;
   }
 
@@ -98,7 +98,7 @@ export class HurtAsk {
     const lifts = this.day.items.flatMap((was) => {
       const now = this.workout.items.find((it) => it.ex === was.ex);
       const name = upper(liftName({ ex: was.ex }));
-      if (!now) return [{ name, out: true }];
+      if (!now) return [{ name, out: true }]; // not today
       return now.weight === was.weight ? [] : [{ name, ...(!was.guess && EXERCISES[was.ex].load !== 'band' && { from: was.weight, to: now.weight }) }];
     });
     return { title: this.ruled || (lifts.length ? `Easier on your ${list(this.sore.map(part))} today` : `Nothing today loads your ${list(this.sore.map(part))}`), lifts };

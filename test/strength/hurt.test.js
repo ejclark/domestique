@@ -39,7 +39,7 @@ test('it hurts to move: the lifts that use it go, the ones it helps get lighter,
   assert.deepEqual([lb(got, 'db-bench'), lb(got, 'row'), lb(got, 'lateral-raise')], [17.5, 17.5, 5]);
   assert.ok(got.items[0].asIs && !got.items[2].asIs);
   const { title, options, news } = h.view();
-  assert.deepEqual([title, options.map((o) => o[1])], ['Anywhere else?', ['No', 'Back', 'Shoulders', 'Chest', 'Core', 'Legs']], 'the question that was asked, less the part already told');
+  assert.deepEqual([title, options.map((o) => o[1])], ['Anywhere else?', ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs']], 'the question that was asked');
   assert.equal(news.title, 'Easier on your arms today');
   assert.deepEqual(news.lifts.filter((l) => l.out).map((l) => l.name), ['Close-grip press', 'Hammer curl']);
 });

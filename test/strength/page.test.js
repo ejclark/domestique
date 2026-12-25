@@ -90,7 +90,9 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   assert.deepEqual([cards[0], cards[cards.indexOf('start') - 1], cards.at(-1)], ['setup-1', 'setup', 'mistake']);
   assert.ok(['start', 'bottom', 'up'].every((c) => cards.includes(c)));
   assert.equal($('tech-cards').children.find((c) => c.dataset.card === 'bottom').tagName, 'BUTTON', 'rep cards play on tap');
-  assert.match(text('tech-steps'), /Set up 1.*Set up 2.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't:/s);
+  const said = $('tech-cards').children.map((c) => c.innerHTML.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('|');
+  assert.match(said, /^ 1 Set up .*\| 2 Set up .*\| 3 Set up .*\| 4 Start .*\| 5 Bottom .*Back knee just above the floor.*\| 6 Up .*Up in 1 s: .*\| 7 Set them down .*\| ✕ Don&#39;t: chest folds forward Fix: /s, 'every step numbered in order, its words beside its picture');
+  assert.match(text('tech-steps'), /^Each side: Right foot back/);
   $('tech-close').click();
   assert.equal($('tech').hidden, true);
   assert.equal($('pick').hidden, false);
@@ -126,7 +128,7 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
   openSheet('db-bench', { start: 'Start: 25 lb each hand' });
   const card = (id) => $('tech-cards').children.find((c) => c.dataset.card === id);
-  assert.match(text('tech-meta'), /tap 0 to see the get in, 1, 2 or 3 to see the rep/);
+  assert.match(text('tech-meta'), /Down 2 s, up 1 s\. Tap ▶ to see it move/);
   for (const id of ['setup-1', 'setup', 'finish']) assert.equal(card(id).tagName, 'BUTTON', `${id} plays on tap`);
   assert.equal(card('mistake').tagName, 'DIV', "the Don't card stays still");
   assert.equal(card('setup-1').attrs['aria-label'], 'Get in 1: tap to play the get in');
@@ -135,11 +137,11 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
   assert.equal(card('setup-1').attrs['aria-pressed'], 'true', 'playing');
   card('setup').click(); // another card takes over: the first stops and shows its still again
   assert.equal(card('setup-1').attrs['aria-pressed'], 'false');
-  assert.match(card('setup-1').innerHTML, /Tap to play/);
+  assert.match(card('setup-1').innerHTML, /▶/);
   card('setup').click();
   assert.equal(card('setup').attrs['aria-pressed'], 'false', 'a second tap stops it');
-  assert.match(card('setup-1').innerHTML, /Start:.*25 lb each hand/s, 'the first Get in card keeps its weight line, with the set-up words');
-  assert.doesNotMatch(card('setup').innerHTML, /Start:<\/tspan>/, 'the last Get in card shows only its own step');
+  assert.match(card('setup-1').innerHTML, /Weight:<\/b> 25 lb each hand/, 'the first Get in card keeps its weight line, with the set-up words');
+  assert.doesNotMatch(card('setup').innerHTML, /Weight:/, 'the last Get in card shows only its own step');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
   try {
     const n = card('setup-1');

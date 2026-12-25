@@ -75,17 +75,17 @@ const sheetBox = (move) => cropBox(move, 'sheet', cardsOf(move).map((c) => [c, {
 function wordsOf(move, card, start) {
   const says = [caption(move, card), firstSay(move, card)].filter(Boolean).join(' ').replace(/^How (deep|far): (.)/, (_, _d, c) => c.toUpperCase());
   const [, lead, rest] = /^([A-Z][^:.]{0,15}:) ?(.*)$/s.exec(says) ?? [null, '', says];
-  const line = (b, text, more = '') => `<p${more}>${b ? `<b>${esc(b)}</b> ` : ''}${esc(text)}</p>`;
+  const line = (b, text) => `<p>${b ? `<b>${esc(b)}</b> ` : ''}${esc(text)}</p>`;
   const bad = safety(move, card).match(/^(.+?\?) (.*)$/s);
-  return line(lead, rest) + (start && card === firstSetup(move) ? line('Start:', start.replace(/^Start: /, ''), ' class="st-tech-load"') : '') + (bad ? line(bad[1], bad[2]) : '');
+  return line(lead, rest) + (start && !/bodyweight$/.test(start) && card === firstSetup(move) ? line('Weight:', start.replace(/^Start: /, '')) : '') + (bad ? line(bad[1], bad[2]) : '');
 }
 /** One step of the sheet: its number and name, its picture, its words. */
 function face(p, pic, on = '') {
   const n = cardsOf(p.move).indexOf(p.card) + 1;
   const wrong = p.card === 'mistake';
   const name = wrong ? `Don't: ${title(p.move, p.card).toLowerCase()}` : title(p.move, p.card).replace(/ \d$/, '');
-  const fitted = pic.replace(/viewBox="[^"]*"/, `viewBox="${sheetBox(p.move)}"`);
-  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}</span><span class="st-tech-pic">${fitted}${on}</span><span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
+  const fitted = pic.replace(/viewBox="[^"]*"/, `viewBox="${sheetBox(p.move)}" preserveAspectRatio="xMidYMax meet"`); // every floor on one line
+  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}${on}</span><span class="st-tech-pic">${fitted}</span><span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
 }
 const stillOf = (move, card) => cardSvg(move, card, { mode: 'still' });
 
