@@ -34,5 +34,5 @@ const draw = (solved, k, load, view) => {
 };
 window.shot = (sec, view = 'pair') => { const m = show.at(sec); return draw(m.solved, m.k, m.load, view); };
 window.shotK = (k, view = 'pair') => { const s = show.by(k); return draw(s, k, lift.work ? lift.work(s, k) : k, view); };
-window.total = show.total; window.stage = stage; window.ready = true; shot(0);
+Object.assign(window, { show, draw, lift, body3: body }); window.total = show.total; window.stage = stage; window.ready = true; shot(0);
 </script>

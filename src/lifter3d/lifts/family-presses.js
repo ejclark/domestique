@@ -64,7 +64,7 @@ export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.01
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
 export const pinned = (k, { back = 13, give = 5, up = -3 } = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
 /** The blades of an overhead press: they turn up with the arm, about a third of the way it goes, and settle back by the shoulders. k: how high. */
-export const reaching = (k) => ({ back: 4 - 6 * k, up: 18 * smooth(0.05, 1, k) });
+export const reaching = (k) => ({ back: 4 - 6 * k, up: 30 * smooth(0.05, 1, k) });
 /** The trunk's breath over a rep, -1..1: ribs fill on the way down, brace to push. */
 export const breath = (k, push) => clamp(k) * (1 - 0.6 * push);
 /** How hard a press is at this moment: the way the elbow hangs outside the line of the weight. */
