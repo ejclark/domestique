@@ -1,11 +1,11 @@
 /**
- * Save on a phone with no room left (chaos rides, Dec 24, ADR 0085). The rider's question: "did Save save it?" Found by
+ * Save on a phone with no room left (chaos rides, Dec 24, ADR 0098). The rider's question: "did Save save it?" Found by
  * made-up rides on a full phone: Save did nothing and said nothing, though Past rides had room.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RideLog } from '../../src/ride-log.js';
-import { keepRide, rideFromLog } from '../../src/ride-keep.js';
+import { ahead, keepRide, rideFromLog, takeBack, throwAway } from '../../src/ride-keep.js';
 import { History, memoryBackend } from '../../src/history.js';
 import { noteHtml } from '../../src/finish.js';
 
@@ -75,4 +75,44 @@ test('a mark that can\'t be written never throws, and one that can\'t be moved i
   assert.equal(RideLog.loadSaved(s).samples.length, 300);
   RideLog.mark(s, { open: false }); s.room = s.used; // its own name fits, the longer one doesn't
   assert.equal(RideLog.setAside(s), false); assert.equal(RideLog.loadSaved(s).samples.length, 300);
+});
+
+// ---- two pages open, and a phone with no room: what a second reader found (Dec 24) ----
+
+const from = (s, at, n) => { const log = new RideLog(s); log.start(at, 'x'); log.data.samples = Array.from({ length: n }, (_, i) => ({ t: at + i * 1000, watts: 150, hr: 140, rpm: 88 })); log.save(); return log; };
+
+test('Save in a page left open never touches a newer ride, nor more of the same one, that another page wrote since', async () => {
+  const s = store(); const history = new History(memoryBackend());
+  const old = ridden(s, 300); const Y = T0 + 9e6; from(s, Y, 3600); // the second page moved the first ride aside, rode on, and died
+  assert.equal(ahead(s, old.log.data), false);
+  assert.equal(await keep(s, history, old.ride), 'saved');
+  assert.equal(RideLog.waiting(s).samples.length, 3600, 'the newer ride still waits for him');
+  const z = store(); const a = ridden(z, 300); z.setItem(RideLog.KEY, JSON.stringify({ ...a.log.data, samples: Array(3600).fill(a.log.data.samples[0]) }));
+  assert.equal(ahead(z, a.log.data), false); assert.equal(ahead(z, { ...a.log.data, samples: Array(3600) }), true); assert.equal(ahead(store(), a.log.data), true);
+});
+
+test('Discard and Undo in a page left open never lose the longer ride another page kept', async () => {
+  const s = store(); const history = new History(memoryBackend()); const { ride } = ridden(s, 300);
+  await history.save({ ...ride, samples: Array(3600).fill(ride.samples[0]) });
+  await throwAway({ storage: s, history, ride, talk: [] }); await takeBack({ storage: s, history, ride });
+  const kept = await history.get(T0); assert.equal(kept.samples.length, 3600); assert.ok(!kept.discarded);
+});
+
+test('Discard and Undo on a full phone: not offered again, and the ride is always somewhere', async () => {
+  const s = store(); const history = new History(memoryBackend()); const { ride } = ridden(s, 300); s.room = s.used;
+  await throwAway({ storage: s, history, ride, talk: [] });
+  assert.equal(RideLog.waiting(s), null, 'thrown away is thrown away'); assert.ok((await history.get(T0)).discarded);
+  await takeBack({ storage: s, history, ride }); assert.equal((await history.get(T0)).samples.length, 300, 'the page is the only other place that has it');
+  assert.equal(await keep(s, history, ride), 'saved'); assert.ok(!(await history.get(T0)).discarded);
+  const roomy = store(); const b = ridden(roomy, 300); const h = new History(memoryBackend());
+  await throwAway({ storage: roomy, history: h, ride: b.ride, talk: [] }); await takeBack({ storage: roomy, history: h, ride: b.ride });
+  assert.equal(await h.get(T0), null); assert.equal(RideLog.waiting(roomy).samples.length, 300, 'open again, as it was');
+});
+
+test('a ride there is no room to move aside is not written over: the next one waits, and says so', () => {
+  const s = store(); ridden(s, 300); RideLog.mark(s, { open: false }); s.room = s.used;
+  const next = new RideLog(s); next.start(T0 + 9e6, 'x'); next.data.samples = secs(20);
+  assert.equal(next.save(), false); assert.equal(RideLog.loadSaved(s).samples.length, 300);
+  s.room = Infinity; assert.equal(next.save(), true, 'once there is room both are kept');
+  assert.deepEqual([RideLog.leftovers(s).map(({ data }) => data.samples.length), RideLog.loadSaved(s).samples.length], [[300], 20]);
 });
