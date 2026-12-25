@@ -1,0 +1,32 @@
+{
+  "before": "e09e8bb7b99d0a9aa9579cacaea960d07228e52b",
+  "after": "9ecb9186d8c2cb254828a3ded80de25f979e5e49",
+  "paths": 12,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/feedback-scope.yml",
+      ".github/workflows/feedback.yml",
+      ".github/workflows/nightly-ux.yml",
+      "docs/adr/0049-end-to-end-in-the-gate.md",
+      "docs/adr/0053-riders-feedback.md",
+      "docs/e2e.md",
+      "docs/feedback.md",
+      "test/ship/e2e.test.js",
+      "test/ship/feedback.test.js",
+      "tools/e2e/home-cut.mjs",
+      "tools/e2e/home.mjs",
+      "tools/e2e/run.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}

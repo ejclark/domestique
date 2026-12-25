@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9ecb918",
+    "at": "2026-12-25T17:36:47.266Z",
+    "run": "51822866887",
+    "note": "Judge a feedback change from an event GitHub still allows; Ask the live site gently at night, and only what it can answer. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "e09e8bb",
     "at": "2026-12-25T17:31:24.268Z",
     "run": "51822049857",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T06:55:31.007Z",
     "run": "51270363670",
     "note": "Keep an experiment's picture inside its frame on a wide page. Look at screens: strength."
-  },
-  {
-    "sha": "559315b",
-    "at": "2026-12-23T06:50:08.788Z",
-    "run": "51269184714",
-    "note": "Move the Lab into Settings and take out Bars; Fix what a second reader found in the Lab's move; Log the reviews of the Lab's move. Look at screens: focus, focus (night), rest, rest (night), settings, settings (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab (new), lab (night) (new), lab-list, lab-list (night), lab-choice, lab-choice (night), group, group (night), focus-hr, focus-hr (night), free, free (night), track, track (night), dial, dial (night)."
   }
 ]
