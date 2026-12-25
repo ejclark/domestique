@@ -26,6 +26,12 @@ test('no cut and no jerk: the camera and the lift both move without a step', () 
     assert.ok(Math.abs(d.rep - 2 * b.rep + a.rep) < 0.005, `he jerks at ${i * dt}`); assert.ok(d.rep >= b.rep);
   }
 });
+test('green says one thing at a time: the light in his muscles is out while a line or an angle is up, and on the rest of the time', () => {
+  const mark = () => null, marked = swingClock({ rep, spots: [{ when: 2.2, say: [{ line: 'two', mark }, { line: 'three', mark }] }], before: 1, after: 1, holds: () => [{ from: 0.8, to: 2 }] }), m = Array.from({ length: Math.floor(marked.length / dt) }, (_, i) => marked.at(i * dt));
+  for (const f of m) if (f.show > 0 || f.stay > 0) assert.ok(f.light < 0.05, `both at once: ${f.light} beside ${f.line ?? 'a hold'}`);
+  for (let i = 1; i < m.length; i++) assert.ok(Math.abs(m[i].light - m[i - 1].light) < 0.06, 'the light blinks');
+  assert.ok(m.filter((f) => f.light === 1).length > m.length * 0.4); assert.ok(all.every((f) => f.light === 1), 'words alone leave the light on');
+});
 test('it goes round him, not through him', () => { for (const f of all) assert.ok(Math.hypot(f.cam.from[0], f.cam.from[2]) > 0.9 && f.cam.from[1] > 0.1); });
 test('a camera and its seat say the same thing, and the short way round is taken', () => {
   const s = { at: [0.2, 0.7, 0.1], round: 35, up: 9, tall: 1.4, fov: 30 }, t = seatOf(camera(s)); for (const k of ['round', 'up', 'tall']) assert.ok(Math.abs(s[k] - t[k]) < 1e-9);

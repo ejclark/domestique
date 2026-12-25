@@ -46,15 +46,15 @@ export function makeBody(body, { bend = 'card', band = false } = {}) {
   meshes.band.visible = band; // the headband is there for whoever wants it, off as he comes
   // the working muscle: light inside the muscle's own edges, on the skin and through the cloth over it, dim at rest to
   // bright at the hardest part. It is a picture (muscles.js) laid on the body as it stands at rest, so it moves with the skin.
-  const load = { value: 0 }, green = { value: new T.Color(COLOR.work) }, sheet = { value: null }, relief = { value: null }, half = { value: new T.Vector2(1, 1) }; // half: his left and right, 0 or 1
+  const load = { value: 0 }, light = { value: 1 }, green = { value: new T.Color(COLOR.work) }, sheet = { value: null }, relief = { value: null }, half = { value: new T.Vector2(1, 1) }; // half: his left and right, 0 or 1
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
   const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, line = wear.hair.line, trim = { value: new T.Color(COLOR.band) };
   { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { load, green, sheet, relief, half2: half, cloth, hairColor, trim, sore, hurt, red });
+    Object.assign(sh.uniforms, { load, light, green, sheet, relief, half2: half, cloth, hairColor, trim, sore, hurt, red });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float tone; ${own ? 'attribute vec3 rest; attribute vec3 restN; ' : ''}varying vec3 vRest; varying vec3 vRestN; varying float vTone;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own ? 'rest' : 'position'}; vRestN = ${own ? 'restN' : 'normal'}; vTone = tone * 2.0 - 1.0;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float load; uniform vec3 green; uniform sampler2D sheet; uniform sampler2D relief; float tall = 0.0; uniform vec2 half2; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
+varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float load; uniform float light; uniform vec3 green; uniform sampler2D sheet; uniform sampler2D relief; float tall = 0.0; uniform vec2 half2; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 float dots(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(dots(i), dots(i + vec3(1, 0, 0)), f.x), mix(dots(i + vec3(0, 1, 0)), dots(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(dots(i + vec3(0, 0, 1)), dots(i + vec3(1, 0, 1)), f.x), mix(dots(i + vec3(0, 1, 1)), dots(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 // how thick the hair is here, 0..1: degrees above the hairline, its edge broken up like real short hair
@@ -70,7 +70,7 @@ float muscle() { vec4 m = texture2D(sheet, onSheet()); vec2 k = sides(); return 
 vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = dot(at - ${f3(wear.hem.at)}, ${f3(wear.hem.up)}), near = at.x < 0.26 ? 1.0 : 0.0;
 float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, over) * near, edge = (1.0 - smoothstep(0.0, 0.0045, min(abs(over), abs(low)))) * near, belt = shorts * (1.0 - smoothstep(0.029, 0.031, low)), sock = 1.0 - smoothstep(${(wear.sock - 0.001).toFixed(4)}, ${(wear.sock + 0.001).toFixed(4)}, at.y); worn = max(shorts, sock);
 vec4 rise = texture2D(relief, onSheet()); vec3 rn = normalize(vRestN); tall = mix(rise.g, rise.r, smoothstep(-0.35, 0.35, rn.z + 0.4 * max(vRest.x > 0.0 ? rn.x : -rn.x, 0.0)));
-vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.56, 0.42, 0.39), vec3(0.5, 0.53, 0.62), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); cave *= mix(0.84, 1.04, smoothstep(0.1, 0.7, tall)); float w = muscle() * (1.0 - belt);
+vec3 cave = vTone < 0.0 ? mix(vec3(1.0), mix(vec3(0.56, 0.42, 0.39), vec3(0.5, 0.53, 0.62), worn), -vTone) : vec3(1.0 + 0.22 * vTone); cave = mix(cave, vec3(1.0), belt); cave *= mix(0.84, 1.04, smoothstep(0.1, 0.7, tall)); float w = muscle() * (1.0 - belt) * light;
 diffuseColor.rgb = mix(mix(diffuseColor.rgb, cloth, shorts), trim, max(belt, sock));
 diffuseColor.rgb = mix(diffuseColor.rgb * cave * mix(vec3(1.0), vec3(0.18, 0.5, 0.3), smoothstep(0.0, 0.45, w)), green * mix(0.24, 0.95, load) * mix(vec3(1.0), cave, 0.7), w * 0.92) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - smoothstep(0.0, 0.2, w)));
 float crop = at.y > ${(wear.hair.from[1] - 0.08).toFixed(3)} ? hair(at) : 0.0; if (crop > 0.0) { float strand = noise(vec3(at.x * 1500.0, at.y * 500.0, at.z * 700.0)) * 0.6 + noise(at * 260.0) * 0.4; diffuseColor.rgb = mix(diffuseColor.rgb, hairColor * mix(0.55, 1.75, strand), crop * 0.94); worn = max(worn, crop); }
@@ -122,5 +122,5 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
   };
   /** What a shader on the body calls the skin's place at rest, and what it must declare first (the skin's own shader already has). */
   const atRest = own ? { name: 'rest', declare: (part) => (part === 'skin' ? '' : 'attribute vec3 rest;') } : { name: 'position', declare: () => '' };
-  return { group, meshes, pose, load, work, atRest, sore, hurt, material: meshes.skin.material };
+  return { group, meshes, pose, load, light, work, atRest, sore, hurt, material: meshes.skin.material };
 }
