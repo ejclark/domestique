@@ -1,5 +1,5 @@
 {
- "asOf": "11:57 PM",
+ "asOf": "12:03 AM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -215,16 +215,19 @@
     "detail": "New rest screen",
     "since": "2026-12-25T05:45Z",
     "steps": [
-     "Judge passes each screen",
-     "Into the workout"
+     {
+      "text": "Judge passes each one",
+      "state": "judge",
+      "after": "release"
+     }
     ]
    },
    {
     "id": "body",
     "name": "Every lift in 3D",
-    "detail": "Rebuilding the body",
-    "since": "2026-12-25T05:53Z",
-    "hours": "<1 h",
+    "detail": "Body first, then motion and gym",
+    "since": "2026-12-25T05:59Z",
+    "hours": "~1 h",
     "stops": [
      {
       "text": "Rebuilding the body",
@@ -238,13 +241,16 @@
      }
     ],
     "steps": [
-     "Judge checks the press",
-     "The other lifts"
+     {
+      "text": "Judge: every lift's motion",
+      "state": "judge",
+      "after": "release"
+     }
     ]
    },
    {
     "id": "drawings",
-    "name": "Each lift drawn correctly",
+    "name": "Each lift drawn and taught",
     "stops": [
      {
       "text": "Into the workout screen",
@@ -256,7 +262,11 @@
     "since": "2026-12-25T05:44Z",
     "hours": "~11 h",
     "steps": [
-     "Judge checks all 47 lifts"
+     {
+      "text": "Judge: all 47 lifts",
+      "state": "judge",
+      "after": "release"
+     }
     ]
    },
    {
@@ -279,12 +289,15 @@
       "before": "lift"
      }
     ],
-    "detail": "5 of 50 tests save wrong reps",
+    "detail": "Fixing saved reps",
     "since": "2026-12-25T05:40Z",
     "hours": "~13 h",
     "must": "needed to lift",
     "steps": [
-     "Speak bench numbers"
+     {
+      "text": "Rehearse the workout",
+      "after": "release"
+     }
     ]
    },
    {
@@ -302,11 +315,14 @@
       "before": "release"
      }
     ],
-    "detail": "Built, waiting",
+    "detail": "Built, waiting for the release",
     "hours": "~6 h",
     "steps": [
-     "Backup check goes out",
-     "Then the ride fixes"
+     {
+      "text": "Backup, then ride fixes",
+      "state": "built",
+      "after": "release"
+     }
     ]
    }
   ],
@@ -315,6 +331,7 @@
   ],
   "goal": "Building a strength coach that keeps you on task, start to finish",
   "judge": "AI judge: going in front of every line",
-  "judgeHours": "~3 h"
+  "judgeHours": "~3 h",
+  "judgeNow": "practicing on screens broken on purpose"
  }
 }
