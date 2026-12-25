@@ -80,7 +80,8 @@ export class Session {
     this.getIn = () => 0; // seconds before a set's first rep, where the page counts the reps (count.js): no part of how long the reps took
     this.reached = undefined; // () => whole reps, both sides, on the page's count by now; null: it can't say
     this.got = null; // the reps the count had reached when they said done, while `quick`
-    this.sures = 0; // "yes, all of them", said this often in a row
+    this.sures = 0; // "yes, all of them", said this often in a row on one lift: quick at squats says nothing about the bench
+    this.sureOn = null;
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -244,7 +245,7 @@ export class Session {
     const pace = setMs(s) / 1000 / all;
     if (!this.getIn(s)) return sec < (all * pace) / 3 ? 0 : null;
     if (sec < (all * pace) / 3) return Math.max(0, Math.floor((sec - PUT_DOWN_SEC) / pace));
-    if (this.sures >= 2 || sec >= all * pace) return null;
+    if ((this.sures >= 2 && this.sureOn === s.ex) || sec >= all * pace) return null;
     const got = this.reached ? this.reached(PUT_DOWN_SEC) : Math.max(0, Math.floor((sec - PUT_DOWN_SEC) / pace));
     return got !== null && got <= all - SHORT ? got : null;
   }
@@ -307,7 +308,11 @@ export class Session {
 
   /** "Did you get them all?" Yes, or no answer: the plan's reps stand. @param {boolean} [said] it was a yes */
   sure(said = false) {
-    if (said && this.quick) this.sures += 1;
+    if (said && this.quick) {
+      const { ex } = this.log.at(-1);
+      this.sures = this.sureOn === ex ? this.sures + 1 : 1;
+      this.sureOn = ex;
+    }
     this.quick = false;
   }
 
