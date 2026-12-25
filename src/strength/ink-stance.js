@@ -6,21 +6,23 @@
  * you and out, which its straight-legged poses can't say.
  */
 import { FLOOR, dumbbell, ezFront } from './figure.js';
+import { wrap } from './card.js';
+import { feetWords } from './ink-words.js';
 import { frontInk } from './ink-front.js';
 
 /**
- * Which stance a lift is set up in, the words for it (each from the lift's own
- * set-up words), and what the arms do and hold, the same as in the big figure:
+ * Which stance a lift is set up in, and what the arms do and hold, the same as in
+ * the big figure (the words are the teaching's, ink-words.js):
  *   ahead  arms straight out, so toward you: only the hands and a short arm show
  *   hug    the dumbbell upright on the chest, both palms under its top end
  *   sides  a dumbbell in each hand, knuckles to you
  *   bar    the bar in both hands, knuckles to you
  */
 export const STANCES = {
-  'bodyweight-squat': { stance: 'squat', arms: 'ahead', words: ['Feet wide,', 'knees over toes'] },
-  'goblet-squat': { stance: 'squat', arms: 'hug', words: ['Feet wide,', 'knees over toes'] },
-  rdl: { stance: 'hinge', arms: 'sides', words: ['Feet under hips'] },
-  'ez-rdl': { stance: 'hinge', arms: 'bar', words: ['Feet under hips'] },
+  'bodyweight-squat': { stance: 'squat', arms: 'ahead' },
+  'goblet-squat': { stance: 'squat', arms: 'hug' },
+  rdl: { stance: 'hinge', arms: 'sides' },
+  'ez-rdl': { stance: 'hinge', arms: 'bar' },
 };
 
 const M = 100; // the middle of the picture
@@ -32,7 +34,7 @@ const limb = (s, { hip, knee, foot, turn, shoulder }, { elbow, wrist, ahead = fa
 };
 const POSES = {
   // hips level with the knees; each knee out as far as its foot points
-  squat: { hipY: 141, shoulderY: 99, headY: 82, leg: { hip: [10, 141], knee: [27, 143], foot: 23, turn: 7, shoulder: [15, 99] } },
+  squat: { hipY: 141, shoulderY: 99, headY: 82, leg: { hip: [10, 141], knee: [24, 143], foot: 19, turn: 7, shoulder: [15, 99] } },
   // standing tall, feet hip-width
   hinge: { hipY: 98, shoulderY: 50, headY: 35, leg: { hip: [10, 98], knee: [10.5, 138], foot: 10.5, turn: 3, shoulder: [15, 50] } },
 };
@@ -68,7 +70,8 @@ export function stancePanel(id, [x, y], { w = 68, h = 86 } = {}) {
   const j = stanceJoints(id);
   const squat = told.stance === 'squat';
   const f = frontInk(j, { grip: 'down' });
-  const lines = told.words.length;
+  const words = wrap(feetWords(id), 14);
+  const lines = words.length;
   const top = squat ? 68 : 22;
   const k = (h - 6 - lines * 9) / (FLOOR + 3 - top);
   const T = ([a, b]) => [x + w / 2 + (a - M) * k, y + 3 + (b - top) * k];
@@ -79,7 +82,7 @@ export function stancePanel(id, [x, y], { w = 68, h = 86 } = {}) {
     { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
     { k: 'line', pts: [T([M - 46, FLOOR]), T([M + 46, FLOOR])], w: 1, c: 'rule' },
     ...small,
-    ...told.words.map((s, i) => ({ k: 'text', at: [x + w / 2, y + h - 4 - (lines - 1 - i) * 9], s, size: 8, c: 'text', anchor: 'middle', weight: 800 })),
+    ...words.map((s, i) => ({ k: 'text', at: [x + w / 2, y + h - 4 - (lines - 1 - i) * 9], s, size: 8, c: 'text', anchor: 'middle', weight: 800 })),
   ];
 }
 
