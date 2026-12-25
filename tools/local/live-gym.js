@@ -106,7 +106,7 @@ function draw() {
   const mark = said?.mark?.(solved, lift.gear(solved, m.rep));
   if (shoulder && stage.mark) stage.mark(mark?.sore ? { sore: { at: shoulder, show: Math.min(1, drift * 1.5 - 0.4) } } : {});
   const cam = swingAt(m, home(), places(), solved);
-  stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), held: lift.held });
+  stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), light: m.light ?? 1, held: lift.held });
   x.drawImage(gl, 0, 0, W, H);
   if (now.name !== false) drawName?.(x, W, H, EXERCISES[spec.at.lift]?.name);
   if (said && now.words !== false) drawMark(x, W, H, stage.project, mark, m.line, m.show, lift.outline(solved, m.rep), { stay: m.stay, bad: said.bad });
