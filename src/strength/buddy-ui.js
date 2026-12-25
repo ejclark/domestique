@@ -58,7 +58,7 @@ export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ?
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';
   if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
-  if (v.gate) return v.waiting ? '' : 'No rush. The clock waits for you.'; // the one ask is in the clock's place (heldWord) with its button under it
+  if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 

@@ -138,9 +138,6 @@ export function rirText(step) {
   return `Stop while you could still do ${a} to ${b} more good reps`;
 }
 
-/** A set as it is taken when nothing is said about it. @param {number} reps @param {[number, number]} rir the plan's aim */
-export const effortText = (reps, [a, b]) => `Last set: ${reps} reps, ${a} to ${b} left`;
-
 /** Seconds as the rest clock shows them: 1:30, 0:09. */
 export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
 

@@ -48,6 +48,7 @@
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell { padding: 0 0 0 18px; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: min(108px, 24 * var(--dvh)); line-height: 0.88; font-variant-numeric: tabular-nums; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell .st-n { font-size: min(72px, 17 * var(--dvh)); line-height: 1.12; }
+  #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-load-mark { --tall: min(62px, 14 * var(--dvh)); align-self: start; padding: 14px 0 0 18px; border-left: 1px solid var(--rule); }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-word { font-size: 22px; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-none { font-size: 34px; margin-top: 8px; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-per { grid-column: 2; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the unit goes under its number: "20", then "lb each hand" */
@@ -82,7 +83,10 @@
     grid-template-areas: "bar bar" "next label" "next clock" "next line" "mid wait" "mid talk" "slot talk" "ctl act"; } /* the check-in is part of the talk: under the clock, never over the lift */
   #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
   #live[data-screen="rest"] > .st-label { font-size: 16px; margin-top: 8px; }
-  #live[data-screen="rest"] .st-clock { grid-area: clock; font-size: 104px; line-height: 0.92; margin: 0 0 6px -4px; font-variant-numeric: tabular-nums; }
+  .st-mark { height: 9px; border-radius: 3px; }
+  .st-mark:is([data-at="now"], [data-at="next"]) { height: 16px; }
+  .st-track { gap: 4px; }
+  #live[data-screen="rest"] .st-clock { grid-area: clock; font-size: 112px; line-height: 0.92; margin: 0 0 6px -4px; font-variant-numeric: tabular-nums; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 38px; line-height: 1.15; margin: 4px 0 6px; }
   #live[data-screen="rest"] .st-rest-line { grid-area: line; }
   #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
@@ -90,13 +94,13 @@
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; }
   #live[data-screen="rest"] #rest-ctl { grid-area: act; margin: 0; padding: 10px 0 0; }
   .st-lift #live[data-screen="rest"] #rest-ctl button { min-height: 56px; }
-  .st-lift #live[data-screen="rest"] > .st-lift-ctl { grid-area: ctl; margin: 0; padding-top: 10px; align-self: end; grid-template-columns: repeat(2, minmax(0, 150px)); }
+  .st-lift #live[data-screen="rest"] > .st-lift-ctl { grid-area: ctl; margin: 0; padding-top: 10px; align-self: end; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #live[data-screen="rest"] > :is(.st-stage, .st-stills) { grid-area: mid; }
   .st-lift #live[data-screen="rest"]:not(:has(> .st-load-pick:not([hidden]))) > :is(.st-stage, .st-stills) { grid-row: 5 / 8; } /* no weight to pick: that row is the picture's too */
+  .st-lift #live[data-screen="rest"][data-options="false"]:not(:has(> .st-load-pick:not([hidden]))) > :is(.st-stage, .st-stills) { grid-row: 5 / 9; }
   #live[data-screen="rest"] > .st-load-pick { grid-area: slot; margin: 0; padding: 8px 0 0; border: 0; }
   #live[data-screen="rest"] > .st-ask { grid-column: 2; grid-row: 6 / 8; align-self: end; margin: 0; padding: 0; border: 0; }
   #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-talk { display: none; }
-  .st-lift #live[data-screen="rest"] > .st-effort { grid-column: 2; grid-row: 7; align-self: end; min-height: 40px; margin: 8px 0 0; font-size: 15px; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { align-self: start; padding-top: 8px; }
   #live[data-screen="rest"] .st-ask .st-q { font-size: 15.5px; margin-bottom: 6px; }
   #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
@@ -104,12 +108,14 @@
   .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-height: 40px; }
   #live[data-screen="rest"] .st-next { grid-area: next; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: baseline; align-content: start; line-height: 1.2; margin: 8px 0 6px; }
   #live[data-screen="rest"] .st-next > :is(.st-next-name, .st-next-target, .st-gear, .st-grip) { grid-column: 1 / -1; }
-  #live[data-screen="rest"] .st-next-set { grid-area: 1 / 2; font-size: 15px; }
+  #live[data-screen="rest"] .st-next-set { grid-area: 1 / 1 / 2 / -1; font-size: 17px; line-height: 1.2; }
   .st-comma { display: none; }
   #live[data-screen="rest"] .st-next .st-key { font-size: 17px; line-height: 1.2; letter-spacing: 0.05em; }
   #live[data-screen="rest"] .st-next-name { font-size: 30px; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #live[data-screen="rest"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 17px; }
-  #live[data-screen="rest"] .st-next-target .st-n { font-size: 32px; }
+  #live[data-screen="rest"] .st-next-target .st-n { font-size: 56px; line-height: 0.95; }
+  #live[data-screen="rest"] .st-next-target { --tall: 50px; margin: 6px 0 2px; }
+  #live[data-screen="rest"][data-same="true"] .st-next-target { --tall: 64px; }
   #live[data-screen="rest"] .st-next-target .st-none { font-size: 26px; white-space: nowrap; }
   /* The same lift again: they know what it is, so its two numbers are the big thing */
   #live[data-screen="rest"][data-same="true"] .st-next { margin-top: 4px; }
@@ -213,7 +219,9 @@
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
   #live[data-screen="rest"] .st-next { margin: 2px 0; }
   #live[data-screen="rest"] .st-next-name { font-size: 23px; }
-  #live[data-screen="rest"] .st-next-target .st-n { font-size: 24px; }
+  #live[data-screen="rest"] .st-next-target { --tall: 38px; margin: 2px 0 0; }
+  #live[data-screen="rest"][data-same="true"] .st-next-target { --tall: 44px; }
+  #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
   #live[data-screen="rest"] .st-next-target .st-none, #live[data-screen="rest"][data-same="true"] .st-next-target .st-none { font-size: 21px; }
   #live[data-screen="rest"][data-same="true"] .st-next-target .st-n { font-size: 40px; }
   #live[data-screen="rest"][data-same="true"] .st-next-target :is(.st-u, .st-per, .st-by) { font-size: 16px; }
@@ -233,19 +241,14 @@
   #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: 1fr 1fr; }
   .st-lift #live[data-screen="rest"] .st-ask .st-adj { grid-template-columns: 38px 1fr 38px; }
   .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-width: 38px; }
-  .st-still figcaption { font-size: 15px; }
+  .st-still-say { font-size: 20px; }
   .st-lift #live[data-screen="rest"] > :is(.st-stage, .st-stills):not([hidden]) { min-height: 0; }
-  .st-lift #live[data-screen="rest"][data-same="true"]:not(:has(> .st-load-pick:not([hidden]))) > .st-stage { grid-row: 5 / 9; }
-  #live[data-screen="rest"]:has(#talk:not([hidden])) > .st-effort { display: none; }
-  #live[data-screen="rest"]:is([data-wait="true"], [data-same="true"]) > .st-lift-ctl { display: none; } /* set up first: the gear and the picture need the room */
   #live[data-screen="rest"] > .st-load-pick { grid-column: 2; grid-row: 6 / 8; align-self: end; padding: 0; }
   #live[data-screen="rest"]:has(#talk:not([hidden])) > .st-load-pick { display: none; }
   #live[data-screen="rest"] > .st-load-pick .st-q { display: none; }
   .st-lift #live[data-screen="rest"] .st-loads button { min-height: 44px; }
   /* Setting up a new lift: its pictures have the whole left side (a tap on them opens the long version), and one thing at a time has the right */
-  #live[data-screen="rest"][data-stills="true"] > .st-lift-ctl, #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-wait { display: none; }
-  .st-lift #live[data-screen="rest"][data-stills="true"]:not(:has(> .st-load-pick:not([hidden]))) > .st-stills { grid-row: 5 / 9; }
-  #live[data-screen="rest"][data-stills="true"]:has(> .st-effort:not([hidden])) .st-wait { display: none; }
+  #live[data-screen="rest"]:has(> .st-ask:not([hidden])) .st-wait { display: none; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming

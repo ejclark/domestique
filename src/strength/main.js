@@ -17,7 +17,7 @@ import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
-import { speechFor, effortText, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
+import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
 import { teachLevel, cueFor, stillsOf, figureNow } from './teach.js';
@@ -433,6 +433,7 @@ function paceDo(id) {
 function teachDo(what) {
   const step = run && !run.demo && liftNow(run.session.view(Date.now()));
   if (!step) return false;
+  if (what === 'options' || what === 'fixset') return restOpen(what);
   if (what === 'known') {
     store.setPrefs({ known: { ...store.data.known, [step.ex]: Date.now() } });
     run.said = { ...run.said, [step.ex]: 'known' };
@@ -535,8 +536,8 @@ const goOff = () => { $('go').hidden = true; };
 
 /** Silence means the set went to plan (ADR 0077), so in a rest the question only opens when they tap that line; after the last set it is asked. */
 const askUp = (v, b) => v.phase !== 'rest' || (run.open === run.session.i && !b?.waiting);
-/** The set just done, as it stands if they say nothing: "13 reps, 2 to 3 left". '' when there is nothing to say about it. */
-const effortOf = (v) => (v.phase === 'rest' && v.asking && v.asking.ex === v.step.ex && v.step.rir ? effortText(v.asking.reps, v.step.rir) : '');
+/** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
+const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
 function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
@@ -556,6 +557,7 @@ function draw() {
   $('live').dataset.stills = String(Boolean(stills));
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
+  if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawStills($('stills'), stills);
   drawCount(c, v.phase === 'set' && !run.demo && !stills);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
@@ -568,8 +570,8 @@ function draw() {
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
-    $('progress').textContent = `if you start now · ${v.setsTotal} sets`;
-    $('label').textContent = `First lift: set up, then say “${buddy.word('ready')}”`;
+    $('progress').textContent = '';
+    $('label').textContent = `Say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
     drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
@@ -603,7 +605,8 @@ function draw() {
     const b = run.buddy ? buddy.view() : null;
     const { doneAt, behindMin } = run.pace.view(run.session, now);
     $('left').textContent = `Done by ${clockAt(doneAt)}`;
-    $('progress').textContent = [b?.paused || b?.calm ? '' : paceWord(behindMin), `${v.setsDone} of ${v.setsTotal} sets`].filter(Boolean).join(' · ');
+    const pace = b?.paused || b?.calm || v.phase !== 'rest' ? '' : paceWord(behindMin);
+    $('progress').textContent = (stills || b?.waiting) && !pace.endsWith('behind') ? '' : pace; // the marks beside it count the sets
     $('live').dataset.late = String(!(b?.paused || b?.calm) && paceWord(behindMin).endsWith('behind'));
   }
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
@@ -629,6 +632,7 @@ function draw() {
     $('clock').textContent = held || vm.clock;
     $('live').dataset.held = String(Boolean(held));
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
+    if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;
     drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
@@ -638,11 +642,11 @@ function draw() {
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-    $('skip').textContent = b?.gate ? "I'm ready" : 'Skip rest';
-    $('skip').classList.toggle('st-go', Boolean(b?.gate));
+    const waiting = Boolean(b?.gate && b.waiting); // two states only: resting, or waiting for them
+    $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
+    $('skip').classList.toggle('st-go', waiting);
   }
-  $('set-was').textContent = run.demo || ask || b?.waiting ? '' : effortOf(v);
-  $('set-was').hidden = !$('set-was').textContent;
+  $('set-was').hidden = run.demo || Boolean(ask) || Boolean(b?.waiting) || !canFix(v);
   $('ask').hidden = !ask;
   if (ask) {
     $('question').textContent = ask.question;
@@ -699,6 +703,8 @@ const SKIP = 'Skip this lift';
 const SKIP_SURE = 'Tap again to skip';
 let dropAt = 0;
 let dropEx = null;
+/** The rest whose options are open: what is seldom wanted, one tap away (or a word). */
+let optionsAt = null;
 
 function drawLiftCtl(v) {
   const show = !run.demo && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking && run.open === run.session.i); // one question at a time: they are back once it is answered
@@ -708,6 +714,22 @@ function drawLiftCtl(v) {
   const ex = liftNow(v)?.ex;
   $('how').textContent = $('live').dataset.stills === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
+  $('undo').hidden = v.phase !== 'rest';
+  if (optionsAt !== run.session.i) optionsAt = null; // folded again with the next set
+  const open = v.phase !== 'rest' || optionsAt !== null || Boolean(run.session.dropped);
+  $('live').dataset.options = String(open);
+  $('options').textContent = open ? 'Close' : 'Options';
+  $('options').setAttribute('aria-expanded', String(open));
+}
+
+/** What a rest keeps folded, by tap or by voice: its options, or the set just done to put right. @returns {boolean} */
+function restOpen(what) {
+  const v = run?.session.view(Date.now());
+  if (v?.phase !== 'rest' || (what === 'fixset' && !canFix(v))) return false;
+  if (what === 'fixset') run.open = run.session.i;
+  optionsAt = what === 'options' && optionsAt === null ? run.session.i : null;
+  draw();
+  return true;
 }
 
 function wireLiftCtl() {
@@ -721,7 +743,8 @@ function wireLiftCtl() {
     how();
   });
   $('stills').addEventListener('click', () => (run?.look ? teachDo('show') : how()));
-  $('set-was').addEventListener('click', () => { if (run && settled()) { run.open = run.session.i; draw(); } });
+  $('options').addEventListener('click', () => { if (run && settled()) restOpen('options'); });
+  $('set-was').addEventListener('click', () => { if (run && settled()) restOpen('fixset'); });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
   $('drop').addEventListener('click', () => {

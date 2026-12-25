@@ -69,7 +69,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('done'), "I'm ready");
   await say('ready');
-  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   assert.equal(text('done'), 'Set done');
 });
 
@@ -133,7 +133,7 @@ test('switched off, Start behaves as before: no microphone, no waiting', async (
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);
-  assert.match(text('label'), /^Warm-up 1 of 2 · first rep in \d+$/);
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   $('finish').click(); $('finish').click();
 });
 

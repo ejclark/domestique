@@ -8,6 +8,7 @@ import { moveFor, sidesLine, benchLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue } from './buddy-words.js';
 import { cardSvg, cropBox } from './card.js';
+import { loadSvg } from './load-ui.js';
 import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
 import { stillsOf } from './teach.js';
 
@@ -57,24 +58,26 @@ function show(host, key, make) {
 }
 
 /** One big number with its small words; a load with no number is the word itself. */
-const cell = (p) => el('span', 'st-cell', ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
+const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
 /** "10 reps each side × 10 lb each hand" as pieces the sheet can size. count: the reps cell while it counts, "5" then "of 13 reps". */
-function targetKids(step, count = null) {
+function targetKids(step, count = null, { kit, from = null } = {}) {
   const { reps, load, tempo } = targetParts(step);
-  return [cell(count ? { n: String(count.n), u: ` of ${count.of} reps`, sub: count.sub } : reps), el('span', 'st-by', ' × '), cell(load), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+  const pic = el('span', 'st-load-mark'); // the weight as the thing it is; its words stay for a screen reader
+  pic.innerHTML = loadSvg(step, kit, from);
+  return [cell(count ? { n: String(count.n), u: ` / ${count.of} reps`, sub: count.sub } : reps), el('span', 'st-by st-off', ' × '), cell(load, 'st-cell st-off'), pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
 }
 
 /** What the reps cell shows for a count's view: the target until the first rep, then the count. @param {ReturnType<import('./count.js').RepCount['view']>|null} v */
-export const countCell = (v, step) => (v && ['follow', 'finished', 'switch'].includes(v.state) ? { n: v.state === 'switch' ? 0 : v.n, of: v.of, sub: v.sides > 1 ? ` ${sideName(step, v.side)}` : '' } : null);
+export const countCell = (v, step) => (v && ['follow', 'finished', 'switch'].includes(v.state) ? { n: v.state === 'switch' ? 0 : v.n, of: v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' } : null);
 const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side === 1 ? 'first side' : 'other side');
 
 /** The line over the lift's name during a set. Colour does the rest: cyan while nothing counts, lime when it does (strength-wide.css). */
 export function countLabel(v, step) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
   if (!v || v.state === 'off') return `${set}${step.pair ? ` · superset ${step.pair}` : ''}`;
-  if (v.state === 'watch') return `${set} · first rep in ${v.left}`;
-  if (v.state === 'switch') return `Now the ${sideName(step, 2)} · first rep in ${v.left}`;
+  if (v.state === 'watch') return `${set} · start in ${v.left}`;
+  if (v.state === 'switch') return `Now the ${sideName(step, 2)} · start in ${v.left}`;
   if (v.state === 'lead') return `${set} · get ready`;
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
@@ -101,9 +104,18 @@ export function drawStills(host, ex) {
     const pic = el('div', 'st-still-pic');
     const shot = (x) => ({ mode: 'still', ring: x.on });
     pic.innerHTML = cardSvg(move, s.at, { ...shot(s), box: cropBox(move, 'stills', all.map((x) => [x.at, shot(x)])) });
-    return el('figure', 'st-still', pic, el('figcaption', '', s.say));
-  }));
+    return el('figure', 'st-still', pic, el('figcaption', 'st-off', s.say));
+  }).concat(stills ? [el('p', 'st-still-say')] : []));
+  if (!stills) return;
+  // one picture lit at a time, its few words under the row: four captions at once is a wall to read from the bench
+  const lit = Math.floor(Date.now() / STILL_MS) % stills.length;
+  host.setAttribute('style', `--cols: ${stills.map((_, n) => (n === lit ? 'minmax(0, 2.6fr)' : 'minmax(0, 1fr)')).join(' ')}`);
+  [...host.children].forEach((f, n) => { if (f.className === 'st-still') f.dataset.lit = String(n === lit); });
+  const say = [...host.children].at(-1);
+  if (say.textContent !== stills[lit].say) say.textContent = stills[lit].say;
 }
+/** How long each of a new lift's pictures is the lit one: time to read five words and look. */
+const STILL_MS = 3500;
 
 /** The ways to get time back, one button each: what it is, then when that ends. @param {{behindMin: number, choices: object[]}} offer */
 export function drawOffer(host, offer, onPick) {
@@ -128,15 +140,20 @@ export function drawGrip(host, step, say = null) {
 
 /** The set's numbers (null clears them), and which plates make the weight. count: where the count is (countCell), or null. */
 export function drawTarget(host, how, step, kit, count = null) {
-  show(host, step ? JSON.stringify([targetParts(step), count]) : '', () => (step ? targetKids(step, count) : []));
+  show(host, step ? JSON.stringify([targetParts(step), count]) : '', () => (step ? targetKids(step, count, { kit }) : []));
   how.textContent = step ? loadHow(step, kit) : '';
+}
+
+/** A name without what stands in brackets after it: the picture shows that, a screen reader still reads it. */
+function named(name) {
+  const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
+  return [...(lift ? [lift] : []), ...(note ? [el('span', 'st-off', note)] : [])];
 }
 
 /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
 export function drawName(host, name) {
-  const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
-  show(host, name, () => [...(lift ? [lift] : []), ...(note ? [el('span', 'st-where', note)] : [])]);
-  host.dataset.long = String((lift ?? '').length > 24); // sized down on a TV, to stay on one line (strength-wide.css)
+  show(host, name, () => named(name));
+  host.dataset.long = String(name.replace(/ \(.*/, '').length > 24); // sized down on a TV, to stay on one line (strength-wide.css)
 }
 
 /** The workout so far, one mark a set. */
@@ -169,7 +186,7 @@ export function drawNext(words, step, { from = null, kit, say = null }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', change, el('span', 'st-off', ': ')), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step)), el('span', 'st-gear', gear), el('span', 'st-grip', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
 }
 
 /**

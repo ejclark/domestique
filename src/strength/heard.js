@@ -15,6 +15,7 @@
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "fix last set" / "options"               what the rest's own buttons open
  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
  *   "undo" / "I wasn't done"                 back to the set
@@ -141,6 +142,8 @@ const SHORT = [
   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
   ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
+  ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
+  ['options', /^((show |open |close )?(the )?options|close)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],

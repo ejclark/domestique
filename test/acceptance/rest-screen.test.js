@@ -57,14 +57,17 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.match(text('next'), new RegExp(`^New lift: ${NEXT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stills').hidden, false);
-  assert.equal($('stills').childElementCount, stillsOf('db-bench').length);
+  assert.equal($('stills').childElementCount, stillsOf('db-bench').length + 1, 'the pictures, and one line under them for the lit one');
+  const lit = [...$('stills').children].filter((f) => f.dataset.lit === 'true');
+  assert.equal(lit.length, 1);
+  assert.equal([...$('stills').children].at(-1).textContent, stillsOf('db-bench')[[...$('stills').children].indexOf(lit[0])].say, 'its few words, not four captions at once');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });
 
-test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as planned, in a line; the question opens on a tap, whole, with no weight to change on a lift that has none', async () => {
+test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as planned; the question opens on a tap or a word, whole, with no weight to change on a lift that has none', async () => {
   assert.equal($('ask').hidden, true, 'nothing waits for them');
-  assert.equal(text('set-was'), 'Last set: 13 reps, 2 to 3 left');
-  $('set-was').click();
+  assert.equal($('live').dataset.options, 'false', 'what is seldom wanted is folded');
+  await say('fix last set');
   assert.equal($('ask').hidden, false);
   assert.equal(text('question'), 'How many more could you have done?');
   assert.equal($('fix-weight').hidden, true);
@@ -105,6 +108,6 @@ test('Q: "How do I say that?" What a workout\'s button says is what you can say'
   const live = html.slice(html.indexOf('id="live"')).split('</section>')[0];
   const written = [...live.matchAll(/<button (?![^>]*(?:data-adj|class="st-said"))[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]);
   assert.ok(written.length >= 8, String(written));
-  const drawn = ["I'm ready", 'Undo skip', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
+  const drawn = ["I'm ready", 'Undo skip', 'Close', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
   for (const label of [...written, ...drawn]) assert.ok(parseHeard(label), `nothing happens on "${label}"`);
 });
