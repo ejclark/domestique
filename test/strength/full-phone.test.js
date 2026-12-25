@@ -7,7 +7,7 @@ import { OPEN_KEY } from '../../src/strength/open-lift.js';
 
 globalThis.fetch = async () => ({ ok: false });
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
-storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, sessions: [{ name: 'Day A', at: 5, minutes: 30 }] }));
+storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, sessions: [{ name: 'Day A', at: 5, minutes: 30 }] }));
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const kept = () => JSON.parse(storage.get(KEY)).sessions;

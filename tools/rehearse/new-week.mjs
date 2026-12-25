@@ -57,7 +57,7 @@ const UPRIGHT = { ...VIEWPORT, height: PAGE_HEIGHT };
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 const DAYS = [['u4a', 'Upper 1', 0], ['l4a', 'Lower 1', 1], ['bonus', 'Bonus', 2], ['u4b', 'Upper 2', 3], ['l4b', 'Lower 2', 4]];
-const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], ...more });
+const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], usual: { at: 1, weights: {} }, ...more });
 
 /** Follows the page by its buttons, in the page. It reads the screen, waits as long as the set takes, and taps what a finger would hit. */
 async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {

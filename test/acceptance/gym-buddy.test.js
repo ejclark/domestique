@@ -66,7 +66,7 @@ test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', 
 const ONE = { name: 'One', items: [{ ex: 'goblet-squat', sets: 1, low: 8, high: 12, reps: 10, weight: 25 }] };
 
 test('Q: Do I have to report after every set? No: silence means it went to plan, and it asks once, at the end, when I have my breath', async () => {
-  const g = gym();
+  const g = gym({ workout: { ...ONE, items: [{ ...ONE.items[0], sets: 2, guess: false }] } });
   await toFirstRest(g);
   const at = g.now();
   await g.wait(60);

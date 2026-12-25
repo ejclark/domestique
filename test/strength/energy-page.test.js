@@ -8,7 +8,7 @@ import { K } from '../../src/saved.js';
 
 globalThis.fetch = async () => ({ ok: false });
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
-storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true }));
+storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const sessions = () => JSON.parse(storage.get(KEY)).sessions;

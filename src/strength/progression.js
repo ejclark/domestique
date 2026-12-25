@@ -8,6 +8,7 @@
  *
  * Reps in reserve (RIR) are a noisy guess (rir-accuracy: off by about one,
  * usually stopping early), so a missing answer doesn't block a raise; only
+ * where the lifter chose how close they go, no word means they stopped there: `aim` on the set, never an answer they gave;
  * a set reported below the planned RIR (closer to failure than planned)
  * holds the weight. Never more than one step at a time.
  *
@@ -47,7 +48,7 @@ export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
-  const [rirLow] = RIR_FLOOR[ex.kind];
+  const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
   const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
   const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one

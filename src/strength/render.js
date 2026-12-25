@@ -18,7 +18,7 @@ import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, EASY, BONUS, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
-import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, isEased } from './build-up.js';
+import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -29,7 +29,8 @@ export const RIR_HINT = 'Most people guess about one rep low.';
 export const BUDDY_LINE = 'Gym buddy: runs your sets by voice and talks with you between them';
 export const KIT_LINE = 'Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.';
 
-export const EFFORT_LINE = 'How hard: stop each set while you could still do 2 to 3 more good reps, on every lift. Most people guess about one rep low.';
+export const effortLine = ([low, high] = [2, 3]) => `How hard: stop each set while you could still do ${low} to ${high} more good reps, on every lift. Most people guess about one rep low.`;
+export const EFFORT_LINE = effortLine();
 export const RULE_LINES = [
   'Going up: when every set reaches the top of the range at that effort, use the next weight (dumbbells go up 2.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2.5s, +5 lb) and start again at the bottom of the range.',
   'Otherwise keep the weight and get one more rep.',
@@ -43,7 +44,7 @@ export const GUESS_LINE = `How heavy: weights are starting guesses. After set 1:
 export const SOME_GUESS_LINE = `How heavy: weights marked "guess" are starting guesses. After set 1: ${ADJUST_RULE} ${STEP}`;
 
 /** Is this lift's weight a guess the lifter should check (bodyweight and bands aside)? */
-const isGuess = (it) => Boolean(it.guess) && !['body', 'band'].includes(EXERCISES[it.ex].load);
+const isGuess = (it) => Boolean(it.guess) && !it.told && !['body', 'band'].includes(EXERCISES[it.ex].load);
 
 /** Monday 00:00 local of the week holding t. */
 function weekStart(t) {
@@ -91,6 +92,7 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.swappedFrom === 'leg-curl') notes.push('leg curl instead if your leg attachment has it: tick it in Equipment');
   else if (it.swappedFrom) notes.push(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
+  else if (it.told) notes.push('from what you usually lift');
   else if (it.wasLight) notes.push("light on your easy day: go up if it's easy");
   else if (markGuess && isGuess(it)) notes.push(it.like ? `guess, from your ${EXERCISES[it.like].name.toLowerCase()}` : 'guess');
   if (it.last === 'up') notes.push('up from last time');
@@ -212,7 +214,7 @@ export function programView(s) {
     bonus: { id: BONUS, on: pick === BONUS, offer: spare, title: 'Spare day? Do the bonus', sub: `Core, shoulders, calves, about ${minutesOf(bonus)} min. No bench needed`,
       tile: { when: 'Spare day', name: DAYS[BONUS].name, focus: DAYS[BONUS].focus } },
     guess: guessLine(w),
-    effort: EFFORT_LINE,
+    effort: effortLine(effortOf(s) ?? undefined),
     load: `Too heavy: ${LOAD_RULE}`,
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,

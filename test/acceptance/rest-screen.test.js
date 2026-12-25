@@ -44,7 +44,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
   $('start').click();
   await advance(16000);
-  await say('ready');
+  for (let n = 0; n < 3 && $('live').dataset.screen !== 'set'; n++) { await say('ready'); await advance(8000); } // the coach may have its one question first
   for (let set = 1; set <= 3; set++) {
     await advance(20000);
     if (set === 3) await say('what weight');

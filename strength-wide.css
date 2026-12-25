@@ -25,7 +25,7 @@
 
   /* A set: the figure has half the screen. Beside it the lift, its two numbers, one thing to think of, and at the foot the buttons */
   #live:is([data-screen="set"], [data-screen="ready"]):not([hidden]) { display: grid; column-gap: 26px;
-    grid-template-columns: minmax(0, 47fr) minmax(0, 27fr) minmax(0, 26fr);
+    grid-template-columns: minmax(0, 50fr) minmax(0, 25fr) minmax(0, 25fr);
     grid-template-rows: var(--head) auto auto auto auto auto minmax(0, 1fr) auto;
     grid-template-areas: "bar bar bar" "stage label label" "stage name name" "stage target target" "stage plates plates" "stage grip grip" "stage rir rir" "stage done ctl"; }
   .st-lift #live > .st-stage { grid-area: stage; min-width: 0; min-height: 0; }
@@ -33,6 +33,7 @@
   #live > .st-exercise { grid-area: name; }
   #live > .st-target { grid-area: target; }
   #live > .st-plates { grid-area: plates; }
+  #live > .st-reps-line { grid-area: plates; margin-top: 14px; }
   #live > .st-grip { grid-area: grip; }
   #live > :is(.st-rir, .st-note) { grid-area: rir; }
   .st-lift #live > .st-done { grid-area: done; }
@@ -46,7 +47,7 @@
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target { border-width: 0; grid-template-columns: auto minmax(0, 1fr); }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell { min-width: 148px; padding: 0 16px 0 0; align-content: start; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell { padding: 0 0 0 18px; }
-  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: min(108px, 24 * var(--dvh)); line-height: 0.88; font-variant-numeric: tabular-nums; }
+  #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-n { grid-column: 1 / -1; font-size: min(84px, 19 * var(--dvh)); line-height: 0.9; font-variant-numeric: tabular-nums; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-cell ~ .st-cell .st-n { font-size: min(72px, 17 * var(--dvh)); line-height: 1.12; }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target > .st-load-mark { --tall: min(62px, 14 * var(--dvh)); align-self: start; padding: 14px 0 0 18px; border-left: 1px solid var(--rule); }
   #live:is([data-screen="set"], [data-screen="ready"]) .st-target .st-word { font-size: 22px; }
@@ -83,8 +84,8 @@
     grid-template-areas: "bar bar" "next label" "next clock" "next line" "mid wait" "mid talk" "slot talk" "ctl act"; } /* the check-in is part of the talk: under the clock, never over the lift */
   #live[data-screen="rest"] > #rest:not([hidden]) { display: contents; }
   #live[data-screen="rest"] > .st-label { font-size: 16px; margin-top: 8px; }
-  .st-mark { height: 9px; border-radius: 3px; }
-  .st-mark:is([data-at="now"], [data-at="next"]) { height: 16px; }
+  .st-mark { height: 11px; border-radius: 4px; }
+  .st-mark:is([data-at="now"], [data-at="next"]) { height: 17px; }
   .st-track { gap: 4px; }
   #live[data-screen="rest"] .st-clock { grid-area: clock; font-size: 112px; line-height: 0.92; margin: 0 0 6px -4px; font-variant-numeric: tabular-nums; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 38px; line-height: 1.15; margin: 4px 0 6px; }
@@ -239,7 +240,10 @@
   #live[data-screen="rest"]:has(> .st-ask:not([hidden])) { grid-template-rows: var(--head) 0 50px auto auto minmax(0, 1fr) auto auto; }
   #live[data-screen="rest"] .st-ask .st-q { font-size: 13.5px; letter-spacing: -0.01em; margin: 0 0 2px; }
   #live[data-screen="rest"] .st-ask .st-fix { grid-template-columns: 1fr 1fr; }
-  .st-lift #live[data-screen="rest"] .st-ask .st-adj { grid-template-columns: 38px 1fr 38px; }
+  .st-lift #live[data-screen="rest"] .st-ask .st-adj { grid-template-columns: 38px minmax(0, 1fr) 38px; padding: 2px 0; border: 0; }
+  #live[data-screen="rest"] .st-ask .st-adj .st-cell { grid-template-columns: 1fr; justify-items: center; }
+  #live[data-screen="rest"] .st-ask .st-adj .st-u { font-size: 12px; }
+  .st-lift #live[data-screen="rest"] .st-ask .st-adj button { padding: 0; }
   .st-lift #live[data-screen="rest"] .st-ask .st-adj button { min-width: 38px; }
   .st-still-say { font-size: 20px; }
   .st-lift #live[data-screen="rest"] > :is(.st-stage, .st-stills):not([hidden]) { min-height: 0; }

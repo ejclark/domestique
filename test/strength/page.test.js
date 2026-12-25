@@ -9,6 +9,8 @@ import { KEY } from '../../src/strength/store.js';
 import { html, byId, extra, storage } from './page-dom.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
+const SKEY = 'domestique:strength:v2';
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;
@@ -232,11 +234,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:25');
-  assert.equal($('ask').hidden, true, 'silence means it went to plan');
-  assert.equal($('set-was').hidden, false);
-  advance(750);
-  $('set-was').click();
-  assert.equal($('ask').hidden, false);
+  assert.equal($('ask').hidden, false, 'the weight is a guess: its first set is asked about');
   assert.match(text('logged'), /Logged Split squat: 10 reps × 10 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();

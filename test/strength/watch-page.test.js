@@ -15,6 +15,8 @@ globalThis.fetch = async (url) => (String(url).includes('intervals.icu') ? { ok:
 storage.set(ICU_KEY, JSON.stringify({ athlete: '0', key: 'made-up' }));
 const T0 = Date.parse('2026-12-21T13:30:00Z');
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T0 });
+const SKEY = 'domestique:strength:v2';
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
 await import('../../src/strength/main.js');
 
 const $ = (id) => byId[id];

@@ -26,6 +26,8 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   count: true, known: {}, // the figure counts along (count.js); lifts they said they know (teach.js)
   // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
+  usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.js); null until then
+  effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.js effortOf)
   ease: null }); // the lighter first weeks (build-up.js): null until they choose, so the page's own default holds
 /** Missed days kept: enough to see a reason come back. */
 const MISSES = 20;
@@ -105,7 +107,15 @@ export class StrengthStore {
 
   /** Merge per-lift numbers (from progression.liftUpdates or an edit). */
   setLifts(updates) {
-    this.edit((d) => mergeLifts(d, updates));
+    this.edit((d) => {
+      mergeLifts(d, updates);
+      for (const [ex, v] of Object.entries(updates)) if (d.usual?.weights[ex] && v.weight) d.usual.weights[ex] = v.weight; // the newest word on it
+    });
+  }
+
+  /** What they say they usually lift, lb by lift; none of them known is an answer too, and it isn't asked again. */
+  setUsual(weights, now = Date.now()) {
+    this.edit((d) => { d.usual = { at: now, weights }; });
   }
 
   /** Back to the program's starting numbers for these lifts. */
@@ -117,7 +127,7 @@ export class StrengthStore {
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort']) if (p[k] !== undefined) d[k] = p[k];
       if (p.pick !== undefined) d.pickAt = now;
       if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });

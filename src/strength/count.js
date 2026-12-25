@@ -81,7 +81,7 @@ export class RepCount {
     }
     if (reps >= of) return { state: 'finished', n: of, of, left: 0, side, sides, moving: false, at: 0 };
     const at = (reps - Math.floor(reps)) * repSec(this.ex);
-    return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at };
+    return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps };
   }
 
   /** From the 3, 2, 1 again, on the side they are on. */

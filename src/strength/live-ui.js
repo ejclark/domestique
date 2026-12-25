@@ -82,6 +82,20 @@ export function countLabel(v, step) {
   return v.state === 'finished' ? `${set} · that's ${v.of}` : `${set} · count with me`;
 }
 
+/** A mark a rep. The one under way fills in step with the figure: half full at the bottom, whole when it is back. @param {ReturnType<import('./count.js').RepCount['view']>|null} v */
+export function drawReps(v) {
+  const host = document.getElementById('reps-line');
+  if (!host) return;
+  host.hidden = !v || v.state === 'off';
+  if (host.hidden) return;
+  show(host, String(v.of), () => Array.from({ length: v.of }, () => el('i', 'st-rep')));
+  const on = v.state === 'follow';
+  const now = on ? Math.floor(v.reps) : -1;
+  const done = v.state === 'finished' ? v.of : on ? now : 0;
+  [...host.children].forEach((m, k) => { const at = k < done ? 'done' : k === now ? 'now' : 'todo'; if (m.dataset.at !== at) m.dataset.at = at; });
+  host.children[now]?.setAttribute('style', `--in: ${(100 * (v.reps - now)).toFixed(0)}%`);
+}
+
 /** 3, 2, 1 over the figure, and the two buttons on it. */
 export function drawCount(v, on) {
   const big = document.getElementById('count-in');

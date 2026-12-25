@@ -12,8 +12,8 @@
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
-import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
-import { buildSteps } from './planner.js';
+import { EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
+import { buildSteps, checksGuess } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
@@ -37,13 +37,16 @@ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
+import { asksUsual, setupUsual } from './usual-ui.js';
+import { effortOf, goEasy } from './build-up.js';
+import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly } from './open-lift.js';
-import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawStills, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawReps, drawStills, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -72,6 +75,8 @@ const energy = setupEnergy({ storage: phone, host: $('energy') });
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
 const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: () => !run });
+
+const usual = setupUsual({ store, onChange: () => drawPick() });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
@@ -339,7 +344,7 @@ function wirePick() {
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
-  $('start').addEventListener('click', () => begin(false));
+  $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
   $('mark').addEventListener('click', () => markDone());
   $('show').addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
@@ -380,7 +385,7 @@ const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 /** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
 function countFor(events) {
   for (const ev of events) {
-    if (ev.type === 'go' || ev.type === 'set-start') run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
+    if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'undone') { run.count?.off(); }
   }
 }
@@ -420,6 +425,18 @@ function countDo(what, n = 0) {
   return true;
 }
 
+/** The finish time, looked at again. A time nobody was there (session.js, gone) moves it on whole: it is not being slow. */
+function paceTick(now) {
+  const { pace, session } = run;
+  const gone = session.awayMs - (run.away ?? session.awayMs);
+  run.away = session.awayMs;
+  if (gone) {
+    pace.promise += gone;
+    if (pace.at) pace.at.since += gone;
+  }
+  if (!session.view(now).still) pace.tick(session, now);
+}
+
 /** They chose a way to get time back, or to leave it. */
 function paceDo(id) {
   if (!run?.pace?.up) return false;
@@ -452,6 +469,32 @@ function teachDo(what) {
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
 const keep = () => run && !run.demo && keepOpen(phone, { ...run, pace: run.pace?.keep(), paused: run.buddy ? buddy.paused() : null, calm: Boolean(run.buddy && buddy.view()?.calm), gate: Boolean(run.buddy && buddy.view()?.gate), answer: (run.buddy && buddy.view()?.answer) || '' }, Date.now());
 
+/** The coach's check before the first set (buddy-commands.js checked): the workout is laid out again around the answer. */
+function checkFor(session) {
+  let easy = false;
+  const again = () => {
+    vm = view();
+    if (session.phase !== 'ready' || run?.session !== session) return;
+    run.workout = easy ? goEasy(vm.workout) : vm.workout;
+    session.steps = buildSteps(run.workout, { superset: store.data.superset, kit: run.kit });
+    draw();
+  };
+  return {
+    asks: asksUsual(vm.workout, store.data.usual),
+    onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
+    onEasy: () => { easy = true; again(); },
+    onEffort: (closer) => {
+      const was = effortOf(store.data) ?? RIR.compound;
+      const to = EFFORTS[EFFORTS.findIndex(([low]) => low === was[0]) + closer];
+      if (!to) return null;
+      store.setPrefs({ effort: to });
+      session.steps = session.steps.map((s, k) => (k > session.i && s.kind === 'work' && !s.light ? { ...s, rir: to, assume: true } : s));
+      again();
+      return to;
+    },
+  };
+}
+
 /**
  * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
  * open: a workout the page closed on, to carry on with (open-lift.js).
@@ -477,7 +520,7 @@ function begin(demo, picked = null, open = null) {
     run.pace = new Pace(session.steps, now);
     const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', ...hooks });
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', check: picked ? null : checkFor(session), ...hooks });
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
       speaker.retry(`${workout.name}. ${run.watch ? START_LINE : 'Here we go.'}`);
@@ -509,7 +552,7 @@ function loop() {
   play(evs);
   if (run && !run.demo) {
     if (run.session.phase === 'ready') run.pace.hold(run.session.steps, now);
-    else run.pace.tick(run.session, now);
+    else paceTick(now);
     countTick(now);
   }
   if (run && now - (run.keptAt ?? 0) > 2000) { // what isn't an event: a rep count or a weight changed
@@ -534,8 +577,8 @@ function flashGo(now) {
 }
 const goOff = () => { $('go').hidden = true; };
 
-/** Silence means the set went to plan (ADR 0077), so in a rest the question only opens when they tap that line; after the last set it is asked. */
-const askUp = (v, b) => v.phase !== 'rest' || (run.open === run.session.i && !b?.waiting);
+/** Silence means the set went to plan (ADR 0077): in a rest the question is up only for a weight that is still a guess, or when they open it. */
+const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.open === run.session.i || checksGuess(v.step)));
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
@@ -544,6 +587,7 @@ function draw() {
   if (!run) return;
   const v = run.session.view(Date.now());
   drawLiftCtl(v);
+  drawStill(run.demo ? null : v);
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
@@ -560,12 +604,17 @@ function draw() {
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
   drawStills($('stills'), stills);
   drawCount(c, v.phase === 'set' && !run.demo && !stills);
+  drawReps(stills ? null : c);
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
     const { level } = id && stillsOf(id) ? teach(id) : { level: 3 };
-    showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => (run?.count ? figureNow(move, run.count.view(at), { level }) : { at: 0, ring: [] }) : null);
+    showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
+      const now = run?.count?.view(at);
+      if (now) drawReps(now); // the rep's own mark, at every frame of the figure
+      return now ? figureNow(move, now, { level }) : { at: 0, ring: [] };
+    } : null);
   };
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
@@ -780,6 +829,8 @@ let finishAt = 0;
 
 function wireLive() {
   $('go').addEventListener('click', goOff);
+  const onStill = (act) => () => { if (run?.session.view(Date.now()).still) { play(act(run.session, Date.now())); draw(); } };
+  wireStill({ carryOn: onStill((s, now) => s.carryOn(now)), done: onStill((s, now) => s.done(now)), finish: onStill((s, now) => s.finish(now)) });
   $('done').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (run.session.phase === 'ready') return run.go();
@@ -841,6 +892,7 @@ function end() {
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;
+  drawStill(null);
   finishAt = 0;
   $('finish').textContent = END_WORD;
   const vm = summaryView(sum, { demo, kept });
@@ -868,7 +920,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'body', 'tech', 'gear', 'progress-sheet'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });

@@ -18,7 +18,7 @@ globalThis.indexedDB = { open: () => later({ transaction: () => { const tx = { o
 globalThis.fetch = async () => ({ ok: false });
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: NOW });
 const { rows, body } = madeUpLifter(NOW, { miss: [5], tape: false });
-storage.set(KEY, JSON.stringify({ startAt: 1, days: 4, buddy: false, gearSeen: true, sessions: rows.map(({ log, items, ...s }) => s).reverse() }));
+storage.set(KEY, JSON.stringify({ startAt: 1, days: 4, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, sessions: rows.map(({ log, items, ...s }) => s).reverse() }));
 for (const r of rows) kept.set(r.id, r);
 storage.set(K.liftBody, JSON.stringify(body));
 await import('../../src/strength/main.js');

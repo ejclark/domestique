@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { Session } from '../../src/strength/session.js';
+import { stillWords } from '../../src/strength/still-ui.js';
 import { nextTime } from '../../src/strength/progression.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 
@@ -250,4 +251,69 @@ test('Q: No microphone, and I tapped Done by mistake. Can the screen ask me too,
   const next = quick(4000);
   next.skipRest();
   assert.equal(next.view(9000).quick, false, 'gone with the next set');
+});
+
+/* ---------- a set nobody finished (Dec 24): it must not run for an hour, nor count as one ---------- */
+
+test('Q: I was called away in the middle of a set. What does it say when I look over an hour later?', async () => {
+  const g = await started({ named: true });
+  await did(g);
+  await g.wait(100); // the rest, and into set 2
+  assert.equal(g.session.phase, 'set');
+  const at = g.session.view(g.now()).elapsedSec;
+  await g.wait(3600);
+  const v = g.session.view(g.now());
+  assert.equal(v.still, true);
+  assert.ok(v.elapsedSec - at < 60, `the clock stopped: ${v.elapsedSec - at} s more`);
+  assert.equal(v.setsDone, 1, 'what was done is kept');
+  assert.equal(g.since(0).filter((s) => /^Paused/.test(s)).length, 1, 'said once, to the room');
+  assert.deepEqual(stillWords(v), { title: 'Paused', sub: 'Nothing moved for a while, so the clock stopped. Your set is kept.', go: 'Carry on: this set again', done: 'I did this set' });
+  await g.call('carry on');
+  assert.deepEqual([g.session.phase, g.session.view(g.now()).still, g.session.view(g.now()).setsDone], ['set', false, 1]);
+  await did(g);
+  const row = g.session.log.at(-1);
+  assert.ok(row.away > 3000, 'the set says how long nobody was there');
+  assert.ok(g.session.view(g.now()).elapsedSec - at < 120);
+});
+
+test('Q: Someone else is talking in the room while I am gone. Does that start it again?', async () => {
+  const g = await started({ named: true });
+  await g.wait(1200);
+  await g.say('did you see where the keys went');
+  assert.equal(g.session.view(g.now()).still, true);
+  await g.call('done');
+  assert.equal(g.session.log.length, 1, '"done" still means the set was done');
+});
+
+test('Q: I came back and just want to stop. Is the hour in my workout time?', async () => {
+  const g = await started();
+  await did(g);
+  await g.wait(3600);
+  await g.say('finish');
+  assert.equal(g.session.phase, 'done');
+  assert.ok(g.session.view(g.now()).elapsedSec < 240, `${g.session.view(g.now()).elapsedSec} s`);
+});
+
+test('Q: I was gone during a rest for a new lift. Does the time to set it up say an hour?', () => {
+  const s = new Session([{ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'each', set: 1, of: 1, reps: 10, weight: 20, restSec: 90 }, { kind: 'work', ex: 'row', name: 'Row', load: 'one', side: true, set: 1, of: 1, reps: 10, weight: 20, restSec: 0 }]);
+  s.start(0);
+  s.tick(1);
+  s.done(40e3);
+  s.hold(120e3, 10); // a new lift waits for "ready"
+  for (let t = 121e3; t <= 4000e3; t += 1000) { s.hold(t, 10); s.tick(t); }
+  assert.equal(s.view(4000e3).still, true);
+  s.skipRest(4000e3, true);
+  s.done(4060e3);
+  const { wait, go } = s.log[1];
+  assert.ok(go - wait <= 100e3, `${(go - wait) / 1000} s to change lifts`);
+});
+
+test('Q: The page closed while it stood still. Is it still paused time?', () => {
+  const s = new Session([{ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'each', set: 1, of: 1, reps: 10, weight: 20, restSec: 0 }]);
+  s.start(0);
+  s.tick(1);
+  s.tick(1000e3);
+  assert.equal(s.view(1000e3).still, true);
+  const back = Session.restore(JSON.parse(JSON.stringify(s.snapshot())), { now: 9000e3, savedAt: 5000e3 });
+  assert.ok(back.view(9000e3).elapsedSec <= 41, `${back.view(9000e3).elapsedSec} s`);
 });
