@@ -4,7 +4,7 @@
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { perform } from '/src/lifter3d/lifts/move.js';
-import { makeGear, whereIs } from '/src/lifter3d/lifts/gear.js';
+import { makeGear, lit, whereIs } from '/src/lifter3d/lifts/gear.js';
 import { edges } from '/src/lifter3d/lifts/where.js';
 import { loadLifts } from '/src/lifter3d/lifts/index.js';
 import { plant } from './plants.js';
@@ -33,8 +33,8 @@ const CLOSE = {
 };
 const camAt = (n, a, s) => (typeof n !== 'string' ? n : CLOSE[n] ? CLOSE[n](s) : camOf(n, a));
 const draw = (solved, k, load, view) => {
-  gear.put(solved, k, load); const list = view === 'pair' ? ['three', 'side'] : view === 'all' ? ['three', 'side', 'front'] : view === 'feet' ? ['feetfront', 'feetside'] : view === 'hands' ? ['handout', 'handfront', 'head'] : [view], w = W / list.length;
-  list.forEach((n, i) => stage.draw(solved, camAt(n, w / H, solved), { held: false, load, view: [i * w, 0, w, H] })); return true;
+  gear.put(solved, k); const list = view === 'pair' ? ['three', 'side'] : view === 'all' ? ['three', 'side', 'front'] : view === 'feet' ? ['feetfront', 'feetside'] : view === 'hands' ? ['handout', 'handfront', 'head'] : [view], w = W / list.length;
+  list.forEach((n, i) => stage.draw(solved, camAt(n, w / H, solved), { held: false, load: lit(load), view: [i * w, 0, w, H] })); return true;
 };
 window.shot = (sec, view = 'pair') => { const m = show.at(sec); return draw(m.solved, m.k, m.load, view); };
 window.shotK = (k, view = 'pair') => { const s = show.by(k); return draw(s, k, lift.work ? lift.work(s, k) : k, view); };

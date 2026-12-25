@@ -9,8 +9,8 @@ export default {
   pose(k, { push, wrong = 0 }) {
     const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 18, wrong * Math.sin(Math.PI * Math.min(k * 1.15, 1) * 0.62)) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2) + 26 * wrong * k;
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(5, 4, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
+    const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
   wrong: 'He leans back and swings his elbows forward to get the weight up.',

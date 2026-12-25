@@ -3,12 +3,12 @@ import { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, li
 
 /** A line drawn smoothly through [k, value] points: slopes shared between neighbours, never past the points at a peak. Values may be numbers or lists. */
 export function through(points) {
-  const K = points.map((p) => p[0]), many = Array.isArray(points[0][1]), V = points.map((p) => (many ? p[1] : [p[1]])), n = K.length;
-  const cut = (i, a) => (V[i + 1][a] - V[i][a]) / (K[i + 1] - K[i]);
+  const ks = points.map((p) => p[0]), many = Array.isArray(points[0][1]), V = points.map((p) => (many ? p[1] : [p[1]])), n = ks.length;
+  const cut = (i, a) => (V[i + 1][a] - V[i][a]) / (ks[i + 1] - ks[i]);
   const slope = V.map((v, i) => v.map((_, a) => { if (i === 0) return cut(0, a); if (i === n - 1) return cut(n - 2, a); const [p, q] = [cut(i - 1, a), cut(i, a)]; return p * q <= 0 ? 0 : (2 * p * q) / (p + q); }));
   return (k) => {
-    const x = clamp(k, K[0], K[n - 1]); let i = 0; while (i < n - 2 && x > K[i + 1]) i++;
-    const h = K[i + 1] - K[i], t = (x - K[i]) / h, t2 = t * t, t3 = t2 * t;
+    const x = clamp(k, ks[0], ks[n - 1]); let i = 0; while (i < n - 2 && x > ks[i + 1]) i++;
+    const h = ks[i + 1] - ks[i], t = (x - ks[i]) / h, t2 = t * t, t3 = t2 * t;
     const out = V[i].map((v, a) => (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * h * slope[i][a] + (3 * t2 - 2 * t3) * V[i + 1][a] + (t3 - t2) * h * slope[i + 1][a]);
     return many ? out : out[0];
   };

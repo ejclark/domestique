@@ -5,7 +5,7 @@ import { rowArm, glide, early, braced, FLAT } from './family-pulls.js';
 
 // Built facing -x and turned round at the end, so his right side is near a camera at +z and the far end of the back pad is ahead of him.
 const MID = -0.17; // the middle of his body along z: the working shoulder hangs well clear of the pad's edge
-const LEAN = -75, HIPS = [-0.06, 0.874, MID], TURN = [2.4, -2];
+const LEAN = -78, HIPS = [-0.06, 0.902, MID], TURN = [2.4, -2];
 export default {
   id: 'row', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.25, up: 1.2, top: 0.3 },

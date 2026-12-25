@@ -2,7 +2,7 @@
 import { facing, legTo, flat, reachTo, openHand, planted, spin, mix, clamp, limb, swung } from './kit.js';
 
 // Built facing -x and turned round at the end, so the working right arm is near a camera at +z. The stance is the one-arm row's (row.js).
-const MID = -0.17, LEAN = -73, HIPS = [-0.06, 0.874, MID];
+const MID = -0.17, LEAN = -76, HIPS = [-0.06, 0.902, MID];
 export default {
   id: 'kickback', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 1.9, turn: 0.25, up: 1.15, top: 0.55 },

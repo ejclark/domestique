@@ -7,7 +7,7 @@
  * +z out of the chest. Each bone's answer is { p: where its near end is, q: how it
  * is turned from rest }. No page and no three.js here: tests run it as it is.
  */
-import { add, sub, mul, dot, cross, len, unit, square, mix, clamp, slerp, swing, align, qmul, qinv, turn, about, rad, between, NONE } from './maths.js';
+import { add, sub, mul, dot, cross, len, unit, square, mix, clamp, slerp, swing, align, qmul, qinv, turn, about, rad, between, deg, smooth, NONE } from './maths.js';
 
 export const SIDES = ['L', 'R'];
 /** +1 for the lifter's left, -1 for their right (rest x). */
@@ -113,14 +113,18 @@ export function solve(rig, pose) {
     const want = pose.legs[s];
     hang(`pelvis.${s}`, pelvis);
     const hip = add(out[rig.at[`pelvis.${s}`]].p, turn(pelvis, sub(rig.head(`upperleg01.${s}`), rig.head(`pelvis.${s}`))));
-    const K = reach(hip, want.ankle, want.pole, leg.l1, leg.l2);
-    const thigh = align(leg.u, leg.n, sub(K.mid, hip), K.n), shin = align(leg.f, leg.n, sub(K.end, K.mid), K.n);
-    const loose = qmul(swing(turn(pelvis, leg.u), sub(K.mid, hip)), pelvis);
+    const Kn = reach(hip, want.ankle, want.pole, leg.l1, leg.l2);
+    const thigh = align(leg.u, leg.n, sub(Kn.mid, hip), Kn.n), shin = align(leg.f, leg.n, sub(Kn.end, Kn.mid), Kn.n);
+    const loose = qmul(swing(turn(pelvis, leg.u), sub(Kn.mid, hip)), pelvis);
     put(`upperleg01.${s}`, hip, slerp(loose, thigh, 0.5)); hang(`upperleg02.${s}`, thigh);
-    put(`lowerleg01.${s}`, K.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
-    put(`foot.${s}`, K.end, want.foot);
-    if (rig.at[`knee.${s}`]) put(`knee.${s}`, K.mid, slerp(thigh, shin, 0.5));
-    if (rig.at[`fold.${s}`]) put(`fold.${s}`, hip, slerp(pelvis, slerp(loose, thigh, 0.3), 0.5)); // skin between belly and thigh turns half as far
+    put(`lowerleg01.${s}`, Kn.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
+    put(`foot.${s}`, Kn.end, want.foot);
+    if (rig.at[`knee.${s}`]) put(`knee.${s}`, Kn.mid, slerp(thigh, shin, 0.5));
+    if (rig.at[`fold.${s}`]) { // the skin round the hip: a crease in front and the seat behind turn half as far; bending draws the seat in and pushes the low belly up
+      const half = slerp(pelvis, slerp(loose, thigh, 0.3), 0.5), d = turn(qinv(pelvis), sub(Kn.mid, hip)), bent = deg(Math.atan2(d[2], -d[1])), deep = smooth(...HIP.seat, bent), push = smooth(...HIP.push, bent);
+      put(`fold.${s}`, add(hip, turn(half, mul([o * HIP.fold[0], HIP.fold[1], HIP.fold[2]], deep))), half); put(`pelvis-glute.${s}`, add(hip, turn(half, mul([o * HIP.glute[0], HIP.glute[1], HIP.glute[2]], deep))), half);
+      put(`pelvis-belly.${s}`, add(hip, turn(pelvis, mul(HIP.belly, push))), qmul(pelvis, about([1, 0, 0], -HIP.tip * push)));
+    }
     // ---- the arm
     const a = pose.arms[s], b = { back: 0, up: 0, ...pose.blades, ...a.blade };
     const blade = qmul(chest, qmul(about([0, 1, 0], o * b.back), about([0, 0, 1], o * b.up)));
@@ -158,9 +162,9 @@ export function solve(rig, pose) {
         put(name, add(up.p, turn(up.q, sub(b2.head, from))), q);
       }
     }
-    J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: K.mid, ankle: K.end };
+    J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: Kn.mid, ankle: Kn.end };
     grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.bar), q: H };
-    off[s] = { wrist: E.miss, ankle: K.miss, elbowBend: E.bend, kneeBend: K.bend, wristBend: between(turn(H, hand.point), f) };
+    off[s] = { wrist: E.miss, ankle: Kn.miss, elbowBend: E.bend, kneeBend: Kn.bend, wristBend: between(turn(H, hand.point), f) };
   }
   J.hips = pose.hips; J.neck = out[rig.at.neck01].p; J.head = out[rig.at.head].p;
   J.crown = add(J.head, turn(headQ, [0, CROWN, 0]));
@@ -171,6 +175,8 @@ export const CROWN = 0.165;
 /** A gripping wrist tips back a little, degrees, so the handle sits over the forearm. */
 const COCK = 14;
 const FINGER = [72, 92, 48];
+/** Bending the hip: between which angles of thigh and pelvis (degrees) the seat is drawn in and the low belly is pushed up, how far each then goes (out, up, forward), metres, and how far the belly tips back, degrees. */
+export const HIP = { seat: [15, 110], push: [60, 122], glute: [0.012, 0.018, 0.016], fold: [0, 0.018, -0.003], belly: [0, 0.04, 0.012], tip: 15 };
 /** How far the shoulder's cap is drawn in and up with the arm overhead, metres. */
 export const IN = [0.038, 0];
 /** How far the round of the shoulder swells (out, up, forward) and the neck's muscle rises (up, out) with the arm overhead, metres. */

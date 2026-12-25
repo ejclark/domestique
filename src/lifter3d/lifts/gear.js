@@ -99,30 +99,19 @@ const MAKE = {
 void BENCH; void turn;
 
 /**
- * The working muscles in green: the body's own whole muscles (../muscles.js) in the colors of green.js; answers a function of
- * the load, 0..1. lift.lights 'L' or 'R': only that side works and lights. The body's shader mixes its own green; until it reads
- * green.js itself, its lines are swapped here, and swapped() says whether all were found, so a test fails if they move.
+ * The working muscles lit: the body's own green (lifter.js), told to start present. The owner wants the place clear from the first
+ * frame and deeper with the work, so a muscle at rest already shows a third of the light. Answers what to hand the stage as `load`.
  */
-const SWAP = [[/w \* 0\.92\)/, 'smoothstep(0.0, 0.5, w) * shineLook.x)'], [/green \* mix\([\d.]+, [\d.]+, load\)/, 'shineTone'], [/green \* w \* w \* pow\(load, [\d.]+\) \* [\d.]+/, 'shineTone * smoothstep(0.0, 0.8, w) * shineLook.y']];
-export const swapped = (code) => SWAP.every(([was]) => was.test(code));
-function shine(stage, lift) {
-  stage.lifter.work(lift.muscles ?? [], lift.lights ?? null);
-  const tone = { value: new T.Vector3() }, look = { value: new T.Vector2() }, m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => {
-    was?.call(m, sh, r); Object.assign(sh.uniforms, { shineTone: tone, shineLook: look });
-    sh.fragmentShader = SWAP.reduce((c, [from, to]) => c.replace(from, to), sh.fragmentShader).replace('#include <common>', '#include <common>\nuniform vec3 shineTone; uniform vec2 shineLook;');
-  };
-  m.customProgramCacheKey = () => 'shine'; m.needsUpdate = true;
-  return (load) => { const g = greenAt(load); tone.value.set(...g.tone); look.value.set(g.cover, g.glow); };
-}
+const FLOOR = 0.34;
+export const lit = (load) => FLOOR + (1 - FLOOR) * Math.min(Math.max(load, 0), 1);
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
-  const light = shine(stage, lift);
+  stage.lifter.work(lift.muscles ?? [], lift.lights ?? null);
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
-    /** load: how hard the muscle works now, 0..1 (perform()'s own `load`). */
-    put(solved, k, load = 0) { light(load); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
+    /** Hand the stage's draw() lit(load), with load from perform(). */
+    put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
     list,
   };
 }
