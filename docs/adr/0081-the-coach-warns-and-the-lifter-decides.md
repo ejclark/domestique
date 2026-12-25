@@ -15,6 +15,8 @@ And a workout began without asking whether anything hurts.
 - **Measured only from the lifter's own numbers** (`cameFrom`): what they have lifted, or told us (`told`, ADR 0082). Never from our starting guess:
   while that is all there is, their word is the start and nothing is said, whatever its size. A set of a guessed lift counts once it says how
   hard it was; with 4 or more left it shows only that the guess was light.
+- **A last set ended with 1 left is the plan working** and never holds a raise. Two sets with nothing left for one part, a hard earlier set or a missed
+  range do. Over a made-up season (`tools/season`, 200 lifters, last set open) that hold costs little: the middle lifter 48% heavier with it, 51% without.
 - **Warn, then their call.** The weight stays until they answer; no answer keeps it. `THEIR_CALL` in `limits.js` is the one switch:
   false holds the weight and offers no "anyway".
 - **Two easy sets at the end** (calves or core, nothing to set up) are the only sets the app ever adds: offered once a workout, after
