@@ -10,7 +10,10 @@
  *   "more time" / "hold on"                  30 s more rest
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "what's the next weight down"           that weight, and the reps to shoot for
- *   "make it 20 pounds"                      that weight for the sets to come (same rules)
+ *   "make it 20 pounds" / "I'm going to lift 25" / "going with thirty"   that weight for the sets to come (same rules)
+ *   "I used 25"                              the weight the last set was really done with
+ *   "I did 8 of 10" / "could only do eight"  reps done: the first number
+ *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "undo" / "I wasn't done"                 back to the set
  *   "what's next" / "how much weight"        say the next set again
  */
@@ -30,20 +33,90 @@ const LEFT = [
   re('\\b(?:had|have|left|got) (?:about |maybe |like )?# (?:more|left|in the tank)\\b'),
   re('\\bcould(?:ve| have)? (?:have )?(?:done|do|got|gotten) (?:about |maybe |like )?# (?:more|extra)\\b'),
 ];
-/** "Make it 20", "drop it to 22 and a half pounds". normal() turns 22.5 into "22 5". */
-const TO_WEIGHT = /^(?:lets |can we |can you |please |just )*(?:make it|make that|change (?:it|that|the weight) to|set (?:it|the weight) to|(?:go|drop|move|bump|switch)(?: it| that| the weight)?(?: up| down)? to|use|give me)(?: the)? (\d{1,3})( 5| and a half)?(?: pounds?| lbs?| s)?(?: please| instead| next| next time)*$/;
+/** Number words as digits, up to ninety nine, for lines about a weight: "twenty five" is 25, "seventeen and a half" is "17 5". */
+const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
+const digits = (t) => t
+  .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
+  .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
+  .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
+  .replace(/\b([2-9])0 5\b/g, '$15'); // "20 5" is twenty five said slowly: nothing in the gym weighs 20.5
+/** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
+const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
+const TAIL = '(?: (?:please|instead|next|next time|now|today|tonight|this time|to start|to start with|each|each hand|in each hand|a hand|per hand|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|can we|can you) )*';
+const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
+/** Said of the weight in their hands, or about to be. Plain enough to act on. */
+const USING = [
+  `${LEAD}(?:make it|make that|change (?:it|that|the weight) to|set (?:it|the weight) to|(?:go|drop|move|bump|switch)(?: it| that| the weight)?(?: up| down)? to|use|give me)`,
+  `${LEAD}${WILL} (?:lift|use|be (?:lifting|using)|go with|start with|start at|start on|stay at|stay with|stick with|grab|load|put on)`,
+  `${LEAD}(?:(?:im|i am|were) )?(?:going with|using|lifting|starting (?:with|at|on|off at)|staying (?:at|with)|sticking with)`,
+  `${LEAD}(?:start|put|keep|leave) (?:me|it|that|this)(?: off)? (?:at|with|on)`,
+  `${LEAD}(?:start (?:with|at)|stay (?:at|with)|stick with|go with)`,
+  `${LEAD}(?:my|the) (?:weight|starting weight)(?: (?:is|will be|for this(?: one)? is))`,
+].map((r) => new RegExp(`${r} ${LB}${TAIL}`));
+/** "Let's do 30", "I'll go 25": pounds when it says so or no set is that long, else it could be either. */
+const DOING = new RegExp(`${LEAD}(?:${WILL} (?:do|go|try|press|curl|row|bench)|(?:im |i am )?(?:doing|trying)|do|try) ${LB}${TAIL}`);
+/** "25 pounds" on its own. */
+const BARE = new RegExp(`${LEAD}(?:about |im at |ive got |i have |its )?${LB}${TAIL}`);
+/** The weight a set was really done with. */
+const USED = new RegExp(`${LEAD}(?:that was|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
+/** No set in the program is longer than this, so a bigger number is not taken for reps unless it says reps. */
+const MOST_REPS = 20;
+
+/** A line about pounds, or one that could be pounds or reps, or null. @param {string} t */
+function weightIn(t) {
+  const d = digits(t);
+  const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
+  for (const r of USING) {
+    const m = d.match(r);
+    if (m) return { type: 'weight', weight: lb(m) };
+  }
+  let m = d.match(DOING);
+  if (m) return m[2] || m[3] || lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m) } : { type: 'unclear', n: lb(m) };
+  m = d.match(USED);
+  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d))) return { type: 'used', weight: lb(m) };
+  m = d.match(BARE);
+  return m && m[3] ? { type: 'weight', weight: lb(m), bare: true } : null;
+}
+
+/** "8 of 10", "I could only do eight out of ten": the first number is what was done. The rest of the line may say what was left. */
+const DID = '(?:(?:i|ive|we) )?(?:only |just |maybe |about )*(?:did|got|get|hit|made|managed|finished|completed|(?:could|can)(?: only| just)(?: be able to)?(?: do| get| manage| hit| make)?|(?:could|can) (?:do|get|manage|hit) (?:only|just)|was (?:only |just )?able to (?:only |just )?(?:do|get|manage|hit)|only (?:be )?able to (?:do|get|manage|hit)|(?:was )?only able to)(?: to)?(?: only| just| about| maybe| like)*';
+const THERE = '(?: reps?)?(?: (?:on|for|in|of) (?:that|this|it|them)(?: one| set| time)?| that time| this time| there| that set)?(?: (?:with|and) .*)?$';
+const REPS_DONE = [
+  new RegExp(`${LEAD}(?:${DID} )?(\\d{1,2}) (?:out )?of (?:the )?\\d{1,2}${THERE}`),
+  new RegExp(`${LEAD}${DID} (?:all )?(\\d{1,2})${THERE}`),
+  new RegExp(`${LEAD}all (\\d{1,2})${THERE}`),
+];
+/** What may come before the count: "done, ...", "I was shooting for 10 and ...". */
+const BEFORE = /^(?:(?:ok |okay |im |i am |all )*(?:done|finished) (?!with|at)(?:and )?|(?:i was |im |i am )?(?:shooting|aiming|going|trying|supposed to go) for \w+(?: reps?)? (?:and|but) )/;
+/** What was left, said after the count with or without an "and". */
+const TANK = / (?:with |and |but )?(?:about |maybe |had )?(?:\d+|nothing|none|plenty|a lot)(?: more| good| reps)* (?:left|in the tank|in reserve|in me|to spare)\b.*$/;
+const countOf = (t) => digits(t.replace(BEFORE, '')).replace(TANK, '');
+/** What is still to come is a plan, not a count: "I'm going to do 10 reps". */
+const PLAN = /\b(going to|gonna|ill|i will|lets|let me|i want to|i wanna|try for|aim for|aiming for|shooting for|shoot for|supposed to|should i|next (set|time|round))\b/;
 const EMPTY = /\b(nothing|none|zero) (left|in the tank|in reserve)\b|\b(went |that was |to )failure\b|\ball out\b/;
 const PLENTY = /\b(plenty|loads|lots|a lot|tons|a bunch) (more|left|in)\b|^(plenty|loads|a lot|lots|a bunch|tons)$/;
-const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|with|at) (?:only |just |about )?#(?: reps?)?(?: (?:with|and) .*)?$'), re('\\b# reps?\\b')];
+const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stopped|failed|ended|out) (?:with|at)) (?:only |just |about )?#(?: reps?)?(?: (?:with|and) .*)?$'), re('\\b# reps?\\b')];
 
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
+  if (PLAN.test(t.replace(BEFORE, ''))) return null;
+  const c = countOf(t);
+  for (const r of REPS_DONE) {
+    const n = Number(c.match(r)?.[1] ?? 0);
+    if (n >= 1 && n <= 50) return n;
+  }
+  const d = digits(t.replace(BEFORE, ''));
   for (const r of REPS) {
-    const n = num(t.match(r)?.[1] ?? '');
+    const n = num((d.match(r) ?? t.match(r))?.[1] ?? '');
     if (n >= 1 && n <= 50) return n;
   }
   return null;
 }
+
+/** Only a count, with nothing said beside it that is worth an answer. */
+const justCount = (t) => { const d = countOf(t); return !/ (?:with|and|but) /.test(d) && REPS_DONE.some((r) => r.test(d)); };
 
 /** Reps left in the tank in a line, 0 to 4 (4 is 4 or more), or null. */
 function leftIn(t) {
@@ -70,6 +143,8 @@ const SHORT = [
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
   ['chat', /^(talk to me|you can talk( again)?|unmute)$/],
   ['undo', /^(undo( that)?|go back|(im |i am |i was )?not done( yet)?|(i )?wasnt done|back to the set)$/],
+  ['pounds', /^(in |its |the |i mean )*(pounds?|lbs?|weight)$/],
+  ['reps', /^(its |the |i mean )*reps?$/],
   ['yes', /^(yes|yeah|yep|yup|sure|do it|please|please do|yes please|go ahead)$/],
   ['no', /^(no|nope|nah|dont|no thanks|leave it)$/],
 ];
@@ -80,21 +155,23 @@ const SHORT = [
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
 export function parseHeard(text) {
-  const t = normal(text);
+  const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
-  const w = words <= 10 && t.match(TO_WEIGHT);
-  if (w) return { type: 'weight', weight: Number(w[1]) + (w[2] ? 0.5 : 0) };
+  const w = words <= 14 ? weightIn(t) : null;
+  if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
   const reps = words <= 12 ? repsIn(t) : null;
   const more = { ...(reps !== null && { reps }), ...(rir !== null && { rir }) };
   // "eight nine ten done", "ok I'm done, got nine"; not "I'm not done", "when I'm done"
   if (t === 'next' || (words <= 12 && /^(ok |okay |alright |and |that |thats |set |im |i am |all )*(done|finished)\b|\b(done|finished|racked it)$/.test(t) && !NOT.test(t) && !(rir !== null && /\bdone\b/.test(t) && !/^(ok |okay |im |all )*done\b/.test(t)))) return { type: 'done', ...more };
-  if (reps !== null || rir !== null) return words <= 8 ? { type: 'log', ...more } : null;
+  if (reps > MOST_REPS && !/\breps?\b/.test(t)) return justCount(t) ? { type: 'unclear', n: reps } : null;
+  if (reps !== null || rir !== null) return words <= (reps !== null && (rir !== null || justCount(t)) ? 12 : 8) ? { type: 'log', ...more } : null;
   // a number on its own answers "how many left"
   const alone = t.replace(/^(maybe|about|like|probably|just|id say|uh|say|i think)( (maybe|about|like|just))? /, '');
-  const n = num(alone);
+  const said = digits(alone);
+  const n = num(/^\d{1,2}$/.test(said) ? said : alone);
   if (n !== null && !['a', 'to', 'too', 'for'].includes(alone)) return { type: 'number', n };
   return ['to', 'too', 'for'].includes(alone) ? { type: 'number', n: NUM[alone] } : null;
 }
