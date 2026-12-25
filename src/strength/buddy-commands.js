@@ -25,7 +25,7 @@ export const commands = {
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
     else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
     if (cmd.type === 'number' && this.twoWays(cmd.n)) {
-      this.inAll = true;
+      this.inAll = 'soon'; // 'asked' once it has been said (buddy.js, tick)
       this.reply(W.IN_ALL_LINE, { asks: true });
       return true;
     }
@@ -253,8 +253,8 @@ export const commands = {
     const s = this.session;
     if (s.phase === 'set') return null;
     const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
-    if (this.inAll) return { reps: n }; // asked a second time, in all: that is what it is
-    if (this.wantReps && this.askedCount && this.cutShort) return { reps: n }; // over far too soon, and asked how many: one is one. Answered once, the next number is what was left (chaos seed 130098)
+    if (this.inAll === 'asked' && this.wantReps) return { reps: n }; // asked a second time, in all: that is what it is
+    if (this.wantReps && this.askedCount && this.cutShort && !this.inAll) return { reps: n }; // over far too soon, and asked how many: one is one. Answered once, the next number is what was left (chaos seed 130098)
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || this.fewer || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
@@ -332,6 +332,7 @@ export const commands = {
     const i = this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
+    const owed = this.inAll === 'soon' && reps == null; // "one", "two left", and we haven't asked yet: that still comes
     if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
     this.lastSaid = reps != null ? 'reps' : 'rir';
@@ -341,6 +342,7 @@ export const commands = {
     const row = this.session.log[i];
     const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
     if (limit) return this.limitSays(limit);
+    if (owed) return this.reply(W.IN_ALL_LINE, { asks: true }), true;
     if (reps != null && this.settles(row)) return true;
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');

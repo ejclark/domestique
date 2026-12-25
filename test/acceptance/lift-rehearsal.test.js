@@ -376,7 +376,29 @@ test("Q: I said done, then I wasn't done, did one more, and it asks how many I g
   assert.equal(more.session.log[0].reps, 11);
   const one = await again('coach, one', 'coach, one');
   assert.equal(one.session.log[0].reps, 1, 'asked twice, one is one');
+  assert.equal(one.session.log[0].rir, null);
+  const left = await again('coach, one', 'coach, eleven', 'coach, two');
+  assert.deepEqual([left.session.log[0].reps, left.session.log[0].rir], [11, 2], 'answered, so the next number is what was left');
   const quiet = await again('coach, eleven');
   assert.equal(quiet.session.log[0].reps, 11);
   assert.doesNotMatch(quiet.all(), /in all/, 'a number that can only be the count is not asked about');
+});
+
+test('Q: "One." And before it asks "How many in all?" I add: two left. Is the two ever the count, and does it still ask?', async () => {
+  for (const line of ['coach, two', 'coach, two left']) {
+    const g = await stoppedShort({ lifts: 60, got: 10 });
+    await g.wait(1);
+    await g.say("coach, I wasn't done");
+    await g.wait(8);
+    await g.say('okay coach, done');
+    await until(g, /How many did you get/);
+    await g.wait(3);
+    await g.say('coach, one', { settle: 0 });
+    await g.say(line, { settle: 0 });
+    await until(g, /How many in all\?/);
+    await g.wait(3);
+    await g.say('eleven');
+    await g.wait(4);
+    assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir], [11, 2], line);
+  }
 });
