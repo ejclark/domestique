@@ -2,44 +2,19 @@
 import * as T from './vendor/three.js';
 import { SIDES, sign } from './rig.js';
 import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
-import { BENCH, pads } from './bench.js';
+import { BENCH } from './bench.js';
+import { slab } from './shapes.js';
+import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
+import { backdrop, makeFloor, makeLights } from './light.js';
+import { LOOKS, LOOK } from './looks.js';
+
+export { fit } from './views.js';
 
 const BASE = { night: 0x02050b, skin: 0xb4bfd0, cloth: 0x2f4371, band: 0x7189b8, hair: 0x141b2e, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
 
-export const COLOR = BASE;
+export const COLOR = { ...BASE };
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
-/** A slab with rounded corners and edges: long x wide x thick, its top middle at the origin. */
-function slab(long, wide, thick, r = 0.035, soft = 0.014) {
-  const [a, b] = [long / 2 - soft, wide / 2 - soft], s = new T.Shape();
-  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
-  const g = new T.ExtrudeGeometry(s, { depth: thick - soft * 2, bevelEnabled: true, bevelSize: soft, bevelThickness: soft, bevelSegments: 4, curveSegments: 6 });
-  g.rotateX(-Math.PI / 2); g.translate(0, -thick + soft, 0); return g;
-}
-/** A steel box tube from a to b, w wide across the bench and h deep. */
-function beam(a, b, w, h, mat) {
-  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), x = unit(d), z = Math.abs(x[2]) > 0.9 ? [1, 0, 0] : unit(cross(x, [0, 1, 0]).map((v) => v)), zz = Math.hypot(...z) ? z : [0, 0, 1], y = cross(zz, x);
-  const m = new T.Mesh(new T.BoxGeometry(l, h, w), mat); m.quaternion.set(...fromAxes(x, y, zz)); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.castShadow = m.receiveShadow = true; return m;
-}
-
-/** The bench as a group with set({ incline, seat }). */
-export function makeBench() {
-  const g = new T.Group(), pad = paint(COLOR.pad, 0.55), steel = paint(COLOR.steel, 0.38, 0.75), dark = paint(0x151b29, 0.6);
-  const part = (long, dir) => { const h = new T.Group(), m = new T.Mesh(slab(long, BENCH.wide, BENCH.thick), pad); m.position.x = dir * (BENCH.gap / 2 + long / 2); m.castShadow = m.receiveShadow = true; const rail = new T.Mesh(new T.BoxGeometry(long * 0.86, 0.04, 0.06), steel); rail.position.set(dir * (BENCH.gap / 2 + long / 2), -BENCH.thick - 0.02, 0); rail.castShadow = true; h.add(m, rail); h.position.y = BENCH.top; g.add(h); return h; };
-  const back = part(BENCH.back, 1), seat = part(BENCH.seat, -1);
-  const low = 0.17, frame = new T.Group();
-  frame.add(beam([-0.3, low, 0], [0.78, low - 0.05, 0], 0.07, 0.06, steel), beam([0, low, 0], [0, BENCH.top - 0.09, 0], 0.06, 0.06, steel));
-  frame.add(beam([-0.3, low, 0], [-0.34, 0.03, 0], 0.07, 0.06, steel), beam([0.78, low - 0.05, 0], [0.84, 0.03, 0], 0.07, 0.06, steel));
-  frame.add(beam([-0.34, 0.03, -0.17], [-0.34, 0.03, 0.17], 0.055, 0.055, dark), beam([0.84, 0.03, -BENCH.foot / 2], [0.84, 0.03, BENCH.foot / 2], 0.055, 0.055, dark));
-  g.add(frame);
-  const strut = [new T.Group(), new T.Group()]; g.add(...strut);
-  g.userData.set = (want = {}) => {
-    const p = pads(want); back.rotation.z = rad(p.back.deg); seat.rotation.z = -rad(p.seat.deg);
-    for (const [k, side, foot] of [[0, p.back, [0.6, low - 0.03, 0]], [1, p.seat, [-0.2, low, 0]]]) { strut[k].clear(); const d = side.long * (k ? 0.6 : 0.5), top = add(add(side.from, mul(side.along, d)), mul(side.up, -BENCH.thick - 0.04)); strut[k].add(beam(foot, top, 0.045, 0.035, steel)); }
-  };
-  g.userData.set(); return g;
-}
-
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
 function makeGhost(body) {
   const g = makeBody(body), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
@@ -54,21 +29,12 @@ function makeMarks() {
   const g = new T.Group(), glow = (c) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
   const tri = new T.Shape(); tri.moveTo(0, 0); tri.lineTo(-0.055, -0.1); tri.lineTo(0.055, -0.1); tri.closePath();
   const seat = new T.Mesh(new T.ExtrudeGeometry(tri, { depth: 0.02, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), glow(COLOR.work)); g.add(seat);
-  const strip = (long) => { const m = new T.Mesh(slab(long, BENCH.wide + 0.02, 0.012, 0.03, 0.005), glow(COLOR.work)); g.add(m); return m; };
-  const under = { head: strip(0.2), hips: strip(0.24) }, soles = SIDES.map(() => { const m = new T.Mesh(slab(0.32, 0.14, 0.012, 0.05, 0.005), glow(COLOR.work)); g.add(m); return m; });
+  const strip = (long) => { const m = new T.Mesh(slab(long, BENCH.wide + 0.02, 0.012, { r: 0.03, soft: 0.005 }), glow(COLOR.work)); g.add(m); return m; };
+  const under = { head: strip(0.2), hips: strip(0.24) }, soles = SIDES.map(() => { const m = new T.Mesh(slab(0.32, 0.14, 0.012, { r: 0.05, soft: 0.005 }), glow(COLOR.work)); g.add(m); return m; });
   // the angle between the ribs and the upper arm, as a slice of light on each side
   const fans = SIDES.map(() => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); m.frustumCulled = false; g.add(m); return m; });
   const fan = (i, S, along, arm, r) => { const v = [...S], t = [], n = 24, a = unit(along), b = unit(arm), w = Math.acos(Math.min(Math.max(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1), 1)); for (let k = 0; k <= n; k++) { const u = k / n, d = add(mul(a, Math.sin((1 - u) * w) / Math.sin(w)), mul(b, Math.sin(u * w) / Math.sin(w))); v.push(...add(S, mul(d, r)), ...add(S, mul(d, r + 0.022))); if (k) { const p = 1 + (k - 1) * 2; t.push(0, p, p + 2); } } const rim = []; for (let k = 0; k < n; k++) { const p = 1 + k * 2; rim.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); } const q = fans[i].geometry; q.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); q.setIndex([...t, ...rim]); };
   return { group: g, seat, under, soles, fans, fan };
-}
-
-/** A round dumbbell, handle along its own z. */
-export function makeBell(r = 0.082) {
-  const g = new T.Group(), plate = paint(COLOR.plate, 0.42, 0.35), edge = paint(COLOR.grip, 0.3, 0.85);
-  const disc = (z, rr, w, m) => { const k = new T.Mesh(new T.CylinderGeometry(rr, rr, w, 40), m); k.rotation.x = Math.PI / 2; k.position.z = z; k.castShadow = k.receiveShadow = true; g.add(k); };
-  disc(0, 0.0145, 0.16, edge);
-  for (const o of [-1, 1]) { for (let i = 0; i < 4; i++) disc(o * (0.08 + i * 0.019), r * (i === 3 ? 0.86 : 1), 0.0165, plate); disc(o * 0.0705, 0.024, 0.005, edge); disc(o * 0.15, 0.03, 0.012, edge); }
-  return g;
 }
 
 /**
@@ -127,49 +93,36 @@ float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y
 }
 void sign;
 
-/** Light on the floor that dies away before the floor ends. */
-function pool() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, '#fff'); g.addColorStop(0.25, '#bbb'); g.addColorStop(0.62, '#222'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new T.CanvasTexture(c);
-}
-
+/** How hard the picture works, by machine: shadow map size, smoothed edges, dots a point of screen. */
+export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1 }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1 } };
 /**
- * Bring a camera nearer or farther along its own line, and slide it, until these points just fill the picture.
- * room: what to leave free, as shares of the picture [left, right, bottom, top].
+ * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
+ * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb }) puts the gear out.
  */
-export function fit(cam, points, aspect, room = [0.05, 0.05, 0.06, 0.06]) {
-  const c = new T.PerspectiveCamera(cam.fov, aspect, 0.05, 40), from = new T.Vector3(...cam.from), to = new T.Vector3(...cam.to), v = new T.Vector3(), side = new T.Vector3(), up = new T.Vector3(), way = new T.Vector3();
-  const want = { x: [-1 + 2 * room[0], 1 - 2 * room[1]], y: [-1 + 2 * room[2], 1 - 2 * room[3]] };
-  for (let n = 0; n < 24; n++) {
-    c.position.copy(from); c.lookAt(to); c.updateMatrixWorld(); c.updateProjectionMatrix();
-    const b = { x: [9, -9], y: [9, -9] }; for (const p of points) { v.set(...p).project(c); for (const a of ['x', 'y']) { b[a][0] = Math.min(b[a][0], v[a]); b[a][1] = Math.max(b[a][1], v[a]); } }
-    const k = Math.max((b.x[1] - b.x[0]) / (want.x[1] - want.x[0]), (b.y[1] - b.y[0]) / (want.y[1] - want.y[0])), far = from.distanceTo(to), half = Math.tan((cam.fov * Math.PI) / 360) * far;
-    side.setFromMatrixColumn(c.matrixWorld, 0); up.setFromMatrixColumn(c.matrixWorld, 1); way.subVectors(from, to).normalize();
-    const dx = ((b.x[0] + b.x[1]) / 2 - (want.x[0] + want.x[1]) / 2) * half * aspect, dy = ((b.y[0] + b.y[1]) / 2 - (want.y[0] + want.y[1]) / 2) * half;
-    for (const p of [from, to]) p.addScaledVector(side, dx * 0.8).addScaledVector(up, dy * 0.8);
-    from.addScaledVector(way, far * (k - 1) * 0.8);
-  }
-  return { ...cam, from: from.toArray(), to: to.toArray() };
-}
-
-/** A whole stage in a canvas: draw(solved, camera). */
-export function makeStage(canvas, body, { width, height, ratio = 1 } = {}) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(ratio); r.setSize(width, height, false);
-  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
-  const scene = new T.Scene(); scene.background = new T.Color(COLOR.night);
-  // a dark studio with three soft boxes, used only for what shows in the steel, the vinyl and the edges of the body
-  const room = new T.Scene(), box = (x, y, z, w, h, d, k, c = 0xffffff) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); room.add(m); };
-  room.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x0a1020, side: T.BackSide })));
-  box(0, 5.5, 2, 6, 0.1, 4, 9); box(-8, 2, -5, 0.1, 5, 6, 5, 0x8fb4ff); box(8, 2, -5, 0.1, 5, 5, 6, 0x9fc0ff); box(0, 1, 9, 6, 2, 0.1, 1.2);
-  const pm = new T.PMREMGenerator(r); scene.environment = pm.fromScene(room, 0.03).texture; scene.environmentIntensity = 0.38;
-  const key = new T.DirectionalLight(0xfff4e6, 2.5); key.position.set(-0.9, 3.5, 1.9); key.target.position.set(0.1, 0.4, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 5;
-  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });
-  const rim = new T.DirectionalLight(0x86aaff, 2.2); rim.position.set(2.6, 2.2, -3); const rim2 = new T.DirectionalLight(0x86aaff, 1.1); rim2.position.set(-3, 1.4, -2.4);
-  scene.add(key, key.target, rim, rim2, new T.HemisphereLight(0x9db4e8, 0x0a0f1c, 0.22));
-  const floor = new T.Mesh(new T.PlaneGeometry(9, 9), paint(0x141d33, 0.95, 0, { transparent: true, alphaMap: pool(), envMapIntensity: 0 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const lifter = makeBody(body), bench = makeBench(), bells = { L: makeBell(), R: makeBell() }; scene.add(lifter.group, bench, bells.L, bells.R);
+export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, keep = quality === 'film' || quality === 'draft' } = {}) {
+  const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);
+  const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
+  const scene = new T.Scene(); scene.background = backdrop(L.back);
+  const { key, all, reflect } = makeLights(r, scene, L, q), floor = makeFloor(L); scene.add(floor);
+  const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
+  const lifter = makeBody(body), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), bells = { L: new T.Group(), R: new T.Group() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
-  const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40);
+  const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let lb = 0, still = [];
+  const set = (want = {}) => {
+    if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
+    if (want.mat !== undefined) { mat.visible = !!want.mat; if (Array.isArray(want.mat)) mat.position.set(want.mat[0], 0, want.mat[1]); }
+    if (want.step !== undefined) { step.visible = !!want.step; if (Array.isArray(want.step)) step.position.set(want.step[0], 0, want.step[1]); }
+    if (want.lb && want.lb !== lb) { lb = want.lb; for (const s of SIDES) { bells[s].clear(); bells[s].add(makeBell(lb, wear)); } }
+    // what always stands in the same place: the ends of the bench
+    const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
+    still = bench.visible ? [{ at: out(-0.338, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.84, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
+  };
+  set({ bench: {}, lb: 30 });
+  /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
+  const touching = (solved, held) => [...still, ...SIDES.map((s) => { const b = solved.bones[foot[s]], w = turn(b.q, [0, 0, 1]), lift = Math.max(b.p[1] - 0.085, 0); return { at: [b.p[0] + w[0] * 0.05, b.p[2] + w[2] * 0.05], half: 0.17 + lift, thin: 0.42, way: [w[0], w[2]], dark: 0.85 * Math.max(1 - lift * 5, 0) }; }),
+    ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = solved.grip[s], up = Math.max(g.at[1] - bellSize(lb).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
+  const foot = Object.fromEntries(SIDES.map((s) => [s, body.info.bones.findIndex((b) => b.name === `foot.${s}`)]));
   /**
    * Lesson marks for the next picture. seat: { x, tone, show }, touch: 0..1 the green where head, hips and feet are held,
    * shade: { solved, show } the shadow of where he was, sore: { at, show } the red spot. Nothing given: nothing shown.
@@ -183,13 +136,15 @@ export function makeStage(canvas, body, { width, height, ratio = 1 } = {}) {
     ghost.group.visible = (shade?.show ?? 0) > 0.01; if (ghost.group.visible) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
     lifter.hurt.value = sore?.show ?? 0; if (sore) lifter.sore.value.set(...sore.at);
   };
+  /** One picture. held: true, false, or the one side that holds a dumbbell. view: [left, bottom, width, height] of the canvas. */
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0 } = {}) => {
     lifter.load.value = load;
     lifter.pose(solved);
-    for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, [1, 0.3, 0.2]))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
+    for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, [1, 0.3, 0.2]))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
+    floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
-  return { renderer: r, scene, lifter, bench, bells, draw, mark, key };
+  return { renderer: r, scene, lifter, bench, bells, floor, draw, mark, set, key, lights: all };
 }
