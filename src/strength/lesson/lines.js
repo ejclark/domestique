@@ -7,7 +7,7 @@
  *   cue     the teaching/ cue that fixes it: 'in' | 'feel' | 'avoid';   or right: the fix in words, at most seven
  *   why     what it does to them, at most ten words, no anatomy
  *           It is up while the body does it right, so it says what right does: words about the mistake there made readers doubt the picture
- *   look    where the eye should be when it is put right, a part of the figure: a ring there. With no joint at risk, in the mistake too
+ *   look    where the eye should be when it is put right, a part of the figure: a ring there. Never in the mistake
  *   risk    the joint it puts at risk, for the red spot: a part of the figure, or 'low back'. None: it only makes the lift weaker
  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
@@ -29,7 +29,7 @@ export const LESSONS = {
     ],
   },
   'reverse-lunge': {
-    wrong: 'Short step, front heel lifts', right: 'Long step, front heel down', why: 'A long step is easier on your knee.', risk: 'knee', look: 'heel',
+    wrong: 'Short step, front heel lifts', right: 'Step back long, front heel down', why: 'That is easier on your front knee.', risk: 'knee', look: 'heel',
     src: ['hk-reverse-lunge', 'lunge-short-long', 'step-length'],
     felt: [
       { id: 'front-leg', name: 'Front leg', words: /\b(front leg|front thigh|quads?|glutes?|butt|thighs?)\b/, hit: true },
@@ -38,7 +38,7 @@ export const LESSONS = {
     ],
   },
   'sl-rdl': {
-    wrong: 'Back rounds to reach down', cue: 'avoid', why: 'A flat back shares the load along your spine.', risk: 'low back', look: 'low back',
+    wrong: 'Back rounds to reach down', cue: 'avoid', why: 'Then no one spot in your back takes it all.', risk: 'low back', look: 'low back',
     src: ['ace-single-leg-rdl', 'coach-single-leg', 'outside-single-leg'],
     felt: [
       BACK,
@@ -56,7 +56,7 @@ export const LESSONS = {
     ],
   },
   'calf-raise': {
-    wrong: 'Knee bends to push up', right: 'Knee straight, rise high', why: 'A straight knee makes the calf work.', look: 'knee',
+    wrong: 'Knee bends to push up', right: 'Knee straight, then rise high', why: 'A straight knee makes the calf work.', look: 'knee',
     src: ['calf-standing-seated', 'nsca-calf'],
     felt: [
       { id: 'calf', name: 'Calf', words: /\b(calf|calves|calfs)\b/, hit: true },
@@ -65,5 +65,5 @@ export const LESSONS = {
     ],
   },
 };
-LESSONS['calf-raise-bw'] = { ...LESSONS['calf-raise'], wrong: 'Knees bend to push up', right: 'Knees straight, rise high', why: 'Straight knees make the calves work.', felt: LESSONS['calf-raise'].felt.map((f) => (f.id === 'calf' ? { ...f, name: 'Calves' } : f)) };
+LESSONS['calf-raise-bw'] = { ...LESSONS['calf-raise'], wrong: 'Knees bend to push up', right: 'Knees straight, then rise high', why: 'Straight knees make the calves work.', felt: LESSONS['calf-raise'].felt.map((f) => (f.id === 'calf' ? { ...f, name: 'Calves' } : f)) };
 LESSONS['ez-hip-thrust'] = LESSONS['db-hip-thrust'];

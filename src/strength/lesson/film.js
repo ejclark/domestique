@@ -21,6 +21,9 @@ import { speechMs } from '../../director.js';
 const INTO_SEC = 1.4;
 const FIX_SEC = 1.1;
 const BEAT_SEC = 1.2;
+/** The mistake is drawn this faint: the one mark readers took for "not this" from across a room. How far into it the words come, so they never sit over a good start. */
+const FAINT = 0.55;
+const WORDS_AT = 0.5;
 const EASE_SEC = 0.35;
 const AIR_SEC = 0.35;
 
@@ -64,6 +67,8 @@ function withMistake(move) {
 const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
 /** One mark over the picture. */
 const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
+/** The whole picture, fainter. */
+const faint = (svg, o) => svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
 /** Where a mark goes: a part of the figure, or the low back. */
 function placeOf(j, risk) {
   if (risk !== 'low back') return partPoint(j, risk);
@@ -104,7 +109,7 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
   const mend = () => {
     was = 0;
     const into = Math.max(INTO_SEC, slow(0, tw));
-    go({ kind: 'way', to: 1, sec: into, tone: 'wrong', look: Math.max(BEAT_SEC, spoken('wrong', t) - into) }); // the words come as it goes wrong
+    go({ kind: 'way', to: 1, sec: into, tone: 'wrong', look: Math.max(BEAT_SEC, spoken('wrong', t + into * WORDS_AT) - into * (1 - WORDS_AT)) }); // the words come as it goes wrong
     go({ kind: 'way', to: 2, sec: FIX_SEC }); // no words while it is neither wrong nor right
     was = tw;
     go({ to: tw, sec: 0, tone: 'right', look: spoken('right', t), ring: true }); // it stands there done right, the muscle lit
@@ -126,16 +131,16 @@ export function lessonFilm(lesson, { lead = false, cut = Infinity, way = 'mend' 
   const box = repBox(move);
   const svgWay = (g, s) => {
     const x = through(g, s);
-    const o = risk || eye ? Math.min(clamp((x - 0.6) / 0.4), clamp((2 - x) / 0.7)) : 0; // comes as it goes wrong, fades as it is put right
+    const o = Math.min(clamp((x - 0.6) / 0.4), clamp((2 - x) / 0.7)); // comes as it goes wrong, fades as it is put right
     const svg = waySvg(bad, x).replace(`0 0 ${PIC} ${PIC}`, box).replace(/aria-label="[^"]*"/, `aria-label="${move.name}: ${g.tone === 'wrong' ? `the mistake, ${lower(lesson.wrong)}` : `put right, ${lower(right)}`}"`);
     if (o <= 0.02) return svg;
-    const j = wayFrame(bad, x).j;
-    return marked(svg, risk ? { ...spot(j, risk), r: 5.5, c: 'risk', o } : { ...spot(j, eye), ...RING, o });
+    const dim = faint(svg, 1 - (1 - FAINT) * o);
+    return risk ? marked(dim, { ...spot(wayFrame(bad, x).j, risk), r: 5.5, c: 'risk', o }) : dim; // no ring here: it means "like this", and readers copied what wore it
   };
   return {
     ex, sec, says, at: rep,
     step: (s) => (s < inSec ? -1 : 0),
-    line: (s) => { const g = segAt(s); return s < inSec ? null : g?.tone ? { text: line[g.tone], tone: g.tone } : g ? null : { text: right, tone: 'right' }; },
+    line: (s) => { const g = segAt(s); return s < inSec || (g?.tone === 'wrong' && s < g.t0 + (g.t1 - g.t0) * WORDS_AT) ? null : g?.tone ? { text: line[g.tone], tone: g.tone } : g ? null : { text: right, tone: 'right' }; },
     pose: (s) => { const g = segAt(s); if (!g) return { from: rep(s), to: rep(s), u: 0 }; const ends = (v) => (g.kind === 'rep' ? v : ['start', 'mistake', tw][v]); return { from: ends(g.a), to: ends(g.b), u: ease((s - g.t0) / (g.t1 - g.t0 || 1)) }; },
     without: (s) => (s >= sec ? filmOf(ex) : lessonFilm(lesson, { lead, way, cut: s })),
     joints: (s) => { if (s < inSec && intro) return intro.joints(s); const g = segAt(s); return g?.kind === 'way' ? wayFrame(bad, through(g, s)).j : jointsOf(move, rep(s)); },
