@@ -389,6 +389,8 @@ function play(events) {
 /* ---------- the count (count.js) and the pace (pace.js) ---------- */
 
 const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
+/** What the workout's own clock asks the count, in a fresh workout and in one the page closed on. */
+const clocks = (session) => Object.assign(session, { getIn, countOf: () => run?.count?.sofar(Date.now()) ?? null });
 const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 
 /** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
@@ -528,6 +530,7 @@ function begin(demo, picked = null, open = null) {
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
   } else if (open) {
     const session = reopen(open, now);
+    clocks(session);
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
     run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
@@ -542,8 +545,7 @@ function begin(demo, picked = null, open = null) {
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.pace = new Pace(session.steps, now);
-    session.getIn = getIn;
-    session.countOf = () => run?.count?.sofar(Date.now()) ?? null;
+    clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
     run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
