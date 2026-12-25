@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="limits.css">
+  <link rel="stylesheet" href="strength-lesson.css">
+  <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
@@ -52,6 +54,7 @@
       <h1 id="today-title" class="st-today"></h1>
       <p id="today-meta" class="st-meta-line"></p>
       <p id="build-up" class="st-sub"></p>
+      <div id="less" class="st-less" hidden><p id="less-line"></p><button id="less-keep" type="button"></button></div><!-- the last two were very hard (src/strength/finish/hard.js) -->
       <p id="today-none" class="st-none"></p>
       <p id="dropped" class="st-sub"></p>
       <p id="done-by" class="st-done-by"></p>
@@ -249,16 +252,20 @@
 
     <section id="summary" hidden>
       <h1 id="sum-title"></h1>
-      <p id="sum-facts" class="st-facts"></p>
-      <div id="energy" class="st-energy" hidden></div><!-- one tap, or none (energy-ui.js); the workout is saved before this shows -->
-      <p id="sum-up" class="st-up"></p>
+      <div id="sum-climb" class="st-climb" hidden></div><!-- his own climb since day one (src/strength/finish/) -->
+      <div id="hard" class="st-hard" hidden></div><!-- one tap, one word, or none; the workout is saved before this shows -->
+      <p id="sum-next" class="st-on-next"></p>
+      <button id="again" class="st-primary st-huge" type="button">Done</button>
       <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>
-      <ul id="sum-lifts" class="st-lifts"></ul>
-      <p id="sum-saved" class="st-sub"></p>
-      <p id="sum-why" class="st-sub"></p>
+      <details id="sum-more"><summary>Each lift today</summary>
+        <p id="sum-facts" class="st-facts"></p>
+        <p id="sum-up" class="st-up"></p>
+        <ul id="sum-lifts" class="st-lifts"></ul>
+        <p id="sum-saved" class="st-sub"></p>
+        <p id="sum-why" class="st-sub"></p>
+      </details>
       <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
-      <button id="again" class="st-primary st-huge" type="button">Back to the program</button>
     </section>
   </main>
   <p data-home hidden></p>

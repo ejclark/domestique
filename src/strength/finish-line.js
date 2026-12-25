@@ -151,10 +151,14 @@ const mean = (list) => list.reduce((a, e) => a + e.n, 0) / list.length;
 /** Energy after workouts: the first three ratings against the last three, never the same one in both. */
 export function energyView(energy) {
   const n = energy.length;
-  if (n < 2 * ENDS) return { n, all: energy, text: n ? `${n} rated. ${2 * ENDS - n} more and there’s a start to compare with.` : 'Not rated yet. It asks once after each workout.' };
+  if (!n) return null;
+  if (n < 2 * ENDS) return { n, all: energy, text: `${n} rated, up to Dec 25. Now it asks how hard the workout was.` };
   const [first, last] = [mean(energy.slice(0, ENDS)), mean(energy.slice(-ENDS))].map((v) => round(v, 1));
   return { n, all: energy, first, last, text: `Your first ${ENDS} ratings against your last ${ENDS}, on average. A bar is a workout; 1 is drained, 5 is charged.` };
 }
+
+/** How hard each workout was. Shown and not judged: hard is not better, and neither is easy. */
+export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.length ? `A bar is a workout; 10 is all you had. Two at 9 or 10 in a row take one set off each lift the next time.` : 'Not rated yet. It asks once after each workout.' });
 
 /** Working sets of the last seven days for the muscles that lead, a set that works one indirectly as half (indirect-half). */
 export function setsView(rows, now) {
@@ -195,12 +199,12 @@ export function progressView({ rows, sessions, days, body, now, line = LINE, kee
     screen: 'progress',
     when: workouts.now < 0 ? `${dayWords(line.from)} to ${dayWords(end)}` : left < 0 ? `Ended ${dayWords(end)}` : left < 14 ? `${left + 1} ${left ? 'days' : 'day'} left, to ${dayWords(end)}` : `${Math.round((left + 1) / 7)} weeks left, to ${dayWords(end)}`,
     verdict: verdict(workouts, lifts, left < 0),
-    workouts, lifts, tape: tapeView(body.tape), energy: energyView(body.energy), sets: keeps ? setsView(rows, now) : null,
+    workouts, lifts, tape: tapeView(body.tape), energy: energyView(body.energy), hard: hardView(body.hard ?? []), sets: keeps ? setsView(rows, now) : null,
   };
 }
 
 /** The row on the start screen that opens it: the count, from what the page already has. */
 export const progressRow = (sessions, now, line = LINE) => {
   const w = workoutsView(sessions, now, line);
-  return w.now < 0 ? `Starts ${dayWords(line.from)}: workouts, lifts, tape, energy` : `${w.done} of ${w.planned} workouts · lifts, tape, energy`;
+  return w.now < 0 ? `Starts ${dayWords(line.from)}: workouts, lifts, tape, how hard` : `${w.done} of ${w.planned} workouts · lifts, tape, how hard`;
 };

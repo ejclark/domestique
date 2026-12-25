@@ -53,7 +53,7 @@ const USUAL_Q = { line: 'What do you usually lift for ten reps?', sub: 'Say the 
 /** What the screen asks now, if anything. @param {{hurt?: object|null, limits?: object|null}} run @param {boolean} [checking] the coach is asking what they lift */
 export function questionOf({ hurt = null, limits = null }, checking = false) {
   const h = hurt?.view();
-  if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: true, plain: hurt.step === 'move' };
+  if (h) return { line: h.title, sub: h.sub, buttons: h.options, wipe: h.wipe, first: !hurt.inRest, plain: hurt.inRest || hurt.step === 'move' };
   return checking ? USUAL_Q : limits?.view() ?? null;
 }
 

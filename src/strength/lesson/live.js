@@ -1,0 +1,147 @@
+/**
+ * One workout's worth of teaching: which film the rest before a lift gets, when its lines are said, how long the rest waits for
+ * it, and the one question after the last set. main.js asks; nothing here touches the page or the microphone.
+ *
+ *   film(o)      the film for a lift with a lesson, or undefined: that lift teaches the way it did before
+ *   move(rf, by) the film's next moment. It stands still at a line until the voice is free, so picture and words stay together
+ *   line(rf, o)  the one line on the screen
+ *   need(rf)     seconds the rest must still last, so no set begins over a lesson
+ *   events, tick the question about where they felt it (felt.js)
+ */
+import { filmFor as plainFilm } from '../film.js';
+import { liftName } from '../buddy-words.js';
+import { ON, askedFor, lessonFor } from './index.js';
+import { lessonFilm, lessonFor as filmFor } from './film.js';
+import { FeltAsk } from './felt.js';
+import { lastFelt, letGoBy } from './felt-log.js';
+
+/** Our own numbers: the longest a picture waits for the voice, seconds; what is left of a rest after a lesson; the least rest a question needs; how long it waits for its turn. */
+const WAIT_SEC = 12;
+const AFTER_SEC = 3;
+const ROOM_SEC = 25;
+const TURN_MS = 20000;
+/** How long the question about the set just done has the screen before a lesson takes it: one thing at a time. */
+const ASK_SEC = 8;
+
+export class Lessons {
+  /**
+   * @param {{session: object, sessions: object[], storage: Storage, kit: object, at?: number, now?: () => number, still?: boolean,
+   *   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, fixing?: () => boolean, drop?: (ex: string) => void}} o
+   *   sessions: saved workouts; at: when this one began; still: the figure can't move here; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; fixing: did they open it themselves, to put it right; drop: take a lift out of today
+   */
+  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }) {
+    Object.assign(this, { session, sessions, storage, kit, at, now, still, voice, asking, fixing, drop, question: null, due: null, last: '', asks: 0 });
+    /** Lessons seen today: not played again by themselves, and worth a question after. */
+    this.seen = new Set(Object.keys(session.taught ?? {}).filter((ex) => session.taught[ex].lesson && ON.includes(ex)));
+  }
+
+  /** Is this lift taught with a lesson at all? */
+  has(ex) { return ON.includes(ex); }
+
+  /** What it teaches of a lift by itself today, or null. */
+  of(ex) { return lessonFor(ex, this.sessions, this.now(), { felt: lastFelt(this.storage, ex) }); }
+
+  /** Does this lift wait for them to say when, with no microphone too? Its lesson comes before anything else today. */
+  waits(ex, hidden) { return Boolean(!hidden && this.of(ex)?.lesson); }
+
+  /** @param {{ex: string, look?: boolean, before?: boolean, hidden?: boolean, room?: number, from?: string|null, down?: number}} o down: steps of sitting up already done (put-down.js); from: the lift just finished, to walk over from; look: they asked; before: it is the lift that comes next, and not yet begun; room: seconds of rest left */
+  film({ ex, look = false, before = false, hidden = false, room = Infinity, from = null, down = 0 }) {
+    if (!ON.includes(ex)) return undefined;
+    const way = this.still ? 'right' : 'mend';
+    if (look) return lessonFilm(askedFor(ex, this.sessions, this.now(), { felt: lastFelt(this.storage, ex) }), { way });
+    const { lesson, first } = this.of(ex);
+    const left = room - (this.due ? ROOM_SEC : 0);
+    if (before && lesson && !hidden && !this.seen.has(ex)) return filmFor(lesson, { first, room: left, way, from, down }) ?? lessonFilm(lesson, { way });
+    return plainFilm(ex, { level: 3, hidden: hidden || this.seen.has(ex) || !before, room: left, from, down });
+  }
+
+  /** @param {{film: object, t: number, said?: number, waited?: number}} rf main.js's film @param {number} by seconds @returns {number} where it is now */
+  move(rf, by) {
+    const { film, t } = rf;
+    if (!film?.says) return t + by;
+    if (this.question?.open || this.due || this.fixing() || (!rf.said && this.turn() > 0)) return t;
+    const next = film.says[rf.said ?? 0];
+    if (!next || t + by < next.t) return t + by;
+    rf.waited = (rf.waited ?? 0) + by;
+    if (!this.voice.free() && rf.waited < WAIT_SEC) return t;
+    rf.waited = 0;
+    rf.said = (rf.said ?? 0) + 1;
+    this.voice.say(next.text, film.lesson.felt);
+    if (rf.said === film.says.length) this.seen.add(film.ex); // they have heard all of it
+    return t + by;
+  }
+
+  /** "Show me again" while it is playing: from the mistake on. @returns {boolean} there was one to begin again */
+  again(rf) {
+    if (!rf?.film?.says || rf.t >= rf.film.sec) return false;
+    Object.assign(rf, { t: 0, said: 0, waited: 0, film: lessonFilm(rf.film.lesson, { way: this.still ? 'right' : 'mend' }) });
+    return true;
+  }
+
+  /** @returns {{text: string, tone: 'wrong'|'right'|'why'}|null} */
+  line(rf, { ex, before = false, hidden = false }) {
+    if (hidden) return null;
+    if (rf?.film?.says) return rf.film.line(rf.t);
+    return before && this.seen.has(ex) ? { text: (this.of(ex).lesson ?? askedFor(ex, this.sessions, this.now())).right, tone: 'right' } : null;
+  }
+
+  /** Seconds the question about the last set still has, before a lesson begins. */
+  turn() { return this.session.phase === 'rest' && this.asking() ? Math.max(0, ASK_SEC - (this.now() - this.session.restAt) / 1000) : 0; }
+
+  /** Has the screen, so a question about the last set waits: from its first moment to the last line. Not while they put that set right. */
+  on(rf) { return Boolean(!this.fixing() && rf?.film?.says && rf.t < rf.film.sec + AFTER_SEC && (rf.said || !this.turn())); }
+
+  need(rf) { return rf?.film?.says && rf.t < rf.film.sec ? rf.film.sec - rf.t + AFTER_SEC + (rf.said ? 0 : this.turn()) : 0; }
+
+  /** @param {object[]} evs session.js's */
+  events(evs) {
+    for (const ev of evs) {
+      if (ev.type === 'rest-start' || ev.type === 'ask-last') this.setOver(ev.step);
+      else if (ev.type === 'undone') { this.question?.cancel(); this.due = null; }
+      else if (['go', 'set-start', 'finished'].includes(ev.type)) { this.question?.close(); this.due = null; }
+    }
+  }
+
+  setOver(step) {
+    const { session: s } = this;
+    if (step.kind !== 'work' || !this.seen.has(step.ex) || !this.of(step.ex)?.lesson || s.steps.slice(s.i + 1).some((x) => x.ex === step.ex)) return;
+    if (this.asks && letGoBy(this.storage)) return; // the last one went by: once a day is enough
+    this.due = { ex: step.ex, at: this.now() };
+  }
+
+  /** The lifts still to come, as a day's items. */
+  left() {
+    const { session: s } = this;
+    return [...new Map(s.steps.slice(s.i + 1).filter((x) => x.kind === 'work').map((x) => [x.ex, { ex: x.ex, weight: x.weight }])).values()];
+  }
+
+  /** @param {boolean} clear nothing else is being asked @returns {boolean} the question on the screen changed */
+  tick(clear) {
+    const now = this.now();
+    if (this.last) { this.voice.last(this.last); this.last = ''; }
+    const q = this.question;
+    if (q?.open) {
+      if (!this.voice.free()) q.hearing();
+      return q.tick();
+    }
+    if (!this.due) return false;
+    const { phase, restEnd } = this.session;
+    const room = phase === 'checkin' || (phase === 'rest' && restEnd - now > ROOM_SEC * 1000);
+    if (!room || now - this.due.at > TURN_MS) { this.due = null; return false; }
+    if (!clear) return false;
+    this.asks += 1;
+    this.question = new FeltAsk({ ex: this.due.ex, storage: this.storage, at: this.at, kit: this.kit, sessions: this.sessions, now: this.now, left: () => this.left(), onPain: (o) => this.fit(o), say: (line) => { this.last = line; } });
+    this.due = null;
+    this.voice.ask(this.question);
+    return true;
+  }
+
+  /** What is left of the day, around what hurts. @returns {string} what comes next, when that changed */
+  fit({ out, less }) {
+    const was = this.session.next?.ex;
+    for (const it of less) this.session.setWeight(it.ex, it.weight);
+    for (const ex of out) this.drop(ex);
+    const { next } = this.session;
+    return next && next.ex !== was ? `Next, the ${liftName(next).toLowerCase()}.` : '';
+  }
+}

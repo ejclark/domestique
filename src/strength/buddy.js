@@ -31,6 +31,7 @@ import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
+import { ASK_LINE, FULL_LINE, NEXT_LESS, hardIn, wantsFull } from './finish/hard.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -163,7 +164,7 @@ export class Buddy {
     if (this.check?.asks) {
       this.checking = true;
       this.reply(`${this.preflight} ${W.CHECK_LINE}`.trim());
-    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true), this.bench())}`);
+    } else this.cue(() => `${W.introLine(first, this.kit, [this.preflight, this.check?.less].filter(Boolean).join(' '), this.guide(first, true), this.bench())}`);
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */
@@ -518,7 +519,7 @@ export class Buddy {
       if (!mine) return keep('name');
     }
     const risk = danger(mine, { lifting });
-    if (this.hurt?.open && risk !== 'unwell') { // before the first lift: about to say what hurts, not hurt just now
+    if (this.hurt?.open && risk !== 'unwell' && this.hurt.mine?.(mine) !== false) { // before the first lift: about to say what hurts, not hurt just now
       this.log.add('heard', { text: OWN, phase, act: 'asked' });
       this.wordsAt = -Infinity;
       if (over) this.voice.cut();
@@ -593,7 +594,7 @@ export class Buddy {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
     if (this.checking && !this.hurt?.open && (startsLight(text) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (normal(text).split(' ').length > 4) return false;
-    if (this.hurt?.open) return plainHurt(text); // alone on the screen, however long they think
+    if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
     if (this.doubt === this.session.i && t - this.doubtAt < 2 * ANSWER_MS && this.session.phase === 'set' && parseHeard(text)?.type === 'done') return true; // "Tell me again"
     if (t - this.askedAt > ANSWER_MS) return false;
@@ -839,7 +840,7 @@ export class Buddy {
   /** Ask how it went, or open an easy subject, when it's time. */
   start(t) {
     const r = this.rest;
-    if (!r || this.hush || this.paused || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
+    if (!r || this.hush || this.paused || this.hurt?.open || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
     if (this.hurried && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) this.leftAt(); // no answer
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
@@ -939,7 +940,7 @@ export class Buddy {
       return;
     }
     const r = this.rest;
-    if (this.session.phase !== 'checkin' || !r?.last || this.paused) return;
+    if (this.session.phase !== 'checkin' || !r?.last || this.paused || this.hurt?.open) return;
     r.quietAt ??= t;
     if (t - r.quietAt > (r.talked || this.session.pending === null ? 5000 : this.session.step.assume || this.session.step.quiet ? 8000 : 15000)) this.play(this.session.finish(t));
   }
@@ -953,13 +954,26 @@ export class Buddy {
     this.wrapAt = this.now();
   }
 
-  /** The summary is on screen. @param {string} line the spoken wrap-up */
-  finished(line) {
-    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${W.WRAP_LINE}` : line), ok: () => true });
+  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean, two: boolean}, full: () => void}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked */
+  finished(line, how = null) {
+    this.how = how;
+    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${how ? ASK_LINE : W.WRAP_LINE}` : line), ok: () => true });
   }
 
-  /** After the workout: "nope" ends it. @returns {boolean} handled */
+  /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const hard = this.how && hardIn(text);
+    if (hard) {
+      const { kept, two } = this.how.rate(hard);
+      this.twoHard = two;
+      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${two ? NEXT_LESS : W.WRAP_LINE}`);
+      return true;
+    }
+    if (this.how && this.twoHard && wantsFull(text)) {
+      this.how.full();
+      this.reply(`${FULL_LINE} ${W.WRAP_LINE}`);
+      return true;
+    }
     const n = normal(text);
     if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
     this.reply('Later.');
@@ -999,6 +1013,7 @@ export class Buddy {
       nudge: Boolean(this.answer?.nudge), // not an answer: how to say the word that is due
       calm: this.calm,
       named: this.named,
+      asks: this.wantReps && this.session.phase !== 'set', // still waiting for a count
       checking: Boolean(this.checking) && this.session.phase === 'ready', // "What do you usually lift?" is open: on the screen too
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',

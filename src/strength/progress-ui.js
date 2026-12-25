@@ -53,11 +53,13 @@ const tapeRow = (name, p) => (p ? el('li', {},
   el('span', { className: 'st-pg-from', textContent: p.n > 1 ? `${p.first} in, ${dayWords(p.from)} → ${p.last} in, ${dayWords(p.to)}` : `${p.first} in, ${dayWords(p.from)}` })) : null);
 
 /** Every rating as a bar, oldest first; the last thirty fit. */
-function energyBars(all) {
+function ratingBars(all, what, of) {
   if (!all.length) return null;
-  return el('div', { className: 'st-pg-energy',
-    role: 'img', ariaLabel: `Energy after each workout, oldest first: ${all.slice(-30).map((e) => e.n).join(', ')}` },
-    ...all.slice(-30).map((e) => { const bar = el('i'); bar.dataset.n = String(e.n); return bar; }));
+  const host = el('div', { className: 'st-pg-energy',
+    role: 'img', ariaLabel: `${what}, oldest first: ${all.slice(-30).map((e) => e.n).join(', ')}` },
+    ...all.slice(-30).map((e) => { const bar = el('i'); bar.dataset.n = String(e.n); bar.setAttribute('style', `--n: ${e.n}`); return bar; }));
+  host.dataset.of = String(of);
+  return host;
 }
 
 /** Where the judgments come from, in the order of the screen. */
@@ -65,7 +67,7 @@ const HOW = () => [
   `Workouts: ${LINE.goal} of ${LINE.weeks * LINE.perWeek}, ${LINE.perWeek} a week from ${dayWords(LINE.from)}. A week is judged once it is over. A workout counts once half its sets are done; the bonus is extra.`,
   `Lifts: your best set the first time against your best of the last two times. More weight is up; so is the same weight for more reps. ${STALL} times with no gain on the first is a stall. Our own rules.`,
   `Tape: ${sourceFor('tape-change').note}`,
-  'Energy: our own scale, to compare with yourself.',
+  'How hard: 1 to 10 for the whole workout, to compare with yourself. Two at 9 or 10 in a row take one set off the next: our own rule.',
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
@@ -99,9 +101,10 @@ export function wireProgress({ store, rows, storage, canOpen }) {
       sub(waitingLine(v.lifts.lifts.filter((l) => !l.n))) ?? '');
     $('progress-tape').replaceChildren(...[el('ul', { className: 'st-pg-list' }, tapeRow('Right arm', v.tape.arm), tapeRow('Chest', v.tape.chest)), sub(v.tape.text)].filter(Boolean));
     $('progress-more').replaceChildren(...[
-      el('h2', { textContent: 'Energy after a workout' }),
-      v.energy.first ? el('p', { className: 'st-pg-count' }, `${v.energy.first} → `, el('b', { textContent: String(v.energy.last) })) : null,
-      energyBars(v.energy.all), sub(v.energy.text),
+      el('h2', { textContent: 'How hard it was' }), ratingBars(v.hard.all, 'How hard each workout was, of 10', 10), sub(v.hard.text),
+      ...(v.energy ? [el('h2', { textContent: 'Energy after a workout' }), // asked until Dec 25: its own scale, so its own bars
+        v.energy.first ? el('p', { className: 'st-pg-count' }, `${v.energy.first} → `, el('b', { textContent: String(v.energy.last) })) : null,
+        ratingBars(v.energy.all, 'Energy after each workout, of 5', 5), sub(v.energy.text)] : []),
       ...(v.sets ? [el('h2', { textContent: 'Hard sets, last 7 days' }),
         el('ul', { className: 'st-pg-sets' }, ...v.sets.map((s) => el('li', {}, el('b', { textContent: String(s.sets) }), s.muscle, el('span', { className: 'st-pg-short', textContent: s.sets >= SETS_AIM ? '✓' : light ? '' : `${SETS_AIM - s.sets} to go` })))),
         sub(light ? `Fewer on purpose in the first ${EASE_WEEKS} weeks. Then the aim is ${SETS_AIM} or more a week for each.` : `The aim is ${SETS_AIM} or more a week for each: that is where the research sees more growth.`)] : [])].filter(Boolean));

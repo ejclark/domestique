@@ -8,6 +8,7 @@ import { numbersIn, MOST_REPS } from './heard.js';
 import { warmTo, warmWeight } from './planner.js';
 import { followSet, found, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
+import { FULL_LINE, wantsFull } from './finish/hard.js';
 import { teachingFor } from './teaching/index.js';
 import { isOffDay, parseHeard, startsLight, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
@@ -277,6 +278,11 @@ export const commands = {
       this.check.onEasy();
       this.reply(W.EASY_LINE);
       this.noKey();
+      return true;
+    }
+    if (this.check.less && wantsFull(text)) {
+      this.check.onFull();
+      this.reply(`${FULL_LINE} ${first()}`);
       return true;
     }
     const light = startsLight(text);

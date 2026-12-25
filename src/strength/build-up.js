@@ -72,6 +72,9 @@ export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.wei
 /** "Go easy today": a set less of everything, never under 2, and a rep further from failure. The weights stay. */
 export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, open: false, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });
 
+/** After two very hard workouts in a row (finish/hard.js): a set less of each lift, never under 2. The weights and the effort stay. */
+export const lessDay = (workout) => (DAYS[workout.id].outside ? workout : { ...workout, less: true, items: workout.items.map((it) => ({ ...it, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1) })) });
+
 /**
  * Its last set is open: as many as they can, leaving their usual one or two, and the count. The one place the app asks how a
  * lift went (the owner, Dec 24). Not where the answer would mislead: a lift new to them, one kept light, one with no weight to

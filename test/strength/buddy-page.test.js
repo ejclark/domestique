@@ -8,6 +8,7 @@ import { byId, startWell, storage, html } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
+import { readBody } from '../../src/strength/body-log.js';
 
 const said = [];
 let current = null;
@@ -116,6 +117,11 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.equal($('buddy-bar').hidden, false, 'the mic is still on, and says so');
   assert.equal(text('buddy-mic'), 'Stop');
   await advance(15000);
+  assert.match(said.at(-1), /How hard was it, 1 to 10\?$/);
+  await say('about a seven');
+  assert.deepEqual(readBody(globalThis.localStorage).hard.map((e) => e.n), [7], 'said, kept, and lit on the screen');
+  assert.ok($('hard').all().some((e) => e.ariaLabel === '7 of 10' && e.attrs['aria-pressed'] === 'true'));
+  await advance(6000);
   await say('and I want music under it');
   $('buddy-mic').click(); // stops in the middle of it
   assert.equal($('buddy-bar').hidden, true);
