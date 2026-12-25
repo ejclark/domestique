@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { K, memoryRows, records } from '../src/saved.js';
 import { memoryStorage } from '../src/strength/store.js';
-import { asker, markOf, onlyHere, signedIn, sync } from '../src/home/sync.js';
+import { asker, markOf, mayForget, onlyHere, signedIn, sync } from '../src/home/sync.js';
 import { doubt, homeWay } from '../src/home/follow.js';
 import { pageHtml, roundLine, takeCard } from '../src/home/page.js';
 import { home } from '../tools/home/stand-in.mjs';
@@ -22,9 +22,10 @@ const dead = () => { throw new TypeError('Failed to fetch'); };
 async function device(h, n = 0, answer = () => null) {
   const storage = memoryStorage();
   const store = { ride: memoryRows(), lift: memoryRows() };
+  const purge = store.ride.remove;
   for (const s of Object.values(store)) s.remove = () => assert.fail('the copying took a row off the device');
   const rows = { ride: records('ride', { rows: store.ride }), lift: records('lift', { rows: store.lift }) };
-  const d = { storage, store, rows, answer, asked: [] };
+  const d = { storage, store, rows, answer, purge, asked: [] };
   const get = async (url, o = {}) => {
     const [, kind, id] = url.slice(HOME.length).match(/^\/row\/(\w+)\/(\d+)/) ?? [];
     const which = id && (Number(id) - T) / 1e7;
@@ -38,8 +39,8 @@ async function device(h, n = 0, answer = () => null) {
   d.list = async () => ({ ride: await rows.ride.all(), lift: await rows.lift.all() });
   d.only = async () => onlyHere(await d.list(), d.mark()).map((r) => (r.id - T) / 1e7).sort();
   /** The door's button and the page, as opened after that round, or later without one. */
-  /** The browser gives this site no more room: a note may be written over, but never longer. */
-  d.full = () => { const set = storage.setItem.bind(storage); storage.setItem = (k, v) => { if (v.length > (storage.getItem(k) ?? '').length) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; };
+  /** The browser gives this site no more room: a note may be written over, but never longer than it was then. bare: also none was kept free before. */
+  d.full = ({ bare = false } = {}) => { if (bare) { const { spare, ...m } = d.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; };
   d.door = (round = null) => homeWay({ home: HOME }, me, d.mark(), round, (d.mark().at ?? 0) + 1000);
   d.page = async (o) => { const l = await d.list(); return pageHtml({ where: { home: HOME }, me, mark: d.mark(), counts: { ride: l.ride.length, lift: l.lift.length }, said: '', at: '', only: onlyHere(l, d.mark()), ...o }); };
   for (let i = 0; i < n; i++) await rows.ride.put(ride(i));
@@ -122,7 +123,7 @@ test('no room left for notes: one that fails still holds up nothing, up or down,
   const h = home();
   const a = await device(h, 6, (m, i) => (m === 'PUT' && i === 0 ? no(500) : null));
   await a.go(); h.db.exec('DELETE FROM rows'); // it has a note, with a tick in it
-  a.full();
+  a.full({ bare: true });
   assert.equal((await a.go()).did, 'later');
   assert.deepEqual(online(h), [1, 2, 3, 4, 5]);
   assert.notEqual(a.door().state, 'copied');
@@ -138,8 +139,64 @@ test('no room left for notes: one that fails still holds up nothing, up or down,
   // and a save that can't be noted
   const c = await device(home(), 2); await c.go();
   assert.equal(c.door().state, 'copied');
-  c.full(); doubt(c.storage);
+  c.full({ bare: true }); doubt(c.storage);
   assert.equal(c.door().state, 'going');
+});
+
+test('no room, a note already there, and the first one never gets through: the others still get their turn', async () => {
+  const h = home();
+  const a = await device(h, 1); await a.go();
+  for (const i of [0, 1, 2, 3]) await a.rows.ride.put(ride(i, { totals: 1 }));
+  a.full({ bare: true });
+  a.answer = (m, i) => (m === 'PUT' && i === 0 ? dead() : null);
+  for (let i = 0; i < 80 && online(h).length < 4; i++) await a.go();
+  assert.deepEqual(online(h), [0, 1, 2, 3]);
+});
+
+test('a ride saved while a round is going, on a full phone: that round can’t call it copied, with room kept free or not', async () => {
+  for (const bare of [false, true]) for (const edit of [false, true]) {
+    const a = await device(home(), 2); await a.go();
+    a.full({ bare });
+    if (bare) doubt(a.storage); // no room for that either: its time is out already when the round starts
+    let once = true;
+    a.answer = async (m, path) => { if (once && /since/.test(path)) { once = false; await a.rows.ride.put(edit ? ride(0, { totals: 2 }) : ride(7)); doubt(a.storage); } return null; };
+    await a.go();
+    assert.notEqual(a.door().state, 'copied', JSON.stringify({ bare, edit }));
+    if (bare) continue;
+    assert.equal((await a.go()).did, 'all', 'the note has room kept free, so the next one settles it');
+    assert.equal(a.door().state, 'copied');
+  }
+});
+
+test('the phone fills up, and what was sent since is noted all the same: thrown away and purged, it stays away', async () => {
+  const a = await device(home(), 1); await a.go();
+  a.full();
+  for (let i = 1; i < 6; i++) await a.rows.ride.put(ride(i));
+  await a.go();
+  a.answer = dead;
+  for (let i = 1; i < 6; i++) await a.rows.ride.put({ ...(await a.rows.ride.get(at(i))), discarded: Date.now() });
+  await a.go();
+  for (let i = 1; i < 6; i++) await a.purge(at(i)); // a week on, and the word never got out
+  a.answer = () => null;
+  await a.go();
+  assert.deepEqual((await a.rows.ride.all()).map((r) => r.id), [at(0)]);
+});
+
+test('no room for any note: then nothing thrown away leaves the phone until there is one, so no copy online can come back in its place', async () => {
+  const a = await device(home(), 2);
+  assert.equal(mayForget(a.storage), false, 'signed in, and nobody has looked yet');
+  a.full({ bare: true }); await a.go();
+  assert.equal(mayForget(a.storage), false);
+  const b = await device(home(), 2); await b.go();
+  assert.equal(mayForget(b.storage), true);
+  b.full(); await b.go();
+  assert.equal(mayForget(b.storage), true, 'the room kept free holds it');
+  await b.rows.ride.put({ ...(await b.rows.ride.get(at(0))), discarded: Date.now() }); doubt(b.storage);
+  b.answer = (m) => (m === 'PUT' ? no(500) : null); await b.go();
+  assert.equal(mayForget(b.storage), false, 'the word of a discard hasn’t reached the home');
+  b.answer = () => null; await b.go();
+  assert.equal(mayForget(b.storage), true);
+  assert.equal(mayForget(memoryStorage()), true, 'signed out, nobody else has it');
 });
 
 test('the copy online was emptied, and the page closes after the first is sent again: the door doesn’t call them copied', async () => {
@@ -166,6 +223,7 @@ test('one ride can’t be read, so the browser lists none: the others go and com
   assert.deepEqual(online(h), [1, 2, 3, 9]);
   assert.ok(await a.rows.ride.get(at(9)));
   assert.notEqual(a.door().state, 'copied');
+  assert.partialDeepStrictEqual(await a.rows.ride.readable(), { unread: 1, rows: [1, 2, 3, 9].map((i) => ({ id: at(i) })) }, 'the page names and counts from these');
   a.store.ride.all = all; a.store.ride.get = get;
   assert.equal((await a.go()).did, 'all');
 });
@@ -200,9 +258,9 @@ test('sent, and the check afterwards doesn’t find it: the round says so, and c
   b.answer = (m) => (m === 'PUT' ? Response.json({ kept: true }) : null);
   assert.equal((await b.go()).did, 'part');
   assert.notEqual(b.door().state, 'copied');
-  for (let i = 0; i < 2; i++) { // or was turned down, also while it waits for the next try
-    b.answer = (m) => (m === 'PUT' ? no(413) : null);
-    assert.equal((await b.go()).did, 'part');
+  for (const [status, did] of [[500, 'later'], [413, 'part'], [413, 'part']]) { // or was turned down, also while it waits for the next try
+    b.answer = (m) => (m === 'PUT' ? no(status) : null);
+    assert.equal((await b.go()).did, did);
     assert.notEqual(b.door().state, 'copied');
   }
 });

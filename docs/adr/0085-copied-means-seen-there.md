@@ -23,8 +23,12 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - **One bad row holds up nothing.** Turned down for what it is (too big): named, and tried again a day later or once it changes. The home
   failing: tried soon, and three failures in a row end the sending, not the round. A no about the row is never counted as one of the three.
   Whatever didn't get through, either way, is noted (`failed`) and goes after the others next time, so three rows that always fail, or one
-  that always takes longer than the wait, can't keep the rest from going. (Dec 25: until then they did, F-95.) On a phone with no room for
-  the note the round goes on without it, in any order, and never ends well: what the note says of a time is taken out, so it shows no tick.
+  that always takes longer than the wait, can't keep the rest from going. (Dec 25: until then they did, F-95.) 
+- **A full phone.** The note keeps 4,000 characters free inside itself, so it can still grow by about sixty workouts when nothing else fits.
+  Where even that is gone the round goes on without the note, in any order, and never ends well: the note's time is made 0, so no page
+  shows a tick from it.
+- **Purged only once settled.** A workout thrown away a week ago leaves the phone only after a look that found nothing open (`mayForget`):
+  with its row gone and its copy still online, it would have come back.
 - **One that can't be read** makes the browser fail the whole list: then each is read by itself, and only that one is left out.
 - **"All" is what the last look saw.** Sent, answered yes and not on the list afterwards ends a round as `part` (F-97); rows this device can't
   read, and a discard whose copy is still online, put the tick in doubt. The page says "Everything is copied." only while nothing is only here (F-96).
@@ -45,7 +49,7 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - A home put back to a day before a discard gets the discard again only from a device that still has the row (a week).
 - `test/home-check.test.js` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
 - Two readers who hadn't built it went over it in turn before it went out: nine faults, among them a discarded ride that came back. Each has its test.
-- Dec 25: a third reader went over the F-95 to F-97 change, with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
+- Dec 25: two more readers went over the F-95 to F-97 change in turn (eleven faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Known: where the browser can't read one stored ride, Past rides still shows none; only the copying steps over it.
 - Known: settings, kit and what is under way still live on this phone only.

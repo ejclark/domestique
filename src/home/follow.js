@@ -6,7 +6,7 @@
  */
 import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
-import { asker, markOf, noTick, signedIn, sync } from './sync.js';
+import { asker, markOf, signedIn, sync, writeMark } from './sync.js';
 import { RideLog } from '../ride-log.js';
 
 /** Long enough for the page to have drawn and said what is under way, or for a save's own work to end. */
@@ -57,11 +57,7 @@ export const wayHtml = ({ state, title, note }) => `<a href="devices.html" data-
 export function doubt(storage) {
   const me = signedIn(storage);
   if (!me) return;
-  try {
-    storage.setItem(K.homeMark, JSON.stringify({ ...markOf(storage, me.person), unsure: Date.now() }));
-  } catch {
-    noTick(storage, me.person); // a full phone
-  }
+  writeMark(storage, { ...markOf(storage, me.person), unsure: Date.now() });
 }
 
 /**
@@ -103,8 +99,8 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
           else rideCame(storage, row, had);
         },
       });
-      const kept = gone.length ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
-      for (const [row, had] of gone) rideCame(storage, row, had, kept.map((x) => x.sum ?? {}));
+      const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
+      if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
       if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
