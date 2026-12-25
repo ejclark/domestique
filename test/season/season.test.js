@@ -13,7 +13,7 @@ import { PEOPLE } from '../../tools/season/people.js';
 import { TRIES } from '../../tools/season/tries.js';
 
 const R = await loadRules();
-const STEADY = { noise: false, misses: 'none', away: 0, badNights: 0, weekend: true, bonus: false, easy: false, early: false, leaves: null, taps: false, openedBefore: 3, does: 'asked', tells: 'honest', gain: 0.22, spare: 2.5 };
+const STEADY = { noise: false, misses: 'none', away: 0, badNights: 0, weekend: true, bonus: false, easy: false, early: false, told: false, leaves: null, taps: false, openedBefore: 3, does: 'asked', tells: 'honest', gain: 0.22, spare: 2.5 };
 const lifted = (s, ex) => s.workouts.flatMap((w) => { const x = w.sets.filter((z) => z.ex === ex); return x.length ? [`${x[0].weight}x${x[0].asked}`] : []; });
 
 test('someone who makes every rep asked and says two left climbs a rep a week and a step at the top, worked out by hand from the rule', async () => {
@@ -82,18 +82,25 @@ const PLANTS = {
   'a workout counted in the week after': { edits: [['src/strength/finish-line.js', 'const w = Math.floor(daysFrom(line.from, d) / 7);', 'const w = Math.floor(daysFrom(line.from, d) / 7) + 1;']], check: 'wrong-count', as: 'ordinary' },
   'done shown a day late': { edits: [['src/strength/week-plan.js', "&& didDay(s) && dayAt(s.at) === dayAt(monday, n))", "&& didDay(s) && dayAt(s.at, 1) === dayAt(monday, n))"]], check: 'wrong-day', as: 'ordinary' },
   'half the bench sets': { edits: [['src/strength/program.js', "S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'", "S('db-bench', 1, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'"]], check: 'few-sets', as: 'ordinary' },
-  'rests twice as long': { edits: [['src/strength/planner.js', 'ROUND_REST: 75', 'ROUND_REST: 150']], check: 'over-time', as: 'ordinary' },
 };
-const seen = async (rules, plant, n = 3) => (await Promise.all(Array.from({ length: n }, async (_, k) => {
+/** In how many of three seasons, and how many times in all. */
+const seen = async (rules, plant) => (await Promise.all([0, 1, 2].map(async (k) => {
   const { says, ...set } = PEOPLE[plant.as];
-  return Boolean(judge(await season(rules, draw(`${plant.as}-${k}`, set)), rules).hits[plant.check]);
-}))).filter(Boolean).length;
+  return judge(await season(rules, draw(`${plant.as}-${k}`, set)), rules).hits[plant.check]?.length ?? 0;
+}))).reduce((a, n) => ({ in: a.in + Boolean(n), times: a.times + n }), { in: 0, times: 0 });
 
-for (const [name, plant] of Object.entries(PLANTS)) test(`broken on purpose, ${name}: "${plant.check}" sees it, and sees it less without`, async () => {
+for (const [name, plant] of Object.entries(PLANTS)) test(`broken on purpose, ${name}: "${plant.check}" sees it, over twice as often as without`, async () => {
   assert.ok(CHECKS.some((c) => c.id === plant.check));
   const [was, is] = [await seen(R, plant), await seen(await loadRules(copyWith([...plant.edits, ...(plant.also ?? [])])), plant)];
-  assert.equal(is, 3, `seen in ${is} of 3 broken seasons`);
-  assert.ok(was < 3, `and in ${was} of 3 as the rules are`);
+  assert.equal(is.in, 3, `seen in ${is.in} of 3 broken seasons`);
+  assert.ok(is.times > 2 * was.times, `${is.times} times broken, ${was.times} as the rules are`);
+});
+
+test('rests twice as long show in the minutes a workout takes', async () => {
+  const long = await loadRules(copyWith([['src/strength/planner.js', 'ROUND_REST: 75', 'ROUND_REST: 150']]));
+  const minutes = async (rules) => (await season(rules, draw('clock', STEADY), { line: { from: '2026-12-28', weeks: 3 } })).workouts.at(-4).minutes;
+  const [was, is] = [await minutes(R), await minutes(long)];
+  assert.ok(is - was >= 10 && is - was <= 16, `about eleven rests of 75 s more: ${was} to ${is} min`);
 });
 
 test('every try still fits the files it changes', () => {

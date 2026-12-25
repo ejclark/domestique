@@ -1,5 +1,5 @@
 /** Lifters with a name: one habit each, everything else ordinary. The mix run.mjs draws is wider; these say who a fault belongs to. */
-const ORDINARY = { gain: 0.22, spare: 2.5, does: 'asked', tells: 'honest', taps: true, misses: 'few', away: 0, badNights: 0.1, weekend: true, bonus: false, easy: false, leaves: null, early: false, openedBefore: 3 };
+const ORDINARY = { gain: 0.22, spare: 2.5, does: 'asked', tells: 'honest', taps: true, misses: 'few', away: 0, badNights: 0.1, weekend: true, bonus: false, easy: false, told: false, leaves: null, early: false, openedBefore: 3 };
 export const PEOPLE = {
   ordinary: { says: 'does what the screen asks, answers honestly, misses the odd day', ...ORDINARY },
   'fast gainer': { says: 'gains twice as fast', ...ORDINARY, gain: 0.45 },
@@ -16,4 +16,6 @@ export const PEOPLE = {
   'keeps weekends free': { says: 'misses one planned day a week and never lifts on a weekend', ...ORDINARY, misses: 'one a week', weekend: false },
   'starts too heavy': { says: 'the first weights are a few reps too heavy', ...ORDINARY, spare: -3 },
   'starts too light': { says: 'the first weights are far too light', ...ORDINARY, spare: 8 },
+  'knows the weights': { says: 'tells the app what they usually lift, does the reps on screen and says nothing', ...ORDINARY, spare: 10, told: true },
+  'knows, stops at one': { says: 'the same, but goes on until one is left and puts the reps right', ...ORDINARY, spare: 10, told: true, does: 'tank' },
 };

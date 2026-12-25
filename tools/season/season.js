@@ -8,6 +8,7 @@
  */
 import { chance } from './chance.js';
 import { Body, doSet } from './lifter.js';
+import { NUMBERS } from './numbers.js';
 
 const DAY = 86400000;
 
@@ -17,12 +18,28 @@ function shelf() {
   return { all: async () => [...m.values()], get: async (id) => m.get(id) ?? null, put: async (row, { changed } = {}) => void m.set(row.id, { ...row, changed }), list: () => [...m.values()] };
 }
 
-/** The page's answer to "reps left?" (main.js answer). */
-function answer(R, session, n, now, kit) {
+/**
+ * The page's answer to "reps left?" (main.js answer). Where the version holds back big raises, a question it asks gets the
+ * answer it suggests, and no extra sets.
+ */
+function answer(R, session, n, now, kit, limits) {
   const row = session.log[session.pending] ?? null;
   session.rir(n, now);
-  R.followSet(session, row, kit);
+  if (!limits) R.followSet(session, row, kit);
+  else if (limits.follow(row)) settle(limits);
   return row;
+}
+
+/** Its question gets the answer it suggests, and no to the extra sets it may offer after. */
+function settle(limits) {
+  limits.take(limits.open.to == null ? 'no' : 'safe');
+  if (limits.open) limits.take('no');
+}
+
+/** One of the weights offered after a set, tapped (main.js pickLoad). */
+function tap(R, session, row, weight, limits) {
+  if (!limits) R.takeLoad(session, row, weight);
+  else if (limits.pick(row, weight)) settle(limits);
 }
 
 /** Everything up to the summary (main.js end). */
@@ -46,6 +63,8 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
   const { kit } = store;
   const dayId = vm.today.id;
   const session = new R.Session(R.buildSteps(workout, { superset: store.data.superset, kit }));
+  const { data } = store;
+  const limits = R.Limits && new R.Limits({ session, workout, kit, ears: false, history: { ...R.historyOf(store.sessions, now), next: R.aheadOf({ days: data.days, sessions: store.sessions, planAt: data.planAt, now }) } });
   let t = now;
   const sec = () => (t - now) / 1000;
   const wait = (s) => { t += Math.round(s * 1000); };
@@ -62,17 +81,17 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
     lastEx = step.ex;
     held[step.ex] = step.weight;
     const s = step.kind === 'work' ? set(step, sec(), id) : { reps: step.reps };
-    wait(5 + s.reps * who.n.repSec * (step.side ? 2 : 1));
+    wait(R.setSec ? (R.setSec({ ...step, reps: s.reps }) * who.n.repSec) / NUMBERS.repSec.is : 5 + s.reps * who.n.repSec * (step.side ? 2 : 1)); // where the page counts, they follow the count
     session.done(t);
     if (step.kind === 'work') {
       body?.spend(step.ex, s.spare, sec());
       did.push({ ex: step.ex, set: step.set, weight: step.weight, asked: step.reps, low: step.low, high: step.high, planLow: step.plan?.low ?? step.low, planHigh: step.plan?.high ?? step.high, guess: step.guess, ...s });
       if (s.reps !== step.reps) session.adjust({ reps: s.reps });
       if (s.says !== null) {
-        const row = answer(R, session, s.says, t, kit);
+        const row = answer(R, session, s.says, t, kit, limits);
         if (session.phase === 'rest' && who.taps && s.says >= 4 && s.reps >= step.high) { // the page's own words: the top of the range with reps to spare, one step heavier
           const up = R.nextLoads(session, row, kit).find((l) => l.way === 'up');
-          if (up) R.takeLoad(session, row, up.weight);
+          if (up) tap(R, session, row, up.weight, limits);
         }
       } else if (session.phase === 'checkin') session.finish(t);
     }
@@ -116,6 +135,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   if (who.ease === false) store.setPrefs({ ease: false }, opened);
   const rows = shelf();
   const body = new Body(who, R);
+  if (store.setUsual) store.setUsual(who.told ? Object.fromEntries(Object.entries(body.usual(R.ASKED)).map(([ex, w]) => [ex, R.atOrBelow(R.EXERCISES[ex], store.kit, w)])) : {}, at(-1)); // asked once, before the first workout; "I don't know" is an answer
   const view = (now) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now });
   const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;

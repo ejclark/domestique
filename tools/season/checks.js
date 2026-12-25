@@ -83,6 +83,8 @@ export const CHECKS = [
     find: (s) => s.workouts.flatMap((w) => w.asked.filter((it) => it.sets > 5).map((it) => ({ ex: it.ex, week: w.week, sets: it.sets }))) },
   { id: 'easy-then-upper', app: true, says: 'Upper 1 was planned for the morning after the easy day, which is mostly chest and arms',
     find: (s) => s.calendar.filter((c, i) => c.did === 'u4a' && c.state === 'plan' && s.calendar[i - 1]?.did === 'easy').map((c) => ({ day: c.day })) },
+  { id: 'says-too-long', app: true, says: 'from the third week on the app itself announced a workout of more than 38 minutes, for a plan of about 35',
+    find: (s) => s.workouts.filter((w) => w.week >= 2 && !['bonus', 'easy'].includes(w.dayId) && w.says > 38).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.says })) },
   { id: 'over-time', says: 'a workout from the third week on took more than 40 minutes',
     find: (s) => s.workouts.filter((w) => w.week >= 2 && w.dayId !== 'bonus' && w.minutes > 40).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.minutes })) },
   { id: 'piled-up', app: true, says: 'two upper days or two lower days ran together, two workouts fell on one day, or a week asked for more than four',
@@ -141,7 +143,7 @@ export function judge(s, R) {
   const share = (list, of) => (of ? list / of : 0);
   const lastSets = main.flatMap((ex) => last(lifts[ex]).sets);
   return {
-    seed: s.who.seed, traits: Object.fromEntries(['does', 'tells', 'taps', 'misses', 'away', 'badNights', 'gain', 'spare', 'leaves', 'bonus', 'easy', 'weekend', 'early', 'openedBefore'].map((k) => [k, s.who[k]])),
+    seed: s.who.seed, traits: Object.fromEntries(['does', 'tells', 'taps', 'misses', 'away', 'badNights', 'gain', 'spare', 'leaves', 'bonus', 'easy', 'weekend', 'early', 'told', 'openedBefore'].map((k) => [k, s.who[k]])),
     hits,
     raises,
     facts: {
@@ -152,6 +154,7 @@ export function judge(s, R) {
       heavier: share(main.reduce((a, ex) => a + last(lifts[ex]).sets[0].weight / lifts[ex][0].sets[0].weight - 1, 0), main.length),
       left: share(lastSets.reduce((a, x) => a + x.spare, 0), lastSets.length),
       leftOn: Object.fromEntries(main.map((ex) => [ex, share(last(lifts[ex]).sets.reduce((a, x) => a + x.spare, 0), last(lifts[ex]).sets.length)])),
+      says: Math.max(...s.workouts.filter((w) => w.dayId !== 'bonus').map((w) => w.says), 0),
       minutes: Math.max(...s.workouts.filter((w) => w.dayId !== 'bonus').map((w) => w.minutes), 0),
       title: s.after.verdict.title,
       last: ['u4a', 'l4a', 'u4b', 'l4b'].map((id) => s.workouts.filter((w) => w.dayId === id).length),

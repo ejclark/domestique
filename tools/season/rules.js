@@ -3,18 +3,21 @@
  * season asks these for every decision; nothing here or in season.js knows a rule by heart.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const REPO = fileURLToPath(new URL('../..', import.meta.url));
 const FILES = ['library', 'program', 'week-plan', 'build-up', 'planner', 'session', 'next-load', 'progression', 'store', 'summary', 'lift-rows', 'render', 'finish-line'];
+/** Not in every version: the count that times a set, and the limits on a raise. */
+const LATER = ['pace', 'limits', 'limits-live'];
 
 /** @param {string} [dir] a copy of the app @returns {Promise<object>} everything those files export, in one object */
 export async function loadRules(dir = REPO) {
   const all = await Promise.all(FILES.map((f) => import(pathToFileURL(join(dir, 'src', 'strength', `${f}.js`)).href)));
-  return Object.assign({}, ...all);
+  const more = LATER.map((f) => join(dir, 'src', 'strength', `${f}.js`)).filter((f) => existsSync(f));
+  return Object.assign({}, ...all, ...(await Promise.all(more.map((f) => import(pathToFileURL(f).href)))));
 }
 
 const folder = () => mkdtempSync(join(tmpdir(), 'domestique-season-'));

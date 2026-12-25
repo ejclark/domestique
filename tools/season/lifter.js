@@ -6,7 +6,7 @@
  * carry of themselves. What the app asks and does with the answers is never in this file: season.js asks the app.
  */
 import { chance } from './chance.js';
-import { NUMBERS, numbers } from './numbers.js';
+import { numbers } from './numbers.js';
 
 /**
  * What a lift moves besides the number on it, in that lift's own unit: the lifter on the legs, an arm on a raise, a shin and the
@@ -41,6 +41,7 @@ export function draw(seed, set = {}, change = {}) {
     weekend: c.of('weekend') < 0.6,
     bonus: c.of('bonus') < 0.4,
     easy: c.of('easy') < 0.6, // takes the easy day when it is offered on top
+    told: c.of('told') < 0.5, // knows what they usually lift, and says so when asked
     pace: 0.8 + 0.8 * c.of('pace'), // how long setting up takes them, beside the usual
     leaves: c.of('leaves') < 0.1 ? 35 : null, // has to stop after this many minutes
     early: c.of('early') < 0.15, // does Monday's workout on the Sunday before, now and then
@@ -95,6 +96,11 @@ export class Body {
   /** The weight that would fit them on a usual day: ten reps, with two more in the tank. In the app's number. */
   fits(ex) {
     return (this.strength(ex) * (this.n.curve + 10)) / (this.n.curve + 12) - this.load(ex, 0);
+  }
+
+  /** What they'd answer to "what do you usually lift?": near enough, for the lifts they know. */
+  usual(list) {
+    return Object.fromEntries(list.filter((ex) => !this.who.noise || this.c.of('knows', ex) < 0.7).map((ex) => [ex, this.fits(ex) * (this.who.noise ? 1 + 0.05 * this.c.bell('recalls', ex) : 1)]));
   }
 
   muscles(ex) {
@@ -168,14 +174,14 @@ export class Body {
 /** What they do with a set. @param {Body} body @param {object} step the app's step @param {number} t @param {string} id for the draw @returns {{reps: number, spare: number, says: number|null}} */
 export function doSet(body, step, t, id) {
   const { who, n, c } = body;
+  const leave = step.rir?.[0] ?? 2; // how many the page says to leave
   const could = Math.max(0, Math.floor(body.could(step.ex, step.weight, t) + 1e-9));
-  const wants = { asked: step.reps, tank: Math.min(step.high, could - 2), grind: Math.max(step.reps, Math.min(20, could)) }[who.does];
+  const wants = { asked: step.reps, tank: Math.min(step.high, could - leave), last: step.set === step.of ? could - leave : step.reps, grind: Math.max(step.reps, Math.min(20, could)) }[who.does];
   const stop = who.does === 'grind' ? could : Math.max(Math.min(could, 1), could - 1); // nobody but the grinder goes to the very last rep
   const reps = Math.max(0, Math.min(wants, stop));
   const spare = could - reps;
   const felt = who.noise ? spare - n.tellLow + n.tellNoise * c.bell('felt', id) : spare;
+  if (step.assume && !(step.guess && step.set === 1)) return { reps, spare, says: who.tells === 'honest' && felt >= 4 && c.of('speaks up', id) < n.speaksUp ? 4 : null }; // nobody asks: silence, or "that was easy"
   const says = who.tells === 'nothing' ? null : who.tells === 'two' ? 2 : Math.max(0, Math.min(4, Math.round(spare === 0 ? 0 : felt)));
   return { reps, spare, says };
 }
-
-export { NUMBERS };

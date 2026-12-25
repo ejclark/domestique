@@ -23,6 +23,7 @@ export const NUMBERS = {
   lose: { is: 0.01, low: 0, high: 0.03, from: 'guess; three weeks off cost nothing measurable (Ogasawara et al. 2011)', what: 'strength lost for each week off after the second' },
   tellLow: { is: 0.95, low: 0, high: 2, from: 'Halperin et al. 2022: people say 0.95 reps too few', what: 'reps left that an honest lifter leaves out' },
   tellNoise: { is: 1, low: 0.3, high: 2, from: 'guess; the same review: people differ by 1.45 reps', what: 'how unsteady that guess is' },
+  speaksUp: { is: 0.25, low: 0, high: 1, from: 'guess', what: 'how often someone who is not asked says by themselves that a set was easy' },
   body: { is: 1, low: 0.5, high: 1.5, from: 'guess', what: 'how much of the lifter a leg lift carries beside the number on it (BODY in lifter.js), all scaled by this' },
   alike: { is: 1, low: 0.75, high: 1.3, from: 'guess', what: 'how strong they are on a swapped-in lift (LIKE in lifter.js), all scaled by this' },
   repSec: { is: 3, low: 2.5, high: 4, from: 'the rehearsals\' own 3 s a rep; not timed on a person', what: 'seconds a rep' },

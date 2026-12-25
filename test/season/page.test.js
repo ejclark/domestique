@@ -4,7 +4,7 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, extra, storage } from '../strength/page-dom.js';
+import { byId, extra, startWell, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { loadRules } from '../../tools/season/rules.js';
 import { season } from '../../tools/season/season.js';
@@ -18,25 +18,25 @@ const odd = (n) => ({ short: [0, 0, 3, 0, 1, 0, 0, 5][n % 8], says: [4, 1, 2, 0,
 test('two weeks through the real page and through the season leave the same weights, reps and workouts saved', async () => {
   const R = await loadRules();
   let n = 0;
-  const who = draw(1, { noise: false, misses: 'none', away: 0, weekend: true, bonus: false, easy: false, leaves: null, taps: false, openedBefore: 3 });
+  const who = draw(1, { noise: false, misses: 'none', away: 0, weekend: true, bonus: false, easy: false, early: false, told: false, leaves: null, taps: false, openedBefore: 3 });
   const s = await season(R, who, { line: { from: '2026-12-28', weeks: 2 }, set: (body, step) => { const o = odd(n++); return { reps: Math.max(0, step.reps - o.short), spare: 3, says: o.says }; } });
   assert.equal(s.workouts.length, 8);
   const sets = n;
 
-  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [] }));
+  storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known
   mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: OPENED });
   await import('../../src/strength/main.js');
   n = 0;
   for (const w of s.workouts) {
     mock.timers.setTime(new Date(2026, 11, 28 + w.day, 7).getTime());
     $('superset').change(); // the page looks at the day again
-    $('start').click();
-    mock.timers.tick(2000);
+    startWell(mock);
+    for (let t = 0; t < 12 && !$('label').textContent; t++) mock.timers.tick(250); // a moment to get there; each loop draws once
     for (let k = 0; k < 100 && $('summary').hidden; k++) {
       const warm = /Warm-up/i.test($('label').textContent);
-      mock.timers.tick(20000);
+      mock.timers.tick(70000); mock.timers.tick(250); // as long as the slowest set needs
       $('done').click();
-      mock.timers.tick(1000);
+      for (let t = 0; t < 4; t++) mock.timers.tick(250);
       if (!warm) {
         const o = odd(n++);
         const less = extra.find((e) => e.dataset.adj === 'reps' && Number(e.dataset.by) < 0);
