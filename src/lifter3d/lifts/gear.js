@@ -1,6 +1,6 @@
 /**
  * Gear the bench press doesn't need: one dumbbell anywhere, an EZ bar, a band, a plate to stand on, the bench's leg
- * lever, a wall, a towel. three.js, so only a page loads it. The muscles are the body's own (../muscles.js).
+ * lever, a wall, a towel. three.js, so only a page loads it.
  *
  * A lift's gear list: { kind, hand } rides in that hand; { kind, at(solved, k) } goes where it says.
  *   bell    { hand: 'L' | 'R' } or at -> { at, axis }            r: how big its plates are, size: the whole of it, 1 or smaller
@@ -71,7 +71,7 @@ void BENCH; void turn;
 
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
-  stage.lifter.work(lift.muscles ?? [], lift.lights ?? null);
+  stage.lifter.work(lift.muscles ?? [], lift.lights); // the whole muscles, on the skin and through the shorts (../muscles.js)
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
