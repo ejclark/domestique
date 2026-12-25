@@ -65,6 +65,18 @@ export const HOLD = {
   'leg-extension': { keep: 'the thigh level on the seat', measure: 'thighOverLevel' },
   'calf-raise': { keep: 'the knee straight', measure: 'kneeBend' },
   'calf-raise-bw': { keep: 'the knee straight', measure: 'kneeBend' },
+  // written for the lifts the motion job is adding, so they have it the day they land
+  'band-curl': { keep: 'the upper arm hanging straight down', measure: 'armOffHang' },
+  'ez-reverse-curl': { keep: 'the upper arm hanging straight down', measure: 'armOffHang' },
+  'preacher-curl': { keep: 'the upper arm flat along the pad' },
+  'skull-crusher': { keep: 'the upper arm still while the elbow bends' },
+  'band-lateral-raise': { keep: 'arms level with the shoulders at the top', measure: 'armToTorso' },
+  'lean-lateral-raise': { keep: 'the lean, and the arm level with the shoulder at the top' },
+  'ez-floor-press': { keep: 'the angle between ribs and upper arm' },
+  'ez-ohp': { keep: 'forearms upright, hands over elbows' },
+  'push-up': { keep: 'one straight line from heels to head' },
+  'glute-bridge': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },
+  'ez-hip-thrust': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },
 };
 /** Seconds of the lift during which a line is up: down to the far end of the first rep, or round the far end of the last one. */
 export function holdTime({ rep: which, part }, { rep, far, reps }) {

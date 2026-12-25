@@ -137,7 +137,7 @@ export const SPOTS = {
   ohp: { main: { round: 52, up: 8 }, ours: 'as the seated one', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
 };
 /** From nearly in front, so both biceps show at the top and the plates pass under his chin, not over his face. */
-for (const id of ['curl', 'hammer-curl']) // ez-curl too, once lifts/ez-curl.js loads: it asks family-arms.js for a barCurl nobody wrote yet
+for (const id of ['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl'])
   SPOTS[id] = { main: { round: 80, up: 5 }, spots: [] };
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };

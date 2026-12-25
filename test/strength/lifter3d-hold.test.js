@@ -18,7 +18,7 @@ const at = (p) => new URL(`../../src/${p}`, import.meta.url), body = await readB
 const goes = async (id) => { const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = (k) => { const s = show.by(k); return Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, k)])); }; return { show, gear, all: { start: show.by(0), far: show.by(1), gear: { start: gear(0), far: gear(1) } } }; };
 
 test('every lift says what to hold, and a number comes only from a sheet with a source', async () => {
-  for (const f of readdirSync(at('lifter3d/lifts/'))) { const id = f.slice(0, -3); if (/^(family|index|kit|move|gear|where|skin|hands|README|green|strip)/.test(f) || !f.endsWith('.js')) continue; assert.ok(HOLD[id]?.keep, `${id} has nothing to hold`); }
+  for (const f of readdirSync(at('lifter3d/lifts/'))) { const id = f.slice(0, -3); if (/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f) || !f.endsWith('.js')) continue; assert.ok(HOLD[id]?.keep, `${id} has nothing to hold`); }
   assert.deepEqual(sourcedRange('floor-press', null), null);
   const bench = (await import(at('strength/technique-sheets/db-bench.js'))).default, r = sourcedRange('db-bench', bench); assert.deepEqual([r.min, r.max], [45, 70]);
   assert.equal(sourcedRange('db-bench', { checks: [{ at: 1, measure: 'armToTorso', min: 1, max: 2, backing: 'ours', src: [] }] }), null);

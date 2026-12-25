@@ -4,7 +4,7 @@ import { raised, standing, mix, clamp, rad, SIDES } from './family-arms.js';
 export default {
   id: 'lateral-raise', starts: 'bottom', stands: true, still: ['feet', 'hips'],
   beat: { down: 2.2, turn: 0.2, up: 1.25, top: 0.25 },
-  bench: null, kg: 5, gear: [{ kind: 'bell', hand: 'L', r: 0.064 }, { kind: 'bell', hand: 'R', r: 0.064 }], muscles: ['shoulders'],
+  bench: null, kg: 5, gear: [{ kind: 'bell', hand: 'L', lb: 10, r: 0.048 }, { kind: 'bell', hand: 'R', lb: 10, r: 0.048 }], muscles: ['shoulders'],
   /** How far out from the shoulder the hand is: the weight's own lever. */
   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.shoulder[0], j.wrist[2] - j.shoulder[2]) / 0.5); },
   pose(k, { push }) {
