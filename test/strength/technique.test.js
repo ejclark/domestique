@@ -191,10 +191,11 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
         if (j.view === 'front') assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${at} leg length`);
         else assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
         // from the front an arm pointing partly at you foreshortens (figure-views.js), so only the side view pins arm length
-        if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
+        if (j.view !== 'front' && pose.arms[side].elbow) assert.ok(dist(j.shoulder, s.elbow) <= SEG.upper + 0.05 && dist(s.elbow, s.wrist) <= SEG.fore + 0.05, `${at} arm length, swinging toward you`);
+        else if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
         assert.ok(dist(s.ankle, pose.legs[side].ankle) < 0.3, `${at}: the foot reaches its spot (no stretched leg)`);
-        // cards: the hand is where the pose says; rep frames blend hand spots in a straight line, so
-        // the arm may fall a little short mid-rep (lengths still hold, checked above)
+        // cards: the hand is where the pose says; mid-rep
+        // the arm swings from its joints (tween.js; lengths still hold, checked above)
         if (typeof c === 'string') assert.ok(dist(s.wrist, pose.arms[side].wrist) < 0.6, `${at}: the hand reaches its spot (no stretched arm)`);
       }
     }
@@ -212,7 +213,9 @@ test('feet stand on the floor or on the bench, never in it or floating', () => {
         const x = (s.heel[0] + s.toe[0]) / 2;
         const onFloor = low <= FLOOR + 0.5 && low >= FLOOR - 4;
         const onBench = (m.supports ?? []).some((b) => x >= b.x0 && x <= b.x1 && low <= b.y + 1 && low >= b.y - 4);
-        assert.ok(onFloor || onBench, `${id} ${c} ${side}: foot bottom at ${low.toFixed(1)}`);
+        // a rep that changes a foot's place steps it (realism.test.js: it never slides), so mid-rep that foot is in the air
+        const steps = typeof c === 'number' && c > 0 && c < 1 && Math.abs(m.cards.start.pose.legs[side].ankle[0] - m.cards[farCard(m)].pose.legs[side].ankle[0]) > 4 && low <= FLOOR && low > FLOOR - 20;
+        assert.ok(onFloor || onBench || steps, `${id} ${c} ${side}: foot bottom at ${low.toFixed(1)}`);
       }
     }
   }
