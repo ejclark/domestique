@@ -56,6 +56,9 @@ export function micSwitch(v, mic) {
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
 export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? `Say “${v.named ? 'coach, ' : ''}ready”` : 'Waiting');
 
+/** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
+export const overWord = (v) => (v?.over ? `Say “${v.named ? 'coach, ' : ''}done”` : '');
+
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
   const say = v.named ? 'coach, ' : '';

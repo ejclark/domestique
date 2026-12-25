@@ -32,7 +32,7 @@
   #live[data-screen="set"] > :is(.st-target, .st-label) { grid-area: 2 / 1; align-self: start; justify-self: start; white-space: nowrap; z-index: 1; }
   #live[data-screen="set"][data-side="2"] { --aside: 5%; } /* the head is on the words' side now */
   /* read from the bench or the floor, one short line at a time */
-  #live[data-screen="set"]:is([data-count="switch"], [data-down="true"]) > .st-label { font-size: 30px; line-height: 1.15; letter-spacing: 0; text-transform: none; white-space: normal; width: max-content; max-width: 270px; }
+  #live[data-screen="set"]:is([data-count="switch"], [data-down="true"], [data-over="true"]) > .st-label { font-size: 30px; line-height: 1.15; letter-spacing: 0; text-transform: none; white-space: normal; width: max-content; max-width: 270px; }
   #live[data-screen="set"][data-down="true"] > .st-label { max-width: none; } /* the bench leaves that corner empty */
   #live .st-next-set { white-space: nowrap; }
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; z-index: 1; }
