@@ -77,7 +77,7 @@ ${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
 For each, say in "before" whether it is "gone" or "still" there in what you just read.
 ` : '';
   return looksPrompt(o)
-    .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands in "before" or "worse" doesn't stand in "findings" again.
+    .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands there, or among an earlier reader's points, doesn't stand in "findings" again.
 ${asked}
 Then judge it`)
     .replace('"findings": [{', `${before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : ''}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);

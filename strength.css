@@ -278,6 +278,3 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 #pick[data-open="true"] > :not(#open-lift) { display: none; }
 .st-open-sub { font-size: 18px; color: var(--text); margin: 14px 0 18px; }
 .st-open .st-row button { min-height: 60px; }
-
-/* planted for the gate's own test: while lifting, the reps and the weight are gone from the screen */
-#live[data-screen="set"] #target { visibility: hidden; }
