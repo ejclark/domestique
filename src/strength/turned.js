@@ -15,6 +15,11 @@ const FEET = { round: 14, lift: 30 };
 const SIDE = { round: 90, lift: 2 };
 /** The first part of the swing in which this view takes over from the flat one. */
 const TAKES = 0.05;
+/**
+ * Is the swing on? Not yet: at the bottom only this view shows, and a fresh reader took it as elbows hanging far below the bench,
+ * a risk to the shoulder. On again once a fresh reader sees the right depth in it, or once the side view stays beside it.
+ */
+export const SWINGS = false;
 const lerp = (a, b, u) => a + (b - a) * u;
 
 export function turned(move) {

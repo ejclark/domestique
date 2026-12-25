@@ -174,3 +174,46 @@ export const liftHandsScenario = {
     return { sizes: 3 };
   },
 };
+
+/** The page loads again in the middle, and nobody is near the laptop: it goes on, listening, where Chrome already allows that. */
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+export const liftReloadScenario = {
+  name: 'a page that loads again in the middle of a lift goes on by itself',
+  async run(p, base) {
+    const page = `${base}strength.html?day=easy`;
+    const ready = `document.documentElement.dataset.ready === 'strength' && window.rehearsal`;
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ killed: true })};navigator.permissions.query = async ({ name }) => ({ state: name === 'microphone' ? (sessionStorage.getItem('mic') ?? 'granted') : 'prompt' });` });
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
+    const say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
+    const at = () => p.evaluate(`({ open: Boolean(document.getElementById('open-go').getClientRects().length), live: !document.getElementById('live').hidden, words: document.getElementById('open-lift').innerText, ...document.getElementById('live').dataset, done: document.querySelectorAll('#track [data-at="done"]').length })`);
+    const load = async () => { await p.go(page); await p.waitFor(ready, 'the lifting page'); await run(1500); };
+    await load();
+    await p.evaluate(`document.getElementById('start').click()`);
+    await run(12000);
+    for (let i = 0; i < 6 && (await at()).screen !== 'set'; i += 1) { await say('ready'); await run(3000); }
+    must((await at()).screen === 'set', 'the first set never came');
+    await run(60000);
+    await say('done');
+    await run(3000);
+    const before = await at();
+    must(before.screen === 'rest' && before.done === 1, `after one set: ${JSON.stringify(before)}`);
+    await load();
+    const after = await at();
+    must(after.live && !after.open && after.screen === 'rest' && after.done === 1, `loaded again, it doesn't go on: ${JSON.stringify(after)}`);
+    await run(4000);
+    await say('ready');
+    await run(1500);
+    must((await at()).screen === 'set', '"ready" after the reload is not heard');
+    // the microphone not allowed any more: one tap, and a line that says what it does
+    await p.evaluate(`sessionStorage.setItem('mic', 'prompt')`);
+    await load();
+    const waits = await at();
+    must(waits.open && !waits.live && /Resume/.test(waits.words) && /microphone/.test(waits.words), `without the microphone it should wait for Resume, and say so: ${JSON.stringify(waits)}`);
+    // another tab: never two coaches at once
+    await p.evaluate(`sessionStorage.clear()`);
+    await load();
+    must((await at()).open, 'a second tab started the lift again by itself');
+    await p.evaluate(`localStorage.clear(); sessionStorage.clear()`);
+    return { sets: after.done };
+  },
+};
