@@ -102,8 +102,8 @@ const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 
 const lunge = (id) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
-  // high enough to see the chest work, not so high that up stops reading as up
-  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
+  // from the foot of the bench and well above it: both elbows, both weights and the whole chest (Eric's pick, Dec 25)
+  'db-bench': { main: { round: 90, up: 60 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
   'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
   'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one

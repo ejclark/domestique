@@ -82,3 +82,13 @@ slope (back 15, seat -15). One lever: lower rollers for extensions, upper roller
 From the maker's size drawing: roller 0.14 across and 0.24 long, horns 0.177 long and 2 inches thick, roller heights at rest, the 15 degrees. Read off
 photographs, so about right: where the axle sits, the angles between the three arms, the base. Ours: plate thicknesses, colors.
 Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files still use on their own.
+
+## In the running workout
+
+`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. Off for everybody (`IN_3D`); one page asks with `strength.html?lifter=3d`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
+
+- It loads on the start page, before the workout, and draws every lift once. A picture that takes longer than 34 ms there: a plainer one is tried (one dot a point), then the flat figure.
+- Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
+- `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
+- Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
+- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>`: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.

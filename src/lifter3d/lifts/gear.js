@@ -115,20 +115,21 @@ const HELD = { 'abs-upper': 'core', 'abs-lower': 'core', obliques: 'core', erect
 export const holding = (brace, does) => Object.fromEntries(Object.entries(HELD).filter(([p]) => !((does[p] ?? 0) >= TINTED)).map(([p, from]) => [p, brace[from]]));
 /** Lets a stage's lifter show swells(): answers a setter. Needs the body bent by the graphics card (its bones' matrices); elsewhere it does nothing. */
 function fleshy(stage, body) {
+  if (stage.flesh) return stage.flesh; // several lifts on one stage share it
   const { lifter } = stage, bones = lifter.meshes.skin.skeleton?.bones, at = body?.rig.at; let now = null; if (!bones || !at) return () => {};
   const m = new T.Matrix4(), was = lifter.pose;
   lifter.pose = (solved) => { was(solved); for (const [n, [x, z]] of Object.entries(now ?? {})) bones[at[n]].matrixWorld.multiply(m.makeScale(1 + x, 1, 1 + z)); };
-  return (s) => { now = s; };
+  return (stage.flesh = (s) => { now = s; });
 }
 
 /** The gear of a lift on a stage: put(solved, k, moment) moves it; moment: what perform().at() answered, so his trunk breathes and the rest of him tightens (optional). */
 export function makeGear(stage, lift, body = null) {
   const does = SHADES[lift.id] ?? lift.muscles ?? [], share = parts(does), flesh = fleshy(stage, body);
-  stage.lifter.work(does, lift.lights); // the whole muscles, on the skin and through the shorts (../muscles.js)
+  const works = () => stage.lifter.work(does, lift.lights); works(); // the whole muscles, on the skin and through the shorts (../muscles.js)
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k, moment = null) { const b = moment?.brace; flesh(b ? swells(b) : null); stage.lifter.tense(b ? holding(b, share) : {}); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
-    list,
+    list, works,
   };
 }
 export { whereIs } from './where.js';

@@ -28,6 +28,8 @@ window.plan = () => ({ length: clock.length, beats: clock.beats, home }); window
 if (q.has('play')) { const from = performance.now(), go = (now) => { shot(((now - from) / 1000) % clock.length); requestAnimationFrame(go); }; requestAnimationFrame(go); }
 // the main view from other sides, to choose one: from(share of the rep's way, round, up)
 window.from = (sec, round, up) => { const s = lift.solved(sec); stage.draw(s, fit(camera({ at: [0, 0.8, 0], tall: 2, round, up }), pts, W / H, [0.04, 0.04, 0.05, 0.04]), { load: lift.load(sec), held: lift.held }); x.drawImage(gl, 0, 0, W, H); drawName(x, W, H, EXERCISES[id]?.name, lift.weight); };
+// the main view alone at a second of the rep, as the running workout frames it (in-app-look.mjs): plain(sec, [left, right, bottom, top])
+window.plain = (sec, room) => { stage.draw(lift.solved(sec), fit(camera({ at: [0, 0.8, 0], tall: 2, ...main }), pts, W / H, room), { load: lift.load(sec), held: lift.held }); x.drawImage(gl, 0, 0, W, H); return true; };
 window.lift = lift; window.home = home; window.rate = (n = 60) => { const r = stage.renderer, real = r.render.bind(r), mid = (a) => a.sort((x, y) => x - y)[a.length >> 1]; let drawn = 0; const all = [], think = []; r.render = (...a) => { const t = performance.now(); real(...a); r.getContext().finish(); drawn = performance.now() - t; }; for (let i = 0; i < n; i++) { const t = performance.now(); shot((i / n) * clock.length); const ms = performance.now() - t; all.push(ms); think.push(ms - drawn); } r.render = real; return { frameMs: mid(all), thinkMs: mid(think), slowestThinkMs: think[think.length - 1], pieces: r.info.render.calls, triangles: r.info.render.triangles }; };
 window.ready = true; void FOV; shot(0);
 </script>

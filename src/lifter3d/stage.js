@@ -81,6 +81,11 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     ghost.group.visible = (shade?.show ?? 0) > 0.01; if (ghost.group.visible) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
     lifter.hurt.value = sore?.show ?? 0; if (sore) lifter.sore.value.set(...sore.at);
   };
+  let turned = false;
+  /** The picture will be shown the other way round (the other arm's set): the numbers on the weights are drawn so that they read right in it. */
+  const mirrored = (yes) => { turned = yes; };
+  /** The canvas has another size from now on. */
+  const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
   /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. view: [left, bottom, width, height] of the canvas. */
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1 } = {}) => {
     lifter.load.value = load; lifter.light.value = light;
@@ -89,10 +94,10 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
-    cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high);
+    cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
   const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
-  return { renderer: r, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, mark, set, key, lights: all };
+  return { renderer: r, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
 }

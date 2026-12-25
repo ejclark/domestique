@@ -42,9 +42,10 @@ export function makeDialBell(want, paint) {
 }
 const Q = new T.Quaternion(), V = new T.Vector3();
 /** Turn the number on each end so its top points up in the picture. up: the picture's own up, in the room. Seen dead on from above or below the handle's line it keeps the way it had. */
-export function upright(bell, up) {
+export function upright(bell, up, mirrored = false) {
   const { turning } = bell.userData; if (!turning?.length) return; bell.updateWorldMatrix(true, false); V.set(...up).applyQuaternion(bell.getWorldQuaternion(Q).invert()); if (Math.hypot(V.x, V.y) < 0.05) return;
-  for (const spin of turning) spin.rotation.z = Math.atan2(V.y, V.x);
+  // mirrored: the picture is shown the other way round, so the number is written backwards across its own upright and reads right
+  for (const spin of turning) { spin.rotation.z = Math.atan2(V.y, V.x); spin.scale.y = mirrored ? -1 : 1; }
 }
 /**
  * The stand, its middle on the floor at the origin, with the plates that stayed behind: one molded piece, a solid middle and at each
