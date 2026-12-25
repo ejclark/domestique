@@ -9,12 +9,13 @@
  * move file. Original art: no face, no brand's dumbbell.
  */
 import { rad, SEG, partPoint } from './figure.js';
-import { guideLines } from './guides.js';
+import { guideLines, guidesOf } from './guides.js';
 import { jointsOf, repPhase, toSvg, esc, PIC } from './card.js';
 import { smooth } from './anatomy.js';
 import { brush, press, path } from './ink-brush.js';
 import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
-import { loadOf, glow, LATELY } from './load.js';
+import { loadOf, LATELY } from './load.js';
+import { deep, rest } from './muscle-hue.js';
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
@@ -36,6 +37,9 @@ export function swing(move, u) {
   const to = { far: STAND.far, ...TURNED };
   return { aim, ...Object.fromEntries(Object.keys(from).map((k) => [k, mixAt(from[k], to[k], k === 'far' ? u ** 0.5 : u)])) };
 }
+/** From higher up while an angle is on the picture, so its fan opens out: all the way to a flat bench, less to a tilted one, which faces you already. */
+const higher = (stand, move, u) => ({ ...stand, lift: stand.lift + (move.angled.pad.incline ? 6 : 26) * u });
+
 /**
  * The rep of a turned lift, as the set and the lesson draw it. o: { sec, phase, ring: parts to circle, guide, guideO,
  * turn: 0..1 how far the camera has come round (1: there), clean: no mark of how far to go }.
@@ -46,10 +50,11 @@ export function turnedView(move, at, { sec = null, phase = null, ring = [], guid
     const near = (part) => (spots[part] ? spots[part](1) : part === 'handsFar' ? arm(-1).wrist : [...partPoint(j, part), 0]);
     return [
       ...ring.map((part) => ({ k: 'circle', at: cam.at(near(part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 })),
-      ...(guide === null ? [] : guideLines(move, j, guide, guideO, { cam, arm })),
+      ...(guide === null ? [] : guideLines(move, j, guide, guideO, { cam, arm, low: (o) => armOf(jointsOf(move, 1), o), pad: move.angled.pad })),
     ];
   };
-  return angledView(move, at, { sec, phase, marks, gate: guide === null && !clean, stand: swing(move, turn) }).map((p) => (p.k === 'poly' && p.pts.length > 8 ? { ...p, pts: fewer(p.pts) } : p));
+  const form = guide !== null && guidesOf(move.id)[guide]?.kind === 'flare'; // good and bad are on the picture: the muscle's color steps back, so each color says one thing
+  return angledView(move, at, { sec, phase, marks, muscle: form ? 1 - guideO : 1, gate: guide === null && !clean, stand: form ? higher(swing(move, turn), move, guideO) : swing(move, turn) }).map((p) => (p.k === 'poly' && p.pts.length > 8 ? { ...p, pts: fewer(p.pts) } : p));
 }
 /** The same outline with the points nobody could see left out (closer than `off` to the line past them): this view redraws many times a second. */
 function fewer(pts, off = 0.18) {
@@ -237,8 +242,8 @@ function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
   return [
     ...solid(joined(slices), 'body'),
     ...(works ? [-1, 1].flatMap((o) => [
-      ...(hue === 'work' ? [path(chest(cam, B, o), 'idle', { o: show })] : []),
-      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : glow(load)) * show }), // one color, only brighter as the load builds
+      ...(hue === 'work' ? [path(chest(cam, B, o), 'idle', { o: (rest().o ?? 1) * show })] : []),
+      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : deep(load)) * show }), // one color, only brighter as the load builds
       ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),
     ...both((o) => [

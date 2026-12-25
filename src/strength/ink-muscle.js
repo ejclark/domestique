@@ -1,6 +1,6 @@
 /**
- * The working muscles in ink: each one whole, in its own shape, laid on the limb it belongs to. One green, stronger as its
- * load grows (load.js). Never another color: amber and red say something is wrong, lime says a mark was reached.
+ * The working muscles in ink: each one whole, in its own shape, laid on the limb it belongs to. One color (muscle-hue.js), stronger as
+ * its load grows (load.js). Never amber, red or lime: those say something is wrong, or a mark was reached.
  *
  * A muscle is told by rows along a bone: [how far along, inner edge, outer edge], plus = the front of the limb.
  */
@@ -33,6 +33,7 @@ const SHAPES = {
   calves: (j) => band(legParts(j, 'near').sh.at, flip([[0.04, 1.4, 4], [0.16, 0, 5.4], [0.32, -0.4, 6.3], [0.5, 0.2, 5], [0.68, 1.4, 3.6]])),
   chest: (j) => band(trunk(j).at, [[0.55, 5.6, 9.4], [0.68, 1.6, 11], [0.82, -0.4, 10.7], [0.96, 1.4, 7.4]]),
   back: (j) => band(trunk(j).at, flip([[0.18, 6.4, 8.8], [0.4, 2.4, 7.2], [0.62, -0.6, 8.8], [0.8, 0.4, 10.6], [0.93, 4, 10]])),
+  'lower-back': (j) => band(trunk(j).at, flip([[0.02, 4.6, 7.4], [0.16, 4, 8], [0.32, 3.4, 7.2], [0.5, 4.2, 7]])),
   core: (j) => band(trunk(j).at, [[0.05, 5, 8.4], [0.28, 2.6, 8.4], [0.46, 2.8, 9], [0.6, 5, 9.8]]),
   delts: (j) => { const { up } = armParts(j, 'near'); return smooth([up.at(-0.12, 1), up.at(-0.02, 4.6), up.at(0.16, 5), up.at(0.4, 1.2), up.at(0.46, -0.8), up.at(0.3, -3.8), up.at(0.06, -5), up.at(-0.1, -2.4)], 4, true); },
   'rear-delts': (j) => {
@@ -53,3 +54,5 @@ export const lit = (name, pts, c = 'work') => (c === 'lime' || c === 'work'
 
 /** One muscle on a figure seen from the side, or null for one this view has no shape for. */
 export const sideMuscle = (j, name, c, side = 'near') => (SHAPES[name] ? lit(name, SHAPES[name](j, side), c) : null);
+/** Does the side view have a shape for this muscle? */
+export const sideHas = (name) => name in SHAPES;

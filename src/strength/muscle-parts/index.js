@@ -18,11 +18,12 @@
  */
 import { PARTS, partsOf } from './parts.js';
 import { LIFTS } from './lifts.js';
+import { shades } from './shades.js';
 import { VERSUS } from './versus.js';
 import { PART_SOURCES } from './sources.js';
 import { SOURCES as SHEET_SOURCES } from '../technique-sheets/index.js';
 
-export { PARTS, LIFTS, VERSUS, partsOf };
+export { PARTS, LIFTS, VERSUS, partsOf, shades };
 export const SOURCES = { ...SHEET_SOURCES, ...PART_SOURCES };
 
 export const RULES = [
@@ -32,10 +33,6 @@ export const RULES = [
   'Effort (the electrical signal) is not growth. A part can work hard and not grow.',
   'Effort numbers compare parts and lifts inside one source only: each study has its own load and its own maximum.',
 ];
-
-const STRENGTH = { main: 1, helps: 0.5, braces: 0.2 };
-/** How strongly to color each part, 0 to 1: by level alone, so no number from one study outshines another's. */
-export const shades = (id) => Object.fromEntries(Object.entries(LIFTS[id].parts).map(([p, l]) => [p, STRENGTH[l.level]]));
 
 /** Sets a part gets from a list of { ex, sets }: { part: { main, helps, lifts } }, every part listed, so a gap shows. */
 export function tally(items) {

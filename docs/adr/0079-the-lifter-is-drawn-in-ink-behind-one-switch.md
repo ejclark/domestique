@@ -33,6 +33,11 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
   and a crease, never by a ring. The owner had read the rings as prosthetics.
 - **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), there from the first frame and stronger with its
   load (two greens, `idle` under `work`; the 3D figure uses the same). Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
+- **Red and green mean form only; the working muscle gets its own hue** (the owner, Dec 25). `muscle-hue.js` is one switch: 'green' (on until he
+  picks) or a single hue laid see-through on the body, a trace at rest and deeper with the load. Helpers show fainter, by the shared table of what
+  each lift works (`muscle-parts/`). While an angle is on the picture the muscle's color steps back, so each color says one thing at a time.
+- **The press angle is a zone, not a number**: green from 45 to 70 degrees off the ribs, red at 90, read from the bench press sheet and drawn where the
+  arm comes down to. It appears as the arm arrives: seen flat, an arm on its way up would cross the red. The camera rises while it shows.
 - **The load comes from the pose, not a clock** (`load.js`): the weight's lever about the joint against the longest in the rep, a quarter less
   while lowering. Solid as mechanics; for a barbell, Elliott 1989 watched the lever shrink all the way up. Lowering dimmer rests on one small dumbbell study.
   No source we found measures a dumbbell press by joint angle. Where the lever says nothing (bands, hip lifts, triceps in a press) it stays steady.

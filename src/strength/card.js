@@ -40,8 +40,9 @@ import { GEAR } from './rig.js';
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
 import { placeWords, roomFor } from './arrow-words.js';
 import { gripOf } from './grips.js';
-import { loadOf, glow, LATELY } from './load.js';
-import { ON_ARM } from './ink-muscle.js';
+import { loadOf, LATELY } from './load.js';
+import { ON_ARM, sideHas } from './ink-muscle.js';
+import { deep, follows, helpers, rest } from './muscle-hue.js';
 import { guideLines } from './guides.js';
 import { isTurned, turnedView } from './angled.js';
 import './look.js'; // which look the figure wears
@@ -402,7 +403,8 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const hugged = hold.near.filter((p) => p[GEAR]?.cup); // held against the middle of the body: between the knees at the bottom of a goblet squat, so the near leg covers it
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...hugged, ...f.nearLeg);
   const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
-  if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
+  const helping = works ? helpers(move.id).filter((m) => !move.muscles.includes(m)) : []; // fainter, under the ones the lift is for
+  if (works && !front) for (const m of [...helping.filter(sideHas), ...move.muscles]) P.push(...muscle(j, m));
   const [onArm, near] = [(p) => ON_ARM.has(p.works), hold.near.filter((p) => !hugged.includes(p))];
   const under = P.filter(onArm); // a muscle of the near arm goes over it, whole
   if (under.length) P.splice(0, P.length, ...P.filter((p) => !onArm(p)));
@@ -411,7 +413,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (across) P.push(...f.nearArm, ...near.filter((p) => !onArm(p)));
   else P.push(...near.filter((p) => !onArm(p)), ...f.nearArm);
   P.push(...under, ...near.filter(onArm), ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
-  if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
+  if (works && front) for (const m of [...helping, ...move.muscles]) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime' || p.works)); // the loop keeps a card's muscle marks, not its insets
@@ -436,7 +438,8 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
   // each working muscle as bright as its load at this moment; a still shows it full
   const before = told.motion && told.motion.at(sec - LATELY);
-  const shine = (p) => (p.works && p.c === 'work' && t !== null ? { ...p, o: glow(loadOf(move, p.works, j, before)) } : p);
+  const full = (o) => (o < 1 || t !== null ? { o } : {});
+  const shine = (p) => (p.works && p.c === 'work' ? { ...p, ...full(deep(t === null ? 1 : loadOf(move, follows(move.id, p.works), j, before), move.id, p.works)) } : p.works && p.c === 'idle' ? { ...p, ...rest(move.id, p.works) } : p);
   const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark).map(shine) : P), ...rings, ...words];
   for (const l of loose) out.push(...arrowWords(l, out.slice(frame.length)));
   if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));

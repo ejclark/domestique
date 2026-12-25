@@ -51,7 +51,8 @@ export const PALETTE = {
   mood: ['--muted', '#6f81a3'], // the ink figure's headband: the color of the shorts, so it never reads as hair and never as a warning
   idle: ['--fig-idle', '#459c68'], // the target muscle at rest: there from the first frame
   work: ['--fig-work', '#14e04c'], // and at full work, laid over idle as strongly as the load (the same two greens as the 3D figure): green is good work, red (risk) is back off
-  risk: ['--bad', '#f0524a'], // the joint a mistake puts at risk, and nothing else
+  good: ['--fig-good', '#35b45f'], // where a limb should be, in a lesson: good form
+  risk: ['--bad', '#f0524a'], // the joint a mistake puts at risk, or the angle that does it, and nothing else
 };
 
 /** Body parts a cue may point at. */

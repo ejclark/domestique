@@ -33,8 +33,9 @@ import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './
 import { gripOf } from './grips.js';
 import { gearIn, GEAR } from './rig.js';
 import { tween } from './tween.js';
-import { loadOf, glow } from './load.js';
+import { loadOf } from './load.js';
 import { ON_ARM } from './ink-muscle.js';
+import { deep, follows, rest } from './muscle-hue.js';
 import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, scene, esc, tempoLine, PIC } from './card.js';
 
 /** Seconds a step takes (eased) and the hold at each end of the loop. */
@@ -256,7 +257,7 @@ export function wayScene(move, at, { start = null } = {}) {
   // the target muscle is marked from the first moment, in the calm green, and comes up to the rep's own as the way in ends
   const last = wayIn(move).length - 1;
   const near = Math.min(Math.max(at - last + 1, 0), 1);
-  const marks = worn() ? targets(move).flatMap((m) => (worn().muscle(j, m, 'work') ?? []).map((p) => (p.c === 'work' ? { ...p, o: near * glow(loadOf(move, m, j)) } : p))) : [];
+  const marks = worn() ? targets(move).flatMap((m) => (worn().muscle(j, m, 'work') ?? []).map((p) => (p.c === 'work' ? { ...p, o: near * deep(loadOf(move, follows(move.id, m), j), move.id, m) } : { ...p, ...rest(move.id, m) }))) : [];
   const [onArm, onBody] = [marks.filter((p) => ON_ARM.has(p.works)), marks.filter((p) => !ON_ARM.has(p.works))];
   const P = [
     ...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)),

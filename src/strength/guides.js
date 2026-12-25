@@ -22,6 +22,19 @@ const line = (pts, c, o, w = 2) => [{ k: 'line', pts, w: w + 2, c: 'bg', ...(o <
 /** Within this of the plan, in picture units, counts as on it (a picture unit is about a centimetre). */
 const ON = 3;
 
+const FAR = -1;
+/** How far out from the ribs an upper arm belongs at the bottom of a press, and the T it should not reach, in degrees (technique-sheets/db-bench.js). */
+const ZONE = [45, 70];
+const T = 90;
+const words = (lines, [x, y], c, more = {}) => lines.map((s, i) => ({ k: 'text', at: [x, y + i * 11], s, size: 9, c, anchor: 'middle', weight: 800, ...more }));
+/** How far the back pad is up from level, at its hinge. */
+function tilt(cam, { hinge, y, incline }, o) {
+  const at = (deg, r) => cam.at([hinge + Math.cos((deg * Math.PI) / 180) * r, y - Math.sin((deg * Math.PI) / 180) * r, 16]);
+  const fan = Array.from({ length: 7 }, (_, i) => at((incline * i) / 6, 40));
+  const [x, low] = at(0, 34);
+  return [{ k: 'poly', pts: [at(0, 0), ...fan], c: 'good', o: 0.42 * o, w: 0 }, ...line([at(0, 0), at(0, 48)], 'good', o, 1.6), ...line([at(incline, 0), at(incline, 48)], 'good', o, 1.6), ...words([`Bench ${incline}°`], [x + 6, low + 14], 'text', o < 1 ? { o } : {})];
+}
+
 /** What can be held. Each: (move, joints now, opacity) -> what to draw. */
 const KINDS = {
   /** The weight stays on one upright line, from its highest to its lowest. */
@@ -43,23 +56,30 @@ const KINDS = {
   },
 
   /** How far the upper arm stands out from the ribs: only a view that shows the elbow's width can (angled.js gives it: a camera, and the arms in space). */
-  flare(move, j, o, turned) {
+  flare(move, j, shown, turned) {
     if (!turned) return [];
-    const { cam, arm } = turned;
-    const side = -1; // the far arm: nothing hangs in front of it
-    const A = arm(side);
+    const { cam, arm, low, pad } = turned;
+    const [A, B] = [arm(FAR), low(FAR)]; // the far arm: nothing hangs in front of it. The plan is drawn where the arm comes down to, and stays put
     const unit3 = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
-    const up = unit3(A.elbow.map((v, i) => v - A.shoulder[i]));
-    const ribs = unit3([j.hip[0] - j.shoulder[0], j.hip[1] - j.shoulder[1], 0]);
+    const o = shown * Math.min(Math.max(1.6 - Math.hypot(...A.elbow.map((v, k) => v - B.elbow[k])) / 9, 0), 1); // it comes up as the arm arrives: on the way an upright arm would cross the red
+    if (o < 0.02) return [];
+    const end = jointsOf(move, 1);
+    const up = unit3(B.elbow.map((v, i) => v - B.shoulder[i]));
+    const ribs = unit3([end.hip[0] - end.shoulder[0], end.hip[1] - end.shoulder[1], 0]);
     const cos = up.reduce((s, v, i) => s + v * ribs[i], 0);
-    const angle = Math.acos(cos);
     const out = unit3(up.map((v, i) => v - ribs[i] * cos)); // square to the ribs, in the plane the two make
-    const at = (a, r) => cam.at(A.shoulder.map((v, i) => v + (ribs[i] * Math.cos(a) + out[i] * Math.sin(a)) * r));
-    const deep = Math.abs(j.near.wrist[1] - jointsOf(move, 1).near.wrist[1]) <= ON;
-    const c = deep ? 'lime' : 'cyan';
-    const head = cam.at([...j.head, 0]);
-    const arc = Array.from({ length: 13 }, (_, i) => at((angle * i) / 12, 21));
-    return [...dots(at(0, 0), at(0, 46), c, o, head), ...line([at(angle, 0), at(angle, 30)], 'body', o), ...line(arc, c, o, 2.4)];
+    const at = (deg, r) => { const a = (deg * Math.PI) / 180; return cam.at(B.shoulder.map((v, i) => v + (ribs[i] * Math.cos(a) + out[i] * Math.sin(a)) * r)); };
+    const fan = (from, to, r) => [at(0, 0), ...Array.from({ length: 9 }, (_, i) => at(from + ((to - from) * i) / 8, r))];
+    const fade = o < 1 ? { o } : {};
+    const tip = at(ZONE[0], 46);
+    return [
+      { k: 'poly', pts: fan(...ZONE, 46), c: 'good', o: 0.42 * o, w: 0 }, ...ZONE.flatMap((d) => line([at(d, 0), at(d, 46)], 'good', o, 1.6)),
+      ...line([at(T, 0), at(T, 48)], 'risk', o, 3),
+      ...dots(at(0, 0), at(0, 46), 'body', o, cam.at([...j.head, 0])),
+      ...line([cam.at(A.shoulder), cam.at(A.elbow)], 'body', o, 3),
+      ...words(['Halfway out', `${ZONE[0]} to ${ZONE[1]}°`], [4, tip[1] - 4], 'text', { ...fade, anchor: 'start' }),
+      ...(pad.incline ? tilt(cam, pad, o) : []),
+    ];
   },
   /** The arms finish straight up over the shoulders. */
   over(move, j, o, turned) {
