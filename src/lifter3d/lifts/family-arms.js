@@ -3,7 +3,8 @@
  * An elbow only opens and shuts, so the forearm's way comes from the upper arm's: how far it hangs ahead and wide, and how it is
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
-import { add, sub, mul, dot, mix, rad, clamp, unit, about, turn, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { add, sub, mul, dot, mix, rad, clamp, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { pads, BENCH } from '../bench.js';
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const square = (a, n) => sub(a, mul(n, dot(a, n)));
@@ -42,7 +43,7 @@ export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 
 export const reachAhead = (bend) => Math.max(Math.sin(rad(bend)), 0);
 /** The forearm's own weight arm on the solved body, 0..1: the green of every curl. */
 export const curlWork = (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.268); };
-export { mix, clamp, rad, SIDES, about, turn };
+export { mix, clamp, rad, SIDES, facing };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
  * @param {string} s side
@@ -59,3 +60,16 @@ export function raised(s, { up, ahead = 20, bend = 14, droop = 20, thumb = 6 }, 
   const hold = square(add(mul(front, -Math.cos(t)), mul(low, Math.sin(t))), unit(fore));
   return limb(u, fore, { handle: [hold[0], hold[1] * (1 - even), hold[2]], cock: 6, ...more });
 }
+/**
+ * What holds up a body leaning back on a set bench: his seat on the seat pad, his back on the back pad. Each contact slides him
+ * along the other pad, so finding one never loses the other. sunk: how far a pad gives, metres.
+ */
+export function reclined(set, sunk = 0.012) {
+  const P = pads(set), on = (pad) => (p) => { const a = (p[0] - pad.from[0]) * pad.along[0] + (p[1] - pad.from[1]) * pad.along[1]; return a > -0.01 && a < pad.long && Math.abs(p[2]) < BENCH.wide / 2 - 0.01; };
+  return [
+    { bones: /root|pelvis|spine05|upperleg01/, from: P.seat.from, up: P.seat.up, slide: P.back.along, inside: on(P.seat), sunk },
+    { bones: /root|pelvis|spine|shoulder|clavicle/, from: P.back.from, up: P.back.up, slide: P.seat.along, inside: on(P.back), sunk },
+  ];
+}
+/** Both feet flat in front of a sitter, knees over the toes. */
+export const seated = (x, out = 0.2, toes = 14, apart = 0.25) => Object.fromEntries(SIDES.map((s) => [s, legTo(s, flat(s, x, out, toes), { up: 0.5, apart })]));
