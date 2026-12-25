@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/**
+ * Lifts saved by the versions that really saved them, opened by this one. Each past release is served from git, a made-up
+ * lifter does a whole workout in it by its own buttons and leaves a second one half done, and then the same browser, at the
+ * same address, gets this version. Every saved lift must read word for word as it did, and the half-done one must go on to
+ * its end. The hand-written shapes in tools/e2e/saved.mjs stay in the gate; this one is for a release that joins much work.
+ *
+ *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--from <sha>] [--only <words>] [--plant]     # --from: also from this one, such as the version now on the laptop; --plant drops a saved lift: must come out red
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { e2e, serve } from '../e2e/run.mjs';
+import { VIEWPORT } from '../pixel-eval/shoot.mjs';
+import { PAGE_HEIGHT } from '../e2e/devices.mjs';
+import { worldSource } from './world.js';
+
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
+const check = (ok, why) => { if (!ok) throw new Error(why); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const temp = [];
+
+/** Releases that each saved something new. */
+const PAST = [
+  ['a712eaae', 'the first program (Dec 19)'],
+  ['8556ccff', 'the first gym buddy (Dec 22)'],
+  ['2da4b93e', 'the first to keep an open lift (Dec 22)'],
+  ['c3ff577b', 'the first with a row for each lift (Dec 22)'],
+  ['f372be64', 'the clock coach (Dec 24)'],
+  ['b193f09e', 'the corrected lifts (Dec 24)'],
+  ['34d8caab', 'the laptop version (Dec 24)'],
+];
+if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
+const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
+function versionOf(sha) {
+  const dir = folder();
+  execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['-C', repo, 'archive', '--format=tar', sha], { maxBuffer: 1 << 28 }) });
+  return dir;
+}
+
+/** In the page: does sets by the buttons until the workout or the count ends. Only ids that every version has. */
+async function byButtons(stopAt) {
+  const r = window.rehearsal;
+  const $ = (id) => document.getElementById(id);
+  const seen = (id) => Boolean($(id)?.checkVisibility());
+  let sets = 0;
+  for (const began = r.now(); r.now() - began < 120 * 60000;) {
+    if (seen('summary')) return { sets, over: true };
+    if (sets >= stopAt) return { sets, over: false };
+    if (seen('done')) {
+      await r.run(35000);
+      if (!seen('done')) continue;
+      $('done').click();
+      sets += 1;
+      await r.run(900);
+      if (seen('ask')) $('rir-row').children[2]?.click();
+      await r.run(900);
+      if (seen('skip')) $('skip').click(); // the rests hold nothing that is saved
+    }
+    await r.run(1000);
+  }
+  return { sets, over: false, stuck: document.body.innerText.slice(0, 200) };
+}
+
+const V2 = 'domestique:strength:v2';
+/** Everything of the lifting page's in this browser: its own store, the open lift and the rows. */
+const HELD = `(async () => {
+  const names = (await indexedDB.databases()).map((d) => d.name);
+  const rows = !names.includes('domestique-lifts') ? [] : await new Promise((ok, no) => { const q = indexedDB.open('domestique-lifts'); q.onerror = () => no(q.error); q.onsuccess = () => { const a = q.result.transaction('lifts').objectStore('lifts').getAll(); a.onsuccess = () => { q.result.close(); ok(a.result); }; }; });
+  const keys = Object.keys(localStorage).filter((k) => /strength|lift/.test(k));
+  return { store: JSON.parse(localStorage.getItem('${V2}')), rows, open: keys.filter((k) => /open/.test(k)).length > 0, keys };
+})()`;
+
+const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
+  const link = join(folder(), 'at');
+  const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
+  show(versionOf(sha));
+  const srv = await serve(link);
+  let visit = 0;
+  const open = async (time) => {
+    await p.go(`${srv.url}manifest.webmanifest?${++visit}`);
+    await p.waitFor(`location.search === '?${visit}'`, 'a page of the site');
+    await p.evaluate(`sessionStorage.setItem('rehearsal:clock', '${time}')`);
+    await p.go(`${srv.url}strength.html?${++visit}`);
+    await p.waitFor(`location.pathname === '/strength.html' && window.rehearsal && document.readyState === 'complete' && document.getElementById('start')`, 'the lifting page');
+    await p.evaluate('rehearsal.run(1500)');
+  };
+  const begin = async () => { await p.evaluate(`document.getElementById('start').click()`); await p.evaluate('rehearsal.run(2500)'); };
+  const walk = (n) => p.evaluate(`(${byButtons})(${n})`);
+  const HOUR = 3600000;
+  const day = new Date(2026, 11, 21, 7).getTime();
+  await p.send('Emulation.setDeviceMetricsOverride', { ...VIEWPORT, height: PAGE_HEIGHT });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
+  try {
+    await open(day);
+    await begin();
+    const whole = await walk(1e9);
+    check(whole.over, `the old version's workout never ended: ${JSON.stringify(whole)}`);
+    await open(day + 48 * HOUR);
+    await begin();
+    const half = await walk(5);
+    check(half.sets === 5, `the old version's second workout stopped at ${half.sets} sets`);
+    const was = await p.evaluate(HELD);
+    check(was.store.sessions.length === 1, `the old version kept ${was.store.sessions.length} lifts`);
+
+    show(repo);
+    await open(day + 48 * HOUR + 20 * 60000);
+    await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
+    if (process.argv.includes('--plant')) await p.evaluate(`(() => { const d = JSON.parse(localStorage.getItem('${V2}')); d.sessions = []; localStorage.setItem('${V2}', JSON.stringify(d)); })()`);
+    const now = await p.evaluate(HELD);
+    check(same(now.store.sessions, was.store.sessions), `a saved lift changed: ${JSON.stringify(was.store.sessions).slice(0, 300)} became ${JSON.stringify(now.store.sessions).slice(0, 300)}`);
+    check(same(now.store.lifts, was.store.lifts), 'a weight to start from changed');
+    for (const row of was.rows) check(now.rows.some((r) => same(r, row)), 'a lift’s own row changed');
+    check(now.rows.length === 1, `${now.rows.length} rows for one lift`);
+    const waits = await p.evaluate(`Boolean(document.getElementById('open-go')?.checkVisibility())`);
+    check(waits === was.open, was.open ? 'the workout under way is gone' : 'it offers a workout that was never kept');
+    if (waits) { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(2500)'); } else { await open(day + 72 * HOUR); await begin(); }
+    const rest = await walk(1e9);
+    check(rest.over, `it does not go on to the end: ${JSON.stringify(rest)}`);
+    await p.evaluate('rehearsal.run(1500)');
+    const end = await p.evaluate(HELD);
+    check(end.store.sessions.length === 2 && same(end.store.sessions[1], was.store.sessions[0]), 'the second lift did not go in beside the first');
+    const [last] = end.store.sessions;
+    check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
+    const errors = await p.evaluate('rehearsal.errors');
+    check(!errors.length, `page error: ${errors[0]}`);
+    return { wentOn: waits, sets: last.setsDone };
+  } finally { srv.close(); }
+} });
+
+try {
+  const report = await e2e({ only: opt('--only'), scenarios: PAST.map(scenario) });
+  if (report.skipped) { console.log(`skipped: ${report.skipped}`); process.exitCode = 1; } else {
+    for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`);
+    process.exitCode = report.ok ? 0 : 1;
+  }
+} finally {
+  for (const d of temp) rmSync(d, { recursive: true, force: true });
+}

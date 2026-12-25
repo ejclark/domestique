@@ -33,8 +33,13 @@
  * depth line and arrow, no title; a card's lime muscle marks from its
  * extra stay, its insets and notes don't). A number 0..1 instead of a card id is a
  * frame of the rep, start (0) to bottom (1), for the looping demo.
+ * 'still' (teach.js): a card's figure, its line and its arrow, no words;
+ * ring: body parts to circle, on a still or on a frame of the rep.
  */
-import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
+import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
+import { placeWords, roomFor } from './arrow-words.js';
+import { gripOf } from './grips.js';
+import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
 
@@ -350,12 +355,23 @@ export function cardFrame(H, mist = false) {
   ];
 }
 
+/** An arrow's words at a small picture's bigger type, where there is room for them (arrow-words.js). */
+function arrowWords({ lines, at, end, shaft }, drawn) {
+  const [size, lead] = [15, 16];
+  const [w, h] = roomFor(lines, size, lead);
+  const [x, y] = placeWords([at[0] - (end ? w : 0), at[1] - size * 0.75, w, h], shaft, drawn);
+  return lines.map((s, i) => ({ k: 'text', at: [x, y + size * 0.75 + i * lead], s, size, c: 'cyan', anchor: 'start', weight: 800 }));
+}
+
 /**
  * A card as primitives. id: a card name or a rep frame 0..1.
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
- * words, drawn under the floor on the Set up card and the demo.
+ * words, drawn under the floor on the Set up card and the demo. sec: seconds
+ * into the loop, so a look (look.js) can show which way things are moving.
+ * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
+ * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -363,14 +379,16 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   const mist = key === 'mistake';
   const front = viewOf(move, id) === 'front';
   const j = jointsOf(move, id);
-  const f = front ? frontBody(j) : body(j);
-  const hold = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const drawn = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
+  const hold = worn() && !front ? worn().gear(drawn, j, gripOf(move.id)) : drawn;
+  const told = { load: hold, ...gripOf(move.id), motion: sec === null || t === null ? null : { sec, at: (s) => jointsOf(move, phase ? phase(s) : repPhase(move.tempo, s, move.starts)) } };
+  const f = front ? frontBody(j, told) : body(j, told);
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = cardFrame(H, mist);
   const P = []; // drawn in pose units: scaled below
   if (card.ghost && t === null) {
     const gj = jointsOf(move, card.ghost);
-    const g = gj.view === 'front' ? frontBody(gj, { tone: 'ghost' }) : body(gj, { tone: 'ghost' });
+    const g = gj.view === 'front' ? frontBody(gj, { tone: 'ghost', ...gripOf(move.id) }) : body(gj, { tone: 'ghost', ...gripOf(move.id) });
     const gh = move.hold(gj, card.ghost);
     P.push(...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...ghost([...gh.near, ...(gh.over ?? [])].filter((p) => !p.lever)), ...g.nearArm);
   }
@@ -382,27 +400,35 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
-  if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
+  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key) || more === 'extra')) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
-  if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
+  if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (typeof more === 'function') P.push(...more(j));
+  const big = mode !== 'full';
   const words = []; // arrow words: placed with the figure, kept at their size
-  if (t === null) {
-    const big = mode !== 'full';
+  const loose = []; // on a small picture: words that find their own room, once all is drawn
+  if (t === null && typeof more !== 'function') {
     for (const a of card.arrows ?? []) {
-      P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
-      if (!a.label) continue; // a step's arrow may carry no words
+      const shaft = arrow(a.a, a.b, { bow: a.bow ?? 0 });
+      P.push(...shaft);
+      if (!a.label || mode === 'still') continue; // a step's arrow may carry no words; a still has its own
       const at = toCard(move, a.at);
-      a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
+      const lines = a.label.split('\n').filter(Boolean);
+      if (big) loose.push({ lines, at, end: a.anchor === 'end', shaft: scaled(move, shaft) });
+      else lines.forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * LINE], s: line, size: 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const out = [...frame, ...scaled(move, P), ...words];
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
+  for (const l of loose) out.push(...arrowWords(l, out.slice(frame.length)));
+  if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
   if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
-  if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
+  if (mode !== 'demo' && mode !== 'still' && t === null) out.push(...titleBar(move, key));
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
   // first Set up card: the total under the floor, the plates as a caption line, if it fits.
   const first = key === firstSetup(move); // the first Set up card owns the start line
@@ -417,6 +443,34 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 
+// ---- as big as it gets -------------------------------------------------------
+
+/** How far a primitive reaches: [x0, y0, x1, y1]. */
+function reach(p) {
+  const r = p.k === 'circle' ? p.r + (p.sw ?? 0) / 2 : (p.w ?? 0) / 2;
+  if (p.k === 'rect') return [p.x, p.y, p.x + p.w, p.y + p.h];
+  const pts = p.pts ?? (p.a ? [p.a, p.b] : p.at ? [p.at] : []);
+  return [Math.min(...pts.map((q) => q[0])) - r, Math.min(...pts.map((q) => q[1])) - r, Math.max(...pts.map((q) => q[0])) + r, Math.max(...pts.map((q) => q[1])) + r];
+}
+const crops = new Map();
+/**
+ * The part of the picture a lift uses, as a viewBox: everything in all these pictures, and the floor under it. The same for
+ * each of them, so nothing jumps between two. @param {object} move @param {string} key what to remember it by @param {[number|string, object][]} shots id and scene options
+ */
+export function cropBox(move, key, shots) {
+  const k = `${move.id}|${key}`;
+  if (!crops.has(k)) {
+    const all = shots.flatMap(([id, o]) => scene(move, id, o).slice(2)).filter((p) => p.k !== 'text').map(reach); // less the frame and the floor line
+    const x0 = Math.min(...all.map((b) => b[0])) - 6;
+    const x1 = Math.max(...all.map((b) => b[2])) + 6;
+    const y0 = Math.min(...all.map((b) => b[1])) - 4;
+    crops.set(k, [x0, y0, x1 - x0, FLOOR + 15 - y0].map((n) => Math.round(n)).join(' '));
+  }
+  return crops.get(k);
+}
+/** The moving figure's: the rep from end to end. */
+export const repBox = (move) => cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }]));
+
 // ---- SVG --------------------------------------------------------------------
 
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -426,11 +480,12 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** One primitive as SVG markup. */
 export function toSvg(p) {
-  const st = p.stroke ? ` stroke="${col(p.stroke)}" stroke-width="${p.sw}"` : '';
+  // o: see-through; under: the edge painted beneath the fill, so one shape does for both (looks use these)
+  const st = `${p.stroke ? ` stroke="${col(p.stroke)}" stroke-width="${r1(p.sw)}"` : ''}${p.under ? ' paint-order="stroke"' : ''}${p.o == null ? '' : ` opacity="${Math.round(p.o * 100) / 100}"`}`;
   const dash = p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '';
   switch (p.k) {
     case 'cap': return `<line x1="${r1(p.a[0])}" y1="${r1(p.a[1])}" x2="${r1(p.b[0])}" y2="${r1(p.b[1])}" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="round"/>`;
-    case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}/>`;
+    case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}${st}/>`;
     case 'poly': return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
     case 'circle': return `<circle cx="${r1(p.at[0])}" cy="${r1(p.at[1])}" r="${p.r}" fill="${col(p.c)}"${st}/>`;
     case 'rect': return `<rect x="${r1(p.x)}" y="${r1(p.y)}" width="${r1(p.w)}" height="${r1(p.h)}" rx="${p.rx ?? 0}" fill="${col(p.c)}"${st}/>`;
@@ -442,14 +497,35 @@ export function toSvg(p) {
   }
 }
 
+/** One rep of the lift now on the set screen, already drawn: a set is the same rep over and over, and drawing it is the page's heaviest work. */
+const reel = { of: null, look: null, frames: new Map() };
+const REEL_FPS = 30; // what the page plays (technique-ui.js FPS_MS)
+
+/** A frame of the looping rep, drawn the first time round and kept for the rest of the set. */
+function loopFrame(move, opts) {
+  const { up, down } = move.tempo;
+  const count = Math.round((up + down + 1) * REEL_FPS); // repPhase's loop, its two half-second holds included
+  const n = ((Math.round(opts.sec * REEL_FPS) % count) + count) % count;
+  const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0, opts.box ?? ''].join('|');
+  if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
+  const key = `${n}|${opts.ring ?? ''}`; // a part ringed at one end of the rep, while the lift is still taught
+  if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, repPhase(move.tempo, n / REEL_FPS, move.starts), { ...opts, sec: n / REEL_FPS }));
+  return reel.frames.get(key);
+}
+
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
+  const looping = opts.mode === 'demo' && opts.sec != null && !opts.phase && typeof id === 'number' && Math.abs(id - repPhase(move.tempo, opts.sec, move.starts)) < 1e-9;
+  return looping ? loopFrame(move, opts) : drawSvg(move, id, opts);
+}
+
+function drawSvg(move, id, opts) {
   const mode = opts.mode ?? 'full';
   const H = mode === 'full' && typeof id !== 'number' ? fullH(move) : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */
@@ -487,8 +563,7 @@ export function steps(move) {
  * the bottom). starts 'bottom' (a move's starts) runs it the other way:
  * up first over tempo.up to the top (1), then down over tempo.down.
  */
-export function repPhase(tempo, seconds, starts = 'top') {
-  const hold = 0.5;
+export function repPhase(tempo, seconds, starts = 'top', hold = 0.5) {
   const [a, b] = starts === 'bottom' ? [tempo.up, tempo.down] : [tempo.down, tempo.up];
   const total = a + b + hold * 2;
   const s = ((seconds % total) + total) % total;

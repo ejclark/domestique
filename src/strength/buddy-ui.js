@@ -4,7 +4,8 @@
  * used as it is. The key is the one saved on the ride page (ADR 0036): never asked for, shown or changed here.
  */
 import { Listener } from '../talk-listen.js';
-import { askClaude, loadClaude } from '../talk-claude.js';
+import { loadClaude } from '../talk-claude.js';
+import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
@@ -28,20 +29,33 @@ const TROUBLE = {
   unsupported: "This browser can't turn speech into words. Use the buttons.",
 };
 
-/** The line at the top of the live screen: a word for the state, then the last thing heard or said. */
+/** The line beside the microphone: words only when something is wrong, being written down or still to be learned; then the last thing heard or said. */
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
-  if (mic === 'off') return { state: 'off', title: 'Mic off', sub: '' };
-  if (mic === 'opening') return { state: 'opening', title: 'Mic starting…', sub: '' };
-  const title = { feedback: `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}`, hearing: 'Listening to you…', thinking: 'Thinking…', talking: 'Buddy', listening: 'Mic on: just talk' }[v.state] ?? 'Mic on: just talk';
-  const sub = v.state === 'talking' ? v.said : v.heard ? `“${v.heard}”` : '';
+  if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
+  const learn = v.first && v.state === 'listening' ? (v.named ? 'Say “coach” first, every time' : 'Just talk') : '';
+  const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
+  const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
+}
+
+/**
+ * The microphone's switch, as on the ride page (gear.css): filled when on, crossed out in a ring when off, amber when it can't hear;
+ * a ring while words come in, dots while the answer is coming. @returns {{state: 'on'|'off'|'lost', sign: string, label: string}}
+ */
+export function micSwitch(v, mic) {
+  const key = v.named ? ' (M key)' : '';
+  if (TROUBLE[mic]) return { state: 'lost', sign: '', label: `The microphone can't hear. Tap to turn it off${key}` };
+  if (mic === 'off') return { state: 'off', sign: '', label: `Microphone off. Tap to turn it on${key}` };
+  const sign = { hearing: 'you', feedback: 'you', thinking: 'working', talking: 'answering' }[v.state] ?? '';
+  return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : 'Microphone on'}. Tap to turn it off${key}` };
 }
 
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
-  if (v.paused) return 'Paused. Say “carry on” when you are ready.';
-  if (v.gate) return v.waiting ? 'Waiting for you. Say “ready” when you are set up.' : 'New lift: the clock waits for “ready”.';
+  const say = v.named ? 'coach, ' : '';
+  if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
+  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `${v.dial ? 'New weight' : 'New lift'}. Take your time: press I'm ready, or say “${say}ready”.`;
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 
@@ -51,6 +65,7 @@ export function waitLine(v) {
 export function setupBuddy({ storage, voice, wanted }) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const log = new BuddyLog({ storage });
+  const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
@@ -67,17 +82,41 @@ export function setupBuddy({ storage, voice, wanted }) {
   let timer = null;
   let mic = 'off';
   let micOff = false; // turned off by a tap, for this workout
+  let pulsed = null; // the last line the switch answered with a pulse
+
+  /** The coach's last answer, as big as its length allows (strength-wide.css). */
+  const drawAnswer = () => {
+    const text = buddy?.view().answer ?? '';
+    const box = $('coach-said');
+    if (!box || (box.hidden === !text && $('coach-said-text').textContent === text)) return;
+    box.hidden = !text;
+    $('coach-said-text').textContent = text;
+    box.dataset.size = text.length <= 70 ? 'l' : text.length <= 150 ? 'm' : 's';
+  };
 
   const drawBar = () => {
+    drawAnswer();
     const bar = $('buddy-bar');
     if (!bar) return;
     bar.hidden = !buddy;
     if (!buddy) return;
     const l = liveLine(buddy.view(), mic);
     bar.dataset.state = l.state;
+    bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
-    $('buddy-mic').textContent = buddy.mode === 'wrap' ? 'Stop' : micOff ? 'Mic on' : 'Mic off';
+    const b = $('buddy-mic');
+    const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
+    b.textContent = wrap ? 'Stop' : '';
+    b.className = wrap ? '' : 'gear-sw st-mic';
+    const m = micSwitch(buddy.view(), mic);
+    b.dataset.state = m.state;
+    b.dataset.sign = m.sign;
+    b.title = wrap ? '' : m.label;
+    b.setAttribute('aria-label', wrap ? 'Stop' : m.label);
+    const { heardAt } = buddy.view();
+    if (heardAt !== pulsed) b.classList.toggle('ping', heardAt !== null && Date.now() - heardAt < 1000); // got that
+    if (heardAt !== null && Date.now() - heardAt >= 1000) pulsed = heardAt;
   };
 
   const close = () => {
@@ -120,6 +159,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
+  $('coach-said')?.addEventListener('click', () => buddy?.repeat());
   $('buddy-mic')?.addEventListener('click', () => {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();
@@ -136,17 +176,19 @@ export function setupBuddy({ storage, voice, wanted }) {
   return {
     /** Can it run here at all? */
     ears: Boolean(Recognition),
-    key: () => Boolean(loadClaude(storage)),
+    /** What to say to it: on the laptop, with its name first. @param {string} word */
+    word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
+    key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
     drawReport,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null }) {
+    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
-      if (again) buddy.again(again.paused, again.calm);
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
+      if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();
       openEar();
       clearInterval(timer);
@@ -159,8 +201,16 @@ export function setupBuddy({ storage, voice, wanted }) {
       return true;
     },
     events: (evs) => buddy?.events(evs),
+    /** Say what a tap led to. */
+    say: (line) => buddy?.reply(line, { passing: true }),
+    /** The question about what hurts, tapped along: its next line, and then the first lift. */
+    ownWords: (line) => buddy?.ownWords(line),
+    hurtDone: (go) => buddy?.hurtDone(go),
+    tell: (line) => buddy?.tell(line),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
+    /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
+    setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
     view: () => buddy?.view() ?? null,

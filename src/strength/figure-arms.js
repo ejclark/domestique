@@ -171,7 +171,7 @@ export function gripInset(x, y, grip, label) {
     const at = [cx + s * 20, cy];
     if (grip === 'in') P.push(...unmarked(dbEnd(at, { size: 0.9 })), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
     else {
-      P.push(...unmarked(dumbbell(at, { scale: 0.75 })));
+      P.push(...unmarked(dumbbell(at, { scale: 0.75, inset: true })));
       P.push({ k: 'rect', x: at[0] - 4.5, y: at[1] - 5, w: 9, h: 10, rx: 3.5, c: 'body' });
       // knuckles: a thin line on the side you see (palms forward shows fingers, palms back shows knuckles)
       P.push({ k: 'line', pts: [[at[0] - 3.5, at[1] + (grip === 'down' ? -2 : 2)], [at[0] + 3.5, at[1] + (grip === 'down' ? -2 : 2)]], w: 1.2, c: 'bg' });

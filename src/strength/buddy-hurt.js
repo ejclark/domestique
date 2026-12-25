@@ -46,7 +46,7 @@ export const hurt = {
       }
     } else {
       if (row && !lifting) s.fix(s.log.lastIndexOf(row), { rir: 0 });
-      const lighter = row ? this.changeWeight('lighter', '', { aim: false }) : null; // how many reps they got isn't known yet
+      const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = Boolean(row);
       this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
     }

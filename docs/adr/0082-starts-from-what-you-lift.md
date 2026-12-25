@@ -1,0 +1,33 @@
+# 0082 The plan starts from what the lifter usually lifts, and silence means the effort they always stop at
+
+- Status: accepted (the owner settled both on Dec 24)
+- Date: 2026-12-24
+- Structural: the saved lifting value gains `usual` and `effort`; a set gains `aim` and `away`
+
+## Context
+Every first weight was a guess for a beginner, and a start worked out from a real lift stopped at 1.5 times the program's own, so someone
+who already lifts began far too light. After each set the coach asked how many reps were left, which is no use to someone who always stops in the same place
+and is across the room from the screen. And a set nobody finished ran on for an hour, as set time.
+
+## Options
+- **First weights**: ask once, any lift they know, none required (chosen); raise the cap (still a guess); a test workout (a day spent on it).
+- **How it is asked**: one spoken question before the first set, a page of pickers for taps (chosen); a page for everyone (a walk to the screen).
+- **Effort**: a range that stands until they say otherwise (chosen); keep asking and take no answer as one (they still hear the question).
+
+## Decision
+- `usual`: `{ at, weights }`, lb by lift. That lift starts at just that; its near ones as far from the program's start as it is, small muscles and single-leg
+  lifts 1.5 times at most (`LIKE`, `NEAR` in `program.js`, our own numbers). A press moves no pull. It goes before an older saved weight until the lift is done again. Saved lifts are never changed.
+- A lift that is light on purpose (the easy day) moves only by its own number, stays as much lighter, and is never assumed to be near failure.
+- Warm-ups: half, then three quarters, once the work is over three times the day's one light set.
+- `effort`: `[low, high]` reps left. Someone who gives a weight is taken to stop at 1 to 2; anyone else keeps 2 to 3 and the question. Changed in words ("closer to failure") or in Plan settings.
+- A set with nothing said keeps `rir: null` and `aim: [low, high]`: what it counts as, never an answer. With it the weight goes up only when every set reached
+  the top of its range; a set said to end under the range holds it. "That was easy" and "that was zero" are 4 and 0. The question is still asked once a lift, on set 1, where the weight itself is a guess.
+- The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.
+- Six minutes past what the set or rest takes, with no tap and no word to the coach, the workout stands still (`view().still`): said once, carry on or finish.
+  The gap comes off the workout's time and the times kept with the set (`away`, seconds).
+
+## Consequences
+- The two new screens (`usual-ui.js`, `still-ui.js`) cover the page; the live screens only read `view().assumed` and `view().still`.
+- `test/acceptance/lift-usual.test.js`, `lift-effort.test.js` and the end of `lift-hunt.test.js` hold the rules.
+- An older page reads the saved value and ignores the new fields.
+- Reversal: `effort` to `[2, 3]` in Plan settings brings the old stop back; clearing `usual` brings the light starts back.

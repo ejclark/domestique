@@ -13,7 +13,8 @@ const PARTS = {
     back: ['M97 60 L97 68 L66 72 Q82 66 88 56z'],
     chest: ['M97 74 L97 104 Q80 114 65 101 Q61 92 74 77z'],
     legs: ['M69 167 Q84 182 97 189 Q98 224 88 254 L72 254 Q60 210 69 167z'],
-    rest: ['M97 109 L97 160 L84 160 Q79 138 80 114 Q90 114 97 109z', 'M76 114 Q75 138 80 160 L73 158 Q67 134 66 107z', 'M97 165 L97 184 Q84 178 71 164z'],
+    core: ['M97 109 L97 160 L84 160 Q79 138 80 114 Q90 114 97 109z', 'M76 114 Q75 138 80 160 L73 158 Q67 134 66 107z'],
+    rest: ['M97 165 L97 184 Q84 178 71 164z'],
   },
   behind: {
     back: ['M97 52 L97 104 L72 75 Q88 68 90 54z', 'M69 80 L97 109 L97 143 L82 135 Q68 112 66 88z', 'M97 148 L97 164 L75 160 Q80 148 82 140z'],
@@ -27,8 +28,8 @@ const PARTS = {
   },
 };
 
-/** The side that shows an area: the back only from behind, the chest only from the front, the rest from either. */
-export const sideFor = (area, now = 'front') => (area === 'back' ? 'behind' : area === 'chest' ? 'front' : now);
+/** The side that shows an area: the back only from behind, the chest and the core only from the front, the rest from either. */
+export const sideFor = (area, now = 'front') => (area === 'back' ? 'behind' : ['chest', 'core'].includes(area) ? 'front' : now);
 
 /** The area under a point on the figure, in its own units. Never nothing. */
 export function areaAt(x, y, side) {

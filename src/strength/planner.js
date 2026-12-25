@@ -10,14 +10,17 @@
  * (supersets: about 37% less time, similar gains). An odd last item runs
  * as straight sets.
  */
-import { EXERCISES, RIR, atOrBelow } from './library.js';
+import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.js';
 
 /**
- * Seconds. SET_SEC (one set of 8 to 12 reps) and SETUP (dial the dumbbells,
- * load the bar, move to the next pair) are our design estimates for the
- * minutes shown, not sourced numbers.
+ * Seconds. SET_SEC (one set of 8 to 12 reps), SIDE_SEC (the same on one side, then the other), DIAL (turn the adjustable
+ * dumbbells to the other lift's weight) and SETUP (dial the dumbbells, load the bar, move to the next pair) are our design
+ * estimates for the minutes shown, not sourced numbers.
  */
-export const TIMING = { SET_SEC: 40, REST_STRAIGHT: 90, MOVE: 15, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
+export const TIMING = { SET_SEC: 40, SIDE_SEC: 60, REST_STRAIGHT: 90, MOVE: 15, DIAL: 10, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
+
+/** The longest gap between the two lifts of a pair: up to here a rest is a move, and the next lift is named at once. */
+export const PAIR_MOVE = TIMING.MOVE + TIMING.DIAL;
 
 /** One step's fields from a workout item. */
 function workStep(it, set, kit) {
@@ -25,8 +28,10 @@ function workStep(it, set, kit) {
   return {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
-    rir: RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
-    ...(it.light && { light: true }),
+    rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
+    ...(it.light && { light: true }), ...(it.told && { told: true }), ...(it.asIs && { asIs: true }),
+    ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing
+    ...(it.assume && { assume: true }), // no word after a set means it ended where they always stop
   };
 }
 
@@ -46,11 +51,23 @@ function warmups(it, kit) {
   ];
 }
 
+/** One light set is enough up to this many times its weight (our own number). */
+const ONE_WARM = 3;
 /** The one light set a day can name for a lift (program.js warm), with the fixed dumbbells, so the dials are set once. */
 const oneWarm = (it, kit) => {
   const ex = EXERCISES[it.ex];
+  if (it.warm && it.weight > it.warm * ONE_WARM) return warmups(it, kit); // too far to go in one: half, then three quarters
   return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
 };
+
+/** Do two lifts of a pair need the adjustable dumbbells turned between them? Two single dumbbells are one weight each, and the fixed pairs have no dial. */
+function turnsDials(a, b, kit) {
+  const [la, lb] = [a, b].map((it) => EXERCISES[it.ex].load);
+  const dialled = (it, load) => ['each', 'one'].includes(load) && !(kit.lightdb && LIGHT_DB.includes(it.weight));
+  return dialled(a, la) && dialled(b, lb) && a.weight !== b.weight && !(la === 'one' && lb === 'one');
+}
+/** Seconds from the first lift of a pair to the second. */
+const moveSec = (a, b, kit) => TIMING.MOVE + (turnsDials(a, b, kit) ? TIMING.DIAL : 0);
 
 const sameMuscle = (a, b) => Boolean(EXERCISES[a.ex]?.muscles.some((m) => EXERCISES[b.ex]?.muscles.includes(m)));
 
@@ -82,8 +99,9 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
       continue;
     }
     const [a, b] = g;
+    const move = moveSec(a, b, kit);
     for (let s = 1; s <= Math.max(a.sets, b.sets); s++) {
-      if (s <= a.sets) steps.push({ ...workStep(a, s, kit), pair: 'A', restSec: s <= b.sets ? TIMING.MOVE : TIMING.ROUND_REST });
+      if (s <= a.sets) steps.push({ ...workStep(a, s, kit), pair: 'A', restSec: s <= b.sets ? move : TIMING.ROUND_REST });
       if (s <= b.sets) steps.push({ ...workStep(b, s, kit), pair: 'B', restSec: TIMING.ROUND_REST });
     }
   }
@@ -96,7 +114,7 @@ export function estimateSec(steps, seen = new Set()) {
   let t = 0;
   const under = seen.size > 0; // part of a workout: its first lift may need setting up too
   steps.forEach((s, k) => {
-    t += TIMING.SET_SEC + s.restSec;
+    t += (s.side ? TIMING.SIDE_SEC : TIMING.SET_SEC) + s.restSec;
     if ((k > 0 || under) && !seen.has(s.ex) && s.pair !== 'B') t += TIMING.SETUP;
     seen.add(s.ex);
   });
@@ -118,8 +136,8 @@ export function leftSec(session, now) {
 }
 
 /** Rest words for one group of the plan, as the week list shows them. */
-export function restText(group, superset) {
-  if (group.length === 2 && superset) return `rest ${TIMING.MOVE} s between, ${TIMING.ROUND_REST} s after each pair`;
+export function restText(group, superset, kit) {
+  if (group.length === 2 && superset) return `rest ${moveSec(...group, kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
   return `rest ${TIMING.REST_STRAIGHT} s between sets`;
 }
 

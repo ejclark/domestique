@@ -36,7 +36,8 @@ test('rest, set-up and weight', () => {
   all(['skip this lift', 'skip this one', 'next exercise'], { type: 'skiplift' });
   all(['more time', 'hold on', 'give me a minute', 'wait a second', "I'm not ready", 'not yet'], { type: 'more' });
   all(['ready', "I'm ready", 'okay ready', "let's go", 'all set', 'good to go'], { type: 'ready' });
-  all(["what's next", 'say that again', 'how much weight', 'how many reps', 'what am I doing next'], { type: 'again' });
+  all(['say that again', 'could you repeat that', "I didn't catch that", 'what did you say'], { type: 'repeat' });
+  all(["what's next", 'how much weight', 'how many reps', 'what am I doing next'], { type: 'again' });
   all(['too heavy', 'that was way too heavy', 'go lighter'], { type: 'lighter' });
   all(['too easy', "that's too light", 'go heavier'], { type: 'heavier' });
   all(["I'm okay", "I'm fine", 'carry on', 'resume'], { type: 'resume' });

@@ -104,3 +104,10 @@ What gets easier, what gets harder, what to watch.
 | [0071](0071-asked-before-done-fixed-on-the-third.md) | A fresh reader is asked "can he now do the thing?" before a push is closed; the third miss of a kind starts its own fix | accepted, on trial to Jan 14 |
 | [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
+| [0074](0074-four-short-days-on-a-calendar.md) | Four short lifting days on a calendar that slides after a missed one; phones on the old three days move to it, one tap back | accepted |
+| [0075](0075-one-plug-for-the-coachs-mind.md) | One plug for the coach's thinking: the API, or Claude Code on the owner's laptop, which serves the lifting page to itself | proposed |
+| [0076](0076-progress-lives-in-past-lifts-and-stays-on-the-phone.md) | Your progress is the first page of Lifting’s Past room; tape and energy never leave the phone; a judgment waits for enough data | accepted |
+| [0078](0078-what-the-coach-teaches-is-data-in-three-layers.md) | What the coach teaches is data in three layers (every lift, a family that moves alike, the lift); a still says the spoken words, and each line names a source or is marked common practice | proposed |
+| [0079](0079-the-lifter-is-drawn-in-ink-behind-one-switch.md) | The lifter is drawn in ink on the same solved joints, behind one switch; a look only paints | accepted, in draft |
+| [0077](0077-the-screen-counts-with-the-lifter.md) | The set screen counts with the lifter, keeps one finish time, and teaches less as a lift is known | accepted to build, not live |
+| [0081](0081-the-coach-warns-and-the-lifter-decides.md) | The coach names a big step before it is taken and the lifter decides; what hurts is asked at Start and stays on the phone | accepted to build, not live |
