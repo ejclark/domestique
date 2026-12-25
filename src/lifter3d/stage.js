@@ -43,7 +43,6 @@ function makeMarks() {
  */
 export const MUSCLES = {
   chest: { view: 'front', edge: [[0.01, 1.358], [0.075, 1.376], [0.142, 1.37], [0.192, 1.332], [0.174, 1.276], [0.128, 1.236], [0.066, 1.222], [0.012, 1.238]], root: [0.215, 1.35] },
-  quads: { view: 'front', edge: [[0.062, 0.88], [0.2, 0.88], [0.214, 0.7], [0.196, 0.57], [0.165, 0.525], [0.118, 0.535], [0.086, 0.6], [0.064, 0.74]], root: [0.13, 1.1] },
 };
 const EDGE = 10; // the most corners an outline may have
 const WEAR = { skin: () => paint(COLOR.skin, 0.58), shorts: () => paint(COLOR.cloth, 0.85, 0, { side: T.DoubleSide }), hair: () => paint(COLOR.hair, 0.8, 0, { side: T.DoubleSide }), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
@@ -110,7 +109,9 @@ float fibres() { vec2 v = vec2(abs(vRest.x), vRest.y) - root; float a = atan(v.y
     solved.bones.forEach((b, i) => bones[i].matrixWorld.compose(v.set(...b.p), q.set(...b.q), one)); own?.pose(solved);
     for (const s of SIDES) { const b = solved.bones[idx[`foot.${s}`]]; shoes[s].position.set(...b.p); shoes[s].quaternion.set(...b.q); }
   };
-  return { group, meshes, pose, load, work, sore, hurt, material: meshes.skin.material };
+  /** What a shader on the body calls the skin's place at rest, and what it must declare first (the skin's own shader already has). */
+  const atRest = own ? { name: 'rest', declare: (part) => (part === 'skin' ? '' : 'attribute vec3 rest;') } : { name: 'position', declare: () => '' };
+  return { group, meshes, pose, load, work, atRest, sore, hurt, material: meshes.skin.material };
 }
 void sign;
 
@@ -118,7 +119,7 @@ void sign;
 export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
  * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
- * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb }) puts the gear out.
+ * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'square' }) puts the gear out.
  */
 export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, keep = quality === 'film' || quality === 'draft' } = {}) {
   const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);
@@ -129,12 +130,12 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), bells = { L: new T.Group(), R: new T.Group() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
-  const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let lb = 0, still = [];
+  const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let lb = 0, kind = 'round', still = [];
   const set = (want = {}) => {
     if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
     if (want.mat !== undefined) { mat.visible = !!want.mat; if (Array.isArray(want.mat)) mat.position.set(want.mat[0], 0, want.mat[1]); }
     if (want.step !== undefined) { step.visible = !!want.step; if (Array.isArray(want.step)) step.position.set(want.step[0], 0, want.step[1]); }
-    if (want.lb && want.lb !== lb) { lb = want.lb; for (const s of SIDES) { bells[s].clear(); bells[s].add(makeBell(lb, wear)); } }
+    if ((want.lb ?? lb) !== lb || (want.bells ?? kind) !== kind) { lb = want.lb ?? lb; kind = want.bells ?? kind; for (const s of SIDES) { bells[s].clear(); bells[s].add(makeBell(lb, wear, kind)); } }
     // what always stands in the same place: the ends of the bench
     const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
     still = bench.visible ? [{ at: out(-0.338, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.84, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
@@ -143,7 +144,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
   const touching = (solved, held) => [...still, ...SIDES.map((s) => { const b = solved.bones[foot[s]], w = turn(b.q, [0, 0, 1]), lift = Math.max(b.p[1] - 0.085, 0); return { at: [b.p[0] + w[0] * 0.05, b.p[2] + w[2] * 0.05], half: 0.17 + lift, thin: 0.42, way: [w[0], w[2]], dark: 0.85 * Math.max(1 - lift * 5, 0) }; }),
     ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = solved.grip[s], up = Math.max(g.at[1] - bellSize(lb).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
-  const bell = (pounds) => makeBell(pounds, wear);
+  const bell = (pounds) => makeBell(pounds, wear, kind);
   const foot = Object.fromEntries(SIDES.map((s) => [s, body.info.bones.findIndex((b) => b.name === `foot.${s}`)]));
   /**
    * Lesson marks for the next picture. seat: { x, tone, show }, touch: 0..1 the green where head, hips and feet are held,
@@ -162,7 +163,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0 } = {}) => {
     lifter.load.value = load;
     lifter.pose(solved);
-    for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, [1, 0.3, 0.2]))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
+    for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to);

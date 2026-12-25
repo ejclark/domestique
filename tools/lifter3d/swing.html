@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>swing</title><style>html,body{margin:0;background:#04070e;height:100%}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
-// The rest lesson: reps in the main view, and the camera swinging round to a spot. ?lift=goblet-squat&only=1&look=studio&words=0 (only: which of its spots)
+// The rest lesson: reps in the main view, and the camera swinging round to a spot. ?lift=goblet-squat&only=1&look=studio&words=0 &bells=square (only: which of its spots)
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, FOV } from '/src/lifter3d/swing.js';
@@ -8,13 +8,13 @@ import { SPOTS } from '/src/lifter3d/spots.js';
 import { drawMark } from '/src/lifter3d/marks.js';
 import { liftFor } from './lift-source.mjs';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift') ?? 'db-bench', gl = document.createElement('canvas'), body = await loadBody();
-const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), lift = await liftFor(id, body, stage), { main, spots: every } = SPOTS[id], only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
+const stage = makeStage(gl, body, { width: W, height: H, look: q.get('look') ?? undefined, quality: q.get('quality') ?? undefined }), _ = q.has('bells') && stage.set({ bells: q.get('bells') }), lift = await liftFor(id, body, stage), { main, spots: every } = SPOTS[id], only = q.get('only'), spots = only ? only.split(',').map((i) => every[i]) : every;
 const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');
 const pts = lift.keep(), home = seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...main }), pts, W / H, [0.04, 0.04, 0.05, 0.04]));
-const clock = swingClock({ rep: lift.rep, before: +(q.get('before') ?? 1), after: +(q.get('after') ?? 1), spots: spots.map((s) => ({ ...s, when: s.when === 'top' ? 0 : lift.bottom })) });
+const clock = swingClock({ rep: lift.rep, before: +(q.get('before') ?? 1), after: +(q.get('after') ?? 1), spots: spots.map((s) => ({ ...s, when: lift.when[s.when] })) });
 window.shot = (sec) => {
   const m = clock.at(sec), s = lift.solved(m.rep), cam = swingAt(m, home, spots, s); stage.draw(s, cam, { load: lift.load(m.rep), held: lift.held }); x.drawImage(gl, 0, 0, W, H);
-  if (m.said != null && q.get('words') !== '0') { const said = spots[m.spot].say[m.said]; drawMark(x, W, H, stage.project, said.mark?.(s, lift.gear(s, m.rep)), m.line, m.show); } return true;
+  if (m.said != null && q.get('words') !== '0') { const said = spots[m.spot].say[m.said]; drawMark(x, W, H, stage.project, said.mark?.(s, lift.gear(s, m.rep)), m.line, m.show, lift.outline(s, m.rep)); } return true;
 };
 // the same picture has the same name, so the film tool draws it once
 window.nameOf = (sec) => { const m = clock.at(sec); return [(m.rep % lift.rep).toFixed(4), m.spot, m.go.toFixed(4), m.said, m.show.toFixed(2)].join(); };

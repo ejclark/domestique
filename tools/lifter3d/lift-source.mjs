@@ -12,10 +12,11 @@ export async function liftFor(id, body, stage) {
   if (id === 'db-bench') {
     const low = undersides(body), clock = repClock(), solved = (sec) => settle(body.rig, lying(clock.at(sec)), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
     stage.lifter.work('chest');
-    return { rep: clock.total, bottom, solved, held: true, gear: () => ({}), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t))), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
+    return { rep: clock.total, when: { top: 0, bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t))), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
   }
   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }] = await Promise.all(['index', 'move', 'gear', 'where'].map((f) => import(`/src/lifter3d/lifts/${f}.js`)));
-  const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = makeGear(stage, lift), b = lift.beat ?? {}; stage.set({ bench: lift.bench ?? false }); stage.lifter.work((lift.muscles ?? [])[0]);
-  const at = (sec) => show.at(sec % show.total), solved = (sec) => { const m = at(sec); gear.put(m.solved, m.k); return m.solved; };
-  return { rep: show.total, bottom: b.down ?? 2.1, solved, held: false, gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
+  const lift = (await loadLifts([id]))[id], show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
+  const at = (sec) => show.at(sec % show.total), solved = (sec) => { const m = at(sec); gear.put(m.solved, m.k, m.load); return m.solved; };
+  const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
+  return { rep: show.total, when: lift.starts === 'bottom' ? { bottom: 0, top: far } : { top: 0, bottom: far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
 }

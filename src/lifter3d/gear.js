@@ -67,8 +67,8 @@ export function bellSize(lb) {
   const i = Math.max(1, BELLS.findIndex((b) => b[0] >= lb)), k = lb > 60 ? BELLS.length - 1 : i, [a, b] = [BELLS[k - 1], BELLS[k]], t = Math.min(Math.max((lb - a[0]) / (b[0] - a[0]), 0), 1.6), mid = (n) => (a[n] + (b[n] - a[n]) * t) * 0.0254;
   return { r: mid(2) / 2, half: mid(1) / 2 };
 }
-/** A round-headed dumbbell of that many pounds, handle along its own z. paint: { plate, bright }. */
-export function makeBell(lb, paint) {
+/** A fixed dumbbell with round heads. */
+function roundBell(lb, paint) {
   const g = new T.Group(), { r, half } = bellSize(lb), a = HANDLE.clear, w = half - a, e = Math.min(0.012, w * 0.22), head = [], cap = [], arc = (cx, cz, from, to, rr) => Array.from({ length: 6 }, (_, i) => { const t = from + ((to - from) * i) / 5; return [cx + Math.cos(t) * rr, cz + Math.sin(t) * rr]; });
   const seam = a + w * 0.5, H = Math.PI / 2;
   const side = [[HANDLE.r, a + 0.004], [r * 0.45, a + 0.002], ...arc(r - e, a + e, -H, 0, e), [r, seam - 0.004], [r - 0.004, seam], [r, seam + 0.004], ...arc(r - e, half - e, 0, H, e), [r * 0.62, half], [r * 0.6, half - 0.004], [0.0001, half - 0.004]];
@@ -79,6 +79,22 @@ export function makeBell(lb, paint) {
   g.add(mesh(head, paint.plate), mesh([turned([[HANDLE.r * 0.93, -a], [HANDLE.r, -a * 0.6], [HANDLE.r, a * 0.6], [HANDLE.r * 0.93, a]], 24), ...both((s) => rod([0, 0, s * (a - 0.007)], [0, 0, s * (a + 0.004)], 0.021, 28)), ...cap], paint.bright));
   g.userData.lb = lb; return g;
 }
+/** The other common kind: a handle that picks up as many plates as you dial, each a tall slab with soft corners, so the end is bulkier and flatter. Metres. */
+export const PLATES = { wide: 0.2, high: 0.206, r: 0.052, each: 0.0203, most: 7, full: 52.5 };
+export const platesFor = (lb) => Math.max(1, Math.min(PLATES.most, Math.round((lb / PLATES.full) * PLATES.most)));
+function squareBell(lb, paint) {
+  const g = new T.Group(), n = platesFor(lb), a = HANDLE.clear, { wide, high, r, each } = PLATES, slabs = [], ends = [], out = a + n * each;
+  // slab() lies flat with its top at 0: stood up so its flat side looks along the handle; x is its height
+  const plate = (at, k, thick) => { const m = slab(high * k, wide * k, thick, { r: r * k, soft: 0.004, steps: 2 }); m.rotateX(Math.PI / 2); return moved(m, 0, 0, at + thick); };
+  for (let i = 0; i < n; i++) slabs.push(plate(a + i * each, i === 0 && n > 2 ? 0.86 : 1, each - 0.0035));
+  const both2 = (list) => list.flatMap((m) => [m, m.clone().rotateY(Math.PI)]);
+  ends.push(turned([[0.056, out - 0.004], [0.056, out + 0.012], [0.05, out + 0.016], [0.0001, out + 0.016]]));
+  g.add(mesh(both2(slabs), paint.plate), mesh(both2(ends), paint.dark ?? paint.plate), mesh([turned([[HANDLE.r * 0.93, -a], [HANDLE.r, -a * 0.6], [HANDLE.r, a * 0.6], [HANDLE.r * 0.93, a]], 24), ...both((s) => rod([0, 0, s * (a - 0.007)], [0, 0, s * (a + 0.004)], 0.021, 28))], paint.bright));
+  g.userData.lb = lb; return g;
+}
+export const KINDS = ['round', 'square'];
+/** A dumbbell of that many pounds, handle along its own z. kind: 'round', or 'square' for the kind you dial. paint: { plate, bright, dark }. */
+export const makeBell = (lb, paint, kind = 'round') => (kind === 'square' ? squareBell : roundBell)(lb, paint);
 /** A thin exercise mat, its middle on the floor at the origin, long way along x. */
 export const makeMat = (paint) => { const g = new T.Group(); g.add(mesh(moved(slab(1.83, 0.61, 0.012, { r: 0.03, soft: 0.004, steps: 2 }), 0, 0.012, 0), paint.pad)); return g; };
 export const STEP = { high: 0.15, long: 0.7, deep: 0.32 };

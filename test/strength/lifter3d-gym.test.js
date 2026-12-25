@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from '../../src/lifter3d/bench.js';
-import { prop, rungs, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
+import { prop, rungs, bellSize, platesFor, PLATES, HANDLE } from '../../src/lifter3d/gear.js';
 import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { sub, len } from '../../src/lifter3d/maths.js';
 import { frames, options } from '../../tools/lifter3d/film.mjs';
@@ -19,6 +19,10 @@ test('the bench keeps to the published size', () => { assert.ok(Math.abs(BENCH.b
 test('a dumbbell grows with its weight, and the head clears the hand', () => {
   let was = { r: 0, half: 0 }; for (const lb of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]) { const s = bellSize(lb); assert.ok(s.r > was.r && s.half >= was.half, `${lb} lb`); assert.ok(s.half - HANDLE.clear > 0.04 && s.r > HANDLE.r * 2); was = s; }
   assert.ok(Math.abs(bellSize(25).half * 2 - 13 * 0.0254) < 1e-6);
+});
+test('the dialed kind is bulkier at the same weight, and takes one more plate as it gets heavier', () => {
+  assert.deepEqual([5, 15, 25, 52.5].map(platesFor), [1, 2, 3, 7]); const wide = (lb) => HANDLE.clear + platesFor(lb) * PLATES.each;
+  assert.ok(PLATES.wide / 2 > bellSize(25).r * 1.4); assert.ok(Math.abs(wide(52.5) * 2 - 0.43) < 0.005, 'its published length');
 });
 test('every look has all its parts, on a dark base, and none changes the green', () => {
   assert.ok(LOOKS[LOOK]); const light = (c) => Math.max(c >> 16, (c >> 8) & 255, c & 255);

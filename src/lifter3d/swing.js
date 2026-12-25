@@ -5,7 +5,8 @@
  * A lift gives data only (spots.js). Nothing here draws.
  *
  * A place to look from, "seat" below: { at: the point looked at [x, y, z], round: degrees round him (0 his left side, 90 his
- * front or the foot end, 180 his right), up: degrees above level, tall: how many metres fill the height of the picture }.
+ * front or the foot end, 180 his right), up: degrees above level, tall: how many metres fill the height of the picture, slide: metres the
+ * camera stands to its own right, which leaves that much more room for words on the right }.
  */
 import { clamp, mix, rad, deg, sub, len } from './maths.js';
 
@@ -16,8 +17,8 @@ export const PACE = { go: 1.7, hold: 2.6, back: 1.6, ease: 0.35 };
 const glide = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 /** The camera for a seat: { from, to, fov }. */
-export function camera({ at, round, up, tall, fov = FOV }) {
-  const d = tall / 2 / Math.tan(rad(fov / 2)), [r, u] = [rad(round), rad(up)];
+export function camera({ at: middle, round, up, tall, slide = 0, fov = FOV }) {
+  const d = tall / 2 / Math.tan(rad(fov / 2)), [r, u] = [rad(round), rad(up)], at = [middle[0] + Math.cos(r) * slide, middle[1], middle[2] + Math.sin(r) * slide];
   return { from: [at[0] - Math.sin(r) * Math.cos(u) * d, at[1] + Math.sin(u) * d, at[2] + Math.cos(r) * Math.cos(u) * d], to: [...at], fov };
 }
 /** The seat a camera is already in, looking at the point of its own line that is nearest his middle. */
@@ -27,7 +28,7 @@ export function seatOf({ from, to, fov = FOV }) {
 /** u of the way from one seat to another: it goes round first and closes in a little later, and sizes change by the same share each moment. */
 export function between(a, b, u) {
   const go = glide(u / 0.9), near = glide((u - 0.1) / 0.9), way = ((b.round - a.round + 540) % 360) - 180;
-  return { at: a.at.map((v, i) => mix(v, b.at[i], go * 0.5 + near * 0.5)), round: a.round + way * go, up: mix(a.up, b.up, go), tall: Math.exp(mix(Math.log(a.tall), Math.log(b.tall), near)), fov: mix(a.fov ?? FOV, b.fov ?? FOV, near) };
+  return { at: a.at.map((v, i) => mix(v, b.at[i], go * 0.5 + near * 0.5)), round: a.round + way * go, up: mix(a.up, b.up, go), slide: mix(a.slide ?? 0, b.slide ?? 0, near), tall: Math.exp(mix(Math.log(a.tall), Math.log(b.tall), near)), fov: mix(a.fov ?? FOV, b.fov ?? FOV, near) };
 }
 
 /**
