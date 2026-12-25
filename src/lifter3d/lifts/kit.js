@@ -82,10 +82,10 @@ export const BEAT = { down: 2.1, turn: 0.15, up: 1.3, top: 0.35 };
  * Lowering is slower than lifting, both ease in and out, the hard way is slow off the bottom.
  */
 export function liftClock(beat = {}, starts = 'top') {
-  const b = { ...BEAT, ...beat }, total = b.down + b.turn + b.up + b.top, LOWER = ramp(1.2, 1.05), PUSH = ramp(1.5, 1.25);
+  const b = { ...BEAT, ...beat }, total = b.down + b.turn + b.up + b.top, LOWER = ramp(1.2, 1.05), PUSH = ramp(1.5, 1.25), PART = ramp(1.5, 0.7), SINK = ramp(0.7, 1.05); // PART, SINK: a half rise turns round without stopping, or it reads as the end of a rep
   // half: { to, up, top, down, turn }: before the real way up he rises part of the way (to, 0..1) and sinks back once more
   const h = b.half, extra = h ? h.up + h.top + h.down + h.turn : 0, whole = total + extra;
-  const dip = (s) => (s < h.up ? h.to * PUSH(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - LOWER((s - h.up - h.top) / h.down)) : 0);
+  const dip = (s) => (s < h.up ? h.to * PART(s / h.up) : s < h.up + h.top ? h.to : s < h.up + h.top + h.down ? h.to * (1 - SINK((s - h.up - h.top) / h.down)) : 0);
   /** How high the weight is: 1 high, 0 low; s counts from the moment lifting begins. */
   const high = (s) => (s < b.up ? PUSH(s / b.up) : s < b.up + b.top ? 1 : s < b.up + b.top + b.down ? 1 - LOWER((s - b.up - b.top) / b.down) : 0);
   const from = starts === 'bottom' ? 0 : b.up + b.top, pushing = (s, up) => smooth(-0.12, 0.25, s) * (1 - smooth(up * 0.8, up + 0.1, s));

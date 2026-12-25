@@ -3,16 +3,16 @@ import { through, hump, gently, folded, trunk, riding, hangs, backLeg, frontLeg,
 
 const WIDE = 0.108, BACK = 0.786; // how far each foot is off the middle line; where the ball of the back foot stands
 /** The front hip joint against the front ankle: how far behind it, how high. */
-const HIP = through([[0, [0.342, 0.8625]], [0.5, [0.325, 0.691]], [1, [0.305, 0.522]]]);
+const HIP = through([[0, [0.342, 0.8685]], [0.5, [0.325, 0.691]], [1, [0.305, 0.522]]]);
 export default {
   id: 'split-squat', starts: 'top', stands: true, still: ['feet'], near: 'L', lights: 'L',
   beat: { down: 2.1, turn: 0.15, up: 1.3, top: 0.45 },
   bench: null, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
   pose(at, { push, breath }) {
-    const k = gently(at), f = folded(k, 24, 88), lean = mix(4, 14, f) + 2 * push * hump(k);
-    const t = trunk(lean, { low: 1, high: -1, look: 0.4, breath, turn: -4 }), sway = 1.5 * push * hump(k);
-    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath),
+    const k = gently(at), f = folded(k, 16, 88), lean = mix(4, 14, f) + 2 * push * hump(k);
+    const t = trunk(lean, { low: 1, high: -1, look: 0.4, breath, push, turn: -4 }), sway = 1.5 * push * hump(k);
+    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { push }),
       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 10 }) },
       legs: { L: frontLeg('L', 0, WIDE), R: backLeg('R', BACK, WIDE, 52 - 5 * hump(f) + 3 * f) } };
   },
