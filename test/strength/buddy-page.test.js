@@ -4,7 +4,7 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage, html } from './page-dom.js';
+import { byId, startWell, storage, html } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
@@ -57,7 +57,7 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 });
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
-  $('start').click();
+  startWell(mock);
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
@@ -129,7 +129,7 @@ test('feedback is written down whole on screen, then in the report under the sum
 test('switched off, Start behaves as before: no microphone, no waiting', async () => {
   $('again').click();
   $('buddy-row').click();
-  $('start').click();
+  startWell(mock);
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);

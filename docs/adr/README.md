@@ -110,3 +110,4 @@ What gets easier, what gets harder, what to watch.
 | [0078](0078-what-the-coach-teaches-is-data-in-three-layers.md) | What the coach teaches is data in three layers (every lift, a family that moves alike, the lift); a still says the spoken words, and each line names a source or is marked common practice | proposed |
 | [0079](0079-the-lifter-is-drawn-in-ink-behind-one-switch.md) | The lifter is drawn in ink on the same solved joints, behind one switch; a look only paints | accepted, in draft |
 | [0077](0077-the-screen-counts-with-the-lifter.md) | The set screen counts with the lifter, keeps one finish time, and teaches less as a lift is known | accepted to build, not live |
+| [0081](0081-the-coach-warns-and-the-lifter-decides.md) | The coach names a big step before it is taken and the lifter decides; what hurts is asked at Start and stays on the phone | accepted to build, not live |
