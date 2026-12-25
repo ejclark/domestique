@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7c3511d",
+    "at": "2026-12-25T19:33:19.382Z",
+    "run": "51836796760",
+    "note": "Give the lifting page a coach that counts and a lifter in 3D; Never signal a Claude Code that did not start. Look at screens: strength, strength (night), apps, apps (night)."
+  },
+  {
     "sha": "ff22894",
     "at": "2026-12-25T18:22:55.691Z",
     "run": "51828265070",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T16:39:06.631Z",
     "run": "51383506955",
     "note": "Lead with riding on the front door; the demo becomes a small link. Look at screens: apps, apps (night)."
-  },
-  {
-    "sha": "35b4639",
-    "at": "2026-12-23T16:23:56.098Z",
-    "run": "51380618062",
-    "note": "Codify how evals work in one skill, with a check for stale ones; Log the reviews of the evals skill. Nothing to rate: docs/test/tooling only."
   }
 ]
