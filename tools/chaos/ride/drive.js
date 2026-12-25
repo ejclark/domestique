@@ -249,7 +249,8 @@ export async function drive({ ride, truth: T }) {
     const voiceSign = seen(document.querySelector('#platform-note [data-note="voice"]'));
     const now = `${text('.ss-name')}`;
     if (now !== T.name) { if (T.name && now !== 'null' && !T.paused) ahead = { at: T.sec, from: w.now() }; T.name = now; }
-    if (ahead && (T.paused || c.hidden)) ahead = null;
+    if (c.hidden) T.hiddenAt = T.sec;
+    if (ahead && (T.paused || T.sec - (T.hiddenAt ?? -99) < 5)) ahead = null; // back on the screen, it draws a step that changed, and was said, while it was hidden
     if (ahead && T.sec - ahead.at > 25) {
       const said = heard().some((s) => s.at > ahead.from - 13000 && /\d|Rest|Go\.|Cool|Interval/.test(s.text));
       if (!said && !hushed && !voiceSign && healthy.voice > 25) fail('silent-coach', `the step changed ${T.sec - ahead.at} s ago and nothing was said`);
