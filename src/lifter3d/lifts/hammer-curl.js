@@ -10,7 +10,7 @@ export default {
     const bend = mix(10, 135, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
     const ahead = mix(1, 7, k ** 1.8);
     // thumbs turn a hair to the outside at the top, as the forearm likes to
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(9, 6, k), out: mix(4, 6, k) }, bend, PALM.in - 6 * clamp(k * 1.4), { cock: 6, even: 0 });
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(11, 5, k), out: mix(1, 0, k) }, bend, PALM.in - 6 * clamp(k * 1.4), { cock: 6, even: 0 });
     return { ...body, arms };
   },
   camera: {},
@@ -20,7 +20,7 @@ export default {
     'the body stays still, knees soft (nsca-lifts, nfpt-standing-curl)',
   ],
   ours: [
-    'hands hang beside the thighs with a finger of air, 9 degrees out, and finish in front of the shoulders',
+    'hands hang beside the thighs with a finger of air, 8 degrees out; the forearms fold up in the plane of the upper arms and finish in front of the shoulders',
     'the elbow gives 6 degrees forward, most of it near the top',
     'only the biceps lights up: the forearm works too, but a second patch reads as an armband',
   ],

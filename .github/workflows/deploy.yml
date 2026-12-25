@@ -31,7 +31,9 @@ env:
   SITE_URL: https://ejclark.github.io/domestique/
 
 jobs:
-  test:
+  # A pull request runs the same tests and end-to-end check a ship waits for (docs/adr/0049), each on a machine of its
+  # own: sharing one, a slow machine ran out of time with nothing wrong. `test` is the one name that has to pass.
+  unit:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -40,14 +42,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The same tests and end-to-end check a ship waits for (docs/adr/0049)
-      - name: Tests, and end to end on the owner's phone size
+      - run: npm test
+
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: End to end on the owner's phone size
         run: |
-          (timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1) & e2e=$!
-          t=0; npm test || t=$?
-          e=0; wait "$e2e" || e=$?
+          e=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
-          [ "$t" = 0 ] && [ "$e" = 0 ]
+          exit "$e"
+
+  test:
+    if: always() && github.event_name == 'pull_request'
+    needs: [unit, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]'
 
   ship:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

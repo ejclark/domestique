@@ -1,24 +1,28 @@
 /** One-arm dumbbell row: left knee and hand on the flat bench, right foot on the floor; the elbow goes to the back pocket, the weight hangs from it. */
 import { facing, legTo, flat, reachTo, openHand, planted, spin, mix, clamp } from './kit.js';
-import { rowArm, glide } from './family-pulls.js';
+import { fingers } from './hands.js';
+import { rowArm, glide, early, braced, FLAT } from './family-pulls.js';
 
 // Built facing -x and turned round at the end, so his right side is near a camera at +z and the far end of the back pad is ahead of him.
 const MID = -0.17; // the middle of his body along z: the working shoulder hangs well clear of the pad's edge
-const LEAN = -74, HIPS = [-0.06, 0.874, MID];
+const LEAN = -81, HIPS = [-0.06, 0.921, MID], TURN = [2.4, -1.4];
 export default {
   id: 'row', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.25, up: 1.2, top: 0.3 },
-  bench: { incline: 0, seat: 0 }, kg: 12, gear: [{ kind: 'bell', hand: 'R' }], muscles: ['back'],
+  bench: { incline: 0, seat: 0 }, kg: 12, gear: [{ kind: 'bell', hand: 'R' }], muscles: ['back'], lights: 'R',
+  hands: (rig, solved) => fingers(rig, solved, 'L', FLAT),
+  wrong: 'His chest twists open toward the ceiling to heave the weight up.',
   /** The pull's lever: how far the weight hangs from the shoulder, front to back. */
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
-  pose(k, { push }) {
-    const turn = mix(1.5, -1.2, k), chest = facing(LEAN + 0.8 * push, { twist: turn });
+  pose(k, { push, breath, wrong = 0 }) {
+    // the working shoulder sinks with the weight and is drawn up with it: the ribs turn, the hips a third as much, the head hardly
+    const turn = mix(TURN[0], TURN[1], mix(k, early(k), 0.4)) - 30 * wrong * k, lean = LEAN + braced(k, { push, breath }), chest = facing(lean, { twist: turn });
     return spin({
-      hips: HIPS, pelvis: facing(LEAN - 2, { twist: turn * 0.3 }), chest, head: facing(LEAN + 6),
+      hips: HIPS, pelvis: facing(LEAN - 2, { twist: turn * 0.3 }), chest, head: facing(lean + 5, { twist: turn * 0.4 }),
       blades: { back: 0, up: 0 },
       arms: {
-        R: { ...rowArm('R', k, { back: 86, out: [4, 17] }), blade: glide(k) },
-        L: { ...reachTo([-0.58, 0.463, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -5 + 3.2 * k, up: 2 } },
+        R: { ...rowArm('R', k, { back: 86, out: [4, 17 + 8 * wrong] }), blade: glide(k, { from: -14, to: 17 }) },
+        L: { ...reachTo([-0.592, 0.458, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -5 + 3.2 * k, up: 2 } },
       },
       legs: {
         L: { ankle: [0.37, 0.457, MID + 0.1], pole: [-1, -0.2, 0], foot: planted('L', 0, 145) },
@@ -26,6 +30,7 @@ export default {
       },
     }, 180);
   },
+  camera: { three: [-0.28, 0.42, 1] },
   sourced: [
     'back near level, shoulders a little higher than the hips, and still: nfpt-row, cleveland-row, ace-one-arm-row',
     'elbow close to the ribs, to about level with the back: vasconcelos-row-angle (effort), lifetime-row, gentilcore-row (coaching)',
@@ -33,8 +38,8 @@ export default {
     'support hand under its shoulder, arm long: ace-one-arm-row, gentilcore-row (coaching)',
   ],
   ours: [
-    'the shoulder blade slides 13 degrees forward at the bottom and 15 back at the top; it starts before the elbow does',
-    'the chest gives under 3 degrees of turn between the ends of the rep, as a braced one does',
+    'the shoulder blade slides 14 degrees forward at the bottom and 17 back at the top; it starts before the elbow does',
+    'the chest turns 4 degrees between the ends of the rep, with the weight, and tips 1 to 2 as he braces and breathes',
     'standing foot stepped back and out so the thigh stays clear of the weight; shin lies on the pad, foot off its end',
   ],
 };
