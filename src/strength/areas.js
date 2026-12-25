@@ -6,18 +6,21 @@
  * gives the back, so the fewest sets would nearly always be the back or the chest (docs/strength.md).
  */
 import { EXERCISES } from './library.js';
-import { DAYS, SPLITS, SHORT_MIN, fitMinutes, resolveDay, weekInfo, weeklySets } from './program.js';
+import { DAYS, SPLITS, BONUS, SHORT_MIN, fitMinutes, weeklySets } from './program.js';
+import { dayPlan } from './build-up.js';
 import { estimates } from './planner.js';
 
-/** The areas in the order ties go; muscles are the library's names. The app has no core lift, so the core is not one. */
+/** The areas in the order ties go; muscles are the library's names. */
 export const AREAS = {
   back: { name: 'Back', muscles: ['back'] },
   shoulders: { name: 'Shoulders', muscles: ['shoulders', 'rear-delts'] },
   chest: { name: 'Chest', muscles: ['chest'] },
   arms: { name: 'Arms', muscles: ['biceps', 'triceps'] },
+  core: { name: 'Core', muscles: ['core'] },
   legs: { name: 'Legs', muscles: ['quads', 'hamstrings', 'glutes', 'calves'] },
 };
-export const NO_CORE = 'The app has no core lifts yet.';
+/** Said for an area the week gives nothing (the core, on the splits that leave it to the bonus). */
+export const NOT_PLANNED = 'Not part of your week: extra, whenever you like.';
 const KEYS = Object.keys(AREAS);
 const DAY = 86400000;
 const WINDOW = 7 * DAY;
@@ -63,21 +66,22 @@ function liftsFor(area, days) {
 
 /**
  * Everything the map shows.
- * @param {{sessions: object[], days: number, kit: object, lifts: object, superset: boolean, short?: boolean, startAt: number, now: number}} s
+ * @param {{sessions: object[], days: number, kit: object, lifts: object, superset: boolean, short?: boolean, ease?: boolean|null, startAt: number, now: number}} s
  * @returns {{areas: Record<string, {done: number, planned: number, share: number, worked: string|null}>, nudge: string|null,
  *   options: Record<string, {items: object[], minutes: number}[]>, any: boolean}}
  */
-export function bodyView({ sessions, days, kit, lifts, superset, short = false, startAt, now }) {
-  const { block } = weekInfo(startAt, now);
-  const week = SPLITS[days].days.map((id) => resolveDay(id, { kit, block, lifts }));
+export function bodyView(s) {
+  const { sessions, days, kit, superset, short = false, now } = s;
+  const week = SPLITS[days].days.map((id) => dayPlan(id, s));
   const plan = byArea(short ? week.map((d) => fitMinutes(d, SHORT_MIN, kit)) : week); // short days done as planned are not behind
   const done = setsByArea(sessions, now);
   const areas = Object.fromEntries(KEYS.map((a) => [a, { done: done[a], planned: plan[a], share: plan[a] ? Math.min(1, done[a] / plan[a]) : 0, worked: workedOn(a, sessions, now) }]));
   const best = Math.max(...KEYS.map((a) => areas[a].share));
   const least = KEYS.filter((a) => plan[a] && !areas[a].worked).sort((a, b) => areas[a].share - areas[b].share)[0];
   const nudge = best > 0 && least && areas[least].share <= best * BEHIND ? least : null;
+  const extra = [dayPlan(BONUS, s)];
   const options = Object.fromEntries(KEYS.map((a) => {
-    const picks = liftsFor(a, week);
+    const picks = liftsFor(a, a === 'core' ? [...week, ...extra] : week);
     return [a, picks.map((_, i) => {
       const items = picks.slice(0, i + 1);
       const e = estimates({ items }, kit);
@@ -93,11 +97,10 @@ export const areaWorkout = (view, area, lifts) => ({ id: null, name: AREAS[area]
 const whole = (n) => `${Math.round(n)}`; // a helper counts half, so a sum can end in .5; nobody does half a set
 /** The words beside the map: the row that opens it, and what a picked area says. */
 export function bodyWords(view, area = null) {
-  if (area === 'core') return { title: 'Core', line: NO_CORE };
   if (area) {
     const a = view.areas[area];
     return { title: area === view.nudge ? `${AREAS[area].name} is next to fill in`.replace(/^(Shoulders|Arms|Legs) is/, '$1 are') : AREAS[area].name,
-      line: `${whole(a.done)} of ${whole(a.planned)} planned sets in the last 7 days.${a.worked ? ` You worked this ${a.worked}.` : ''}` };
+      line: `${a.planned ? `${whole(a.done)} of ${whole(a.planned)} planned sets in the last 7 days.` : NOT_PLANNED}${a.worked ? ` You worked this ${a.worked}.` : ''}` };
   }
   return { title: 'Pick what to work', line: view.nudge ? `Next to fill in: ${view.nudge}` : view.any ? 'Your week is even so far' : 'Tap a part of the body to pick what to work' };
 }
@@ -106,5 +109,5 @@ export function bodyWords(view, area = null) {
 export function bodyText(view, area = null) {
   const w = bodyWords(view, area);
   const opts = area && view.options[area] ? view.options[area].map((o, i) => `[Button] ${i + 1} ${i ? 'lifts' : 'lift'}, ${o.minutes} min: ${o.items.map((it) => EXERCISES[it.ex].name).join(' + ')}`) : [];
-  return [`${w.title}. ${w.line}`, ...KEYS.map((a) => `${AREAS[a].name}: ${whole(view.areas[a].done)} of ${whole(view.areas[a].planned)} planned sets${a === view.nudge ? ' (lit)' : ''}`), ...opts].join('\n');
+  return [`${w.title}. ${w.line}`, ...KEYS.map((a) => `${AREAS[a].name}: ${view.areas[a].planned ? `${whole(view.areas[a].done)} of ${whole(view.areas[a].planned)} planned sets` : 'extra'}${a === view.nudge ? ' (lit)' : ''}`), ...opts].join('\n');
 }

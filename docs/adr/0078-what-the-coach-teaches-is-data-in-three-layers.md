@@ -1,4 +1,4 @@
-# 0077 What the coach teaches about a lift is data, in three layers
+# 0078 What the coach teaches about a lift is data, in three layers
 
 - Status: proposed
 - Date: 2026-12-24
@@ -28,9 +28,9 @@ at most three cues of three to five words in the set; the rest behind "tell me m
 ## Evidence
 Fresh readers saw only the rows. Seven of seven planted faults were caught (swapped grip, wrong depth, direction, stopping point, weight
 over the face) and no true line was called wrong. They answered hands, feet, depth and stop for every lift. Their one shared question,
-how the weight gets down with nobody there, added the `down` line. Two checkers reopened all 83 sources (LESSONS 157).
+how the weight gets down with nobody there, added the `down` line. Two checkers reopened all 83 sources.
 
 ## Consequences
 - A new lift needs an entry here, or the test fails.
-- `drill.js`/`formCue` still cut words from the captions until the set screen moves over; then they go.
+- `formCue` still cuts words from the captions until the set screen moves over; then it goes.
 - The get-in for bars and hip thrusts is thin: a still can't show it; it belongs to the moving way in (`getin.js`).
