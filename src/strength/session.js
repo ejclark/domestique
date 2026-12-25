@@ -91,7 +91,7 @@ export class Session {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
-    s.restAt = now;
+    s.restAt = s.aliveAt = now; // that time is counted: not once more when they carry on
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     return s;

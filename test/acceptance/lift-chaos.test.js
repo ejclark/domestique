@@ -103,3 +103,34 @@ test('Q: The laptop hears its own speakers. Can a piece of its own sentence star
     assert.equal(g.session.phase, 'set', 'mine still works');
   }
 });
+
+test('Q: It asked how many I got. Does the screen ask that too, or still how many were left?', async () => {
+  const g = await short(9);
+  await g.wait(6);
+  assert.equal(g.buddy.view().counting, false, 'before a "no" the screen asks how many were left');
+  await g.say('coach no');
+  await g.wait(4);
+  assert.equal(g.buddy.view().counting, true);
+  await g.say('coach three');
+  await g.wait(3);
+  assert.equal(g.buddy.view().counting, false);
+  assert.equal(g.session.log.at(-1).reps, 3);
+});
+
+test('Q: I closed the page after my last set and opened it later. Is the time I was away counted once?', () => {
+  const T = 1e12;
+  const s = new Session([{ ex: 'db-bench', kind: 'work', set: 1, of: 1, reps: 10, weight: 20, restSec: 0 }]);
+  s.start(T);
+  s.finish(T + 60e3);
+  const back = Session.restore(JSON.parse(JSON.stringify(s.snapshot())), { now: T + 2460e3, savedAt: T + 60e3 });
+  back.alive(T + 2461e3);
+  assert.equal(back.awayMs, 2400e3);
+});
+
+test('Q: The laptop heard "Koch, ready". Is that my "coach, ready"?', async () => {
+  const g = gym({ workout: S, named: true, key: null });
+  await g.wait(16);
+  await g.say('Koch, ready');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'set');
+});

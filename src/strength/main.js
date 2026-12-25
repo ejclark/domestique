@@ -30,7 +30,7 @@ import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight } from './ask-ui.js';
-import { liftName } from './buddy-words.js';
+import { liftName, FIND_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
@@ -779,8 +779,9 @@ function draw() {
   $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
   $('ask').hidden = !ask || Boolean(question); // one question at a time
   if (ask) {
-    $('question').textContent = ask.question;
-    $('hint').textContent = ask.hint;
+    $('question').textContent = b?.counting ? FIND_LINE : ask.question;
+    $('hint').textContent = b?.counting ? '' : ask.hint;
+    $('rir-row').hidden = Boolean(b?.counting); // the coach asks for reps done: no second question beside it
     $('logged').textContent = ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);
