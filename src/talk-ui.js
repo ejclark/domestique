@@ -467,6 +467,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         voiceCheck.voice('start');
       }
       if (type === 'speech-end') director.ended(e?.text);
+      if (type === 'speech-never' || type === 'speech-skipped' || (type === 'error' && e.last && !e.started)) talk.voiceless(e.text);
       if (type === 'speech-end' && talk.quiz.open && !talk.quiz.open.ended) {
         talk.quiz.voiceEnded(Date.now());
         openQuiz();

@@ -68,6 +68,8 @@ export const WAIT_MS = { 3: 30000, 2: 6000, 1: 0 };
 
 /** A line that hasn't started this long after speak() didn't play (Chrome drops some; iOS needs a tap first). */
 export const STALL_MS = 5000;
+/** A line that takes longer than this to start is not getting out: a working voice starts in a few tenths (a design threshold). */
+const LATE_START_MS = 1000;
 
 /** Gap between cancel() and the next speak(): Chrome on Android can drop a speak() issued straight after cancel(). */
 export const AFTER_CANCEL_MS = 120;
@@ -206,8 +208,12 @@ export function createSpeaker({
       stall = null;
       if (!mine() || line.started) return;
       setHealth('failed', { error: 'never-started' });
+      report('speech-never', { text });
       gone(line, 'timeout');
-      for (const w of waiting) gone(w, 'cleared');
+      for (const w of waiting) {
+        gone(w, 'cleared');
+        report('speech-never', { text: w.text });
+      }
       waiting = []; // the voice isn't playing; don't pile lines up behind it
       current = null;
       synth.cancel();
@@ -254,6 +260,7 @@ export function createSpeaker({
         const slot = current;
         synth.cancel();
         report('speech-cut', { text: cut.text });
+        if (!cut.started && now() - cut.at > LATE_START_MS) report('speech-never', { text: cut.text });
         setTimer(() => {
           if (current === slot) start(text, p, slot.at);
         }, AFTER_CANCEL_MS);
