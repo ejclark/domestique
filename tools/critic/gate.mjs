@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const RUN = 'node tools/critic/critic.mjs';
+const on = (page) => (page === 'strength.html' ? '' : ` --page ${page}`);
 
 const local = (href) => href && !/^([a-z]+:|\/\/|#|data:)/i.test(href);
 const clean = (href) => href.split(/[?#]/)[0];
@@ -96,7 +97,7 @@ export function check(root = ROOT) {
     if (s.judged !== 'every push') continue;
     const now = fingerprint(root, page, s.also);
     const row = rows.filter((r) => r.page === page && r.fingerprint === now).at(-1);
-    if (!row) { out.push({ page, why: `no critic has looked at this version of ${page} (${now}). Run: ${RUN}` }); continue; }
+    if (!row) { out.push({ page, why: `no critic has looked at this version of ${page} (${now}). Run: ${RUN}${on(page)}` }); continue; }
     for (const stop of openStops(row, rows)) out.push({ page, why: `the critics say a person would stop here, and nobody has answered: ${stop.moment ? `${stop.moment}: ` : ''}${stop.what} Fix it, or: ${RUN} answer ${stop.id} ${stop.n} "<why it may ship>"` });
     const html = readFileSync(join(root, page), 'utf8');
     const seen = new Set([...(row.sections ?? rows.find((r) => r.id === row.of)?.sections ?? []), ...Object.keys(s.unwalked ?? {})]);

@@ -1,24 +1,27 @@
 ---
 name: critic
-description: Run the critics on a judged page before it ships (the lifting page now, the ride page by hand) and turn what they say into fixes. Also judges a clip, a picture or a map before it goes on the owner's TV. Use when the push tool or a pull request's check says "no critic has looked at this version", when a lifting screen, spoken line or drawing changed and is about to ship, when the owner finds something on a judged page that the critics should have caught, when a clip or picture is about to be shown to him, and before changing what the critics are asked.
+description: Run the critics on a judged page before it ships (the lifting page and the ride page) and turn what they say into fixes. Also judges a clip, a picture or a map before it goes on the owner's TV. Use when the push tool or a pull request's check says "no critic has looked at this version", when a lifting or ride screen, spoken line or drawing changed and is about to ship, when the owner finds something on a judged page that the critics should have caught, when a clip or picture is about to be shown to him, and before changing what the critics are asked.
 ---
 
 # Critic
 
-Outcome: no lifting screen, spoken line or drawing ships that nobody lived through, and each thing the
+Outcome: no lifting or ride screen, spoken line or drawing ships that nobody lived through, and each thing the
 owner still finds himself makes the critics better.
 
 ## Before a push (not on every save)
-1. `node tools/critic/critic.mjs`. It walks a workout by itself (20 s, no tokens). Same words and drawings as last time:
+1. `node tools/critic/critic.mjs` for the lifting page, with `--page ride.html` (on every command) for the ride. It walks by itself (20 to 40 s, no tokens). Same words and drawings as last time:
    it writes a free receipt, go to 4.
-2. It names one or two prompt files. Give each to a fresh helper with only the line it prints: no brief, no opinion, not
+2. It names one to three prompt files. Give each to a fresh helper with only the line it prints: no brief, no opinion, not
    what you changed. Then `node tools/critic/critic.mjs record`. It refuses a reader who skipped a picture.
 3. It lists what would stop a person, and what your change made worse. Fix each and go to 1 (one helper rechecks), or
    `critic.mjs answer K-3 2 "<why it may ship>"`: a reason somebody can disagree with. "Known" is no reason.
    The rest is in `metrics/critic/K-3.json`: take the "slows" two readers share, leave the taste.
 4. Commit `metrics/critic.jsonl` and `metrics/critic/` with the change.
 
-Cost: whole reading about 260k tokens, recheck about 150k, every fourth change a whole one again.
+Cost, lifting: whole reading about 260k tokens, recheck about 150k. Ride: whole about 430k, a changed screen about 190k, changed words about 100k. Every
+fourth change a whole one again, so finish a batch of small changes first and judge it once.
+
+A false alarm is mostly our own rig (what the walk picks, taps or how its made-up rider starts): look at the picture and the code before you act.
 
 ## Before a clip, picture or page goes on his TV (ADR 0090)
 1. `node tools/critic/clip.mjs rules <file> --role set|lesson|rest|start|page|plan`: free. Fix those first.

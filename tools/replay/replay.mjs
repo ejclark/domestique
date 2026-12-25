@@ -17,6 +17,7 @@
  * (zone shown, band, hot rest), so a line that disagrees with the screen
  * counts as a contradiction.
  */
+import { freeStartLine } from '../../src/bookends.js';
 import { installFakeDom, memoryStorage } from './fake-dom.mjs';
 import { Rider, askedWatts, logReadings, wattsAt } from './riders.mjs';
 import { Coach, DEFAULT_BAND } from '../../src/coach.js';
@@ -45,7 +46,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  *   (near max then sits past it, heart-guard.js); default the owner's ratio to max (173 of 190), null for a
  *   rider who never set one (the coach then has none; the rider's heart still uses the ratio)
  * @property {{driftPct?: number, hrShift?: number}} [heart] a rider whose heart runs hotter than their line (riders.mjs)
- * @property {number} [cueSec] status cue spacing on a steady ride, 0 for off
+ * @property {number} [cueSec] status cue spacing on a steady ride; 0, off, as the app starts
  * @property {number} [seconds] how long to ride; defaults to the plan plus a minute
  * @property {number} [seed]
  */
@@ -57,7 +58,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  *   ridden: the reading of each second, for a group replay (group.mjs) to share between riders
  */
 export function replay(o = {}) {
-  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 60, seed = 7 } = o;
+  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 0, seed = 7 } = o;
   const lthr = o.lthr === undefined ? Math.round((maxHr * 173) / 190) : o.lthr; // the owner's ratio when unset
   const restoreDom = installFakeDom();
   const realNow = Date.now;
@@ -81,7 +82,7 @@ export function replay(o = {}) {
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: maxHr, power: ftp, ...(lthr ? { lthr } : {}) };
     const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
-    if (!workout.start(coach, vt, quick, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
+    if (!workout.start(coach, vt, quick, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
 
     const total = readings ? readings.length : o.seconds ?? Math.round((workout.plan ? workout.plan.total() : 1140000) / 1000) + 60;
     resetZones(); // VO2 time and the reserve tank, which the workout's lines and pivots read

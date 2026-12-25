@@ -27,6 +27,7 @@
  *   what the phone already holds   a ride and lifts from the version before, opened by this one, and on a full phone (saved.mjs)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
+ *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
@@ -62,6 +63,7 @@ import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
 import { labScenario } from './lab.mjs';
 import { pauseNotesScenario } from './pause-notes.mjs';
+import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
@@ -661,7 +663,7 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
       // no breath to talk: once it has been said its answers take its place in the strip, big enough to hit, and a tap is an answer (ADR 0054)
       await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'answers'`, 'the answers to come up by themselves', 15000);
-      check((await p.evaluate(text('talk-canned'))) === 'TrainerRoadNot now', 'the first question has no answers to tap');
+      check((await p.evaluate(text('talk-canned'))) === 'Where are you riding?TrainerRoadNot now', 'the first question has no answers to tap, or they stand without it');
       await new Promise((r) => setTimeout(r, 450)); // a second tap sooner is the same bouncy one
       const low = await p.evaluate(`Math.min(...[...document.querySelectorAll('#talk-canned button')].map((b) => b.getBoundingClientRect().height))`);
       check(low >= 64 && (await p.evaluate(`(b => b.height === 64 && b.bottom <= innerHeight)(document.getElementById('talk-bar').getBoundingClientRect())`)), `an answer is ${low}px high, or the strip grew or left the screen`);
@@ -904,6 +906,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  pausedScenario,
   labScenario,
   {
     name: 'discard a saved ride',

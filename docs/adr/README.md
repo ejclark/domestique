@@ -119,5 +119,7 @@ What gets easier, what gets harder, what to watch.
 | [0093](0093-a-whole-first-lift-is-lived-before-it-ships.md) | Thirteen made-up lifters live the whole first workout; what they did is checked against what was saved | accepted, in draft |
 | [0096](0096-the-lifter-is-one-3d-body.md) | The lifter is one real 3D body, and a lift is a pose list for it; the flat figure takes over when 3D can't run | accepted, in draft |
 | [0090](0090-nothing-goes-on-his-tv-unjudged.md) | A clip, picture or page is judged before it reaches his TV: settled rules as free code, one helper on moving frames, a door in the tools | accepted, look again Jan 14 |
+| [0083](0083-no-lifting-screen-ships-unseen.md) | No lifting screen ships that no critic has looked at: a receipt per version, checked by plain code in the push tool and CI | accepted, look again Jan 14 |
 | [0085](0085-copied-means-seen-there.md) | A workout counts as copied once it is seen on the home's own list; what is only on this phone is named; the look only adds | accepted |
+| [0094](0094-no-ride-screen-ships-unseen.md) | No ride screen or spoken line ships that no critic has looked at: three readers, and only the one whose material changed reads again | accepted, look again Jan 14 |
 | [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |

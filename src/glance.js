@@ -50,10 +50,10 @@ export function stepScale([lo, hi], ceiling) {
  * (no plan, plan done, or the coached sensor is lost: the old Focus and its
  * fallback line take over).
  * @param {{plan: object|null, live: object, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],
- *   asked?: [number, number]|null, strips?: object[]}} s asked: the coach's own band, so a target the rider moved shows here
- *   too; strips: the numbers Loop sets inside its track (cluster-views.js stripsNow)
+ *   asked?: [number, number]|null, strips?: object[], held?: boolean}} s asked: the coach's own band, so a target the rider moved shows here
+ *   too; strips: the numbers Loop sets inside its track (cluster-views.js stripsNow); held: paused, so nothing is asked
  */
-export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [] }) {
+export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }) {
   if (!plan || plan.done || lost.includes(mode)) return null;
   const step = plan.current();
   if (!step) return null;
@@ -67,7 +67,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
   const band = rest ? [rideScale[0], hi] : [lo, hi];
   const scale = stepScale(band, rest);
-  const state = value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
+  const state = held ? 'held' : value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -92,6 +92,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
  * "Push above 212 watts"), so screen and voice name the same number.
  */
 export function instruction(state, kind, mode, band, unit) {
+  if (state === 'held') return 'Paused';
   if (state === 'missing') return 'No reading';
   if (state === 'under') return mode === 'hr' ? `Pick it up, above ${band[0]} ${unit}` : `Push above ${band[0]} ${unit}`;
   if (state === 'over') return mode === 'hr' ? `Ease off, under ${band[1]} ${unit}` : `Ease under ${band[1]} ${unit}`;

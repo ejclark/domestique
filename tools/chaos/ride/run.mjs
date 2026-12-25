@@ -107,7 +107,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
   const found = [];
   const log = [];
   const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
-  const T = { sec: 0, away: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
+  const T = { sec: 0, away: 0, held: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
   let truth = T;
   const fail = (rule, why) => { if (!truth.failed[rule]) { truth.failed[rule] = truth.sec; found.push({ rule, sec: truth.sec, why, amid: truth.on.filter((t) => truth.sec < t.until + 20).map((t) => t.kind) }); } };
   try {

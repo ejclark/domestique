@@ -322,8 +322,9 @@ export function rideSvg(rows, ftp, maxHr) {
  * @param {number} ftp
  * @param {number} [maxHr]
  * @param {'hr'|'power'} [lead] the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
+ * @param {boolean} [held] paused: the step under way gets no word on how it is going
  */
-export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr') {
+export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr', held = false) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
@@ -349,7 +350,7 @@ export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr') {
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
-    const chip = r.verdict ? `<span class="sy-chip pt-state pt-chip" data-v="${r.verdict}" data-state="${CHIP_STATE[r.verdict] ?? 'none'}"${r.verdict === 'ok' ? ' data-weight="quiet"' : ''} data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : ''; // the parts chip (parts.css)
+    const chip = r.verdict && !(held && r.state === 'now') ? `<span class="sy-chip pt-state pt-chip" data-v="${r.verdict}" data-state="${CHIP_STATE[r.verdict] ?? 'none'}"${r.verdict === 'ok' ? ' data-weight="quiet"' : ''} data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : ''; // the parts chip (parts.css)
     if (r.state === 'next') {
       return `<li class="sy-row" data-state="next" data-kind="${r.kind}"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
         + `<span class="sy-target">target ${target}</span></li>`;

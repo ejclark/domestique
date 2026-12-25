@@ -8,7 +8,7 @@
  *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
  *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
  *
- * Leaves walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes) and NN.png beside them;
+ * Leaves walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
  * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
  */
 import { createHash, randomInt } from 'node:crypto';
@@ -20,6 +20,7 @@ import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { LIFT, RIDE } from './scripts.mjs';
 import { looker } from './look.js';
+import { talkText } from './talk.mjs';
 import { sizesText, toText } from './text.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,7 +64,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   try {
     const p = await cdp.page(device);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${looker})()` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})()` });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
     const add = (row) => { rows.push(row); return row; };
     const take = async (why, { spoilt = false } = {}) => {
@@ -102,6 +103,11 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     site.close();
   }
   rows.sort((a, b) => a.s - b.s);
+  if (as === 'ride') {
+    const code = newCode();
+    writeFileSync(join(out, 'talk.txt'), await talkText(rows, root, code));
+    rows.push({ s: rows.at(-1).s, who: 'CONTROL', what: 'talk.txt', code: codeHash('talk.txt', code) });
+  }
   writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
   writeFileSync(join(out, 'sizes.txt'), sizesText(rows));

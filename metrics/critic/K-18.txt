@@ -1,0 +1,503 @@
+(The window is 412 by 813.)
+0:10  ON SCREEN NOW: Bike coach | [All apps] | [Menu] | [Rides beside you. Speaks when it counts.] | What would you like to do? | [Set up my bike Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.] | [Show me a ride Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed] | A demo ride runs on made-up sensor data. It is not saved to your history. | [Talk with the coach Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.]
+0:13  PICTURE 01.png: the page as it opens
+0:13  I TAP: Set up my bike
+0:13  ON SCREEN NOW (new): Workout | [Change] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+] | [Efforts at 212–240 W From a guess: FTP 200 W] | [Start without sensors clock and voice cues only, not saved]
+0:13  GONE AGAIN: "[Rides beside you. Speaks when it counts.]" after 3 s, "What would you like to do?" after 3 s, "[Set up my bike Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.]" after 3 s, "[Show me a ride Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed]" after 3 s, "A demo ride runs on made-up sensor data. It is not saved to your history." after 3 s, "[Talk with the coach Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.]" after 3 s
+0:15  NOTE: This page is 1 screens tall.
+0:16  PICTURE 02.png: getting ready
+0:16  I TAP: Change (the workout)
+0:16  ON SCREEN NOW (new): Preflight | [No sensors? See a demo] | [Coach's voice Tap to check] | [Heart rate strap Not connected Strap on, pads wet, then tap] | [Power pedals Not connected] | FTP 200 W and max heart rate 190 are guesses | [Set them] | [Done] | [Steady Any length one steady effort Ride as long as you like at an effort you set.] | [30 min recovery spin 30 min · load 11 top Z1, easy Thirty easy minutes in Z1 to help you recover.] | [60 min endurance 60 min · load 41 top Z2, easy An hour of steady Z2, the base most training rests on.] | [20 min tempo 40 min · load 34 top Z3, moderate One steady 20 minutes in Z3 tempo.] | [2 × 12 min sweet spot 49 min · load 47 top Z4, hard Two 12-minute blocks just under FTP.] | [3 × 8 min threshold 52 min · load 55 top Z4, hard Three 8-minute blocks at FTP, in Z4.] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+ ✓ Picked Five 3-minute efforts in Z5, very hard.] | [10 × 30 s anaerobic 30 min · load 28 top Z6, very hard · 5 min at Z5+ Ten 30-second efforts in Z6, with 30 seconds easy between.] | [What FTP, load and the zones mean]
+0:16  GONE AGAIN: "[Change]" after 3 s, "[5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+]" after 3 s, "[Efforts at 212–240 W From a guess: FTP 200 W]" after 3 s
+0:18  PICTURE 03.png: choosing a workout
+0:18  I TAP: the same button again
+0:18  ON SCREEN NOW (new): [Change] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+] | [Efforts at 212–240 W From a guess: FTP 200 W]
+0:19  I TAP: Menu
+0:19  ON SCREEN NOW: Menu | [Past rides What you rode and how it went] | [Your power Your best power for each length, and what targets rest on] | [Settings Your numbers, the coach, ride screens, experiments, intervals.icu] | [Demo Watch a ride, no bike or sensors needed] | [Send feedback What was wrong, missing or annoying] | [Why Domestique What it is and what it rests on] | [Build & test For building the app: samples, parts, logs] | Build dev
+0:21  PICTURE 04.png: the menu
+0:21  I TAP: Settings
+0:21  ON SCREEN NOW: Settings | [Your numbers] | Max heart rate bpm | Threshold heart rate bpm | The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate. | FTP watts | Saved on this phone as soon as you leave the box, like every number here. No save button. | Weight | Add your weight to see watts per kilo. | [Coaching] | [What the coach says] | [Ride screens] | [Experiments] | [Garmin and intervals.icu] | [Talk to the coach] | [Bike and speed] (below the screen)
+0:23  PICTURE 05.png: Settings
+0:23  I TAP: Back
+0:23  ON SCREEN NOW: [All apps] | [Menu] | Workout | [Change] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+] | [Efforts at 212–240 W From a guess: FTP 200 W] | [Start without sensors clock and voice cues only, not saved]
+0:25  I TAP: Heart rate strap
+0:27  ON SCREEN NOW (new): [Start with heart rate only]
+0:27  GONE AGAIN: "[Start without sensors clock and voice cues only, not saved]" after 3.5 s
+0:28  I TAP: Power pedals
+0:28  ON SCREEN NOW (new): [Start without power Pedals not reading: spin the cranks, then tap Power pedals]
+0:28  GONE AGAIN: "[Start with heart rate only]" after 1.5 s
+0:30  ON SCREEN NOW (new): [Start ride]
+0:30  GONE AGAIN: "[Start without power Pedals not reading: spin the cranks, then tap Power pedals]" after 1.5 s
+0:31  PICTURE 06.png: both sensors on
+0:31  I TAP: Start ride
+0:31  ON SCREEN NOW: [Overview] | 0:00 | ride time | [Pause Pause to finish]
+0:31  GONE AGAIN: "[Start ride]" after 1.5 s
+0:31  IT SAYS (riding 0 W, heart 88): Rolling. 5 × 3 min VO2. Warm-up. 10 minutes at 112 to 150 watts.
+0:32  ON SCREEN NOW (new): [How am I doing?] | [−2 W] | [112–150 W Opens from your big number, too] | [+2 W] | of 47:00
+0:32  GONE AGAIN: "ride time" after 1 s
+0:33  ON SCREEN NOW (new): power W | ± | -- | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | Warm-up | 112–150 W | 9:58 left | Next: Interval 1 | 3 min | 212–240 W | Rest | 3 min | under 110 W | Interval 2 | 3 min | 212–240 W | Rest | 3 min | under 110 W | then 6 more steps, 25 min | heart bpm | 88 | Z1 | Z2 | Z3 | Z4 | Z5
+0:34  ON SCREEN NOW (new): 9 | 2 | rpm | Push +103 W
+0:34  GONE AGAIN: "--" after 1 s
+0:35  ON SCREEN NOW (new): Push +84 W
+0:35  GONE AGAIN: "Push +103 W" after 1 s
+0:36  ON SCREEN NOW (new): Push +58 W
+0:36  GONE AGAIN: "Push +84 W" after 1 s, "[−2 W]" after 4 s, "[112–150 W Opens from your big number, too]" after 4 s, "[+2 W]" after 4 s
+0:40  ON SCREEN NOW (new): On target
+0:40  GONE AGAIN: "Push +58 W" after 4 s
+0:47  ON SCREEN NOW (new): Are you on the trainer, or out on the road? | [Tap to answer]
+0:47  IT SAYS (riding 133 W, asked for 112 to 150 W, heart 107): Are you on the trainer, or out on the road?
+0:47  ON SCREEN NOW (new): then 7 more steps, 28 min
+0:51  ON SCREEN NOW (new): Where are you riding? | [Trainer] | [Road] | [Not now]
+0:51  GONE AGAIN: "Are you on the trainer, or out on the road?" after 4.3 s, "[Tap to answer]" after 4.3 s
+1:06  PICTURE 07.png: riding on target, the first view
+1:12  ON SCREEN NOW (new): then 6 more steps, 25 min
+1:31  IT SAYS (riding 127 W, asked for 112 to 150 W, heart 130): I heard no answer. A call may have the microphone.
+1:46  I TAP: the arrow to the next view
+1:46  ON SCREEN NOW (new): [Power]
+1:47  ON SCREEN NOW (new): [How am I doing?]
+1:50  ON SCREEN NOW (new): 8:42 left | Warm-up 112–150 W | Next: 212–240 W, 3 min | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | 131 | ride avg 126 W | Z2 | On target | can hold | 60+ min | of FTP | 66 % | best 5 s | 134 W | best 1 min | 131 W | best 5 min | -- W | time in zones | Z1 | Z2 | HEART RATE | Z2 Endurance | 132 bpm | of max | 69 % | cadence | 86 | mph | 18.3
+1:50  ON SCREEN NOW (new): 65 %
+1:50  GONE AGAIN: "66 %" after 0.5 s
+1:52  ON SCREEN NOW (new): 64 %
+1:52  GONE AGAIN: "65 %" after 2 s
+1:55  PICTURE 08.png: the next view, riding on target
+1:55  I TAP: the arrow to the next view
+1:55  ON SCREEN NOW (new): [Heart rate]
+1:56  ON SCREEN NOW (new): [How am I doing?]
+1:59  ON SCREEN NOW (new): 8:32 left | Warm-up 112–150 W | Next: 212–240 W, 3 min | Z1 | Z3 | Z4 | Z5 | 133 | ride avg 120 bpm | Z2 | W on target | of max | 70 % | beats to max | 57 | peak | 133 bpm | time in zones | Z1 | Z2 | POWER | On target · Z2 | 131 W | of FTP | 66 % | cadence | 86 | mph | 18.3
+2:00  ON SCREEN NOW (new): 132 W
+2:00  GONE AGAIN: "131 W" after 1 s
+2:01  ON SCREEN NOW (new): 133 W
+2:01  GONE AGAIN: "132 W" after 1 s
+2:04  ON SCREEN NOW (new): ride avg 121 bpm
+2:04  GONE AGAIN: "ride avg 120 bpm" after 5 s
+2:04  PICTURE 09.png: the next view, riding on target
+2:04  I TAP: the arrow to the next view
+2:04  ON SCREEN NOW (new): [Dial]
+2:05  ON SCREEN NOW (new): [How am I doing?]
+2:08  ON SCREEN NOW (new): Warm-up | 8:23 left | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | 112 | 150 | 131 | On target · Z2 | NEXT · IN 8:23 | Interval 1 | 3 min at 212–240 W | 133 bpm | 85 rpm
+2:09  ON SCREEN NOW (new): 86 rpm
+2:09  GONE AGAIN: "85 rpm" after 0.8 s
+2:10  ON SCREEN NOW (new): 87 rpm
+2:10  GONE AGAIN: "86 rpm" after 1 s
+2:13  PICTURE 10.png: the next view, riding on target
+2:13  I TAP: the arrow to the next view
+2:13  ON SCREEN NOW (new): [Loop]
+2:14  ON SCREEN NOW (new): FINISH | Warm-up | one lap = this step | left | 128 W | Z2 | On target | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | 112–150 W | 133 bpm | Z2 | Z1 | Z3 | Z4 | Z5 | 86 rpm | Next in 8:17: Interval 1 of 5 | 3 min at 212–240 W | [How am I doing?]
+2:20  ON SCREEN NOW (new): 134 bpm
+2:20  GONE AGAIN: "133 bpm" after 6 s
+2:22  PICTURE 11.png: the next view, riding on target
+2:22  I TAP: the arrow to the next view
+2:22  ON SCREEN NOW (new): [Workout]
+2:23  ON SCREEN NOW (new): Warm-up Build to 112–150 W 8:08 | Interval 1 of 5 · 3 min at 212–240 W
+2:30  ON SCREEN NOW (new): Interval by interval | 5 intervals planned | 1 | 2 | 3 | 4 | 5 | POWER | HEART RATE | target you zones (the one you're in is lit) FTP 200 W 1 2 3 4 5 on the chart: intervals | Warm-up now · 8:01 left ON TARGET SO FAR 127 W Z2 133 bpm Z2 avg so far 126 W, 123 bpm · power in Z2 for 94% of it target Z2 Endurance, 112–150 W · guide 118–145 | Still to come | Interval 1 of 5 3:00 target Z5 VO2 max, 212–240 W | Rest 3:00 target Z1 Recovery, under 110 W | Interval 2 of 5 3:00 target Z5 VO2 max, 212–240 W | Rest 3:00 target Z1 Recovery, under 110 W | Interval 3 of 5 3:00 target Z5 VO2 max, 212–240 W (below the screen) | Rest 3:00 target Z1 Recovery, under 110 W (below the screen) | Interval 4 of 5 3:00 target Z5 VO2 max, 212–240 W (below the screen) | Rest 3:00 target Z1 Recovery, under 110 W (below the screen) | Interval 5 of 5 3:00 target Z5 VO2 max, 212–240 W (below the screen) | Cool-down 10:00 target Z1 Recovery, 90–120 W (below the screen)
+2:31  PICTURE 12.png: the next view, riding on target
+2:31  I TAP: the arrow to the next view
+2:31  ON SCREEN NOW (new): [Data]
+2:32  ON SCREEN NOW (new): Workout | Warm-up 8:00 left · 112–150 W | Next Interval 1 · 3:00 · 212–240 W | Power | Now (3 s average) 127 W | Now, share of FTP 64% | Average 129 W | Weighted average (normalized) 130 W | Energy 15 kJ | Left / right now, % -- | Left / right average, % -- | Heart rate | Now 133 bpm | Now, share of max 70% | Average 123 bpm | Highest 134 bpm | Creep at the same power (decoupling) -- | Cadence and speed | Cadence now 88 rpm | Cadence average 86 rpm | Speed now (estimated from power) 18.1 mph (below the screen) | Ride so far (below the screen) | Elapsed 2:00 (below the screen) | Moving 1:57 (below the screen) | In the target band 95% (below the screen) | Stopped 0:00 (below the screen) | Time in power zones (below the screen) | Z1 Recovery 0:04 (below the screen) | Z2 Endurance 1:53 (below the screen) | Z3 Tempo 0:00 (below the screen) | Z4 Threshold 0:00 (below the screen) | Z5 VO2 max 0:00 (below the screen) | Z6 Anaerobic 0:00 (below the screen) | Z7 Sprint 0:00 (below the screen) | Time in heart-rate zones (below the screen) | Z1 Recovery 0:26 (below the screen) | Z2 Endurance 1:31 (below the screen) | Z3 Tempo 0:00 (below the screen) | Z4 Threshold 0:00 (below the screen) | Z5 Max 0:00 (below the screen) | Settings in use (below the screen) | Coached by power (below the screen) | FTP 200 W (below the screen) | Max heart rate 190 bpm (below the screen) | Sensors (below the screen) | Power reading (below the screen) | Heart rate reading (below the screen)
+2:32  ON SCREEN NOW (new): Average 124 bpm | Cadence now 85 rpm
+2:32  GONE AGAIN: "Average 123 bpm" after 0.5 s, "Cadence now 88 rpm" after 0.5 s
+2:33  ON SCREEN NOW (new): Now (3 s average) 128 W
+2:33  GONE AGAIN: "Now (3 s average) 127 W" after 1.5 s
+2:34  ON SCREEN NOW (new): Now (3 s average) 129 W | Now, share of FTP 65% | Cadence now 86 rpm | Speed now (estimated from power) 18.2 mph (below the screen)
+2:34  GONE AGAIN: "Now (3 s average) 128 W" after 1 s, "Now, share of FTP 64%" after 2.5 s, "Cadence now 85 rpm" after 2 s
+2:35  ON SCREEN NOW (new): Energy 16 kJ | Now 134 bpm | Now, share of max 71% | Speed now (estimated from power) 18.3 mph (below the screen)
+2:35  GONE AGAIN: "Energy 15 kJ" after 3.5 s, "Now 133 bpm" after 3.5 s, "Now, share of max 70%" after 3.5 s
+2:36  ON SCREEN NOW (new): Now, share of FTP 66%
+2:36  GONE AGAIN: "Now, share of FTP 65%" after 2 s
+2:40  PICTURE 13.png: the next view, riding on target
+2:40  ON SCREEN NOW (new): [Workout]
+2:41  ON SCREEN NOW (new): Workout (below the screen) | Warm-up 7:51 left · 112–150 W (below the screen) | Next Interval 1 · 3:00 · 212–240 W (below the screen) | Power (below the screen) | Now (3 s average) 135 W (below the screen) | Now, share of FTP 68% (below the screen) | Average 129 W (below the screen) | Weighted average (normalized) 130 W (below the screen) | Energy 16 kJ (below the screen) | Left / right now, % -- (below the screen) | Left / right average, % -- (below the screen) | Heart rate (below the screen) | Now 134 bpm (below the screen) | Now, share of max 71% (below the screen) | Average 124 bpm (below the screen) | Highest 134 bpm (below the screen) | Creep at the same power (decoupling) -- (below the screen) | Cadence and speed (below the screen) | Cadence now 87 rpm (below the screen) | Cadence average 86 rpm (below the screen) | Speed now (estimated from power) 18.5 mph (below the screen) | Ride so far (below the screen) | Elapsed 2:09 (below the screen) | Moving 2:06 (below the screen) | In the target band 95% (below the screen) | Stopped 0:00 (below the screen) | Time in power zones (below the screen) | Z1 Recovery 0:04 (below the screen) | Z2 Endurance 2:02 (below the screen) | Z3 Tempo 0:00 (below the screen) | Z4 Threshold 0:00 (below the screen) | Z5 VO2 max 0:00 (below the screen) | Z6 Anaerobic 0:00 (below the screen) | Z7 Sprint 0:00 (below the screen) | Time in heart-rate zones (below the screen) | Z1 Recovery 0:26 (below the screen) | Z2 Endurance 1:40 (below the screen) | Z3 Tempo 0:00 (below the screen) | Z4 Threshold 0:00 (below the screen) | Z5 Max 0:00 (below the screen) | Settings in use (below the screen) | Coached by power (below the screen) | FTP 200 W (below the screen) | Max heart rate 190 bpm (below the screen) | Sensors (below the screen) | Power reading (below the screen) | Heart rate reading (below the screen) | Warm-up Build to 112–150 W 7:51 | Interval 1 of 5 · 3 min at 212–240 W
+2:42  ON SCREEN NOW (new): [Loop]
+2:43  ON SCREEN NOW (new): FINISH | Warm-up | one lap = this step | left | 134 W | Z2 | On target | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | 112–150 W | 134 bpm | Z2 | Z1 | Z3 | Z4 | Z5 | 86 rpm | Next in 7:49: Interval 1 of 5 | 3 min at 212–240 W | [How am I doing?]
+2:44  ON SCREEN NOW (new): [Dial]
+2:45  ON SCREEN NOW (new): [How am I doing?]
+2:46  ON SCREEN NOW (new): [Heart rate]
+2:46  GONE AGAIN: "[Dial]" after 2 s, "[How am I doing?]" after 1 s
+2:47  ON SCREEN NOW (new): [How am I doing?]
+2:48  ON SCREEN NOW (new): [Power]
+2:48  GONE AGAIN: "[Heart rate]" after 2 s, "[How am I doing?]" after 1 s
+2:50  ON SCREEN NOW (new): [How am I doing?]
+2:50  ON SCREEN NOW (new): [Overview]
+2:50  GONE AGAIN: "[Power]" after 2 s, "[How am I doing?]" after 0 s
+2:52  ON SCREEN NOW (new): [How am I doing?]
+2:52  I TAP: the arrows back to the first view
+2:52  I TAP: ±
+2:54  ON SCREEN NOW (new): power W | ± | 130 | 86 | rpm | On target | Z2 | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | Warm-up | 112–150 W | 7:37 left | Next: Interval 1 | 3 min | 212–240 W | Rest | 3 min | under 110 W | Interval 2 | 3 min | 212–240 W | Rest | 3 min | under 110 W | then 6 more steps, 25 min | heart bpm | 134 | Z2 | Z1 | Z3 | Z4 | Z5 | [−2 W] | [112–150 W Opens from your big number, too] | [+2 W]
+2:54  PICTURE 14.png: after I tapped ±
+2:54  I TAP: ± again
+2:54  GONE AGAIN: "[−2 W]" after 0 s, "[112–150 W Opens from your big number, too]" after 0 s, "[+2 W]" after 0 s
+3:03  I SAY: how long is left in this one
+3:05  PICTURE 15.png: just after I asked the coach how long is left, 1 of 3, 1 s apart
+3:06  PICTURE 16.png: just after I asked the coach how long is left, 2 of 3, 1 s apart
+3:06  IT SAYS (riding 127 W, asked for 112 to 150 W, heart 134): 7 minutes left in this one. 44 left in all.
+3:07  PICTURE 17.png: just after I asked the coach how long is left, 3 of 3, 1 s apart
+3:15  I SAY: should I ease off a little
+3:19  IT SAYS (riding 132 W, asked for 112 to 150 W, heart 134): Hold it here. You are in the middle of your target.
+3:29  I SAY: stop talking
+3:34  PICTURE 18.png: after I told the coach to stop talking
+3:49  I TAP: the megaphone
+3:49  IT SAYS (riding 132 W, asked for 112 to 150 W, heart 134): I'm back.
+3:59  MEANWHILE: the heart rate strap stops sending
+4:03  ON SCREEN NOW (new): lost | -- | strap lost
+4:03  IT SAYS (riding 127 W, asked for 112 to 150 W, heart unknown): Heart rate lost. Keep riding.
+4:21  PICTURE 19.png: the strap has been silent for 22 seconds
+4:21  MEANWHILE: the strap is back
+4:22  ON SCREEN NOW (new): [Overview]
+4:22  IT SAYS (riding 127 W, asked for 112 to 150 W, heart 134): Heart rate back.
+4:41  MEANWHILE: I drift: my legs give about 45 watts too little
+4:45  ON SCREEN NOW (new): Push +3 W
+5:00  IT SAYS (riding 83 W, asked for 112 to 150 W, heart 121): Push above 112 watts. Add resistance.
+5:02  PICTURE 20.png: under the target, the coach has just said so
+5:08  ON SCREEN NOW (new): On target
+6:31  ON SCREEN NOW (new): Can you hear the class and me at the same time? | [Tap to answer]
+6:31  IT SAYS (riding 128 W, asked for 112 to 150 W, heart 134): Can you hear the class and me at the same time?
+6:53  GONE: Can you hear the class and me at the same time? | [Tap to answer]
+8:31  IT SAYS (riding 131 W, asked for 112 to 150 W, heart 134): Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes.
+10:21  IT SAYS (riding 128 W, asked for 112 to 150 W, heart 134): Interval 1 of 5 in 10 seconds. Then 212 to 240 watts, for 3 minutes.
+10:21  PICTURE 21.png: the interval is about to begin, 1 of 4, 5 s apart
+10:26  PICTURE 22.png: the interval is about to begin, 2 of 4, 5 s apart
+10:31  ON SCREEN NOW (new): Push +78 W | Interval 1 | Next: Rest | Interval 3
+10:31  IT SAYS (riding 133 W, asked for 112 to 150 W, heart 135): Go. 212 to 240 watts.
+10:31  PICTURE 23.png: the interval is about to begin, 3 of 4, 5 s apart
+10:36  PICTURE 24.png: the interval is about to begin, 4 of 4, 5 s apart
+10:41  ON SCREEN NOW (new): On target
+11:11  PICTURE 25.png: working, on target
+11:11  I TAP: Pause
+11:11  ON SCREEN NOW (new): Paused for 0:00 | [Resume or just pedal] | [Hold 1 second to finish Then save it or discard it]
+11:11  IT SAYS (riding 226 W, asked for 212 to 240 W, heart 177): Paused.
+11:12  GONE: On target
+11:15  PICTURE 26.png: paused in the interval
+11:16  ON SCREEN NOW (new): --
+11:35  I TAP: Resume
+11:35  ON SCREEN NOW (new): ± | Rest | [Pause Pause to finish]
+11:35  IT SAYS (riding 1 W, asked for 212 to 240 W, heart 108): Back on. Build to 212 watts.
+11:36  ON SCREEN NOW (new): Push +211 W
+11:38  GONE: --
+11:38  PICTURE 27.png: just after Resume
+11:45  ON SCREEN NOW (new): On target
+11:50  MEANWHILE: the pedals drop out
+11:54  ON SCREEN NOW (new): -- | --
+11:55  ON SCREEN NOW (new): lost | pedals lost | Feel 6–7 of 10 | 1 of 5
+11:55  IT SAYS (riding unknown W, asked for 212 to 240 W, heart 148): Keep riding, power lost. Go by feel: 6 to 7 out of 10.
+12:12  PICTURE 28.png: no power for 22 seconds, in the interval
+12:12  MEANWHILE: the pedals are back
+12:13  ON SCREEN NOW (new): [Overview]
+12:13  IT SAYS (riding 208 W, asked for 212 to 240 W, heart 169): Power back.
+12:14  ON SCREEN NOW (new): Push +12 W
+12:18  ON SCREEN NOW (new): On target
+12:18  GONE AGAIN: "Push +12 W" after 4 s
+12:22  MEANWHILE: I overcook it: about 35 watts too much
+12:25  IT SAYS (riding 253 W, asked for 212 to 240 W, heart 176): Halfway, 90 seconds left.
+12:27  ON SCREEN NOW (new): Ease -4 W
+12:28  ON SCREEN NOW (new): Ease -9 W
+12:28  GONE AGAIN: "Ease -4 W" after 1 s
+12:29  ON SCREEN NOW (new): Ease -13 W
+12:29  GONE AGAIN: "Ease -9 W" after 1 s
+12:42  IT SAYS (riding 264 W, asked for 212 to 240 W, heart 183): Ease under 240 watts.
+12:44  PICTURE 29.png: over the target, the coach has just said so
+12:50  ON SCREEN NOW (new): On target
+13:45  IT SAYS (riding 223 W, asked for 212 to 240 W, heart 188): Rest in 10 seconds. You get 3 minutes.
+13:55  ON SCREEN NOW (new): Ease -116 W | Next: Interval 2 | 2 to max
+13:55  IT SAYS (riding 230 W, asked for 212 to 240 W, heart 188): Rest. Ease under 110 watts. That one averaged 220 watts, on target.
+13:57  ON SCREEN NOW (new): 3 to max
+13:57  GONE AGAIN: "2 to max" after 2 s
+13:58  ON SCREEN NOW (new): 4 to max
+13:58  GONE AGAIN: "3 to max" after 1 s
+14:00  GONE AGAIN: "4 to max" after 2 s
+14:04  ON SCREEN NOW (new): On target
+14:04  PICTURE 30.png: resting
+14:39  ON SCREEN NOW (new): What do you wish you could see or hear from me right now? | [Tap to answer]
+14:39  IT SAYS (riding 94 W, asked for under 110 W, heart 128): What do you wish you could see or hear from me right now?
+15:01  GONE: What do you wish you could see or hear from me right now? | [Tap to answer]
+16:45  IT SAYS (riding 99 W, asked for under 110 W, heart 114): Interval 2 of 5 in 10 seconds. Then 212 to 240 watts, for 3 minutes.
+16:55  ON SCREEN NOW (new): Push +118 W | Next: Rest
+16:55  IT SAYS (riding 91 W, asked for under 110 W, heart 114): Go. 212 to 240 watts.
+17:04  ON SCREEN NOW (new): On target
+17:15  PICTURE 31.png: the second interval
+17:15  I TAP: Pause
+17:15  ON SCREEN NOW (new): Paused for 0:00 | [Resume or just pedal] | [Hold 1 second to finish Then save it or discard it]
+17:15  IT SAYS (riding 222 W, asked for 212 to 240 W, heart 153): Paused.
+17:16  GONE: Rest
+17:16  GONE: On target
+17:18  I HOLD: the button to finish, for just over a second
+17:19  IT SAYS: Ride done. Moderate ride. Check the numbers on screen.
+17:19  ON SCREEN NOW: Stopped | 5 × 3 min VO2 | 16:15 riding time | 140 W avg power | 137 bpm avg heart rate | 16 load | [Save ride] | [Resume] | [Discard] | [How it went] | [Copy report]
+17:23  PICTURE 32.png: the ride is over
+17:23  I TAP: Save ride
+17:23  ON SCREEN NOW: [All apps] | [Menu] | Workout | [Change] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+] | [Efforts at 212–240 W From a guess: FTP 200 W] | [Start ride]
+17:25  ON SCREEN NOW (new): 16:15 ride saved. | [See it]
+17:27  PICTURE 33.png: after Save ride
+
+ROOM ON THE SCREEN
+01.png (the page as it opens): 46% of the window is empty.
+  13.3%  button Set up my bike Put on your heart rate strap and spin the cra, letters 16 px
+  11.9%  button Talk with the coach Ask it anything out loud as you ride, wi, letters 16 px
+   9.9%  button Show me a ride Try it now: a guided ride of about 2 minutes , letters 16 px
+   4.2%  A demo ride runs on made-up sensor data. It is not saved to , letters 13 px
+   2.8%  What would you like to do?, letters 20 px
+   2.1%  Rides beside you. Speaks when it counts., letters 13 px
+   1.9%  Bike coach, letters 26 px
+   0.2%  the drawing
+     0%  the drawing
+
+02.png (getting ready): 50% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START WITHOUT SENSORS clock and voice cues only, not saved, letters 17 px
+   7.7%  button Heart rate strap Not connected Strap on, pads wet, then tap, letters 16 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Power pedals Not connected, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.9%  Bike coach, letters 26 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+     0%  the drawing
+
+03.png (choosing a workout): 28% of the window is empty.
+  12.5%  button 2 × 12 min sweet spot 49 min · load 47 top Z4, hard Two 12-m, letters 16 px
+  12.5%  button 3 × 8 min threshold 52 min · load 55 top Z4, hard Three 8-mi, letters 16 px
+  12.5%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  12.5%  button 10 × 30 s anaerobic 30 min · load 28 top Z6, very hard · 5 m, letters 16 px
+  11.6%  button 20 min tempo 40 min · load 34 top Z3, moderate One steady 20, letters 16 px
+  10.2%  button START WITHOUT SENSORS clock and voice cues only, not saved, letters 17 px
+   0.9%  button Done, letters 15 px
+
+04.png (the menu): 96% of the window is empty.
+   2.3%  Past rides, letters 18 px
+   2.3%  Your power, letters 18 px
+   2.3%  Settings, letters 18 px
+   2.3%  Demo, letters 18 px
+   2.3%  Send feedback, letters 18 px
+   2.3%  Why Domestique, letters 18 px
+   2.3%  Build & test, letters 18 px
+   0.5%  Menu, letters 24 px
+
+05.png (Settings): 91% of the window is empty.
+   6.3%  The heart rate you can hold for about an hour, from a test o, letters 13 px
+   4.2%  Saved on this phone as soon as you leave the box, like every, letters 13 px
+   2.1%  Add your weight to see watts per kilo., letters 13 px
+   0.8%  Settings, letters 24 px
+
+06.png (both sensors on): 46% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START RIDE, letters 24 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Heart rate strap 88 bpm, letters 16 px
+   6.5%  button Power pedals 0 W, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.9%  Bike coach, letters 26 px
+   1.9%  button Zero the pedals, letters 16 px
+   1.5%  Unclip, hold the cranks still, tap, letters 14 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+     0%  the drawing
+
+07.png (riding on target, the first view): 9% of the window is empty.
+  69.5%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.9%  button Trainer, letters 19 px
+   1.9%  button Road, letters 19 px
+   1.9%  button Not now, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+08.png (the next view, riding on target): 29% of the window is empty.
+  33.1%  the drawing
+  12.2%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   7.8%  the drawing
+   1.8%  button POWER, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+09.png (the next view, riding on target): 30% of the window is empty.
+  32.9%  the drawing
+  12.2%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   7.8%  the drawing
+   1.8%  button HEART RATE, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+10.png (the next view, riding on target): 28% of the window is empty.
+  55.8%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button DIAL, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+11.png (the next view, riding on target): 42% of the window is empty.
+    46%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button LOOP, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+12.png (the next view, riding on target): 30% of the window is empty.
+  15.6%  the drawing
+  14.9%  Warm-up now · 8:00 left ON TARGET SO FAR 127 W Z2 133 bpm Z2, letters 16 px
+   8.8%  button Pause Pause to finish, letters 19 px
+   6.1%  Interval 1 of 5 · 3 min at 212–240 W, letters 21 px
+   5.3%  Interval 1 of 5 3:00 target Z5 VO2 max, 212–240 W, letters 16 px
+   5.3%  Rest 3:00 target Z1 Recovery, under 110 W, letters 16 px
+   5.3%  Interval 2 of 5 3:00 target Z5 VO2 max, 212–240 W, letters 16 px
+     5%  Rest 3:00 target Z1 Recovery, under 110 W, letters 16 px
+   4.1%  target you zones (the one you're in is lit) FTP 200 W 1 2 3 , letters 12 px
+   3.4%  STILL TO COME, letters 13 px
+   2.3%  Build to 112–150 W, letters 26 px
+   1.8%  button WORKOUT, letters 13 px
+   0.7%  button How am I doing?
+   0.3%  133, letters 20 px
+
+13.png (the next view, riding on target): 81% of the window is empty.
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button DATA, letters 13 px
+   1.8%  WORKOUT, letters 12 px
+   1.8%  POWER, letters 12 px
+   1.8%  HEART RATE, letters 12 px
+   1.8%  CADENCE AND SPEED, letters 12 px
+   0.7%  button How am I doing?
+
+14.png (after I tapped ±): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   5.6%  button 112–150 W Opens from your big number, too, letters 16 px
+   1.9%  button −2 W, letters 20 px
+   1.9%  button +2 W, letters 20 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+15.png (just after I asked the coach how long is left, 1 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+16.png (just after I asked the coach how long is left, 2 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+17.png (just after I asked the coach how long is left, 3 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+18.png (after I told the coach to stop talking): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+19.png (the strap has been silent for 22 seconds): 9% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   0.9%  button How am I doing?, letters 13 px
+
+20.png (under the target, the coach has just said so): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+21.png (the interval is about to begin, 1 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+22.png (the interval is about to begin, 2 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+23.png (the interval is about to begin, 3 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+24.png (the interval is about to begin, 4 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+25.png (working, on target): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+26.png (paused in the interval): 7% of the window is empty.
+  68.5%  the drawing
+   8.3%  Paused for 0:03, letters 32 px
+   4.4%  button Resume or just pedal, letters 23 px
+   4.4%  button Hold 1 second to finish Then save it or discard it, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   1.6%  Paused, letters 40 px
+   0.9%  button How am I doing?, letters 13 px
+
+27.png (just after Resume): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+28.png (no power for 22 seconds, in the interval): 9% of the window is empty.
+  77.4%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   0.9%  button How am I doing?, letters 13 px
+
+29.png (over the target, the coach has just said so): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+30.png (resting): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+31.png (the second interval): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+32.png (the ride is over): 28% of the window is empty.
+  27.1%  the drawing
+  14.4%  16:15 riding time, letters 16 px
+    12%  16:15, letters 111 px
+   8.6%  button Save ride, letters 22 px
+   3.1%  5 × 3 min VO2, letters 20 px
+   3.1%  button Resume, letters 16 px
+   3.1%  button Discard, letters 16 px
+   3.1%  button How it went, letters 16 px
+   3.1%  button Copy report, letters 16 px
+   1.9%  140 W avg power, letters 16 px
+   1.9%  137 bpm avg heart rate, letters 16 px
+   1.9%  16 load, letters 16 px
+   1.2%  140 W, letters 24 px
+   1.2%  137 bpm, letters 24 px
+
+33.png (after Save ride): 41% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START RIDE, letters 24 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Heart rate strap 126 bpm, letters 16 px
+   6.5%  button Power pedals 2 W, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.9%  Bike coach, letters 26 px
+   1.9%  button Zero the pedals, letters 16 px
+   1.5%  Unclip, hold the cranks still, tap, letters 14 px
+   1.3%  button See it, letters 16 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.8%  16:15 ride saved., letters 16 px

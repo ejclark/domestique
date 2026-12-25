@@ -1,7 +1,7 @@
 /**
  * The step's target and its two buttons, −2 and +2, open from a tap on your number and tuck away again (Eric, Dec 22:
  * changing the effort on the fly is "a very useful mechanic, but the bottom of the screen is also feeling very
- * overloaded"). They open right above the Pause button, over the drawing, so nothing on the screen moves; they show
+ * overloaded"). They open right above the Pause button (paused, above the sign on it), over the drawing, so nothing on the screen moves; they show
  * for a few seconds as a ride starts, so a rider sees them once without looking for them.
  */
 
@@ -25,12 +25,12 @@ export function onNumber(el) {
 }
 
 /**
- * @param {{ride: HTMLElement, bar: HTMLElement, btn: HTMLElement, controls: HTMLElement, isRiding: () => boolean, body?: HTMLElement, set?: typeof setTimeout, clear?: typeof clearTimeout, height?: () => number}} o
+ * @param {{ride: HTMLElement, bar: HTMLElement, btn: HTMLElement, foot: () => HTMLElement, isRiding: () => boolean, body?: HTMLElement, set?: typeof setTimeout, clear?: typeof clearTimeout, height?: () => number}} o
  *   ride: where the drawings are; bar: the target and its buttons; btn: the same tap for a keyboard or a screen reader;
- *   controls: the ride bar it stands on
- * @returns {{open: () => void, close: () => void}}
+ *   foot: what it stands on: the ride bar, or the sign on it while paused
+ * @returns {{open: () => void, close: () => void, settle: () => void}} settle: the foot changed under it
  */
-export function setupEffortPop({ ride, bar, btn, controls, isRiding, body = document.body, set = setTimeout, clear = clearTimeout, height = () => innerHeight }) {
+export function setupEffortPop({ ride, bar, btn, foot, isRiding, body = document.body, set = setTimeout, clear = clearTimeout, height = () => innerHeight }) {
   let timer = null;
   const isOpen = () => body.dataset.effort === 'open';
   const close = () => {
@@ -42,8 +42,9 @@ export function setupEffortPop({ ride, bar, btn, controls, isRiding, body = docu
     clear(timer);
     timer = set(close, OPEN_MS);
   };
+  const stand = () => bar.style.setProperty('--over', `${Math.round(height() - foot().getBoundingClientRect().top + 8)}px`);
   const open = () => {
-    bar.style.setProperty('--over', `${Math.round(height() - controls.getBoundingClientRect().top + 8)}px`);
+    stand();
     body.dataset.effort = 'open';
     btn.setAttribute('aria-expanded', 'true');
     wait();
@@ -55,5 +56,5 @@ export function setupEffortPop({ ride, bar, btn, controls, isRiding, body = docu
   btn.addEventListener('click', () => (isOpen() ? close() : open()));
   for (const type of ['pointerdown', 'pointerup', 'keydown', 'focusin']) bar.addEventListener(type, () => { if (isOpen()) wait(); });
   close();
-  return { open, close };
+  return { open, close, settle: () => { if (isOpen()) stand(); } };
 }

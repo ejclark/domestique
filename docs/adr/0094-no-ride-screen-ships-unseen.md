@@ -1,0 +1,33 @@
+# 0094 No ride screen or spoken line ships that no critic has looked at
+
+- Status: accepted (the owner asked for critics on the ride like those on the lifting page, running by themselves)
+- Date: 2026-12-25
+- Structural: test method (three readers on the ride page before a push), workflow (the gate of 0083 now holds `ride.html` too)
+- Extends: 0083 (receipt, plain-code gate), 0058 (each ride feature brings its own check)
+
+## Context
+The ride page passed every check, and two real rides turned up 34 things. Our readers, as they were, found 7 to 9 of them. The rider meets states that no
+single picture shows: a sensor that drops out, a pause, a line said at the wrong second. Structure came out as small remarks beside six other questions.
+
+## Decision
+- **`ride.html` is judged at every push**, by the same gate and the same ledger. The walk rides through every state a real ride passes (`tools/critic/ride-walk.mjs`).
+- **Three readers**: the ride lived through (looks), what stands where and for how long (bones), and the coach's words alone over five rides (talk).
+- **Only the reader whose material changed reads again.** Words alone: one, about 100,000 tokens. A screen: one, about 190,000. Every fourth change, or `--full`: all three, about 430,000.
+- **A reader settles only what it can see.** A point about the talk goes back to the talk reader, or stands. A reader of pictures had called one gone because it
+  stood in a ride it never read.
+- **Two walks are the same when their phrases are**, live numbers left out (`alike`), because the ride's clock never falls twice on the same half second.
+- **What the critics changed for good**: the coach says one thing at a time and nothing while all is well; a pause, a lost sensor and a target look the same on every view.
+  When the coached sensor is lost, what to ride by stands where the target stood.
+
+## Options weighed
+- By hand, as before: nobody ran it.
+- One reader with ten questions: cheaper, and structure drowned in it. Kept apart, it found as many of the exam's finds as the reader of the ride did.
+- A walk per view, by heart rate, at night: more pictures for the same reader, who then looks at each for less long. The layout test and the page audit hold those.
+- Judging only files a rider sees: the gate can't tell which file that is; the walk can.
+
+## Consequences
+- A ride change that shows costs 100,000 to 430,000 tokens and about three minutes. Batch small ones; don't loosen the gate.
+- Most of the gain is on finds the tuner had read; on the hidden ones it is small (3 and 2 of 11 before, 4 and 4 after). Half of what the owner found, neither run did.
+- Not walked: coached by heart rate, night colours, the Lab, a laptop. Their words are read by the talk reader (one ride by heart rate), their looks by plain code only.
+- Points the critics raise that belong to somebody else's files get an answer that says so; they come back in the next whole reading.
+- Look again on Jan 14, with 0083: the next real rides' finds go in with `critic.mjs missed ... --page ride.html`.

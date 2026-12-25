@@ -18,6 +18,7 @@
  * - start / settings: ride.html's own markup for those parts, with the
  *   preflight rows and workout cards filled in as their modules word them.
  */
+import { freeStartLine } from '../../src/bookends.js';
 import { readFileSync } from 'node:fs';
 import { installFakeDom, memoryStorage } from '../replay/fake-dom.mjs';
 import { Rider } from '../replay/riders.mjs';
@@ -26,7 +27,6 @@ import { Director } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
 import { PLANS, planSec } from '../../src/plan.js';
 import { closingLine } from '../../src/bookends.js';
-import { minuteCue } from '../../src/cue.js';
 import { RideStats } from '../../src/metrics.js';
 import { renderInstructions } from '../../src/instructions.js';
 import { watchItems, watchText, lossLine, fallbackTarget, recentAvg, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
@@ -132,7 +132,7 @@ export function liveScreen(o) {
     coach.anchors = { hr: p.maxHr, power: p.ftp, lthr: p.lthr };
     const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
     workout.strip = null; // a canvas: nothing a text prompt can show, and drawing it on the fake DOM is most of the run time
-    if (!workout.start(coach, vt, false, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
+    if (!workout.start(coach, vt, false, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
     const stats = new RideStats();
     const trace = new TraceView(null); // drawn only on the last second; earlier ones just count history and zone time
     let live = null;
@@ -191,7 +191,6 @@ export function liveScreen(o) {
       phase = u.phase;
       workout.tick({ now: vt, live, phase });
       if (u.cue) say(u.cue, 'nudge');
-      if ((!workout.plan || workout.plan.done) && sec % 60 === 0) { const line = minuteCue(live, coach, fallback); if (say(line, 'info')) coach.told(line); }
       // the spotlight speaks as the app's does (spotlight.js showSpotlight): a near-max line, drift, balance
       const vNow = mode === 'hr' ? live.hr : live.watts;
       const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked });

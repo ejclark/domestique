@@ -7,9 +7,9 @@ body[data-riding='true'] .ride > .talk-bar { flex: 0 0 var(--strip); }
 body:not([data-riding='true']) .talk-bar, .ride > .talk-bar[data-strip='quiet'] { display: none; }
 /* the room to spare goes above it, so it stands on the button's own gap whatever the view does with that one's margin */
 body[data-riding='true'][data-view='focus'] .ride > .talk-bar { margin-top: auto; }
-body[data-riding='true'][data-view] .ride > .talk-bar:not([data-strip='quiet']) + .controls { margin-top: var(--strip-gap); }
+body[data-riding='true'][data-view] .ride > .talk-bar:not([data-strip='quiet']) ~ .controls { margin-top: var(--strip-gap); }
 /* a short Workout or Data (no plan, a ride just begun) leaves room under its last line: it goes above the foot, so Pause stands where it does elsewhere */
-body[data-riding='true'][data-view='all'] .ride > .talk-bar, body[data-riding='true'][data-view='all'] .ride > .talk-bar[data-strip='quiet'] + .controls { margin-top: auto; }
+body[data-riding='true'][data-view='all'] .ride > .talk-bar, body[data-riding='true'][data-view='all'] .ride > .talk-bar[data-strip='quiet'] ~ .controls { margin-top: auto; }
 /* views that scroll keep it at the foot, on top of the button that is kept there too (ride-bar.css) */
 body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 5; position: sticky; bottom: 84px; z-index: 2; }
 .talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;
@@ -17,7 +17,9 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-said { box-sizing: border-box; height: var(--strip); margin: 0; padding: 0 12px; align-content: center; overflow: hidden; font-size: 16px; line-height: 1.2; font-weight: 700;
   color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
 .talk-said[data-long='true'] { font-size: 14px; line-height: 1.15; }
-.talk-canned { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.talk-canned { display: grid; grid-auto-flow: column; grid-template-columns: 72px; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+/* what the answers answer, in the same row, so the strip is no taller and nothing above it moves */
+.talk-of { align-self: center; max-height: var(--strip); overflow: hidden; font-size: 14px; line-height: 1.15; font-weight: 700; color: var(--text); }
 .talk-bar .talk-canned button { font-size: 19px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 .talk-bar .talk-answer { background: var(--mark-cyan); color: var(--panel-solid); border: 0; font-weight: 800; }
 /* one thing at a time: a line, a question with its answer button, or the answers */

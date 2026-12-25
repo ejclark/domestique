@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
-import { changed, closest, glances, modeFor, readAnswer, sawTheControl, tally } from '../tools/critic/critic.mjs';
-import { glancePrompt, LOOKS, looksPrompt, recheckPrompt } from '../tools/critic/looks.mjs';
+import { alike, changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
 
@@ -172,4 +172,53 @@ test('the planted picture never shows up in what the readers read', () => {
 
 test('his finds are scored by kind, never as one number', () => {
   assert.deepEqual(tally([{ kind: 'words', caught: true }, { kind: 'words', caught: false }, { kind: 'timing', caught: false }]), [{ kind: 'words', caught: 1, of: 2 }, { kind: 'timing', caught: 0, of: 1 }]);
+});
+
+test('the ride page: a change of words alone needs no reader of pictures, a change of drawing alone none of words', () => {
+  const pic = (look) => [{ who: 'PICTURE', what: '01.png', look }];
+  const was = signature(pic('a'), 'x', 'Go.');
+  assert.deepEqual(needed(signature(pic('a'), 'y', 'Go. Now.'), was, true), ['talk']);
+  assert.deepEqual(needed(signature(pic('b'), 'y', 'Go.'), was, true), ['recheck']);
+  assert.deepEqual(needed(signature(pic('a'), 'y', 'Go.'), was, false), ['recheck'], 'the same drawing with other words on it');
+  assert.deepEqual(needed(signature(pic('b'), 'y', 'Stop.'), was, false), ['recheck', 'talk']);
+  assert.deepEqual(needed(signature(pic('b'), 'y'), signature(pic('a'), 'x'), false), ['recheck'], 'the lifting page has no talk of its own');
+  const rows = [{ id: 'K-1', page: 'p', kind: 'full', ...was }];
+  const mode = (sig, seen) => modeFor(rows, 'p', sig, false, () => seen).kind;
+  assert.equal(mode({ ...was, walk: 'later' }, true), 'same', 'free, though no two walks fall on the same half second');
+  assert.equal(mode({ ...was, walk: 'later' }, false), 'recheck');
+  assert.equal(mode({ ...was, talk: 'other' }, true), 'recheck', 'another ride than the one walked says something new');
+});
+
+test('two walks of the same ride show the same: clocks and live watts aside, and whatever only flashed by in one of them', () => {
+  const walk = (left, watts, target, more = '') => `0:10  ON SCREEN NOW: Interval 1 | ${target} | ${left} left | ${watts} W\n${more}`;
+  const was = walk('2:58', 224, '212–240 W');
+  assert.equal(alike(was, walk('2:56', 219, '212–240 W')), true);
+  assert.equal(alike(was, walk('2:58', 224, '190–210 W')), false, 'another target');
+  assert.equal(alike(walk('2:58', 90, 'under 110 W'), walk('2:58', 90, 'under 190 W')), false, 'another ceiling');
+  assert.equal(signature([], '', 'Go.\n\n(The end. The code is ZAVF.)\n').talk, signature([], '', 'Go.\n\n(The end. The code is QWER.)\n').talk, 'the code at the end is new each time and says nothing');
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W').replace('Interval 1', 'Rest')), false, 'a word that went');
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride\n0:12  GONE AGAIN: "Start ride" after 1.3 s')), true);
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride')), false, 'one that stayed');
+});
+
+test('a point about the talk is settled by who reads the talk, and stands when nobody does', () => {
+  const stops = [{ n: 1, by: 'bones', moment: 'the end' }, { n: 2, by: 'talk', moment: 'ride 3' }, { n: 3, moment: 'TALK, ride 1' }];
+  const n = (l) => l.map((s) => s.n);
+  const both = settles(stops, ['recheck', 'talk']);
+  assert.deepEqual([n(both.recheck), n(both.talk), n(both.stand)], [[1], [2, 3], []]);
+  assert.deepEqual(n(settles(stops, ['recheck']).stand), [2, 3], 'never gone because nobody looked');
+  assert.match(talkPrompt({ dir: '/d', out: '/o', before: [{ n: 2, moment: 'ride 3', what: 'costs $& all' }] }), /2\. ride 3: costs \$& all[\s\S]*Write a JSON object[\s\S]*"before": \{"2"/);
+  assert.ok(!talkPrompt({ dir: '/d', out: '/o' }).includes('"before"'));
+});
+
+test('the structure reader gets each place once, and not the pictures where only a number moved', () => {
+  const p = (what, why) => ({ who: 'PICTURE', what, why });
+  assert.deepEqual(stills([p('1', 'getting ready'), p('2', 'about to begin, 1 of 3, 5 s apart'), p('3', 'about to begin, 2 of 3, 5 s apart'), p('4', 'over the target, just said'), p('5', 'resting')]), ['1', '2', '5']);
+  assert.match(bonesPrompt({ dir: '/d', pictures: ['01.png'], out: '/o', ship: true }), /structure only[\s\S]*01\.png/);
+});
+
+test('the gate says which page to run, so the lifting page is not judged by mistake', () => {
+  const s = site({ rows: [judged], files: { 'ride.html': '<p>ride</p>' }, pages: { 'ride.html': { judged: 'every push', walk: 'ride' } } });
+  assert.match(reasons(s.root)[0], /no critic has looked at this version of ride\.html.*critic\.mjs --page ride\.html/);
+  s.done();
 });

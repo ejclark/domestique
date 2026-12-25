@@ -86,7 +86,7 @@ export async function layout({ chrome = findChrome(), pages } = {}) {
         if (typeof path === 'object') {
           let problems;
           try { problems = await appView(p, local.url, path); } catch (e) {
-            if (!/NetworkError/.test(e.message)) throw e; // the web font didn't arrive (Dec 25, one run in five): once more on a new page, or the text would be measured in another font
+            if (!/NetworkError|app boot/.test(e.message)) throw e; // the web font didn't arrive (Dec 25, one run in five), or its sheet never answered and the page waits for it: once more on a new page, or the text would be measured in another font. A page that can't start fails again
             await p.close();
             problems = await appView((p = await open()), local.url, path);
           }
