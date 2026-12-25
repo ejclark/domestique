@@ -20,6 +20,10 @@ owner still finds himself makes the critics better.
 
 Cost: whole reading about 260k tokens, recheck about 150k, every fourth change a whole one again.
 
+## A new or changed screen
+Before you draw it: `docs/best-apps.md`, how the best apps handle that moment, with one question a gap for a cold reader.
+It stands beside the looks, not in them: a look changes only after it is scored.
+
 ## When the owner finds something
 `critic.mjs missed "<his find, reworded: this repo is public>" --kind words`, with `--caught` when the last receipt's
 findings already had it. `critic.mjs score` gives it by kind. Three missed of one kind: change ONE look in
