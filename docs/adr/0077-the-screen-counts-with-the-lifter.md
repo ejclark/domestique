@@ -22,6 +22,13 @@ long to scroll and wordy, at the moment it is needed most.
 - **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
   taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
   saved with no reps left noted, never with a made-up number.
+- **A dozen words at most on a set or rest screen**, numbers and button labels aside; in a rest, three steps of at most five
+  words beside the figure while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
+  of weight, is drawn as the dumbbells (`load-ui.js`), not told.
+- **A rest has two sides, one tag each: Next and Rest.** Nothing about finished lifts.
+- **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
+  noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
+- `tools/e2e/lift-screens.mjs` opens every kind of moment at seven sizes and fails on a word too many, cut off or covered.
 
 ## Consequences
 - Each thing is on the screen once: `next-pics`, the arms-out line and the repeated cue are gone.
