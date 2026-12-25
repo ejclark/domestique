@@ -102,6 +102,7 @@ export class Buddy {
     this.calm = false; // something hurt, or they felt unwell: no more push today (drill.js)
     this.mode = 'lift'; // then 'wrap', then 'off'
     this.asked = 0;
+    this.rests = 0;
     this.openers = 0;
     this.last = { heard: '', said: '', saidIsNewer: false };
     this.answer = null; // { text, set }: the coach's last answer, up to be read until the next answer or the next set (view)
@@ -188,7 +189,8 @@ export class Buddy {
       const gate = first || Boolean(dial);
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
-      this.rest = { at: t, sec, gate, dial, ex: next.ex, headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && sec >= LONG_REST ? t + BREATH_MS : null };
+      this.rest = { at: t, sec, gate, dial, ex: next.ex, headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: null }; // no question after each set: silence means it went to plan (ADR 0077)
+      if (this.rest.work && this.rest.long) this.rests += 1;
       this.queue = [];
       this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true) }));
       this.rushed(step, t);
@@ -236,6 +238,7 @@ export class Buddy {
     this.quick = true;
     this.confirm = () => { this.wantReps = false; this.reply('Got it.'); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
+    this.quickBy = t + 2 * BREATH_MS;
     this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.wantReps });
   }
 
@@ -558,21 +561,20 @@ export class Buddy {
   start(t) {
     const r = this.rest;
     if (!r || this.hush || this.paused || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
+    if (this.quick && t >= this.quickBy && t - this.wordsAt > 3000) { // no answer: the count stands, and a number is what was left again
+      this.quick = this.wantReps = false;
+      this.confirm = null;
+    }
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
-      if (this.quick) { // no answer: the count stands, and a number is what was left again
-        this.quick = this.wantReps = false;
-        this.confirm = null;
-      }
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
-      r.askedAt = t;
       if (this.session.pending === null && !two) return; // already told us
       const text = W.howLine(this.asked, two);
       this.asked += 1;
       this.queue.push({ kind: 'ask', line: () => text, ok: () => this.session.phase !== 'set' });
       this.remember('', text);
-    } else if (r.askedAt && !r.opened && !r.last && !r.talked && !this.named && // called by name, it speaks only when it has to
-      t - r.askedAt > OPENER_MS && this.asked % 2 === 0 && this.openers < W.OPENERS.length && this.session.view(t).restLeftSec > 25) {
+    } else if (r.work && r.long && !r.opened && !r.last && !r.talked && !this.named && // called by name, it speaks only when it has to
+      t - r.at > BREATH_MS + OPENER_MS && this.rests % 2 === 0 && this.openers < W.OPENERS.length && this.session.view(t).restLeftSec > 25) {
       r.opened = true;
       const text = W.OPENERS[this.openers];
       this.openers += 1;
@@ -594,7 +596,7 @@ export class Buddy {
     }
     if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
     if (this.session.phase === 'set' && this.answer && this.answer.set !== this.session.i) this.answer = null; // the next set began
-    if (this.answer?.nudge && this.answer.set !== null && this.session.phase !== 'set') this.answer = null; // the set it was about is over
+    if (this.answer && this.answer.set !== null && this.session.phase !== 'set') this.answer = null; // said during a set, and that set is over
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks)) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
     this.start(t);
@@ -714,6 +716,7 @@ export class Buddy {
       saidIsNewer: this.last.saidIsNewer,
       answer: this.answer?.text ?? '',
       asked: this.answer?.asked ?? '',
+      nudge: Boolean(this.answer?.nudge), // not an answer: how to say the word that is due
       calm: this.calm,
       named: this.named,
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',

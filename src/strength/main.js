@@ -17,7 +17,7 @@ import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
+import { speechFor, effortText, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec } from './count.js';
 import { Pace, planSec } from './pace.js';
 import { holdLine } from './hold-line.js';
@@ -32,7 +32,7 @@ import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
-import { setupBuddy, pickLine, waitLine } from './buddy-ui.js';
+import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
@@ -533,6 +533,11 @@ function flashGo(now) {
 }
 const goOff = () => { $('go').hidden = true; };
 
+/** Silence means the set went to plan (ADR 0077), so in a rest the question only opens when they tap that line; after the last set it is asked. */
+const askUp = (v, b) => v.phase !== 'rest' || (run.open === run.session.i && !b?.waiting);
+/** The set just done, as it stands if they say nothing: "13 reps, 2 to 3 left". '' when there is nothing to say about it. */
+const effortOf = (v) => (v.phase === 'rest' && v.asking && v.asking.ex === v.step.ex && v.step.rir ? effortText(v.asking.reps, v.step.rir) : '');
+
 function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
@@ -549,6 +554,7 @@ function draw() {
   const stills = run.look ?? (fresh && (v.phase !== 'ready' || run.buddy) ? lift.ex : null);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.stills = String(Boolean(stills));
+  $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   drawStills($('stills'), stills);
   drawCount(c, v.phase === 'set' && !run.demo && !stills);
@@ -612,32 +618,36 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  const ahead = vm.screen === 'rest' && (!vm.ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
+  const b = run.buddy ? buddy.view() : null;
+  const ask = askUp(v, b) ? vm.ask : null;
+  const ahead = vm.screen === 'rest' && (!ask || wide() || Boolean(stills)); // a lift to set up is in the picture from the first second
   figure(stills ? null : isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen === 'rest') {
-    const b = run.buddy ? buddy.view() : null;
-    $('clock').textContent = b?.paused ? 'Paused' : b?.waiting ? (b.gate ? 'Ready?' : 'Waiting') : vm.clock; // a clock that stands still at 0:10 reads as one that runs
-    $('live').dataset.held = String(Boolean(b?.paused || b?.waiting));
+    const held = b ? heldWord(b) : '';
+    $('clock').textContent = held || vm.clock;
+    $('live').dataset.held = String(Boolean(held));
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     drawRest($('rest-line'), v);
-    $('why-rest').textContent = vm.ask ? '' : vm.why;
+    $('why-rest').textContent = ask ? '' : vm.why;
     drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
-    const said = b?.answer ?? '';
+    const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
     $('skip').textContent = b?.gate ? "I'm ready" : 'Skip rest';
     $('skip').classList.toggle('st-go', Boolean(b?.gate));
   }
-  $('ask').hidden = !vm.ask;
-  if (vm.ask) {
-    $('question').textContent = vm.ask.question;
-    $('hint').textContent = vm.ask.hint;
-    $('logged').textContent = vm.ask.logged;
+  $('set-was').textContent = run.demo || ask || b?.waiting ? '' : effortOf(v);
+  $('set-was').hidden = !$('set-was').textContent;
+  $('ask').hidden = !ask;
+  if (ask) {
+    $('question').textContent = ask.question;
+    $('hint').textContent = ask.hint;
+    $('logged').textContent = ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);
     $('fix-weight').hidden = load.word === 'bodyweight'; // nothing to make lighter or heavier
@@ -646,7 +656,7 @@ function draw() {
     $('log-unit').textContent = load.word ? '' : 'lb';
     if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
     if (!$('rir-row').childElementCount) {
-      $('rir-row').replaceChildren(...vm.ask.options.map((o, n) => {
+      $('rir-row').replaceChildren(...ask.options.map((o, n) => {
         const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });
         b.addEventListener('click', () => answer(n));
         return b;
@@ -691,13 +701,13 @@ let dropAt = 0;
 let dropEx = null;
 
 function drawLiftCtl(v) {
-  const show = !run.demo && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking); // one question at a time: they are back once the reps left are answered
+  const show = !run.demo && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking && run.open === run.session.i); // one question at a time: they are back once it is answered
   $('lift-ctl').hidden = !show;
   if (dropAt && (Date.now() - dropAt >= FINISH_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
   const ex = liftNow(v)?.ex;
   $('how').textContent = $('live').dataset.stills === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
-  $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Undo';
+  $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
 }
 
 function wireLiftCtl() {
@@ -711,6 +721,7 @@ function wireLiftCtl() {
     how();
   });
   $('stills').addEventListener('click', () => (run?.look ? teachDo('show') : how()));
+  $('set-was').addEventListener('click', () => { if (run && settled()) { run.open = run.session.i; draw(); } });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
   $('drop').addEventListener('click', () => {

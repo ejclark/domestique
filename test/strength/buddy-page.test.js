@@ -63,7 +63,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(said[0], 'Day A.');
   assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Just talk', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Just talk, or say what any button says', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
@@ -83,10 +83,10 @@ test('the taps still work beside the voice, and the clock stands still for a lif
   await advance(12000);
   await say('done');
   await advance(40000);
-  assert.equal(text('wait'), 'Waiting for you. Say “ready” when you are set up.');
+  assert.deepEqual([text('clock'), text('wait')], ['Say “ready”', '']);
   assert.equal(text('skip'), "I'm ready");
   await say('two left');
-  assert.equal($('ask').hidden, true, 'the reps-left card is answered by voice');
+  assert.equal($('ask').hidden, true, 'nothing on the screen waits for an answer');
   await say('okay ready');
   assert.equal(text('exercise'), 'One-arm dumbbell row');
 });

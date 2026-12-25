@@ -88,6 +88,7 @@ async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
       if (plan[n]?.drift) await r.run(plan[n].drift);
       tap('done');
       await r.run(800);
+      if (seen('set-was')) tap('set-was'); // silence means as planned; this lifter says
       if (seen('ask')) { if (seen('undo')) look('undo'); $('rir-row').children[left].click(); }
       await r.run(700);
       if (plan[n]?.sleep) { r.sleep(plan[n].sleep); await r.run(1500); }

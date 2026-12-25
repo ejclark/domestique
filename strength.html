@@ -161,16 +161,18 @@
         <p id="hint" class="st-sub"></p>
         <p id="logged" class="st-logged"></p>
         <div class="st-fix">
-          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps done</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
           <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
         </div>
         <div id="set-check" class="st-set-check"></div>
       </div>
       <!-- The coach's last answer, to be read from the bench until the next one or the next set (buddy-ui.js); a tap says it again -->
       <button id="coach-said" class="st-said" type="button" hidden><span id="coach-said-text"></span><small>Tap to hear it again</small></button>
+      <!-- The set just done, taken as planned unless they say otherwise; a tap opens the question above -->
+      <button id="set-was" class="st-effort" type="button" hidden></button>
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
-      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
+      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Back to set</button><button id="more" type="button">More rest</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
     </section>

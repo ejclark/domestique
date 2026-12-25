@@ -55,6 +55,7 @@ async function byButtons(stopAt) {
       $('done').click();
       sets += 1;
       await r.run(900);
+      if (seen('set-was')) $('set-was').click();
       if (seen('ask')) $('rir-row').children[2]?.click();
       await r.run(900);
       if (seen('skip')) $('skip').click(); // the rests hold nothing that is saved

@@ -17,10 +17,15 @@ long to scroll and wordy, at the moment it is needed most.
 - **Two to four stills, one guideline of three to five words on each** (`teach.js`), while a new lift is set up. During the
   set only the figure. The coach's cues are those same words. Learned from the lifts already saved, or on the lifter's word;
   a long gap brings it back a level. The long version stays one tap away.
-- **In a rest, one place for what comes next and one for the last thing said.** No transcript.
+- **In a rest, one place for what comes next and one for the last thing said.** No transcript. A coach line goes when its
+  set is over. While the clock waits for the lifter it shows what it waits for, not a stopped number.
+- **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
+  taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
+  saved with no reps left noted, never with a made-up number.
 
 ## Consequences
 - Each thing is on the screen once: `next-pics`, the arms-out line and the repeated cue are gone.
 - The workout screen never scrolls and owns its right edge: `overflow: hidden` on the page while a set is open, because a
   desktop's scroll bar took its width off that side.
-- A lift needs a `TEACH` entry to get stills; one without keeps the old sheet, so lifts can be done one at a time.
+- The words and stills come from `teachingFor` (ADR 0078); a lift without them keeps the old sheet.
+- Fewer sets come with a number of reps left, so the rule for the next weight gets its evidence from reps and from what is said.

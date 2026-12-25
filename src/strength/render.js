@@ -266,14 +266,14 @@ export function liveView(v) {
     };
   }
   if (v.phase === 'rest' || v.phase === 'checkin') {
-    const ask = v.asking ? { question: 'Reps left in the tank?', options: RIR_OPTIONS, hint: RIR_HINT, logged: `Logged ${v.asking.name}: ${v.asking.reps} reps × ${weightText({ load: v.asking.load, weight: v.asking.weight })}`, answered: false } : null;
+    const ask = v.asking ? { question: 'How many more could you have done?', options: RIR_OPTIONS, hint: RIR_HINT, logged: `Logged ${v.asking.name}: ${v.asking.reps} reps × ${weightText({ load: v.asking.load, weight: v.asking.weight })}`, answered: false } : null;
     if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
       screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
       why: restWhy(v.restSec, { warm: s.kind === 'warmup', pair: Boolean(s.pair) }),
       next: `Next: ${nextSetText(n)}`,
-      ask, more: '+30 s', skip: 'Skip rest',
+      ask, more: 'More rest', skip: 'Skip rest',
       answered: !v.asking && s.kind === 'work' ? 'Thanks, logged.' : '',
     };
   }

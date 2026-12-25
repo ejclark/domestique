@@ -232,6 +232,10 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:25');
+  assert.equal($('ask').hidden, true, 'silence means it went to plan');
+  assert.equal(text('set-was'), 'Last set: 10 reps, 2 to 3 left');
+  advance(750);
+  $('set-was').click();
   assert.equal($('ask').hidden, false);
   assert.match(text('logged'), /Logged Split squat: 10 reps × 10 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
