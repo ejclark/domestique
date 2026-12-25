@@ -8,6 +8,7 @@
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
  *   lever   at -> { pivot: [x, y], roller: [x, y], plates?, gap? }  the leg attachment, across the bench at z 0; gap: how far each plate is off the middle
+ *   legs    { side } at -> { swing, ext, curl }                  the real kind of leg attachment, at the head end (../leg-piece.js); side: pounds on each horn
  *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
@@ -16,6 +17,7 @@ import * as T from '../vendor/three.js';
 import { COLOR } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { BENCH } from '../bench.js';
+import { makeLegPiece } from '../leg-piece.js';
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
 const solid = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
@@ -43,6 +45,7 @@ const MAKE = {
     return { g, put: ({ points, slack = 0.42 }) => { let long = 0; for (let i = 1; i < points.length; i++) long += len(sub(points[i], points[i - 1])); const r = 0.0085 * Math.min(1, Math.sqrt(slack / Math.max(long, 0.1))) + 0.002; rods.forEach((m, i) => { m.visible = i < points.length - 1; if (m.visible) m.userData.set(points[i], points[i + 1], r); }); ends.forEach((m, i) => { m.visible = i < points.length; if (m.visible) { m.position.set(...points[i]); m.scale.setScalar(r); } }); } };
   },
   plate: ({ at }) => { const g = new T.Group(), m = paint(0x1b2232, 0.6), rim = paint(COLOR.steel, 0.4, 0.6); const d = solid(new T.CylinderGeometry(0.225, 0.225, 0.034, 64), m), h = solid(new T.CylinderGeometry(0.05, 0.05, 0.036, 32), rim), lip = solid(new T.TorusGeometry(0.205, 0.012, 10, 64), paint(0x2a3550, 0.5)); lip.rotation.x = Math.PI / 2; lip.position.y = 0.0056; /* the flatter side up: the rim barely shows */ g.add(d, h, lip); g.position.set(at[0], 0.017, at[2]); return { g }; },
+  legs: ({ side = 10 }, stage) => { const g = makeLegPiece(stage.wear); return { g, put: (w) => g.userData.set({ swing: w.swing, ext: w.ext, curl: w.curl, side }) }; },
   lever: () => {
     const g = new T.Group(), steel = paint(COLOR.steel, 0.38, 0.75), foam = paint(0x10151f, 0.85), plate = paint(COLOR.plate, 0.42, 0.35), pin = paint(COLOR.grip, 0.3, 0.85);
     const beam = rod(steel, 4), post = rod(steel, 4), axle = rod(pin), roller = rod(foam, 24), peg = rod(pin), hub = rod(pin, 20), weights = [-1, 1].map(() => rod(plate, 40)); g.add(beam, post, axle, roller, peg, hub, ...weights);

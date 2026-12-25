@@ -1,0 +1,53 @@
+/**
+ * Leg extension and lying leg curl on the leg attachment as it really mounts (leg-piece.js): the bench is one slope, he works at its high end, his
+ * knees on the lever's axle. onLegPiece(lift) moves the two plain lifts there; every other lift comes back as it is.
+ */
+import { add, sub, rad, deg, mix, clamp } from './maths.js';
+import { SIDES, sign, solve } from './rig.js';
+import { facing, spin, reachTo, openHand, BODY } from './lifts/kit.js';
+import { legBy } from './lifts/family-core.js';
+import { skinOf } from './lifts/skin.js';
+import { LEG, LEG_BENCH, ROOM, legAt } from './leg-piece.js';
+import { pads, BENCH } from './bench.js';
+
+const SLOPE = LEG_BENCH.incline, P = pads(LEG_BENCH).back, KNEE = [LEG.pivot[0], LEG.pivot[1] + 0.015], found = new WeakMap();
+/** From his shins to the roller: off, from the bone to its middle; down, how far down the shin. */
+const FRONT = { off: 0.102, down: 0.315 }, CALF = { off: 0.118, down: 0.345 };
+/** The lever's place from the solved legs. face: +1 the roller is on the front of the shin (extension), -1 on the calf. */
+const lever = (which, { off, down }, face) => (s) => {
+  const { L, R } = s.joints, m = (n, i) => (L[n][i] + R[n][i]) / 2, k = [m('knee', 0), m('knee', 1)], a = [m('ankle', 0), m('ankle', 1)], l = Math.hypot(a[0] - k[0], a[1] - k[1]), d = [(a[0] - k[0]) / l, (a[1] - k[1]) / l], n = [-d[1] * face, d[0] * face];
+  const r = [k[0] + d[0] * down + n[0] * off, k[1] + d[1] * down + n[1] * off], v = [r[0] - LEG.pivot[0], r[1] - LEG.pivot[1]], swing = deg(Math.atan2(v[1], v[0])) - LEG[which].at, at = { [which]: clamp(Math.hypot(...v), ...ROOM[which]) }, p = legAt(swing < -90 ? swing + 360 : swing, at);
+  return { swing: swing < -90 ? swing + 360 : swing, ...at, points: [p.ext, p.curl, p.horn].flatMap((q) => [[...q, 0.27], [...q, -0.27]]) };
+};
+/** The hips' height at which the skin of these bones just sinks into the slope. x is what the knees leave them. */
+function rest(body, name, make, bones, sunk) {
+  const seen = found.get(body) ?? found.set(body, {}).get(body); if (seen[name] !== undefined) return seen[name]; const skin = skinOf(body, bones); let h = 0.72;
+  for (let i = 0; i < 6; i++) { let low = Infinity; for (const p of skin.at(solve(body.rig, make(h)))) { const u = (p[0] - P.from[0]) * P.along[0] + (p[1] - P.from[1]) * P.along[1]; if (u > 0 && u < BENCH.back && Math.abs(p[2]) < BENCH.wide / 2) low = Math.min(low, (p[0] - P.from[0]) * P.up[0] + (p[1] - P.from[1]) * P.up[1]); } h -= (low + sunk) / P.up[1]; }
+  return (seen[name] = h);
+}
+/** Where the hips are for hips this high and knees on the axle, and how far the thighs rise to the knees, degrees. low: how much higher the hip joints lie than the middle of the hips. */
+const thighs = (h, low = 0) => { const rise = Math.asin(clamp((KNEE[1] - low - h) / BODY.thigh, -0.9, 0.9)); return { x: KNEE[0] - BODY.thigh * Math.cos(rise), rise: deg(rise) }; };
+
+/** Sitting on the high end, a little back from upright, hands on the handles. Written facing the foot end, then turned round. */
+function sitting(k, push, h, body) {
+  const { x, rise } = thighs(h), pelvis = facing(14), legs = {}, arms = {}, hips = [-x, h, 0];
+  for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix(98 + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(rise)), Math.sin(rad(rise)), o], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
+  const pose = { hips, pelvis, chest: facing(12 + 2 * push), head: facing(4 + 1.5 * push), blades: { back: 5 + 3 * push, up: -2 - 2 * push }, legs }, hold = (s) => [-0.85, 0.566, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
+  let at = { L: add(hold('L'), [0, 0.08, 0]), R: add(hold('R'), [0, 0.08, 0]) };
+  const make = () => ({ ...pose, arms: Object.fromEntries(SIDES.map((s) => [s, reachTo(at[s], [0.9, 0, sign(s) * 0.5], { handle: bar })])) });
+  if (body) for (let i = 0; i < 3; i++) { const g = solve(body.rig, make()).grip; at = Object.fromEntries(SIDES.map((s) => [s, add(at[s], sub(hold(s), g[s].at))])); }
+  return spin(make(), 180);
+}
+/** Face down on the slope, head at the low end, hands on the end of the seat. */
+function lying(k, push, h, breath) {
+  const { x, rise } = thighs(h, 0.018), pelvis = facing(-90 - SLOPE + 1.5 * push), legs = {}, arms = {}, hips = [x, h, 0];
+  for (const s of SIDES) { const a = rad(rise + mix(2, 100, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(rise)), Math.sin(rad(rise)), sign(s) * 0.03], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
+  for (const s of SIDES) arms[s] = reachTo([-0.21, 0.405, sign(s) * 0.17], [-0.2, -0.3, sign(s)], openHand([-1, -0.26, -sign(s) * 0.15], [0, -0.6, -sign(s) * 0.8], 0.5));
+  return { hips, pelvis, chest: facing(-90 - SLOPE + 3 * breath), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
+}
+const EXTENSION = { bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
+  track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body) };
+const CURL = { bench: LEG_BENCH, faces: 'foot', gear: [{ kind: 'legs', side: 10, at: lever('curl', CALF, 1) }, { kind: 'toes' }], hands: undefined,
+  track: (s) => [...legAt(lever('curl', CALF, 1)(s).swing).curl, 0], pose: (k, { push, breath, body }) => lying(k, push, rest(body, 'curl', (h) => lying(0, 0, h, 1), /spine|root|pelvis|upperleg/, 0.014), breath) };
+const NEW = { 'leg-extension': EXTENSION, 'leg-curl': CURL };
+export const onLegPiece = (lift) => (NEW[lift?.id] ? { ...lift, ...NEW[lift.id] } : lift);

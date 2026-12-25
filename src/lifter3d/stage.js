@@ -94,5 +94,5 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
   const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
-  return { renderer: r, scene, lifter, bench, bells, bell: weight.bell, words: weight.words, project, floor, draw, mark, set, key, lights: all };
+  return { renderer: r, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, project, floor, draw, mark, set, key, lights: all };
 }

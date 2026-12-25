@@ -140,6 +140,7 @@ export const SPOTS = {
 for (const id of ['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl'])
   SPOTS[id] = { main: { round: 45, up: 20 }, spots: [] };
 for (const id of ['db-hip-thrust', 'rear-delt-fly']) SPOTS[id] = { main: { round: 40, up: 5 }, spots: [] };
+for (const id of ['leg-extension', 'leg-curl']) SPOTS[id] = { main: { round: 20, up: 10 }, spots: [] };
 SPOTS['lean-lateral-raise'] = { main: { round: 64, up: 5 }, spots: [] };
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };

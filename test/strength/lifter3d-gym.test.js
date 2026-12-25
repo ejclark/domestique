@@ -106,3 +106,21 @@ test('every slot of the bench has its angle etched by it, four on the seat and s
   const glow = () => pages.filter((p) => !full.includes(p) && p.words.length).map((p) => said(p).join()); assert.deepEqual(glow(), []); bench.userData.light('seat', 10); assert.deepEqual(glow(), ['10', '10']); bench.userData.light('seat', 20); assert.deepEqual(glow(), ['20', '20']); bench.userData.light('seat', null); bench.userData.light('back', 30, 0.5); assert.deepEqual(glow(), ['30', '30', '20', '20']);
   const seen = []; bench.traverse((o) => { if (o.material?.map && o.visible && o.material.opacity === 0.5) seen.push(o); }); assert.equal(seen.length, 2, 'the back number glows on both sides, the seat number is out');
 });
+
+test('leg lifts on the attachment: the bench is one slope, his knees stay on the lever\'s axle, the rollers stay in reach, and the roller he pushes lies on his shins or calves all the way', async () => {
+  const [{ onLegPiece }, { LEG, LEG_BENCH, ROOM, legAt, platesFor }, { loadLifts }, { perform }, { whereIs }, { skinOf }, { readBody }] = await Promise.all(['src/lifter3d/leg-lifts.js', 'src/lifter3d/leg-piece.js', 'src/lifter3d/lifts/index.js', 'src/lifter3d/lifts/move.js', 'src/lifter3d/lifts/where.js', 'src/lifter3d/lifts/skin.js', 'tools/lifter3d/body.mjs'].map((f) => import(`../../${f}`)));
+  assert.ok(BACK_NOTCHES.includes(LEG_BENCH.incline) && SEAT_NOTCHES.includes(LEG_BENCH.seat) && LEG_BENCH.seat === -LEG_BENCH.incline);
+  for (const far of ROOM.ext) { const y = legAt(0, { ext: far }).ext[1]; assert.ok(y > 0.31 && y < 0.48, `extension roller ${y}`); } for (const far of ROOM.curl) { const y = legAt(0, { curl: far }).curl[1]; assert.ok(y > 0.85 && y < 0.915, `curl roller ${y}`); }
+  assert.deepEqual(platesFor(35), { on: [[25, 0.14, 0.036], [10, 0.114, 0.026]], left: 0 }); assert.equal(platesFor(4).left, 1.5);
+  const body = await readBody(), skin = skinOf(body, /^lowerleg/, { every: 2 }), low = skinOf(body, /^foot/, { every: 4 }), curl = (await loadLifts(['curl'])).curl; assert.equal(onLegPiece(curl), curl);
+  for (const [id, which] of [['leg-extension', 'ext'], ['leg-curl', 'curl']]) {
+    const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body), g = lift.gear.find((x) => x.kind === 'legs'), swings = [];
+    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
+      const s = show.by(k), w = whereIs(g, s, k), [x, y] = legAt(w.swing, w)[which]; swings.push(w.swing);
+      for (const d of ['L', 'R']) { const j = s.joints[d].knee; assert.ok(Math.hypot(j[0] - LEG.pivot[0], j[1] - LEG.pivot[1]) < 0.03, `${id}: knee off the axle at ${k}`); }
+      const near = Math.min(...skin.at(s).map((p) => Math.hypot(p[0] - x, p[1] - y))) - LEG.roller.r; assert.ok(Math.abs(near) < 0.014, `${id}: roller ${(near * 1000).toFixed(0)} mm off the leg at ${k}`);
+      assert.ok(Math.min(...low.at(s).map((p) => p[1])) > 0.05, `${id}: shoes clear of the floor at ${k}`);
+    }
+    assert.ok(swings.every((v, i) => !i || v > swings[i - 1]) && swings.at(-1) - swings[0] > 80, `${id} swings ${swings.map(Math.round)}`);
+  }
+});

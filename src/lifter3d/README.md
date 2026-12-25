@@ -75,3 +75,10 @@ Every slot has its angle etched beside it: seat -15, 0, 10, 20 and back 0, 15, 3
 - Two camera spots for a rest or a set-up scene: `slotSeat('seat')` and `slotSeat('back')` (`bench-frame.js`), seats for `camera()` in `swing.js`.
 - Light the number to find: `stage.bench.userData.light('back', 30, show)`, show 0 to 1; `light('back', null)` puts it out.
 - Move the pin from slot to slot: `stage.bench.userData.move('back', 0, 30, t)`, t 0 to 1.
+
+## The leg attachment
+`leg-piece.js` draws it, `leg-lifts.js` puts the leg extension and the lying leg curl on it: `onLegPiece(lift)`. It stands at the head end, the bench on one
+slope (back 15, seat -15). One lever: lower rollers for extensions, upper rollers for curls, a plate horn a side (`side`: pounds on each).
+From the maker's size drawing: roller 0.14 across and 0.24 long, horns 0.177 long and 2 inches thick, roller heights at rest, the 15 degrees. Read off
+photographs, so about right: where the axle sits, the angles between the three arms, the base. Ours: plate thicknesses, colors.
+Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files still use on their own.

@@ -10,7 +10,7 @@ import { tube, rod, slab, moved, mesh, plate } from './shapes.js';
 
 export const LEG_BENCH = { incline: 15, seat: -15 };
 /** Side view, metres. pivot: the lever's axle; ext, curl, horn: how far each sits from it and at what angle the lever hangs at rest, degrees up from straight out; roller, horns: lengths from a size drawing. */
-export const LEG = { pivot: [1.08, 0.72], ext: { far: 0.34, at: -72 }, curl: { far: 0.355, at: 27 }, horn: { far: 0.48, at: -34 }, roller: { r: 0.07, long: 0.24, gap: 0.05 }, horns: { r: 0.025, long: 0.177 }, pad: { x: 1.0, top: 0.7, deep: 0.17, wide: 0.25 } };
+export const LEG = { pivot: [1.08, 0.75], ext: { far: 0.34, at: -72 }, curl: { far: 0.355, at: 24 }, horn: { far: 0.48, at: -34 }, roller: { r: 0.07, long: 0.24, gap: 0.05 }, horns: { r: 0.025, long: 0.177 }, pad: { x: 1.0, top: 0.7, deep: 0.17, wide: 0.25 } };
 /** How far a roller can be moved on its arm, from the pivot, so its height at rest stays in the maker's range: extension 0.318 to 0.445 m over the floor, curl 0.853 to 0.9. */
 export const ROOM = { ext: [0.29, 0.42], curl: [0.3, 0.39] };
 /** Where the three sit when the lever has swung up by so many degrees. */
@@ -56,7 +56,7 @@ export function makeLegPiece(paint) {
   iron.position.set(H[0], H[1], 0); lever.add(iron); lever.position.set(px, py, 0); g.add(lever);
   let had = null; const fit = (v, [a, b]) => Math.min(Math.max(v, a), b), now = { swing: 0, ext: LEG.ext.far, curl: LEG.curl.far, side: 0 };
   g.userData.set = (want = {}) => {
-    Object.assign(now, want); lever.rotation.z = rad(now.swing); for (const k of ['ext', 'curl']) { const p = way(fit(now[k], ROOM[k]), LEG[k].at); rollers[k].position.set(...p); }
+    for (const [k, v] of Object.entries(want)) if (v !== undefined) now[k] = v; lever.rotation.z = rad(now.swing); for (const k of ['ext', 'curl']) { const p = way(fit(now[k], ROOM[k]), LEG[k].at); rollers[k].position.set(...p); }
     if (now.side === had) return; had = now.side; iron.clear(); const { on } = platesFor(now.side); let z = 0.036;
     for (const [, r, w] of on) { iron.add(mesh(both((s) => disc(r, w).map((c) => moved(c, 0, 0, s * (z + w / 2)))), paint.plate ?? paint.steel)); z += w + 0.001; }
     if (on.length) iron.add(mesh(both((s) => rod([0, 0, s * z], [0, 0, s * (z + 0.014)], horns.r + 0.007, 24)), paint.bright)); // the spring clip
