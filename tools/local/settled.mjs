@@ -10,7 +10,7 @@
 export const RULES = {
   dark: 0.2, // the base's lightness, 0 black to 1 white, at most
   figure: 1, // the lifter's box (its marks with it) against all the words' and buttons' boxes added up, at least
-  lines: { set: 1, rest: 1 }, // lines of running text (four words or more) at a time
+  lines: { set: 1, rest: 3 }, // lines of running text (four words or more) at a time; a rest keeps its three short steps (Eric, Dec 25)
   contrast: { small: 4.5, big: 3 }, // words against what is behind them, 1 to 21 (WCAG 2.2, 1.4.3); big: 24 px and up
   buttons: 0, // showing while the microphone works, the microphone's own icon left out
 };

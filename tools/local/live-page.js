@@ -1,14 +1,10 @@
 /**
  * Put in front of the app's own screen when it runs inside the big screen (live.mjs builds the page, docs/picks/README.md says how to
  * drive it). It gives the app a storage and a clock of its own, taps its way to one moment of a workout, lets it run on from there,
- * and changes named things on it while it runs. Text, put into the page; it imports nothing.
+ * and says what a change is there (live-versions.js has the calls). Text, put into the page; it imports nothing.
  *
- *   tv.do({ tweak: { clock: { size: 0.8 }, line: { text: 'Chest tall' }, 'film.LOOK_SEC': 2.5 } })
- *   tv.do({ tweak: … , anyway: true })   although a settled rule says no      tv.do({ flip: true })    the version before, and again: back
- *   line: { only: 3 } shows the third line alone; line: { text: '…' } says our own instead
- *   tv.do({ undo: true })                one tweak fewer                      tv.do({ again: true })   from the moment's start
- *
- * A tweak is tried, measured and, when it breaks a settled rule that held before, taken back before a single picture is drawn.
+ *   { clock: { size: 0.8 }, line: { only: 3 }, name: { text: 'Squat' }, colors: { green: '#…' }, pace: 0.8, step: 3 }
+ *   a part takes text color size scale x y fade hide gone css; line: { only: 3 } shows the third line alone
  */
 (() => {
   /* ---------- a closed frame has no storage, no address and no locks: the app gets its own ---------- */
@@ -20,6 +16,10 @@
   own(navigator, 'serviceWorker', { register: async () => ({}), addEventListener() {}, getRegistration: async () => undefined });
   own(navigator, 'locks', { request: async (n, a, b) => (b ?? a)({ name: n }) });
   history.replaceState = history.pushState = () => {};
+  // not a sound: it comes up on a TV with somebody talking in front of it
+  for (const k of ['AudioContext', 'webkitAudioContext', 'OfflineAudioContext']) own(window, k, undefined);
+  own(HTMLMediaElement.prototype, 'play', () => Promise.resolve());
+  own(navigator, 'vibrate', () => true);
   const real = { now: performance.now.bind(performance), frame: requestAnimationFrame.bind(window) }; // the big screen's own clock: it can slow it and stop it (frame.js)
 
   const $ = (id) => document.getElementById(id);
@@ -60,11 +60,14 @@
   const COLORS = { green: ['mark-lime', 'ok'], blue: ['mark-cyan'], white: ['strong'], grey: ['muted'], amber: ['warn'], background: ['bg'] };
   const colorsOf = (k) => COLORS[k] ?? [k.replace(/^--/, '')];
   const sheet = document.createElement('style');
-  const versions = [spec.tweaks ?? {}];
-  let at = 0;
-  let before = 0;
+  let last = null; // the clock's last look
+  let busy = true; // the app is being moved on
+  let V = null; // the versions, once they are there
+  const NOW = () => V?.now() ?? {};
   /** Timings by the names people use; any other name is one of the app's own numbers (film.LOOK_SEC). pace: the lifter's speed, 1 as the app has it. */
   const TIMES = { step: 'film.LOOK_SEC', slow: 'film.SLOW_SEC', stand: 'film.STAND_SEC', wayin: 'getin.STEP_S' };
+  /** Parts of the drawing that can be left out: what live.mjs put a switch in for. The stroke behind the weight is off unless asked for. */
+  const SWITCHES = { trail: false, headband: true };
   const timeOf = (k) => TIMES[k] ?? k;
   const px = (n) => (typeof n === 'number' ? `${n}%` : String(n));
   const rule = (o) => [
@@ -87,8 +90,7 @@
     if (last) last.data = words; else one.textContent = words;
     return one;
   }
-  function words() {
-    const now = versions[at];
+  function words(now = NOW()) {
     for (const [n, was] of [...said]) if (now[n]?.text === undefined || was.words !== now[n].text) { said.delete(n); for (const [e, own] of was.of) if (e.isConnected && ours.has(e)) { ours.delete(e); e.replaceChildren(...own); } }
     for (const [n, o] of Object.entries(now)) {
       if (o?.text === undefined) continue;
@@ -103,102 +105,64 @@
     }
   }
   const NUM = () => globalThis.liveNumbers ?? {};
-  function wear(v) {
-    at = v;
-    const now = versions[at];
+  function wear(now) {
     const one = Object.entries(now).filter(([, o]) => o?.only && o.text === undefined).map(([n, o]) => `${PARTS[n] ?? n} { & > :not(:nth-child(${Number(o.only)})) { display: none !important; } }`); // one line of a list
     sheet.textContent = Object.entries(now).filter(([, o]) => o && typeof o === 'object').map(([n, o]) => (n === 'colors' ? `:root, :root[data-theme] { ${Object.entries(o).flatMap(([k, c]) => colorsOf(k).map((x) => `--${x}: ${c} !important`)).join('; ')} }` : `${PARTS[n] ?? n} { ${rule(o)} }`)).join('\n') + one.join('\n');
     const set = Object.fromEntries(Object.entries(now).filter(([, x]) => typeof x === 'number').map(([k, x]) => [timeOf(k), x]));
     window.livePace = set.pace ?? 1;
+    window.liveOff = Object.fromEntries(Object.entries(SWITCHES).map(([k, on]) => [k, !(now[k] ?? on)]));
     for (const [k, n] of Object.entries(NUM())) { n.first ??= n.get(); n.set(set[k] ?? n.first); }
-    words();
+    words(now);
   }
 
   /* ---------- the settled rules, in the same instant ---------- */
   let tall = 0; // the most of the screen the lifter took, standing, at the app's own size: low in a squat is still the same lifter
-  const look = () => {
+  const look = (lifter = NOW().lifter) => {
     document.body.getBoundingClientRect();
     for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
     const v = window.liveRules.measure();
-    const by = ((versions[at].lifter?.scale ?? 1) * (versions[at].lifter?.size ?? 1)) ** 2;
+    const by = ((lifter?.scale ?? 1) * (lifter?.size ?? 1)) ** 2;
     tall = Math.max(tall, v.figure / by);
     return window.liveRules.broken({ ...v, figure: v.figure && Math.round(tall * by * 10) / 10 });
   };
-  const kindOf = (s) => (/^too faint/.test(s) ? s.replace(/ \(.*$/, '') : s.replace(/[\d.]+%?/g, '#').replace(/:.*$/, ''));
-  const linesIn = (l) => Number(/^\d+(?= lines)/.exec(l.find((s) => / lines of text/.test(s)) ?? '')?.[0] ?? 0);
-  let verdict = null;
-
-  const list = () => versions[at];
-  const state = (more = {}) => ({ tweaks: list(), version: at, of: versions.length - 1, rules: verdict, screen: { ...$('live')?.dataset }.screen, ...more });
-  /** The big screen takes at most 2,000 letters from a frame. */
-  const tell = (more) => { let s = state(more); if (JSON.stringify(s).length > 1900) s = { ...s, rules: (s.rules ?? []).map((x) => x.slice(0, 60)), tweaks: Object.keys(s.tweaks) }; parent.postMessage({ tv: 'mock', state: s }, '*'); };
-
-  /** The numbers change what a film was made from: it is made again, from the moment's start. */
-  const numbersOf = (v) => JSON.stringify(Object.entries(versions[v]).filter(([k, x]) => typeof x === 'number' && k !== 'pace'));
-  function tweak(o, anyway) {
-    const strange = Object.keys(o).filter((k) => typeof o[k] === 'number' && k !== 'pace' && !(timeOf(k) in NUM()));
+  /** Every name in a change that nothing here answers to. */
+  function unknown(o) {
     const none = (k) => { try { return !document.querySelector(PARTS[k] ?? k); } catch { return true; } };
-    const nobody = Object.keys(o).filter((k) => o[k] && typeof o[k] === 'object' && k !== 'colors' && none(k));
-    const noColor = Object.keys(o.colors ?? {}).filter((k) => !getComputedStyle(document.documentElement).getPropertyValue(`--${colorsOf(k)[0]}`));
-    if (strange.length || nobody.length || noColor.length) return { refused: [...strange, ...nobody, ...noColor].map((k) => `nothing here is called ${k}`)  };
-    const was = at;
-    const then = look();
-    const held = new Set(then.map(kindOf));
-    const next = { ...versions[was] };
-    for (const [k, x] of Object.entries(o)) { if (x === null) delete next[k]; else next[k] = typeof x === 'object' ? { ...next[k], ...x } : x; }
-    versions.splice(was + 1);
-    versions.push(next);
-    wear(versions.length - 1);
-    const now = look();
-    const news = now.filter((b) => !held.has(kindOf(b)) || (/ lines of text/.test(b) && linesIn(now) > linesIn(then)));
-    if (news.length && !anyway) { versions.pop(); wear(was); verdict = look(); return { refused: news }; } // nobody saw it: no picture was drawn in between
-    before = was;
-    verdict = now;
-    return numbersOf(was) === numbersOf(at) ? {} : { restart: true };
+    return [
+      ...Object.keys(o).filter((k) => (typeof o[k] === 'boolean' ? !(k in SWITCHES) : typeof o[k] === 'number' ? k !== 'pace' && !(timeOf(k) in NUM()) : o[k] && k !== 'colors' && none(k))),
+      ...Object.keys(o.colors ?? {}).filter((k) => !getComputedStyle(document.documentElement).getPropertyValue(`--${colorsOf(k)[0]}`)),
+    ];
   }
-  addEventListener('message', (e) => {
-    const d = e.source === parent && e.data?.tv === 'do' ? e.data.do : null;
-    if (!d) return;
-    let more = {};
-    try {
-      if (d.tweak) more = tweak(d.tweak, d.anyway);
-      if (d.flip) { const n = numbersOf(at); const to = before; before = at; wear(to); verdict = look(); more = { restart: n !== numbersOf(at) }; }
-      if (d.undo && at > 0) { const n = numbersOf(at); versions.splice(at); wear(at - 1); before = Math.max(0, at - 1); verdict = look(); more = { restart: n !== numbersOf(at) }; }
-      if (d.again || more.restart) { delete more.restart; begin(); more.again = true; }
-    } catch (err) { more = { refused: [err.message] }; }
-    if (d.list) more = { ...more, names: Object.keys(PARTS), colors: Object.keys(COLORS), times: { pace: window.livePace, ...Object.fromEntries(Object.entries(TIMES).filter(([, n]) => n in NUM()).map(([k, n]) => [k, NUM()[n].get()])) } };
-    if (d.tweak || d.flip || d.undo || d.again || d.list) tell(more);
+  const versions = () => window.liveVersions({
+    first: spec.tweaks ?? {}, unknown, wear, look: () => look(),
+    fromStart: (now) => JSON.stringify(Object.entries(now).filter(([k, x]) => typeof x === 'number' && k !== 'pace')), // these numbers change what the film was made from
+    names: () => ({ names: Object.keys(PARTS), colors: Object.keys(COLORS), switches: Object.keys(SWITCHES), times: { pace: window.livePace, ...Object.fromEntries(Object.entries(TIMES).filter(([, n]) => n in NUM()).map(([k, n]) => [k, NUM()[n].get()])) } }),
+    more: () => ({ screen: $('live')?.dataset.screen, left: $('live')?.dataset.screen === 'rest' ? seconds(text('clock')) : null }),
+    move: async ({ left }) => { const n = seconds(text('clock')); if (n !== null && n > left) { busy = true; await window.rehearsal.run((n - left) * 1000); busy = false; last = null; } },
   });
 
   /* ---------- running on ---------- */
-  let last = null;
-  let busy = true;
-  let run = 0; // which start this is
   function tick() {
     const n = real.now();
     const by = last === null ? 0 : n - last;
     last = n;
-    if (!busy && by > 0) { busy = true; const mine = run; window.rehearsal.run(Math.min(by, 100)).then(() => { if (mine === run) busy = false; }); }
+    if (!busy && by > 0) { busy = true; window.rehearsal.run(Math.min(by, 100)).then(() => { busy = false; }); }
     real.frame(tick);
   }
-  /** Fresh numbers need a fresh page of the app: the frame loads itself again, wearing the same version. */
-  function begin() { window.name = JSON.stringify({ versions, at, before }); location.reload(); }
-
   window.liveStart = async (load) => {
     const t = real.now();
     window.rehearsal.held = true;
     document.head.append(sheet);
-    if (window.name.startsWith('{"versions"')) { const s = JSON.parse(window.name); window.name = ''; versions.splice(0, 1, ...s.versions); before = s.before; at = s.at; }
+    V = versions();
     await load();
     for (let i = 0; document.documentElement.dataset.ready !== 'strength' && i < 200; i += 1) await window.rehearsal.run(20);
-    wear(at);
+    V.wear();
     await arrive(spec.at);
-    new MutationObserver(words).observe(document.body, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(() => words()).observe(document.body, { subtree: true, childList: true, characterData: true });
     words();
     document.documentElement.classList.remove('live-wait');
-    verdict = look();
     busy = false;
     real.frame(tick);
-    tell({ ready: true, tookMs: Math.round(real.now() - t) });
+    V.ready({ tookMs: Math.round(real.now() - t) });
   };
 })();

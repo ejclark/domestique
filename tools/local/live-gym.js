@@ -1,0 +1,141 @@
+/**
+ * The 3D lifter, running on the big screen, with its camera, light, green and pace changed while it runs (live.mjs puts it in the page
+ * as a module; live-versions.js has the calls). It uses the lifter's own stage, lesson clock and camera path, and draws nothing of its own.
+ *
+ *   camera: { round, up, near, side, high, turn }   degrees round him (0 his left side, 90 his front), degrees above level, how near
+ *            (1.2: a fifth nearer), metres sideways and up, and degrees a second to go on turning
+ *   first, second: { round, up, near, side, high }  the same for the places the camera swings to
+ *   pace: 0.8    hold, go, back: seconds at a place, getting there, coming home    swing: false   the reps alone     words: false
+ *   freeze: 'top' | 'bottom' | 'first' | 'second' | a second in the clip, or false: run on
+ *   green: 1.5 (strength)      light: { all, key, edge, fill }   times what they are      look: 'studio' and the others in looks.js
+ *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'square'
+ */
+import { makeStage, fit } from 'app/src/lifter3d/stage.js';
+import { unpack } from 'app/src/lifter3d/body.js';
+import { swingClock, swingAt, camera, seatOf, PACE } from 'app/src/lifter3d/swing.js';
+import { SPOTS } from 'app/src/lifter3d/spots.js';
+import { drawMark } from 'app/src/lifter3d/marks.js';
+import { LOOKS, LOOK } from 'app/src/lifter3d/looks.js';
+import * as T from 'app/src/lifter3d/vendor/three.js';
+import { liftFor } from 'app/tools/lifter3d/lift-source.mjs';
+
+const spec = window.liveSpec;
+const born = performance.now();
+const PLACES = ['first', 'second'];
+const KNOWN = { camera: 'object', first: 'object', second: 'object', pace: 'number', hold: 'number', go: 'number', back: 'number', swing: 'boolean', words: 'boolean', freeze: null, green: 'number', light: 'object', look: 'string', line: 'object', colors: 'object', bells: 'string' };
+const INSIDE = { camera: ['round', 'up', 'near', 'side', 'high', 'turn'], first: ['round', 'up', 'near', 'side', 'high'], second: ['round', 'up', 'near', 'side', 'high'], light: ['all', 'key', 'edge', 'fill'], line: ['text'], colors: ['skin', 'cloth', 'shoe', 'band', 'hair'] };
+const number = (c) => Number.parseInt(c.slice(1), 16);
+
+const c = document.querySelector('canvas');
+const x = c.getContext('2d');
+const gl = document.createElement('canvas');
+const body = unpack(spec.body.info, Uint8Array.from(atob(spec.body.bin), (b) => b.charCodeAt(0)).buffer);
+let stage, lift, spots, base, clock, was; // was: the lamps as the look has them
+let W = 0, H = 0, sec = 0, turned = 0, now = {};
+
+async function build() {
+  const look = { ...(LOOKS[now.look] ?? LOOKS[LOOK]) };
+  if (now.colors) look.body = { ...look.body, ...Object.fromEntries(Object.entries(now.colors).map(([k, v]) => [k, number(v)])) };
+  W = innerWidth; H = innerHeight; c.width = W; c.height = H;
+  stage = makeStage(gl, body, { width: W, height: H, look, quality: spec.quality ?? 'laptop' });
+  if (now.bells) stage.set({ bells: now.bells });
+  lift = await liftFor(spec.at.lift, body, stage);
+  spots = SPOTS[spec.at.lift]?.spots ?? [];
+  base = SPOTS[spec.at.lift]?.main ?? { round: 20, up: 6 };
+  was = { all: stage.renderer.toneMappingExposure, lamps: stage.lights.map((l) => l.intensity) };
+}
+
+/** A seat, moved the way a change says. */
+const moved = (seat, o = {}) => ({ ...seat, round: o.round ?? seat.round, up: o.up ?? seat.up, tall: seat.tall / (o.near ?? 1), slide: (seat.slide ?? 0) - (o.side ?? 0), at: [seat.at[0], seat.at[1] - (o.high ?? 0), seat.at[2]] });
+let points = null;
+let homes = new Map();
+/** Where the camera is at home: it always holds the whole of him, then goes as near as it was asked to. */
+function home() {
+  const o = { ...base, ...now.camera };
+  const key = [o.round, o.up, W, H].join();
+  points ??= lift.keep();
+  if (!homes.has(key)) homes.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, round: o.round, up: o.up }), points, W / H, [0.04, 0.04, 0.05, 0.04])));
+  return { ...moved(homes.get(key), { near: o.near, side: o.side, high: o.high }), round: homes.get(key).round + turned };
+}
+const places = () => spots.map((s, i) => { const o = now[PLACES[i]]; return o ? { ...s, seat: (solved) => moved({ slide: 0, ...(typeof s.seat === 'function' ? s.seat(solved) : s.seat) }, o) } : s; });
+
+function wear(v) {
+  now = v;
+  const say = (s) => s.say.map((l, i) => ({ ...l, line: i === 0 && v.line?.text ? v.line.text : l.line }));
+  clock = swingClock({ rep: lift.rep, before: 1, after: 1, pace: { ...PACE, ...Object.fromEntries(['hold', 'go', 'back'].filter((k) => v[k]).map((k) => [k, v[k]])) }, spots: v.swing === false ? [] : spots.map((s) => ({ ...s, say: say(s), when: lift.when[s.when] })) });
+  const l = { all: 1, key: 1, edge: 1, fill: 1, ...v.light };
+  stage.renderer.toneMappingExposure = was.all * l.all;
+  stage.lights.forEach((lamp, i) => { lamp.intensity = was.lamps[i] * (i === 0 ? l.key : lamp.isHemisphereLight ? l.fill : l.edge); });
+  if (!v.camera?.turn) turned = 0;
+}
+/** The second a freeze names. */
+function stopAt() {
+  const f = now.freeze;
+  if (f === undefined || f === false) return null;
+  if (typeof f === 'number') return f;
+  if (f in lift.when) return { rep: lift.when[f] };
+  const i = PLACES.indexOf(f);
+  const look = clock.beats.find((b) => b.kind === 'look' && b.spot === i);
+  return look ? look.from + (now.go ?? PACE.go) + 1 : null;
+}
+const momentAt = (s) => (typeof s === 'object' ? { rep: s.rep, go: 0, spot: null, said: null, line: null, show: 0 } : clock.at(s % clock.length));
+
+function draw() {
+  const m = momentAt(stopAt() ?? sec);
+  const solved = lift.solved(m.rep);
+  const cam = swingAt(m, home(), places(), solved);
+  stage.draw(solved, cam, { load: Math.min(lift.load(m.rep) * (now.green ?? 1), 1.8), held: lift.held });
+  x.drawImage(gl, 0, 0, W, H);
+  if (m.said != null && now.words !== false) drawMark(x, W, H, stage.project, spots[m.spot].say[m.said].mark?.(solved, lift.gear(solved, m.rep)), m.line, m.show, lift.outline(solved, m.rep));
+}
+
+/** The rules a 3D picture can be asked in numbers: he is whole and big in the main view, the edge is dark, one line at a time. */
+function look() {
+  const out = [];
+  const seat = camera(home());
+  const cam = new T.PerspectiveCamera(seat.fov, W / H, 0.05, 40);
+  cam.position.set(...seat.from); cam.lookAt(...seat.to); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const on = points.map((p) => { const v = new T.Vector3(...p).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; });
+  const [l, r, t, b] = [Math.min(...on.map((p) => p[0])), Math.max(...on.map((p) => p[0])), Math.min(...on.map((p) => p[1])), Math.max(...on.map((p) => p[1]))];
+  const over = Math.max(-l, r - 1, -t, b - 1);
+  if (over > 0.005) out.push(`the lifter is cut off at an edge, by ${Math.round(over * 100)}% of the picture`);
+  if (b - t < 0.6 && r - l < 0.6) out.push(`the lifter fills only ${Math.round((b - t) * 100)}% of the height (at least 60%)`);
+  if (seat.from[1] < 0.02) out.push('the camera is under the floor');
+  const words = now.line?.text?.trim().split(/\s+/).length ?? 0;
+  if (words > 8) out.push(`a line of ${words} words (at most 8)`);
+  return out;
+}
+
+let last = null;
+function tick() {
+  const n = performance.now();
+  const by = last === null ? 0 : Math.min((n - last) / 1000, 0.25) * (now.pace ?? 1);
+  last = n;
+  if (stopAt() === null) sec += by;
+  turned += by * (now.camera?.turn ?? 0);
+  if (innerWidth !== W || innerHeight !== H) { homes = new Map(); build().then(() => wear(now)); }
+  draw();
+  requestAnimationFrame(tick);
+}
+
+const same = (v) => JSON.stringify([v.look, v.colors, v.bells]);
+const V = window.liveVersions({
+  first: spec.tweaks ?? {}, wear, look, fromStart: same,
+  unknown: (o) => Object.entries(o).flatMap(([k, v]) => {
+    if (!(k in KNOWN)) return [k];
+    if (v === null || KNOWN[k] === null) return [];
+    if (typeof v !== KNOWN[k]) return [`${k} as a ${typeof v}`];
+    if (k === 'look' && !LOOKS[v]) return [v];
+    return typeof v === 'object' ? Object.keys(v).filter((i) => !INSIDE[k].includes(i)).map((i) => `${k}.${i}`) : [];
+  }),
+  names: () => ({ names: KNOWN && Object.keys(KNOWN).map((k) => (INSIDE[k] ? `${k}: ${INSIDE[k].join(' ')}` : k)), looks: Object.keys(LOOKS), camera: { ...base, ...now.camera }, times: { hold: PACE.hold, go: PACE.go, back: PACE.back } }),
+  more: () => ({ screen: 'gym', length: clock && Math.round(clock.length * 10) / 10 }),
+});
+now = V.now();
+await build();
+V.wear();
+sec = spec.at.sec ?? 0;
+draw();
+document.documentElement.classList.remove('live-wait');
+V.ready({ tookMs: Math.round(performance.now() - born) });
+requestAnimationFrame(tick);

@@ -1,6 +1,8 @@
 /** A live scene: the app's own screen, running at one moment, changed while it runs (docs/picks/README.md, "A live scene"). */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { asCode, livePage, modulesOf, moduleText, momentOf } from '../../tools/local/live.mjs';
 import { broken } from '../../tools/local/settled.mjs';
@@ -12,6 +14,7 @@ test('a moment is said in words: the screen, the lift, how far in', () => {
   const { screen, lift, left } = momentOf('rest, goblet squat, 0:58');
   assert.deepEqual([screen, lift, left], ['rest', 'goblet squat', 58]);
   assert.deepEqual([momentOf('set, bench press, set 2, 5').set, momentOf('set, bench press, set 2, 5').rep], [2, 5]);
+  assert.deepEqual(momentOf('gym, goblet squat, 3'), { screen: 'gym', lift: 'goblet squat', sec: 3 });
   assert.throws(() => momentOf('the bit with the squat'), /--at is/);
   assert.throws(() => momentOf('set, goblet squat, 0:58'), /a set takes a rep/);
 });
@@ -31,13 +34,15 @@ test('every module the screen takes is in the file, and the file asks nothing of
   const asked = Object.values(all).flatMap((t) => [...t.matchAll(/from 'app\/([^']+)'/g)].map((m) => m[1]));
   assert.deepEqual(asked.filter((p) => !(p in all)), []);
   const page = await livePage({ root: ROOT, at: momentOf('rest, goblet squat, 0:58') });
+  if (!existsSync(join(ROOT, 'src/lifter3d/swing.js'))) await assert.rejects(livePage({ root: ROOT, at: momentOf('gym, goblet squat') }), /has no 3D lifter/);
+  else assert.doesNotMatch(await livePage({ root: ROOT, at: momentOf('gym, goblet squat') }), /<(link|script|img)[^>]+(href|src)=/i);
   assert.doesNotMatch(page, /<(link|script|img)[^>]+(href|src)=/i, 'nothing is loaded by address');
 });
 
 test('the settled rules say what is wrong in words, and nothing about a screen that keeps them', () => {
   const good = { screen: 'rest', base: 0.04, figure: 12, beside: 8, lines: ['Weight stays on your chest'], buttons: [], faint: [], covered: [], cut: 0 };
   assert.deepEqual(broken(good), []);
-  assert.match(broken({ ...good, lines: ['Feet about shoulder width', 'Weight stays on your chest'] })[0], /^2 lines of text/);
+  assert.match(broken({ ...good, screen: 'set', lines: ['Feet about shoulder width', 'Weight stays on your chest'] })[0], /^2 lines of text/);
   assert.match(broken({ ...good, beside: 20 })[0], /the lifter takes 12%/);
   assert.match(broken({ ...good, covered: ['13'] })[0], /in front of words: 13/);
   assert.match(broken({ ...good, cut: 24 })[0], /cut off at an edge/);
@@ -53,6 +58,7 @@ test('the tweak list turns into what to change in the app, each with its file', 
   assert.match(said, /LOOK_SEC = 3;/);
   assert.match(said, /theme\.css: --mark-lime: #ff7a00;/);
   assert.match(said, /0\.8 times the speed/);
+  assert.match(asCode({ camera: { round: 60 }, hold: 3 }, ROOT), /camera: \{"round":60\} {2}src\/lifter3d\/spots\.js[\s\S]*PACE\.hold/);
 });
 
 /** The big screen, for a test: one closed frame, and what it answers. */
@@ -71,6 +77,7 @@ test('running in a closed frame: a change shows at once, one step back restores 
   try {
     const p = await (await Cdp.open(browser.ws)).page(null);
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "for (const k of ['AudioContext', 'webkitAudioContext']) window[k] = class { constructor() { parent.postMessage({ sound: k }, '*'); } }; HTMLMediaElement.prototype.play = () => { parent.postMessage({ sound: 'play' }, '*'); return Promise.resolve(); }; addEventListener('message', (e) => { if (e.data?.sound) (window.heard ??= []).push(e.data.sound); });" });
     await p.go(`http://127.0.0.1:${server.address().port}/`);
     await p.waitFor('window.told?.some((s) => s.ready || s.failed)', 'the moment');
     const first = await p.evaluate('told.find((s) => s.ready || s.failed)');
@@ -88,5 +95,8 @@ test('running in a closed frame: a change shows at once, one step back restores 
     assert.deepEqual((await say({ flip: true })).tweaks, smaller.tweaks);
     assert.deepEqual((await say({ flip: true })).tweaks, worded.tweaks);
     assert.equal((await say({ undo: true })).version, 1);
+    assert.equal((await say({ left: 30 })).left, 30, 'on to where the scene before it was');
+    assert.equal((await say({ tweak: { headband: false } })).refused, undefined);
+    assert.equal(await p.evaluate('window.heard ?? null'), null, 'not a sound from it');
   } finally { await browser.stop(); server.close(); server.closeAllConnections(); }
 });

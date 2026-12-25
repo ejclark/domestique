@@ -3,6 +3,7 @@
  * The app's real screen, running at one moment of a workout, as one file for the big screen (docs/picks/README.md, "A live scene").
  *
  *   node tools/local/live.mjs "<few words>" "<question>" --at "rest, goblet squat, 0:58" [--root checkout] [--tweaks list.json] [--shot picture.png] [--out folder]
+ *              "gym, <lift>, <second>": the 3D lifter, on a checkout that has him (src/lifter3d); live-gym.js says what can change
  *        --shot: also a picture of it with those tweaks, for a judge, and what the settled rules say of it
  *   node tools/local/live.mjs --code list.json [--root checkout]     a tweak list (what tv.do returns as "tweaks") as what to change in the app
  *        --at: "rest, <lift>, <time left>" or "set, <lift>, <rep>"; "set 2" picks a set; the first of that lift otherwise; "known": they have done it often, so nothing is taught
@@ -10,7 +11,7 @@
  * Nothing is built or installed: the page's own styles, fonts and modules go in as they are, each module under its own name, and the
  * workout is a made-up one on a made-up clock (tools/rehearse/world.js). Every number the app names in capitals can be turned while it runs.
  */
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, normalize, resolve } from 'node:path';
@@ -27,6 +28,10 @@ const CLOCK = Date.UTC(2035, 0, 6, 9);
 /** "rest, goblet squat, set 2, 0:58" as the moment to go to. */
 export function momentOf(said) {
   const [screen, lift, ...more] = String(said ?? '').split(',').map((s) => s.trim());
+  if (screen === 'gym' && lift) {
+    if (more.length > 1 || (more[0] && !/^\d+(\.\d+)?$/.test(more[0]))) throw new Error('--at "gym, <lift>, <second>"');
+    return { screen, lift, sec: Number(more[0] ?? 0) };
+  }
   if (!['rest', 'set'].includes(screen) || !lift) throw new Error('--at is "rest, <lift>, <time left>" or "set, <lift>, <rep>"');
   const m = { screen, lift, setSec: 32, restSec: 45 };
   for (const x of more) {
@@ -45,14 +50,17 @@ export function momentOf(said) {
 const IMPORT = /((?:\bfrom|\bimport)\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
 const NUMBER = /^(export )?const ([A-Z][A-Z0-9_]*) = (-?\d+(?:\.\d+)?);/gm;
 
+/** What draws a part that can be left out, and what it answers then. */
+const SWITCHED = [['wake', 'trail', '[]'], ['headband', 'headband', '{ behind: [], over: [] }']];
 /** A module as it goes in: what it takes is asked for by name, and its own named numbers can be turned from outside. */
 export function moduleText(path, text) {
   const uses = [];
   const body = text.split('\n').map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? l : l.replace(IMPORT, (all, before, q, spec) => { const p = normalize(join(dirname(path), spec)); uses.push(p); return `${before}${q}app/${p}${q}`; }))).join('\n');
   const paced = body.replace('const by = figureClock.frame(Date.now());', 'const by = figureClock.frame(Date.now()) * (globalThis.livePace ?? 1);'); // the lifter's own speed, the clock's left alone
+  const switched = SWITCHED.reduce((t, [name, part, none]) => t.replace(new RegExp(`^(export function ${name}\\([^\\n]*\\) \\{)$`, 'm'), `$1 if (globalThis.liveOff?.${part}) return ${none};`), paced);
   const file = path.replace(/^.*\//, '').replace(/\.js$/, '');
   const names = [];
-  const loose = paced.replace(NUMBER, (all, out = '', name, n) => { names.push(name); return `${out ?? ''}let ${name} = ${n};`; });
+  const loose = switched.replace(NUMBER, (all, out = '', name, n) => { names.push(name); return `${out ?? ''}let ${name} = ${n};`; });
   return { uses, text: names.length ? `${loose}\n;Object.assign(globalThis.liveNumbers ??= {}, { ${names.map((n) => `'${file}.${n}': { get: () => ${n}, set: (v) => { ${n} = v; } }`).join(', ')} });` : loose };
 }
 
@@ -100,8 +108,39 @@ async function dayWith(root, lift) {
   return { day: found[0], days: found[1], name: ex.name, items: DAYS[found[0]].items.map((it) => it.ex) };
 }
 
+/** What turns the packed modules into an import map, each under its own name. */
+const unpacked = (modules) => `const all = await new Response(new Blob([Uint8Array.from(atob('${gzipSync(JSON.stringify(modules), { level: 9 }).toString('base64')}'), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  const map = document.createElement('script');
+  map.type = 'importmap';
+  map.textContent = JSON.stringify({ imports: Object.fromEntries(Object.entries(all).map(([p, t]) => ['app/' + p, URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))])) });
+  document.head.append(map);`;
+const FAILED = "document.documentElement.classList.remove('live-wait'); console.error(e); parent.postMessage({ tv: 'mock', state: { failed: String(e?.message ?? e) } }, '*');";
+const WAIT = 'html.live-wait { background: #040a16 } html.live-wait body { visibility: hidden } @keyframes live-in { from { opacity: 0 } } html:not(.live-wait) body { animation: live-in 0.6s ease-out }';
+const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
+const own = (f) => safe(readFileSync(join(HERE, f), 'utf8'));
+
+/** The 3D lifter in his gym. */
+function gymPage({ root, at, tweaks }) {
+  const dir = 'src/lifter3d';
+  if (!existsSync(join(root, dir, 'swing.js'))) throw new Error(`${root} has no 3D lifter with a swinging camera (${dir}/swing.js)`);
+  const files = readdirSync(join(root, dir, 'lifts')).filter((f) => f.endsWith('.js')).map((f) => `${dir}/lifts/${f}`);
+  const id = at.lift.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^(dumbbell-)?bench-press$/, 'db-bench');
+  if (id !== 'db-bench' && !files.includes(`${dir}/lifts/${id}.js`)) throw new Error(`the 3D lifter doesn't know ${at.lift}`);
+  const modules = Object.assign({}, ...['tools/lifter3d/lift-source.mjs', ...readdirSync(join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`), ...files].map((f) => modulesOf(root, f)));
+  for (const [p, t] of Object.entries(modules)) modules[p] = t.replace(/(['"`])\/src\//g, '$1app/src/').replace(/import\(`\.\//g, `import(\`app/${dirname(p)}/`);
+  modules['live-gym.js'] = readFileSync(join(HERE, 'live-gym.js'), 'utf8');
+  const spec = { at: { ...at, lift: id }, tweaks, body: { info: JSON.parse(readFileSync(join(root, dir, 'body/body.json'), 'utf8')), bin: readFileSync(join(root, dir, 'body/body.bin')).toString('base64') } };
+  return `<!doctype html><html class="live-wait"><head><meta charset="utf-8"><title>The 3D lifter</title><style>html,body{margin:0;height:100%;background:#04070e;overflow:hidden}canvas{display:block;width:100vw;height:100vh}${WAIT}</style>
+<script>window.liveSpec = ${JSON.stringify(spec).replace(/</g, '\\u003c')};
+${own('live-versions.js')}</script></head><body><canvas></canvas>
+<script>(async () => { ${unpacked(modules)}
+  const s = document.createElement('script'); s.type = 'module'; s.textContent = "import('app/live-gym.js').catch((e) => { ${FAILED.replace(/"/g, '\\"')} })"; document.head.append(s);
+})().catch((e) => { ${FAILED} });</script></body></html>`;
+}
+
 /** @param {{root?: string, at: object, tweaks?: object}} o @returns {Promise<string>} the whole page */
 export async function livePage({ root = ROOT, at, tweaks = {} }) {
+  if (at.screen === 'gym') return gymPage({ root, at, tweaks });
   const day = await dayWith(root, at.lift);
   const html = readFileSync(join(root, 'strength.html'), 'utf8');
   const { world } = await import(pathToFileURL(join(root, 'tools/rehearse/world.js')).href);
@@ -111,33 +150,28 @@ export async function livePage({ root = ROOT, at, tweaks = {} }) {
   const modules = modulesOf(root, 'src/strength/main.js');
   const fonts = await letters(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/.exec(html)[1]).catch(() => '');
   const css = [...html.matchAll(/<link rel="stylesheet" href="(?!https:)([^"]+)">/g)].map((m) => inline(readFileSync(join(root, m[1]), 'utf8'), root)).join('\n');
-  const packed = gzipSync(JSON.stringify(modules), { level: 9 }).toString('base64');
-  const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
   const spec = { at: { ...at, lift: day.name }, tweaks };
-  const head = `<style>${fonts}\n${css.replace(/<\/style/gi, '')}\nhtml.live-wait { background: #040a16 } html.live-wait body { visibility: hidden }</style>
+  const head = `<style>${fonts}\n${css.replace(/<\/style/gi, '')}\n${WAIT}</style>
 <meta name="coach-laptop" content="a scene">
 <script>window.liveSpec = ${JSON.stringify(spec).replace(/</g, '\\u003c')}; document.documentElement.classList.add('live-wait'); document.documentElement.dataset.theme = 'night';
 window.liveRules = { measure: () => ${MEASURE}, broken: (() => { const RULES = ${JSON.stringify(RULES)}; return ${broken.toString()}; })() };</script>
-<script>${safe(readFileSync(join(HERE, 'live-page.js'), 'utf8'))}</script>
+<script>${own('live-versions.js')}
+${own('live-page.js')}</script>
 <script>sessionStorage.setItem('rehearsal:clock', '${CLOCK}'); localStorage.setItem('domestique:strength:v2', ${JSON.stringify(JSON.stringify(store)).replace(/</g, '\\u003c')});
 (${safe(world.toString())})({});
 document.addEventListener('DOMContentLoaded', () => window.liveStart(async () => {
-  const bytes = Uint8Array.from(atob('${packed}'), (c) => c.charCodeAt(0));
-  const all = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-  const map = document.createElement('script');
-  map.type = 'importmap';
-  map.textContent = JSON.stringify({ imports: Object.fromEntries(Object.entries(all).map(([p, t]) => ['app/' + p, URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))])) });
-  document.head.append(map);
+  ${unpacked(modules)}
   await new Promise((ok, no) => { const s = document.createElement('script'); s.type = 'module'; s.textContent = "import 'app/src/strength/main.js'; window.liveIn();"; window.liveIn = ok; s.onerror = () => no(new Error('the app did not start')); document.head.append(s); });
-}).catch((e) => { document.documentElement.classList.remove('live-wait'); console.error(e); parent.postMessage({ tv: 'mock', state: { failed: String(e?.message ?? e) } }, '*'); }));</script>`;
+}).catch((e) => { ${FAILED} }));</script>`;
   return html.replace(/<link [^>]*>\s*(<!--.*?-->)?/g, '').replace(/<script[\s\S]*?<\/script>\s*(<!--.*?-->)?/g, '').replace(/<head[^>]*>/, (m) => `${m}\n${'\0'}`).replace('\0', () => head);
 }
 
 /** What it looks like, and what the settled rules say, on a screen of our own. */
 export async function shoot(page, file, { root = ROOT, width = 1920, height = 1080 } = {}) {
   const { Cdp, findChrome, launch } = await import(pathToFileURL(join(root, 'tools/e2e/run.mjs')).href);
-  const chrome = findChrome();
-  if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
+  if (!findChrome()) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
+  const chrome = join(tmpdir(), 'domestique-live-chrome.sh'); // the same browser, drawing 3D without a graphics card
+  writeFileSync(chrome, `#!/bin/bash\nfor a; do shift; [ "$a" = --disable-gpu ] || set -- "$@" "$a"; done\nexec '${findChrome()}' --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "$@"\n`, { mode: 0o755 });
   const port = 20000 + Math.floor(Math.random() * 20000);
   const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page); });
   await new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
@@ -157,9 +191,18 @@ export async function shoot(page, file, { root = ROOT, width = 1920, height = 10
   } finally { await browser.stop(); server.close(); server.closeAllConnections(); }
 }
 
+const GYM = {
+  camera: 'src/lifter3d/spots.js, main of this lift (near, side, high: its fit in swing)', first: 'src/lifter3d/spots.js, the seat of its first spot', second: 'src/lifter3d/spots.js, the seat of its second spot',
+  hold: 'src/lifter3d/swing.js, PACE.hold', go: 'src/lifter3d/swing.js, PACE.go', back: 'src/lifter3d/swing.js, PACE.back', light: 'src/lifter3d/looks.js, times what the look has: all is exposure, edge the rims, fill the sky',
+  look: 'src/lifter3d/looks.js, LOOK', green: 'times how hard the muscle works: work() of this lift', swing: 'whether the camera goes to its places', words: 'whether a line is shown', bells: 'the shape of the dumbbells',
+};
 /** The tweak list as what to change in the app: which rule, number or word, and where it is now. @param {Record<string, any>} tweaks */
 export function asCode(tweaks, root = ROOT) {
   const page = readFileSync(join(HERE, 'live-page.js'), 'utf8');
+  if (Object.keys(tweaks).some((k) => k in GYM)) {
+    const places = { ...GYM, line: 'src/lifter3d/spots.js, the first line of each spot', colors: 'src/lifter3d/looks.js, body of the look', pace: 'the lift\'s beat (src/lifter3d/lifts/), this many times faster' };
+    return Object.entries(tweaks).filter(([k]) => k in places).map(([k, x]) => `${k}: ${JSON.stringify(x)}  ${places[k]}`).join('\n');
+  }
   const table = (n) => new Function('spec', `return ${new RegExp(`const ${n} = (\\{[^\\n]*\\});`).exec(page)[1]}`)({}); // the names live in one place, the page
   const [parts, colors, times] = ['PARTS', 'COLORS', 'TIMES'].map(table);
   const files = Object.keys(modulesOf(root, 'src/strength/main.js'));
@@ -202,7 +245,7 @@ async function main(argv) {
   writeFileSync(file, pack({ ask, files: [html], opts: { id, name } }));
   const seen = shot ? await shoot(page, resolve(shot), { root }) : null;
   return `${steps({ file, id })}
-Change it while it runs:  await tv.do({ tweak: { clock: { size: 0.8 } } })   back and forth:  await tv.do({ flip: true })   what can change:  await tv.do({ list: true })${seen ? `\nPicture: ${resolve(shot)}\nThe settled rules: ${seen.rules.length ? seen.rules.join(' | ') : 'all kept'}` : ''}`;
+Change it while it runs:  await tv.do({ tweak: ${said.startsWith('gym') ? '{ camera: { round: 60, up: 20 } }' : '{ clock: { size: 0.8 } }'} })   back and forth:  await tv.do({ flip: true })   what can change:  await tv.do({ list: true })${seen ? `\nPicture: ${resolve(shot)}\nThe settled rules: ${seen.rules.length ? seen.rules.join(' | ') : 'all kept'}` : ''}`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
