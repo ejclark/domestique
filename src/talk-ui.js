@@ -195,7 +195,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (director.answer(line)) talk.echo.said(line); // where the ride is now, said and not written
   };
   bar.addEventListener('click', (e) => { // the strip has just changed under the finger: a bouncy tap's second half hits nothing
-    if (Date.now() - changed.at < DOUBLE_MS) e.stopPropagation();
+    if (Math.abs(Date.now() - changed.at) < DOUBLE_MS) e.stopPropagation();
   }, { capture: true });
   /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
   const openAnswers = () => {
@@ -206,7 +206,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       b.type = 'button';
       b.textContent = a;
       b.addEventListener('click', () => {
-        if (Date.now() - at < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
+        if (Math.abs(Date.now() - at) < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
         onTap();
         show('', 'thinking');
         talk.tapped(a);
@@ -467,6 +467,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         voiceCheck.voice('start');
       }
       if (type === 'speech-end') director.ended(e?.text);
+      if (type === 'speech-never' || type === 'speech-skipped' || (type === 'error' && e.last && !e.started)) talk.voiceless(e.text);
       if (type === 'speech-end' && talk.quiz.open && !talk.quiz.open.ended) {
         talk.quiz.voiceEnded(Date.now());
         openQuiz();

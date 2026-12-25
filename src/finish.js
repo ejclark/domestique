@@ -11,6 +11,8 @@ import { dayLabel, clockLabel } from './format.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
+/** Was that a moment ago? A phone that has set its clock back since can't say, and must not swallow every tap until the old time comes round. @param {number} at @param {number} [now] */
+export const justNow = (at, now = Date.now()) => now >= at && now - at < GRACE_MS;
 
 /**
  * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
@@ -142,13 +144,13 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   };
   // Start ride comes up right under these buttons: the second half of a double tap on New ride started a ride nobody asked for (Dec 22)
   document.addEventListener('click', (e) => {
-    if (Date.now() - leftAt >= GRACE_MS) return;
+    if (!justNow(leftAt)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, { capture: true });
   box.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.finishAct;
-    if (act && shown && Date.now() - openedAt >= GRACE_MS) acts[act]();
+    if (act && shown && !justNow(openedAt)) acts[act]();
   });
   note.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.noteAct;

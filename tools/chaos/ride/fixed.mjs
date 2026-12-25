@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/**
+ * The small fixed set (ADR 0098): a handful of short rides, each made of the trouble that once broke the page, ridden at every
+ * push where there is a Chrome (test/acceptance/chaos-ride.test.js). And the proof that they catch: each of PLANTS puts a bug
+ * we already fixed back into a copy, and its ride has to raise the rule it broke.
+ *
+ *   node tools/chaos/ride/fixed.mjs            the set: silent and 0 when every ride holds
+ *   node tools/chaos/ride/fixed.mjs --plants   the proof: 1 when an old bug gets through
+ */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { stable } from './run.mjs';
+import { said } from './seed.mjs';
+
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+const ride = (name, o) => ({ name, seed: 1, mode: 'power', plan: 'threshold', sec: 150, says: [], ...o, trouble: (o.trouble ?? []).map((t, id) => ({ id, of: null, ...t })) });
+const ASK = { text: 'should I ease off a little now', want: 'ANSWER' };
+const POWER = { text: "how's my power", want: 'watts' };
+
+export const FIXED = [
+  ride('nothing goes wrong', { says: [{ at: 70, ...POWER }] }),
+  ride('he asks just before the coach has a cue of its own', { sec: 110, says: [{ at: 35, ...ASK }] }),
+  ride('the strap goes quiet but stays linked', { mode: 'hr', sec: 110, trouble: [{ at: 30, kind: 'quiet', of: 'hr', sec: 40 }] }),
+  ride('the page is closed and comes back mid-interval', { trouble: [{ at: 80, kind: 'reload', of: 'closed', sec: 10 }] }),
+  ride('the phone runs out of room for a while', { trouble: [{ at: 30, kind: 'full', of: 'small', sec: 70 }] }),
+  ride('the pedals send impossible numbers', { sec: 90, trouble: [{ at: 30, kind: 'spikes', of: 'power', sec: 12 }] }),
+  ride('the voice never starts, and he asks something', { trouble: [{ at: 60, kind: 'voice', of: 'drops', sec: 60 }], says: [{ at: 68, ...POWER }] }),
+];
+
+/** Old bugs, put back: where, what the fix reads, what it was, and the rule that has to go off on which ride. */
+export const PLANTS = [
+  { bug: 'a quiet strap leaves its last number up', file: 'src/app.js', fix: /if \(sensors\.watch\.lost\('hr', now\)\) live\.hr = null;/, was: '', ride: 2, rule: 'old-number' },
+  { bug: 'an answer the coach talks over is gone (Dec 24)', file: 'src/talk-session.js', fix: /this\.guard\(line\);/, was: '', ride: 1, rule: 'unheard-claude' },
+  { bug: 'Resume starts the workout over (Dec 22)', file: 'src/app.js', fix: /place: placeOf\(workout\), /, was: '', ride: 3, rule: 'step-wrong' },
+  { bug: 'a ride that is not written down, and no word of it (Dec 24)', file: 'src/app.js', fix: /health\.set\('room', [^;]*;/, was: ';', ride: 4, rule: 'unsaved' },
+  { bug: 'an answer the voice never got out is gone (Dec 24)', file: 'src/talk-ui.js', fix: /talk\.voiceless\(e\.text\)/, was: 'void 0', ride: 6, rule: 'unheard' },
+  { bug: 'an impossible reading is shown as his (Dec 24)', file: 'src/sensor-ui.js', fix: /if \(impossible\(kind, d\)\)/, was: 'if (false)', ride: 5, rule: 'absurd' },
+];
+
+/** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */
+export async function hold({ root = ROOT, jobs = 3 } = {}) {
+  const pool = await stable({ root, jobs });
+  const bad = [];
+  try {
+    await Promise.all(FIXED.map(async (f) => {
+      let r = await pool.play(f);
+      if (r.broke || r.found.length) r = await pool.play(f);
+      if (r.broke) bad.push(`${f.name}: ${r.broke}`);
+      for (const x of r.found) bad.push(`${f.name} (${said(f)}): ${x.rule} at ${x.sec} s, ${x.why}`);
+    }));
+  } finally {
+    await pool.stop();
+  }
+  return bad;
+}
+
+/** Put each old bug back in a copy and ride its ride. @returns {Promise<{bug: string, caught: boolean, why: string}[]>} */
+export async function prove({ root = ROOT } = {}) {
+  return Promise.all(PLANTS.map(async (p) => {
+    const copy = mkdtempSync(join(tmpdir(), 'chaos-plant-'));
+    cpSync(root, copy, { recursive: true, filter: (f) => !/[\\/](\.git|node_modules|test|docs|metrics|\.claude|tools)([\\/]|$)/.test(f.slice(root.length)) });
+    const at = join(copy, p.file);
+    const text = readFileSync(at, 'utf8');
+    if (!p.fix.test(text)) return { bug: p.bug, caught: false, why: `${p.file} no longer reads ${p.fix}: point the plant at the fix as it is now` };
+    writeFileSync(at, text.replace(p.fix, p.was));
+    const pool = await stable({ root: copy, jobs: 1 });
+    try {
+      const r = await pool.play(FIXED[p.ride]);
+      const hit = r.found.find((f) => f.rule === p.rule);
+      return { bug: p.bug, caught: Boolean(hit), why: hit?.why ?? r.broke ?? `raised ${r.found.map((f) => f.rule).join() || 'nothing'}, not ${p.rule}` };
+    } finally {
+      await pool.stop();
+      rmSync(copy, { recursive: true, force: true });
+    }
+  }));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--plants')) {
+    const rows = await prove();
+    for (const r of rows) console.log(`${r.caught ? 'caught' : 'MISSED'}: ${r.bug}. ${r.why}`);
+    if (rows.some((r) => !r.caught)) process.exitCode = 1;
+  } else {
+    const bad = await hold();
+    for (const b of bad) console.log(b);
+    if (bad.length) process.exitCode = 1;
+  }
+}

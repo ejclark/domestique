@@ -44,7 +44,9 @@ export function loadCoach(storage) {
 /** @param {Storage} storage @param {Coach} coach */
 export function saveCoach(storage, coach) {
   coach.bands[coach.mode] = [coach.low, coach.high];
-  storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  try {
+    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  } catch { /* storage full: ending the ride matters more */ }
 }
 
 /** The dial's 100%: max heart rate or FTP. @param {Coach} coach */

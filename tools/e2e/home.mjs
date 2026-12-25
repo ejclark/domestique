@@ -43,6 +43,7 @@ const signIn = async (p, base) => {
 
 export const homeScenario = {
   name: 'a ride on two devices',
+  here: true, // its home is a server on this machine
   async run(p, base, device) {
     await p.go(`${base}index.html`);
     await p.waitFor(`document.querySelector('#apps a')`, 'the front door');

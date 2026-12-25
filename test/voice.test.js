@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createSpeaker, PRIORITY, WAIT_MS, AFTER_CANCEL_MS, STALL_MS } from '../src/voice.js';
 import { KINDS, speechMs } from '../src/director.js';
 import { rig } from './fixtures/speech.mjs';
-import { isReading, SILENT_MS } from '../src/sensors.js';
+import { impossible, isReading, SILENT_MS } from '../src/sensors.js';
 
 test('priorities match the director\'s kinds, and the waits are pinned', () => {
   for (const k of Object.keys(KINDS)) assert.equal(PRIORITY[k], KINDS[k].p, k);
@@ -94,6 +94,26 @@ test('a stall only counts for a line that never started', () => {
   assert.deepEqual(health, ['ok']);
 });
 
+test('each line that never starts is named, also once the voice is known to be failing', () => {
+  const { speaker, events, advance } = rig();
+  for (const text of ['Go.', 'You are at 212 watts.']) { speaker.say(text, PRIORITY.step); advance(STALL_MS + 400); }
+  assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), ['Go.', 'You are at 212 watts.']);
+});
+
+test('a line waiting behind one that never starts is named with it', () => {
+  const { speaker, events, advance } = rig();
+  speaker.say('Rest.', PRIORITY.step); advance(4000); speaker.say('You are at 212 watts.', PRIORITY.step); advance(1100);
+  assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), ['Rest.', 'You are at 212 watts.']);
+});
+
+test('a line cut off before it started is named too when the voice had a second to start it', () => {
+  for (const [ms, named] of [[900, []], [1100, ['You are at 212 watts.']]]) {
+    const { speaker, events, advance } = rig();
+    speaker.say('You are at 212 watts.', PRIORITY.info); advance(ms); speaker.say('Go.', PRIORITY.step);
+    assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), named, `${ms} ms`);
+  }
+});
+
 test('voice failures are logged; a working voice is not', () => {
   const { synth, speaker, events } = rig();
   speaker.say('Go.', PRIORITY.step);
@@ -132,4 +152,5 @@ test('a reading is a real number: a strap off the skin (0 bpm) is not one', () =
   assert.equal(isReading('power', { watts: null }), false);
   assert.equal(isReading('speed', { wheel: { revs: 1 } }), true);
   assert.equal(isReading('speed', { wheel: null }), false);
+  for (const [kind, d, no] of [['hr', { bpm: 215 }, false], ['hr', { bpm: 255 }, true], ['power', { watts: 1900 }, false], ['power', { watts: 4000 }, true], ['speed', { wheel: null }, false]]) assert.equal(impossible(kind, d), no, JSON.stringify(d));
 });

@@ -120,3 +120,4 @@ What gets easier, what gets harder, what to watch.
 | [0096](0096-the-lifter-is-one-3d-body.md) | The lifter is one real 3D body, and a lift is a pose list for it; the flat figure takes over when 3D can't run | accepted, in draft |
 | [0090](0090-nothing-goes-on-his-tv-unjudged.md) | A clip, picture or page is judged before it reaches his TV: settled rules as free code, one helper on moving frames, a door in the tools | accepted, look again Jan 14 |
 | [0085](0085-copied-means-seen-there.md) | A workout counts as copied once it is seen on the home's own list; what is only on this phone is named; the look only adds | accepted |
+| [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
