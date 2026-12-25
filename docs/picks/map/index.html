@@ -71,6 +71,7 @@ footer svg.s{width:1.4em;height:1.4em}
 .fold.must{padding:0 .45em;color:#1a0f00;background:#e6ecf8;border-radius:.35em;font-size:.95em}.fold.hours{padding:0}
 .frees{color:var(--you);font-weight:700;font-size:1.05em;white-space:nowrap;background:#050a16;padding:0 .2em}
 .judge{transform:translateY(-50%);display:flex;align-items:center;gap:.4em;color:#c4a5ff;font-weight:700;font-size:1.1em;white-space:nowrap}.spent small{margin:0;line-height:1.05}
+.fold .why u{text-decoration:none;color:#8291ad;margin:0 .45em}.fold .why em{font-style:normal;color:#a9b7d0}.fold .why .gate{color:#c4a5ff}
 
 #now{position:absolute;left:0;right:0;border-top:4px solid var(--now);z-index:1;pointer-events:none}
 #now b{position:absolute;left:0;top:50%;transform:translateY(-50%);margin-top:-2px;background:var(--now);color:#22000f;border-radius:.35em;padding:.15em .35em;line-height:1;white-space:nowrap}
@@ -110,7 +111,7 @@ function week(m){
 
 // how long a line has been on what it is doing, by this computer's clock
 const since=t=>{const d=Math.round((Date.now()-Date.parse(t))/6e4);return d<1?'just now':d<90?'for '+d+' min':'for '+Math.round(d/60)+' h';};
-const detail=l=>el('span','why',l.detail??'',...(l.since?[el('i','',since(l.since))]:[]));
+const detail=l=>el('span','why',l.detail??'',...(l.since?[el('i','',since(l.since))]:[]),...(l.steps??[]).flatMap(t=>[el('u','','→'),el('em',/judge/i.test(t)?'gate':'',t)]));
 /** What runs without him. The judge is a floor under his line: every row runs to its wall and rises through it. D hides or shows what each row is on. */
 function under({rest,put,lines,W,H,x,y,X,at}){
  const f=data.road,step=(100-ROWS)/Math.max(1,rest.length),S=W*.0024,[a,b]=FLOOR,mid=(a+b)/2;

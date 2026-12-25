@@ -1,5 +1,5 @@
 {
- "asOf": "11:54 PM",
+ "asOf": "11:57 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -206,19 +206,23 @@
     "name": "Every screen judged and fixed",
     "stops": [
      {
-      "text": "Making six screens",
+      "text": "New rest screen",
       "state": "building",
       "before": "lift"
      }
     ],
     "hours": "~7 h",
-    "detail": "Six different ones being made",
-    "since": "2026-12-25T05:45Z"
+    "detail": "New rest screen",
+    "since": "2026-12-25T05:45Z",
+    "steps": [
+     "Judge passes each screen",
+     "Into the workout"
+    ]
    },
    {
     "id": "body",
     "name": "Every lift in 3D",
-    "detail": "Body being rebuilt to real proportions",
+    "detail": "Rebuilding the body",
     "since": "2026-12-25T05:53Z",
     "hours": "<1 h",
     "stops": [
@@ -232,6 +236,10 @@
       "state": "next",
       "before": "lift"
      }
+    ],
+    "steps": [
+     "Judge checks the press",
+     "The other lifts"
     ]
    },
    {
@@ -244,9 +252,12 @@
       "before": "lift"
      }
     ],
-    "detail": "Getting the new arms and legs into the workout",
+    "detail": "New arms and legs going in",
     "since": "2026-12-25T05:44Z",
-    "hours": "~11 h"
+    "hours": "~11 h",
+    "steps": [
+     "Judge checks all 47 lifts"
+    ]
    },
    {
     "id": "rules",
@@ -268,10 +279,13 @@
       "before": "lift"
      }
     ],
-    "detail": "5 of 50 test workouts still save the wrong reps",
+    "detail": "5 of 50 tests save wrong reps",
     "since": "2026-12-25T05:40Z",
     "hours": "~13 h",
-    "must": "needed to lift"
+    "must": "needed to lift",
+    "steps": [
+     "Speak bench numbers"
+    ]
    },
    {
     "id": "ride",
@@ -288,8 +302,12 @@
       "before": "release"
      }
     ],
-    "detail": "Built and checked, waiting for the release",
-    "hours": "~6 h"
+    "detail": "Built, waiting",
+    "hours": "~6 h",
+    "steps": [
+     "Backup check goes out",
+     "Then the ride fixes"
+    ]
    }
   ],
   "settled": [
