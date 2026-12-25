@@ -82,6 +82,7 @@ export default {
       frames: [
         {
           pose: beside,
+          still: true, // about the gear, not a move: the loop starts at the bar
           say: 'Load the bar on the floor: a plate each side, clips on',
           hold: () => ({ near: [], far: [] }),
           kit: () => floorBar(),

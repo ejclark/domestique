@@ -9,6 +9,7 @@
  * lift-last (the last check-in), lift-done (the summary), lift-watch (the watch's reps came in, one set to check), lift-taps and lift-taps-rest (the buddy off).
  * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
+ * The easy day and day A are walked again with the phone on its side, as a TV mirrors it (strength-wide.css).
  */
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
@@ -53,8 +54,11 @@ const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-f
   if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
     (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, picture ' + fig + ' px)'); }`;
 
-async function open(t, base) {
-  await t.size({ ...VIEWPORT, height: PAGE_HEIGHT });
+/** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */
+const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
+
+async function open(t, base, metrics = { ...VIEWPORT, height: PAGE_HEIGHT }) {
+  await t.size(metrics);
   await t.inject(STAND_INS);
   if ((await t.go(`${base}strength.html`)) === 'missing') return false;
   for (let i = 0; i < 50 && !(await t.evaluate("document.documentElement.dataset.ready === 'strength'").catch(() => false)); i++) await new Promise((r) => setTimeout(r, 200));
@@ -128,8 +132,9 @@ export async function liftTapsJob(t, base) {
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
   const tight = [];
-  for (const day of ['Easy day', 'Day A', 'Day B', 'Day C', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus']) {
-    await open(t, base);
+  const days = ['Easy day', 'Day A', 'Day B', 'Day C', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'];
+  for (const [day, side] of [...days.map((d) => [d]), ...['Easy day', 'Day A', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'].map((d) => [d, SIDEWAYS])]) {
+    await open(t, base, side);
     if (/^(Upper|Lower) /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days button')].find((b) => b.textContent.startsWith('4'))?.click(), !!document.getElementById('strip'))"))) continue; // a checkout from before the four short days
     if (!(await t.evaluate(`[...document.querySelectorAll('#week button')].some((b) => b.textContent.includes('${day}'))`))) continue;
     await t.evaluate(`(async () => {
@@ -141,7 +146,7 @@ export async function liftTapsJob(t, base) {
       await __px.advance(2500);
     })()`);
     await t.evaluate(TO("!$('summary').hidden", FITS));
-    tight.push(...(await t.evaluate('window.__tight ?? []')).map((x) => `${day}: ${x}`));
+    tight.push(...(await t.evaluate('window.__tight ?? []')).map((x) => `${day}${side ? ', phone sideways' : ''}: ${x}`));
   }
   if (tight.length) throw new Error(`does not fit one screen: ${tight.join('; ')}`);
   return out;

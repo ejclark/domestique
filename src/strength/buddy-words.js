@@ -95,6 +95,9 @@ export const againLine = (step, kit) => `${upper(lower(liftName(step)))}, ${load
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');
 
+/** A count, said back with the next set it leads to. @param {{reps: number, rir: number|null, next: object|null}} o */
+export const countLine = ({ reps: n, rir, next }, kit) => `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}. ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : 'Got it.'}`;
+
 /** After the workout: the last chance to say what should change. */
 export const WRAP_LINE = "Anything you'd change for next time? Say it now and it goes in the report. Otherwise we're done.";
 export const NO_KEY_LINE = "There's no Claude key on this phone, so I can't chat back. I'll still run the sets and write down what you say.";

@@ -250,7 +250,7 @@ export function liveView(v) {
   if (v.phase === 'set') {
     return {
       screen: 'set', progress, left,
-      label: s.kind === 'warmup' ? `Warm-up ${s.set} of ${s.of}` : `Set ${s.set} of ${s.of}${s.pair ? ` · superset ${s.pair}` : ''}`,
+      label: s.kind === 'warmup' ? `Go · Warm-up ${s.set} of ${s.of}` : `Go · Set ${s.set} of ${s.of}${s.pair ? ` · superset ${s.pair}` : ''}`,
       exercise: s.name, target: targetText(s), rir: rirText(s),
       note: s.guess && s.kind === 'work' && s.set === 1 && !['body', 'band'].includes(s.load) ? 'Starting guess. After this set you can go lighter or heavier.' : '',
       long: v.long ? 'Finished? Tap Done' : '',
@@ -259,7 +259,7 @@ export function liveView(v) {
   }
   if (v.phase === 'rest' || v.phase === 'checkin') {
     const ask = v.asking ? { question: 'Reps left in the tank?', options: RIR_OPTIONS, hint: RIR_HINT, logged: `Logged ${v.asking.name}: ${v.asking.reps} reps × ${weightText({ load: v.asking.load, weight: v.asking.weight })}`, answered: false } : null;
-    if (v.phase === 'checkin') return { screen: 'checkin', progress, left, label: 'Last set done', ask, finish: 'Finish' };
+    if (v.phase === 'checkin') return { screen: 'checkin', progress, left: 'All sets done', label: 'Last set done', ask, finish: 'Finish' };
     const n = v.next;
     return {
       screen: 'rest', progress, left, label: v.restLeftSec <= SOON_SEC ? 'Get set' : 'Rest', soon: v.restLeftSec <= SOON_SEC, clock: clock(v.restLeftSec),
@@ -286,7 +286,7 @@ export function summaryView(sum, { demo = false, kept = true } = {}) {
     screen: 'summary',
     title: `${sum.name} done`,
     facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
-    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'No lift goes up yet: same weights, a rep more',
+    up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'Same weights next time, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
     saved: savedLine(sum, { demo, kept }),
     why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice).',

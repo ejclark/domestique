@@ -34,6 +34,7 @@
  */
 import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, FLOOR, THICK } from './figure.js';
 import { fromAbove } from './figure-views.js';
+import { gear, unmarked } from './rig.js';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
 export function delts(j, c = 'lime') {
@@ -215,7 +216,7 @@ export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () 
   const T = (pt) => [to[0] + (pt[0] - from[0]) * k, to[1] + (pt[1] - from[1]) * k];
   return [
     { k: 'rect', x: box.x, y: box.y, w: box.w, h: box.h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-    ...moved(P, T, k),
+    ...moved(unmarked(P), T, k),
     { k: 'circle', at: [box.x + 9, box.y + 9], r: 6.5, c: 'cyan' },
     { k: 'text', at: [box.x + 9, box.y + 12.5], s: n, size: 9, c: 'ink', anchor: 'middle', weight: 800 },
     { k: 'text', at: [box.x + 19, box.y + 12.5], s: say, size: 9, c: 'text', anchor: 'start', weight: 800 },
@@ -340,9 +341,9 @@ export function ezFrontClips(cx, cy, w) {
 export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' } = {}) {
   const w = j[side].wrist;
   const at = add(w, nudge);
-  const db = dumbbell(at, { deg, scale });
+  const db = gear(dumbbell(at, { deg, scale }), { kind: 'db', at, deg, scale, side, make: dumbbell });
   // a navy halo under it, so the kit-colored outline parts from the light body behind (like body()'s edged limbs)
-  const halo = db.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: p.sw + 3.5 }));
+  const halo = unmarked(db).map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: p.sw + 3.5 }));
   return [
     ...halo,
     ...db,
@@ -360,10 +361,10 @@ export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' 
 export function ezEndEmpty(at, { faint = false } = {}) {
   const c = faint ? 'far' : 'kit';
   const end = add(at, [8, 6]);
-  return [
+  return gear([
     { k: 'line', pts: [at, end], w: 4, c },
     { k: 'circle', at: end, r: 4.2, c: 'panel', stroke: c, sw: 2.2 },
-  ];
+  ], { kind: 'bar', at, faint });
 }
 
 /** The empty EZ bar from the front (zig-zag middle, bare sleeves, no plates), hands on the inner bends. */

@@ -61,3 +61,28 @@ test('feedback for the builders is recognised by its plain words, and ends when 
   assert.equal(isFeedbackEnd("and that's it"), true);
   assert.equal(isFeedbackEnd('that is the thing'), false);
 });
+
+test('"I did 8 of 10": the first number is the reps done, however it is put', () => {
+  all(['I did 8 of 10', 'I could only do eight of ten', 'I only got 8 on that one', 'I was only able to do 8', '8 of 10', '8/10', 'I did 8 out of 10 reps', 'I can only do 8', 'shooting for 10 but I can only do 8', 'I was shooting for ten and only got eight', 'I got 8 of the 10 that time'], { type: 'log', reps: 8 });
+  all(['I did all 10', 'got all ten', 'I got ten'], { type: 'log', reps: 10 });
+  assert.deepEqual(parseHeard('I did 8 of 10 with two left'), { type: 'log', reps: 8, rir: 2 });
+  assert.deepEqual(parseHeard('only got 6 of 10 and nothing left in the tank'), { type: 'log', reps: 6, rir: 0 });
+  assert.deepEqual(parseHeard('I could only do six, nothing left'), { type: 'log', reps: 6, rir: 0 });
+  assert.deepEqual(parseHeard('got eight, two left'), { type: 'log', reps: 8, rir: 2 });
+  all(["done, I got 8 out of 10", 'done 8 of 10'], { type: 'done', reps: 8 });
+});
+
+test('"I\'m going to lift 25": the weight in their hands, as digits or words, and never as reps', () => {
+  all(["I'm going to lift 25", "I'm gonna use 25 pounds", 'I will do 25 pounds', 'my weight is 25', 'going with 25', 'start me at 25', "I'm going with twenty five", "I'm using the 25s", "okay let's start with 25", 'let me use 25 for this one', 'stay at 25'], { type: 'weight', weight: 25 });
+  all(["let's do thirty", "I'll go 30", 'give me thirty'], { type: 'weight', weight: 30 });
+  all(["I'm going to lift 22.5", "I'll use twenty two and a half", 'going with 22 1/2 pounds'], { type: 'weight', weight: 22.5 });
+  all(['start me at seventeen and a half', "I'm using 17.5", 'going with seventeen point five'], { type: 'weight', weight: 17.5 });
+  all(['25 pounds', 'twenty five pounds', '25 pounds each hand'], { type: 'weight', weight: 25, bare: true });
+  all(['I used 25', 'that was 25 pounds', 'I went with twenty five'], { type: 'used', weight: 25 });
+});
+
+test('a number that could be pounds or reps is asked about, and a plan is not a count', () => {
+  all(["let's do 10", "I'm going to do 10", "I'll go ten"], { type: 'unclear', n: 10 });
+  assert.deepEqual(parseHeard('I did 25'), { type: 'unclear', n: 25 }, 'no set is that long');
+  all(["I'll do 12 reps", "I'm going to do 10 reps", "I'm shooting for 10", 'with 25', 'at 20', 'that felt like an 8 out of 10', "I'm going to lift 25 next week with my brother", 'I did 25 minutes on the bike', "I'm going to need 10 minutes", 'I started at 20 years old', 'I did 25 with my brother last year'], null);
+});

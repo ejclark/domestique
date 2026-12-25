@@ -72,6 +72,7 @@ export function drawTarget(host, how, step, kit) {
 export function drawName(host, name) {
   const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
   show(host, name, () => [...(lift ? [lift] : []), ...(note ? [el('span', 'st-where', note)] : [])]);
+  host.dataset.long = String((lift ?? '').length > 24); // sized down on a TV, to stay on one line (strength-wide.css)
 }
 
 /** The workout so far, one mark a set. */
@@ -89,7 +90,7 @@ export function drawTank(host, step) {
   const aim = step ? tankAim(step) : null;
   host.hidden = !aim;
   if (!aim) return;
-  show(host, aim.join(), () => [el('span', 'st-key', 'Left in the tank'), ...aim.map((on, n) => {
+  show(host, aim.join(), () => [el('span', 'st-key', 'Leave in the tank'), ...aim.map((on, n) => {
     const mark = el('span', 'st-left', n === 4 ? '4+' : String(n));
     mark.dataset.aim = String(on);
     return mark;
@@ -102,7 +103,7 @@ export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 
 /** What comes after the rest: its name, set and numbers, and its pictures when there is room for them. */
 export function drawNext(words, pics, step, { room }) {
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
-  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', `, ${set}`), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
+  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
   const move = room ? moveFor(step.ex) : null;
   pics.hidden = !move;
   const key = move?.id ?? '';
