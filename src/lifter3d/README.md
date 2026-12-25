@@ -69,7 +69,7 @@ all come from one place, `weight.js`: `stage.set({ lb })` loads every dumbbell a
 dumbbell on end, so there only the words carry it.
 
 ## Holding the dialed dumbbell on end
-`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms half under the top one, fingers up round its
+`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms side by side under the top one, fingers up round its
 front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
 `tools/lifter3d/cup.mjs` is the search that found it.
 
@@ -94,17 +94,19 @@ in the set's view, and the clean reps follow. Rules the tests hold: a lying lift
 - Look at one: `tools/lifter3d/tour.html?lift=row&play` (add `&one` for the short one between two sets).
 - In the app: `src/strength/lesson3d.js` puts it in the rest as a film (`film.js`); before a new lift all of it, between two sets of a lift still new only the step that matters most,
   none once the lift is known. No room, no 3D, or "Got it": the flat film as before.
-- A new lift: a line in `TOURS`, once it is in `MOVED`.
+- A new lift: a line in `TOURS`. Without one the rest is still in 3D, in the set's own view, on the flat film's clock.
 
 ## In the running workout
 
-`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
+`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. `MOVED` lists the lifts he does: every one in the library since Dec 25, and a test holds a new lift to it. The flat figure is only what is left when 3D can't run.
 
 - It loads on the start page, before the workout, and draws every lift once. A picture that takes longer than 34 ms there: a plainer one is tried (one dot a point), then the flat figure.
 - Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
 - `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
+- **From which side** (Eric's rule for a set: the angle that shows the worked muscle best): `node tools/lifter3d/worked.mjs <lift>` measures how much of the muscle's light shows from every 30 degrees round him. Take the best side that still shows how the lift goes: a band, both hands and a back foot on the bench must be in sight. The view goes in `spots.js`.
+- **Before a new lift ships**: six moments of the rep from its main view on one sheet, to a fresh reader who isn't told the lift: what is it, which muscle glows, what is wrong. The ruler passed all 48 lifts; fresh readers still named 12 (hands that held nothing, a bar inside the thighs, a shoulder caved in overhead).
 - Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
-- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>`: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
+- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>[,<lift>..]`, any lift in the library: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
 
 A set with the light fixed pair (3, 5 or 8 lb, `fixedLine` in `src/strength/words.js`) shows round fixed dumbbells with their number on the ends, not the adjustable one at its nearest setting.
 

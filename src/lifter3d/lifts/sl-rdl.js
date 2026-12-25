@@ -6,7 +6,7 @@ import { fingers } from './hands.js';
 const ANKLE = [0, SOLE], STAND = 0.085, KICK = 0.075; // how far each foot is from the middle line
 /** The empty arm: it hangs from its shoulder like the other one, elbow soft, and drifts out and back a little as he tips, the way an arm does to steady him. */
 function free(k, push) {
-  const out = mix(9, 24, smooth(0, 0.9, k)) + 2 * push, back = mix(2, 9, k), fore = swung('L', 9 - back * 0.4, out - 5);
+  const out = mix(12, 40, smooth(0, 0.9, k)) + 2 * push, back = mix(2, 14, k), fore = swung('L', 9 - back * 0.4, out - 5);
   return limb(swung('L', -back, out), fore, { handle: null, level: undefined, curl: 0.2, hand: { point: fore, palm: way('L', -0.35, 0, -1) } });
 }
 function pose(k, clear, push = 0, breath = 1) {
@@ -40,7 +40,7 @@ export default {
     'Flat back, chest no lower than level, hips square to the floor: ace-single-leg-rdl, coach-single-leg, outside-single-leg',
   ],
   ours: [
-    'The free arm hangs from its shoulder and drifts out to 24 degrees as he tips, for balance; the hand half open',
+    'The free arm hangs from its shoulder and drifts out to 40 degrees as he tips, clear of the hand that holds the weight, for balance; the hand half open',
     'The hips stand 4 centimetres over toward the standing foot, so his middle is over that foot',
     'The dumbbell starts on the front of the free thigh and drifts in front of the standing shin, as the arm reaches across',
     'The back shoe bends at the ball of the foot, toes flat on the floor',
