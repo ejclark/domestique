@@ -6,7 +6,7 @@ const BENCH = { incline: 45, seat: 0 }, LEAN = -47, R = 0.058;
 export default {
   id: 'rear-delt-fly', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'], once: true,
   beat: { down: 2.3, turn: 0.2, up: 1.3, top: 0.3 },
-  bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 6, gear: [{ kind: 'bell', hand: 'L', r: R }, { kind: 'bell', hand: 'R', r: R }], muscles: ['rear-delts'],
+  bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 6, gear: [{ kind: 'toes' }, { kind: 'bell', hand: 'L', r: R }, { kind: 'bell', hand: 'R', r: R }], muscles: ['rear-delts'],
   /** How far the weight hangs out to the side of the shoulder. */
   work: (s) => { const j = s.joints.R; return clamp(0.15 + 0.85 * Math.abs(j.wrist[2] - j.shoulder[2]) / 0.5); },
   pose(k, { push, breath }) {
@@ -17,7 +17,7 @@ export default {
       const u = dir(wide, mix(-3, 4, k)), f = dir(wide - soft * mix(0.45, 0.8, k), mix(9, 12, k));
       const fwd = way(s, 1, 0, 0); // palms face each other hanging, the floor when the arms are out: the handle runs along the way he faces
       arms[s] = limb(u, f, { handle: mul(add(fwd, mul(f, -dot(fwd, f))), -1) });
-      legs[s] = legTo(s, onBall(s, 0.205, 0.265, 26, { toes: 12, height: 0.018 }), { apart: 0.2 });
+      legs[s] = legTo(s, onBall(s, 0.18, 0.265, 33, { toes: 12, height: 0 }), { apart: 0.2 });
     }
     return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -10, to: 10, up: 0, down: -2 }), arms, legs }, 180);
   },
