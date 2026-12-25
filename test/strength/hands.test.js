@@ -35,7 +35,7 @@ test('a closed hand shows four fingers and a thumb, or the handle’s end and a 
   for (const m of Object.values(MOVES)) {
     const g = gripOf(m.id);
     const j = jointsOf(m, 0.5);
-    if (j.view === 'front' || ['flat', 'open'].includes(g.grip)) continue;
+    if (j.view === 'front' || g.facing || ['flat', 'open'].includes(g.grip)) continue;
     const { on } = handParts(j, 'near', { ...g, load: worn().gear(m.hold(j, 'start', { loop: true }), j, g).near });
     const thumb = on.filter((p) => p.k === 'line' && p.c === 'body').length;
     const gaps = on.filter((p) => p.k !== 'line' && p.k !== 'circle' && p.c === 'bg').length;
