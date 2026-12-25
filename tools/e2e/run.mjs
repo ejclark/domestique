@@ -967,8 +967,12 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
-/** The longest, a whole ride, takes 120 to 140 s on GitHub; the gate itself gives them all 240 s. */
-const LONGEST_MS = 200000;
+/**
+ * The longest, a ride updated by voice, takes 118 to 193 s on GitHub, by which machine it gets (Dec 24: three runs on the slowest
+ * ones, where every neighbor was slow too, were cut off at 200 s). It runs beside the others, so the whole run is no longer; the
+ * gate itself gives them all 330 s.
+ */
+const LONGEST_MS = 280000;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
