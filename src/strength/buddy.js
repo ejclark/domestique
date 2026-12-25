@@ -235,6 +235,7 @@ export class Buddy {
       const step = ev.step;
       const told = this.rest?.headed === this.session.i; // the ten-second call already gave the set
       this.queue = [];
+      if (this.hurried) this.leftAt(); // the last set's question is over with it
       this.rest = null;
       this.setAt = t;
       this.nudged = false;
@@ -343,7 +344,7 @@ export class Buddy {
     this.confirm = () => { this.settled(true); };
     if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
     this.quickBy = this.now() + 2 * BREATH_MS;
-    this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.session.quick, open: () => this.session.quick });
+    this.queue.push({ kind: 'ask', line: () => W.QUICK_LINE, ok: () => this.session.quick && !this.fewer, open: () => this.session.quick && !this.fewer }); // a "no" said over it has answered it
   }
 
   /** Answered, by voice or on the screen, or let go by: a number is what was left in the tank again. */
@@ -353,15 +354,24 @@ export class Buddy {
     this.confirm = null;
   }
 
-  /** Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. */
+  /**
+   * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
+   * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows.
+   */
   leftAt() {
     const { got, log } = this.session;
     const row = log.at(-1);
+    const { fewer } = this;
     this.settled();
-    if (!got || got * 2 >= row.reps) return;
-    Object.assign(row, { reps: got, byCount: true });
+    if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
+    Object.assign(row, { reps: Math.max(1, got), byCount: true });
     this.log.sets(log);
-    this.reply(`I'll put ${got}.`, { passing: true });
+    this.reply(`I'll put ${row.reps}.`, { passing: true });
+  }
+
+  /** "How many did you get?" has just been asked: the next lift and the clock wait that long for the number, so it isn't said into our own words. */
+  owes(t) {
+    return this.wantReps && this.askedCount && t - this.askedAt <= ANSWER_MS;
   }
 
   /** "Ready" with rest still to run, before a lift that waits for them: set up, not rested. Said again, it starts. @returns {boolean} handled */
@@ -817,7 +827,7 @@ export class Buddy {
   start(t) {
     const r = this.rest;
     if (!r || this.hush || this.paused || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
-    if (this.hurried && t >= this.quickBy && t - this.wordsAt > 3000) this.leftAt(); // no answer
+    if (this.hurried && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) this.leftAt(); // no answer
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
       const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
@@ -863,7 +873,7 @@ export class Buddy {
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
-      const q = this.queue.shift();
+      const [q] = this.queue.splice(this.owes(t) ? this.queue.findIndex((x) => x.kind !== 'cue') >>> 0 : 0, 1);
       if (q) return this.speak({ ...q, text: q.line().replace(/\s+/g, ' ').trim() });
     }
     if (this.idle(t) && !this.session.asked) this.close(t);
@@ -887,7 +897,7 @@ export class Buddy {
       r.dial = dial;
       r.gate = Boolean(dial) || (this.canHear && !this.seen.has(next.ex));
     }
-    const busy = this.talking(t) || this.asking || (speaking && this.saying?.kind !== 'cue') || this.queue.some((q) => q.kind !== 'cue');
+    const busy = this.talking(t) || this.asking || this.owes(t) || (speaking && this.saying?.kind !== 'cue') || this.queue.some((q) => q.kind !== 'cue');
     const waiting = r.gate; // for as long as it takes: a set that starts to an empty room is a wrong set
     const low = this.session.view(t).toGoSec <= HOLD_SEC;
     if (low && (busy || waiting)) r.held += t - r.heldAt;

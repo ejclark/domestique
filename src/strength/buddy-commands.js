@@ -12,6 +12,9 @@ import { teachingFor } from './teaching/index.js';
 import { isOffDay, parseHeard, startsLight, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 
+/** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
+const NUMBER_MS = 12000;
+
 /** Methods of Buddy; `this` is the buddy. */
 export const commands = {
   /** @returns {boolean} false: it isn't a command at this moment, so it is talk */
@@ -29,6 +32,7 @@ export const commands = {
       if (cmd.type === 'yes') yes();
       else if (this.wantReps) {
         this.fewer = true;
+        this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
       else this.reply('Okay.');
