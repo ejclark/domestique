@@ -117,8 +117,8 @@ test('the arm counts once it moves further than a tape can be off, by the source
 
 test('energy compares the first three ratings with the last three, and waits until none is in both', () => {
   const e = (...n) => energyView(n.map((x, i) => ({ at: i, n: x })));
-  assert.match(e().text, /Not rated yet/);
-  assert.match(e(2, 2, 2, 5, 5).text, /5 rated\. 1 more/);
+  assert.equal(e(), null, 'never asked: nothing to show');
+  assert.match(e(2, 2, 2, 5, 5).text, /5 rated, up to Dec 25/);
   const v = e(2, 2, 3, 1, 4, 4, 5);
   assert.deepEqual([v.first, v.last], [2.3, 4.3]);
 });
@@ -153,7 +153,7 @@ test('a browser that keeps no rows still counts workouts from the page’s own l
   const none = progressView({ rows: rows.slice(-3), sessions: rows, days: 4, body, now: noon('2027-01-10'), keeps: false });
   assert.deepEqual([none.workouts.done, none.lifts.lifts.length, none.sets], [8, 0, null], 'three lifts waiting for a row are not his first three');
   assert.match(none.lifts.text, /doesn’t keep your sets/);
-  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 36 workouts · lifts, tape, energy');
+  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 36 workouts · lifts, tape, how hard');
   assert.match(progressRow([], noon('2026-12-24')), /^Starts Dec 28/);
   assert.equal(dayOf(dayStart('2027-01-09')), '2027-01-09');
 });

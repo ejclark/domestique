@@ -31,6 +31,7 @@ import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
+import { ASK_LINE, FULL_LINE, NEXT_LESS, hardIn, wantsFull } from './finish/hard.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -163,7 +164,7 @@ export class Buddy {
     if (this.check?.asks) {
       this.checking = true;
       this.reply(`${this.preflight} ${W.CHECK_LINE}`.trim());
-    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true), this.bench())}`);
+    } else this.cue(() => `${W.introLine(first, this.kit, [this.preflight, this.check?.less].filter(Boolean).join(' '), this.guide(first, true), this.bench())}`);
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */
@@ -953,13 +954,26 @@ export class Buddy {
     this.wrapAt = this.now();
   }
 
-  /** The summary is on screen. @param {string} line the spoken wrap-up */
-  finished(line) {
-    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${W.WRAP_LINE}` : line), ok: () => true });
+  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean, two: boolean}, full: () => void}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked */
+  finished(line, how = null) {
+    this.how = how;
+    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${how ? ASK_LINE : W.WRAP_LINE}` : line), ok: () => true });
   }
 
-  /** After the workout: "nope" ends it. @returns {boolean} handled */
+  /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const hard = this.how && hardIn(text);
+    if (hard) {
+      const { kept, two } = this.how.rate(hard);
+      this.twoHard = two;
+      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${two ? NEXT_LESS : W.WRAP_LINE}`);
+      return true;
+    }
+    if (this.how && this.twoHard && wantsFull(text)) {
+      this.how.full();
+      this.reply(`${FULL_LINE} ${W.WRAP_LINE}`);
+      return true;
+    }
     const n = normal(text);
     if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
     this.reply('Later.');

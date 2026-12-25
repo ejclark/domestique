@@ -228,7 +228,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
-    finished: (line) => { buddy?.finished(line); drawBar(); },
+    finished: (line, how) => { buddy?.finished(line, how); drawBar(); },
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),

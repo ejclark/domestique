@@ -61,11 +61,14 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
 - **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
-- **Energy** after a workout (`energy-ui.js`): one tap, 1 (drained) to 5 (charged), or none; the workout is saved before it
-  shows. Our own scale, for comparing with yourself. It and the tape readings live in a value of their own on this phone
-  (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
+- **The end of a workout** (`src/strength/finish/`, ADR 0096): his own climb since day one, a step a workout (`climb.js`), the three
+  lifts that went up most (`grew.js`), drawn by `scene.js` in a wide and a tall shape from the saved rows. Then **"How hard was it,
+  1 to 10?"** by tap or voice, or no answer; the workout is saved before it shows. Two 9s or 10s in a row take one set off each lift
+  of the next workout, unless they say "keep all sets" (`hard.js`, our own rule). The answers and the tape readings live in a value
+  of their own on this device (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed
+  in. Until Dec 25 it asked for energy, 1 to 5: those answers stay, on their own bars. Pictures: `tools/finish/shoot.mjs`.
 - **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
-  the plan (`LINE`), each main lift's first best set against its latest, tape typed in, energy, and hard sets for chest and
+  the plan (`LINE`), each main lift's first best set against its latest, tape typed in, how hard each workout was, and hard sets for chest and
   arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the

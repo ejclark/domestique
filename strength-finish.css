@@ -1,0 +1,70 @@
+/* The end of a workout (src/strength/finish/): his own climb, how hard it was, and the way on. Colors by job: raspberry is the climb,
+   brightest for today; the plates of day one are slate; cyan is what comes next. */
+:root {
+  --fin-ink: var(--strong); --fin-mute: #93a4c4; --fin-now: var(--mood-strength); --fin-rule: var(--rule);
+  --fin-hill: #7d3c62; --fin-line: #a0527f; --fin-slate: #55638a; --fin-plate: #7f8fb8; --fin-bar: #aeb9d6; --fin-body: #b9a391;
+}
+:root[data-theme="day"] { --fin-mute: var(--muted); --fin-hill: #cf86ab; --fin-line: #b5568a; --fin-slate: #7b88a6; --fin-plate: #6b7896; --fin-bar: #46536f; --fin-body: #9d7f69; }
+.st-lift #summary > #sum-title { font-size: 28px; }
+.st-climb { margin: 0; }
+.st-climb svg { display: block; width: 100%; height: auto; }
+.st-climb > svg[data-shape="wide"] { display: none; }
+.st-climb .st-bm [data-m] { fill: var(--fin-body); stroke: none; opacity: 1; }
+
+/* How hard: ten bars, a taller one for each step up; the number is on every one of them */
+.st-lift .st-hard h2 { margin: 8px 0 4px; color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.01em; text-transform: none; }
+.st-hard-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.st-lift .st-hard-row button { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 3px; min-height: 66px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); font: 700 16px/1.2 var(--font-num); }
+.st-hard-row i { align-self: end; width: min(26px, 80%); height: calc(7px + 3.6px * var(--n)); border-radius: 5px; background: color-mix(in srgb, var(--mark-cyan) 42%, var(--bg)); }
+.st-hard-row [data-on="true"] i { background: var(--strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--strong) 30%, transparent); }
+.st-lift .st-hard-row [aria-pressed="true"] { color: var(--strong); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.st-hard-said { display: flex; align-items: center; gap: 12px; min-height: 22px; margin: 2px 0 0; color: var(--text); font: 600 15px/1.35 var(--font-text); }
+.st-hard-said button { flex: 0 0 auto; }
+.st-lift button.st-link { min-height: 44px; padding: 0 4px; border: 0; color: var(--accent); font: 700 16px var(--font-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* What comes next, then the way on */
+.st-on-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 4px 0 0; }
+.st-on-next:empty { display: none; }
+.st-on-next small { color: var(--mark-cyan); font: 700 16px/1.3 var(--font-text); }
+.st-on-next b { color: var(--strong); font: 700 20px/1.3 var(--font-num); }
+.st-lift #summary > #again { min-height: 60px; margin: 8px 0 6px; }
+#sum-more { border-top: 1px solid var(--rule); margin-top: 10px; }
+
+/* The last two were very hard: said on the start page, and theirs to turn down */
+.st-less { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; padding-left: 12px; border-left: 4px solid var(--mark-cyan); }
+.st-less p { flex: 1; margin: 0; color: var(--strong); font: 600 16px/1.35 var(--font-text); }
+.st-less button { flex: 0 0 auto; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  /* One picture across the page, its title over it, and one row under it: the question on the left, what comes next and the way on at
+     the right. Drawn for 864 x 491, like the rest of this page (strength-wide.css) */
+  .st-lift #summary:not([hidden]) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; align-items: end; align-content: start; }
+  .st-lift #summary > * { grid-column: 1 / -1; }
+  .st-lift #summary > #sum-title { margin: 0; font-size: 20px; }
+  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title { position: absolute; left: 0; top: 8px; font: 600 17px/1.3 var(--font-text); letter-spacing: 0; }
+  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title::before { content: '✓ '; }
+  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title::after { display: none; }
+  .st-climb { margin: 0; }
+  .st-lift #pick > .st-less { grid-column: 1; }
+  .st-climb > svg[data-shape="tall"] { display: none; }
+  .st-climb > svg[data-shape="wide"] { display: block; height: min(46 * var(--vw), 100 * var(--dvh) - 96px); }
+  .st-lift main:has(> .st-buddy:not([hidden])) .st-climb > svg[data-shape="wide"] { height: min(46 * var(--vw), 100 * var(--dvh) - 152px); }
+  .st-lift #summary > .st-hard { grid-column: 1; display: grid; grid-template-columns: auto minmax(0, 270px); column-gap: 16px; align-items: end; justify-content: start; }
+  .st-lift .st-hard h2 { margin: 0 0 14px; font-size: 25px; }
+  .st-hard-said { grid-column: 1 / -1; min-height: 0; margin: 0; }
+  .st-hard-said:empty { display: none; }
+  .st-hard-row { gap: 1px; }
+  .st-lift .st-hard-row button { min-height: 60px; font-size: 14px; }
+  .st-hard-row i { height: calc(5px + 3.2px * var(--n)); width: 15px; border-radius: 3px; }
+  .st-lift #summary > .st-hard:not([hidden]) + .st-on-next { grid-column: 2; }
+  .st-on-next { display: grid; justify-items: end; margin: 0 0 8px; }
+  .st-on-next small { font-size: 14px; }
+  .st-on-next b { font-size: 18px; }
+  .st-lift #summary > #again { min-height: 52px; margin: 4px 0; font-size: 20px; }
+  .st-lift #summary > .st-hard:not([hidden]) ~ #again { grid-column: 3; width: 108px; }
+  #sum-more { margin-top: 14px; }
+}
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-climb > svg[data-shape="wide"] { height: calc(100dvh - 86px); }
+  .st-lift .st-hard h2 { font-size: 20px; }
+}

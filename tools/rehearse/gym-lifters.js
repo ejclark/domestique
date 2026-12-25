@@ -188,7 +188,7 @@ export async function live(o) {
     const q = r.says.at(-1);
     const fresh = q && q.end && !q.cut && g.answered !== q && r.now() - q.end >= p.think * 1000 && r.now() - q.end < 25000;
     if (fresh && !talking) {
-      const reply = /Anything hurting/.test(q.text) ? 'no' : /usually lift/.test(q.text) ? p.start : /Did you get them all/.test(q.text) ? (did.did >= did.asked ? 'yes' : 'no') : /How many did you get/.test(q.text) ? String(did.did) : /How many more could|were left/.test(q.text) ? `${p.left} left` : /Anything to change next time/.test(q.text) ? 'no thanks' : null;
+      const reply = /Anything hurting/.test(q.text) ? 'no' : /usually lift/.test(q.text) ? p.start : /Did you get them all/.test(q.text) ? (did.did >= did.asked ? 'yes' : 'no') : /How many did you get/.test(q.text) ? String(did.did) : /How many more could|were left/.test(q.text) ? `${p.left} left` : /How hard was it/.test(q.text) ? 'seven' : /Anything to change next time/.test(q.text) ? 'no thanks' : null;
       if (reply) { g.answered = q; g.said = { reply, at: r.now(), n: 1, on: shown($('ask-box')) || screen === 'ready' }; say(reply); if (/How many did you get/.test(q.text)) did.told = true; if (/left/.test(reply) || /left/.test(q.text)) did.toldLeft = true; continue; }
     }
     // before the first set a question that stays up is still waiting: said again, then with the name, then by hand

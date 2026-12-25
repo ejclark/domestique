@@ -19,7 +19,8 @@ import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js
 import { sheetMeta } from './getin.js';
 import { buildSteps, estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
-import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
+import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased, lessDay } from './build-up.js';
+import { LESS_LINE } from './finish/hard.js';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, longDay, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -162,7 +163,8 @@ export function programView(s) {
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
   const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
   const resolve = (id) => dayPlan(id, then);
-  const full = resolve(pick);
+  const less = Boolean(s.twoHard) && !outside; // the last two were very hard (finish/hard.js)
+  const full = less && !s.twoHard.full ? lessDay(resolve(pick)) : resolve(pick);
   const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now)) / 60); // the length the finish time is made of (pace.js), so the two always agree
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
@@ -232,6 +234,7 @@ export function programView(s) {
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,
     buildUp: buildUpLine(pick, then),
+    less: !less ? null : s.twoHard.full ? { line: 'All your sets today, though the last two were very hard.', button: 'One set less' } : { line: LESS_LINE, button: 'Keep all sets' },
     ease: SPLITS[s.days].ease ? isEased(s) : null, // the switch in Plan settings; null: this split has none
     easeLine: `Lighter start: fewer sets for the first ${EASE_WEEKS} weeks, or after 2 weeks away`,
     superset: s.superset,
@@ -328,6 +331,7 @@ export function toText(vm, { open = [] } = {}) {
     push(`# ${vm.today.header}`);
     push(vm.today.meta);
     push(vm.buildUp);
+    if (vm.less) push(`${vm.less.line} [${vm.less.button}]`);
     push(vm.today.none);
     push(vm.today.dropped);
     push(`[Big button] ${vm.start}`);

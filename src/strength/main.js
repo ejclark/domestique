@@ -54,7 +54,8 @@ import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
-import { setupEnergy } from './energy-ui.js';
+import { wireFinish } from './finish/page.js';
+import { LESS_LINE } from './finish/hard.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, wasHere, isHere } from './open-lift.js';
 import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
@@ -81,7 +82,6 @@ const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy
 
 const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
 
-const energy = setupEnergy({ storage: phone, host: $('energy') });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
@@ -89,7 +89,8 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: 
 
 const usual = setupUsual({ store, onChange: () => drawPick() });
 
-const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
+const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), hard: $('hard'), next: $('sum-next') } });
+const view = () => programView({ ...store.data, twoHard: finish.two(), kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
 /** A row of radio-style buttons. */
 function seg(host, items, onPick) {
@@ -187,6 +188,9 @@ function drawPick() {
   $('ease').checked = Boolean(vm.ease);
   $('ease-line').textContent = vm.easeLine;
   $('build-up').textContent = vm.buildUp;
+  $('less').hidden = !vm.less;
+  $('less-line').textContent = vm.less?.line ?? '';
+  $('less-keep').textContent = vm.less?.button ?? '';
   $('start').textContent = vm.start;
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
@@ -561,6 +565,8 @@ function checkFor(session) {
     asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
     onEasy: () => { easy = true; again(); },
+    less: vm.less && !finish.two()?.full ? LESS_LINE : '',
+    onFull: () => { finish.full(); again(); },
     onEffort: (closer) => {
       const was = effortOf(store.data) ?? RIR.compound;
       const to = EFFORTS[EFFORTS.findIndex(([low]) => low === was[0]) + closer];
@@ -1098,7 +1104,8 @@ function wireLive() {
       draw();
     });
   }
-  const back = () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
+  $('less-keep').addEventListener('click', () => { finish.full(!finish.two()?.full); vm = view(); drawPick(); });
+  const back = () => { finish.hide(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
   $('again').addEventListener('click', back);
   $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
 }
@@ -1112,7 +1119,7 @@ function end() {
   clearInterval(run.timer);
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
-  let kept = true;
+  let kept = true, saved = null, row = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
     const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) };
@@ -1120,12 +1127,14 @@ function end() {
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);
     if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
-    keepLift(store, liftRows, { ...lift, ...detail }); // also when the value had no room: the rows have room of their own
+    row = { ...lift, ...detail };
+    saved = keepLift(store, liftRows, row); // also when the value had no room: the rows have room of their own
   }
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
-  if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
+  const rates = !demo && kept && sum.setsDone > 0;
+  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, full: finish.full } : null); // it stays on a little: how hard it was, and what should change next time
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;
@@ -1135,7 +1144,6 @@ function end() {
   const vm = summaryView(sum, { demo, kept });
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
-  energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
   $('sum-saved').textContent = vm.saved;
@@ -1143,7 +1151,9 @@ function end() {
   $('rir-row').replaceChildren();
   showDemo(null);
   $('live').hidden = true;
+  $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('summary').hidden = false;
+  finish.show(rates ? { at: sum.at, endedAt: session.endedAt, name: sum.name, row, saved } : null);
   updates.look(); // nothing looked during the lift
 }
 

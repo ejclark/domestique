@@ -118,3 +118,4 @@ What gets easier, what gets harder, what to watch.
 | [0088](0088-the-big-screen-is-handed-things-and-holds-still.md) | The TV page takes what it is handed by a call or a file, never an address; what comes by itself waits in line | accepted, in draft |
 | [0089](0089-a-new-lift-is-taught-in-the-rest-before-it.md) | A lift that is new gets one cue in the rest before it: the mistake, the fix, the reason; and one question after it, where they felt it | accepted to build, in draft |
 | [0093](0093-a-whole-first-lift-is-lived-before-it-ships.md) | Thirteen made-up lifters live the whole first workout; what they did is checked against what was saved | accepted, in draft |
+| [0096](0096-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, and two very hard ones in a row take a set off | proposed, in draft |
