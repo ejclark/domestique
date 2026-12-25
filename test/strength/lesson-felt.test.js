@@ -188,6 +188,17 @@ test('the question about the set just done has the screen first, for a few secon
   assert.equal(g.l.on(rf), true);
 });
 
+test('they open the set just done to put it right: the lesson stands still and gives them the screen', () => {
+  const g = friday();
+  const rf = { t: 0, film: g.l.film({ ex: 'calf-raise', before: true, room: 18 }) };
+  for (let k = 0; k < 20; k++) rf.t = g.l.move(rf, 0.1);
+  const { t } = rf;
+  g.l.fixing = () => true;
+  assert.deepEqual([g.l.move(rf, 0.1), g.l.on(rf), g.l.need(rf) > 0], [t, false, true], 'and the rest is still long enough for all of it');
+  g.l.fixing = () => false;
+  assert.deepEqual([g.l.move(rf, 0.1) > t, g.l.on(rf)], [true, true]);
+});
+
 test('kept short, on this phone, and only what it says it is', () => {
   const storage = memoryStorage();
   saveHurt(storage, AT, { back: 'load' });

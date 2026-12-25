@@ -595,8 +595,10 @@ function begin(demo, picked = null, open = null) {
 /** What is a lot today, for this workout; two easy sets taken at the end go into the workout too, so they are saved with it. */
 const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: historyOf(store.sessions, Date.now()), sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
 
+/** The longest a lesson waits for them to put a set right. */
+const FIX_MS = 30000;
 /** Teaching each new lift in the rest before it, and one question after it (lesson/, ADR 0089). */
-const lessonsFor = (session, at) => new Lessons({ session, sessions: store.sessions, storage: phone, kit: store.kit, at, still: standsStill(), asking: () => { const v = session.view(Date.now()); return canFix(v) && checksGuess(v.step) && v.asking.rir == null; }, drop: (ex) => play(session.skipLift(ex, Date.now())), voice: {
+const lessonsFor = (session, at) => new Lessons({ session, sessions: store.sessions, storage: phone, kit: store.kit, at, still: standsStill(), asking: () => { const v = session.view(Date.now()); return canFix(v) && checksGuess(v.step) && v.asking.rir == null; }, fixing: () => run?.open === session.i && Date.now() - run.openAt < FIX_MS && session.view(Date.now()).asking?.rir == null, drop: (ex) => play(session.skipLift(ex, Date.now())), voice: {
   say: (line, own) => (run.buddy ? buddy.teach(line, own) : speaker.say(line, PRIORITY.choice)),
   last: (line) => (run.buddy ? buddy.teach(line, true, true) : speaker.say(line, PRIORITY.choice)),
   ask: (q) => { run.hurt = q; if (run.buddy) buddy.asks(q); else speaker.say(q.line(), PRIORITY.choice); },
@@ -953,7 +955,7 @@ function drawHands(v, question) {
 function restOpen(what) {
   const v = run?.session.view(Date.now());
   if (!['rest', 'set'].includes(v?.phase) || (what === 'fixset' && !canFix(v))) return false;
-  if (what === 'fixset') run.open = run.session.i;
+  if (what === 'fixset') Object.assign(run, { open: run.session.i, openAt: Date.now() });
   optionsAt = what === 'options' && optionsAt === null ? `${v.phase}${run.session.i}` : null;
   draw();
   return true;

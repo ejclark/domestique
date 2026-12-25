@@ -26,11 +26,11 @@ const ASK_SEC = 8;
 export class Lessons {
   /**
    * @param {{session: object, sessions: object[], storage: Storage, kit: object, at?: number, now?: () => number, still?: boolean,
-   *   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, drop?: (ex: string) => void}} o
-   *   sessions: saved workouts; at: when this one began; still: the figure can't move here; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; drop: take a lift out of today
+   *   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, fixing?: () => boolean, drop?: (ex: string) => void}} o
+   *   sessions: saved workouts; at: when this one began; still: the figure can't move here; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; fixing: did they open it themselves, to put it right; drop: take a lift out of today
    */
-  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, voice, asking = () => false, drop = (ex) => session.skipLift(ex, now()) }) {
-    Object.assign(this, { session, sessions, storage, kit, at, now, still, voice, asking, drop, question: null, due: null, last: '', asks: 0 });
+  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }) {
+    Object.assign(this, { session, sessions, storage, kit, at, now, still, voice, asking, fixing, drop, question: null, due: null, last: '', asks: 0 });
     /** Lessons seen today: not played again by themselves, and worth a question after. */
     this.seen = new Set(Object.keys(session.taught ?? {}).filter((ex) => session.taught[ex].lesson && ON.includes(ex)));
   }
@@ -59,7 +59,7 @@ export class Lessons {
   move(rf, by) {
     const { film, t } = rf;
     if (!film?.says) return t + by;
-    if (this.question?.open || this.due || (!rf.said && this.turn() > 0)) return t;
+    if (this.question?.open || this.due || this.fixing() || (!rf.said && this.turn() > 0)) return t;
     const next = film.says[rf.said ?? 0];
     if (!next || t + by < next.t) return t + by;
     rf.waited = (rf.waited ?? 0) + by;
@@ -88,8 +88,8 @@ export class Lessons {
   /** Seconds the question about the last set still has, before a lesson begins. */
   turn() { return this.session.phase === 'rest' && this.asking() ? Math.max(0, ASK_SEC - (this.now() - this.session.restAt) / 1000) : 0; }
 
-  /** Has the screen, so a question about the last set waits: from its first moment to the last line. */
-  on(rf) { return Boolean(rf?.film?.says && rf.t < rf.film.sec + AFTER_SEC && (rf.said || !this.turn())); }
+  /** Has the screen, so a question about the last set waits: from its first moment to the last line. Not while they put that set right. */
+  on(rf) { return Boolean(!this.fixing() && rf?.film?.says && rf.t < rf.film.sec + AFTER_SEC && (rf.said || !this.turn())); }
 
   need(rf) { return rf?.film?.says && rf.t < rf.film.sec ? rf.film.sec - rf.t + AFTER_SEC + (rf.said ? 0 : this.turn()) : 0; }
 

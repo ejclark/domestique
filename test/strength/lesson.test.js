@@ -30,7 +30,7 @@ test('Q: "Have I done this before?" New until two workouts with a finished set; 
   assert.equal(of(day(40), day(GAP_DAYS + 1)).lesson !== null, true, 'away for four weeks: once more');
   assert.equal(askedFor('reverse-lunge', [day(7), day(4)], NOW).right, 'Step back long, front heel down', 'asked for, it always comes back');
   assert.equal(daysWith('reverse-lunge', [day(7), day(4), day(1, 3, 'row')]).length, 2);
-  assert.equal(lessonFor('row', [], NOW), null, 'a lift nobody has read a lesson of teaches the way it did');
+  assert.equal(lessonFor('leg-extension', [], NOW), null, 'a lift nobody has read a lesson of teaches the way it did');
 });
 
 test('Q: "I felt it somewhere else." The next workout says what moves it there, never the same cue again', () => {
@@ -99,6 +99,7 @@ test('red is one small spot on the joint at risk, only in the mistake; a ring on
       if (tone === 'wrong') assert.ok(red <= (mainLesson(ex).risk ? 1 : 0), `${ex}: ${red} red marks`);
       if (tone === 'wrong') assert.doesNotMatch(svg.slice(svg.lastIndexOf('</g>')), /fill="none" stroke="var\(--(mark-)?cyan/, `${ex}: a ring in the mistake`);
     }
+    if (!mainLesson(ex).wrong) continue;
     const mid = film.svg(film.says[1].t - 1.2);
     assert.match(mid, /<g opacity="0\.\d+">/, 'the wrong way is faint');
   }

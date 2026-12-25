@@ -12,6 +12,7 @@
  */
 import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.js';
 import { partPoint, lerp2 } from '../figure.js';
+import { GEAR } from '../rig.js';
 import { filmOf, STAND_SEC, SLOW_SEC, LOOK_SEC, REPS_AFTER_SEC } from '../film.js';
 import { waySvg, wayFrame } from '../getin.js';
 import { moveFor } from '../technique.js';
@@ -58,7 +59,9 @@ const wrongs = new WeakMap();
 function withMistake(move) {
   if (!wrongs.has(move)) {
     const right = move.cards[wrongAt(move) < 0.5 ? 'start' : move.starts === 'bottom' ? 'top' : 'bottom'];
-    wrongs.set(move, { ...move, wayKeys: ['start', 'mistake', 'mended'], cards: { ...move.cards, mended: { ...(right.hold && { hold: right.hold }), ...(right.kit && { kit: right.kit }), pose: poseOf(move, wrongAt(move)) } } });
+    // a leg machine's arm turns with the shins and is no one's to carry, so getin.js leaves it out: it is drawn with the bench
+    const kit = (j, key) => { const h = move.hold(j, key); return [...move.kit(j, key), ...[...h.far, ...h.near].filter((p) => !p[GEAR])]; };
+    wrongs.set(move, { ...move, wayKit: kit, wayKeys: ['start', 'mistake', 'mended'], cards: { ...move.cards, mended: { ...(right.hold && { hold: right.hold }), ...(right.kit && { kit: right.kit }), pose: poseOf(move, wrongAt(move)) } } });
   }
   return wrongs.get(move);
 }
@@ -72,11 +75,13 @@ const CROSS = 6;
 const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
 /** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
 const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
+/** How far out from the middle of the trunk the low back's spot sits, in half trunks. */
+const SKIN = 0.85;
 /** Where a mark goes: a part of the figure, or the low back. */
 function placeOf(j, risk) {
   if (risk !== 'low back') return partPoint(j, risk);
   const [skin, mid] = [partPoint(j, 'back'), j.mid]; // at the skin of the back, down by the belt: an arm in front of it is no elbow marked
-  return lerp2(j.hip, mid, 0.8).map((v, k) => v + (skin[k] - mid[k]) * 1.15);
+  return lerp2(j.hip, mid, 0.62).map((v, k) => v + (skin[k] - mid[k]) * SKIN);
 }
 
 /**

@@ -8,8 +8,11 @@
 import { teachingFor } from '../teaching/index.js';
 import { LESSONS } from './lines.js';
 
-/** The lifts whose lesson is on: each was read by people who had never seen the lift (docs/adr/0089). Off: a lift teaches the way it did before. */
-export const ON = ['db-hip-thrust', 'reverse-lunge', 'sl-rdl', 'reverse-crunch', 'calf-raise', 'calf-raise-bw'];
+/** The lifts whose lesson is on: each was read by people who had never seen the lift (docs/adr/0089). Off: a lift teaches the way it did before (leg-extension: on the way into its mistake one leg is drawn late). */
+export const ON = [
+  'db-hip-thrust', 'reverse-lunge', 'sl-rdl', 'reverse-crunch', 'calf-raise', 'calf-raise-bw',
+  'db-bench', 'row', 'cs-row', 'curl', 'hammer-curl', 'split-squat', 'goblet-squat', 'rdl', 'leg-curl',
+];
 /** It teaches by itself in this many workouts with the lift, and once more after this long away. Our own numbers. */
 export const TEACHES = 2;
 export const GAP_DAYS = 28;
