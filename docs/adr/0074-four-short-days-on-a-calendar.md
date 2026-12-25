@@ -38,4 +38,5 @@ a setting on Monday morning.
 - The 30 to 34 minutes were walked on a turned clock with 3 s a rep, not with a person. Real weeks will say:
   `tools/strength/change-times.mjs` reads what each change of lift took from a saved workout.
 - `tools/rehearse/new-week.mjs` walks the first week from the live version's data; run it after a change to days, calendar or saving.
+- `tools/rehearse/hear.mjs` writes down one whole workout, every screen and spoken line with its time, with a lifter who does ordinary things wrong. Before a lifting release, one fresh reader lives through it and each find is checked against the walk.
 - Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.
