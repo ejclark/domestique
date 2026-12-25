@@ -1,7 +1,7 @@
 /**
  * Shared words for the presses: the arm of a press on any slant, a body leaning on two pads, feet, breath and blades.
  */
-import { add, sub, mul, mix, rad, clamp, smooth, SIDES, sign, facing, flat, legTo } from './kit.js';
+import { add, sub, mul, dot, unit, len, mix, rad, clamp, smooth, SIDES, sign, facing, flat, legTo } from './kit.js';
 import { pads, BENCH } from '../bench.js';
 
 /**
@@ -11,23 +11,28 @@ import { pads, BENCH } from '../bench.js';
  *   open, dip   the upper arm at the bottom, against the trunk: degrees from the ribs, degrees behind the back
  *   lean        the trunk: 90 flat on the back, 0 upright      out    degrees the elbow stays outside the shoulder at the top
  *   apart       metres the hand ends outside the shoulder       inward the most the forearm leans in from the front, degrees
+ *   sweep       0: the upper arm goes the shortest way, one turn of the shoulder, so the elbow comes in as it rises; 1: it goes out
+ *               level with the shoulder first      under   degrees the forearm already leans in at the bottom
  *   ahead       metres the hand ends toward the feet (or in front of a sitter) of the shoulder joint
  * Answers a function (S, arm) -> { elbow, wrist }, S the shoulder joint.
  */
-export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.02, inward = 9, ahead = 0 }) {
+export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.02, inward = 9, ahead = 0, sweep = 0.5, under = 0 }) {
   const o = sign(s), l = rad(lean), down = Math.cos(rad(open)), behind = Math.sin(rad(dip));
   const low = { a: -down * Math.sin(l) + behind * Math.cos(l), u: -down * Math.cos(l) - behind * Math.sin(l) };
   return (S, { l1, l2 }) => {
     const end = -ahead / l1, from = Math.asin(clamp(low.u / Math.sqrt(1 - low.a ** 2), -1, 1)), to = rad(90 - out), tip = Math.asin(clamp((l1 * Math.sin(rad(out)) - apart) / l2, -1, 1));
+    const at0 = [low.a, low.u, Math.sqrt(Math.max(1 - low.a ** 2 - low.u ** 2, 0))], r1 = Math.sqrt(1 - end * end), at1 = [end, Math.sin(to) * r1, Math.cos(to) * r1], wide = Math.acos(clamp(dot(at0, at1), -1, 1));
     /** q 0 low, 1 high: the arm with the elbow q of the way up. */
     const at = (q) => {
-      const a = mix(end, low.a, (1 - q) ** 1.25), r = Math.sqrt(1 - a * a), f = mix(from, to, q), t = mix(0, tip, q ** 1.5) + rad(inward) * Math.sin(Math.PI * q ** 0.9);
-      const elbow = [a * l1, Math.sin(f) * r * l1, Math.cos(f) * r * l1];
+      const a = mix(end, low.a, (1 - q) ** 1.25), r = Math.sqrt(1 - a * a), f = mix(from, to, q), t = mix(rad(under), tip, q ** 1.5) + rad(inward) * Math.sin(Math.PI * q ** 0.9);
+      const short = add(mul(at0, Math.sin((1 - q) * wide) / Math.sin(wide)), mul(at1, Math.sin(q * wide) / Math.sin(wide))), round = [a, Math.sin(f) * r, Math.cos(f) * r];
+      const elbow = mul(unit(add(mul(short, 1 - sweep), mul(round, sweep))), l1);
       return { elbow, hand: [elbow[0], elbow[1] + Math.cos(t) * l2, elbow[2] - Math.sin(t) * l2] };
     };
-    const lo = at(0).hand[1], hi = at(1).hand[1], want = mix(hi, lo, k); let [p, q] = [0, 1];
-    for (let n = 0; n < 26; n++) { const m = (p + q) / 2; if (at(m).hand[1] < want) p = m; else q = m; }
-    const { elbow, hand } = at((p + q) / 2), put = ([a, u, z]) => add(S, [a, u, z * o]);
+    // k runs along the hand's own way, so the weight keeps the clock's speed however the path bends
+    const n = 60, way = [0]; for (let i = 1; i <= n; i++) way.push(way[i - 1] + len(sub(at(i / n).hand, at((i - 1) / n).hand)));
+    const want = (1 - clamp(k)) * way[n]; let i = 1; while (i < n && way[i] < want) i++;
+    const { elbow, hand } = at((i - 1 + (want - way[i - 1]) / (way[i] - way[i - 1])) / n), put = ([a, u, z]) => add(S, [a, u, z * o]);
     return { elbow: put(elbow), wrist: put(hand) };
   };
 }
@@ -52,6 +57,8 @@ export function leaning(set, sunk = 0.012) {
     { bones: /root|pelvis|spine|shoulder|clavicle/, from: P.back.from, up: P.back.up, slide: P.seat.along, inside: on(P.back), sunk },
   ];
 }
+/** What holds up a body flat on a bench (y its top) or on the floor (y 0): the lowest of his back and seat. */
+export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.012) => [{ bones: /root|pelvis|spine|shoulder|clavicle/, from: [0, y, 0], up: [0, 1, 0], inside: (p) => Math.abs(p[2]) < wide, sunk }];
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
 export const pinned = (k, { back = 13, give = 5, up = -3 } = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
 /** The trunk's breath over a rep, -1..1: ribs fill on the way down, brace to push. */
