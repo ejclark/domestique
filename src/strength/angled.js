@@ -17,14 +17,14 @@ import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
-/** Where the camera stands: high enough that the knees stay below the chest, a step to one side so it reads as lying down. */
-export const STAND = { lift: 38, round: 18, aim: [92, 124, 0], far: 330, zoom: 1.06, mid: [97, 90] };
+/** Where the camera stands: over the feet and close, so the chest, arms and weights fill the picture and the legs run out of it; a step to one side, so the bench shows. */
+export const STAND = { lift: 48, round: 12, aim: [112, 112, 0], far: 200, zoom: 1.4, mid: [97, 101] };
 /** One switch: the working muscle brightens slowly while the weight is being pushed. */
 export const GLOW = true;
 
 const HALF = 17; // middle of the body to a shoulder
 const FLOOR = 179;
-const PAD = 15; // half the bench's width
+const PAD = 18; // half the bench's width
 
 /** Trunk slices, hip to collar: [x, half width, half thickness, y of the middle]. */
 const TRUNK = [[70, 12.5, 8.5, 130], [78, 13.6, 10, 129.5], [90, 12.6, 9, 130], [100, 13.4, 9.6, 129.6], [110, 16, 11, 128.6], [118, 17.4, 11.2, 128.4], [126, 16, 9.6, 129], [132, 10, 6.5, 129.5]];
@@ -83,13 +83,10 @@ function fist(cam, at, o) {
 function benchOf(cam, { x0, x1, y }) {
   const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
   const post = (x) => [box(x - 1.6, x + 1.6, 1.8, y + 6, FLOOR, 'far'), box(x - 2, x + 2, 15, FLOOR - 3, FLOOR, 'far')];
-  // the mat it stands on: level ground, so the bench reads as flat
-  const mat = path([[17, -27], [17, 27], [x1 + 6, 27], [x1 + 6, -27]].map(([x, z]) => cam.at([x, FLOOR, z])), 'panel', { stroke: 'rule', sw: 1.2 });
   return [
-    mat,
     ...post(x1 - 14), ...post(x0 + 10),
     box(x0, x1, PAD, y, y + 8, 'far', { stroke: 'bg', sw: 2, under: true }),
-    path(hull([[x0 + 2, -1], [x0 + 2, 1], [x1 - 2, -1], [x1 - 2, 1]].map(([x, o]) => cam.at([x, y, o * (PAD - 2)]))), 'rule'),
+    path(hull([[x0 + 2, -1], [x0 + 2, 1], [x1 - 2, -1], [x1 - 2, 1]].map(([x, o]) => cam.at([x, y, o * (PAD - 2)]))), 'panel', { stroke: 'kit', sw: 1.6 }),
   ];
 }
 
@@ -165,8 +162,11 @@ function armInk(cam, A) {
   return [...solid([...upper, ...fore], 'body'), path(brush([p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 1.2], q], press(1.6)), 'bg')];
 }
 
-/** How hard the weight is being pushed just now, 0..1: a slow swell, never a flash. rise: how far up it came in the last half second. */
-const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.45, 1);
+/**
+ * How hard the muscle is working just now, 0..1: only while the weight is being pushed, and hardest low down, where the
+ * arms are open and the weight hangs furthest from the shoulder. A slow swell, never a flash.
+ */
+const effort = (at, sec) => Math.min(Math.max(at(sec - 0.55) - at(sec), 0) / 0.4, 1) * (0.25 + 0.75 * Math.min(at(sec - 0.2) * 1.35, 1));
 
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
@@ -198,6 +198,7 @@ export function angledView(move, at, { sec = null, phase = null, glow = GLOW, st
     ...trunkOf(cam, move.muscles, glow && sec !== null ? effort(when, sec) : 0),
     ...side(-1), ...side(1),
     ...legOf(cam, j, -1), ...legOf(cam, j, 1),
+    { k: 'rect', x: 0.8, y: 0.8, w: PIC - 1.6, h: ANGLED_H - 1.6, rx: 8, c: 'none', stroke: 'rule', sw: 1 }, // the frame, over the legs it cuts off
   ];
 }
 

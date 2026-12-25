@@ -58,8 +58,8 @@ test('starts bottom: cards read 0 Set up, 1 Start, 2 Top, 3 Down, Don\'t; defaul
   assert.deepEqual(cardsOf(flip), ['setup', 'start', 'top', 'down', 'mistake']);
   assert.equal(farCard(row), 'bottom');
   assert.equal(farCard(flip), 'top');
-  assert.deepEqual(sheetCards(flip), ['0 Set up', '1 Start', '2 Top', '3 Down', '✕ Torso twists to heave it']);
-  assert.deepEqual(sheetCards(row), ['0 Set up', '1 Start', '2 Bottom', '3 Up', '✕ Torso twists to heave it']);
+  assert.deepEqual(sheetCards(flip), ['0 Set up', '1 Start', '2 Top', '3 Down', '✕ Chest swings up to heave it']);
+  assert.deepEqual(sheetCards(row), ['0 Set up', '1 Start', '2 Bottom', '3 Up', '✕ Chest swings up to heave it']);
   assert.equal(badge(flip, 'down'), '3');
 });
 
@@ -67,7 +67,7 @@ test('starts bottom: Top carries the up tempo, Down the down tempo, in captions 
   assert.equal(caption(flip, 'top'), 'Up in 1 s: pull your elbow back past your back.');
   assert.equal(caption(flip, 'down'), 'Down in 2 s: lower until your arm is long again.');
   assert.equal(caption(flip, 'start'), 'Arm long, back flat.');
-  assert.deepEqual(steps(flip).map((s) => s.label), ['Set up', 'Start', 'Up in 1 s', 'How far', 'Down in 2 s', 'Each side', "Don't: torso twists to heave it"]);
+  assert.deepEqual(steps(flip).map((s) => s.label), ['Set up', 'Start', 'Up in 1 s', 'How far', 'Down in 2 s', 'Each side', "Don't: chest swings up to heave it"]);
   assert.equal(tempoLine(flip), 'Up 1 s, down 2 s');
   assert.equal(tempoLine(row), 'Down 2 s, up 1 s');
   assert.match(cardSvg(flip, 'top'), /aria-label="2, Top\./);
