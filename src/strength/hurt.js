@@ -37,7 +37,7 @@ const FILL = /\b(yes|yeah|yep|um|uh|well|so|a (bit|little)|maybe|just|kind of|my
  */
 export const sayHurt = (t) => areaIn(t) !== null && (PAIN.test(t) || /\b(but|except|besides|apart from)\b/.test(t) || !t.replace(PART, ' ').replace(FILL, ' ').trim());
 /** Nothing but the answer: yes, no, or a part of the body. All that counts from a room where the lifter may be on the phone. @param {string} text */
-export const plainHurt = (text) => { const t = normal(text); return t.split(' ').length <= 4 && (/^(no|nope|nah|yes|yeah|yep|only with weight|just tired)$/.test(t) || (areaIn(t) !== null && !t.replace(PART, ' ').replace(FILL, ' ').trim())); };
+export const plainHurt = (text) => { const t = normal(text); return t.split(' ').length <= 4 && (/^(no|nope|nah|yes|yeah|yep|(only )?with weight|any ?time|just tired)$/.test(t) || (areaIn(t) !== null && !t.replace(PART, ' ').replace(FILL, ' ').trim())); };
 /** In great shape, and says so. @param {string} t */
 export const sayGreat = (t) => !PAIN.test(t.replace(/\b(no|not any|without|zero) (pains?|aches?|soreness)\b/g, '').replace(/\b(nothing|dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad)\b/g, '')) && /\b(no|nope|nah|nothing|great|good|awesome|amazing|fantastic|perfect|fresh|strong|unstoppable|never better|fine|ready|lets go|lets do (it|this)|(dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad))\b/.test(t) && !/\bnot (ready|yet|sure)\b|\b(dont|not) (really )?(know|sure)\b/.test(t);
 

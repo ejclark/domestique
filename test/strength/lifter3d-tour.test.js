@@ -97,7 +97,7 @@ test('a word keeps off him, off the edge, and off the column of words on a wide 
   const him = [[400, 100], [800, 100], [400, 600], [800, 600]]; for (const at of [[800, 300], [400, 200], [600, 100]]) { const [l, t] = placeWord(at, [150, 50], [1280, 720], him, 26); assert.ok(l >= 256 && l + 150 <= 1280 && t >= 0 && t + 50 <= 720); assert.ok(l >= 800 || l + 150 <= 400 || t >= 600 || t + 50 <= 100); }
   const [l, t] = placeWord([300, 300], [150, 40], [380, 414], [[40, 60], [340, 60], [40, 330], [340, 330]], 14); assert.ok(l >= 0 && l + 150 <= 380 && (t + 40 <= 60 || t >= 330));
   // arms out wide: the box round him is mostly air, and the word stays by his shoulder instead of down at his feet
-  const wide = [...along([20, 100], [360, 100]), ...along([190, 40], [190, 400])], [m, n] = placeWord([250, 70], [120, 36], [380, 414], [[20, 40], [360, 40], [20, 400], [360, 400]], 14, wide); assert.ok(Math.hypot(m + 60 - 250, n + 18 - 70) < 120); for (const [a, b] of wide) assert.ok(!(a > m && a < m + 120 && b > n && b < n + 36));
+  const wide = [...along([20, 100], [360, 100]), ...along([190, 40], [190, 400])], [m, n] = placeWord([250, 70], [120, 36], [380, 414], [[20, 40], [360, 40], [20, 400], [360, 400]], 14, undefined, wide); assert.ok(Math.hypot(m + 60 - 250, n + 18 - 70) < 120); for (const [a, b] of wide) assert.ok(!(a > m && a < m + 120 && b > n && b < n + 36));
 });
 
 /** Steps in words of our own: which check on the technique sheet they come from. The rest are the lift's own cue, or the sheet's own words, as they stand there. */

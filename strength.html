@@ -15,16 +15,22 @@
   <link rel="stylesheet" href="family.css">
   <link rel="stylesheet" href="strength.css">
   <link rel="stylesheet" href="strength-wide.css">
+  <link rel="stylesheet" href="strength-set.css"><!-- a set, and what stands before the first one -->
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="watch.css">
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="limits.css">
+  <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
+  <link rel="stylesheet" href="strength-lesson.css">
+  <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
-  <!-- On a laptop or a TV the page is dark whatever the computer is set to: it is read across a room -->
-  <script>if (matchMedia('(prefers-color-scheme: light) and (max-width: 999px)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
+  <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
+  <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
@@ -39,117 +45,122 @@
       <span class="gears"><button id="buddy-mic" class="gear-sw st-mic" data-gear="mic" type="button"></button></span></div>
     <section id="pick">
       <!-- A workout the page closed on (open-lift.js) stands here alone until they say what becomes of it -->
-      <div id="open-lift" class="st-open" hidden>
-        <h1 id="open-title" class="st-today"></h1>
-        <p id="open-sub" class="st-open-sub"></p>
-        <button id="open-go" class="st-primary st-huge" type="button">Resume</button>
-        <p id="open-keeps" class="st-sub"></p>
-        <div class="st-row"><button id="open-done" type="button">Done</button><button id="open-drop" type="button">New workout</button></div>
+      <div id="open-lift" class="st-stopped" hidden>
+        <div id="open-pic" class="st-stop-pic" aria-hidden="true"></div>
+        <div class="st-stop-say">
+          <h1 id="open-title"></h1>
+          <p id="open-sub" class="st-stop-sub"></p>
+          <div id="open-marks" class="st-track" aria-hidden="true"></div>
+          <p id="open-where" class="st-where"></p>
+        </div>
+        <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-drop" type="button"></button></div>
       </div>
-      <!-- Today first (picture first, text second): header, two compact
-           Start under it, rows (the week, plan settings) that open in place, the
-           first lift as a big picture card, then the rest of today. -->
-      <h1 id="today-title" class="st-today"></h1>
-      <p id="today-meta" class="st-meta-line"></p>
-      <p id="build-up" class="st-sub"></p>
-      <p id="today-none" class="st-none"></p>
-      <p id="dropped" class="st-sub"></p>
-      <p id="done-by" class="st-done-by"></p>
-      <button id="start" class="st-primary st-huge" type="button">Start</button>
-      <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
-      <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-      <!-- The four-day week at a glance, and the one note it can carry: the plan changed, or a day was missed (week-plan.js) -->
-      <div id="strip" class="st-strip" role="img" hidden></div>
-      <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
-      <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
-      <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
-      <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
+      <!-- Today, all of it on one screen of a laptop (render.js programView, lift-start.css): what it is, how long, what to get
+           out and Start; beside it every lift. Seldom used things are rows under it -->
+      <div class="st-now">
+        <h1 id="today-title" class="st-today"></h1>
+        <p id="today-did" class="st-did"></p>
+        <p id="today-next" class="st-next-up"></p>
+        <p id="today-meta" class="st-meta-line"></p>
+        <p id="done-by" class="st-done-by"></p>
+        <p id="today-gear" class="st-get"></p>
+        <p id="build-up" class="st-sub"></p>
+        <p id="dropped" class="st-sub"></p>
+        <button id="start" class="st-primary st-huge" type="button">Start</button>
+        <button id="day-more" class="st-ghost" type="button" aria-expanded="false">Plan and settings</button><!-- only on a laptop or a TV, where the rest waits behind it (strength-start.css) -->
+        <!-- The one note a week can carry: the plan changed, or a day was missed (week-plan.js) -->
+        <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
+        <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
+        <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
+        <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
+        <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
+        <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
+        <!-- Two ways to look round first: your gear (gear.js), until opened once, and a workout that plays by itself, until the first real one -->
+        <div class="st-looks">
+        <button id="gear-row" class="st-row-btn st-gear-row" type="button" aria-controls="gear"><b id="gear-row-title">New to this gear? 30-second look ›</b><span id="gear-row-sub"></span></button>
+        <button id="show-row" class="st-row-btn" type="button"><b id="show-row-title"></b><span id="show-row-sub"></span></button>
+        </div>
+        <!-- The four-day week at a glance -->
+        <button id="strip" class="st-strip" type="button" hidden></button>
+        <div id="watch-pick" class="st-report" hidden></div>
+      </div>
+      <div class="st-today-lifts">
+        <p id="plan-how" class="st-how-line"></p>
+        <ol id="plan" class="st-plan"></ol>
+      </div>
+      <!-- What today works on a laptop or a TV, all of it at a glance (day-map.js, strength-start.css): the body front and back, every lift, the next seven days -->
+      <div id="day-body" class="st-day-map"></div>
+      <div id="day-side" class="st-day-side"><ol id="day-lifts" class="st-day-lifts"></ol></div>
+      <ol id="day-week" class="st-day-week" aria-label="The next seven days"></ol>
       <div class="st-rows">
-        <button id="week-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
-        <button id="settings-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
+        <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->
+        <button id="progress-row" class="st-row-btn" type="button" aria-controls="progress-sheet"><b>Your progress ›</b><span id="progress-sub"></span></button>
+        <button id="week-row" class="st-row-btn" type="button" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
+        <button id="settings-row" class="st-row-btn" type="button" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
+        <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
+        <button id="body-row" class="st-row-btn st-bm-row" type="button" aria-controls="body"><span id="body-row-fig" class="st-bm-row-fig" aria-hidden="true"></span><span class="st-bm-row-words"><b id="body-row-title"></b><span id="body-row-sub"></span></span></button>
       </div>
-      <div id="week-panel" class="st-panel" hidden>
-        <p id="week-line" class="st-sub"></p>
-        <div id="week" class="st-week" role="radiogroup" aria-label="Day"></div>
-        <p id="suggest" class="st-sub"></p>
-      </div><!-- /week-panel -->
-      <div id="settings-panel" class="st-panel" hidden>
-        <h2>Days a week</h2>
-        <div id="days" class="st-seg" role="radiogroup" aria-label="Days a week"></div>
-        <h2>Phase</h2>
-        <div id="phase" class="st-seg" role="radiogroup" aria-label="Phase"></div>
-        <p id="phase-line" class="st-sub"></p>
-        <label class="st-switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
-        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"> <span id="ease-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="count"> <span>Count my reps with the moving figure</span></label>
-        <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
-        <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
-        <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
-        <button id="usual-row" class="st-ghost st-wide" type="button">What you usually lift ›</button>
-        <p id="kit-line" class="st-sub"></p>
-        <details id="kit"><summary>Equipment</summary>
-          <div class="st-kit">
-            <div id="kit-boxes" class="st-kit"></div>
-            <label>EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
-            <p class="st-sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
-          </div>
-        </details>
-      </div><!-- /settings-panel -->
-      <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->
-      <button id="progress-row" class="st-row-btn" type="button" aria-controls="progress-sheet"><b>Your progress ›</b><span id="progress-sub"></span></button>
-      <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
-      <button id="body-row" class="st-row-btn st-bm-row" type="button" aria-controls="body"><span id="body-row-fig" class="st-bm-row-fig" aria-hidden="true"></span><span class="st-bm-row-words"><b id="body-row-title"></b><span id="body-row-sub"></span></span></button>
-      <!-- Your gear (gear.js): near the top until opened once, then a button under the plan -->
-      <button id="gear-row" class="st-row-btn st-gear-row" type="button" aria-controls="gear"><b id="gear-row-title">New to this gear? 30-second look ›</b><span id="gear-row-sub"></span></button>
-
-      <div id="watch-pick" class="st-report" hidden></div>
-      <p id="lead-group" class="st-group st-lead-group"></p>
-      <div id="lead"></div>
-      <!-- Open until the first workout is saved, then folded: the rules don't change -->
-      <details id="guide" class="st-guide"><summary>How heavy, how hard</summary><p id="guess"></p><p id="effort"></p><p id="load"></p></details>
-      <ol id="plan" class="st-plan"></ol>
-      <button id="gear-later" class="st-ghost st-wide" type="button" aria-controls="gear">Your gear: what the cards call each part</button>
-      <button id="mark" class="st-ghost st-wide" type="button">Mark done</button>
-      <p id="last" class="st-sub"></p>
-
-      <h2>How it moves up</h2>
-      <ul id="rules" class="st-rules"></ul>
-      <p id="weekly" class="st-sub"></p>
-
-      <div id="buddy-reports" class="st-report" hidden></div>
-      <details id="edit"><summary>Edit weights</summary><div id="edit-body"></div></details>
-      <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="st-why"></ul></details>
-      <button id="show" class="st-ghost st-wide" type="button">Show me: a 1-minute made-up workout, no input</button>
-      <p class="st-sub"><a href="ride.html">Ride coach</a></p>
+      <!-- Under the first screen: read once, or once in a while -->
+      <div class="st-below">
+        <!-- Open until the first workout is saved, then folded: the rules don't change -->
+        <details id="guide" class="st-guide"><summary>How heavy, how hard</summary><p id="guess"></p><p id="effort"></p><p id="load"></p></details>
+        <details id="moves-up"><summary>How the weights go up</summary><ul id="rules" class="st-rules"></ul><p id="weekly" class="st-sub"></p></details>
+        <details id="edit"><summary>Edit weights</summary><div id="edit-body"></div></details>
+        <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="st-why"></ul></details>
+        <div id="buddy-reports" class="st-report" hidden></div>
+        <div class="st-below-go">
+          <button id="mark" class="st-ghost" type="button">Mark done</button>
+          <button id="gear-later" class="st-ghost" type="button" aria-controls="gear">Your gear: what the cards call each part</button>
+          <button id="show" class="st-ghost" type="button">Watch a 1-minute made-up workout</button>
+        </div>
+        <p id="last" class="st-sub"></p>
+        <p class="st-sub"><a href="ride.html">Ride coach</a></p>
+      </div>
     </section>
 
     <!-- Rest is over: the whole screen says so for a moment, to be seen from the bench (main.js) -->
     <div id="go" class="st-goflash" aria-hidden="true" hidden><b id="go-word">Go</b><span id="go-lift"></span></div>
-    <!-- Nobody has moved it on in a while: paused, what is kept, and the two ways on (still-ui.js) -->
+    <!-- Nobody has moved it on in a while: paused, where they were, and the ways on (still-ui.js) -->
     <div id="still" class="st-stopped" role="dialog" aria-modal="true" aria-labelledby="still-title" aria-describedby="still-sub" hidden>
-      <h1 id="still-title"></h1><p id="still-sub"></p>
-      <button id="still-go" class="st-primary st-huge" type="button"></button>
-      <div class="st-row"><button id="still-done" type="button"></button><button id="still-finish" type="button">Finish here</button></div>
+      <div id="still-pic" class="st-stop-pic" aria-hidden="true"></div>
+      <div class="st-stop-say">
+        <h1 id="still-title"></h1>
+        <p id="still-sub" class="st-stop-sub"></p>
+        <div id="still-marks" class="st-track" aria-hidden="true"></div>
+        <p id="still-where" class="st-where"></p>
+      </div>
+      <div class="st-ways"><button id="still-go" class="st-primary" type="button"></button><button id="still-done" type="button"></button><button id="still-finish" type="button"></button></div>
+    </div>
+    <!-- One question before a workout ends for good, or an open one is deleted (still-ui.js) -->
+    <div id="sure" class="st-stopped" role="alertdialog" aria-modal="true" aria-labelledby="sure-title" aria-describedby="sure-sub" hidden>
+      <div class="st-stop-say">
+        <h1 id="sure-title"></h1>
+        <p id="sure-sub" class="st-stop-sub"></p>
+        <div id="sure-marks" class="st-track" aria-hidden="true"></div>
+      </div>
+      <div class="st-ways"><button id="sure-go" type="button"></button><button id="sure-stay" type="button"></button></div>
     </div>
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
-           Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
+           A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
       <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
       <!-- The next set's lift in three short steps, beside the figure, while it is still being learnt (teach.js) -->
       <ol id="steps" class="st-steps-3" hidden></ol>
-      <!-- After them the figure does the set's reps, and this counts them, quietly: still a rest -->
+      <!-- After them the figure does the set's reps, and this counts them, quietly and by name: still a rest -->
       <p id="shown" class="st-shown" aria-hidden="true" hidden></p>
       <div id="stage" class="st-stage" hidden>
         <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
-        <!-- Before the first rep: 3, 2, 1 over the figure (count.js). Its two buttons sit on the figure they are about -->
-        <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
-        <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       </div>
+      <!-- The reps done, and nothing else ever (strength-set.css). Under them the bar that says the same, and on it last time's reps -->
       <p id="target" class="st-target"></p>
+      <div id="set-line" class="st-rest-line st-set-line" aria-hidden="true" hidden><i class="st-set-tick"></i><span id="set-last" class="st-set-last" hidden></span></div>
+      <!-- The one line of words in a set, under the floor (live-ui.js captionFor) -->
+      <p id="set-say" class="st-set-say"></p>
+      <!-- In the same place, the seconds to the first rep and the word that starts it, with what has to be known by then -->
+      <p id="count-in" class="st-count-in" hidden></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
       <div id="tank" class="st-tank" aria-hidden="true" hidden></div>
@@ -161,20 +172,29 @@
         <p id="why-rest" class="st-why-rest"></p>
         <p id="next" class="st-next"></p>
         <p id="wait" class="st-wait" hidden></p>
-        <!-- The last thing said between them, in rests only: what they said, what the coach answered -->
+        <!-- The last thing said between them, for a screen reader; what is seen is the foot line -->
         <p id="talk" class="st-talk" hidden><span id="talk-heard"></span><b id="talk-said"></b></p>
+        <!-- The one line of text a rest has, under the figure: a guideline while it is shown, how to set up, a question (live-ui.js restFoot) -->
+        <p id="foot" class="st-foot" hidden></p>
       </div>
+      <!-- What the last set is kept as: silence means it went to plan, and a touch or a word puts it right -->
+      <button id="set-was" class="st-kept" type="button" hidden></button>
+      <!-- What the lift that comes works, front and back: only between two different lifts (body-map.js worksSvg) -->
+      <p id="works" class="st-works" hidden></p>
       <!-- One question over the moment: what hurts before the first lift, or a raise that is a lot (ask-ui.js) -->
       <div id="ask-box" class="st-ask-box" role="status" hidden></div>
+      <!-- The count's own two, with a set's options -->
+      <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
-      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button><button id="undo" type="button">Back to set</button><button id="set-was" type="button" hidden>Fix last set</button></div>
+      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button><button id="undo" type="button">Back to set</button></div>
       <div id="ask" class="st-ask" hidden>
+        <p class="st-past-row"><b class="st-past">Last set</b> <span class="st-you">you did</span><span id="ask-did" class="st-ask-did"></span></p>
         <p id="question" class="st-q"></p>
         <div id="rir-row" class="st-rir-row"></div>
         <p id="hint" class="st-sub"></p>
         <p id="logged" class="st-logged"></p>
         <div class="st-fix">
-          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps done</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
           <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
         </div>
         <div id="set-check" class="st-set-check"></div>
@@ -190,49 +210,93 @@
       <p id="voice-note" class="st-sub" hidden></p>
     </section>
 
+    <!-- The week, a card a day (week-ui.js): also at strength.html#week. A tap on one puts it behind Start -->
+    <section id="week-panel" class="st-sheet st-wks" role="dialog" aria-labelledby="week-title" hidden>
+      <div class="st-sheet-bar"><h1 id="week-title">This week</h1><p id="week-line"></p><button id="week-close" class="st-ghost" type="button">Close</button></div>
+      <div id="week" class="st-week"></div>
+      <div class="st-wk-foot"><p id="week-rule" class="st-sub"></p><p id="week-change" class="st-sub"></p></div>
+    </section><!-- /week-panel -->
+
+    <!-- Plan settings (settings-ui.js): also at strength.html#settings. The next workout stands on top and changes with every choice -->
+    <section id="settings-panel" class="st-sheet st-set" role="dialog" aria-labelledby="settings-title" hidden>
+      <div class="st-sheet-bar"><h1 id="settings-title">Plan settings</h1><p class="st-set-next" role="status"><span class="st-key">Your next workout</span><b id="settings-next"></b><span id="settings-counts"></span></p><button id="settings-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-set-part">
+        <h2 id="days-title">Days a week</h2>
+        <div id="days" class="st-seg" role="radiogroup" aria-labelledby="days-title"></div>
+        <h2 id="phase-title">Goal</h2>
+        <div id="phase" class="st-seg" role="radiogroup" aria-labelledby="phase-title"></div>
+        <p id="phase-line" class="st-sub"></p>
+        <h2>Your weights</h2>
+        <button id="usual-row" class="st-row-btn" type="button"><b>What you usually lift ›</b><span id="usual-row-sub"></span></button>
+      </div>
+      <div class="st-set-part">
+        <h2>Shorter or lighter</h2>
+        <label class="st-switch"><input type="checkbox" id="short"><span id="short-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="superset"><span id="superset-line"></span></label>
+        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"><span id="ease-line"></span></label>
+      </div>
+      <div class="st-set-part">
+        <h2>During a workout</h2>
+        <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
+        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what you tell the coach, and your sets.<br><b>Stays here:</b> the full record of what was said, and your answers about pain before the first set.</p>
+        <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
+      </div>
+      <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
+        <p class="st-sub">Untick what you don't have. Its lifts swap to ones you can do.</p>
+        <div id="kit-boxes" class="st-kit"></div>
+        <label class="st-kit-bar">EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
+        <p class="st-sub">An estimate: EZ bars run from 16 to 35 lb. Weigh yours on a bathroom scale.</p>
+      </details>
+    </section><!-- /settings-panel -->
+
     <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
     <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
       <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
       <p id="usual-sub"></p>
       <div id="usual-lifts"></div>
-      <div class="st-sheet-foot"><button id="usual-go" class="st-primary st-wide" type="button"></button><button id="usual-light" class="st-ghost st-wide" type="button">I don't know yet: start me light</button></div>
+      <div class="st-sheet-foot"><button id="usual-light" type="button"></button><button id="usual-go" class="st-primary" type="button"></button></div>
     </section>
 
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
       <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
       <div class="st-bm-map">
-        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
+        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button></div>
         <div id="body-fig" class="st-bm-fig"></div>
-        <div class="st-bm-side"><button id="body-back" type="button">Back</button><button id="body-chest" type="button">Chest</button><button id="body-legs" type="button">Legs</button></div>
+        <div class="st-bm-side"><button id="body-chest" type="button">Chest</button><button id="body-back" type="button">Back</button><button id="body-legs" type="button">Legs</button></div>
+        <button id="body-turn" class="st-bm-turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20.5 3v4.5H16"/></svg>Turn around</button>
       </div>
       <h2 id="body-pick" role="status"></h2>
       <p id="body-line"></p>
-      <div id="body-lifts" class="st-bm-lifts"></div>
       <div id="body-go" class="st-bm-go"></div>
     </section>
 
     <section id="progress-sheet" class="st-sheet st-pg" role="dialog" aria-labelledby="progress-title" hidden>
       <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button">Close</button></div>
       <div id="progress-body"></div>
-      <h2>Tape</h2>
-      <div id="progress-tape"></div>
-      <details id="tape-add"><summary>Add a reading</summary><form id="tape-form" class="st-pg-form">
-        <label>Day <input id="tape-day" type="date"></label>
-        <label>Right arm, relaxed <span><input id="tape-arm" type="number" inputmode="decimal" step="0.05"> in</span></label>
-        <label>Chest <span><input id="tape-chest" type="number" inputmode="decimal" step="0.05"> in</span></label>
-        <button id="tape-save" type="button">Save reading</button>
-        <p id="tape-said" class="st-sub" role="status">Mid bicep, arm hanging. Same spots and time of day each time. One of the two is fine. Stays on this phone.</p>
-      </form></details>
+      <div id="progress-work"></div>
+      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" role="status"></p></div>
+      <div id="progress-lifts"></div>
       <div id="progress-more"></div>
       <details id="progress-how"><summary>How this is worked out</summary><ul id="progress-why" class="st-rules"></ul></details>
+      <!-- Measuring has the sheet to itself: where the tape goes, then the box to write it in, with the last reading beside it -->
+      <form id="tape-form" class="st-pg-form" hidden>
+        <div class="st-pg-spot"><div id="tape-arm-pic" class="st-pg-pic"></div><h2>Right arm</h2><p>Halfway from shoulder to elbow. Let the arm hang.</p>
+          <label><input id="tape-arm" type="number" inputmode="decimal" step="0.05" aria-label="Right arm, inches"> in</label><p id="tape-arm-last" class="st-pg-last"></p></div>
+        <div class="st-pg-spot"><div id="tape-chest-pic" class="st-pg-pic"></div><h2>Chest</h2><p>Under the arms, across the nipples, level all round. Arms down.</p>
+          <label><input id="tape-chest" type="number" inputmode="decimal" step="0.05" aria-label="Chest, inches"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>
+        <p class="st-pg-rule">Snug, not tight. Same time of day each time. One of the two is fine.</p>
+        <label class="st-pg-day">Day <input id="tape-day" type="date"></label>
+        <button id="tape-save" class="st-primary" type="button">Save reading</button>
+        <p id="tape-said" class="st-sub" role="status">Stays on this device.</p>
+      </form>
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><p id="tech-say" class="st-tech-say"></p><p id="tech-clock" class="st-tech-clock" hidden>Rest <b id="tech-left"></b></p><button id="tech-close" class="st-ghost" type="button">Close</button></div>
       <p id="tech-meta" class="st-sub"></p>
       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
-      <h2>In words</h2>
-      <ol id="tech-steps" class="st-tech-steps"></ol>
+      <p id="tech-steps" class="st-tech-side"></p>
       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>
@@ -241,24 +305,34 @@
       <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button">Close</button></div>
       <p id="gear-meta" class="st-sub"></p>
       <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
-      <h2>In words</h2>
-      <ol id="gear-steps" class="st-tech-steps"></ol>
-      <p class="st-sub">Drawings are our own, not the makers' pictures.</p>
-      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
+      <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
+      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the program</button></div>
     </section>
 
+    <!-- Their climb, one question, what is next, the way out (strength-finish.css). Each lift today is folded at the foot (lift-finish.css) -->
     <section id="summary" hidden>
       <h1 id="sum-title"></h1>
-      <p id="sum-facts" class="st-facts"></p>
-      <div id="energy" class="st-energy" hidden></div><!-- one tap, or none (energy-ui.js); the workout is saved before this shows -->
-      <p id="sum-up" class="st-up"></p>
+      <p id="sum-still" class="st-still-do"></p>
+      <div id="sum-climb" class="st-climb" hidden></div><!-- his own climb since day one (src/strength/finish/) -->
+      <div id="hard" class="st-hard" hidden></div><!-- one tap, one word, or none; the workout is saved before this shows -->
+      <p id="sum-next" class="st-on-next"></p>
+      <button id="again" class="st-primary st-huge" type="button">Done</button>
+      <p id="sum-saved" class="st-saved"></p>
       <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>
-      <ul id="sum-lifts" class="st-lifts"></ul>
-      <p id="sum-saved" class="st-sub"></p>
-      <p id="sum-why" class="st-sub"></p>
+      <details id="sum-more"><summary>Each lift today</summary>
+        <div id="sum-did">
+          <div id="sum-body" class="st-did-body" aria-hidden="true"></div>
+          <p id="sum-facts" class="st-did-facts"></p>
+        </div>
+        <div class="st-sum-lifts">
+          <p id="sum-up" class="st-up"></p>
+          <ul id="sum-lifts" class="st-lifts"></ul>
+          <p id="sum-left" class="st-sub"></p>
+        </div>
+        <p id="sum-why" class="st-sub"></p>
+      </details>
       <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
-      <button id="again" class="st-primary st-huge" type="button">Back to the program</button>
     </section>
   </main>
   <p data-home hidden></p>

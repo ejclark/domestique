@@ -5,12 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { El } from './page-dom.js'; // also puts the stand-in document in place
-import { setMarks, tankAim, restShare, drawName } from '../../src/strength/live-ui.js';
+import { setMarks, tankAim, restShare, drawName, drawLoads, getWord, setupLines, restFoot, drawClock, drawKept, drawNext, drawWorks } from '../../src/strength/live-ui.js';
 import { targetParts, targetText, weightText, loadHow } from '../../src/strength/words.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { programView } from '../../src/strength/render.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { SPLITS } from '../../src/strength/program.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { shortName } from '../../src/strength/buddy-words.js';
+import { worksOf, worksSvg } from '../../src/strength/body-map.js';
+import { handsFree, NEAR_MS, READ_MS } from '../../src/strength/hands-free.js';
 
 const store = new StrengthStore(memoryStorage(), 1_000_000);
 const daySteps = (days, pick, superset = true) => buildSteps(programView({ ...store.data, days, pick, kit: store.kit, lifts: {}, sessions: [], now: 1_000_000 }).workout, { superset, kit: store.kit });
@@ -77,4 +81,130 @@ test('Q: "Which lift is it?" the name leads; its bracketed note is there, small,
   assert.deepEqual(host.children, ['Split squat']);
   drawName(host, '');
   assert.equal(host.textContent, '');
+});
+
+test('Q: "What do I pick up?" a word over the weight only when the hands have something to do, and never two weights at once', () => {
+  const s = (load, weight) => ({ load, weight });
+  assert.equal(getWord(s('each', 20), s('each', 20)), '', 'the same pair again');
+  assert.equal(getWord(s('each', 20), s('each', 22.5)), 'Get two 22.5s');
+  assert.equal(getWord(s('each', 20), s('one', 15)), 'Get one 15');
+  assert.equal(getWord(s('body', 0), s('ez', 40)), 'Get', 'what goes on the bar stands under its picture');
+  assert.equal(getWord(s('body', 0), s('each', 8)), 'Get two 8s', 'the number is for each hand, and the word says so');
+  assert.equal(getWord(s('each', 15), s('one', 15)), 'Just one');
+  assert.equal(getWord(s('one', 15), s('each', 15)), 'Two now');
+  assert.equal(getWord(s('each', 15), s('body', 0)), '', 'nothing to fetch');
+});
+
+test('Q: "How do I set up?" how to hold it, in one line; the bench is drawn, so it is not told as well; not again for the same lift', () => {
+  const s = (ex, load, weight, set = 1) => ({ ex, load, weight, set });
+  assert.deepEqual(setupLines(s('bodyweight-squat', 'body', 0, 3), s('db-bench', 'each', 8)), ['Palms face your feet.']);
+  assert.deepEqual(setupLines(s('row', 'one', 15, 2), s('incline-press', 'each', 15)), ['Palms face your feet.']);
+  assert.deepEqual(setupLines(s('row', 'one', 15), s('row', 'one', 15, 2)), []);
+});
+
+test('Q: "What is it telling me now?" a rest has one line of text: what matters most at this moment', () => {
+  const at = (o) => restFoot({ ms: 20000, voice: true, named: true, ...o });
+  const setup = ['Bench flat.', 'Palms face your feet.'];
+  assert.deepEqual(at({ step: 'Lower beside your mid-chest', setup }), { say: 'Lower beside your mid-chest', hint: '', cue: true }, 'a guideline, while its ring is on the figure, is the only line');
+  assert.deepEqual(at({ setup, soon: true }), { say: '', hint: '' }, 'the last ten seconds are quiet');
+  assert.equal(at({ ms: 0, setup, soon: true, gate: true }).say, 'Bench flat.', 'but not where the set waits for them: there is no last second');
+  assert.deepEqual([at({ ms: 0, setup }).say, at({ ms: 7000, setup }).say, at({ ms: 13000, setup }).say], ['Bench flat.', 'Palms face your feet.', 'Bench flat.']);
+  assert.equal(at({ back: 'Back in Upper 2, where you left it.', step: 'x' }).say, 'Back in Upper 2, where you left it.');
+  assert.equal(at({ answer: 'Take a minute.', answerMs: 2000, step: 'x' }).say, 'Take a minute.', 'what they asked for, first');
+  assert.equal(at({ answer: 'Take a minute.', answerMs: 60000, step: 'x' }).say, 'x');
+  assert.equal(at({ answer: 'Take a minute.', answerMs: 60000 }).say, 'Take a minute.', 'and it stays while nothing else is due');
+  assert.equal(at({ wait: 'Paused.', answer: 'x' }).say, 'Paused.');
+  assert.deepEqual(at({}), { say: '', hint: '' }, 'nothing to say: nothing said');
+  assert.match(at({ first: true }).hint, /“coach, ready”.*“coach, options”/, 'the first rests say what can be said');
+  assert.equal(at({ first: true, soon: true }).hint, '', 'not when it is about to go by itself');
+});
+
+test('Q: "Which set does it mean, and do I have to answer?" the question names the last set, says how to answer it, and steps aside', () => {
+  const question = 'How many more could you have done?';
+  const ask = (o) => restFoot({ ms: 5000, voice: true, named: true, question, ...o });
+  assert.deepEqual(ask({}), { say: 'Last set: how many more could you have done?', hint: '“Coach, two left”, or say nothing', asks: true });
+  assert.equal(ask({ named: false }).hint, '“Two left”, or say nothing');
+  assert.equal(ask({ soon: true }).say, '', 'the last seconds are the next set’s');
+  assert.equal(ask({ setup: ['Bench flat.'] }).say.slice(0, 9), 'Last set:', 'with a new lift ahead: at first');
+  assert.equal(ask({ setup: ['Bench flat.'], ms: 15000 }).say, 'Bench flat.', 'then what they have to do');
+  assert.equal(ask({ voice: false }).say, '', 'by hand it stands with its buttons');
+  const asked = (o) => restFoot({ ms: 80000, voice: true, named: true, asked: 'Did you get them all?', askedMs: 0, reps: 13, setup: ['Bench flat.'], ...o });
+  assert.deepEqual(asked({}), { say: 'Last set: did you get all 13?', hint: '“Coach, yes” or “coach, I got 8”', asks: true });
+  assert.equal(asked({ askedMs: 13000 }).say, 'Bench flat.');
+  assert.equal(asked({ reps: 6 }).hint, '“Coach, yes” or “coach, I got 4”', 'never a number above what the set had');
+  assert.equal(asked({ soon: true, setup: [] }).say, '', 'no question beside the last seconds');
+  assert.deepEqual(asked({ step: 'x' }).asks, true, 'it is asked alone: the guideline waits');
+});
+
+test('Q: "Which one is chosen?" only the other weights are offered, each with why; the chosen one stands in what comes next', () => {
+  const host = new El('div');
+  let took = null;
+  drawLoads(host, 'One-arm row', [{ weight: 12.5, reps: 14, on: false, way: 'down' }, { weight: 15, reps: 10, on: true, way: 'same' }], (w) => { took = w; });
+  assert.equal(host.textContent, 'Too heavy?12.5 lbabout 14 reps');
+  host.children[0].children[0].click();
+  assert.equal(took, 12.5);
+  drawLoads(host, 'One-arm row', [{ weight: 15, reps: 10, on: true, way: 'same' }], () => {});
+  assert.equal(host.hidden, true);
+});
+
+test('the microphone works: a touch brings the buttons back for a moment, unfolded options stay long enough to be read', () => {
+  const at = (ms, open) => handsFree({ phase: 'rest', hears: true, touchedAt: 0, now: ms, open }).buttons;
+  assert.deepEqual([at(NEAR_MS - 1), at(NEAR_MS), at(NEAR_MS, true), at(READ_MS, true)], [true, false, true, false]);
+});
+
+test('Q: "How long have I got?" from across the room: in the last seconds only the seconds are left, as one figure', () => {
+  const host = new El('div');
+  const seen = (t, soon) => { drawClock(host, t, soon); return [host.textContent, host.dataset.big]; };
+  assert.deepEqual(seen('0:42', false), ['0:42', '']);
+  assert.deepEqual(seen('0:07', true), ['0:07', '1'], 'a screen reader still has the whole time');
+  assert.equal(host.children.at(-1).textContent ?? host.children.at(-1), '7');
+  assert.deepEqual(seen('0:17', true), ['0:17', '2'], 'the getting in is part of it');
+  assert.deepEqual(seen('Say “ready”', true), ['Say “ready”', ''], 'words stay words');
+});
+
+test('Q: "It has my last set wrong. What now?" what was kept stands there, with the words that put it right', () => {
+  const host = new El('button');
+  drawKept(host, { ex: 'curl', reps: 10, load: 'each', weight: 20 }, { first: 'coach', hears: true });
+  assert.equal(host.textContent, 'Last set10 reps · 20 lbFix: “coach, I got 8”');
+  assert.equal(host.hidden, false);
+  drawKept(host, { reps: 1, load: 'body', weight: 0 }, { hears: true });
+  assert.equal(host.textContent, 'Last set1 repFix: “I got 8”', 'the words put another number, not the same one');
+  const row = { ex: 'incline-press', reps: 10, load: 'each', weight: 22.5 };
+  drawKept(host, row, { next: 'incline-press' });
+  assert.deepEqual([host.textContent, host.disabled], ['Last set10 reps · 22.5 lb', false], 'nobody listens: no words to say, and a touch still puts it right');
+  drawKept(host, row, { next: 'hammer-curl' });
+  assert.equal(host.textContent, 'Last setIncline press10 reps · 22.5 lb', 'another lift comes: whose numbers these are');
+  drawKept(host, row, { open: false });
+  assert.equal(host.disabled, true, 'only to be read');
+  drawKept(host, null);
+  assert.equal(host.hidden, true);
+});
+
+test('Q: "8 lb? The plan said 20." the lighter first set says Warm-up', () => {
+  const host = new El('p');
+  const step = { ex: 'db-bench', name: 'Dumbbell bench press', kind: 'warmup', set: 1, of: 1, reps: 10, load: 'each', weight: 8 };
+  drawNext(host, step, { from: { ex: 'bodyweight-squat', load: 'body', weight: 0 }, kit: store.kit });
+  assert.match(host.textContent, /Warm-up/);
+});
+
+test('Q: "What is that lift?" a short name on one line in a workout; the full one only where there is room for it', () => {
+  const name = (ex) => shortName({ ex, name: EXERCISES[ex].name });
+  assert.deepEqual(['db-bench', 'row', 'bodyweight-squat', 'curl', 'incline-press'].map(name), ['Bench press', 'Row', 'Squat', 'Curl', 'Incline press']);
+  for (const ex of Object.keys(EXERCISES)) assert.ok(name(ex).length <= 19 && !/[()]/.test(name(ex)), `${ex}: ${name(ex)}`);
+  assert.equal(shortName({ ex: 'made-up', name: 'Something new' }), 'Something new');
+});
+
+test('Q: "What will this one work?" the next lift’s muscles on a small body, front and back, in two words at most', () => {
+  const host = new El('p');
+  drawWorks(host, 'db-bench');
+  assert.equal(host.hidden, false);
+  assert.equal(host.children[1].textContent, 'Chest, triceps');
+  for (const [ex, { muscles, also }] of Object.entries(EXERCISES)) {
+    const svg = worksSvg(worksOf({ muscles, also }));
+    assert.equal(svg.match(/<svg /g).length, 2);
+    for (const m of worksOf({ muscles, also })) assert.match(worksSvg([m]), /data-tone="works"/, `${ex}: ${m} is on the body`);
+  }
+  assert.doesNotMatch(worksSvg(['chest']).split('</svg>')[1], /data-tone="works"/, 'the chest is not lit from behind');
+  drawWorks(host, null);
+  assert.equal(host.hidden, true);
 });

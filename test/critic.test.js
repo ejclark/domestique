@@ -223,8 +223,9 @@ test('the gate says which page to run, so the lifting page is not judged by mist
   s.done();
 });
 
-test('the progress screen is left unread only as long as no button leads to it', () => {
+test('the progress screen is on the walk now that the start page leads to it', () => {
   const pages = JSON.parse(readFileSync(join(ROOT, 'tools/critic/screens.json'), 'utf8')).pages;
-  const hidden = /#progress-row, #sum-progress \{ display: none; \}/.test(readFileSync(join(ROOT, 'progress.css'), 'utf8'));
-  assert.equal(Boolean(pages['strength.html'].unwalked['progress-sheet']), hidden);
+  assert.equal(pages['strength.html'].unwalked['progress-sheet'], undefined);
+  assert.match(readFileSync(join(ROOT, 'tools/critic/scripts.mjs'), 'utf8'), /tap\('progress-row'\)/);
+  assert.doesNotMatch(readFileSync(join(ROOT, 'progress.css'), 'utf8'), /#progress-row[^{]*\{ display: none/);
 });
