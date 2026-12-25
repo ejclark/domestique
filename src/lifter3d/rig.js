@@ -174,7 +174,7 @@ const FINGER = [72, 92, 48];
 /** How far the shoulder's cap is drawn in and up with the arm overhead, metres. */
 export const IN = [0.038, 0];
 /** How far the round of the shoulder swells (out, up, forward) and the neck's muscle rises (up, out) with the arm overhead, metres. */
-export const SWELL = [0.008, 0.014, 0.008, 0.03, 0.02];
+export const SWELL = [0.008, 0.014, 0.008, 0.016, 0.008];
 
 /** q with only as much of `to` as is a turn about the limb's own length (rest direction d). */
 function twistOf(q, to, d) {
