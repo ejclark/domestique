@@ -26,7 +26,7 @@ const TROUBLE = {
   blocked: 'Mic blocked. Allow it for this page in Chrome. The buttons still work.',
   'no-mic': "Chrome can't get the mic. A call or another app may have it. The buttons still work.",
   offline: 'No signal to turn speech into words. Still trying.',
-  quiet: 'Nothing heard yet. Which microphone does Chrome use? The buttons work.',
+  quiet: "Can't hear you. Check Chrome's microphone.",
   unsupported: "This browser can't turn speech into words. Use the buttons.",
 };
 
@@ -185,6 +185,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
     key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
+    /** On, and hearing nothing (deaf.js)? */
+    deaf: () => Boolean(buddy?.deaf.why),
     /** Is the microphone open and turning speech into words? */
     hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,

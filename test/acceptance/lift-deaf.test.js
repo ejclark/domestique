@@ -17,7 +17,7 @@ test('Q: "I answered. Did it hear me?" Nothing heard after its first question: i
   assert.equal(times(g, DEAF_LINES.quiet), 1);
   assert.ok(g.spoken.find((s) => s.text.includes(DEAF_LINES.quiet)).at - 1_000_000 < 40_000, 'before he has said it three times');
   assert.equal(g.b.view().deaf, 'quiet');
-  assert.match(liveLine(g.b.view(), g.b.view().deaf).title, /microphone.*buttons/i, 'and the screen keeps saying it');
+  assert.match(liveLine(g.b.view(), g.b.view().deaf).title, /hear you.*microphone/i, 'and the screen keeps saying it');
   assert.equal(micSwitch(g.b.view(), g.b.view().deaf).state, 'lost');
   await g.wait(120);
   assert.equal(times(g, DEAF_LINES.quiet), 1, 'once');

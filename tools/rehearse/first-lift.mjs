@@ -154,7 +154,7 @@ function lineOf(l) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-  const out = resolve(opt('--out', 'first-lift'));
+  const out = resolve(opt('--out', join(tmpdir(), 'first-lift')));
   const [seed0, seeds] = [Number(opt('--from', 1)), Number(opt('--any', 0))];
   const names = seeds ? Array.from({ length: seeds }, (_, i) => `seed${seed0 + i}`) : opt('--as', Object.keys(LIFTERS).join(',')).split(',');
   const jobs = Number(opt('--jobs', 4));
