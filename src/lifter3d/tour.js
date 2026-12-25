@@ -172,25 +172,27 @@ const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
 
 /**
  * The lesson as a clock, or null for a lift without one.
- * @param {string} ex @param {{room?: number, one?: boolean, cut?: number}} [o] room: the most seconds it may take; one: only the step that matters most;
+ * @param {string} ex @param {{room?: number, brief?: number, one?: boolean, cut?: number}} [o] room: the most seconds it may take; one: only the step that matters most;
+ *   brief: the seconds there are when no rep has to follow it, as in the short walk to the second lift of a pair: then he is there already, in the place that step is about;
  *   cut: sent away at this second: the move under way is finished, and the camera goes to the set's view
  * @returns {{ex: string, sec: number, steps: string[], at: (t: number) => object, without: (t: number) => object}|null}
  *   at(t): { k: how far the rep is, 0..1, back: on the way home, from, to: 'home', 'set' or a stop's number, go: 0..1 of the way between them,
  *            stop: whose lines are up or null, show: 0..1 of them, drift: 0..1 from right to wrong, step: which of steps, or -1 }
  */
-export function tourOf(ex, { room = Infinity, one = false, cut = Infinity } = {}) {
+export function tourOf(ex, { room = Infinity, brief = 0, one = false, cut = Infinity } = {}) {
   const tour = TOURS[ex]; if (!tour) return null;
   const all = tour.stops, whole = one ? null : build(all, all, cut); if (whole && whole.sec <= room) return wrap(whole, false);
-  const short = build(all, [main(all)], cut); return short.sec <= room ? wrap(short, true) : null;
-  function wrap(b, only) { return { ex, ...b, without: (t) => { const c = Math.min(cut, t); return wrap(build(all, only ? [main(all)] : all, c), only); } }; }
+  const short = build(all, [main(all)], cut); if (short.sec <= room) return wrap(short, true);
+  const there = build(all, [main(all)], cut, true); return there.sec <= brief ? wrap(there, true, true) : null;
+  function wrap(b, only, quick) { return { ex, ...b, without: (t) => { const c = Math.min(cut, t); return wrap(build(all, only ? [main(all)] : all, c, quick), only, quick); } }; }
 }
 
-function build(all, stops, cut) {
-  const beats = []; let t = 0, k = 0, cam = 'home', back = false;
+function build(all, stops, cut, quick = false) {
+  const beats = []; let t = 0, k = quick ? stops[0].at : 0, cam = 'home', back = false;
   const push = (secs, b) => { beats.push({ from: t, to: t + secs, k0: k, k1: k, cam0: cam, cam1: cam, back, stop: null, step: -1, ...b }); t += secs; };
   const move = (to) => { if (to === k) return; back = to < k; push(PACE.slow, { k1: to, back }); k = to; };
   const go = (to, more) => { if (to === cam) return; push(PACE.go, { cam1: to, ...more }); cam = to; };
-  push(PACE.stand);
+  if (!quick) push(PACE.stand);
   stops.forEach((s, step) => {
     const i = all.indexOf(s), last = stops[step - 1], same = last && last.view.round === s.view.round && last.view.up === s.view.up;
     if (t >= cut) return;
@@ -202,7 +204,8 @@ function build(all, stops, cut) {
     const secs = s.wrong ? PACE.right + PACE.wrong + PACE.again : PACE.only;
     push(Math.min(secs, Math.max(cut - t + SHOW, SHOW * 2)), { stop: i, step, whole: secs });
   });
-  if (k === 1 && cam !== 'home') { go('set'); move(0); } else { move(0); go('set'); }
+  if (quick && k === 1 && !stops[0].near) go('set', { k1: 0, back: true }); // no time for one after the other
+  else if (k === 1 && cam !== 'home') { go('set'); move(0); } else { move(0); go('set'); }
   const length = t;
   return {
     sec: length, steps: stops.map((s) => s.step),

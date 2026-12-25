@@ -7,7 +7,9 @@ import { camera, between } from '../../src/lifter3d/swing.js';
 import { film3d, OVER_SEC } from '../../src/strength/lesson3d.js';
 import { REPS_AFTER_SEC, filmFor } from '../../src/strength/film.js';
 import { MOVED } from '../../src/strength/in3d.js';
-import { EXERCISES } from '../../src/strength/library.js';
+import { EXERCISES, DEFAULT_KIT } from '../../src/strength/library.js';
+import { resolveDay } from '../../src/strength/program.js';
+import { buildSteps } from '../../src/strength/planner.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
@@ -57,6 +59,18 @@ test('right is long enough to see, then wrong, then right again; a line is up on
 test('a rest too short for all of it shows the step that matters most, and a shorter one none; sent away, it goes home at once', () => {
   const whole = tourOf('db-bench'), one = tourOf('db-bench', { room: whole.sec - 1 }); assert.deepEqual(one.steps, ['Elbows halfway out']); assert.ok(one.sec < whole.sec); assert.equal(tourOf('db-bench', { room: 5 }), null); assert.equal(tourOf('ohp'), null);
   for (const t of [0.2, 2, 4.5, 7, 9, 12, 14, 17, 20]) { const c = whole.without(t), end = c.at(c.sec); assert.ok(c.sec <= t + PACE.slow * 2 + PACE.go * 2 + 1, `${t}: ${c.sec}`); assert.ok(end.k < 1e-6 && end.to === 'set'); const [a, b] = [whole.at(t), c.at(t)]; assert.equal(a.k, b.k); assert.equal(a.go, b.go); }
+});
+test('the second lift of a pair is taught too: in its 15 seconds the step that matters most, right and wrong, and home in time', () => {
+  const steps = buildSteps(resolveDay('l4a', { kit: DEFAULT_KIT }), { superset: true, kit: DEFAULT_KIT }), walk = steps.find((s, i) => steps[i + 1]?.ex === 'leg-curl').restSec;
+  assert.equal(walk, 15); // the shortest rest there is
+  for (const id of TAUGHT) {
+    const f = film3d(id, { level: 1, room: walk - 0.5 }, (ex, o) => tourOf(ex, o)); assert.ok(f, `${id} says nothing in the walk to it`);
+    const seen = Array.from({ length: Math.floor(f.sec / 0.05) }, (_, i) => f.solid(i * 0.05).look), stop = TOURS[id].stops.find((s) => s.wrong);
+    assert.deepEqual(f.steps, [stop.step], id); assert.ok(seen.some((m) => m.drift === 1 && m.show === 1), `${id}: the wrong way is never up`);
+    assert.equal(seen[0].k, stop.at, id); const end = tourOf(id, { room: 0, brief: walk }).at(f.sec); assert.deepEqual([end.k, end.to, end.stop], [0, 'set', null], id);
+    for (let i = 1; i < seen.length; i++) assert.ok(Math.abs(seen[i].k - seen[i - 1].k) < 0.06, `${id} jumps`);
+  }
+  assert.equal(film3d('leg-curl', { level: 1, room: 10 }, (ex, o) => tourOf(ex, o)), null);
 });
 test('the film the rest screen asks: steps by name, the lift just done first, and none once the lift is known or the teaching is off', () => {
   const ask = (ex, o) => tourOf(ex, o), f = film3d('db-bench', { level: 1, room: 90, from: 'row' }, ask); assert.ok(f.over(0) && !f.over(OVER_SEC + 0.1)); assert.equal(f.step(1), -1); assert.equal(f.steps[f.step(OVER_SEC + 6)], 'Elbows halfway out');
