@@ -85,6 +85,7 @@ export class Buddy {
     this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
     this.confirm = null;
     this.hush = false;
+    this.wantUnit = null; // a number that could be pounds or reps, asked about
     this.calm = false; // something hurt, or they felt unwell: no more push today (drill.js)
     this.mode = 'lift'; // then 'wrap', then 'off'
     this.asked = 0;

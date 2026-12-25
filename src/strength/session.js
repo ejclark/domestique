@@ -235,13 +235,14 @@ export class Session {
   /**
    * A new weight for the working sets of a lift still to come; warm: what a warm-up set then weighs, by its number.
    * @param {string} ex @param {number} weight @param {((set: number) => number)|null} [warm]
+   * @param {{now?: boolean}} [o] now: the set under way too, for a lifter saying what is in their hands
    */
-  setWeight(ex, weight, warm = null) {
-    const from = this.phase === 'ready' ? this.i : this.i + 1;
+  setWeight(ex, weight, warm = null, { now = false } = {}) {
+    const from = this.phase === 'ready' || (now && this.phase === 'set') ? this.i : this.i + 1;
     this.chosen = ex;
     this.steps = this.steps.map((s, k) => {
       if (k < from || s.ex !== ex || s.fixed) return s;
-      if (s.kind === 'work') return { ...s, weight, guess: false };
+      if (s.kind === 'work') return { ...s, weight }; // still a guess until it has been lifted: the program may still raise it
       return warm ? { ...s, weight: warm(s.set) } : s;
     });
   }
