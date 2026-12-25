@@ -9,7 +9,9 @@ import { Session } from '../../src/strength/session.js';
 import { RepCount, getInSec, switchSec } from '../../src/strength/count.js';
 import { Pace, planSec } from '../../src/strength/pace.js';
 import { liveView } from '../../src/strength/render.js';
-import { countLabel } from '../../src/strength/live-ui.js';
+import { countLabel, countCell } from '../../src/strength/live-ui.js';
+import { restLine } from '../../src/strength/buddy-words.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { sayAfter } from '../../src/strength/out-of-sight.js';
 import { putDown, outBox } from '../../src/strength/put-down.js';
 import { moveFor } from '../../src/strength/technique.js';
@@ -164,4 +166,22 @@ test('Q: Does the finish time know it is shorter?', () => {
   p.tick(s, t);
   const at = p.finish(s, t);
   assert.ok(Math.abs(p.finish(s, t + 70e3) - at) < 3000, 'sitting out the rest moves nothing');
+});
+
+test('Q: "Go until 1 or 2 are left." Then why does it stop me at 10? On a set that finds the weight the count goes on, and it says beforehand how to put them down', () => {
+  const guess = step({ ex: 'incline-press', reps: 10, kind: 'work', set: 1, load: 'each', guess: true, assume: true });
+  const c = new RepCount(guess, { now: 0, lead: 0 });
+  const at = (n) => c.view(n * c.rep * 1000);
+  assert.deepEqual([at(10).state, at(12).n], ['follow', 12]);
+  assert.equal(countCell(at(12), guess).of, '10+');
+  assert.equal(new RepCount({ ...guess, set: 2 }, { now: 0, lead: 0 }).view(60000).state, 'finished', 'the next set stops at its number');
+});
+
+/* ---------- the next lift's weight ---------- */
+
+test('Q: "I said 35 and 40. Why 17.5, and why 30?" The next lift says that it is a warm-up first, or light on purpose', () => {
+  const line = (next) => restLine({ sec: 90, from: null, next: step({ warm: true, ...next }), kit: DEFAULT_KIT, move: true, gate: true, changed: true });
+  assert.match(line({ kind: 'warmup', set: 1, of: 2, weight: 17.5 }), /Warm-up first\. Dial both to 17\.5\./);
+  assert.match(line({ ex: 'row', load: 'one', side: true, weight: 30, light: true, told: true }), /Dial one to 30\. Light on purpose today\./);
+  assert.doesNotMatch(line({ weight: 35, told: true }), /warm-up|purpose/i, 'their own number needs no reason');
 });

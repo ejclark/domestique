@@ -26,7 +26,7 @@ import { hurt } from './buddy-hurt.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { benchChange } from './bench-set.js';
-import { finds } from './next-load.js';
+import { finds, goesOn } from './next-load.js';
 import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
@@ -242,7 +242,7 @@ export class Buddy {
       this.log.add('set', { lift: step.name, set: step.set, of: step.of, kind: step.kind, reps: step.reps, weight: step.weight });
       const cue = this.guide(step, false); // null: the lift's own form cue
       const go = this.counting() ? '' : 'Go.'; // the figure's 3, 2, 1 says go
-      const follow = this.follows(step) + (step.open && this.counting() && putsDown(step.ex) ? ` ${DOWN_FIRST}` : '');
+      const follow = this.follows(step) + (goesOn(step) && this.counting() && putsDown(step.ex) ? ` ${DOWN_FIRST}` : '');
       if (ev.type === 'set-start') this.cue(() => `${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ` ${this.sayDone()}`}${follow}`);
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`);
     } else if (ev.type === 'rest-start') {
