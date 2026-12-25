@@ -179,6 +179,7 @@ const SHORT = [
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
+  ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
   ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
   ['repeat', /^((can|could) you )?(say (that|it) again|repeat( that| it)?|come again)( please)?$|^what (did you (just )?say|was that)$|^i (didnt|did not|couldnt) (catch|hear|get|read) (that|it|you)$/],
@@ -200,12 +201,23 @@ const SHORT = [
   ['no', /^(no|nope|nah|dont|no thanks|leave it)$/],
 ];
 
+/** How people take back a number they just said. */
+const FIXES = /^(?:(?:no|nope|nah|sorry|oops|wait|actually|i mean|i meant|i said|not that|correction|scratch that|make that) )+/;
+
+/** What a line says, "no, I mean ten" included: a number put right is that number ({..., fix: true}). @param {string} text */
+export function parseHeard(text) {
+  const t = normal(String(text ?? ''));
+  const rest = t.replace(FIXES, '');
+  const cmd = rest !== t ? parseLine(rest) : null;
+  return cmd && ['number', 'log', 'weight', 'used', 'unclear'].includes(cmd.type) ? { ...cmd, fix: true } : parseLine(text);
+}
+
 /**
  * @param {string} text
  * @returns {{type: string, n?: number, reps?: number, rir?: number}|null} rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
-export function parseHeard(text) {
+function parseLine(text) {
   const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;

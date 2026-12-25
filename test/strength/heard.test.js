@@ -91,3 +91,14 @@ test('a number that could be pounds or reps is asked about, and a plan is not a 
   assert.deepEqual(parseHeard('I did 25'), { type: 'unclear', n: 25 }, 'no set is that long');
   all(["I'll do 12 reps", "I'm going to do 10 reps", "I'm shooting for 10", 'with 25', 'at 20', 'that felt like an 8 out of 10', "I'm going to lift 25 next week with my brother", 'I did 25 minutes on the bike', "I'm going to need 10 minutes", 'I started at 20 years old', 'I did 25 with my brother last year'], null);
 });
+
+test('a number put right is that number, and "no" on its own is still a no', () => {
+  assert.deepEqual(parseHeard('no, make it fifteen'), { type: 'weight', weight: 15, fix: true });
+  assert.deepEqual(parseHeard('sorry, I used 20'), { type: 'used', weight: 20, fix: true });
+  assert.deepEqual(parseHeard('I mean ten'), { type: 'number', n: 10, fix: true });
+  assert.deepEqual(parseHeard('no, two left'), { type: 'log', rir: 2, fix: true });
+  assert.deepEqual(parseHeard('no'), { type: 'no' });
+  assert.equal(parseHeard('no idea what ten of those would do to me'), null);
+  for (const t of ['pause', 'pause the workout', 'hold it there', 'coach pause'.slice(6), 'can we pause for a minute']) assert.equal(parseHeard(t)?.type, 'pause', t);
+  assert.notEqual(parseHeard('pause at the bottom of the rep')?.type, 'pause');
+});

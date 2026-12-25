@@ -395,6 +395,8 @@ function countFor(events) {
   for (const ev of events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'undone') { run.count?.off(); }
+    if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
+    if (ev.type === 'on') run.count?.goOn(Date.now());
   }
 }
 
@@ -539,6 +541,7 @@ function begin(demo, picked = null, open = null) {
     run.pace = new Pace(session.steps, now);
     session.getIn = getIn;
     session.countOf = () => run?.count?.sofar(Date.now()) ?? null;
+    session.reached = (less) => run?.count?.reached(Date.now(), less) ?? null;
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
     run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });

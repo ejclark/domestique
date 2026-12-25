@@ -19,10 +19,13 @@ export const commands = {
     const t = this.now();
     const s = this.session;
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
+    if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
+    else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       this.confirm = null;
+      this.ending = 0;
       if (cmd.type === 'yes') yes();
       else if (this.wantReps) {
         this.fewer = true;
@@ -47,6 +50,7 @@ export const commands = {
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);
+          this.lastSaid = cmd.reps != null ? 'reps' : 'rir';
           const limit = this.limits.follow(s.log.at(-1));
           if (limit || cmd.reps == null || !this.settles(s.log.at(-1))) this.limitSays(limit);
         }
@@ -117,7 +121,7 @@ export const commands = {
       case 'lighter':
       case 'heavier': {
         if (s.phase === 'ready') return false;
-        const first = !this.lastWork() && s.phase === 'rest' && s.next; // still warming up: it is about the lift ahead
+        const first = this.warming(); // it is about the lift ahead
         if (first && cmd.type === 'heavier') {
           const step = s.steps.slice(s.i + 1).find((x) => x.ex === first.ex && x.kind === 'work');
           const up = step && nextWeight(EXERCISES[step.ex], this.kit, step.weight);
@@ -129,6 +133,7 @@ export const commands = {
       }
       case 'easy': {
         const k = s.log.findLastIndex((r) => r.kind === 'work');
+        if (this.warming()) return this.reply('Good. That was the warm-up.'), true;
         if (s.phase === 'set' || s.phase === 'ready' || k < 0) return false;
         s.fix(k, { rir: 4 });
         const limit = this.limits.follow(s.log[k]);
@@ -151,10 +156,14 @@ export const commands = {
       case 'weight': {
         // "20 pounds" right after the buddy said it is most likely the speaker, heard back
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
+        this.lastSaid = 'weight';
+        if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
         this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each));
         return true;
       }
       case 'used': {
+        this.lastSaid = 'used';
+        if (cmd.fix && this.limits.open) this.limits.take('no');
         const line = this.usedWeight(cmd.weight);
         if (line) this.reply(line);
         return Boolean(line);
@@ -176,12 +185,17 @@ export const commands = {
         this.wantUnit = cmd.n;
         this.reply('Pounds or reps?');
         return true;
+      case 'pause':
+        if (s.phase === 'ready') this.reply(W.READY);
+        else this.play(s.pause(t));
+        return true;
       case 'undo':
         if (s.phase === 'set' || !s.log.length) return false;
         this.play(s.undo(t));
         return true;
       case 'finish':
         this.confirm = () => this.play(s.finish(this.now()));
+        this.ending = t;
         this.reply('End the workout here?');
         return true;
       case 'quiet':
@@ -198,6 +212,20 @@ export const commands = {
     }
   },
 
+  /** Between a warm-up and the lift it is for. @returns {object|null} the step ahead */
+  warming() {
+    const { phase, next, log } = this.session;
+    return phase === 'rest' && log.at(-1)?.kind === 'warmup' && log.at(-1).ex === next?.ex ? next : null;
+  },
+
+  /** "I mean ten": the same kind of number as the one it takes back. */
+  putRight(cmd) {
+    if (this.lastSaid === 'weight') return { ...cmd, type: 'weight', weight: cmd.n };
+    if (this.lastSaid === 'used') return { ...cmd, type: 'used', weight: cmd.n };
+    if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n };
+    return this.lastSaid ? { type: 'log', reps: cmd.n } : cmd;
+  },
+
   /**
    * A bare number after a set. It is how many they did only once that was asked ("How many did you get?"): the screen asks how
    * many were left all the while, so a small one is that, and anything over 4 can only be the count. After a whole set "two"
@@ -208,7 +236,7 @@ export const commands = {
     if (s.phase === 'set') return null;
     const whole = !this.fewer && n <= 4 && n * 2 < (this.lastWork()?.reps ?? 0);
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
-    if (this.wantReps && (this.askedCount || n > 4)) return { reps: n };
+    if (this.wantReps && (this.askedCount || this.fewer || n > 4)) return { reps: n };
     return s.pending !== null && n <= 4 ? { rir: n } : null;
   },
 
@@ -254,9 +282,10 @@ export const commands = {
       this.play(s.finish(this.now())); // it has just been offered
       return true;
     }
-    if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
+    const { asked } = s;
+    if (type !== 'resume' && !(type === 'ready' && (asked || s.phase === 'set'))) return false;
     this.play(s.carryOn(this.now()));
-    if (s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
+    if (!asked && s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
     return true;
   },
 
@@ -275,6 +304,7 @@ export const commands = {
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
     this.session.fix(i, { reps, rir });
+    this.lastSaid = reps != null ? 'reps' : 'rir';
     const limit = this.limits.follow(this.session.log[i]);
     this.wantReps = (this.hurried && this.session.quick) || (reps == null && this.wantReps && !this.hurried); // how hard it was is another question than how many
     this.log.sets(this.session.log);

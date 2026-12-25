@@ -204,7 +204,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
 
 test('Q: "Did it ask because I was quick, or because I was still getting in place?" The seconds before the first rep don\'t count as lifting', () => {
   const steps = buildSteps(dayPlan('u4a', S({ usual: { at: NOW, weights: { 'db-bench': 35 } } })), { kit, warmup: false });
-  for (const [getIn, sec, quick] of [[10, 18, true], [10, 30, false], [0, 18, false], [0, 9, true]]) {
+  for (const [getIn, sec, quick] of [[10, 18, true], [10, 30, true], [10, 50, false], [0, 18, false], [0, 9, true]]) {
     const s = new Session(steps);
     s.getIn = () => getIn; // the count on, or off
     s.start(0);
