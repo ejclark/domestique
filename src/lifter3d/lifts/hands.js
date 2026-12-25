@@ -4,15 +4,15 @@ import { sign } from '../rig.js';
 
 /**
  * Bend a hand's fingers. bend: degrees at the three joints, the same for all four or one list a finger; near 0..1: how closely the
- * fingers lie side by side; thumb 0..1: how far it comes across the palm. Answers the solved body with new finger bones.
+ * fingers lie side by side; thumb 0..1: how far it comes across the palm; lift: degrees the thumb is raised out of the palm, for a hand flat on something. Answers the solved body with new finger bones.
  */
-export function fingers(rig, solved, s, { bend = [20, 30, 15], near = 0.8, thumb = 0.35, fan = 0 } = {}) {
+export function fingers(rig, solved, s, { bend = [20, 30, 15], near = 0.8, thumb = 0.35, fan = 0, lift = 0 } = {}) {
   const { hand } = rig[s], o = sign(s), W = solved.bones[rig.at[`wrist.${s}`]], H = W.q, bones = [...solved.bones];
   for (let n = 1; n <= 5; n++) {
     let at = add(W.p, turn(H, sub(rig.head(`finger${n}-1.${s}`), rig.head(`wrist.${s}`)))), all = 0;
     for (let k = 1; k <= 3; k++) {
       const name = `finger${n}-${k}.${s}`; let q;
-      if (n === 1) q = qmul(H, slerp(NONE, hand.thumb[k - 1], Array.isArray(thumb) ? thumb[k - 1] : thumb));
+      if (n === 1) q = qmul(H, qmul(about(hand.point, -o * lift), slerp(NONE, hand.thumb[k - 1], Array.isArray(thumb) ? thumb[k - 1] : thumb)));
       else { all += (Array.isArray(bend[0]) ? bend[n - 2] : bend)[k - 1]; q = qmul(H, qmul(about(hand.row, o * all), qmul(about(hand.palm, o * fan * (n - 3.5)), slerp(NONE, hand.close[n - 2], near)))); }
       bones[rig.at[name]] = { p: at, q };
       if (k < 3) at = add(at, turn(q, sub(rig.head(`finger${n}-${k + 1}.${s}`), rig.head(name))));
