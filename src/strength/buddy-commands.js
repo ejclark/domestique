@@ -52,11 +52,11 @@ export const commands = {
       case 'ready':
         if (s.phase === 'ready') this.onStart();
         else if (this.paused) return false;
-        else if (s.phase === 'rest') this.play(s.skipRest());
+        else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'skip':
         if (s.phase === 'ready') return false;
-        this.play(s.skipRest());
+        this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'more':
         if (s.phase === 'rest') this.play(s.addRest(30, t));
@@ -204,8 +204,8 @@ export const commands = {
     if (to > step.weight && !step.guess) {
       const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
       if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
-      this.raised.add(ex);
     }
+    if (to > step.weight) this.raised.add(ex);
     s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set), { now });
     const did = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
     const fits = !now && did?.ex === ex && did.kind === 'work' && did.rir != null && to !== step.weight;

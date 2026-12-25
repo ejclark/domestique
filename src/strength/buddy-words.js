@@ -3,6 +3,7 @@
  * second it talks is a second the lifter can't. Order is always the same: the lift, the load, the reps, one form
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
+import { PAIR_MOVE } from './planner.js';
 import { BANDS, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
 
@@ -58,7 +59,7 @@ export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, form
 export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
 /** What to do to the bench before a lift that needs it changed: the gear waits on this, so it is said as the rest starts. */
-const BENCH = { 'incline-press': 'Raise the bench back.' };
+const BENCH = { 'incline-press': 'Raise the bench back.', 'cs-row': 'Set the bench halfway up.', triceps: 'Set the bench nearly upright.' };
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.
@@ -66,7 +67,7 @@ const BENCH = { 'incline-press': 'Raise the bench back.' };
  */
 export function restLine({ sec, next, kit, move, gate, changed }) {
   const name = lower(liftName(next));
-  if (sec <= 20) return gate ? `Now ${name}, ${loadSay(next, kit)}. Say ready when you're set.` : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
+  if (sec <= PAIR_MOVE) return gate ? `Now ${name}, ${loadSay(next, kit)}. Say ready when you're set.` : sentence(`Now ${name}, ${reps(next)}.`, formCue(next.ex, next.set));
   const bench = move && next.set === 1 ? BENCH[next.ex] ?? '' : '';
   return sentence(`Rest ${sec}.`, gate ? sentence(`${upper(name)} next, ${loadSay(next, kit)}.`, bench) : changed ? `Next one's ${loadSay(next, kit)}.` : move ? `Then ${name}.` : '');
 }

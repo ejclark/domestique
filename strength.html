@@ -48,12 +48,18 @@
            first lift as a big picture card, then the rest of today. -->
       <h1 id="today-title" class="st-today"></h1>
       <p id="today-meta" class="st-meta-line"></p>
+      <p id="build-up" class="st-sub"></p>
+      <p id="today-none" class="st-none"></p>
       <p id="dropped" class="st-sub"></p>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-      <!-- The easy day (program.js), offered after two weeks without a lift -->
+      <!-- The four-day week at a glance, and the one note it can carry: the plan changed, or a day was missed (week-plan.js) -->
+      <div id="strip" class="st-strip" role="img" hidden></div>
+      <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
+      <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
       <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
+      <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
       <div class="st-rows">
         <button id="week-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
         <button id="settings-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
@@ -70,6 +76,7 @@
         <div id="phase" class="st-seg" role="radiogroup" aria-label="Phase"></div>
         <p id="phase-line" class="st-sub"></p>
         <label class="st-switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
+        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"> <span id="ease-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
         <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
@@ -83,6 +90,8 @@
           </div>
         </details>
       </div><!-- /settings-panel -->
+      <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->
+      <button id="progress-row" class="st-row-btn" type="button" aria-controls="progress-sheet"><b>Your progress ›</b><span id="progress-sub"></span></button>
       <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
       <button id="body-row" class="st-row-btn st-bm-row" type="button" aria-controls="body"><span id="body-row-fig" class="st-bm-row-fig" aria-hidden="true"></span><span class="st-bm-row-words"><b id="body-row-title"></b><span id="body-row-sub"></span></span></button>
       <!-- Your gear (gear.js): near the top until opened once, then a button under the plan -->
@@ -155,7 +164,7 @@
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
       <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
       <div class="st-bm-map">
-        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
+        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
         <div id="body-fig" class="st-bm-fig"></div>
         <div class="st-bm-side"><button id="body-back" type="button">Back</button><button id="body-chest" type="button">Chest</button><button id="body-legs" type="button">Legs</button></div>
       </div>
@@ -163,6 +172,22 @@
       <p id="body-line"></p>
       <div id="body-lifts" class="st-bm-lifts"></div>
       <div id="body-go" class="st-bm-go"></div>
+    </section>
+
+    <section id="progress-sheet" class="st-sheet st-pg" role="dialog" aria-labelledby="progress-title" hidden>
+      <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button">Close</button></div>
+      <div id="progress-body"></div>
+      <h2>Tape</h2>
+      <div id="progress-tape"></div>
+      <details id="tape-add"><summary>Add a reading</summary><form id="tape-form" class="st-pg-form">
+        <label>Day <input id="tape-day" type="date"></label>
+        <label>Right arm, relaxed <span><input id="tape-arm" type="number" inputmode="decimal" step="0.05"> in</span></label>
+        <label>Chest <span><input id="tape-chest" type="number" inputmode="decimal" step="0.05"> in</span></label>
+        <button id="tape-save" type="button">Save reading</button>
+        <p id="tape-said" class="st-sub" role="status">Mid bicep, arm hanging. Same spots and time of day each time. One of the two is fine. Stays on this phone.</p>
+      </form></details>
+      <div id="progress-more"></div>
+      <details id="progress-how"><summary>How this is worked out</summary><ul id="progress-why" class="st-rules"></ul></details>
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
@@ -196,6 +221,7 @@
       <ul id="sum-lifts" class="st-lifts"></ul>
       <p id="sum-saved" class="st-sub"></p>
       <p id="sum-why" class="st-sub"></p>
+      <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
       <button id="again" class="st-primary st-huge" type="button">Back to the program</button>
     </section>
   </main>
