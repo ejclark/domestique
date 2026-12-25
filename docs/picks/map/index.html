@@ -123,7 +123,7 @@ function road(m){
    const mine=before(touch,w),work=before(main.stops,w),going=work.filter(t=>t.state==='building').length,size=[...Array(going).fill(1.12),...mine.map(wide),...Array(work.length-going).fill(1.12)],from=X[i],span=X[i+1]-from,tot=size.reduce((a,b)=>a+b,0)+.75+(w===soon?.7:0);let run=.375;
    [...work.filter(t=>t.state==='building'),...mine,...work.filter(t=>t.state!=='building')].forEach((t,k)=>{const c=from+(run+size[k]/2)/tot*span;run+=size[k];if(t.state==='building')lines.push(`<path d="M${x(X[0])} ${y(Y)}H${x(c)}" stroke="${TINT.building}" stroke-width="${W*.006}"/>`);const d=put(t===soon?next(t):stop(t,t.state?t.state==='next'?'wait':'':'star'),c);d.line=true;});
    if(w.mine){const d=put(w===soon?next({text:w.text,when:w.when}):el('div','st star',shape('yours')),X[i+1]);d.classList.add('onwall');d.line=true;}});
-  if(rest.length)put(el('div','name',el('small','','Also being made')),X[0]+1.6,`calc(${low}% - 1.55em)`);
+  if(rest.length)put(el('div','name',el('small','','Running without you')),X[0]+1.6,`calc(${low}% - 1.55em)`);
   rest.forEach((l,k)=>{const v=low+step*(k+.55),state=l.state??l.stops.find(s=>s.state!=='live')?.state??'live',end=x(at(l.stops.at(-1).before));
    lines.push(`<path d="M${x(X[0])} ${y(v)}H${end-W*.006}" stroke="${TINT[state]}" stroke-width="3" opacity=".75"/><circle cx="${end}" cy="${y(v)}" r="${W*.006}" fill="${TINT[state]}"/>`);
    put(el('div','fold',shape(state),l.name),X[0]+1.6,v+'%');});

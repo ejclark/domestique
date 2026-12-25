@@ -1,5 +1,5 @@
 {
- "asOf": "11:34 PM",
+ "asOf": "11:46 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -189,7 +189,7 @@
   ]
  },
  "road": {
-  "main": "body",
+  "main": "screens",
   "walls": [
    {
     "id": "release",
@@ -202,11 +202,22 @@
   ],
   "lines": [
    {
+    "id": "screens",
+    "name": "More of the app to see",
+    "stops": [
+     {
+      "text": "Making six screens",
+      "state": "building",
+      "before": "lift"
+     }
+    ]
+   },
+   {
     "id": "body",
     "name": "A real 3D lifter",
     "stops": [
      {
-      "text": "Making two to compare",
+      "text": "Making it bigger",
       "state": "building",
       "before": "lift"
      }
@@ -217,7 +228,7 @@
     "name": "Each lift drawn correctly",
     "stops": [
      {
-      "text": "Putting the bench in",
+      "text": "Into the workout screen",
       "state": "building",
       "before": "lift"
      }
@@ -228,17 +239,17 @@
     "name": "The right weight, short cues",
     "stops": [
      {
-      "text": "Fixing faults",
+      "text": "Fixing saved reps",
       "state": "building",
       "before": "lift"
      },
      {
-      "text": "Say bench numbers",
+      "text": "Bench numbers",
       "state": "next",
       "before": "lift"
      },
      {
-      "text": "Shorten the words",
+      "text": "Shorter words",
       "state": "next",
       "before": "lift"
      }
