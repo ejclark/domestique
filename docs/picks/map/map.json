@@ -1,5 +1,5 @@
 {
- "asOf": "10:49 PM",
+ "asOf": "11:02 PM",
  "needsYou": "Nothing right now",
  "stops": [
   "Tonight",
@@ -48,7 +48,7 @@
     {
      "at": 0,
      "text": "Short, dry words",
-     "state": "building"
+     "state": "next"
     },
     {
      "at": 1,
@@ -93,7 +93,7 @@
     {
      "at": 1,
      "text": "Backup check",
-     "state": "building"
+     "state": "built"
     }
    ]
   }
@@ -124,7 +124,7 @@
    },
    {
     "t": "22:47",
-    "text": "Season played",
+    "text": "Made-up season",
     "state": "live"
    },
    {
@@ -144,7 +144,7 @@
    },
    {
     "t": "0:00",
-    "text": "All in one version",
+    "text": "Laptop version",
     "state": "building"
    },
    {
@@ -155,7 +155,7 @@
    {
     "t": "0:30",
     "text": "Backup check",
-    "state": "building"
+    "state": "built"
    },
    {
     "text": "Backup check live",
@@ -174,17 +174,130 @@
     "state": "building"
    },
    {
-    "text": "Four-day plan on your laptop",
+    "text": "Four-day plan on the laptop",
     "state": "building"
    },
    {
-    "text": "Five worst breaks fixed",
-    "state": "next"
+    "text": "Five worst faults fixed",
+    "state": "building"
    },
    {
     "text": "Critics on every screen",
     "state": "built"
    }
+  ]
+ },
+ "flow": {
+  "fresh": [
+   "Five pieces joined",
+   "Finish tap fixed"
+  ],
+  "see": [
+   "Bench set-up",
+   "New rest screen"
+  ],
+  "lines": [
+   {
+    "name": "Drawings",
+    "to": "laptop",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Squat",
+      "state": "live"
+     },
+     {
+      "col": 1,
+      "text": "Four more lifts",
+      "state": "building",
+      "judge": "copy test checks"
+     },
+     {
+      "col": 2,
+      "text": "Technique check",
+      "state": "next"
+     }
+    ],
+    "id": "drawings"
+   },
+   {
+    "name": "Rules and words",
+    "to": "laptop",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Four-day plan",
+      "state": "built"
+     },
+     {
+      "col": 1,
+      "text": "Worst faults",
+      "state": "building",
+      "judge": "break test checks"
+     },
+     {
+      "col": 2,
+      "text": "Short, dry words",
+      "state": "next"
+     }
+    ],
+    "id": "rules"
+   },
+   {
+    "name": "Ride coach",
+    "to": "release",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Keeps answers",
+      "state": "live",
+      "judge": "break test checks"
+     },
+     {
+      "col": 1,
+      "text": "Four fixes",
+      "state": "built"
+     }
+    ],
+    "id": "ride"
+   },
+   {
+    "name": "Backup",
+    "to": "release",
+    "stops": [
+     {
+      "col": 1,
+      "text": "Backup check",
+      "state": "built"
+     }
+    ],
+    "id": "backup"
+   }
+  ],
+  "meets": [
+   {
+    "id": "laptop",
+    "to": "lift",
+    "text": "Laptop version",
+    "note": "pieces joining",
+    "state": "building",
+    "holding": true,
+    "judge": "critics check"
+   }
+  ],
+  "ends": [
+   {
+    "id": "lift",
+    "text": "Next lift"
+   },
+   {
+    "id": "release",
+    "text": "Next release",
+    "note": "backup goes first"
+   }
+  ],
+  "settled": [
+   "bench"
   ]
  }
 }
