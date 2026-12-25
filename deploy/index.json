@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a83cb79",
+    "at": "2026-12-25T02:19:25.415Z",
+    "run": "51708073886",
+    "note": "Shorten the rest between warming squats, say when to raise the bench; Take \"that's 12\" as the reps, never the weight. Look at screens: strength, lift-today."
+  },
+  {
     "sha": "f372be6",
     "at": "2026-12-25T02:02:46.059Z",
     "run": "51705877433",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T04:45:30.768Z",
     "run": "51249570911",
     "note": "Open the home online: sign-in, copies and ride feedback; Let the browser check follow where the home online is. Look at screens: lift-body."
-  },
-  {
-    "sha": "b15fa32",
-    "at": "2026-12-23T04:15:02.874Z",
-    "run": "51244807978",
-    "note": "Add a home online for rides, lifts and ride feedback, not open yet. Nothing to rate: no screen or spoken line differs."
   }
 ]
