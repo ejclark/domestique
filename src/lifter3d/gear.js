@@ -3,62 +3,11 @@
  * really is, a mat and a low step. Our own plain shapes: no maker's art, name or mark. Sizes and sources: README.
  */
 import * as T from './vendor/three.js';
-import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from './bench.js';
-import { add, mul, rad } from './maths.js';
 import { makeDialBell } from './dial-bell.js';
 import { tube, rod, slab, turned, moved, mesh } from './shapes.js';
 
-/** The rail under the bench: how high its top is at x. It falls a little toward the head end. */
-const rail = (x) => 0.196 - 0.044 * (x + 0.3);
-/** The two props that hold the pads up. at: how far along the pad each is hinged, long: its length, way: which side its foot is. */
-const PROPS = { back: { at: 0.26, long: 0.58, way: 1 }, seat: { at: 0.2, long: 0.25, way: 1 } };
-const UNDER = BENCH.thick + 0.034; // from the top of a pad down to the hinge of its prop
-
-/** Where a prop is for a pad's line: its hinge under the pad and its foot on the rail, always the same length. */
-export function prop(name, line) {
-  const { at, long, way } = PROPS[name], top = add(add(line.from, mul(line.along, at)), mul(line.up, -UNDER)); let x = top[0];
-  for (let n = 0; n < 12; n++) x = top[0] + way * Math.sqrt(Math.max(long ** 2 - (top[1] - rail(x)) ** 2, 0));
-  return { top, foot: [x, rail(x), 0] };
-}
-/** Every rung a prop can stand on, one a notch. */
-export const rungs = (name) => (name === 'back' ? BACK_NOTCHES : SEAT_NOTCHES).map((d) => prop(name, pads(name === 'back' ? { incline: d } : { seat: d })[name]).foot);
-
+export { makeBench, prop, rungs, moving } from './bench-frame.js';
 const both = (f) => [f(1), f(-1)].flat();
-/** The bench as a group with set({ incline, seat }). paint: { pad, board, steel, dark, bright }. */
-export function makeBench(paint) {
-  const g = new T.Group();
-  const half = (name, dir) => {
-    const long = BENCH[name], mid = dir * (BENCH.gap / 2 + long / 2), h = new T.Group();
-    h.add(mesh(moved(slab(long, BENCH.wide, BENCH.thick - 0.01, name === 'seat' ? { narrow: BENCH.wide * 0.8, soft: 0.02 } : { soft: 0.02 }), mid, 0, 0), paint.pad));
-    h.add(mesh(moved(slab(long - 0.03, BENCH.wide * (name === 'seat' ? 0.86 : 0.94), 0.014, { soft: 0.003, steps: 1 }), mid, -BENCH.thick + 0.011, 0), paint.board));
-    const y = -BENCH.thick - 0.018, reach = [dir * 0.03, dir * (BENCH.gap / 2 + long * (name === 'seat' ? 0.72 : 0.8))], at = dir * (BENCH.gap / 2 + PROPS[name].at);
-    h.add(mesh([...both((s) => tube([reach[0], y, s * 0.062], [reach[1], y, s * 0.062], 0.03, 0.032)), tube([reach[1], y, -0.075], [reach[1], y, 0.075], 0.03, 0.03, [1, 0, 0])], paint.steel), mesh(rod([at, -UNDER, -0.07], [at, -UNDER, 0.07], 0.009), paint.bright));
-    h.position.y = BENCH.top; g.add(h); return h;
-  };
-  const back = half('back', 1), seat = half('seat', -1), hinge = BENCH.top - BENCH.thick - 0.02;
-  const ends = { front: [-0.3, -0.338], rear: [0.8, 0.84] }, low = 0.024;
-  const [r0, r1] = [rungs('back'), rungs('seat')], span = (r) => [Math.min(...r.map((p) => p[0])) - 0.03, Math.max(...r.map((p) => p[0])) + 0.03], line = (x, s, up = 0) => [x, rail(x) + up, s];
-  const comb = ([a, b]) => both((s) => tube(line(a, s * 0.047, 0.004), line(b, s * 0.047, 0.004), 0.008, 0.036));
-  g.add(mesh([
-    tube(line(ends.front[0], 0, -0.047), line(ends.rear[0], 0, -0.047), 0.064, 0.06), // the rail
-    tube([ends.front[0] + 0.012, rail(ends.front[0]) - 0.03, 0], [ends.front[1], low, 0], 0.064, 0.05), tube([ends.rear[0] - 0.012, rail(ends.rear[0]) - 0.03, 0], [ends.rear[1], low, 0], 0.064, 0.05),
-    tube([ends.front[1], low, -0.095], [ends.front[1], low, 0.095], 0.06, 0.046, [1, 0, 0]), tube([ends.rear[1], low, -BENCH.foot / 2 + 0.02], [ends.rear[1], low, BENCH.foot / 2 - 0.02], 0.06, 0.046, [1, 0, 0]),
-    ...both((s) => tube([0, rail(0) - 0.07, s * 0.04], [0, hinge + 0.012, s * 0.04], 0.01, 0.075)), // the two cheeks that carry the hinge
-    ...comb(span(r0)), ...comb(span(r1)),
-  ], paint.steel));
-  g.add(mesh([rod([0, hinge, -0.085], [0, hinge, 0.085], 0.013), ...[...r0, ...r1].map((p) => rod([p[0], p[1], -0.05], [p[0], p[1], 0.05], 0.0055, 10))], paint.bright));
-  g.add(mesh([ // rubber feet, wheels, the carry handle's grip
-    ...both((s) => tube([ends.rear[1], low, s * (BENCH.foot / 2 - 0.045)], [ends.rear[1], low, (s * BENCH.foot) / 2], 0.066, 0.05, [1, 0, 0])), ...both((s) => tube([ends.front[1], low, s * 0.06], [ends.front[1], low, s * 0.103], 0.066, 0.05, [1, 0, 0])),
-    ...both((s) => rod([ends.rear[1] + 0.047, 0.033, s * 0.2], [ends.rear[1] + 0.047, 0.033, s * 0.225], 0.032, 28)), rod([-0.348, 0.17, -0.055], [-0.348, 0.17, 0.055], 0.013),
-  ], paint.dark));
-  const arms = { back: new T.Group(), seat: new T.Group() }; // each prop lies along x from its hinge, and is turned into place
-  for (const [name, a] of Object.entries(arms)) { const l = PROPS[name].long, z = name === 'back' ? 0.03 : 0.026; a.add(mesh([...both((s) => tube([0, 0, s * z], [l, 0, s * z], 0.012, 0.03)), tube([l * 0.55, 0, -z], [l * 0.55, 0, z], 0.03, 0.014, [1, 0, 0])], paint.steel)); g.add(a); }
-  g.userData.set = (want = {}) => {
-    const p = pads(want); back.rotation.z = rad(p.back.deg); seat.rotation.z = -rad(p.seat.deg);
-    for (const [name, a] of Object.entries(arms)) { const { top, foot } = prop(name, p[name]); a.position.set(...top); a.rotation.z = Math.atan2(foot[1] - top[1], foot[0] - top[0]); }
-  };
-  g.userData.set(); return g;
-}
 
 /** Pounds -> [whole length, head across] in inches: a maker's published table for fixed dumbbells (README). */
 const BELLS = [[5, 9.5, 2.8], [10, 10.5, 3.8], [15, 11.5, 4.2], [20, 12, 4.7], [25, 13, 5.1], [30, 13, 5.4], [35, 13.4, 5.8], [45, 14.2, 6.2], [50, 14.6, 6.4], [55, 15.2, 6.6], [60, 15.2, 6.9]];

@@ -31,6 +31,11 @@ export function slab(long, wide, thick, { r = 0.04, soft = 0.016, narrow = wide,
   const g = new T.ExtrudeGeometry(s, { depth: thick - soft * 2, bevelEnabled: true, bevelSize: soft, bevelThickness: soft, bevelSegments: steps, curveSegments: 8 });
   g.rotateX(-Math.PI / 2); g.translate(0, -thick + soft, 0); return g;
 }
+/** A flat plate seen from the side: its outline [[x, y], ..], how thick across z, where its middle is on z, and any holes. */
+export function plate(edge, thick, z, holes = []) {
+  const path = (c, pts) => { pts.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); return c; }, s = path(new T.Shape(), edge); s.holes = holes.map((h) => path(new T.Path(), h));
+  const g = new T.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, z - thick / 2); return g;
+}
 /** A turned shape about the z axis from [radius, z] points. */
 export function turned(points, sides = 48) { const g = new T.LatheGeometry(points.map((p) => new T.Vector2(...p)), sides); g.rotateX(Math.PI / 2); return g; }
 export const moved = (g, x, y, z) => { g.translate(x, y, z); return g; };

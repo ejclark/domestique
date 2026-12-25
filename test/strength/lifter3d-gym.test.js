@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as DRAWN from '../../src/strength/gear-draw.js';
 import { weigh } from '../../tools/lifter3d/weigh.mjs';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from '../../src/lifter3d/bench.js';
-import { prop, rungs, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
+import { prop, rungs, moving, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
 import { SETTINGS, SLOTS, DIAL, stackFor, twoWays } from '../../src/lifter3d/dial-stack.js';
 import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { sub, len } from '../../src/lifter3d/maths.js';
@@ -16,6 +16,13 @@ test('each prop under the bench keeps its length and stands on its own rung in e
     const all = list.map((d) => prop(name, pads(name === 'back' ? { incline: d } : { seat: d })[name])), long = len(sub(all[0].foot, all[0].top));
     for (const p of all) { assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-3, `${name} prop changes length`); assert.ok(p.foot[0] > -0.3 && p.foot[0] < 0.84 && p.top[1] > p.foot[1] + 0.04, `${name} prop off the frame`); }
     const x = rungs(name).map((r) => r[0]).sort((a, b) => a - b); for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] > 0.012, `${name} rungs ${x[i] - x[i - 1]} m apart: no room for a pin`);
+  }
+});
+test('changing a notch lifts the pin out, along and down into the next one, and the pad only tips as far as that takes', () => {
+  for (const [name, from, to] of [['seat', -15, 0], ['seat', 0, 10], ['seat', 10, 20], ['back', 0, 15], ['back', 30, 45], ['back', 75, 85], ['back', 85, 0]]) {
+    const long = len(sub(...['foot', 'top'].map((k) => moving(name, from, to, 0)[k]))), way = Array.from({ length: 41 }, (_, i) => moving(name, from, to, i / 40));
+    assert.ok(Math.abs(way[0].deg - from) < 0.05 && Math.abs(way[40].deg - to) < 0.05, `${name} ${from} to ${to} ends at ${way[40].deg}`);
+    for (const p of way) assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-6 && p.deg > Math.min(from, to) - 1 && p.deg < Math.max(from, to) + 9, `${name} ${from} to ${to}: ${p.deg}`);
   }
 });
 test('the bench has the notches the drawings have, and showing a lift stays a small download', () => {
@@ -39,7 +46,7 @@ test('every look has all its parts, on a dark base, and none changes the green',
   assert.ok(LOOKS[LOOK]); const light = (c) => Math.max(c >> 16, (c >> 8) & 255, c & 255);
   for (const [n, l] of Object.entries(LOOKS)) { for (const k of ['back', 'floor', 'key', 'rims', 'sky', 'room', 'gear']) assert.ok(l[k], `${n} ${k}`); assert.ok(light(l.back.edge) < 0x30 && light(l.back.mid) < 0x70, `${n} is not dark`); assert.ok(!l.body?.work && !l.body?.red); }
 });
-test('no maker is named in the gym', () => { for (const f of ['gear', 'looks', 'light', 'shapes', 'bench', 'dial-bell', 'dial-stack']) assert.doesNotMatch(readFileSync(new URL(`../../src/lifter3d/${f}.js`, import.meta.url), 'utf8'), /nighthawk|bowflex|rogue|repfitness|selecttech/i); });
+test('no maker is named in the gym', () => { for (const f of ['gear', 'bench-frame', 'looks', 'light', 'shapes', 'bench', 'dial-bell', 'dial-stack']) assert.doesNotMatch(readFileSync(new URL(`../../src/lifter3d/${f}.js`, import.meta.url), 'utf8'), /nighthawk|bowflex|rogue|repfitness|selecttech/i); });
 test('the film tool draws a frame that comes back only once', () => {
   const f = frames(0, 2, 30, 0.5); assert.equal(f.n, 60); assert.equal(f.draw.length, 15); assert.equal(f.uses[20], 5); assert.equal(frames(0, 2, 30).draw.length, 60);
   assert.deepEqual(options(['a.mp4', '--draft', 'p', '--loop', '4.3']), { rest: ['a.mp4', 'p'], flags: { draft: true, loop: 4.3 } });

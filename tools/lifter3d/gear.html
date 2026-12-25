@@ -5,7 +5,7 @@ import * as T from '/src/lifter3d/vendor/three.js';
 import { LOOKS, LOOK } from '/src/lifter3d/looks.js';
 import { backdrop, makeFloor, makeLights } from '/src/lifter3d/light.js';
 import { makeDialBell, makeStand, STAND } from '/src/lifter3d/dial-bell.js';
-import { makeBell } from '/src/lifter3d/gear.js';
+import { makeBell, makeBench } from '/src/lifter3d/gear.js';
 import { DIAL, SETTINGS } from '/src/lifter3d/dial-stack.js';
 import { paint } from '/src/lifter3d/lifter.js';
 const L = LOOKS[LOOK], W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
@@ -23,6 +23,15 @@ window.shot = (lb, view = 'stand') => {
   else { add(stand(lb), 0, 0, 0, false); add(dial(lb), 0, up + 0.27, 0); look([1.05, 0.75, 1.15], [0, 0.23, 0]); }
   r.render(scene, cam);
 };
+// the bench on its own, and stepping through its slots: bench({ incline, seat }, 'front' | 'side' | 'end' | 'under')
+const FROM = { front: [[-2.1, 0.95, 2.1], [0.2, 0.33, 0]], side: [[0.25, 0.5, 3.3], [0.28, 0.42, 0]], end: [[-1.25, 0.42, 0.85], [-0.16, 0.26, 0]], under: [[1.5, 0.42, 1.7], [0.42, 0.22, 0]] };
+window.bench = (set, view = 'front') => { all.clear(); const b = one('bench', () => makeBench(wear)); b.userData.set(set); all.add(b); look(...FROM[view]); r.render(scene, cam); };
+// setting it: the seat up a slot at a time, then the back. Each step moves, then waits.
+const SETS = [['seat', 0, 10], ['seat', 10, 20], ['seat', 20, 0], ['back', 0, 30], ['back', 30, 45], ['back', 45, 0]], STEP = 1.9, WAIT = 0.6;
+window.adjust = (sec) => {
+  const i = Math.min(Math.floor(sec / STEP), SETS.length - 1), t = Math.min((sec - i * STEP) / (STEP - WAIT), 1), b = one('bench', () => makeBench(wear)), u = Math.min(Math.max((sec - 2.7 * STEP) / 1.2, 0), 1), k = u * u * (3 - 2 * u); all.clear(); all.add(b); b.userData.set({}); b.userData.move(...SETS[i], t);
+  const mixed = (p, q) => p.map((v, j) => v + (q[j] - v) * k); look(mixed([-1.55, 0.6, 1.35], [0.35, 0.75, 3.0]), mixed([-0.12, 0.27, 0], [0.32, 0.42, 0])); r.render(scene, cam);
+};
 // the plates change: down into the stand, the dial turns, up with the plates that weight needs. One number after another.
 const STOPS = [10, 25, 40, 52.5], DOWN = 0.8, DIALS = 0.9, UP = 0.9, HOLD = 1.1, ONE = DOWN + DIALS + UP + HOLD, soft = (u) => { const x = Math.min(Math.max(u, 0), 1); return x * x * (3 - 2 * x); };
 window.play = (sec) => {
@@ -30,5 +39,5 @@ window.play = (sec) => {
   const high = t < DOWN ? 1 - soft(t / DOWN) : soft((t - DOWN - DIALS) / UP); all.clear(); add(stand(lb), 0, 0, 0, false); add(dial(lb), 0, up + 0.001 + 0.27 * high, 0); look([0.78, 0.62, 1.32], [0, 0.23, 0]); r.render(scene, cam);
 };
 window.nameOf = (sec) => { const i = Math.min(Math.floor(sec / ONE), STOPS.length - 1), t = sec - i * ONE; return t > DOWN + DIALS + UP ? `hold${i}` : sec.toFixed(4); };
-window.length = STOPS.length * ONE; window.ready = true; shot(25);
+window.length = STOPS.length * ONE; window.adjustLength = SETS.length * STEP; window.ready = true; shot(25);
 </script>

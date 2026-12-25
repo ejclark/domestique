@@ -8,13 +8,15 @@
  *   seat and mark are worked out from the solved body, so they follow any build. No picture cuts through his face.
  *   mark(s, gear) -> { lines, holds (what to keep: thin and dotted), arrows: [[a, b], ..], slices: [[p, ..], ..], dots: [p, ..], label: p or [p, p] (the one
  *   farther right is used), words: [across, down] }: light drawn over the picture, in metres;
- *   fills: [{ pts, tone: good, bad or plan }], faint: thin lines in the background, bright: the one to match, sore: a red spot at the front of his shoulders;
+ *   fills: [{ pts, tone: good, bad or plan }], faint: thin lines in the background, bright: the one to match, edges: dashed and red, where he is when it is too far,
+ *   signs: [{ at, ok }] a check or a cross, so right and wrong never rest on telling green from red, sore: a red spot at the front of his shoulders;
+ *   far: { label, words } used instead for a line that says what is wrong, so it points at the wrong,
  *   words: where the line goes, from the label point, in shares of the picture's height, when beside it there is no room.
  */
 import { SIDES, sign } from './rig.js';
 import { add, sub, mul, unit, dot, deg, rad } from './maths.js';
 import { angle, levelAt } from './hold.js';
-import { FINE } from './drift.js';
+import { FINE, WIDE } from './drift.js';
 import { BENCH, pads } from './bench.js';
 
 const mid = (...p) => [0, 1, 2].map((i) => p.reduce((a, v) => a + v[i], 0) / p.length);
@@ -52,17 +54,17 @@ const elbowAngle = (s) => {
 };
 /**
  * The range for the elbows: a faint right angle out from the ribs, a bright line halfway, the good range as a soft green wedge. Where the
- * arm goes past it, that part turns red, and so does a small spot at the front of his shoulder.
+ * arm goes past it, that part turns red behind a dashed line, and so does a small spot at the front of his shoulder.
  */
 const elbowRange = (s) => {
-  const fills = [], faint = [], bright = [], ends = [], far = 0.33; let wide = false;
+  const fills = [], faint = [], bright = [], ends = [], tips = [], edges = [], signs = [], far = 0.33; let wide = false;
   for (const d of SIDES) {
     const S = s.joints[d].shoulder, ribs = unit(sub(s.joints.hips, s.joints.neck)), arm = unit(sub(s.joints[d].elbow, S)), now = deg(Math.acos(dot(ribs, arm))), out = unit(sub(arm, mul(ribs, dot(arm, ribs))));
     const at = (a, r) => add(S, add(mul(ribs, Math.cos(rad(a)) * r), mul(out, Math.sin(rad(a)) * r))), wedge = (a, b, r) => [S, ...Array.from({ length: 13 }, (_, i) => at(a + ((b - a) * i) / 12, r))];
-    fills.push({ pts: wedge(FINE.min, FINE.max, 0.3), tone: 'good' }); if (now > FINE.max + 1) { wide = true; fills.push({ pts: wedge(FINE.max, now, 0.3), tone: 'bad' }); }
-    faint.push([S, at(0, far)], [S, at(90, far)]); ends.push(at(45, far)); bright.push([S, at(45, far)]);
+    fills.push({ pts: wedge(FINE.min, FINE.max, 0.3), tone: 'good' }); if (now > FINE.max + 1) { wide = true; fills.push({ pts: wedge(FINE.max, now, 0.3), tone: 'bad' }); edges.push([S, at(now, 0.4)]); signs.push({ at: at(now, 0.45), ok: false }); }
+    faint.push([S, at(0, far)], [S, at(90, far)]); ends.push(at(45, 0.41)); tips.push(at(WIDE, 0.45)); bright.push([S, at(45, far)]); signs.push({ at: at(45, 0.4), ok: true });
   }
-  return { fills, faint, bright, label: ends, sore: wide };
+  return { fills, faint, bright, edges, signs, label: ends, far: { label: tips, words: [0.02, 0.062] }, sore: wide };
 };
 /** How far the back of the bench is tipped up, seen square from the side: level, the pad, and the arc between them. */
 const benchTilt = (set) => () => {
@@ -96,7 +98,7 @@ const front = (more = {}) => (s) => ({ ...whole(s), round: facingOf(s).front - 1
 /** Shoulders, elbows and hands from straight above his chest. */
 const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02, 0]), ...HEAD_END, tall: 1.24, slide: 0.32, ...more });
 /** From straight above a lifter on his back, all of him from the knees and shoes to the top of the head. */
-const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 0.08, s.joints[d].ankle[0] - 0.24]), lo = Math.min(...x), hi = s.joints.crown[0] + 0.05; return { at: [(lo + hi) / 2, both(s, 'shoulder')[1], 0], ...HEAD_END, tall: hi - lo + 0.12, slide: 0.36 }; };
+const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 0.08, s.joints[d].ankle[0] - 0.24]), lo = Math.min(...x), hi = s.joints.crown[0] + 0.05; return { at: [(lo + hi) / 2, both(s, 'shoulder')[1], 0], ...HEAD_END, tall: hi - lo + 0.12, slide: 0.52 }; };
 const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
@@ -109,7 +111,7 @@ export const SPOTS = {
     main: { round: 55, up: 24 },
     spots: [
       { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
-      { when: 'far', seat: above({ round: 90, up: 60, tall: 1.36, slide: 0.36 }), say: RANGE },
+      { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
     ],
   },
   'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },

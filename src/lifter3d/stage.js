@@ -59,7 +59,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     if ((want.lb ?? lb) !== lb || (want.bells ?? kind) !== kind) { lb = want.lb ?? lb; kind = want.bells ?? kind; for (const s of SIDES) { bells[s].clear(); bells[s].add(makeBell(lb, wear, kind)); } }
     // what always stands in the same place: the ends of the bench
     const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
-    still = bench.visible ? [{ at: out(-0.338, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.84, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
+    still = bench.visible ? [{ at: out(-0.222, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.8, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
   };
   set({ bench: {}, lb: 30 });
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
