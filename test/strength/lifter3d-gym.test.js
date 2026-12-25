@@ -58,7 +58,7 @@ test('one weight a lift: the number on the ends, the plates and the words under 
   const m = new T.MeshStandardMaterial(), paint = { plate: m, dark: m, grip: m, bright: m }, { stackFor } = await import('../../src/lifter3d/dial-stack.js');
   let seen = 0; for (const id of ids()) {
     const lift = (await loadLifts([id]).catch(() => ({})))[id], own = (lift?.gear ?? []).filter((g) => g.kind === 'bell'); if (!own.length) continue; seen++;
-    const weight = oneWeight((lb, kind) => { const from = drawn.length, b = makeBell(lb, paint, kind); b.userData.said = drawn.slice(from); return b; }, 'dial'); makeGear({ scene: { add() {} }, lifter: { work() {} }, bell: weight.bell }, { ...lift, gear: own });
+    const weight = oneWeight((lb, kind) => { const from = drawn.length, b = makeBell(lb, paint, kind); b.userData.said = drawn.slice(from); return b; }, 'dial'); makeGear({ scene: { add() {} }, lifter: { work() {}, meshes: { skin: { material: {} } } }, bell: weight.bell }, { ...lift, gear: own });
     for (const [set, want] of [[undefined, own[0].lb ?? 25], [5, 5], [40, 40], [52.5, 52.5], [51, 50], [null, own[0].lb ?? 25]]) {
       weight.set({ lb: set }); assert.equal(weight.all.length, own.length, id);
       for (const b of weight.all) { const u = b.children[0].userData; assert.equal(b.children.length, 1, id); assert.equal(u.lb, want, `${id} at ${set}`); assert.deepEqual(u.said, [String(want)], `${id} at ${set}: the number`); assert.deepEqual(u.on, stackFor(want).on, `${id} at ${set}: the plates`); }
