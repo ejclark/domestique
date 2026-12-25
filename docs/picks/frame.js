@@ -44,7 +44,7 @@
   }
   const tick = () => {
     const t = now();
-    for (const [n, w] of [...waits]) if (w.due <= t && waits.has(n)) { if (w.gap === null) waits.delete(n); else w.due = Math.max(w.due + w.gap, t); w.run(); }
+    for (const [n, w] of [...waits]) if (w.due <= t && waits.has(n)) { if (w.gap === null) waits.delete(n); else w.due = Math.max(w.due + w.gap, t); try { w.run(); } catch (e) { real.raf(() => { throw e; }); } }
     const run = asked;
     asked = new Map();
     for (const fn of run.values()) try { fn(t); } catch (e) { real.raf(() => { throw e; }); }
@@ -75,7 +75,8 @@
   const step = { ' ': () => go({ play: !playing }), ',': () => go({ speed: speed / 2 }), '.': () => go({ speed: Math.min(4, speed * 2) }) };
   window.tvKey = (k) => { step[k]?.(); return k in step; };
   addEventListener('keydown', (e) => { // a click in here takes the keys away from the big page: give it back the ones that are its own
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+    const own = e.target.closest?.('input, select, textarea');
+    if (e.metaKey || e.ctrlKey || e.altKey || (own && (own.type !== 'range' || /^(Arrow|Page|Home|End)/.test(e.key)))) return; // a slider keeps only the keys that move it
     if (e.key in step && !(e.key === ' ' && e.target.closest?.('button'))) { e.preventDefault(); step[e.key](); } else parent.postMessage({ tv: 'key', key: e.key }, '*');
   });
   addEventListener('message', (e) => { if (e.source === parent && e.data?.tv === 'key') step[e.data.key]?.(); });

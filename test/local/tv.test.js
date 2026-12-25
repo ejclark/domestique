@@ -1,7 +1,7 @@
 /** The big screen's rules, with no screen: what may take it, what gets written down when he speaks, and how the critics are scored (docs/picks/README.md). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeDeck, onAt, reaction, title, wrongCard } from '../../docs/picks/tv.js';
+import { makeDeck, onAt, reaction, title, without, wrongCard } from '../../docs/picks/tv.js';
 import { caught, fresh, pack, trend, wrongLine } from '../../tools/local/tv.mjs';
 import { cardsFrom, wrong } from '../../tools/local/pick.mjs';
 
@@ -50,6 +50,17 @@ test('shown out of turn, it leaves the line; and a page loaded again is where it
   assert.equal(e.on(), 'c');
   assert.deepEqual(e.coming(), ['b']);
   assert.equal(e.arrive('d', true), false, 'still held');
+});
+
+test('what could not be put up leaves the deck as it was; and what is gone is left out of a saved one', () => {
+  const d = makeDeck({ up: ['a', 'b', 'c'], at: 1, line: ['x', 'y'] });
+  const s = d.state();
+  d.show('bad');
+  d.restore(s);
+  assert.deepEqual(d.state(), s);
+  assert.deepEqual(without(s, (x) => x !== 'a' && x !== 'x'), { up: ['b', 'c'], at: 0, line: ['y'], held: false });
+  assert.equal(makeDeck(without(s, (x) => x !== 'b')).on(), 'c', 'the one on is gone: the last that is left');
+  assert.equal(makeDeck(without(s, () => false)).on(), null);
 });
 
 test('only what is handed over is shown, never an address', () => {
