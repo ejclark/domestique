@@ -1,42 +1,120 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The map</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  One file of data (map.json), two views: #map-tonight, by the hour, and #map-week, the calendar. T flips them. It redraws itself when the data changes.
+  Tonight has two lanes: You, what he does or decides, and Being built. A thing with no time in the data goes under "Tonight, no set time": never invent one. by: true = done by then, so it sits above its line.
+  The calendar's top lane is his own part of each day: the data's goals. The now line runs on this computer's clock.
+  Inside the big screen's page it reads that page's address and hears its keys. Alone: ?view=week, and ?now=22:45 stops the clock for a test.
+-->
 <style>
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
-body{background:#050a16;color:#e6ecf8;font:600 clamp(13px,1.35vw,27px)/1.2 Manrope,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;padding:2.4vh 2vw 2vh;gap:1.6vh}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:2vw}
-h1{margin:0;font-size:2.1em;line-height:1}
-#you{font-size:1.15em}#you b{color:#f0a63a}#you.clear b{color:#a9da38}
-#grid{display:grid;grid-template-columns:.8fr repeat(5,1fr);grid-template-rows:auto repeat(3,minmax(0,1fr));gap:0 1vw;min-height:0}
-.stop{padding-bottom:1.2vh;border-bottom:4px solid #2a3552}
-.stop b{display:block;font-size:1.25em}.stop span{color:#aab6d2;font-weight:500}
-.stop.here{border-color:#e0529c}
-.lane{border-bottom:1px solid #1c2640;display:flex;align-items:center;font-size:1.15em;padding-right:.6vw}
-.cell{border-bottom:1px solid #1c2640;display:flex;flex-direction:column;justify-content:center;gap:.8vh;padding:.8vh 0}
-.last{border-bottom:0}
-.it{border-radius:.45em;padding:.42em .6em;border:2px solid #44547c;color:#c3cde4;font-weight:600}
-.live{background:#a9da38;border-color:#a9da38;color:#0a1206}
-.built{border-color:#a9da38;color:#e6ecf8}
-.building{border-color:#22d3ee;background:#0b3340;color:#e9fbff;animation:p 2.4s ease-in-out infinite}
-.next{border-style:dashed;color:#aab6d2}
-@keyframes p{50%{box-shadow:0 0 0 .22em #22d3ee44}}
-@media(prefers-reduced-motion:reduce){.building{animation:none}}
-footer{display:flex;gap:2vw;align-items:center;color:#c3cde4}
-footer .it{font-size:.9em;animation:none}footer span:last-child{margin-left:auto}
+:root{--live:#a9da38;--cyan:#22d3ee;--you:#f0a63a;--next:#8494bb;--now:#ff6db6;--line:#1c2640}
+body{background:#050a16;color:#e6ecf8;font:600 clamp(13px,1.48vw,30px)/1.15 Manrope,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:2.2vh 1.8vw 1.8vh;gap:1.5vh;overflow:hidden}
+header{display:flex;align-items:baseline;gap:1.4vw}
+h1{margin:0;font-size:2em;line-height:1}
+#flip{color:#aab6d2;font-weight:500}#flip kbd{font:inherit;font-weight:700;color:#e6ecf8;border:2px solid #44547c;border-radius:.35em;padding:0 .4em}
+#you{margin-left:auto;font-size:1.15em}#you b{color:var(--you)}#you.clear b{color:var(--live)}
+svg.s{width:1.15em;height:1.15em;flex:none;overflow:visible}
+.it{display:flex;align-items:center;gap:.45em;border-radius:.45em;padding:.3em .5em;border:2px solid;text-wrap:balance}
+.live{background:var(--live);border-color:var(--live);color:#0a1206}
+.built{border-color:var(--live);background:#050a16}
+.building{border-color:var(--cyan);background:#0b3340}
+.next{border-style:dashed;background:#050a16;border-color:var(--next);color:#c3cde4}
+.yours{background:var(--you);border-color:var(--you);color:#1a0f00}
+footer{display:flex;align-items:center;justify-content:space-between;gap:1vw;font-size:1.3em;border-top:2px solid #2a3552;padding-top:1.4vh}
+footer span{display:flex;align-items:center;gap:.4em;white-space:nowrap}
+footer svg.s{width:1.4em;height:1.4em}
+#at{color:#aab6d2;font-weight:500;font-size:.75em}
+/* the calendar */
+#week{display:grid;grid-template-columns:.72fr repeat(var(--n),1fr);grid-template-rows:auto auto repeat(var(--l),minmax(0,1fr));gap:0 .7vw;height:100%}
+#week .it{font-size:.94em;align-items:flex-start;padding:.35em .4em;gap:.35em;text-wrap:wrap}
+#week .it svg.s{width:1em;height:1em;margin-top:.05em}
+.stop{font-size:1.25em;font-weight:700;padding-bottom:.8vh;border-bottom:4px solid #2a3552;white-space:nowrap}.stop.here{border-color:var(--now)}
+.lane,.cell{border-bottom:1px solid var(--line);padding:.9vh 0}
+.lane{display:flex;align-items:center;font-size:1.05em}.cell{display:flex;flex-direction:column;justify-content:center;gap:.7vh}
+.mine{background:#1c1609;border-bottom:0;margin:0 -.35vw;padding:1.1vh .35vw}.mine .it{font-size:1.02em!important}
+.end{border-bottom:0}
+/* tonight, by the hour */
+#night{position:relative;height:100%;display:grid;grid-template-columns:6.2vw 26vw minmax(0,1fr) 20vw;grid-template-rows:auto minmax(0,1fr);gap:0 1vw}
+#night h2{margin:0;font-size:1.25em;line-height:1;padding-bottom:1vh}#night h2.y{color:var(--you)}#night h2.n{color:#aab6d2;font-weight:600}
+#axis{grid-area:2/1/3/4;position:relative}
+.hour{position:absolute;left:0;right:0;border-top:2px solid var(--line)}.hour b{position:absolute;top:.25em;left:0;font-size:1.1em;color:#c3cde4;line-height:1;white-space:nowrap;z-index:2}
+.gap{position:absolute;left:0;right:0;display:flex;align-items:center;color:#8494bb;font-weight:600;background:repeating-linear-gradient(135deg,#0a1222 0 .5em,#050a16 .5em 1em)}
+.gap span{margin-left:34.4vw;background:#050a16;padding:0 .5em}
+#night .col{position:relative;grid-row:2}#night .it.abs{position:absolute;white-space:nowrap;overflow:hidden;padding:.2em .45em;gap:.35em;line-height:1.15}
+#night .abs>span{overflow:hidden;text-overflow:ellipsis}
+.it i{font-style:normal;font-weight:500;opacity:.85;font-size:.9em;margin-left:auto}
+#none{grid-row:2;grid-column:4;display:flex;flex-direction:column;gap:1vh;border-left:2px dashed #2a3552;padding-left:1vw}
+#now{position:absolute;left:0;right:0;border-top:4px solid var(--now);z-index:1;pointer-events:none}
+#now b{position:absolute;left:0;top:50%;transform:translateY(-50%);margin-top:-2px;background:var(--now);color:#22000f;border-radius:.35em;padding:.15em .35em;line-height:1;white-space:nowrap}
 </style></head><body>
-<header><h1>The map</h1><div id="you">Needs you: <b></b></div></header>
-<div id="grid"></div>
-<footer><span class="it live">Live</span><span class="it built">Built, going in</span><span class="it building">Being built now</span><span class="it next">Next</span><span id="at"></span></footer>
+<header><h1></h1><span id="flip"></span><div id="you">Needs you: <b></b></div></header>
+<main style="min-height:0"></main>
+<footer></footer>
 <script>{
-const grid=document.getElementById('grid'),el=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d;};
-let last='';
-const draw=m=>{
- const y=document.getElementById('you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.querySelector('b').textContent=m.needsYou;
- document.getElementById('at').textContent='As of '+m.asOf;
- grid.replaceChildren(el('stop'));
- m.stops.forEach((s,i)=>{const d=el('stop'+(i?'':' here')),b=document.createElement('b'),g=document.createElement('span');b.textContent=s;g.textContent=m.goals[i];d.append(b,g);grid.append(d);});
- m.lanes.forEach((l,k)=>{const end=k===m.lanes.length-1?' last':'';grid.append(el('lane'+end,l.name));
-  m.stops.forEach((_,i)=>{const c=el('cell'+end);l.items.filter(x=>x.at===i).forEach(x=>c.append(el('it '+x.state,x.text)));grid.append(c);});});
-};
-const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text();if(t!==last){draw(JSON.parse(t));last=t;}}catch{}};
-load();setInterval(load,5000);
+const q=new URLSearchParams(location.search),up=(()=>{try{return parent!==window&&parent.document?parent:null;}catch{return null;}})();
+const $=s=>document.querySelector(s),el=(tag,c,...kids)=>{const d=document.createElement(tag);if(c)d.className=c;d.append(...kids);return d;};
+// every state has a shape as well as a color
+const SHAPE={
+ live:'<circle cx="12" cy="12" r="11" fill="F"/><path d="M6.5 12.5l4 4 7-8.5" fill="none" stroke="K" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ built:'<path d="M12 1.5L22.5 12 12 22.5 1.5 12Z" fill="none" stroke="F" stroke-width="3.4" stroke-linejoin="round"/>',
+ building:'<path d="M4 2.5L22 12 4 21.5Z" fill="F" stroke="F" stroke-width="2" stroke-linejoin="round"/>',
+ next:'<rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="F" stroke-width="3" stroke-dasharray="5 3.2"/>',
+ yours:'<path d="M12 .8l3.3 7.2 7.9.9-5.9 5.3 1.6 7.8L12 18l-6.9 4 1.6-7.8L.8 8.9l7.9-.9Z" fill="F"/>'};
+const TINT={live:'#a9da38',built:'#a9da38',building:'#22d3ee',next:'#8494bb',yours:'#f0a63a'},ON={live:['#0a1206','#a9da38'],yours:['#1a0f00','']};
+const shape=(s,on)=>{const t=document.createElement('template'),[f,k]=on&&ON[s]||[TINT[s],'#050a16'];t.innerHTML='<svg class="s" viewBox="0 0 24 24" aria-hidden="true">'+SHAPE[s].replaceAll('"F"','"'+f+'"').replaceAll('"K"','"'+k+'"')+'</svg>';return t.content.firstChild;};
+const KEY=[['yours','Yours'],['live','Done'],['built','Built, going in'],['building','Being built'],['next','Next']];
+const card=(x,state,time)=>{const c=el('div','it '+state,shape(state,true),el('span','',x.text));if(time)c.append(el('i','',time));return c;};
+let data=null,view=q.get('view')==='week'?'week':'tonight';
+const fromAddress=()=>{const h=/^#map-(week|tonight)$/.exec((up??window).location.hash);if(h)view=h[1];};
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
+
+function week(m){
+ const g=el('div');g.id='week';g.style.setProperty('--n',m.stops.length);g.style.setProperty('--l',m.lanes.length);
+ g.append(el('div','stop','\u00a0'),...m.stops.map((s,i)=>el('div','stop'+(i?'':' here'),s)));
+ g.append(el('div','lane mine','You'),...m.goals.map(t=>el('div','cell mine',card({text:t},'yours'))));
+ m.lanes.forEach((l,k)=>{const end=k===m.lanes.length-1?' end':'';g.append(el('div','lane'+end,l.name),...m.stops.map((_,i)=>el('div','cell'+end,...l.items.filter(x=>x.at===i).map(x=>card(x,x.state)))));});
+ return g;
+}
+
+function tonight(m){
+ const n=m.night,g=el('div');g.id='night';
+ const start=mins(n.from.slice(11)),after=t=>(mins(t)-start+1440)%1440,at=n.marks.map(after);
+ // an hour is an hour tall; the sleeping stretch between two marks further apart is folded
+ const tall=at.slice(1).map((v,i)=>v-at[i]>60?.42:1).concat(.42),sum=tall.reduce((a,b)=>a+b),top=[0];tall.forEach((v,i)=>top.push(top[i]+v/sum*100));
+ const y=v=>{const i=Math.max(0,at.findLastIndex(a=>a<=v)),to=at[i+1]??at[i]+60;return top[i]+Math.min(1,(v-at[i])/(to-at[i]))*(top[i+1]-top[i]);};
+ const clock=t=>{const h=Math.floor(mins(t)/60);return (h%12||12)+':'+t.split(':')[1];},ap=t=>mins(t)<720?' AM':' PM';
+ const axis=el('div');axis.id='axis';
+ n.marks.forEach((t,i)=>{const h=el('div','hour',el('b','',String(mins(t)/60%12||12)+ap(t)));h.style.top=top[i]+'%';axis.append(h);
+  if((at[i+1]-at[i])>60){const d=el('div','gap',el('span','',n.quiet?.text??''));d.style.top=top[i]+'%';d.style.height=top[i+1]-top[i]+'%';axis.append(d);}});
+ const cols=[el('div','col'),el('div','col')];cols[0].style.gridColumn=2;cols[1].style.gridColumn=3;
+ const head=(t,c,k)=>{const h=el('h2',c,t);h.style.gridArea='1/'+k;return h;};
+ g.append(head('You','y',2),head('Being built','',3),head('Tonight, no set time','n',4),axis,...cols);
+ const none=el('div');none.id='none';none.append(...n.built.filter(x=>!x.t).map(x=>card(x,x.state)));g.append(none);
+ g.place=()=>{ // cards sit at their time; two at once stand side by side
+  const H=axis.clientHeight,put=(col,list,lanes)=>{const free=Array(lanes).fill(-1);col.replaceChildren();
+   for(const x of list){const c=card(x,x.state??'yours',/:00$/.test(x.t)?'':clock(x.t));c.classList.add('abs');col.append(c);const h=c.offsetHeight+3,want=y(after(x.t))/100*H+(x.by?-h:3);
+    let k=free.findIndex(f=>f<=want);if(k<0)k=free.indexOf(Math.min(...free));const Y=Math.min(Math.max(want,free[k]),H-h);free[k]=Y+h;
+    c.style.cssText+=`top:${Y}px;left:${k*100/lanes}%;width:calc(${100/lanes}% - .5vw);z-index:2`;}};
+  put(cols[0],n.you,1);put(cols[1],n.built.filter(x=>x.t),2);};
+ const line=el('div','',el('b'));line.id='now';axis.append(line);
+ g.tick=()=>{const d=new Date(),v=q.get('now')?after(q.get('now')):(d-new Date(n.from))/6e4,last=at.at(-1)+60;line.style.display=v>=0&&v<=last?'':'none';line.style.top=y(Math.min(v,last))+'%';const t=q.get('now')??d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');line.firstChild.textContent=clock(t);line.firstChild.setAttribute('aria-label','Now, '+clock(t));};
+ return g;
+}
+
+let shown=null;
+function draw(){
+ if(!data)return;
+ const m=data,by=view==='tonight'&&m.night;
+ $('h1').textContent=by?'Tonight, by the hour':'The calendar';$('#flip').replaceChildren(el('kbd','','T'),by?' the calendar':' tonight');
+ const y=$('#you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.querySelector('b').textContent=m.needsYou;
+ $('footer').replaceChildren(...KEY.map(([s,t])=>el('span','',shape(s),t)),Object.assign(el('span','','As of '+m.asOf),{id:'at'}));
+ shown=by?tonight(m):week(m);$('main').replaceChildren(shown);shown.place?.();shown.tick?.();
+}
+const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}if(e.key.toLowerCase()!=='t'||e.metaKey||e.ctrlKey||e.altKey)return;view=view==='week'?'tonight':'week';const w=up??window;if(/^#map/.test(w.location.hash)||!up)w.history.replaceState(null,'','#map-'+view);draw();};
+addEventListener('keydown',flip);up?.addEventListener('keydown',flip);
+addEventListener('hashchange',()=>{fromAddress();draw();});addEventListener('resize',draw);document.fonts?.ready.then(draw);
+fromAddress();
+let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text();if(t!==last){data=JSON.parse(t);last=t;draw();}}catch{}};
+load();setInterval(load,5000);setInterval(()=>shown?.tick?.(),10000);
 }</script></body></html>
