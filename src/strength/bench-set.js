@@ -14,18 +14,17 @@ const SETTINGS = {
   'cs-row': [45, 0], 'rear-delt-fly': [45, 0], 'incline-press': [30, 1], 'incline-curl': [60, 0],
   'seated-ohp': [85, 1], triceps: [75, 1], 'leg-extension': [85, 0],
 };
-const COUNT = ['flat', 'up one', 'up two'];
+const SEAT_DEG = [0, 10, 20];
 
 /** @param {string} ex @returns {{back: number, seat: number}|null} */
 export const benchFor = (ex) => (SETTINGS[ex] ? { back: SETTINGS[ex][0], seat: SETTINGS[ex][1] } : null);
 
-/** One short line: what moves, and the number it goes to. */
+/** What moves, and the number on the bench it goes to: "Back to 30. Seat to 10.", so nobody counts notches. */
 function words(to, was) {
   if (!to.back && !to.seat) return 'Bench flat.';
   const back = was?.back === to.back ? '' : `Back to ${to.back}`;
-  const seat = was?.seat === to.seat ? '' : `seat ${COUNT[to.seat]}`;
-  const line = [back, seat].filter(Boolean).join(', ');
-  return `${line[0].toUpperCase()}${line.slice(1)}.`;
+  const seat = was?.seat === to.seat ? '' : `Seat to ${SEAT_DEG[to.seat]}`;
+  return `${[back, seat].filter(Boolean).join('. ')}.`;
 }
 
 /** @param {{ex: string}[]} steps the workout's sets @param {number} i */
@@ -39,7 +38,6 @@ export function benchChange(steps, i) {
 
 const HINGE = [46, 58];
 const FLOOR_Y = 86;
-const SEAT_DEG = [0, 10, 20];
 const tip = (deg, r, side) => [HINGE[0] + side * Math.cos((deg * Math.PI) / 180) * r, HINGE[1] - Math.sin((deg * Math.PI) / 180) * r];
 
 /** The bench as it should stand, its number at the back pad; where the pad was, faint. Decoration: the line under it says the same. */
