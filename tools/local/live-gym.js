@@ -12,7 +12,7 @@
  *   line: { text }  or  second line …     colors: { skin, cloth, shoe, band, hair }: '#…'   bells: 'dial' (its plates and its number are the weight's) or 'round', lb: 30
  */
 import { makeStage, fit } from 'app/src/lifter3d/stage.js';
-import { unpack } from 'app/src/lifter3d/body.js';
+import * as Body from 'app/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, PACE } from 'app/src/lifter3d/swing.js';
 import { SPOTS, PLAIN } from 'app/src/lifter3d/spots.js';
 import { HOLD, holdTime } from 'app/src/lifter3d/hold.js';
@@ -32,7 +32,8 @@ const number = (c) => Number.parseInt(c.slice(1), 16);
 const c = document.querySelector('canvas');
 const x = c.getContext('2d');
 const gl = document.createElement('canvas');
-const body = unpack(spec.body.info, Uint8Array.from(atob(spec.body.bin), (b) => b.charCodeAt(0)).buffer);
+const bytes = Uint8Array.from(atob(spec.body.bin), (b) => b.charCodeAt(0)).buffer;
+const body = Body.unpack(spec.body.info, Body.opened ? await Body.opened(bytes) : bytes); // squeezed since Dec 25
 let stage, lift, spots, base, clock, was, holds, goes; // was: the lamps as the look has them
 let W = 0, H = 0, sec = 0, turned = 0, now = {};
 

@@ -4,6 +4,7 @@
  *
  *   node tools/local/live.mjs "<few words>" "<question>" --at "rest, goblet squat, 0:58" [--root checkout] [--tweaks list.json] [--shot picture.png] [--out folder]
  *              "gym, <lift>, <second>": the 3D lifter, on a checkout that has him (src/lifter3d); live-gym.js says what can change
+ *              "plates, 25, 52.5": the adjustable dumbbell changing its plates in the stand, same checkout (live-plates.js)
  *        --shot: also a picture of it with those tweaks, for a judge, and what the settled rules say of it
  *   node tools/local/live.mjs --code list.json [--root checkout]     a tweak list (what tv.do returns as "tweaks") as what to change in the app
  *        --at: "rest, <lift>, <time left>" or "set, <lift>, <rep>"; "set 2" picks a set; the first of that lift otherwise; "known": they have done it often, so nothing is taught
@@ -28,6 +29,11 @@ const CLOCK = Date.UTC(2035, 0, 6, 9);
 /** "rest, goblet squat, set 2, 0:58" as the moment to go to. */
 export function momentOf(said) {
   const [screen, lift, ...more] = String(said ?? '').split(',').map((s) => s.trim());
+  if (screen === 'plates') {
+    const [from, to] = [lift, more[0]].map(Number);
+    if (!(from > 0 && to > 0) || more.length > 1) throw new Error('--at "plates, <pounds>, <pounds>"');
+    return { screen, from, to };
+  }
   if (screen === 'gym' && lift) {
     if (more.length > 1 || (more[0] && !/^\d+(\.\d+)?$/.test(more[0]))) throw new Error('--at "gym, <lift>, <second>"');
     return { screen, lift, sec: Number(more[0] ?? 0) };
@@ -120,28 +126,31 @@ const WAIT = 'html.live-wait { background: #040a16 } html.live-wait body { visib
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const own = (f) => safe(readFileSync(join(HERE, f), 'utf8'));
 
-/** The 3D lifter in his gym. */
+/** The 3D lifter in his gym, or his dumbbell alone. */
 function gymPage({ root, at, tweaks }) {
   const dir = 'src/lifter3d';
+  const plates = at.screen === 'plates';
+  if (plates && !existsSync(join(root, dir, 'dial-bell.js'))) throw new Error(`${root} has no adjustable dumbbell (${dir}/dial-bell.js)`);
   if (!existsSync(join(root, dir, 'swing.js'))) throw new Error(`${root} has no 3D lifter with a swinging camera (${dir}/swing.js)`);
   const files = readdirSync(join(root, dir, 'lifts')).filter((f) => f.endsWith('.js')).map((f) => `${dir}/lifts/${f}`);
-  const id = at.lift.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^(dumbbell-)?bench-press$/, 'db-bench');
+  const id = plates ? 'db-bench' : at.lift.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^(dumbbell-)?bench-press$/, 'db-bench');
   if (id !== 'db-bench' && !files.includes(`${dir}/lifts/${id}.js`)) throw new Error(`the 3D lifter doesn't know ${at.lift}`);
   const modules = Object.assign({}, ...['tools/lifter3d/lift-source.mjs', ...readdirSync(join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`), ...files].map((f) => modulesOf(root, f)));
   for (const [p, t] of Object.entries(modules)) modules[p] = t.replace(/(['"`])\/src\//g, '$1app/src/').replace(/import\(`\.\//g, `import(\`app/${dirname(p)}/`);
-  modules['live-gym.js'] = readFileSync(join(HERE, 'live-gym.js'), 'utf8');
-  const spec = { at: { ...at, lift: id }, tweaks, body: { info: JSON.parse(readFileSync(join(root, dir, 'body/body.json'), 'utf8')), bin: readFileSync(join(root, dir, 'body/body.bin')).toString('base64') } };
+  const own3d = plates ? 'live-plates.js' : 'live-gym.js';
+  modules[own3d] = readFileSync(join(HERE, own3d), 'utf8');
+  const spec = { at: plates ? at : { ...at, lift: id }, tweaks, body: plates ? null : { info: JSON.parse(readFileSync(join(root, dir, 'body/body.json'), 'utf8')), bin: readFileSync(join(root, dir, 'body/body.bin')).toString('base64') } };
   return `<!doctype html><html class="live-wait"><head><meta charset="utf-8"><title>The 3D lifter</title><style>html,body{margin:0;height:100%;background:#04070e;overflow:hidden}canvas{display:block;width:100vw;height:100vh}${WAIT}</style>
 <script>window.liveSpec = ${JSON.stringify(spec).replace(/</g, '\\u003c')};
 ${own('live-versions.js')}</script></head><body><canvas></canvas>
 <script>(async () => { ${unpacked(modules)}
-  const s = document.createElement('script'); s.type = 'module'; s.textContent = "import('app/live-gym.js').catch((e) => { ${FAILED.replace(/"/g, '\\"')} })"; document.head.append(s);
+  const s = document.createElement('script'); s.type = 'module'; s.textContent = "import('app/${own3d}').catch((e) => { ${FAILED.replace(/"/g, '\\"')} })"; document.head.append(s);
 })().catch((e) => { ${FAILED} });</script></body></html>`;
 }
 
 /** @param {{root?: string, at: object, tweaks?: object}} o @returns {Promise<string>} the whole page */
 export async function livePage({ root = ROOT, at, tweaks = {} }) {
-  if (at.screen === 'gym') return gymPage({ root, at, tweaks });
+  if (at.screen === 'gym' || at.screen === 'plates') return gymPage({ root, at, tweaks });
   const day = await dayWith(root, at.lift);
   const html = readFileSync(join(root, 'strength.html'), 'utf8');
   const { world } = await import(pathToFileURL(join(root, 'tools/rehearse/world.js')).href);
@@ -246,7 +255,7 @@ async function main(argv) {
   writeFileSync(file, pack({ ask, files: [html], opts: { id, name } }));
   const seen = shot ? await shoot(page, resolve(shot), { root }) : null;
   return `${steps({ file, id })}
-Change it while it runs:  await tv.do({ tweak: ${said.startsWith('gym') ? '{ camera: { round: 60, up: 20 } }' : '{ clock: { size: 0.8 } }'} })   back and forth:  await tv.do({ flip: true })   what can change:  await tv.do({ list: true })${seen ? `\nPicture: ${resolve(shot)}\nThe settled rules: ${seen.rules.length ? seen.rules.join(' | ') : 'all kept'}` : ''}`;
+Change it while it runs:  await tv.do({ tweak: ${/^(gym|plates)/.test(said) ? '{ camera: { round: 60, up: 20 } }' : '{ clock: { size: 0.8 } }'} })   back and forth:  await tv.do({ flip: true })   what can change:  await tv.do({ list: true })${seen ? `\nPicture: ${resolve(shot)}\nThe settled rules: ${seen.rules.length ? seen.rules.join(' | ') : 'all kept'}` : ''}`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

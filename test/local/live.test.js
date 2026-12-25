@@ -15,6 +15,7 @@ test('a moment is said in words: the screen, the lift, how far in', () => {
   assert.deepEqual([screen, lift, left], ['rest', 'goblet squat', 58]);
   assert.deepEqual([momentOf('set, bench press, set 2, 5').set, momentOf('set, bench press, set 2, 5').rep], [2, 5]);
   assert.deepEqual(momentOf('gym, goblet squat, 3'), { screen: 'gym', lift: 'goblet squat', sec: 3 });
+  assert.deepEqual(momentOf('plates, 25, 52.5'), { screen: 'plates', from: 25, to: 52.5 });
   assert.throws(() => momentOf('the bit with the squat'), /--at is/);
   assert.throws(() => momentOf('set, goblet squat, 0:58'), /a set takes a rep/);
 });

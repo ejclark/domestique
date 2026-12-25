@@ -59,6 +59,8 @@ takes the next scene on to there.
 **The 3D lifter, the same way:** `--at "gym, goblet squat, 3"` (second 3 of his clip) with `--root` a checkout that has `src/lifter3d`. There a change is
 `camera: { round, up, near, side, high, turn }`, `first`/`second` (the places the camera swings to), `freeze: 'bottom'`, `lines`, `pace`, `hold`, `green: 1.5`, `light: { all, key, edge, fill }`, `look`.
 
+`--at "plates, 25, 52.5"` is his dumbbell alone, changing its plates in the stand.
+
 Afterwards `--code list.json` says which file, number, color or words to change, and `--tweaks list.json --shot picture.png` gives a judge the picture.
 
 ### By a push
