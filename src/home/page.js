@@ -7,7 +7,7 @@ import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
 import { asker, markOf, onlyHere, signedIn, SignedOut } from './sync.js';
 import { clockLabel, dayLabel } from '../format.js';
-import { copyNow, homeLine, homeWay, HOME_KEYS } from './follow.js';
+import { copyNow, doubt, homeLine, homeWay, HOME_KEYS } from './follow.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
 
@@ -114,6 +114,7 @@ export async function takeCard(credential, { home, storage, get = globalThis.fet
   }
   storage.setItem(K.homeWas, who);
   storage.setItem(K.homeSignIn, JSON.stringify({ token, person, who }));
+  doubt(storage); // what was saved or thrown away while signed out, no note says
   return '';
 }
 

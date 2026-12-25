@@ -91,13 +91,13 @@ function rowStore() {
 }
 
 /** Found by a second reader: the round went on past the ride that can't be read, and what follows it did not. */
-test('a ride discarded on the other device takes its bests along, also while another one here can’t be read', async () => {
+test('a ride discarded on the other device takes its bests along; while another one here can’t be read that waits, so no best is lost', async () => {
   const was = [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent];
   try {
     const h = home();
     const other = asker(HOME, (await signIn(h)).token, h.fetch);
     const send = async (row, changed, headers) => other(`/row/ride/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...headers }, body: await pack({ ...row, changed }) });
-    const [mine, theirs, odd] = [200, 300, 100].map((w, i) => ({ id: T + i, sum: { bests: [{ sec: 60, w }] } }));
+    const [mine, theirs, odd] = [200, 300, 250].map((w, i) => ({ id: T + i, sum: { bests: [{ sec: 60, w }] } }));
     for (const r of [mine, theirs, odd]) await send(r, r.id);
     const { storage } = await signIn(h);
     const store = rowStore();
@@ -110,8 +110,11 @@ test('a ride discarded on the other device takes its bests along, also while ano
     store.dbs.get('domestique-history').bad = odd.id;
     heard.length = 0;
     assert.equal((await go()).did, 'later');
+    assert.equal(loadBests(storage)[60], 300, 'nothing is worked out from half the rides');
+    delete store.dbs.get('domestique-history').bad;
+    assert.equal((await go()).did, 'all');
     assert.ok(store.dbs.get('domestique-history').get(theirs.id).discarded);
-    assert.equal(loadBests(storage)[60], 200);
+    assert.equal(loadBests(storage)[60], 250);
     assert.ok(heard.includes('domestique:came'));
   } finally {
     [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = was;

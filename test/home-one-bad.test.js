@@ -8,7 +8,7 @@ import { K, memoryRows, records } from '../src/saved.js';
 import { memoryStorage } from '../src/strength/store.js';
 import { asker, markOf, mayForget, onlyHere, signedIn, sync } from '../src/home/sync.js';
 import { doubt, homeWay } from '../src/home/follow.js';
-import { pageHtml, roundLine, takeCard } from '../src/home/page.js';
+import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';
@@ -33,7 +33,8 @@ async function device(h, n = 0, answer = () => null) {
     return (await d.answer(o.method ?? 'GET', id ? which : url.slice(HOME.length))) ?? h.fetch(url, o);
   };
   assert.equal(await takeCard(h.card('rider@example.com'), { home: HOME, storage, get }), '');
-  const me = signedIn(storage);
+  let me = signedIn(storage);
+  d.token = () => { me = signedIn(storage); };
   d.mark = () => markOf(storage, me.person);
   d.go = () => sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy: () => false });
   d.list = async () => ({ ride: await rows.ride.all(), lift: await rows.lift.all() });
@@ -127,13 +128,13 @@ test('no room left for notes: one that fails still holds up nothing, up or down,
   assert.equal((await a.go()).did, 'later');
   assert.deepEqual(online(h), [1, 2, 3, 4, 5]);
   assert.notEqual(a.door().state, 'copied');
-  const b = await device(h); b.full();
+  const b = await device(h); b.full({ bare: true });
   assert.equal((await b.go()).did, 'later');
   assert.equal((await b.rows.ride.all()).length, 5);
   assert.notEqual(b.door().state, 'copied');
   // one that never gets through: which failed can't be noted, so the order is another each time
   const s = await device(home(), 4, (m, i) => (m === 'PUT' && i === 0 ? dead() : null));
-  s.full();
+  s.full({ bare: true });
   for (let i = 0; i < 80 && s.asked.filter((x) => /PUT ride [123]/.test(x)).length < 3; i++) await s.go();
   assert.deepEqual([...new Set(s.asked)].filter((x) => /PUT ride [123]/.test(x)).length, 3);
   // and a save that can't be noted
@@ -197,6 +198,33 @@ test('no room for any note: then nothing thrown away leaves the phone until ther
   b.answer = () => null; await b.go();
   assert.equal(mayForget(b.storage), true);
   assert.equal(mayForget(memoryStorage()), true, 'signed out, nobody else has it');
+});
+
+/** Found by a third reader; the version live then had it too. */
+test('thrown away while signed out: it stays on the phone until somebody could look, and signing in again shows no tick before that', async () => {
+  const h = home();
+  const a = await device(h, 2); await a.go();
+  await leave('out', { home: HOME, storage: a.storage, get: h.fetch });
+  await a.rows.ride.put({ ...(await a.rows.ride.get(at(0))), discarded: Date.now() }); doubt(a.storage);
+  assert.equal(mayForget(a.storage), false);
+  assert.equal(await takeCard(h.card('rider@example.com'), { home: HOME, storage: a.storage, get: h.fetch }), '');
+  assert.equal(a.door().state, 'going');
+  assert.equal(mayForget(a.storage), false);
+  a.token(); assert.equal((await a.go()).did, 'all');
+  assert.deepEqual(online(h), [1]);
+  assert.equal(mayForget(a.storage), true);
+  assert.equal(a.door().state, 'copied');
+});
+
+test('the room kept free in the note stays its own, however often it grows on a full phone', async () => {
+  const a = await device(home(), 1); await a.go();
+  const size = () => a.storage.getItem(K.homeMark).length;
+  const was = size();
+  const set = a.storage.setItem.bind(a.storage); // every character given back is taken by something else at once
+  a.storage.setItem = (k, v) => { if (v.length > (a.storage.getItem(k) ?? '').length) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); };
+  for (let i = 1; i < 40; i++) { await a.rows.ride.put(ride(i)); doubt(a.storage); assert.equal((await a.go()).did, 'all', `ride ${i}`); }
+  assert.equal(size(), was);
+  assert.equal(a.door().state, 'copied');
 });
 
 test('the copy online was emptied, and the page closes after the first is sent again: the door doesn’t call them copied', async () => {

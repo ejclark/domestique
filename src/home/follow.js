@@ -57,7 +57,8 @@ export const wayHtml = ({ state, title, note }) => `<a href="devices.html" data-
 export function doubt(storage) {
   const me = signedIn(storage);
   if (!me) return;
-  writeMark(storage, { ...markOf(storage, me.person), unsure: Date.now() });
+  const mark = markOf(storage, me.person);
+  writeMark(storage, { ...mark, unsure: Math.max(Date.now(), (mark.unsure ?? 0) + 1) }); // always another than the last: a round tells a new save by it
 }
 
 /**
