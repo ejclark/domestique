@@ -20,7 +20,7 @@
  *   differ   where good sources disagree, and whom we follow
  *   honest   what nobody has shown
  *
- * And from ask/<lift>.js:
+ * And from ask/<lift>.js (from: a close relative whose answers hold here too):
  *   ask      "What if I do it differently?", one thing changed at a time: { ask, change, gains, loses, strain, job, sure,
  *            did, show, answer, src }
  *     gains, loses  muscles that work more or less;  strain  { part: 'more' | 'less' }
@@ -31,22 +31,37 @@
  *   map      what the lift works and what it loads: { main, helpers, steady (holds still), load: [{ part, when, how, src }],
  *            src (what backs the main muscles, when a study shows them growing) }
  */
-import squat from './bodyweight-squat.js';
+import bodyweightSquat from './bodyweight-squat.js';
 import curl from './curl.js';
-import bench from './db-bench.js';
-import incline from './incline-press.js';
+import dbBench from './db-bench.js';
+import dbHipThrust from './db-hip-thrust.js';
+import ezHipThrust from './ez-hip-thrust.js';
+import ezRdl from './ez-rdl.js';
+import gluteBridge from './glute-bridge.js';
+import gobletSquat from './goblet-squat.js';
+import inclinePress from './incline-press.js';
+import rdl from './rdl.js';
+import reverseLunge from './reverse-lunge.js';
+import rfe1half from './rfe-1half.js';
+import rfeSplitSquat from './rfe-split-squat.js';
 import row from './row.js';
+import slRdl from './sl-rdl.js';
+import splitSquat from './split-squat.js';
 import * as ASK from './ask/index.js';
 
 export { SOURCES } from './sources/index.js';
-export const SHEETS = Object.fromEntries([squat, curl, bench, incline, row].map((s) => [s.id, { ...s, ...ASK[s.id.replace(/-(\w)/g, (_, c) => c.toUpperCase())] }]));
+const LIST = [
+  bodyweightSquat, curl, dbBench, dbHipThrust, ezHipThrust, ezRdl, gluteBridge, gobletSquat, inclinePress, rdl,
+  reverseLunge, rfe1half, rfeSplitSquat, row, slRdl, splitSquat,
+];
+const askOf = (id) => ASK[id.replace(/-(\w)/g, (_, c) => c.toUpperCase())];
+/** A lift's answers with those of the lift it takes after (from). */
+const asked = (id) => { const a = askOf(id); return a.from ? [...asked(a.from), ...a.ask] : a.ask; };
+export const SHEETS = Object.fromEntries(LIST.map((s) => [s.id, { ...s, map: askOf(s.id).map, own: askOf(s.id).ask, ask: asked(s.id) }]));
 /** Lifts still waiting for a sheet. Only ever shorter: a new lift comes with its sheet. */
 export const WAITING = [
-  'band-curl', 'band-lateral-raise', 'band-pull-apart', 'band-row', 'calf-raise-bw',
-  'calf-raise', 'close-press', 'cs-row', 'db-hip-thrust', 'dead-bug', 'ez-curl', 'ez-floor-press',
-  'ez-ohp', 'ez-hip-thrust', 'ez-rdl', 'ez-reverse-curl', 'ez-row', 'face-pull', 'floor-press', 'glute-bridge',
-  'hammer-curl', 'incline-curl', 'kickback', 'lateral-raise', 'lean-lateral-raise', 'leg-curl',
-  'leg-extension', 'ohp', 'preacher-curl', 'push-up', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge',
-  'rfe-1half', 'rfe-split-squat', 'seated-ohp', 'skull-crusher', 'sl-rdl', 'split-squat', 'triceps',
-  'goblet-squat',
+  'band-curl', 'band-lateral-raise', 'band-pull-apart', 'band-row', 'calf-raise', 'calf-raise-bw', 'close-press',
+  'cs-row', 'dead-bug', 'ez-curl', 'ez-floor-press', 'ez-ohp', 'ez-reverse-curl', 'ez-row', 'face-pull', 'floor-press',
+  'hammer-curl', 'incline-curl', 'kickback', 'lateral-raise', 'lean-lateral-raise', 'leg-curl', 'leg-extension', 'ohp',
+  'preacher-curl', 'push-up', 'rear-delt-fly', 'reverse-crunch', 'seated-ohp', 'skull-crusher', 'triceps',
 ];

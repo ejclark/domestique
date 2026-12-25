@@ -1,4 +1,26 @@
 [
+  {"lift":"db-hip-thrust","check":"dont shows backBend","guards":"joint","reads":"0","wants":"25 or more"},
+  {"lift":"rfe-1half","check":"thighOverLevel at 1 (far)","guards":"joint","reads":"58 (far side)","wants":"62 or more"},
+  {"lift":"rfe-split-squat","check":"thighOverLevel at 1 (far)","guards":"joint","reads":"58 (far side)","wants":"62 or more"},
+  {"lift":"goblet-squat","check":"balance at 0 to 1","guards":"both","reads":"0.11 (near side)","wants":"0.2 to 0.6"},
   {"lift":"incline-press","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
-  {"lift":"row","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"}
+  {"lift":"reverse-lunge","check":"balance at 0 to 0.6","guards":"both","reads":"-0.37 (near side)","wants":"-0.2 to 0.9"},
+  {"lift":"reverse-lunge","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"rfe-1half","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"rfe-split-squat","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"row","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"sl-rdl","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"split-squat","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
+  {"lift":"ez-rdl","check":"kneeBend at 0 to 1","guards":"muscle","reads":"58 (far side)","wants":"5 to 40"},
+  {"lift":"ez-rdl","check":"shinLean at 1","guards":"muscle","reads":"14 (far side)","wants":"-10 to 10"},
+  {"lift":"goblet-squat","check":"handDownTorso at 0 to 1 (near)","guards":"muscle","reads":"-0.19 (near side)","wants":"-0.05 to 0.35"},
+  {"lift":"goblet-squat","check":"kneeBend at 0","guards":"muscle","reads":"18 (near side)","wants":"up to 15"},
+  {"lift":"rdl","check":"kneeBend at 0 to 1","guards":"muscle","reads":"58 (far side)","wants":"5 to 40"},
+  {"lift":"rdl","check":"shinLean at 1","guards":"muscle","reads":"14 (far side)","wants":"-10 to 10"},
+  {"lift":"reverse-lunge","check":"elbowBend at 0 to 1","guards":"muscle","reads":"31 (far side)","wants":"up to 20"},
+  {"lift":"reverse-lunge","check":"kneeBend at 0","guards":"muscle","reads":"26 (far side)","wants":"up to 15"},
+  {"lift":"rfe-1half","check":"kneeBend at 0 (near)","guards":"muscle","reads":"16 (near side)","wants":"up to 15"},
+  {"lift":"rfe-split-squat","check":"kneeBend at 0 (near)","guards":"muscle","reads":"16 (near side)","wants":"up to 15"},
+  {"lift":"sl-rdl","check":"kneeBend at 0 to 1 (near)","guards":"muscle","reads":"55 (near side)","wants":"5 to 40"},
+  {"lift":"split-squat","check":"balance at 0.5 to 1","guards":"muscle","reads":"0.49 (near side)","wants":"0.55 to 0.85"}
 ]

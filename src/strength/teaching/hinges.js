@@ -64,7 +64,7 @@ export const lifts = {
       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
     },
     first: 'avoid',
-    more: 'Keep nearly all your weight on the front foot. If you wobble, rest your free fingertips on a wall.',
+    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
   },

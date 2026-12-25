@@ -12,22 +12,55 @@
  *   coaching  what a professional body, a clinic or a coaching text teaches
  */
 import { SOURCES as TEACHING } from '../../teaching/index.js';
-import squat from './bodyweight-squat.js';
+import bodyweightSquat from './bodyweight-squat.js';
 import curl from './curl.js';
-import bench from './db-bench.js';
-import incline from './incline-press.js';
+import dbBench from './db-bench.js';
+import dbHipThrust from './db-hip-thrust.js';
+import ezHipThrust from './ez-hip-thrust.js';
+import ezRdl from './ez-rdl.js';
+import gluteBridge from './glute-bridge.js';
+import gobletSquat from './goblet-squat.js';
+import inclinePress from './incline-press.js';
+import rdl from './rdl.js';
+import reverseLunge from './reverse-lunge.js';
+import rfe1half from './rfe-1half.js';
+import rfeSplitSquat from './rfe-split-squat.js';
 import row from './row.js';
+import slRdl from './sl-rdl.js';
+import splitSquat from './split-squat.js';
 
 /** What kind each of the teaching's sources is, for those a sheet uses. */
 const KINDS = {
-  activity: ['handgrip-study'],
-  coaching: ['ace-chest-press', 'ace-hammer-curl', 'ace-incline-press', 'ace-seated-curl', 'ace-squat', 'floor-press-clinic', 'hk-db-bench', 'mayo-band-curl', 'nasm-bench-elbow', 'nasm-goblet', 'nasm-incline', 'nsca-lifting', 'nsca-lifts', 'ptq-rows', 'squat-assessment'],
-  growth: ['curl-angle-study'],
-  injury: ['biceps-tear-video'],
+  activity: [
+    'bridge-review', 'handgrip-study',
+  ],
+  coaching: [
+    'ace-bulgarian', 'ace-chest-press', 'ace-glute-bridge', 'ace-goblet', 'ace-hammer-curl', 'ace-incline-press',
+    'ace-rdl', 'ace-reverse-lunge', 'ace-seated-curl', 'ace-single-leg-rdl', 'ace-squat', 'ace-staggered',
+    'floor-press-clinic', 'hk-db-bench', 'hk-goblet', 'hk-hip-thrust', 'hk-reverse-lunge', 'hk-rfe', 'hk-split-squat',
+    'mayo-band-curl', 'nasm-bar-rdl', 'nasm-bench-elbow', 'nasm-bulgarian', 'nasm-db-rdl', 'nasm-floor-bridge',
+    'nasm-goblet', 'nasm-incline', 'nsca-lifting', 'nsca-lifts', 'nsca-lunge', 'ptq-rows', 'scj-hip-thrust',
+    'squat-assessment',
+  ],
+  growth: [
+    'curl-angle-study', 'low-load-failure',
+  ],
+  injury: [
+    'biceps-tear-video',
+  ],
+  load: [
+    'step-length',
+  ],
+  motion: [
+    'lunge-width',
+  ],
 };
 const kindOf = Object.fromEntries(Object.entries(KINDS).flatMap(([kind, ids]) => ids.map((id) => [id, kind])));
 
-export const LISTS = [squat, curl, bench, incline, row];
+export const LISTS = [
+  bodyweightSquat, curl, dbBench, dbHipThrust, ezHipThrust, ezRdl, gluteBridge, gobletSquat, inclinePress, rdl,
+  reverseLunge, rfe1half, rfeSplitSquat, row, slRdl, splitSquat,
+];
 export const SOURCES = {
   ...Object.fromEntries(Object.entries(TEACHING).map(([id, s]) => [id, { kind: kindOf[id], ...s }])),
   ...Object.assign({}, ...LISTS),
