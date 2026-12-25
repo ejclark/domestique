@@ -90,7 +90,7 @@ export function drawTank(host, step) {
   const aim = step ? tankAim(step) : null;
   host.hidden = !aim;
   if (!aim) return;
-  show(host, aim.join(), () => [el('span', 'st-key', 'Left in the tank'), ...aim.map((on, n) => {
+  show(host, aim.join(), () => [el('span', 'st-key', 'Leave in the tank'), ...aim.map((on, n) => {
     const mark = el('span', 'st-left', n === 4 ? '4+' : String(n));
     mark.dataset.aim = String(on);
     return mark;

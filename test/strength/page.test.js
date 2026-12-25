@@ -198,7 +198,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('start').click();
   advance(2750);
   assert.equal(text('exercise'), 'Split squat');
-  assert.equal(text('label'), 'Warm-up 1 of 2');
+  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
   assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
   assert.match($('demo-fig').innerHTML, /<svg /);
   $('done').click(); // warm-up 1
@@ -216,12 +216,12 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   assert.equal(text('exercise'), '', 'still resting');
   advance(750);
   $('undo').click();
-  assert.equal(text('label'), 'Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
+  assert.equal(text('label'), 'Go · Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
   advance(750);
   $('done').click();
   advance(750);
   $('skip').click();
-  assert.equal(text('label'), 'Set 1 of 3 · superset A');
+  assert.equal(text('label'), 'Go · Set 1 of 3 · superset A');
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /^Starting guess\. After this set you can go lighter or heavier\.$/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
