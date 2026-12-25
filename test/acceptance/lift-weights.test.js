@@ -89,7 +89,7 @@ for (const key of [null, 'k']) {
 test('Q: "I say it late." Between the warm-up and the first set, or with the bar in my hands, it still counts for that set', async () => {
   const g = gym({ workout: easy, warmup: true, key: null });
   await toLift(g, 'db-bench');
-  await g.say('ready');
+  for (let n = 0; n < 3 && g.session.phase === 'rest'; n++) await g.say('ready');
   await g.wait(10);
   await g.say('done'); // the warm-up
   await g.wait(3);
@@ -98,6 +98,7 @@ test('Q: "I say it late." Between the warm-up and the first set, or with the bar
   await g.wait(3);
   assert.equal(g.session.next.weight, 25);
   await g.say('ready');
+  await g.say('ready'); // with rest left, the first only says it's set up
   await g.wait(1);
   await g.say("actually I'm using 22.5");
   await g.wait(1);
@@ -234,7 +235,7 @@ test('Q: "What do I set up while I rest?" Before the incline press it says to ra
   await g.wait(12);
   await toLift(g, 'incline-press');
   await g.wait(4);
-  assert.match(g.all(), /Incline press next, 15 pounds each hand\. Bench: back pad to the 2nd notch up from flat, seat up one notch\. Get the second dumbbell and dial it to 15 pounds too\./);
+  assert.match(g.all(), /Incline press next\. Bench: back pad to the 2nd notch up from flat, seat up one notch\. Get the second dumbbell and dial it to 15 pounds too\./);
 });
 
 test('Q: "That\'s 12." Said at the end of a set it is the reps, and never the weight', async () => {

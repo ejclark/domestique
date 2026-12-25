@@ -74,10 +74,12 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
 });
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
+  /** A heavier warm-up waits for "I'm ready"; with rest left that only says the weights are set, and the button then skips the rest. */
+  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Skip rest') { await advance(750); $('skip').click(); } };
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 1
+  await on(); // warm-up 1
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 2
+  await on(); // warm-up 2
   await advance(12000);
   await say('done');
   await advance(40000);
