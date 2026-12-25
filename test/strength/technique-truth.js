@@ -52,9 +52,9 @@ export function misses(move, sheet, { loads = 0 } = {}) {
   const g = gripOf(move.id);
   const want = sheet.hold ?? {};
   if (g.grip !== want.grip || (want.press ?? g.press) !== g.press) add('grip', { guards: 'joint', part: 'wrist', fault: 'the hand holds it another way than the words say', reads: `${g.grip} ${g.press ?? ''}`.trim(), wants: `${want.grip} ${want.press ?? ''}`.trim(), at: 'every picture' });
-  // the second view a sheet asks for is drawn: from above on the same joints (above.js), from the front on the panel (ink-stance.js)
+  // the second view a sheet asks for is drawn: how far the elbows open on the same joints, from above or from the feet (angled.js), from the front on the panel (ink-stance.js)
   const two = sheet.views.second;
-  if (two && !(two.view === 'above' ? move.second && jointsOf(move, 1).near.z : STANCES[move.id])) add(`second view: ${two.view}`, { guards: 'both', part: 'the picture', fault: `it hides ${two.shows}`, reads: 'not drawn', wants: `a view from ${two.view === 'above' ? 'above' : 'the front'}`, at: two.at });
+  if (two && !(two.view === 'above' ? move.angled && jointsOf(move, 1).near.z : STANCES[move.id])) add(`second view: ${two.view}`, { guards: 'both', part: 'the picture', fault: `it hides ${two.shows}`, reads: 'not drawn', wants: `a view from ${two.view === 'above' ? 'above' : 'the front'}`, at: two.at });
   // the Don't card shows its fault
   if (sheet.dont && move.cards.mistake) {
     const p = picture(move, 'mistake', { loads });

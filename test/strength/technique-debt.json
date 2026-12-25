@@ -1,21 +1,4 @@
 [
-  {"lift":"incline-press","check":"armToTorso at 1","guards":"joint","reads":"5 (near side)","wants":"45 to 70"},
-  {"lift":"incline-press","check":"armToTorso at 0.7 to 0.95","guards":"joint","reads":"10 (near side)","wants":"45 to 80"},
-  {"lift":"incline-press","check":"foreOffUpright at 0 to 1","guards":"joint","reads":"36 (far side)","wants":"up to 15"},
-  {"lift":"incline-press","check":"elbowBehind at 1","guards":"joint","reads":"-5 (far side)","wants":"-4 to 8"},
-  {"lift":"incline-press","check":"handAhead at 0 to 1","guards":"joint","reads":"26 (near side)","wants":"-5 to 20"},
-  {"lift":"incline-press","check":"handleOffAcross at 0 to 1","guards":"joint","reads":"20 (near side)","wants":"up to 15"},
-  {"lift":"incline-press","check":"view from above on bottom","guards":"joint","reads":"45 written, 5 drawn","wants":"the same angle, within 12"},
-  {"lift":"row","check":"handAhead at 0 to 1 (far)","guards":"joint","reads":"33 (far side)","wants":"-8 to 15"},
-  {"lift":"row","check":"elbowBend at 0 to 1 (far)","guards":"joint","reads":"40 (far side)","wants":"up to 25"},
-  {"lift":"bodyweight-squat","check":"balance at 0 to 1","guards":"both","reads":"0.19 (near side)","wants":"0.25 to 0.55"},
-  {"lift":"incline-press","check":"handDownTorso at 1","guards":"both","reads":"0.31 (near side)","wants":"-0.08 to 0.2"},
   {"lift":"incline-press","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
-  {"lift":"row","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
-  {"lift":"bodyweight-squat","check":"kneeBend at 0","guards":"muscle","reads":"26 (far side)","wants":"up to 15"},
-  {"lift":"curl","check":"elbowBend at 0","guards":"muscle","reads":"23 (far side)","wants":"0 to 15"},
-  {"lift":"curl","check":"elbowBend at 1","guards":"muscle","reads":"150 (near side)","wants":"125 to 145"},
-  {"lift":"curl","check":"armSway at 0 to 1","guards":"muscle","reads":"20 (far side)","wants":"up to 10"},
-  {"lift":"row","check":"elbowBend at 0 (near)","guards":"muscle","reads":"22 (near side)","wants":"up to 20"},
-  {"lift":"row","check":"foreOffUpright at 0 to 1 (near)","guards":"muscle","reads":"20 (near side)","wants":"up to 15"}
+  {"lift":"row","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"}
 ]

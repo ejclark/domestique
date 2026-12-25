@@ -74,7 +74,8 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
   for (const c of cardsOf(m)) {
     const j = joints(m.cards[c].pose);
     assert.ok(j.far.knee[1] > y - 9 && j.far.knee[1] < y, `${c}: far knee on the pad (${j.far.knee[1].toFixed(1)})`);
-    assert.ok(j.far.wrist[1] > y - 9 && j.far.wrist[1] < y, `${c}: far hand on the pad`);
+    if (c !== 'mistake') assert.ok(j.far.wrist[1] > y - 9 && j.far.wrist[1] < y, `${c}: far hand on the pad`);
+    else assert.ok(j.far.wrist[1] < y - 9, 'heaving lifts the hand off the pad: a straight arm can\'t follow the chest up');
     assert.equal(m.cards[c].pose.legs.near.foot, 0, `${c}: near foot flat`);
     assert.ok(j.near.ankle[1] > FLOOR - 7, `${c}: near foot on the floor`);
   }
@@ -83,7 +84,7 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
   assert.ok(mist.shoulder[1] < top.shoulder[1] - 8, 'the Don\'t card swings the chest up');
   const h = joints(m.cards.start.pose);
   const deg = (Math.atan2(h.hip[1] - h.shoulder[1], h.shoulder[0] - h.hip[0]) * 180) / Math.PI;
-  assert.ok(deg > 5 && deg < 20, `torso about level (${deg.toFixed(1)}° up), not a shrug`);
+  assert.ok(deg > 5 && deg < 25, `shoulders a little above the hips, so the support arm fits straight (${deg.toFixed(1)}° up), not a shrug`);
   // r9 joint limits: a little ahead of the shoulder so the support arm stays long, never folded backward
   assert.ok(h.far.wrist[0] >= h.shoulder[0] - 10 && h.far.wrist[0] - h.shoulder[0] < 40, 'support hand at or a little ahead of the shoulder');
   assert.ok(Math.hypot(h.far.wrist[0] - h.shoulder[0], h.far.wrist[1] - h.shoulder[1]) > 48, 'the support arm stays long');

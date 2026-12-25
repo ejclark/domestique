@@ -30,7 +30,7 @@ test('incline press: straight arms over the shoulders at the top, forearm uprigh
   const lean = (j) => (Math.atan2(j.shoulder[0] - j.hip[0], j.hip[1] - j.shoulder[1]) * 180) / Math.PI;
   assert.ok(lean(s) > 45 && lean(s) < 62, `torso about 30-45° above flat (lean ${lean(s).toFixed(0)}° from upright)`);
   assert.ok(scene(MOVES['incline-press'], 'mistake').some((x) => x.k === 'text' && x.s === 'from above'), 'the flare shows from above');
-  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '45°'), 'the Bottom card shows 45° from above');
+  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '50°'), 'the Bottom card shows 50° from above');
 });
 
 test('shoulder presses: start at the shoulders (forearm upright, hands at chin height), arms straight over the shoulders at the top', () => {
@@ -165,7 +165,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
     assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
     assert.match(m.cards.start.say, /elbows about 45° from your sides/);
-    assert.equal(m.cards.bottom.inset.label, `✓ elbows ${m.angled?.open ?? 45}°`, `${id}: the inset says which arms are right`);
+    assert.equal(m.cards.bottom.inset.label, '✓ elbows 50°', `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
     assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
