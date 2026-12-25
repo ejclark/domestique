@@ -48,6 +48,8 @@ test('the settled rules say what is wrong in words, and nothing about a screen t
   assert.match(broken({ ...good, covered: ['13'] })[0], /in front of words: 13/);
   assert.match(broken({ ...good, cut: 24 })[0], /cut off at an edge/);
   assert.match(broken({ ...good, faint: [['#clock', 1.1]] })[0], /too faint .* #clock/);
+  assert.match(broken({ ...good, steps: 1 })[0], /^1 of the 3 short steps show under NEXT/);
+  assert.deepEqual([broken({ ...good, steps: 3 }), broken({ ...good, steps: null }), broken({ ...good, screen: 'set', steps: 0 })], [[], [], []]);
   assert.match(broken({ ...good, base: 0.9 })[0], /light base/);
   assert.match(broken({ ...good, buttons: ['Skip'] })[0], /1 buttons? while the microphone works/);
 });

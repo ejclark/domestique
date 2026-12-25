@@ -11,6 +11,7 @@ export const RULES = {
   dark: 0.2, // the base's lightness, 0 black to 1 white, at most
   figure: 1, // the lifter's box (its marks with it) against all the words' and buttons' boxes added up, at least
   lines: { set: 1, rest: 3 }, // lines of running text (four words or more) at a time; a rest keeps its three short steps (Eric, Dec 25)
+  steps: 3, // short steps showing under NEXT in a rest, with the lift's real name (Eric, Dec 25)
   contrast: { small: 4.5, big: 3 }, // words against what is behind them, 1 to 21 (WCAG 2.2, 1.4.3); big: 24 px and up
   buttons: 0, // showing while the microphone works, the microphone's own icon left out
 };
@@ -30,6 +31,9 @@ export const MEASURE = `(() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const seen = new Map(), text = [];
   for (let n = walk.nextNode(); n; n = walk.nextNode()) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('[hidden], button, script, style, svg') || !shown(p)) continue; let b = p; while (b.parentElement && getComputedStyle(b).display.startsWith('inline')) b = b.parentElement; text.push(...(() => { const r = document.createRange(); r.selectNodeContents(n); return r.getClientRects(); })()); seen.set(b, (seen.get(b) ?? '') + ' ' + n.textContent.trim()); }
   const lines = [...seen.values()].map((t) => t.trim()).filter((t) => (t.match(/[A-Za-z’']{2,}/g) ?? []).length >= 4);
+  // the short steps in the column under NEXT: a list's items, two words or more each; null with no NEXT on the screen
+  const next = [document.getElementById('next'), ...document.querySelectorAll('main *')].find((e) => e && shown(e) && (e.id === 'next' || /^next$/i.test([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim())))?.getBoundingClientRect();
+  const steps = !next ? null : new Set([...document.querySelectorAll('li')].filter((e) => shown(e) && /\\S+\\s+\\S+/.test(e.textContent.trim()) && (() => { const b = e.getBoundingClientRect(); return b.top >= next.top && b.left < next.right && b.right > next.left; })()).map((e) => e.textContent.trim())).size;
   const area = (bs) => Math.round(1000 * bs.reduce((n, b) => n + Math.max(0, Math.min(W, b.right) - Math.max(0, b.left)) * Math.max(0, Math.min(H, b.bottom) - Math.max(0, b.top)), 0) / (W * H)) / 10;
   // words that are hard to tell from what is behind them, by the part they are in
   const rgb = (c) => (c.match(/[\\d.]+/g) ?? []).map(Number), lum = (c) => { const [r, g, b] = c.map((x) => { const s = x / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -57,7 +61,7 @@ export const MEASURE = `(() => {
     const all = { left: Math.min(...fig.map((b) => b.left)), top: Math.min(...fig.map((b) => b.top)), right: Math.max(...fig.map((b) => b.right)), bottom: Math.max(...fig.map((b) => b.bottom)) };
     cut = Math.round(Math.max(edge.left - all.left, edge.top - all.top, all.right - edge.right, all.bottom - edge.bottom, 0));
   }
-  return { covered: [...covered], cut, faint, screen: live && shown(live) ? live.dataset.screen : 'other', base: Math.round(light(base) * 100) / 100, figure: share(fig), beside: area([...text, ...buttons.map((e) => e.getBoundingClientRect())]), lines, buttons: buttons.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 24)) };
+  return { steps, covered: [...covered], cut, faint, screen: live && shown(live) ? live.dataset.screen : 'other', base: Math.round(light(base) * 100) / 100, figure: share(fig), beside: area([...text, ...buttons.map((e) => e.getBoundingClientRect())]), lines, buttons: buttons.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 24)) };
 })()`;
 
 /** Which settled rules a screen breaks, in words. @returns {string[]} */
@@ -70,6 +74,7 @@ export function broken(v, { mic = true } = {}) {
   if (v.covered?.length) out.push(`the lifter stands in front of words: ${v.covered.join(', ')}`);
   if (v.cut > 6) out.push(`the lifter is cut off at an edge, by ${v.cut} pixels`);
   if (v.lines.length > RULES.lines[v.screen]) out.push(`${v.lines.length} lines of text at once: ${v.lines.join(' / ')}`);
+  if (v.screen === 'rest' && v.steps != null && v.steps < RULES.steps) out.push(`${v.steps} of the ${RULES.steps} short steps show under NEXT`);
   for (const [part, ratio] of v.faint ?? []) out.push(`too faint on what is behind it: ${part} (${ratio} to 1)`);
   if (mic && v.buttons.length > RULES.buttons) out.push(`${v.buttons.length} buttons while the microphone works: ${v.buttons.join(', ')}`);
   return out;

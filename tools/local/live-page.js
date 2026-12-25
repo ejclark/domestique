@@ -18,7 +18,7 @@
   own(navigator, 'locks', { request: async (n, a, b) => (b ?? a)({ name: n }) });
   history.replaceState = history.pushState = () => {};
   // not a sound: it comes up on a TV with somebody talking in front of it
-  for (const k of ['AudioContext', 'webkitAudioContext', 'OfflineAudioContext']) own(window, k, undefined);
+  for (const k of ['AudioContext', 'webkitAudioContext', 'OfflineAudioContext', 'speechSynthesis']) own(window, k, undefined);
   own(HTMLMediaElement.prototype, 'play', () => Promise.resolve());
   own(navigator, 'vibrate', () => true);
   const real = { now: performance.now.bind(performance), frame: requestAnimationFrame.bind(window) }; // the big screen's own clock: it can slow it and stop it (frame.js)
