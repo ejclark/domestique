@@ -166,6 +166,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     truth.had = { hr: false, power: false };
     truth.near = {};
     truth.unsaved = 0;
+    truth.wrong = {};
     for (const o of truth.on) if (['lock', 'call', 'pause', 'legs'].includes(o.kind)) o.ended = true;
     return true;
   }
