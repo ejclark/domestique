@@ -198,7 +198,7 @@ export function showDemo(id, where = null) {
       const key = `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
-      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, box: repBox(move), sec, phase: where && ((s) => where(on - (sec - s) * 1000).at) });
+      if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', ring: w.ring, box: repBox(move), sec: w.sec ?? sec, phase: where && w.sec == null ? (s) => where(on - (sec - s) * 1000).at : null }); // sec from the count: a frame it has drawn before
       was = key;
     }
     mine.raf = raf(frame);
