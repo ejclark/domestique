@@ -46,18 +46,20 @@ export function markOf(storage, person) {
 }
 
 /** Kept free inside the note, for a phone that fills up: what about sixty workouts more need. */
-const SPARE = ' '.repeat(4000);
+const SPARE = 4000;
 /** How often this page had something to note and found no room: a round under way hears of a save that way. */
 let unsaid = 0;
 /**
- * Write the note down, with its spare room where that fits. Where even the bare note doesn't, the one there says less than happened, so its
+ * Write the note down, with its spare room where that fits; on a full phone it grows into that room, so it stays as long as it was and
+ * nothing else gets the rest. Where even the bare note doesn't fit, the one there says less than happened, so its
  * time is made 0: then no page shows a tick from it. That makes it shorter, so it fits where nothing else does.
  * @returns {boolean} whether it is down
  */
 export function writeMark(storage, mark) {
-  for (const spare of [SPARE, undefined]) {
+  const bare = JSON.stringify({ ...mark, spare: '' }).length;
+  for (const room of [SPARE, (storage.getItem(K.homeMark) ?? '').length - bare, null]) {
     try {
-      storage.setItem(K.homeMark, JSON.stringify({ ...mark, spare }));
+      storage.setItem(K.homeMark, JSON.stringify({ ...mark, spare: room === null ? undefined : ' '.repeat(Math.max(0, room)) }));
       return true;
     } catch { /* full: with less */ }
   }
@@ -85,11 +87,12 @@ export function onlyHere(here, mark) {
 
 /**
  * May what was thrown away a week ago leave this device? Not before the last look found all settled: with the row gone and its copy still
- * online, or no note of it, the workout would come back. @param {Storage} storage
+ * online, or no note of it, the workout would come back, or stay online with nobody left to say so. Signed out, nobody can look: it waits
+ * for the next sign-in, if there ever was one here. @param {Storage} storage
  */
 export function mayForget(storage) {
   const me = signedIn(storage);
-  if (!me) return true;
+  if (!me) return !storage.getItem(K.homeWas) && !storage.getItem(K.homeMark);
   const { at, unsure } = markOf(storage, me.person);
   return Boolean(at) && !unsure;
 }
@@ -163,6 +166,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
   const kinds = Object.keys(TRAVELS).filter((k) => rows[k]);
   /** What is here: enough of each row to compare, not its readings. @type {Map<string, {kind: string, id: number, discarded?: number, changed: number}>} */
   const here = new Map();
+  const partly = []; // kinds with a row or more this device can't read just now
   const unread = []; // kinds this device can't read at all: nothing is known of them
   const count = () => { if (!unread.length) mark.only = [...here.values()].filter((r) => !r.discarded && !isOnline(mark, r.kind, r)).length; };
   /** What the home was seen to hold is what counts as sent. */
@@ -189,6 +193,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     for (const kind of kinds) {
       const all = await rows[kind].readable().catch(() => { unread.push(kind); return { rows: [], unread: 1 }; });
       if (all.unread) {
+        partly.push(kind);
         left.push('unread here');
         missed = soon = true;
       }
@@ -290,6 +295,10 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     for (const [name, { kind, id, changed, gone }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
       // a version this device sent, or already took in, isn't news: one since taken off the phone must not come back
       if (!rows[kind] || unread.includes(kind) || mark.had[name] >= changed) continue;
+      if (gone && partly.includes(kind) && here.has(name)) { // what it set is worked out again from the others, and one of them can't be read: later
+        missed = true;
+        continue;
+      }
       if (busy()) return end('stopped');
       try {
         const newer = async () => { const mine = await rows[kind].get(Number(id)); return { mine, wins: !mine || changed > changedAt(mine) }; };

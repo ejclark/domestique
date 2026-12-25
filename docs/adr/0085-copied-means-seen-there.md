@@ -28,7 +28,7 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
   Where even that is gone the round goes on without the note, in any order, and never ends well: the note's time is made 0, so no page
   shows a tick from it.
 - **Purged only once settled.** A workout thrown away a week ago leaves the phone only after a look that found nothing open (`mayForget`):
-  with its row gone and its copy still online, it would have come back.
+  with its row gone and its copy still online, it would have come back. Signed out, it waits for the next sign-in, which starts in doubt.
 - **One that can't be read** makes the browser fail the whole list: then each is read by itself, and only that one is left out.
 - **"All" is what the last look saw.** Sent, answered yes and not on the list afterwards ends a round as `part` (F-97); rows this device can't
   read, and a discard whose copy is still online, put the tick in doubt. The page says "Everything is copied." only while nothing is only here (F-96).
@@ -49,7 +49,8 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - A home put back to a day before a discard gets the discard again only from a device that still has the row (a week).
 - `test/home-check.test.js` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
 - Two readers who hadn't built it went over it in turn before it went out: nine faults, among them a discarded ride that came back. Each has its test.
-- Dec 25: two more readers went over the F-95 to F-97 change in turn (eleven faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
+- Dec 25: three more readers went over the F-95 to F-97 change in turn (fourteen faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
+- Known, not built for: a wiped home and another device's older version can bring back what was thrown away here over a week ago.
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Known: where the browser can't read one stored ride, Past rides still shows none; only the copying steps over it.
 - Known: settings, kit and what is under way still live on this phone only.
