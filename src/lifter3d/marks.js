@@ -40,5 +40,5 @@ function sign(x, [a, b], r, ok) {
 }
 /** The lift's name, small, always in the same corner clear of him: top left. name: the app's own (strength/library.js). sub: the weight in words, under it (dial-stack.js weightWords). */
 export function drawName(x, W, H, name, sub = '') {
-  if (!name) return; const k = H / 720; x.save(); x.font = `700 ${26 * k}px system-ui, "Liberation Sans", sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top'; x.shadowColor = '#000c'; x.shadowBlur = 8 * k; x.fillStyle = '#dfe7f5'; x.fillText(name.replace(/ \([^)]*\)$/, ''), 28 * k, 26 * k); /* without its note in brackets */ if (sub) { x.font = `600 ${22 * k}px system-ui, "Liberation Sans", sans-serif`; x.fillStyle = '#aebad0'; x.fillText(sub, 28 * k, 60 * k); } x.restore();
+  if (!name) return; const k = H / 720; x.save(); x.font = `700 ${26 * k}px system-ui, "Liberation Sans", sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top'; x.shadowColor = '#000c'; x.shadowBlur = 8 * k; x.fillStyle = '#dfe7f5'; x.fillText(name.replace(/ \([^)]*\)$/, ''), 28 * k, 26 * k); /* without its note in brackets */ if (sub) { x.font = `700 ${28 * k}px system-ui, "Liberation Sans", sans-serif`; x.fillStyle = '#ffffff'; x.fillText(sub, 28 * k, 60 * k); } x.restore();
 }

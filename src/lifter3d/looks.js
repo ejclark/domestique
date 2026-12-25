@@ -19,7 +19,7 @@ const LOOKS = {
     back: { mid: 0x1c2740, edge: 0x04070e, at: [0.5, 0.44] }, floor: { color: 0x141c2e, mat: 0x232b3b, fleck: 0, tile: 0, near: 0.9, far: 4.4 },
     key: { color: 0xfff1df, power: 3, at: [-1.2, 3.6, 1.7] }, rims: [{ color: 0x9dbcff, power: 3, at: [2.4, 2.3, -3] }, { color: 0x9dbcff, power: 1.6, at: [-3, 1.5, -2.2] }],
     sky: { above: 0xd3d9e6, below: 0x3a3f4c, power: 0.8 }, front: 0.7, room: { power: 0.6, warm: 0 }, exposure: 1, under: 0.75,
-    gear: { stand: [0x6d778c, 0.62], pad: [0x141a28, 0.42], board: [0x0d1018, 0.8], steel: [0x59637a, 0.42, 0.6], dark: [0x0d1119, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x4a546b, 0.5, 0.2] },
+    gear: { stand: [0x6d778c, 0.62], pad: [0x141a28, 0.42], board: [0x0d1018, 0.8], steel: [0x59637a, 0.42, 0.6], dark: [0x0d1119, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x868c99, 0.5, 0.2] },
   },
   /** A real gym at night: flecked rubber tiles, black vinyl, charcoal steel, one warm lamp overhead. */
   rubber: {
