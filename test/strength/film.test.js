@@ -142,3 +142,21 @@ test('Q: "It might as well count along." The clean reps in a rest are counted, a
   }
   assert.equal(repShown(film, { skip: 0 }, 3, film.sec + 5 * film.rep), 0, 'nothing once they are done');
 });
+
+test('Q: "How far do my elbows open?" On the way down a press is seen from the feet, and the camera goes there and back without a jump', () => {
+  for (const ex of ['db-bench', 'incline-press', 'close-press']) {
+    const film = filmFor(ex, { level: 1, room: Infinity });
+    let was = null;
+    const from = [];
+    for (let t = 0; t < film.sec; t += 1 / FPS) {
+      const box = film.box(t);
+      const svg = film.svg(t);
+      if (/st-turned/.test(svg)) from.push(film.step(t));
+      if (was) assert.ok(box.every((v, k) => Math.abs(v - was[k]) < 5), `${ex}: the camera jumps at ${t.toFixed(2)} s: ${was} ${box}`);
+      assert.doesNotMatch(svg, /NaN|undefined/);
+      was = box;
+    }
+    assert.deepEqual([...new Set(from)], [1, 2], `${ex}: going down, and back on the way up`);
+    assert.doesNotMatch(film.svg(film.sec + 1), /st-turned/, 'the clean reps are seen from the side, as in the set');
+  }
+});

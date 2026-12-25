@@ -80,6 +80,7 @@
   #live[data-screen="rest"] :is(.st-why-rest, .st-said, .st-answered) { display: none; }
   #live[data-screen="rest"] .st-wait { grid-area: wait; font-size: 16px; line-height: 1.25; margin: 10px 0 0; text-align: right; text-wrap: balance; }
   #live[data-screen="rest"] > .st-steps-3 { grid-area: step; align-self: start; margin: 56px 0 0; text-align: right; } /* under the hands, however wide the arms */
+  .st-turned { overflow: visible; } /* from the feet the shins come toward you and out of the picture: they leave by the window's edge */
   #live[data-screen="rest"] > .st-shown { grid-area: step; align-self: start; justify-self: end; margin: 56px 0 0; }
   #live[data-screen="rest"]:has(> :is(.st-ask, .st-ask-box):not([hidden])) > :is(.st-steps-3, .st-shown) { display: none; }
   #live[data-screen="rest"] .st-talk:not([hidden]) { grid-area: talk; align-content: start; }

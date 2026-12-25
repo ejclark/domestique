@@ -768,7 +768,7 @@ function draw() {
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   drawSteps($('steps'), steps, film ? film.step(run.film.t) : -1);
   const counted = v.phase === 'rest' && !run.look && !lesson && v.restLeftSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
-  $('shown').textContent = counted || '';
+  $('shown').textContent = counted ? `${counted}/${lift.reps}` : '';
   $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
