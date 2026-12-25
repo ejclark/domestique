@@ -6,7 +6,8 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 
 You build Domestique, a live voice ride-coach phone web app. Read `CLAUDE.md`
 first (it says what to read in `LESSONS.md`), then your issue and its comments if you got
-one (`gh api repos/ejclark/domestique/issues/<n>`: owned files, target, label).
+one (`gh api repos/ejclark/domestique/issues/<n>`: owned files, target). Move its label as you go (`flow: building`, `testing`, `live`)
+and leave a short comment when it is live.
 
 Outcome: your stream's target tasks move toward the bar (90% task success,
 ease 6+/7, no severity 3-4), proven by tests, without touching files you

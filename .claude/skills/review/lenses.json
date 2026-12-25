@@ -30,7 +30,7 @@
         "^\\.claude/(skills/review/|agents/reviewer\\.md$)",
         "^tools/loop/reviewers\\.mjs$"
       ],
-      "independentContent": { "^- Status: .*(superseded|changed)": "a decision reversed" },
+      "independentContent": { "^- Status: [^|]*\\b([Ss]uperseded|changed|removed|replace[ds]|extended|reversed)\\b[^|]*$": "a decision reversed" },
       "why": "structure: ADRs, cross-stream changes, boundaries, the kit itself",
       "paths": [
         "^docs/adr/",
@@ -79,13 +79,13 @@
       "name": "Data structures and algorithms engineer",
       "independent": [
         "^src/(saved|saved-keys|form|history|ride-state|ride-keep|ride-log|fit-write)\\.js$",
-        "^src/strength/(store|[a-z]+-log)\\.js$",
+        "^src/strength/(store|open-lift|watch-save|[a-z]+-log)\\.js$",
         "^src/home/"
       ],
       "why": "state, schemas, ledgers, parsers and hot loops",
       "paths": [
         "^src/[^/]*(state|store|saved|keep|log|parse|fit|history|records|metrics)[^/]*\\.js$",
-        "^src/(form\\.js$|home/|strength/(store|[a-z]+-log)\\.js$)",
+        "^src/(form\\.js$|home/|strength/(store|open-lift|watch-save|[a-z]+-log)\\.js$)",
         "^metrics/README\\.md$",
         "^test/ux/tasks\\.json$",
         "^tools/loop/",
@@ -139,14 +139,14 @@
         "^\\.github/",
         "^src/(icu|diag|link(?!-sim)|feedback|share(?!-card-draw)|send-|saved|talk-claude|talk-report|talk-log|note-filing|key-kind)[^/]*\\.js$",
         "^tools/feedback/",
-        "^src/strength/[a-z]+-report\\.js$",
+        "^src/(strength/([a-z]+-report|watch-icu|buddy-claude)|today/main)\\.js$",
         "^(src/)?home/"
       ],
       "why": "keys, personal data, the public repo, anything that leaves the phone",
       "paths": [
         "^src/(icu|diag|link|feedback|share|send-|saved|talk-claude|talk-report|talk-log|note-filing|key-kind)[^/]*\\.js$",
         "^tools/feedback/",
-        "^src/strength/[a-z]+-report\\.js$",
+        "^src/(strength/([a-z]+-report|watch-icu|buddy-claude)|today/main)\\.js$",
         "^(src/)?home/",
         "^\\.github/",
         "^test/fixtures/",

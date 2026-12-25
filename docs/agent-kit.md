@@ -124,10 +124,13 @@ Try the job without one first. Write down only what came out wrong, or what Clau
 that must hold is a check in `tools/ci/push.mjs`; something read once is a doc. Keep three real cases beside it, and run them again when
 the model changes: once Claude does as well without it, it goes, with a line here.
 
+How often a skill was opened can't be told from the stream logs before Dec 25: the close-out wrote `review` whatever was opened.
+These went because a doc, a script or a helper already does the job; nothing in the work since Dec 23 showed a need for them.
+
 | Retired Dec 25 | Why | Where its content went |
 |---|---|---|
 | `adr` | records came out the same without it (2 cases each way) | `docs/adr/README.md` |
-| `stream-pickup` | work starts from a brief now; last logged Dec 19 | agent `builder` |
-| `idea-intake` | never logged; it mostly repeated the format in the doc | `docs/ideas.md` |
-| `parts` | no gain in our own test (`docs/ai-engine.md`); `npm run info` prints the rules | `docs/parts.md` |
-| `retro` | asked for every ~5 pushes, logged twice in 6 days | the section above |
+| `stream-pickup` | work starts from a brief now, which says the same | agent `builder` |
+| `idea-intake` | it mostly repeated the format in the doc, where ideas were already being filed | `docs/ideas.md` |
+| `parts` | `npm run info` prints the rules and tests hold them; never tried by itself (P-256) | `docs/parts.md` |
+| `retro` | a list of questions, half of them now scripts | the section above |

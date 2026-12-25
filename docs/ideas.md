@@ -11,7 +11,8 @@ way or argues the opposite. Wargame each against the principles, a new, an
 owner and a fading rider (mid-ride and after), the brand rubric, and what it
 pushes off the screen. A risky one ships as an experiment first: off until
 switched on in Settings (ADR 0068), with what it must prove and by when. When to
-come back to him: `CLAUDE.md`, "Talking to the owner".
+come back to him: `CLAUDE.md`, "Talking to the owner". When it is next, open one issue
+per stream it touches (by files, label `flow: queued`, titled with its id) and note it in the row.
 
 Ids: **I-n** for the owner's ideas, **O-n** for ours. Never renumber.
 Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |

@@ -109,7 +109,7 @@ export function reviewerStats(findingRows, reviewRows = []) {
 export function secondReads(reviewRows = []) {
   const of = (fresh, latest = Infinity) => {
     const by = new Map();
-    for (const x of reviewRows) if (x.lens && Boolean(x.independent) === fresh) by.set(x.sha ?? x.at, by.get(x.sha ?? x.at) || x.verdict === 'changes');
+    for (const x of reviewRows) if (x.lens && Boolean(x.independent) === fresh) { const k = x.sha?.slice(0, 7) ?? x.at; by.set(k, by.get(k) || x.verdict === 'changes'); }
     const reads = [...by.values()].slice(-latest);
     return { n: reads.length, changes: reads.filter(Boolean).length };
   };
@@ -129,7 +129,7 @@ export function text(t, stats, reads = null) {
   else {
     out.push('Reviewers (per lens: raised / reviews, real, noise, precision):');
     for (const s of stats) out.push(`  ${s.lens}: ${s.raised}/${s.reviews}, ${s.real} real, ${s.noise} noise, precision ${pc(s.precision)}`);
-    if (reads) out.push(`  changes sent back: ${reads.fresh.changes} of ${reads.fresh.n} by a fresh reader (last 20 read: ${reads.recent.changes}; under 7, narrow the triggers, ADR 0017), ${reads.self.changes} of ${reads.self.n} by their own builder`);
+    if (reads) out.push(`  changes sent back: ${reads.fresh.changes} of ${reads.fresh.n} by a fresh reader (last ${reads.recent.n}: ${reads.recent.changes}${reads.recent.n === 20 && reads.recent.changes < 7 ? '; under a third, so narrow the triggers, ADR 0017' : ''}), ${reads.self.changes} of ${reads.self.n} by their own builder`);
   }
   return out.join('\n');
 }

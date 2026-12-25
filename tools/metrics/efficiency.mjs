@@ -108,7 +108,10 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     const x = lens(r.lens);
     x.reviews++;
     for (const id of r.raised || []) x.raised.add(id);
-    if (after(r.lens, r.at)) { x.runsSince++; if (r.verdict === 'changes') x.changesSince++; for (const id of r.raised || []) x.raisedSince.add(id); }
+    if (!after(r.lens, r.at)) continue;
+    if (r.independent) x.runsSince++; // a builder's own look that found nothing says little (ADR 0017)
+    if (r.verdict === 'changes') x.changesSince++;
+    for (const id of r.raised || []) x.raisedSince.add(id);
   }
   for (const t of tl.filter((t) => problem(t.latest) && t.latest.reviewer && inDay(t.first.at))) {
     const x = lens(t.latest.reviewer);

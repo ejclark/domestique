@@ -85,7 +85,7 @@ if (existsSync(logDir)) {
     for (const line of read(join(logDir, f)).split('\n').filter(Boolean)) {
       logLines++;
       const m = line.match(/skills=([\w,-]+)/);
-      if (!m) continue;
+      if (!m || m[1] === 'none') continue; // none named: opened none, or didn't say
       logLinesWithSkills++;
       for (const s of m[1].split(',')) if (s in use) use[s]++;
     }

@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { adjustedWald, successEstimate, meanCi, pct } from '../tools/ux-eval/stats.mjs';
 import { SEQ_STEM, SEQ_ENDS } from '../tools/ux-eval/seq.mjs';
 import { promptFor, batchHead, BATCH_HEAD, BATCH_HEAD_LEGACY } from '../tools/ux-eval/render.mjs';
@@ -195,9 +195,11 @@ test('router: a reader is called for where a fault costs most, and an old record
 test('the review line counts changes sent back, not lenses: one reader logs every lens, clean ones too', () => {
   const s = secondReads([{ lens: 'a', sha: '1', independent: true, verdict: 'changes' }, { lens: 'b', sha: '1', independent: true, verdict: 'pass' }, { lens: 'c', sha: '1', independent: true, verdict: 'pass' }, { lens: 'a', sha: '2', independent: true, verdict: 'pass' }, { lens: 'a', sha: '3', independent: false, verdict: 'pass' }, { verdict: 'changes', independent: true }]);
   assert.deepEqual(s, { fresh: { n: 2, changes: 1 }, self: { n: 1, changes: 0 }, recent: { n: 2, changes: 1 } });
-  assert.match(researchText(trace([]), reviewerStats([], [{ lens: 'a', verdict: 'pass' }]), s), /changes sent back: 1 of 2 by a fresh reader \(last 20 read: 1;.*0 of 1 by their own builder/);
+  assert.match(researchText(trace([]), reviewerStats([], [{ lens: 'a', verdict: 'pass' }]), s), /changes sent back: 1 of 2 by a fresh reader \(last 2: 1\), 0 of 1 by their own builder/);
   const long = [...Array(9).keys()].map((i) => ({ lens: 'a', sha: `old${i}`, independent: true, verdict: 'changes' })).concat([...Array(20).keys()].map((i) => ({ lens: 'a', sha: `new${i}`, independent: true, verdict: 'pass' })));
   assert.deepEqual(secondReads(long).recent, { n: 20, changes: 0 }, 'twenty clean reads show, whatever came before');
+  assert.match(researchText(trace([]), reviewerStats([], long), secondReads(long)), /last 20: 0; under a third, so narrow/);
+  assert.equal(secondReads([{ lens: 'a', sha: 'abc1234', independent: true, verdict: 'pass' }, { lens: 'b', sha: 'abc1234def', independent: true, verdict: 'pass' }]).fresh.n, 1, 'a short and a long sha are one read');
 });
 
 test('router: the four quiet lenses fire only on their own files (Dec 20 audit)', () => {
@@ -256,4 +258,17 @@ test('router: where his words and keys go calls a reader, and a new page says it
   for (const f of ['src/note-filing.js', 'src/talk-log.js', 'src/key-kind.js', 'tools/feedback/gate.mjs', 'tools/rollback.sh']) assert.deepEqual(callsFor(route([f], [], registry)), [f]);
   assert.match(routeText(route(['fuel.html'], [], registry, ['fuel.html'])), /second reader who sees only its pictures/);
   assert.doesNotMatch(routeText(route(['sw.js'], [], registry)), /second reader/);
+});
+
+test('router: every file in src that sends a key or a sign-in along calls a reader', () => {
+  const src = new URL('../src/', import.meta.url);
+  const sends = readdirSync(src, { recursive: true }).map(String).filter((f) => f.endsWith('.js') && /authorization|x-api-key/i.test(readFileSync(new URL(f, src), 'utf8')));
+  assert.ok(sends.length >= 5);
+  for (const f of [...sends.map((f) => `src/${f}`), 'src/strength/open-lift.js', 'src/strength/watch-save.js', 'src/strength/buddy-claude.js']) assert.deepEqual(callsFor(route([f], [], registry)), [f]);
+});
+
+test('router: a decision reversed calls a reader in our records\' own words, a plain or template Status does not', () => {
+  const calls = (line) => callsFor(route(['docs/adr/0001-x.md'], [line], registry)).length;
+  for (const s of ['superseded by 0055', 'Superseded by 0099', 'accepted; Bars removed by 0068', 'accepted; its look is replaced by 0063', 'accepted; who reviews changed Dec 25']) assert.equal(calls(`- Status: ${s}`), 1, s);
+  for (const s of ['accepted', 'proposed | accepted | superseded by NNNN', 'accepted; unchanged since']) assert.equal(calls(`- Status: ${s}`), 0, s);
 });

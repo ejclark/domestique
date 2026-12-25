@@ -59,11 +59,12 @@ test('close appends one fixed row per finding, rerun-safe, plus the stream line 
     const rv = readFileSync(reviews, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     assert.deepEqual(rv.map((r) => [r.lens, r.sha, r.verdict, r.independent]), [['architect', 'abc1234', 'changes', true], ['systems', 'abc1234', 'pass', true], ['data', 'abc1234', 'pass', false]], 'a fresh read and an old brief\'s self-walk are told apart');
     assert.deepEqual(rv.map((r) => r.raised), [['F-1'], [], []]);
+    assert.throws(() => close({ ...f, read: 'architect:pass', dry: true }, now), /F-1: no lens in --read asked/, 'an id is never dropped without a word');
     assert.throws(() => close({ ...f, read: 'architect' }, now), /architect:pass or architect:changes/, 'a reader who wanted changes is never logged as a pass by default');
     assert.ok(out.some((l) => /appended 2 fixed row/.test(l)));
     close({ ...f, walked: undefined }, now);
     assert.equal(readFileSync(f.reviews, 'utf8').trim().split('\n').length, 3, 'the same read closed out twice is one row');
-    close({ ...f, read: undefined, walked: undefined }, now);
+    close({ ...f, read: undefined, raised: undefined, walked: undefined }, now);
     assert.equal(readFileSync(ledger, 'utf8').trim().split('\n').length, 3, 'a rerun adds no duplicate rows');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

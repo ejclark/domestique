@@ -56,8 +56,8 @@ function git(args) {
 /** Lenses for the commits base..sha, or null when git can't read them. */
 function lensesFor(sha, base) {
   try {
-    const files = git(['diff', '--name-only', base, sha]).split('\n').filter(Boolean);
-    const created = git(['diff', '--name-only', '--diff-filter=A', base, sha]).split('\n').filter(Boolean);
+    const files = git(['diff', '--no-renames', '--name-only', base, sha]).split('\n').filter(Boolean);
+    const created = git(['diff', '--no-renames', '--name-only', '--diff-filter=A', base, sha]).split('\n').filter(Boolean);
     const added = git(['diff', '-U0', base, sha]).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
     return route(files, added, loadLenses(), [...created, ...newFolders(created, base)]);
   } catch { return null; }
@@ -88,7 +88,8 @@ export function close(f, now = new Date()) {
     throw new Error(stop);
   }
   const stream = typeof f.stream === 'string' ? f.stream : 'kit';
-  const rows = fixedRows(ids, sha, jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : ''), note, now);
+  const known = jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : '');
+  const rows = fixedRows(ids, sha, known, note, now);
   const line = logLine({ sha, phase: typeof f.phase === 'string' ? f.phase : undefined, skills: typeof f.skills === 'string' ? f.skills : undefined, what: note || (ids.length ? `${ids.join(', ')} fixed` : 'pushed') }, now);
   const registry = loadLenses();
   // --walked is the old flag, for briefs written before Dec 25: the builder's own look, logged as such.
@@ -96,10 +97,17 @@ export function close(f, now = new Date()) {
     ...list(f.read).map((x) => {
       const [log, verdict] = x.split(':');
       if (!verdict) throw new Error(`--read ${log}: say what the reader said, ${log}:pass or ${log}:changes`);
-      return reviewRow({ log, sha, verdict, independent: true, raised: verdict === 'changes' ? f.raised : undefined }, registry, now);
+      return reviewRow({ log, sha, verdict, independent: true }, registry, now);
     }),
     ...list(f.walked).map((log) => reviewRow({ log, sha, verdict: typeof f.verdict === 'string' ? f.verdict : 'pass' }, registry, now)),
   ];
+  // Each id under the one lens that raised it (the finding's `reviewer`), else the first that asked for changes: never counted twice.
+  for (const id of list(f.raised)) {
+    const sent = walked.filter((r) => r.verdict === 'changes');
+    const to = sent.find((r) => r.lens === known.findLast((k) => k.id === id && k.reviewer)?.reviewer) ?? sent[0];
+    if (!to) throw new Error(`--raised ${id}: no lens in --read asked for changes, so say which one did`);
+    to.raised.push(id);
+  }
   // Read already, and logged here or by reviewers.mjs --log: not asked for again, and a rerun adds no second row.
   const before = jsonl(existsSync(reviews) ? readFileSync(reviews, 'utf8') : '').filter((r) => r.sha && r.independent && (sha.startsWith(r.sha) || r.sha.startsWith(sha)));
   const fresh = walked.filter((r) => !(r.independent && before.some((b) => b.lens === r.lens && b.verdict === r.verdict)));

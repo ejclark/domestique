@@ -101,9 +101,9 @@ export const newFolders = (created, base) => [...new Set(created.filter((f) => f
 /** Changed files and added lines on this branch since base, plus uncommitted and untracked work. */
 export function diffOf(base = 'origin/main') {
   const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean);
-  const names = [git(['diff', '--name-only', `${base}...HEAD`]), git(['diff', '--name-only', 'HEAD']), ...untracked].join('\n');
+  const names = [git(['diff', '--no-renames', '--name-only', `${base}...HEAD`]), git(['diff', '--no-renames', '--name-only', 'HEAD']), ...untracked].join('\n');
   const files = [...new Set(names.split('\n').map((s) => s.trim()).filter(Boolean))];
-  const created = [...new Set([...git(['diff', '--name-only', '--diff-filter=A', `${base}...HEAD`]).split('\n'), ...git(['diff', '--name-only', '--diff-filter=A', '--cached']).split('\n'), ...untracked].map((s) => s.trim()).filter(Boolean))];
+  const created = [...new Set([...git(['diff', '--no-renames', '--name-only', '--diff-filter=A', `${base}...HEAD`]).split('\n'), ...git(['diff', '--no-renames', '--name-only', '--diff-filter=A', '--cached']).split('\n'), ...untracked].map((s) => s.trim()).filter(Boolean))];
   const patch = git(['diff', '-U0', `${base}...HEAD`]) + git(['diff', '-U0', 'HEAD']);
   const added = patch.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
   // New files have no diff yet: their whole text is added (small text files only).
@@ -130,6 +130,7 @@ function main(argv) {
   const routed = route(files, added, registry, created);
   if (f.json) return console.log(JSON.stringify({ files, readerNeeded: callsFor(routed).length > 0, calledForBy: callsFor(routed), lenses: routed }, null, 2));
   console.log(text(routed));
+  if (f.files) console.log('(by path only: a reversed decision, stored data or a new address inside these files is not looked for)');
   if (f.show) {
     const md = readFileSync(new URL('lenses.md', DIR), 'utf8');
     for (const r of routed) console.log(`\n${section(md, r.id)}`);
