@@ -1,0 +1,36 @@
+# 0079 The lifter is drawn in ink, on the same joints, behind one switch
+
+- Status: accepted, in draft; a real phone's drawing time is still owed
+- Date: 2026-12-24
+- Structural: who draws the body, and how a look is changed
+
+## Context
+The owner asked for more character in the lifting figure and more detail in the body, was torn on realism, and left the choice to the
+evidence. A still of the flat figure also hid things a lifter needs: how the hand holds the weight, which way it is moving, and,
+from the side, where the feet and knees go. The joints, paths and weights had just been fixed (ADR 0073), so a look must not touch them.
+
+## Options
+- **Ink on the solved joints** (chosen): one curl, blind readers, 14 questions: today's figure 7, ink 13, ink with the hand close-up 14.
+- **A realistic body**: 12, and no reader could tell up from down. It carries skin, hair and clothes choices for everyone and dims the lit muscle.
+- **Today's figure with a better body and hands**: 7. Calm, and no clearer.
+- **Pictures or video**: a download, and a second set of joints that can disagree with the first.
+
+## Decision
+- **`look.js`** holds the switch, `LOOK`: `'ink'` or `'flat'`. `figure.js` keeps the look being worn (`wear`, `worn`) and asks it to draw the
+  body, the muscles and the weights. Cards, sets and the way in all follow, because they draw through the same calls.
+- **A look only paints.** `anatomy.js` puts outlines round the solved joints. A test holds every joint inside its part and every weight where the plain look hangs it.
+- **What moves means something, or stays still.** The stroke is where the weight just was; the headband's ends follow the head; both are gone at rest.
+  The mark at the height to reach, and the dot on the part that must reach it, turn lime when it does.
+- **Before the set only:** the hand big (`grips.js` says which grip), and for squats and hinges a still from the front (`ink-stance.js`).
+- **A lift is looked at from where its hard part shows.** A press opens its elbows toward the viewer, and a side view has nowhere to put
+  "out": the bench read as tucked, weights over the stomach, and the owner saw it where no check had. `figure.js` now solves that arm in
+  depth, `solid.js` is a small camera with round shapes, and `angled.js` draws the bench from the feet, a little above, from the same joints.
+  Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
+- The headband is the Strength line's own raspberry, never a status color.
+
+## Consequences
+- A new lift needs one line in `grips.js`, or a test fails. A new look is one file with the same hooks.
+- A frame is about 20 kB of drawing against 5. In a real browser slowed four times it takes 5.8 ms (95% under 7.9) against 2.5, of the
+  33 ms there are, and no frame was late (GitHub's machine, Dec 25 03:34 UTC). `node tools/strength/draw-speed.mjs` times it again.
+- Readers were models, one a round: a filter, not proof. A squat's direction still leans on the headband alone, and a reader missed it on the way up.
+- Tests that read the plain figure's own shapes put the plain look on first.

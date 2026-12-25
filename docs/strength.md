@@ -28,9 +28,9 @@ floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
 Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
 
 ## The program
-- **Days a week** is a setting: 3 full-body days (default, about 36 min each
-  with supersets), 2 full-body days (about 44 min), or 4 days upper/lower
-  (27 to 41 min). Answering "how many days" only changes the setting.
+- **Days a week** is a setting: 3 full-body days (a new phone's start, about 37 to
+  41 min each with supersets), 2 full-body days (45 to 49 min), or 4 short days
+  upper/lower (30 to 34 min; below). Answering "how many days" only changes the setting.
 - **Each day**: antagonist supersets, main lifts first (e.g. Day A: rear-foot-
   elevated split squat with one-arm row; dumbbell bench with EZ-bar RDL; leg
   extension with EZ-bar curl; lateral raise with band pull-apart). Sets x rep
@@ -43,9 +43,20 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   thrust (the bar loads to about 195 lb), leg extension, single-leg RDL,
   reverse lunges.
 - **Variety**: main lifts stay; one accessory per muscle swaps every 5 weeks
-  (curl ↔ incline curl, hammer ↔ reverse or preacher curl, lateral ↔
+  (EZ-bar curl ↔ incline curl, hammer ↔ dumbbell curl or preacher curl, lateral ↔
   lean-away raise, skull crusher ↔ close-grip press, triceps extension ↔
   kickback, face pull ↔ rear-delt fly).
+- **Four short days** (`u4a` to `l4b`, ADR 0074): chest and arms first (10 to 12 hard sets a week each), back 8, side and rear
+  shoulders 6 each (9 for the side with one bonus), quads 9, hamstrings 11, glutes 16, calves 5, core 3. A pair never moves the
+  bench: flat on Upper 1 and Lower 2, the leg attachment on Lower 1 only, two changes on Upper 2. Curls and rows are palms up or facing.
+- **The week keeps a calendar** (`week-plan.js`, four days only): upper Monday and Thursday, legs Tuesday and Friday. Miss one
+  and the week slides in order, one workout a day; what no longer fits is let go and Monday starts over. The start screen shows the
+  week as seven cells, asks once what got in the way, and answers; the same reason twice in four weeks gets an answer about the cause.
+  With nothing due it says so, and Start becomes "Start ... early".
+- **The first two weeks are lighter** (`build-up.js`, four days only): fewer sets, fewest for the arms, all of them from week 3; again after
+  two weeks away. Counted from workouts done. The switch is in Plan settings. ADR 0074.
+- **Bonus** (`BONUS`, `strength.html?day=bonus`): dead bug, lateral raise, reverse crunch, calf raise, about 14 min, no bench. Offered
+  on a day with no workout; never next, never missed.
 - **Easy day** (`EASY`, `strength.html?day=easy`): five light lifts, 13 sets, one at a time, about 32 min, mostly chest and
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
@@ -53,6 +64,9 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
 - **Energy** after a workout (`energy-ui.js`): one tap, 1 (drained) to 5 (charged), or none; the workout is saved before it
   shows. Our own scale, for comparing with yourself. It and the tape readings live in a value of their own on this phone
   (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed in.
+- **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
+  the plan (`LINE`), each main lift's first best set against its latest, tape typed in, energy, and hard sets for chest and
+  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
@@ -94,8 +108,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   allows) the step up, each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
   the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
 - **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
-- **The push** (`drill.js`): short lines at the start, go, last set, rest, 10 seconds, too long and finish. Upbeat and direct.
-  It stops for the day once something hurts, and never argues with a lift being dropped. Our own words, nobody's catchphrases.
+- **No filler**: every spoken line is a fact or an instruction for the next thing to do, or it isn't said (first dry run, Dec 24, 2026; it had been a push, `drill.js`).
 
 ### The gym buddy (ADR 0038)
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
@@ -112,11 +125,19 @@ rest once there's breath. Talk over it any time.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
 
+### Knowing the limits (ADR 0081)
+- **A big step is named before it is taken**, whichever way the weight comes in: "40 is a big jump from 20. Take 22.5, or say 40 anyway."
+  It is measured from what they have lifted or told us, never from our own starting guess: then their word is the start.
+  The rule is `limits.js`, the question `limits-live.js`, its box `ask-ui.js`. `THEIR_CALL` is the one switch between warning and holding.
+- **Two easy sets** of calves or core, offered once a workout after the weight is settled, are the only sets the app adds.
+- **"Anything hurting?"** after Start (`hurt-ask.js`, `hurt.js`): the day changes to fit. The answer stays on the phone.
+- The days it must speak up on, and the ordinary ones it must stay quiet on: `test/strength/limits-cases.js`.
+
 ### The body map (ADR 0045)
 A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
 from the program (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
 the week's plan. The area at 60% or less of the best-served area's share is lit first; an even week lights nothing. A
-picked area is not a program day, so "next up" stays. One area at a time, five areas, no core lift yet, rides not counted.
+picked area is not a program day, so "next up" stays. One area at a time, six areas (the core says "extra" where the week gives it nothing), rides not counted.
 
 ### Reps from the watch (ADR 0042)
 Garmin counts, the buddy names the lift. "Start Strength on your watch." comes first; after the last set, "Stop and save
@@ -140,7 +161,7 @@ Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
 next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
-`next-load.js`, `drill.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`next-load.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may

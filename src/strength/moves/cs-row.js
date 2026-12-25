@@ -35,6 +35,7 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
+  bench: 'Bench: back pad to the 3rd notch up from flat, seat flat.',
   setup: 'Back pad on the 3rd notch up from flat (45°), seat flat, dumbbells on the floor. Chest down, head clear; lift one at a time.',
   depth: 'elbows back past your ribs, chest still on the pad',
   up: 'pull both elbows back past your ribs and squeeze your shoulder blades together.',

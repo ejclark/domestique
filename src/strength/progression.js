@@ -8,8 +8,9 @@
  *
  * Reps in reserve (RIR) are a noisy guess (rir-accuracy: off by about one,
  * usually stopping early), so a missing answer doesn't block a raise; only
+ * where the lifter chose how close they go, no word means they stopped there: `aim` on the set, never an answer they gave;
  * a set reported below the planned RIR (closer to failure than planned)
- * holds the weight. Never more than one step at a time.
+ * holds the weight, except a last set that ended with 1 left. Never more than one step at a time.
  *
  * The ceiling, never silent: at the heaviest weight (52.5 lb dumbbells, a
  * full EZ bar) or on a bodyweight or band lift, the lift climbs a ladder,
@@ -24,6 +25,7 @@
  * Bands climb medium band → heavy → both before the ladder.
  */
 import { EXERCISES, RIR_FLOOR, nextWeight, startFor } from './library.js';
+import { areasOf, hardAreas } from './limits.js';
 
 /** The top of a widened rep range, and the most sets the ladder adds to. */
 export const CEILING = { high: 20, maxSets: 5 };
@@ -41,16 +43,17 @@ export function ceilingStage(item, ex) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
-  const [rirLow] = RIR_FLOOR[ex.kind];
+  const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
-  const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
-  const fewest = Math.min(...sets.map((s) => s.reps));
+  // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others
+  const tooClose = sets.some((s, k) => s.rir != null && s.rir < (k === sets.length - 1 ? Math.min(1, rirLow) : rirLow));
+  const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   // a starting guess that left 4 or more in the tank on every set was too light: that is what the guess is for
@@ -69,12 +72,19 @@ export function nextTime(item, sets, kit) {
 }
 
 /**
- * Next time for every lift in a workout, from a session log.
+ * Next time for every lift in a workout, from a session log. After a day an area was pushed to the end twice, its lifts
+ * keep their weight next time; a lift made lighter today because something hurt keeps the numbers it had.
  * @param {{items: object[]}} workout
  * @param {{kind: string, ex: string, reps: number, weight: number, rir: number|null}[]} log
  */
 export function nextForWorkout(workout, log, kit) {
-  return workout.items.map((it) => ({ ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) }));
+  const hard = hardAreas(log);
+  return workout.items.map((it) => {
+    const n = { ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) };
+    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: 'light', weight: it.weight, reps: it.reps, from: n.from };
+    const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
+    return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
+  });
 }
 
 /**

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setLine, targetText, rirText, clock, speechFor, nextText, finishLine, weightText } from '../../src/strength/words.js';
+import { setLine, targetText, rirText, clock, speechFor, nextText, finishLine, weightText, gearStep } from '../../src/strength/words.js';
 
 const step = { kind: 'work', name: 'Curl', load: 'each', set: 2, of: 3, reps: 8, weight: 25, rir: [0, 1] };
 
@@ -32,7 +32,7 @@ test('rest clock', () => {
 test('every session event the page plays has a line or a sound', () => {
   const next = { ...step, set: 3, name: 'Curl' };
   assert.equal(speechFor({ type: 'heads-up', sec: 10, next }).say, '10 seconds. Next: Curl, Set 3 of 3, 8 reps at 25 pounds.');
-  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds. How many reps were left in the tank?');
+  assert.equal(speechFor({ type: 'rest-start', sec: 90, ask: true, next, move: false }).say, 'Rest 90 seconds.');
   assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
   assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
@@ -45,7 +45,7 @@ test('every session event the page plays has a line or a sound', () => {
 test('P-41: every set start says how close to stop, not only the first (Go plus the reps-left aim)', () => {
   assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go. Stop while you could still do 1 to 3 more good reps.');
   assert.equal(speechFor({ type: 'go', step }).say, 'Go. Go close: 0 to 1 reps left in the tank.');
-  assert.equal(speechFor({ type: 'go', step: { kind: 'warmup' } }).say, 'Go. Easy: stop well short.');
+  assert.equal(speechFor({ type: 'go', step: { kind: 'warmup', reps: 10 } }).say, 'Go. All 10, and they should feel easy.');
 });
 
 test('next-time words for up, hold and maxed lifts', () => {
@@ -135,4 +135,18 @@ test('round 10: the start line carries the plan\'s sets and reps; EZ plates stil
   assert.equal(ez, 'Start: 30 lb total · 3 × 10-12 (20 lb bar + 5 each side)');
   assert.deepEqual(splitStart(ez), { total: 'Start: 30 lb total', reps: '3 × 10-12', plates: '20 lb bar + 5 each side' });
   assert.deepEqual(splitStart('Start: 15 lb each hand · 3 × 8-12 each side'), { total: 'Start: 15 lb each hand', reps: '3 × 8-12 each side' });
+});
+
+test('Q: "8 becomes 20 and only a number moves." Every change of weight or gear is a step for the hands, true to what is in them', () => {
+  const kit = { dumbbells: true, lightdb: true, ezBar: 20 };
+  const each = (weight) => ({ ex: 'db-bench', load: 'each', weight });
+  const one = (weight) => ({ ex: 'row', load: 'one', weight });
+  assert.equal(gearStep(null, each(8), kit), 'Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(8), each(20), kit), 'Put the 8s down. Dial both dumbbells to 20 lb.');
+  assert.equal(gearStep(each(20), each(20), kit), '');
+  assert.equal(gearStep(each(20), one(15), kit), 'Put both back in their cradles. Dial one dumbbell to 15 lb.');
+  assert.equal(gearStep(one(15), each(15), kit), 'Get the second dumbbell and dial it to 15 lb too.', 'the other one still says 20');
+  assert.equal(gearStep(each(15), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(8), { load: 'body', weight: 0 }, kit), 'Put the 8s down.');
+  assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, kit), /^Put both back in their cradles\. Load the bar: 20 lb empty bar \+ 10 each side\.$/);
 });

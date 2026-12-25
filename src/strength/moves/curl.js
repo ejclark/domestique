@@ -4,8 +4,7 @@
  * feet, then squat down, back flat, to pick them up (figure-g4.js) and
  * stand tall; the rep starts at the
  * bottom, arms straight; the elbows stay at the ribs and the forearms do
- * the moving, up until they are nearly upright (r4: the words say what the
- * top drawing shows); the Finish card sets them down the same way. The
+ * the moving, up until the dumbbells are near the front of the shoulders; the Finish card sets them down the same way. The
  * dumbbell shows end-on (its handle points at you). Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
@@ -14,8 +13,8 @@ import { arrow } from '../figure.js';
 import { biceps, dbInHand, PALMS_UP, standSide, gripInset, curlHand, dbFlat } from '../figure-arms.js';
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
-const bottom = standSide(curlHand(84, { upperDeg: 0 }));
-const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [3, -1] }); // r9: the far hand a touch out so its elbow stays inside 150°
+const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
+const top = standSide(curlHand(-48, { upperDeg: 0 }), { farOff: [-1, 0] }); // elbow bent 138°: about as far as a man's elbow folds
 const pick = dbFloorPick(); // r7: off the floor, squatting, as its own step
 const onFloor = (card) => card === 'setup' || card === 'finish';
 const lime = (j) => biceps(j);
@@ -26,9 +25,10 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Knees bent, back flat on the way down; palms forward.',
-  depth: 'curl until your forearms are nearly upright, elbows at your sides',
-  up: 'curl both arms together until your forearms are nearly upright. Elbows at your sides, body still.',
+  grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
+  setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
+  depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
+  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
@@ -37,6 +37,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => [],
+  fixedKit: () => floorDbs(),
   hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: dbInHand(j, 'near', { yaw: PALMS_UP }), far: dbInHand(j, 'far', { yaw: PALMS_UP }) }),
   cards: {
     setup: {
@@ -50,7 +51,7 @@ export default {
         },
         {
           pose: pick,
-          say: 'Squat down to pick them up, stand tall',
+          say: 'Squat down, palms facing your legs. Stand tall, then turn your palms forward',
           cues: [
             { word: 'Back flat', part: 'back', at: [112, 50] },
             { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
@@ -81,7 +82,7 @@ export default {
       extra: lime,
     },
     down: {
-      pose: standSide(curlHand(22, { upperDeg: 0 })),
+      pose: standSide(curlHand(22, { upperDeg: 0 }), { farOff: [-2, 0] }),
       ghost: 'top',
       cues: [
         { word: 'Slow, all\nthe way', part: 'hands', at: [128, 140] },

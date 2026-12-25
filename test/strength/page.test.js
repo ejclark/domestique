@@ -6,9 +6,11 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY } from '../../src/strength/store.js';
-import { html, byId, extra, storage } from './page-dom.js';
+import { html, byId, extra, startWell, storage } from './page-dom.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
+const SKEY = 'domestique:strength:v2';
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;
@@ -28,23 +30,25 @@ test('the first screen is today: header, Start, This week and Plan settings rows
 
 test('the program screen: Day A today, header with minutes, first lift then Start, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
-  assert.equal(text('today-title'), 'Today · Day A · about 36 min');
+  assert.equal(text('today-title'), 'Today · Day A · about 51 min');
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets · supersets');
-  assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
+  assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   assert.equal($('lead').childElementCount, 1, 'one big card before Start');
   assert.match(text('lead'), /Split squat3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: stop each set while you could still do 2 to 3 more good reps/);
   assert.equal($('plan').childElementCount, 4, 'the rest of pair 1, then three pairs');
-  assert.match(text('plan'), /1\. Superset, continued · rest 15 s between, 75 s after each pair(Picture coming)?1BOne-arm dumbbell row/);
+  assert.match(text('plan'), /1\. Superset, continued · rest 25 s between, 75 s after each pair(Picture coming)?1BOne-arm dumbbell row/);
   assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
   assert.match(text('week-sub'), /Day A next/);
   assert.match(text('settings-sub'), /3 days · Build · supersets/);
   assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
   assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent, '3 days, full body');
-  assert.equal($('week').childElementCount, 4, 'three days and the easy one');
+  assert.equal($('week').childElementCount, 5, 'three days, the easy one and the bonus');
+  assert.equal($('strip').hidden, true, 'no calendar on three days');
+  assert.equal($('week-note').hidden, true);
   assert.equal($('superset').checked, true);
   assert.equal($('rules').childElementCount, 3);
   assert.match(text('weekly'), /quads 14/);
@@ -158,8 +162,9 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
 
 test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () => {
   find($('days'), '4 days').click();
-  assert.equal($('week').childElementCount, 5, 'the four, and the easy day after them');
-  assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day/);
+  assert.equal($('week').childElementCount, 6, 'the four, then the easy day and the bonus');
+  assert.equal($('strip').childElementCount, 7, 'the week at a glance');
+  assert.match(text('week'), /Upper 1.*Lower 1.*Upper 2.*Lower 2.*Any day.*Easy day.*Spare day.*Bonus/);
   assert.match(text('today-title'), /Upper 1/);
   find($('days'), '3 days').click();
 });
@@ -183,7 +188,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
   assert.equal($('done').hidden, false);
   advance(2750);
   assert.equal($('rest').hidden, false);
-  assert.match(text('next'), /Next: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
+  assert.match(text('next'), /New lift: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
   advance(50000);
   assert.equal($('summary').hidden, false, 'summary shown');
   assert.match(text('sum-up'), /1 of 2 lifts go up next time/);
@@ -195,20 +200,19 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
 });
 
 test('a real workout: Done starts the rest, one tap logs reps in reserve, weight − moves to the real setting below', () => {
-  $('start').click();
+  startWell(mock);
   advance(2750);
   assert.equal(text('exercise'), 'Split squat');
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
   assert.match($('demo-fig').innerHTML, /<svg /);
   $('done').click(); // warm-up 1
   $('skip').click(); // a double tap lands on the next screen: ignored
   assert.equal(text('exercise'), '', 'still resting');
   advance(750);
-  assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
+  assert.equal($('stage').hidden, false, 'the lift he rests for, moving');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand');
-  assert.equal($('next-pics').hidden, false, 'so there is room for what comes next in pictures');
+  assert.equal(text('next'), 'Same lift: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.Knee just above the floor');
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2
@@ -216,12 +220,12 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   assert.equal(text('exercise'), '', 'still resting');
   advance(750);
   $('undo').click();
-  assert.equal(text('label'), 'Go · Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
+  assert.match(text('label'), /^Warm-up 2 of 2/, 'a Done by mistake is one tap to take back');
   advance(750);
   $('done').click();
   advance(750);
   $('skip').click();
-  assert.equal(text('label'), 'Go · Set 1 of 3 · superset A');
+  assert.match(text('label'), /^Set 1 of 3 · start in \d+$/);
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /^Starting guess\. After this set you can go lighter or heavier\.$/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
@@ -229,26 +233,25 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   $('done').click();
   assert.equal($('rest').hidden, false);
-  assert.equal(text('clock'), '0:15');
-  assert.equal($('ask').hidden, false);
+  assert.equal(text('clock'), '0:25');
+  assert.equal($('ask').hidden, false, 'the weight is a guess: its first set is asked about');
   assert.match(text('logged'), /Logged Split squat: 10 reps × 10 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
   assert.match(text('logged'), /11 reps × 8 lb each hand/);
   assert.deepEqual([text('log-reps'), text('log-weight'), text('log-unit')], ['11', '8', 'lb'], 'the numbers between the buttons follow');
-  assert.equal($('next-pics').hidden, true, 'the check-in has the room');
   assert.equal($('rir-row').children.some((b) => b.dataset.aim), false, 'the aim is not marked where it asks: it would lead the answer');
   find($('rir-row'), '2').click();
   assert.equal($('ask').hidden, true);
   assert.equal($('load-pick').hidden, false, 'logged: the next weight down and up, with the reps to shoot for');
-  advance(15250);
+  advance(25250);
   assert.equal(text('exercise'), 'One-arm dumbbell row');
 });
 
 test('Finish saves the session by day and moves the logged lift on; after 1 set of 22 the day is still to do', () => {
   $('finish').click();
   assert.equal($('summary').hidden, true, 'one tap only asks');
-  assert.equal(text('finish'), 'Tap again to finish');
+  assert.equal(text('finish'), 'Tap again to end');
   $('finish').click();
   assert.equal($('summary').hidden, false);
   const saved = JSON.parse(storage.get(KEY));

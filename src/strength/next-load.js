@@ -27,14 +27,14 @@ export function repsAt(row, to) {
   if (row.rir == null || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
   const most = Math.min(row.reps + row.rir, 30); // the equation runs out at 37
   const there = 37 - ((37 - most) * to) / row.weight;
-  return Math.max(1, Math.min(MOST, Math.floor(there + 1e-9) - RIR[ex.kind][0]));
+  return Math.max(1, Math.min(MOST, Math.floor(there + 1e-9) - (row.aim ?? RIR[ex.kind])[0]));
 }
 
 const later = (session, ex) => session.steps.slice(session.i + 1).find((s) => s.ex === ex && s.kind === 'work') ?? null;
 
 /**
  * The weights to choose from before this lift's next set, lightest first: a step down, the one just lifted, a step up
- * where the program allows it.
+ * where the program allows it, or would only wait: tapping that one asks first (limits-live.js).
  * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
  * @returns {{weight: number, reps: number, on: boolean, way: 'down'|'same'|'up'}[]} [] when there is nothing to choose
  */
@@ -42,7 +42,8 @@ export function nextLoads(session, row, kit) {
   if (!row || row.kind !== 'work' || row.rir == null || ['body', 'band'].includes(row.load)) return [];
   const plan = later(session, row.ex);
   if (!plan) return [];
-  const up = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low).to; // on a starting guess the step up is there every set: theirs to tap
+  const may = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low);
+  const up = may.to ?? (may.code === 'day' ? may.could : null); // on a starting guess the step up is there every set: theirs to tap
   const weights = new Set([lighterTo(session, row, kit), row.weight, up, plan.weight].filter((w) => w != null));
   if (weights.size < 2) return [];
   return [...weights].sort((a, b) => a - b).map((weight) => ({
@@ -74,7 +75,7 @@ export function takeLoad(session, row, weight) {
  * they picked themselves for the next set is theirs: only its reps follow.
  */
 export function followSet(session, row, kit) {
-  if (!row || row.kind !== 'work' || row.rir == null) return;
+  if (!row || row.kind !== 'work' || (row.rir == null && !(row.aim && missedLow(session, row)))) return;
   const plan = later(session, row.ex);
   if (plan && session.chosen === row.ex) return takeLoad(session, row, plan.weight);
   const down = missedLow(session, row) ? lighterTo(session, row, kit) : null;
