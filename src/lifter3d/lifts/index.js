@@ -19,7 +19,9 @@
  *   sourced, ours   what a source says and what is our own judgment, in short lines
  */
 export const LIFTS = {};
-const FILES = ['curl'];
+const FILES = [
+  'band-pull-apart', 'band-row', 'bodyweight-squat', 'calf-raise-bw', 'calf-raise', 'close-press', 'cs-row', 'curl', 'db-hip-thrust', 'dead-bug', 'ez-curl', 'ez-rdl', 'ez-row', 'face-pull', 'floor-press', 'goblet-squat', 'hammer-curl', 'incline-curl', 'incline-press', 'kickback', 'lateral-raise', 'leg-curl', 'leg-extension', 'ohp', 'rdl', 'rear-delt-fly', 'reverse-crunch', 'reverse-lunge', 'rfe-1half', 'rfe-split-squat', 'row', 'seated-ohp', 'sl-rdl', 'split-squat', 'triceps',
+];
 /** Load every lift's file. */
 export async function loadLifts(ids = FILES) { for (const id of ids) LIFTS[id] ??= (await import(`./${id}.js`)).default; return LIFTS; }
 export { FILES };
