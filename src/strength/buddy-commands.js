@@ -259,11 +259,12 @@ export const commands = {
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true), this.bench());
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
-      this.usually = { ...this.usually, ...told };
-      this.check.onUsual(this.usually);
+      this.usual = { ...this.usual, ...told };
+      this.usualAt = this.now();
+      this.check.onUsual(this.usual);
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(this.usually)} ${first()}`);
+      this.reply(`${W.toldLine(this.usual)} ${first()}`);
       this.noKey();
       return true;
     }

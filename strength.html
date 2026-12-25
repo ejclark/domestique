@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="limits.css">
+  <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
@@ -272,11 +273,10 @@
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><p id="tech-clock" class="st-tech-clock" hidden>Rest <b id="tech-left"></b></p><button id="tech-close" class="st-ghost" type="button">Close</button></div>
       <p id="tech-meta" class="st-sub"></p>
       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
-      <h2>In words</h2>
-      <ol id="tech-steps" class="st-tech-steps"></ol>
+      <p id="tech-steps" class="st-tech-side"></p>
       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>

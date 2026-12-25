@@ -20,7 +20,7 @@ test('No is one tap: the day is as planned, and the no is kept so it breaks a ru
   const storage = memoryStorage();
   let over = null;
   const h = ask({ storage, onClose: (o) => { over = o; } });
-  assert.deepEqual(h.view().options, [['no', 'No'], ['yes', 'Yes']]);
+  assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'the coach says "say no, or say where": both are on the screen');
   assert.equal(h.tap('no'), '');
   assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
   assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);
@@ -38,7 +38,10 @@ test('it hurts to move: the lifts that use it go, the ones it helps get lighter,
   assert.deepEqual(names(got), ['db-bench', 'row', 'lateral-raise']);
   assert.deepEqual([lb(got, 'db-bench'), lb(got, 'row'), lb(got, 'lateral-raise')], [17.5, 17.5, 5]);
   assert.ok(got.items[0].asIs && !got.items[2].asIs);
-  assert.equal(h.view().options[0][1], "Let's go");
+  const { title, options, news } = h.view();
+  assert.deepEqual([title, options.map((o) => o[1])], ['Anywhere else?', ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs']], 'the question that was asked');
+  assert.equal(news.title, 'Easier on your arms today');
+  assert.deepEqual(news.lifts.filter((l) => l.out).map((l) => l.name), ['Close-grip press', 'Hammer curl']);
 });
 
 test('only with weight: the same lifts, a step lighter', () => {
@@ -47,6 +50,34 @@ test('only with weight: the same lifts, a step lighter', () => {
   assert.deepEqual(names(h.workout), names(day('u4a')));
   assert.deepEqual(['close-press', 'hammer-curl', 'row'].map((ex) => lb(h.workout, ex)), [10, 10, 20], 'a lift it only helps keeps its weight and stays there');
   assert.ok(h.workout.items.filter((it) => it.asIs).length === 4);
+});
+
+test('what an answer did, lift by lift: from one weight to another, and no number where the weight is still a guess', () => {
+  const told = { ...day('u4a'), items: day('u4a').items.map((it) => ({ ...it, guess: it.ex === 'hammer-curl' })) };
+  const h = ask({ workout: told });
+  h.tap('arms');
+  assert.equal(h.tap('no'), 'Lighter for your arms: close-grip press and hammer curl. Anywhere else?');
+  const [press, curl] = h.view().news.lifts;
+  assert.deepEqual([press.name, press.to, press.from > press.to], ['Close-grip press', 10, true]);
+  assert.deepEqual(curl, { name: 'Hammer curl' });
+});
+
+test('a part named on the first screen skips a step, and one that was misheard can be taken back', () => {
+  const h = ask();
+  h.tap('legs');
+  assert.deepEqual([h.step, h.view().back], ['move', ['where', 'Not my legs']]);
+  assert.equal(h.tap('where'), 'Where does it hurt?');
+  h.tap('arms');
+  assert.deepEqual([h.area, h.hurts], ['arms', {}], 'nothing was kept of the wrong one');
+});
+
+test('every example the screen gives is one the coach understands', () => {
+  const at = { ask: [], where: ['yes'], move: ['my elbow'], more: ['my elbow', 'yes'] };
+  for (const [step, lines] of Object.entries(at)) {
+    const now = () => { const h = ask(); lines.forEach((l) => h.hear(l)); return h; };
+    assert.equal(now().step, step);
+    for (const line of now().view().say) { const h = now(); h.hear(line); assert.equal(h.asked, 0, `${step}: "${line}"`); assert.notEqual(h.step, step === 'more' ? 'more' : step, `${step}: "${line}"`); }
+  }
 });
 
 test('a second place adds to the first', () => {
@@ -67,7 +98,7 @@ test('two workouts running: that part rests without another question, and it say
   saveHurt(storage, T - 72 * HOUR, { arms: 'load' });
   const sessions = [{ at: T - 72 * HOUR + 60000 }];
   const h = ask({ storage, sessions });
-  assert.match(h.view().sub, /^Monday you said: arms\. Kept on this phone only\.$/);
+  assert.match(h.view().sub, /^Monday you said: arms\. Kept on this device only\.$/);
   h.tap('yes');
   const line = h.tap('arms');
   assert.match(line, /^Your arms hurt two workouts running, so they rest today\. Get them looked at\./);
@@ -98,7 +129,7 @@ test('all of the day uses it: nothing to start, and one way back', () => {
 test('said "sore or hurt" about a missed day this morning: it asks where, not whether', () => {
   const h = ask({ misses: [{ day: '2030-01-09', why: 'sore', at: T - HOUR }] });
   assert.equal(h.view().title, 'You said sore or hurt. Where?');
-  assert.deepEqual(h.view().options.at(-1), ['no', 'Just tired']);
+  assert.deepEqual(h.view().options[0], ['no', 'Just tired']);
   assert.equal(ask({ misses: [{ day: '2030-01-07', why: 'sore', at: T - 50 * HOUR }] }).view().title, 'Anything hurting, not just tired?');
 });
 
