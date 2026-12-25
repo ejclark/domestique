@@ -1,0 +1,42 @@
+# 0085 "Copied" means seen online, and what is only on this phone is said
+
+- Status: accepted (Eric, Dec 24, 2026, on a call: "just ship it"; live once every check is green)
+- Date: 2026-12-24
+- Structural: when a ride or lift counts as copied, and what the copying may do
+- Extends: ADR 0067 (a home online), 0065 (rows). Changes 0067's "asks what is new since 41?": it asks for the whole list
+
+## Context
+The phone kept a note of what it had sent and called that copied. It never asked the home. Made to happen on made-up rides: the home
+emptied, the page still said "Everything is copied", and nothing was ever sent again. One row the home turned down stopped every row
+behind it, for good, under "Will sync later". And only a saved ride asked the browser to protect what is stored; a lift never did.
+
+## Decision
+- **Every round looks first:** the home's list of what it holds (names and times, never what is in them), then sends what it lacks, looks
+  again, then fetches. A workout counts as copied only when it was on the list at this version. An emptied home, or one put back to an
+  older day, is filled again with nothing tapped.
+- **The look only adds.** It asks for lists and rows and puts rows; it has no way to delete, on either side. The home refuses an older copy
+  over a newer one. What a person discards still goes as ADR 0067 says, and of two versions the newer still wins (0065), but the
+  device that takes in a newer one keeps what it had beside it, as `before`: one back, never sent.
+- **Thrown away stays away.** The newest version this device ever sent or took in is noted apart (`had`), written as each row goes, and kept
+  when the home loses it: a wiped home or a second device's old copy can't bring back what left this phone a week after a discard.
+- **A save puts the tick in doubt** until the next look, also when the page closes right then (`unsure`).
+- **One bad row holds up nothing.** Turned down for what it is (too big): named, and tried again a day later or once it changes. The home
+  failing: tried soon, and three failures in a row end the round.
+- **It is said where it is asked:** the button at the door reads "2 only on this phone"; the page You names them by day. Signed out, the
+  page says that all of them are, before it offers the sign-in.
+- **A lift asks for protection as a ride does,** from one place (`protect` in `follow.js`), at any save. Chrome decides by itself. It stops
+  Chrome making room, not a person clearing the browser or losing the phone.
+
+## Options weighed
+- A look once a day: fewer requests, and up to a day of saying something untrue. The list is small: one row of text a workout.
+- Send everything again now and then: no list to compare, but megabytes, and still only a belief.
+- A sync library: merges edits nobody makes here (0065).
+
+## Consequences
+- The server doesn't change. Each round reads the whole list: at 1,000 workouts about six requests and 60 KB. Beyond that, a count or a
+  checksum from the server would do.
+- It checks that this version is there, not every byte of it. A damaged copy shows when a device fetches it: that one is stepped over.
+- A home put back to a day before a discard gets the discard again only from a device that still has the row (a week).
+- `test/home-check.test.js` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
+- A second reader who hadn't built it found five faults before it went out, among them a discarded ride that came back; each has its test.
+- Known: settings, kit and what is under way still live on this phone only.

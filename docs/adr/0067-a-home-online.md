@@ -3,6 +3,7 @@
 - Status: accepted to build (the owner, Dec 22, 2026); not live: that waits for his accounts and his word
 - Date: 2026-12-22
 - Structural: the first server of our own, a sign-in, a new page (`devices.html`), a new workflow
+- Changed by: ADR 0085 (it asks for the whole list, and copied means seen on it)
 - Extends: ADR 0008 (the site stays static, no dependencies), 0065 (the door and the rows this copies). Changes the reasoning of 0004 on Strava
 
 ## Context
