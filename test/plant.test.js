@@ -64,3 +64,11 @@ test('nobody lectures in the middle of a set', () => {
 test('each set of questions names its ways once', () => {
   for (const name of ['SCREEN', 'CLIP', 'PAGE', 'WORKOUT']) assert.equal(new Set(judge[name].map(([k]) => k)).size, judge[name].length, name);
 });
+
+test('one body, both sides alike: a longer torso, a longer arm, a raised hand and a bigger dumbbell are all found, and no lift of the app is blamed', async () => {
+  const { body } = await import('../tools/plant/check-body.mjs');
+  const { SCREEN } = await import('../tools/plant/faults-tonight.mjs');
+  const { frame, MOVES } = await import('../tools/plant/draw.mjs');
+  for (const lift of Object.keys(MOVES)) for (const t of [0, 0.5]) assert.deepEqual(body(lift, frame({ lift, t })), [], lift);
+  for (const f of SCREEN.filter((x) => /^(long-body|long-arms|far-hand)-[23]$/.test(x.id))) assert.ok(body('curl', frame(f.draw({ liftId: 'curl' }))).length, f.id);
+});

@@ -23,7 +23,7 @@ export const NEEDS = `(() => {
   const lum = (c) => { const m = (c.match(/[\\d.]+/g) ?? []).map(Number); if (/^color\\(srgb/.test(c)) m.forEach((x, i) => { if (i < 3) m[i] = x * 255; }); const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const behind = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (!/^(transparent|rgba\\(.*, 0\\))$/.test(c)) return c; } return 'rgb(4,10,22)'; };
   const fill = (e) => { const c = getComputedStyle(e); return e.closest('svg') ? c.fill : c.color; };
-  const contrast = (e) => { const [a, b] = [lum(fill(e)), lum(behind(e.closest('svg')?.parentElement ?? e))].sort((x, y) => y - x); return Math.round(10 * (a + 0.05) / (b + 0.05)) / 10; };
+  const contrast = (e) => { const [a, b] = [lum(fill(e)), lum(behind(e.closest('svg')?.parentElement ?? e))].sort((x, y) => y - x); let o = 1; for (let x = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return Math.round(10 * ((a - b) * o * o + b + 0.05) / (b + 0.05)) / 10; };
   const parts = []; // every piece of text a person can see, with its place, size and contrast
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -41,9 +41,12 @@ export const NEEDS = `(() => {
   const red = paints.filter(([c]) => { const [r, g, b] = (c.match(/[\\d.]+/g) ?? []).map(Number); return r > 200 && g < 110 && b < 110; }).reduce((n, [, a]) => n + a, 0) / (W * H);
   const work = paints.some(([c]) => { const [r, g, b] = (c.match(/[\\d.]+/g) ?? []).map(Number); return g > 180 && b < 110 && r < 230; });
   const loadText = text('.st-load-mark');
+  const heavies = (() => { const v = all('.st-load-pic').at(-1); return v ? [...v.querySelectorAll('text')].filter((t) => seen(t) && /^[\\d.]+$/.test(t.textContent.trim())).map((t) => ({ n: Number(t.textContent), left: t.getBoundingClientRect().left, high: t.getBoundingClientRect().height })).sort((x, y) => x.high - y.high) : []; })(); // the numbers in the weight's drawing, biggest last
+  const raw = (s) => document.querySelector(s)?.textContent.replace(/\\s+/g, ' ').trim() ?? ''; // also what only a screen reader gets: it says what is true
+  const truth = { next: Number((raw('.st-next-target').match(/× ([\\d.]+) ?lb/) ?? [])[1]) || null, change: /\\b(Dial|Change|Swap|Take|Load|Put)\\b.*\\d ?lb/.test(raw('.st-gear')), days: ['#today-title', '#today-meta', '#start'].map((s) => (raw(s).match(/Day [A-D]|Easy day/) ?? [])[0]).filter(Boolean) };
   const say = { name: text('#exercise'), target: text('#target'), label: text('#label'), next: text('#next'), nextName: text('.st-next-name'), clock: text('#clock'), left: text('.st-time'), tip: text('#grip') + ' ' + text('.st-pose-say') + ' ' + text('#steps') };
   for (const p of parts) { p.flash = Boolean(p.e.closest('.st-goflash')); p.key = Boolean(p.e.closest('#exercise, .st-next-name')); p.drawn = Boolean(p.e.closest('svg')); delete p.e; }
-  return { W, H, screen: live && seen(live) ? live.dataset.screen : 'page', count: live?.dataset.count ?? '', parts, buttons, drawings, red: Math.round(red * 1000) / 10, work, marks: { all: all('.st-mark').length, now: all('.st-mark[data-at=now]').length, done: all('.st-mark[data-at=done]').length }, load: all('.st-load-mark svg').length, loadText, base: lum(getComputedStyle(document.body).backgroundColor), turned: getComputedStyle(document.documentElement).filter,
+  return { heavies, truth, W, H, screen: live && seen(live) ? live.dataset.screen : 'page', count: live?.dataset.count ?? '', parts, buttons, drawings, red: Math.round(red * 1000) / 10, work, marks: { all: all('.st-mark').length, now: all('.st-mark[data-at=now]').length, done: all('.st-mark[data-at=done]').length }, load: all('.st-load-mark svg').length, loadText, base: lum(getComputedStyle(document.body).backgroundColor), turned: getComputedStyle(document.documentElement).filter,
     say };
 })()`;
 
@@ -67,10 +70,10 @@ export function missing(v) {
   for (const [k, why] of Object.entries(need)) if (!got[k]) add('needed and not there', `nothing shows ${why}`);
   // read from 3 metres: the needs only, not every caption
   for (const p of v.parts) {
-    const main = p.key || (p.in === 'target' && !p.drawn && /^\d+$|reps/.test(p.t));
+    const main = p.key || (['target', 'next'].includes(p.in) && !p.drawn && /^\d+(\+\d+)?$|reps/.test(p.t));
     if (!main) continue;
     if (p.contrast < 3) add('readable', `"${p.t}" is almost as dark as what is behind it (${p.contrast} to 1)`);
-    if (p.size < v.H * 0.033 && !/reps|arm|leg|side/.test(p.t)) add('readable', `"${p.t}" is only ${p.size} high`);
+    if (p.size < v.H * (/^\d/.test(p.t) && !/reps/.test(p.t) ? 0.06 : 0.033) && !/reps|arm|leg|side/.test(p.t)) add('readable', `"${p.t}" is only ${p.size} high`);
   }
   // nothing cut, nothing on top of something else
   for (const p of v.parts) if (p.box[2] > v.W + 4 || p.box[0] < -4 || (p.box[3] > v.H + 4 && p.box[1] < v.H - 6)) add('whole', `"${p.t.slice(0, 40)}" is cut off by the edge`);
@@ -96,9 +99,18 @@ export function missing(v) {
   if (v.marks.now > 1) add('can be true', `${v.marks.now} sets are lit as the current one`);
   for (const p of v.parts) if (NONSENSE.test(p.t)) add('words for people', `"${p.t.slice(0, 40)}"`);
   if (v.parts.some((p) => /\b(RIR|RPE|1RM|AMRAP|EMOM|\d-\d-\d-\d)\b/.test(p.t))) add('words for people', 'gym shorthand');
+  // the weight's own line: the big number is the one to take, and a change shows both
+  if (v.screen === 'rest' && v.heavies?.length && v.truth.next) {
+    if (v.heavies.at(-1).n !== v.truth.next) add('can be true', `the big weight says ${v.heavies.at(-1).n}, the next set is ${v.truth.next} lb`);
+    if (v.truth.change && v.heavies.length < 2) add('a change shows', 'the weight changes and the screen shows only one number');
+  }
+  // an arrow points to the side its button leads to
+  for (const p of v.parts) if (/^(‹|←)/.test(p.t) && p.box[0] > v.W * 0.6 || /(›|→)$/.test(p.t) && p.box[2] < v.W * 0.25 && p.in !== 'button') add('arrows', `"${p.t}" points away from its own side`);
+  if (new Set(v.truth?.days).size > 1) add('one day', `it names ${[...new Set(v.truth.days)].join(' and ')}`);
   // little to read while lifting
   const words = v.parts.filter((p) => p.in !== 'button').flatMap((p) => p.t.split(' ')).length;
-  if (v.screen === 'set' && words > 45) add('few words', `${words} words to read during a set`);
+  const most = v.screen === 'rest' ? 34 : v.screen === 'set' ? { follow: 12, watch: 12 }[v.count] ?? 45 : Infinity; // a dozen while lifting is settled; good rests hold 15 to 28
+  if (words > most) add('few words', `${words} words to read during a ${v.screen}, ${most} is the most`);
   // one color, one job
   if (v.red > 0.6) add('red is pain', `red covers ${v.red}% of the screen in the drawing`);
   if (v.screen === 'set' && v.count === 'follow' && fig && !v.work) add('the muscle lights up', 'no muscle is marked');

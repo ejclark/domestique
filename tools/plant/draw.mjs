@@ -24,6 +24,8 @@ export const { MOVES } = tech;
 export const { repPhase, repBox } = card;
 export const { PALETTE, SEG, FLOOR } = fig;
 
+/** How big a thing in a hand is drawn: the longest way across its points. */
+const size = (list) => { const p = (list ?? []).flatMap((q) => q.pts ?? [q.at, q.a, q.b].filter(Boolean)); if (!p.length) return 0; const thick = Math.max(0, ...list.map((q) => 2 * (q.r ?? 0) || (q.w ?? 0))); const span = (k) => Math.max(...p.map((x) => x[k])) - Math.min(...p.map((x) => x[k])); return Math.hypot(span(0), span(1)) + thick; };
 /** A copy of the joints, deep enough to bend. */
 const copy = (j) => ({ ...j, hip: [...j.hip], mid: j.mid && [...j.mid], shoulder: [...j.shoulder], head: [...j.head], near: { ...j.near }, far: { ...j.far } });
 
@@ -41,6 +43,7 @@ export function frame({ lift, t, sec = null, clock = sec, bend = null, prims = n
     const j = card.jointsOf(move, t);
     let list = card.scene(move, t, { mode: 'demo', sec, phase: null });
     if (prims) list = prims(list, j, t);
-    return { joints: j, inner: list.map(card.toSvg).join(''), svg: `<svg class="st-fig" viewBox="${box ?? card.repBox(base)}" xmlns="http://www.w3.org/2000/svg">${list.map(card.toSvg).join('')}</svg>` };
+    const h = move.hold?.(j, t) ?? {}, n = Math.min(h.near?.length ?? 0, h.far?.length ?? 0); // a side may hold more than the weight (a guide, a strap): compare what both have
+    return { joints: j, kit: { near: size(h.near?.slice(0, n)), far: size(h.far?.slice(0, n)) }, inner: list.map(card.toSvg).join(''), svg: `<svg class="st-fig" viewBox="${box ?? card.repBox(base)}" xmlns="http://www.w3.org/2000/svg">${list.map(card.toSvg).join('')}</svg>` };
   } finally { globalThis.plantBend = null; }
 }

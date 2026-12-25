@@ -41,6 +41,12 @@ Held-back kinds, one reading:
 - Clean pictures drew no more "stops" from the new questions than from the old.
 - A reader sees a lifter slide or jump at an eighth of the planted size (about 2 of 200 units); the joint check stops at a quarter.
 
+**Seven kinds from one evening** (`faults-tonight.mjs`, three strengths each): a change nobody shows, left and right that differ, a part out of
+proportion, the wrong day, an arrow against its place, a number that can't be read or seen from this side, too much at once. The judge's own
+questions caught 69 of 113 and one of 18 bodies out of proportion: a torso half again too long passes when nobody measures. Four questions that measure
+(`MEASURE`) made it 93; the free checks (`check-body.mjs`, the limits in `check-screen.mjs`) 101 alone and 110 with them, and 122 of 122 on a third
+set after one more round. Plants, checks and questions have one author, so that closes these kinds and says nothing about the next one.
+
 **Where planted and real disagree.** On 19 of the owner's real catches (an old version, rebuilt) the new screen questions found 3 and
 v4 found 5: his catches are seldom about what is missing or false. They are about too much, too long, too soon, and not knowing whether
 this is the old thing or a new one. So the planted score is no reason to swap a judge; it is a reason to add a question.
@@ -49,6 +55,8 @@ this is the old thing or a new one. So the planted score is no reason to swap a 
 ask of any workout, then answered them. The ones that found real faults became `WORKOUT`: eight ways, one reader, 125k tokens, 6 of the 19.
 Two of the six no reader had caught before: the answer that is gone before it is read, and the figure that says "work" while the words say "rest".
 The critics' pair (docs/critics.md) still finds more alone, 10 and 12; these go beside it. They were chosen on these 19, so the next fair test is catches nobody has read.
+
+**A tick for an empty page.** `draft.mjs` photographed pages before they had drawn and found no fault in the dark. It waits now, and nothing to read is a fault.
 
 **Limits.** One family of models reads, matches and wrote the faults. Batches of 12 may see less than one at a time; not measured. Two body faults
 (a forearm 1.6 times too long, a backward knee on a straight leg) could not be seen by people either, and were redrawn after the exam.

@@ -36,6 +36,7 @@ const TEXTS = `(() => {
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const e = n.parentElement, t = n.data.replace(/\\s+/g, ' ').trim();
     if (!t || /^(SCRIPT|STYLE|TITLE)$/i.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (e.closest('.sr-only') || (() => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).clipPath === 'inset(50%)') return true; })()) continue; // for screen readers only
     let o = 1; for (let x = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity) * (x.getAttribute?.('opacity') == null ? 1 : Number(getComputedStyle(x).opacity) < 1 ? 1 : Number(x.getAttribute('opacity')));
     if (o < 0.12) continue;
     const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
@@ -63,6 +64,36 @@ async function withLifts(file, lifts, n) {
   try { return await import(pathToFileURL(copy).href); } finally { rmSync(copy, { force: true }); }
 }
 
+/** Wait until words stand on the screen at full strength and stay put. A picture taken before that is empty, and an empty picture has no faults. */
+async function drawn(p, limit) {
+  const look = `(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!n.data.trim() || /^(SCRIPT|STYLE|TITLE)$/i.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      let o = 1; for (let x = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); if (o < 0.9) continue;
+      const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width > 3 && r.bottom > 0 && r.top < innerHeight) out.push([Math.round(r.left / 8), Math.round(r.top / 8)]); }
+    return out.length && !document.querySelector('.live-wait') ? JSON.stringify(out) : ''; })()`;
+  let before = '';
+  for (const end = Date.now() + limit; Date.now() < end;) {
+    const now = await p.evaluate(look);
+    if (now && now === before) return true;
+    before = now;
+    await new Promise((ok) => setTimeout(ok, limit > 5000 ? 400 : 60));
+  }
+  return !!before; // it never stands still, but it is there
+}
+
+/** The lifts of the day those frozen pages rehearse, with the names as long as they really are. */
+const LIFTS_OF_THE_DAY = ['Goblet squat', 'Chest-supported row (incline bench)', 'Dumbbell hip thrust (back on the bench)', 'Lying leg curl (bench attachment)', 'Incline dumbbell press'];
+
+/** A page of the real app frozen at a moment (quick-picks/tv, `window.liveSpec`), at other moments: early, late, the last seconds, another lift. */
+const moments = (html) => {
+  const m = html.match(/window\.liveSpec = (\{.*?\}); /);
+  if (!m) return [];
+  const spec = JSON.parse(m[1]), at = (more) => html.replace(m[0], () => `window.liveSpec = ${JSON.stringify({ ...spec, at: { ...spec.at, ...more } })}; `);
+  const others = [...new Set(LIFTS_OF_THE_DAY)].filter((l) => l !== spec.at.lift).map((lift, i) => [`lift-${i + 1}`, lift, { lift }]);
+  return [...spec.at.screen === 'rest' ? [['just-begun', 'the rest has just begun', { left: spec.at.restSec }], ['last-seconds', 'three seconds left', { left: 3 }]] : [], ...others]
+    .map(([id, what, more]) => ({ id, what, screen: spec.at.screen, html: at(more) }));
+};
+
 async function main(argv) {
   const opt = (f, d) => { const i = argv.indexOf(f); return i < 0 ? d : argv.splice(i, 2)[1]; };
   const out = resolve(opt('--out', '/tmp/draft')), lifts = opt('--lifts'), fn = opt('--fn', 'A'), t = Number(opt('--t', 12));
@@ -77,6 +108,7 @@ async function main(argv) {
   for (const f of argv) {
     const html = readFileSync(resolve(f), 'utf8'), name = basename(f, '.html');
     for (const size of SIZES) jobs.push({ name: `${name}-${size.join('x')}`, what: `${size.join(' by ')}`, html, size });
+    for (const m of moments(html)) jobs.push({ name: `${name}-${m.id}`, what: m.what, html: m.html, screen: m.screen, size: SIZES[0] });
     for (const eyes of ['deuteranopia', 'achromatopsia']) jobs.push({ name: `${name}-${eyes}`, what: eyes === 'deuteranopia' ? 'can\'t tell red from green (look at it)' : 'no color (look at it)', html, size: SIZES[0], eyes });
   }
   const browser = await launch(findChrome());
@@ -91,8 +123,8 @@ async function main(argv) {
         if (j.eyes) await p.send('Emulation.setEmulatedVisionDeficiency', { type: j.eyes });
         const { frameTree } = await p.send('Page.getFrameTree');
         await p.send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: j.html });
-        await new Promise((ok) => setTimeout(ok, argv.length ? 700 : 150));
-        found = await p.evaluate(TEXTS);
+        found = await drawn(p, argv.length ? 20000 : 3000) ? await p.evaluate(TEXTS) : ['nothing to read on the screen, even after waiting'];
+        if (j.screen && await p.evaluate(`document.getElementById('summary')?.checkVisibility() === true`)) found = ['never got to this moment: it ran on to the end']; // the page's own words for it are not faults
         writeFileSync(join(out, `${j.name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       }
       bad += found.length;

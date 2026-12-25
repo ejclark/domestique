@@ -3,7 +3,7 @@
  * Plant one fault at a time into good screens. No model. The pictures get numbers that say nothing; the answers go into a
  * file of their own, for the scorer only.
  *
- *   node tools/plant/screens.mjs --bases <folder,folder> --out <folder> --key <file.json> [--seed 1] [--each 3] [--clean 40] [--double 20] [--only id,id]
+ *   node tools/plant/screens.mjs --bases <folder,folder> --out <folder> --key <file.json> [--seed 1] [--each 3] [--clean 40] [--double 20] [--only id,id] [--set tonight]
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -13,8 +13,8 @@ import { MAC_LAPTOP } from '../e2e/devices.mjs';
 import { dark, laptop, SIZE } from './bases.mjs';
 import { dice, heldBack, shuffle } from './dice.mjs';
 import { frame, MOVES } from './draw.mjs';
-import { SCREEN } from './faults-screen.mjs';
 import { missing, NEEDS } from './check-screen.mjs';
+import { body } from './check-body.mjs';
 
 const args = process.argv.slice(2);
 const opt = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
@@ -24,6 +24,7 @@ const each = Number(opt('--each', 3));
 const cleans = Number(opt('--clean', 40));
 const doubles = Number(opt('--double', 20));
 const only = opt('--only')?.split(',');
+const { SCREEN } = await import(opt('--set') === 'tonight' ? './faults-tonight.mjs' : './faults-screen.mjs');
 mkdirSync(out, { recursive: true });
 
 const plain = (name) => (name ?? '').replace(/ \(.*\)$/, '');
@@ -31,9 +32,10 @@ const idOf = Object.fromEntries(Object.values(MOVES).map((m) => [plain(m.name), 
 /** Every distinct moment, with the lift it shows. */
 const already = new Set();
 const bases = opt('--bases').split(',')
-  .flatMap((dir) => JSON.parse(readFileSync(join(dir, 'bases.json'), 'utf8')).map((b) => ({ ...b, dir, day: basename(dir), liftId: idOf[plain(b.lift)] })))
+  .flatMap((dir) => JSON.parse(readFileSync(join(dir, 'bases.json'), 'utf8')).map((b, i, all) => ({ ...b, before: all.slice(0, i).findLast((x) => x.screen === 'set') })).map((b) => ({ ...b, dir, day: basename(dir), liftId: idOf[plain(b.lift)] })))
   .filter((b) => {
-    const k = [b.screen, b.count, b.lift, b.next?.split(',')[0], b.label?.slice(0, 9)].join('|');
+    const k = [b.screen, b.count, b.lift, b.next?.split(',')[0], b.label?.slice(0, 9), b.id === '01' ? b.day : ''].join('|');
+    if (args.includes('--no-stills') && /id="live"[^>]*data-stills="true"/.test(readFileSync(join(b.dir, `${b.id}.html`), 'utf8'))) return false;
     return !already.has(k) && already.add(k);
   });
 const back = heldBack(SCREEN);
@@ -53,7 +55,7 @@ if (!only) {
     const other = can.find((f) => !parts(f).some((x) => parts(can[0]).includes(x)) && f.kind !== can[0].kind && back.has(f.id) === back.has(can[0].id));
     if (other) { jobs.push({ base: b, faults: [can[0], other] }); n++; }
   }
-  for (const b of shuffle(bases.filter((x) => ['set', 'rest', 'ready'].includes(x.screen)), r).slice(0, cleans)) jobs.push({ base: b, faults: [] });
+  for (const b of shuffle(bases.filter((x) => ['set', 'rest', 'ready'].includes(x.screen) || (opt('--set') && x.id === '01')), r).slice(0, cleans)) jobs.push({ base: b, faults: [] });
 }
 
 const site = await laptop();
@@ -71,7 +73,7 @@ async function worker(queue) {
   await p.go(`${site.url}strength.css`);
   const show = async (b) => {
     const { frameTree } = await p.send('Page.getFrameTree');
-    const html = readFileSync(join(b.dir, `${b.id}.html`), 'utf8').replace(/<head([^>]*)>/, `<head$1><base href="${site.url}"><style>*,*::before,*::after{transition:none!important;animation:none!important}</style>`);
+    const html = readFileSync(join(b.dir, `${b.id}.html`), 'utf8').replace(/<head([^>]*)>/, `<head$1><base href="${site.url}"><style>*,*::before,*::after{transition:none!important;animation:none!important}.st-rep path{fill:none}</style>`);
     await p.send('Page.setDocumentContent', { frameId: frameTree.frame.id, html });
     await p.evaluate(`Promise.all([...document.querySelectorAll('link[rel=stylesheet]')].map((l) => l.sheet || new Promise((ok) => { l.onload = l.onerror = ok; }))).then(() => document.fonts.ready).then(() => new Promise((ok) => setTimeout(ok, 60))).then(() => 1)`);
   };
@@ -82,17 +84,20 @@ async function worker(queue) {
     await show(b);
     if (!cleanOf.has(name)) cleanOf.set(name, hash(await shot()));
     let ok = true;
+    const drawn = [];
     const x = dice(`${seed}-${name}-${faults.map((f) => f.id)}`);
     for (const f of faults) {
       const want = f.draw?.(b, x);
-      const figs = want ? [want].flat().map((w) => frame(w).svg) : [];
+      const made = want ? [want].flat().map((w) => ({ lift: w.lift, f: frame(w) })) : [];
+      const figs = made.map((m) => m.f.svg);
+      drawn.push(...made.flatMap((m) => body(m.lift, m.f)));
       const rolls = Array.from({ length: 6 }, () => x());
       ok &&= await p.evaluate(`(() => { ${HELP} const rolls = ${JSON.stringify(rolls)}; const r = () => rolls.shift() ?? 0.5; const figs = ${JSON.stringify(figs)}; const fig = figs[0]; ${f.js} })()`)
         .then(Boolean, (e) => { console.error(f.id, name, e.message); return false; });
     }
     const buf = await shot();
     if (ok && faults.length && hash(buf) === cleanOf.get(name)) { ok = false; console.error(`${faults.map((f) => f.id)} on ${name}: nothing to see`); }
-    const code = ok ? missing(await p.evaluate(NEEDS)) : [];
+    const code = ok ? [...missing(await p.evaluate(NEEDS)), ...drawn] : [];
     if (ok) kept.push({ job, buf, name, code });
   }
 }
@@ -108,7 +113,7 @@ const label = (m) => m.name + m.job.faults.map((f) => f.id);
 kept.sort((m, n) => (label(m) < label(n) ? -1 : 1));
 const momentOf = (b) => {
   if (b.screen === 'set') return { follow: 'in the middle of a set', finished: 'just finished a set' }[b.count] ?? 'about to begin a set';
-  return b.screen === 'rest' ? 'resting between sets' : 'before the first set';
+  return b.screen === 'rest' ? `resting between sets${opt('--set') && b.before ? `. The set before it was ${b.before.lift}, ${b.before.target.replace(/^\d+ \/ /, '')}` : ''}` : b.id === '01' ? 'about to start today\'s workout' : 'before the first set';
 };
 const rows = shuffle(kept, dice(`names-${seed}`)).map(({ job: { base: b, faults }, buf, name, code }, i) => {
   const id = `s${seed}-${String(i + 1).padStart(3, '0')}`;

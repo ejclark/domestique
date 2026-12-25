@@ -4,8 +4,7 @@
  *
  *   node tools/plant/ask.mjs --key <key.json> --pics <folder> --out <folder> --judge <file.mjs> [--of screens|clips] [--each 12] [--held only|without|both] [--name v1]
  *
- * The judge file exports WAYS (its questions: [NAME, question][]) and may export MOMENT (what it is told about where a screen
- * comes from). It never sees the key. Leaves <out>/<name>-<n>.md (the prompt) and .json (where the answer goes), and prints the prompts.
+ * The judge file exports WAYS (its questions: [NAME, question][]) and may export MORE (what it is told about how many findings). It never sees the key. Leaves <out>/<name>-<n>.md (the prompt) and .json (where the answer goes), and prints the prompts.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -45,7 +44,7 @@ ${part.map(about[of]).join('\n')}
 Judge each picture these ${ways.length} ways, one after the other, as if a different person did each:
 ${ways.map(([k, v], i) => `${i + 1}. ${k}. ${v}`).join('\n')}
 
-For each picture up to 6 findings, worst first, each naming one thing. Say what is wrong as seen, not what you would build. Only what you are sure of: finding little is a good result, and a good picture has few or none.
+For each picture up to 6 findings, worst first, each naming one thing. Say what is wrong as seen, not what you would build. Only what you are sure of: finding little is a good result, and a good picture has few or none.${judge.MORE ? ` ${judge.MORE}` : ''}
 "hurts": "stops" is for what must be fixed before the owner sees it, "slows" for what he would remark on, "small" for the rest.
 
 Your starting notes may hold remarks somebody made about this very app. Never use them.
