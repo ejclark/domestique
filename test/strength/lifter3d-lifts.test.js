@@ -15,27 +15,18 @@ import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
-const BROKEN = { 'ez-curl': 'family-arms.js does not have barCurl yet; its builder is on it' };
+const BROKEN = {};
 /** Misses we know of: { id: { 'the check, without its side': why it stands } }. */
 const KNOWN = {
-  'band-row': { 'trunk through the floor': 'he sits 1.4 cm into the floor at the end of the pull; 1.2 is let go' },
   'db-hip-thrust': { 'handDownTorso at 0,1': 'the sheet wrote it for the flat drawing; the lift\'s own file says why' },
   'ez-rdl': { 'wrist tips to the thumb too far': 'the hands hold a straight stretch of bar while the arms hang wider: 37 degrees' },
-  'ez-row': { 'the bar through him': '1.4 cm into him at the end of the pull; 1.2 is let go' },
+  'glute-bridge': { 'shoulder turns in too far': 'the upper arms lie turned in 98 degrees, palms on the floor' },
   'goblet-squat': { 'wrist tips to the thumb too far': 'the cupped hands tip 34 degrees; both palms under one plate' },
-  kickback: { 'hand into the back pad': 'the hand that leans sinks 2 cm in the pad' },
-  'leg-curl': { 'forearm turns palm up too far': 'the hands under the edges of the pad are turned 115 degrees' },
-  'leg-extension': { 'wrist tips to the little finger too far': 'the hands beside the seat tip 39 degrees' },
   'reverse-crunch': { 'shoulder turns in too far': 'the upper arms are turned in 93 degrees at the top' },
-  'rfe-1half': { 'kneeBend at 0 (near)': 'starts 2 degrees more bent than the sheet has it' },
-  'rfe-split-squat': { 'kneeBend at 0 (near)': 'starts 2 degrees more bent than the sheet has it' },
-  row: { 'hand into the back pad': 'the hand that leans sinks 2 cm in the pad' },
-  'sl-rdl': { 'handAhead at 0.4,1 (far)': 'the free hand is a finger\'s width ahead of what the sheet lets go' },
-  'split-squat': { 'kneeBend at 0 (near)': 'starts 2 degrees more bent than the sheet has it' },
   triceps: { 'forearm turns palm down too far': 'the palms under the plate are turned 102 degrees' },
 };
 /** Lifts whose green follows their work a little under the rule: the work moves over half its range or less, so the extra glow while he lifts weighs more. */
-const LOOSE = { 'cs-row': 0.948, 'db-hip-thrust': 0.934, 'ez-row': 0.947, 'leg-curl': 0.945 };
+const LOOSE = {};
 const cant = {}; for (const id of FILES) { try { await loadLifts([id]); } catch (e) { cant[id] = e.message; } }
 const ids = FILES.filter((id) => LIFTS[id]), sideless = (c) => c.replace(/^[LR] /, ''), seen = {};
 const told = (id) => (seen[id] ??= report(LIFTS[id])), misses = (r) => [...new Set([...r.body, ...r.sheet].map((m) => sideless(m.check)))];

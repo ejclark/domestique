@@ -9,7 +9,7 @@ const HIP = through([[0, [0.009, 0.924]], [0.1, [0.05, 0.8767]], [0.25, [0.086, 
 const EASY = { bend: [[-4, 2, 2], [-2, 4, 3], [0, 7, 4], [3, 10, 6]], near: 0.9, thumb: [0.35, 0.45, 0.3] };
 export default {
   id: 'bodyweight-squat', starts: 'top', stands: true, still: ['feet'],
-  beat: { down: 2.1, turn: 0.15, up: 1.4, top: 0.45 },
+  beat: { down: 2.4, turn: 0.15, up: 1.55, top: 0.45 },
   bench: null, kg: 0, gear: [], muscles: ['quads', 'glutes'],
   track: (s) => s.joints.hips,
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
@@ -17,8 +17,9 @@ export default {
     const k = gently(at);
     const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms = {}, legs = {};
     for (const s of SIDES) {
-      const uneven = s === 'L' ? 0 : 1.5, ahead = mix(74, 90, Math.sqrt(f) * 0.4 + f * 0.6) - uneven, wide = mix(1, 3, f);
-      arms[s] = { ...limb(swung(s, ahead - 4, wide + 3), swung(s, ahead + 5, wide - 5)), ...openHand(swung(s, ahead + 6, wide - 3), way(s, -0.1, -0.75, -0.65), -0.16) };
+      const uneven = s === 'L' ? 0 : 1.5, ahead = mix(74, 90, Math.sqrt(f) * 0.4 + f * 0.6) - uneven - 5 * push * hump(k) - 4 * (1 - breath), // they dip as he drives and sink as he lets his breath go
+        soft = 4 + 7 * f, wide = mix(1, 3, f);
+      arms[s] = { ...limb(swung(s, ahead - soft, wide + 3), swung(s, ahead + soft + 1, wide - 5)), ...openHand(swung(s, ahead + soft + 2, wide - 3), way(s, -0.1, -0.75, -0.65), -0.16) };
       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: mix(0.42, 0.02, wrong * f) });
     }
     const t = trunk(lean, { ...rounding(f), look: 0.42, breath, push });
