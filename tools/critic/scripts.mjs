@@ -15,14 +15,20 @@ async function motion({ p, pass, take }, why, n = 4) {
 export async function LIFT(w) {
   const { p, url, pass, take, add, sec, settle, minutes, onLaptop } = w;
   const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(onLaptop ? `coach, ${line}` : line)})`); await pass(2); };
-  const tap = async (sel, what) => { add({ s: await sec(), who: 'I TAP', what }); await p.tap(sel); };
+  /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
+  const tap = async (id, what) => {
+    if (!await p.evaluate(shown(id))) return false;
+    add({ s: await sec(), who: 'I TAP', what: what ?? await p.evaluate(text(id)) });
+    await p.tap(`#${id}`);
+    return true;
+  };
   await p.go(`${url}strength.html?day=easy`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
   await pass(2);
   await take('the page as it opens');
-  await tap('#start', await p.evaluate(text('start')));
+  if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');
   await pass(3);
   await take('after Start');
   const end = from + minutes * 60;
@@ -44,14 +50,17 @@ export async function LIFT(w) {
       seen.add(lift);
       if (sets === 1) {
         await motion(w, 'the set, moving');
-        await tap('#how', 'How to do it');
+        if (!await tap('how')) throw new Error('the walk found no way to look up how a lift is done (tools/critic/scripts.mjs)');
         await pass(2);
-        const size = await p.evaluate(`(() => { const s = document.getElementById('tech'); const c = document.getElementById('tech-cards'); return { down: Math.round(10 * Math.max(s.scrollHeight, document.documentElement.scrollHeight) / innerHeight) / 10, across: Math.round(10 * c.scrollWidth / c.clientWidth) / 10, words: s.innerText.split(/\\s+/).length }; })()`);
-        await take('How to do it, opened');
-        add({ s: await sec(), who: 'NOTE', what: `This page is ${size.down} screens tall, its row of cards is ${size.across} screens wide, and it holds ${size.words} words.` });
-        await pass(15);
-        await tap('#tech-done', 'Back to the workout');
-        await pass(1);
+        if (!await p.evaluate(shown('tech'))) { await take('after asking how'); await pass(8); await tap('how'); await pass(2); } // shown in place first, the whole sheet on the second tap
+        if (await p.evaluate(shown('tech'))) {
+          const size = await p.evaluate(`(() => { const s = document.getElementById('tech'); const c = document.getElementById('tech-cards'); return { down: Math.round(10 * Math.max(s.scrollHeight, document.documentElement.scrollHeight) / innerHeight) / 10, across: Math.round(10 * c.scrollWidth / c.clientWidth) / 10, words: s.innerText.split(/\\s+/).length }; })()`);
+          await take('the whole page on how to do it');
+          add({ s: await sec(), who: 'NOTE', what: `This page is ${size.down} screens tall, its row of cards is ${size.across} screens wide, and it holds ${size.words} words.` });
+          await pass(15);
+          await tap('tech-done');
+          await pass(1);
+        }
       } else if (first || sets < 4) await take('the set');
       const reps = Number(/\d+/.exec(await p.evaluate(text('target')))?.[0] ?? 10);
       if (sets === 3) { await pass(150); await take('still in the set: I finished a while ago and forgot to say so'); }

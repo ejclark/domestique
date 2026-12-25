@@ -48,6 +48,9 @@ it and called it "slows", one line among 33, so it would have shipped. Now code 
 before, the reader settles for each whether the person is worse off, and anything worse has to be answered. The second reader put the missing reps and
 weight at the top, and the pull request went red (PR 74). One plant and one reader each: it shows the wire works, not how often it does.
 
+A false alarm the same night: on a newer version the readers said the workout vanished after the help page. They were right about the pictures; our walk had
+pressed a button no person could see. The walk now taps only what shows. So look at the picture before you act on a "stops".
+
 ## Limits
 - All readers are one family of models, so they share blind spots; a second family needs another account.
 - One evening, one person. Two runs of the same prompt differ by up to 5 finds: a change that gains less proves nothing.
