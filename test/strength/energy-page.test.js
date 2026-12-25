@@ -1,7 +1,7 @@
 /** "Energy right now?" on the page itself: after a real workout, one tap or none, and never in the way of saving. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, startWell, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { readBody } from '../../src/strength/body-log.js';
 import { K } from '../../src/saved.js';
@@ -15,7 +15,7 @@ const sessions = () => JSON.parse(storage.get(KEY)).sessions;
 const rated = () => readBody(globalThis.localStorage).energy;
 const tap = (n) => $('energy').all().find((e) => e.tagName === 'BUTTON' && e.textContent === String(n)).click();
 function lift() {
-  $('start').click();
+  startWell(mock);
   for (let i = 0; i < 4; i++) { // two to warm up, two that count
     $('done').click();
     for (let t = 0; t < 120; t++) mock.timers.tick(1000);
@@ -55,7 +55,7 @@ test('skipped: the way on is the same button, and nothing is written', () => {
 });
 
 test('not asked when nothing was done, of the made-up workout, or of one closed long ago', () => {
-  $('start').click(); finish();
+  startWell(mock); finish();
   assert.equal($('energy').hidden, true, 'no sets');
   $('again').click();
   $('show').click(); $('finish').click();

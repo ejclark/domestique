@@ -24,6 +24,9 @@ export const laptopScenario = {
       await p.tap('#start');
       await p.waitFor(`!document.getElementById('usual').hidden`, 'what do you usually lift, before the first workout');
       await p.tap('#usual-light');
+      await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+      await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
+      await p.tap('#ask-box button'); // "No"
       await p.waitFor(screen('set'), 'the first set');
       const lift = await p.evaluate(text('exercise'));
       await p.evaluate('globalThis.before = true');

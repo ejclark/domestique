@@ -187,9 +187,9 @@ const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-benc
 /** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
 export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
-const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
+export const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
 /** A start is never raised past this much of the program's own (our own rule): too light costs a set, too heavy a shoulder. */
-const MOST = 1.5;
+export const MOST = 1.5;
 
 /**
  * A first weight from what they say they usually lift (store.js, usual): that lift at just that, its near ones as far from the

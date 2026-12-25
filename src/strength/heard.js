@@ -48,14 +48,16 @@ const digits = (t) => t
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
   .replace(/\b([2-9])0 5\b/g, '$15'); // "20 5" is twenty five said slowly: nothing in the gym weighs 20.5
+/** Every number in a line, as weights are said: "twenty two and a half" is 22.5. @param {string} text @returns {number[]} */
+export const numbersIn = (text) => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
-const TAIL = '(?: (?:please|instead|next|next time|now|today|tonight|this time|to start|to start with|each|each hand|in each hand|a hand|per hand|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
-const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|can we|can you) )*';
+const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|each|each hand|in each hand|a hand|per hand|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|fine|can we|can you) )*';
 const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
 /** Said of the weight in their hands, or about to be. Plain enough to act on. */
 const USING = [
-  `${LEAD}(?:make it|make that|change (?:it|that|the weight) to|set (?:it|the weight) to|(?:go|drop|move|bump|switch)(?: it| that| the weight)?(?: up| down)? to|use|give me)`,
+  `${LEAD}(?:make it|make that|change (?:it|that|the weight) to|set (?:it|the weight) to|(?:go|drop|move|bump|switch)(?: it| that| the weight)?(?: up| down)? to|use|give me|gimme|put|throw|grab|load)`,
   `${LEAD}${WILL} (?:lift|use|be (?:lifting|using)|go with|start with|start at|start on|stay at|stay with|stick with|grab|load|put on)`,
   `${LEAD}(?:(?:im|i am|were) )?(?:going with|using|lifting|starting (?:with|at|on|off at)|staying (?:at|with)|sticking with)`,
   `${LEAD}(?:start|put|keep|leave) (?:me|it|that|this)(?: off)? (?:at|with|on)`,
@@ -63,7 +65,7 @@ const USING = [
   `${LEAD}(?:my|the) (?:weight|starting weight)(?: (?:is|will be|for this(?: one)? is))`,
 ].map((r) => new RegExp(`${r} ${LB}${TAIL}`));
 /** "Let's do 30", "I'll go 25": pounds when it says so or no set is that long, else it could be either. */
-const DOING = new RegExp(`${LEAD}(?:${WILL} (?:do|go|try|press|curl|row|bench)|(?:im |i am )?(?:doing|trying)|do|try) ${LB}${TAIL}`);
+const DOING = new RegExp(`${LEAD}(?:${WILL} (?:do|go|try|press|curl|row|bench)|(?:im |i am )?(?:doing|trying)|do|try|go|(?:can|could) (?:we|i) (?:do|go|try)(?: like)?) ${LB}${TAIL}`);
 /** "25 pounds" on its own. */
 const BARE = new RegExp(`${LEAD}(?:about |im at |ive got |i have |its )?${LB}${TAIL}`);
 /** The weight a set was really done with. */
@@ -71,10 +73,26 @@ const USED = new RegExp(`${LEAD}(?:that was|i used|used|i was (?:at|using|liftin
 /** No set in the program is longer than this, so a bigger number is not taken for reps unless it says reps. */
 const MOST_REPS = 20;
 
+/** The lift it is for, when they name one: "give me 35 for the curls". */
+const LIFTS = '(?:the |my |these |those |this )?(curls?|rows?|bench|close grip|press(?:es)?|raises?|squats?|lunges?|deadlifts?)(?: press)?';
+const ON = new RegExp(` (?:back )?(?:for|on|in) ${LIFTS}(?= |$)`);
+/** "Make the bench 40", "bench at 40". */
+const NAMED = new RegExp(`${LEAD}(?:make |change |set |put )?${LIFTS} (?:to |at |with )?${LB}${TAIL}`);
+
 /** A line about pounds, or one that could be pounds or reps, or null. @param {string} t */
 function weightIn(t) {
   const d = digits(t);
   const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
+  const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const on = t.match(ON);
+  if (on) {
+    const rest = t.replace(ON, '').trim();
+    const bare = digits(rest).match(BARE);
+    const w = weightIn(rest) ?? (bare && { type: 'weight', weight: lb(bare) });
+    return ['weight', 'unclear'].includes(w?.type) ? { type: 'weight', weight: w.weight ?? w.n, lift: one(on[1]) } : null;
+  }
+  const named = d.match(NAMED);
+  if (named) return { type: 'weight', weight: lb(named.slice(1)), lift: one(named[1]) };
   for (const r of USING) {
     const m = d.match(r);
     if (m) return { type: 'weight', weight: lb(m) };
@@ -208,14 +226,14 @@ const CALLED = [
   ['rdl', '(?:dumbbell )?(?:rdls?|r d ls?|romanian deadlifts?|deadlifts?)'], ['split-squat', '(?:split squats?|lunges?)'],
   ['row', '(?:one arm |dumbbell )*rows?'], ['db-bench', '(?:flat |dumbbell |straight up )*(?:bench(?: press(?:es)?)?|chest press(?:es)?|dumbbell press(?:es)?)'],
 ];
-const LIFTS = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
+const USUAL = new RegExp(`\\b(?:${CALLED.map(([, r]) => `(${r})`).join('|')}|(\\d{1,3})( 5)?s?)\\b`, 'g');
 /**
  * What they usually lift, said in one breath: "bench 30, rows 25", or "30 on bench and 25 on rows".
  * @param {string} text @returns {Record<string, number>|null} lb by lift, null: no lift with a weight in it
  */
 export function usualIn(text) {
   const t = digits(normal(text).replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1y')).replace(/\b\d+ (?:reps?|sets?)\b/g, '');
-  const found = [...t.matchAll(LIFTS)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
+  const found = [...t.matchAll(USUAL)].map((m) => { const k = CALLED.findIndex((_, n) => m[n + 1]); return k < 0 ? { n: Number(m[CALLED.length + 1]) + (m[CALLED.length + 2] ? 0.5 : 0) } : { ex: CALLED[k][0] }; });
   const after = found[0]?.ex !== undefined; // "bench 30", not "30 on bench"
   const out = {};
   found.forEach((f, k) => {

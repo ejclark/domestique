@@ -25,6 +25,7 @@
  * Bands climb medium band → heavy → both before the ladder.
  */
 import { EXERCISES, RIR_FLOOR, nextWeight, startFor } from './library.js';
+import { areasOf, hardAreas } from './limits.js';
 
 /** The top of a widened rep range, and the most sets the ladder adds to. */
 export const CEILING = { high: 20, maxSets: 5 };
@@ -42,7 +43,7 @@ export function ceilingStage(item, ex) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -70,12 +71,19 @@ export function nextTime(item, sets, kit) {
 }
 
 /**
- * Next time for every lift in a workout, from a session log.
+ * Next time for every lift in a workout, from a session log. After a day an area was pushed to the end twice, its lifts
+ * keep their weight next time; a lift made lighter today because something hurt keeps the numbers it had.
  * @param {{items: object[]}} workout
  * @param {{kind: string, ex: string, reps: number, weight: number, rir: number|null}[]} log
  */
 export function nextForWorkout(workout, log, kit) {
-  return workout.items.map((it) => ({ ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) }));
+  const hard = hardAreas(log);
+  return workout.items.map((it) => {
+    const n = { ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) };
+    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: 'light', weight: it.weight, reps: it.reps, from: n.from };
+    const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
+    return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
+  });
 }
 
 /**

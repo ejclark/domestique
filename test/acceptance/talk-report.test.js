@@ -10,6 +10,7 @@ import { TalkLog, reportText, tally, LOG_KEY, KEEP_SESSIONS, KEEP_LINES } from '
 import { memoryStorage } from '../../src/strength/store.js';
 import { HOLDS } from '../../src/talk-report-ui.js';
 import { Talk, ANSWER_WAIT_MS, OPEN_GAP_MS } from '../../src/talk-session.js';
+import { OWED_MS } from '../../src/talk-reply.js';
 import { talkFacts } from '../../src/talk.js';
 import { askClaude } from '../../src/talk-claude.js';
 import { Reserve } from '../../src/zones.js';
@@ -72,7 +73,9 @@ test('each question is heard once, and says whether it was spoken, tapped or pic
 test('an answer that never got said is there, with why', async () => {
   const r = ride({ answers: () => false }); await r.talk.said("how's my power");
   r.wind(ANSWER_WAIT_MS + 1000);
-  assert.match(r.lines().at(-1).why, /speaking for too long/);
+  assert.notEqual(r.lines().at(-1).type, 'unspoken', 'behind the coach\'s own line it waits longer');
+  r.wind(OWED_MS - ANSWER_WAIT_MS);
+  assert.match(r.lines().findLast((l) => l.type === 'unspoken').why, /speaking for too long/);
   await r.talk.said("how's my power"); await r.talk.said('what zone am I in');
   assert.equal(r.lines().at(-1).why, 'a newer answer');
   r.talk.stop();

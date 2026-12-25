@@ -33,7 +33,7 @@ export function reaching({ x0, x1, y }, from, to) {
 }
 
 /** The figure's solid parts at the far end: a dash never crosses one. */
-const bones = (j) => [[j.hip, j.shoulder, THICK.torso / 2], [j.head, j.head, THICK.head], ...['near', 'far'].flatMap((s) => { const n = j[s]; return [[n.hip ?? j.hip, n.knee, 8], [n.knee, n.ankle, 6], [n.shoulder ?? j.shoulder, n.elbow, 6], [n.elbow, n.wrist, 5]]; })];
+const bones = (j, sides = ['near', 'far']) => [[j.hip, j.shoulder, THICK.torso / 2], [j.head, j.head, THICK.head], ...sides.flatMap((s) => { const n = j[s]; return [[n.hip ?? j.hip, n.knee, 8], [n.knee, n.ankle, 6], [n.shoulder ?? j.shoulder, n.elbow, 6], [n.elbow, n.wrist, 5]]; })];
 const clear = (p, list) => list.every(([a, b, r]) => { for (let i = 0; i <= 8; i++) if (len(sub(p, lerp2(a, b, i / 8))) < r + 1.5) return false; return true; });
 
 /** The gate for a depth line, t of the way through the rep (0 start, 1 the far end), and a dot on the part that has to reach it, where it is now. None when nothing is meant to arrive there. */
@@ -42,13 +42,14 @@ export function goal(depth, from, to, t, now = to) {
   if (!hit) return [];
   const twin = to.view === 'front' && hit.side ? [hit.b, to[hit.side === 'near' ? 'far' : 'near'][hit.part]] : [hit.b];
   const c = t > 0.94 ? 'lime' : 'cyan';
-  const solid = bones(to);
   const part = (s) => spot(s ? now[s] : now, hit.part);
   const dots = (to.view === 'front' ? ['near', 'far'] : [hit.side]).map((s) => ({ k: 'circle', at: part(s), r: 2.6, c, stroke: 'bg', sw: 1.4 }));
-  const gate = twin.flatMap((at) => (to.view === 'front' ? [Math.sign(at[0] - to.hip[0])] : [-1, 1]).flatMap((s) => {
+  const beside = (solid) => twin.flatMap((at) => (to.view === 'front' ? [Math.sign(at[0] - to.hip[0])] : [-1, 1]).flatMap((s) => {
     const y = hit.part === 'hip' || hit.part === 'knee' ? depth.y : at[1];
     const [a, b] = [[at[0] + s * (hit.r + 1), y], [at[0] + s * (hit.r + 13), y]];
     return clear(lerp2(a, b, 0.35), solid) && clear(b, solid) ? [{ k: 'line', pts: [a, b], w: t > 0.94 ? 3.4 : 2.6, c }] : [];
   }));
+  const own = beside(bones(to));
+  const gate = own.length ? own : beside(bones(to, ['near'])); // no room: over the faint far side is better than no mark
   return gate.length ? [...gate, ...dots] : [];
 }

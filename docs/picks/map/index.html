@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The map</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:#050a16;color:#e6ecf8;font:600 clamp(13px,1.35vw,27px)/1.2 Manrope,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;padding:2.4vh 2vw 2vh;gap:1.6vh}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:2vw}
+h1{margin:0;font-size:2.1em;line-height:1}
+#you{font-size:1.15em}#you b{color:#f0a63a}#you.clear b{color:#a9da38}
+#grid{display:grid;grid-template-columns:.8fr repeat(5,1fr);grid-template-rows:auto repeat(3,minmax(0,1fr));gap:0 1vw;min-height:0}
+.stop{padding-bottom:1.2vh;border-bottom:4px solid #2a3552}
+.stop b{display:block;font-size:1.25em}.stop span{color:#aab6d2;font-weight:500}
+.stop.here{border-color:#e0529c}
+.lane{border-bottom:1px solid #1c2640;display:flex;align-items:center;font-size:1.15em;padding-right:.6vw}
+.cell{border-bottom:1px solid #1c2640;display:flex;flex-direction:column;justify-content:center;gap:.8vh;padding:.8vh 0}
+.last{border-bottom:0}
+.it{border-radius:.45em;padding:.42em .6em;border:2px solid #44547c;color:#c3cde4;font-weight:600}
+.live{background:#a9da38;border-color:#a9da38;color:#0a1206}
+.built{border-color:#a9da38;color:#e6ecf8}
+.building{border-color:#22d3ee;background:#0b3340;color:#e9fbff;animation:p 2.4s ease-in-out infinite}
+.next{border-style:dashed;color:#aab6d2}
+@keyframes p{50%{box-shadow:0 0 0 .22em #22d3ee44}}
+@media(prefers-reduced-motion:reduce){.building{animation:none}}
+footer{display:flex;gap:2vw;align-items:center;color:#c3cde4}
+footer .it{font-size:.9em;animation:none}footer span:last-child{margin-left:auto}
+</style></head><body>
+<header><h1>The map</h1><div id="you">Needs you: <b></b></div></header>
+<div id="grid"></div>
+<footer><span class="it live">Live</span><span class="it built">Built, going in</span><span class="it building">Being built now</span><span class="it next">Next</span><span id="at"></span></footer>
+<script>{
+const grid=document.getElementById('grid'),el=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d;};
+let last='';
+const draw=m=>{
+ const y=document.getElementById('you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.querySelector('b').textContent=m.needsYou;
+ document.getElementById('at').textContent='As of '+m.asOf;
+ grid.replaceChildren(el('stop'));
+ m.stops.forEach((s,i)=>{const d=el('stop'+(i?'':' here')),b=document.createElement('b'),g=document.createElement('span');b.textContent=s;g.textContent=m.goals[i];d.append(b,g);grid.append(d);});
+ m.lanes.forEach((l,k)=>{const end=k===m.lanes.length-1?' last':'';grid.append(el('lane'+end,l.name));
+  m.stops.forEach((_,i)=>{const c=el('cell'+end);l.items.filter(x=>x.at===i).forEach(x=>c.append(el('it '+x.state,x.text)));grid.append(c);});});
+};
+const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text();if(t!==last){draw(JSON.parse(t));last=t;}}catch{}};
+load();setInterval(load,5000);
+}</script></body></html>

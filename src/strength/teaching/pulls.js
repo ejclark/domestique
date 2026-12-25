@@ -27,7 +27,7 @@ export const lifts = {
     grip: 'One dumbbell. Palm faces the bench.',
     cues: {
       in: { at: 'start', say: 'Back flat as the bench', src: ['ace-one-arm-row'] },
-      feel: { at: 'far', say: 'Pull to your hip pocket', src: ['common'] },
+      feel: { at: 'far', say: 'Elbow to your back pocket', src: ['common'] },
       avoid: { at: 'back', say: 'Chest faces the floor', src: ['ace-one-arm-row'], safety: true },
     },
     also: { at: 'setup', say: 'Pick it up, knee bent', src: ['common'] },

@@ -34,7 +34,7 @@ const later = (session, ex) => session.steps.slice(session.i + 1).find((s) => s.
 
 /**
  * The weights to choose from before this lift's next set, lightest first: a step down, the one just lifted, a step up
- * where the program allows it.
+ * where the program allows it, or would only wait: tapping that one asks first (limits-live.js).
  * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
  * @returns {{weight: number, reps: number, on: boolean, way: 'down'|'same'|'up'}[]} [] when there is nothing to choose
  */
@@ -42,7 +42,8 @@ export function nextLoads(session, row, kit) {
   if (!row || row.kind !== 'work' || row.rir == null || ['body', 'band'].includes(row.load)) return [];
   const plan = later(session, row.ex);
   if (!plan) return [];
-  const up = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low).to; // on a starting guess the step up is there every set: theirs to tap
+  const may = mayGoUp(session, row, kit, session.raised, row.rir > 0 && row.reps >= plan.low);
+  const up = may.to ?? (may.code === 'day' ? may.could : null); // on a starting guess the step up is there every set: theirs to tap
   const weights = new Set([lighterTo(session, row, kit), row.weight, up, plan.weight].filter((w) => w != null));
   if (weights.size < 2) return [];
   return [...weights].sort((a, b) => a - b).map((weight) => ({

@@ -1,6 +1,6 @@
 /**
- * Bodyweight squat: feet a bit wider than the shoulders, arms out in front
- * for balance, sit down between the heels. Move file format:
+ * Bodyweight squat: feet about shoulder width, arms out in front for
+ * balance, sit down with the weight over the middle of the foot. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
@@ -8,10 +8,10 @@ import { leg, arm, blend, add } from '../figure.js';
 import { ghostPose, kneeInset } from '../figure-legs.js';
 
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
-const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, legs: FEET, ...more, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -2]), 1) } });
+const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, legs: FEET, ...more, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-1, -1]), 1) } });
 
-const start = pose([101, 99], 2, [156.6, 60.4]);
-const bottom = pose([80, 140], 30, [158.2, 106.3], { head: -22 });
+const start = pose([102, 97.3], 2, [157.6, 58.7]);
+const bottom = pose([84, 142.4], 35, [165.5, 109], { head: -22 });
 
 export default {
   id: 'bodyweight-squat',
@@ -19,7 +19,7 @@ export default {
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   grip: 'Arms straight out in front of you.',
-  setup: 'Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance.',
+  setup: 'Feet about shoulder width apart, toes turned out a little. Reach your arms out in front for balance.',
   depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall.',
   mistake: { fault: 'Heels come up', fix: 'weight mid-foot; heels lift? go shallower', parts: ['heel'] },
@@ -34,7 +34,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Big breath, brace your belly, then sit down between your heels over 2 s, chest up.',
+      say: 'Big breath, brace your belly, then sit down over 2 s, whole foot on the floor, chest up.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 100] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [40, 56], b: [40, 104], label: 'down\n2 s', at: [50, 72] }],
     },

@@ -208,6 +208,8 @@ test('Q: "That was light. Give me 35." On a starting guess his own number goes u
   await lift(g, 'two left');
   assert.ok(nextLoads(g.session, g.session.log.at(-1), kit).some((o) => o.way === 'up'), 'a step up is there to tap again');
   await g.say('too light');
+  await g.wait(12);
+  await g.say('anyway');
   await g.wait(3);
   assert.ok(g.session.next.weight > 35, 'and to ask for again');
   await toLift(g, 'row');

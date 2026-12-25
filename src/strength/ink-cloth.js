@@ -57,21 +57,21 @@ const WEIGHT = 8;
 /**
  * The one brushstroke: where the weight has just been. Thick and wet at the
  * weight, splitting into dry bristles behind. wristAt(s): the weight s seconds in.
- * Empty when it hasn't moved (a hold).
+ * Empty when it hasn't moved (a hold). span: seconds it lasts; reach: weight's edge from its middle; wide: at the weight.
  */
-export function wake(wristAt, sec, c = 'body') {
+export function wake(wristAt, sec, c = 'body', { span = STROKE, reach = WEIGHT, wide = 15 } = {}) {
   const N = 14;
-  const pts = Array.from({ length: N + 1 }, (_, i) => wristAt(sec - (STROKE * i) / N));
+  const pts = Array.from({ length: N + 1 }, (_, i) => wristAt(sec - (span * i) / N));
   const run = pts.slice(1).reduce((s, p, i) => s + len(sub(p, pts[i])), 0);
   if (run < 2.5) return [];
   const live = pts.filter((p, i) => i === 0 || len(sub(p, pts[i - 1])) > 0.12);
   if (live.length < 4) return [];
   // it starts at the weight's trailing edge, so a short, slow path still shows past it
-  const past = mul(unit(sub(live[Math.min(3, live.length - 1)], live[0])), WEIGHT * Math.min(run / 8, 1));
+  const past = mul(unit(sub(live[Math.min(3, live.length - 1)], live[0])), reach * Math.min(run / 8, 1));
   const line = smooth(live, 2).map((p) => add(p, past));
   const wet = Math.min(run / 26, 1);
   // one stroke, wide and wet at the weight, drawn out thin; two dry slits open in it as it ends
   const across = (o) => line.map((p, k) => { const d = unit(sub(line[Math.min(k + 1, line.length - 1)], line[Math.max(k - 1, 0)])); return add(p, [-d[1] * o * (1 - k / line.length), d[0] * o * (1 - k / line.length)]); });
   const slit = (o, from) => path(brush(across(o).slice(Math.floor(line.length * from)), (u) => 0.5 + 1.1 * u), 'bg');
-  return [path(brush(line, (u) => 15 * (1 - u) ** 0.75 + 0.2), c, { o: 0.34 + 0.2 * wet }), slit(-2.6, 0.3), slit(2.4, 0.45)];
+  return [path(brush(line, (u) => wide * (1 - u) ** 0.75 + 0.2), c, { o: 0.34 + 0.2 * wet }), slit(-2.6, 0.3), slit(2.4, 0.45)];
 }
