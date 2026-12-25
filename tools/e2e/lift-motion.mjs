@@ -2,8 +2,10 @@
  * Every moving figure in a workout, watched picture by picture in real time on a computer made slow on purpose (ADR 0077). Eric
  * saw it "pause and then accelerate and catch up" (Dec 25), so this measures the only thing that matters: how far the figure
  * moves on between two pictures it really drew. It never goes back, never goes further than an ordinary slow picture's worth,
- * and what it missed is never made up.
+ * and what it missed is never made up. One thing is no jump: a machine that has drawn slower than that several pictures in a row
+ * keeps the pace (figure-clock.js, STALLS), so its step is as long as the wait for the picture was, and no longer.
  */
+import { STALL_MS, STALLS } from '../../src/strength/figure-clock.js';
 
 /** An ordinary slow picture's worth, ms. */
 const MOST = 130;
@@ -27,13 +29,16 @@ const WATCH = (ms) => `new Promise((ok) => {
 export function jumps(seen) {
   const bad = [];
   let most = 0;
+  let slow = 0; // pictures in a row that each took longer than an ordinary slow one
   for (let k = 1; k < seen.length; k += 1) {
     const [[, was, a], [at, id, b]] = [seen[k - 1], seen[k]];
+    const took = at - seen[k - 1][0];
+    slow = took > STALL_MS - 20 ? slow + 1 : 0; // the two clocks differ by a few ms
     if (id !== was) continue;
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
-    if (by > MOST + 1) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
+    if (by > MOST + 1 && !(slow > STALLS && by <= took + 20)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s, ${Math.round(took)} ms after the picture before it`);
   }
   return { bad, most, pictures: seen.length };
 }
@@ -58,7 +63,7 @@ export const liftMotionScenario = {
     const watch = async (what, ms) => {
       const v = jumps(await p.evaluate(WATCH(ms)));
       if (v.pictures < (ms / 1000) * 5) v.bad.push(`only ${v.pictures} pictures in ${ms / 1000} s`);
-      if (v.bad.length) throw new Error(`${what}: ${v.bad.slice(0, 6).join('; ')}`);
+      if (v.bad.length) throw new Error(`${what}: ${v.bad.slice(0, 6).join('; ')} (${v.pictures} pictures in ${ms / 1000} s)`);
       out[what] = `${v.pictures} pictures, at most ${v.most} ms apart`;
     };
     await watch('a set, from picking up to counting', 14000);
