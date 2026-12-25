@@ -1,0 +1,65 @@
+/**
+ * How a whole body answers a weight, laid over every lift's own pose: he sets himself before it moves, holds his breath through the
+ * hard part, leans a hair against the weight so the middle of him and it stays over his feet, his shoulders give and take, his
+ * knees soften, his neck sets. All of it is worked out from how hard the muscle works at each moment, so no lift writes its own.
+ * No page here. The numbers are ours; MOST keeps them too small to teach cheating.
+ */
+import { add, mul, mix, clamp, qmul, qinv } from '../maths.js';
+import { SIDES, facing } from '../rig.js';
+
+/** The most each part may give, degrees or metres. lean: the trunk against the weight; sway: the hips over the feet; low: the knees softening. */
+export const MOST = { lean: 1.5, sway: 0.018, ribs: 1.6, breath: 1.7, nod: 2, hang: 3, set: 2.4, low: 0.007, late: 0.016 };
+/** Share of the body's weight in each part and where along it (Winter's table). */
+const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }, HIM = 75;
+
+/** The common middle of him and what he holds, metres. held: [{ at, kg }] */
+export function middleOf(solved, held = []) {
+  const J = solved.joints; let sum = [0, 0, 0], all = 0; const put = (m, a, b = a, t = 0) => { sum = add(sum, mul(add(mul(a, 1 - t), mul(b, t)), m)); all += m; };
+  put(MASS.trunk, J.hips, J.neck, 0.5); put(MASS.head, J.head);
+  for (const s of SIDES) { const j = J[s]; put(MASS.upper, j.shoulder, j.elbow, 0.44); put(MASS.fore, j.elbow, j.wrist, 0.68); put(MASS.thigh, j.hip, j.knee, 0.43); put(MASS.shank, j.knee, j.ankle, 0.43); put(MASS.foot, j.ankle); }
+  for (const h of held) put(h.kg / HIM, h.at);
+  return mul(sum, 1 / all);
+}
+/** Round-the-clock smoothing: every value becomes the middle of its neighbours, `wide` steps each way. */
+const soften = (list, wide) => { const n = list.length, w = Array.from({ length: 2 * wide + 1 }, (_, i) => Math.exp(-0.5 * ((i - wide) / (wide / 2 || 1)) ** 2)), all = w.reduce((a, b) => a + b); return list.map((_, i) => w.reduce((a, v, d) => a + v * list[(i + d - wide + n * 4) % n], 0) / all); };
+const tip = (d) => qmul(facing(d), qinv(facing(0)));
+
+/**
+ * The answer of a body to a set of reps.
+ * clock(sec) -> { k, phase, breath, hard: 0..1 how hard this place in the rep is, tired: 1 or more } over `total` seconds; drift(k): how far
+ * forward of its place at k 0 the common middle has gone, metres (null when something other than his feet holds him).
+ */
+export function bracing({ clock, total, drift = null }) {
+  const STEP = 1 / 40, n = Math.max(8, Math.round(total / STEP)), wide = (s) => Math.max(1, Math.round((s * n) / total));
+  const rows = Array.from({ length: n }, (_, i) => clock((i / n) * total));
+  const raw = rows.map(({ phase, hard, tired }) => ({ set: 0.55, up: 0.45 + 0.55 * hard, hold: 0.3, down: 0.25 + 0.4 * hard }[phase] * tired));
+  const quick = soften(raw, wide(0.14)), slow = soften(raw, wide(0.3)), air = soften(rows.map((r) => r.breath), wide(0.22)), out = soften(rows.map((r) => (drift ? drift(r.k) : 0)), wide(0.16));
+  const read = (list, sec) => { const x = ((((sec / total) % 1) + 1) % 1) * n, i = Math.floor(x); return mix(list[i % n], list[(i + 1) % n], x - i); };
+  /** At a second: effort, the slower part of it, the breath, and the lean against the weight, which comes a moment before the weight does. */
+  return (sec) => ({ effort: read(quick, sec + 0.06), after: read(slow, sec - 0.05), breath: read(air, sec), drift: read(out, sec + 0.09) });
+}
+
+/** Put it on a pose. how: { lean, breath, arms } scales for one lift (0 leaves that part out). stands: only his feet hold him. */
+export function braced(pose, b, { stands, how = {} } = {}) {
+  const { lean: L = 1, breath: B = 1, arms: A = 1 } = how, e = clamp(b.effort, 0, 1.3), full = b.breath - 0.5;
+  // against the weight: most of it the trunk, the rest his hips going back over his heels
+  const back = stands ? clamp((0.45 * b.drift) / 0.0045, -MOST.lean, MOST.lean) * L : 0, sway = stands ? clamp(0.6 * b.drift, -MOST.sway, MOST.sway) * L : 0;
+  // breath in lifts the ribs, bracing draws them down over the pelvis
+  const ribs = MOST.breath * full * 2 * 0.5 * B - MOST.ribs * (e - 0.4) * B, hips = pose.hips, blades = { back: 0, up: 0, ...pose.blades };
+  return {
+    ...pose, hips: stands ? add(hips, [sway, -MOST.low * clamp(e) * L, 0]) : hips,
+    pelvis: qmul(tip(back * 0.45 - 0.5 * ribs * (stands ? 1 : 0)), pose.pelvis), chest: qmul(tip(back + ribs), pose.chest),
+    head: qmul(tip(back * 0.5 + ribs * 0.3 - MOST.nod * (b.after - 0.45)), pose.head ?? pose.chest),
+    blades: { back: blades.back + MOST.set * A * (e - 0.3), up: blades.up + A * (1.4 * full + MOST.hang * 2 * (b.after - 0.55)) },
+    curve: pose.curve ?? [0.03, 0.2, 0.48, 0.8, 1],
+  };
+}
+/**
+ * How tight each muscle that isn't the lift's own is held, 0..1, for the skin to show: the belt of the trunk, seat and legs under a
+ * standing man, the grip and the neck. fill: 0..1 how full his chest is.
+ */
+export function tension(b, { stands, grips }) {
+  const e = clamp(b.effort), a = clamp(b.after);
+  return { core: 0.2 + 0.7 * e, back: 0.15 + 0.5 * e, glutes: stands ? 0.1 + 0.6 * e : 0.1 + 0.2 * e, quads: stands ? 0.1 + 0.4 * a : 0.05, hamstrings: stands ? 0.1 + 0.3 * a : 0.05, calves: stands ? 0.1 + 0.35 * a : 0.05, forearms: grips ? 0.45 + 0.5 * e : 0.05, shoulders: 0.1 + 0.4 * e, neck: 0.1 + 0.6 * a, fill: clamp(b.breath) };
+}
+

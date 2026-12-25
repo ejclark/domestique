@@ -3,14 +3,14 @@ import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './fam
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
-  beat: { down: 2.1, turn: 0.2, up: 1.25, top: 0.3 },
+  beat: { down: 2.4, turn: 0.45, up: 1.55, top: 0.4 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
   pose(k, { push }) {
     const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(8.4, 11, k ** 2.2);
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 6, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
+    const palm = mix(16, 0, clamp(k * 2.2)), ahead = mix(7.5, 9.5, k ** 2.2);
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(5, 4, k), out: mix(15, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
   camera: { three: [-0.58, 0.2, 0.8] },
