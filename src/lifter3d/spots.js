@@ -2,16 +2,20 @@
  * Where the camera swings to in a rest lesson, a lift: what the main view hides, the moment he stops, the spot, the angle
  * chosen to show that one thing (Eric's rule), and what is said there. At most two spots a lift; one or two lines a spot,
  * one thing a line, each with its own mark on the thing it names. A lift whose main view hides nothing has no spots.
+ * A line may also say drift (0 right, 1 too wide: drift.js), bad (its words get a red rim) and secs. Lines that share a mark keep it up between them.
  * What each view hides, and why it matters, is the technique sheets' (technique-sheets/<id>.js, `views.second`); `ours` where there is no sheet.
  *   main: the home view, { round, up }. when: 'start' of the rep or its 'far' end. seat: see swing.js.
  *   seat and mark are worked out from the solved body, so they follow any build. No picture cuts through his face.
  *   mark(s, gear) -> { lines, holds (what to keep: thin and dotted), arrows: [[a, b], ..], slices: [[p, ..], ..], dots: [p, ..], label: p or [p, p] (the one
  *   farther right is used), words: [across, down] }: light drawn over the picture, in metres;
+ *   fills: [{ pts, tone: good, bad or plan }], faint: thin lines in the background, bright: the one to match, sore: a red spot at the front of his shoulders;
  *   words: where the line goes, from the label point, in shares of the picture's height, when beside it there is no room.
  */
 import { SIDES, sign } from './rig.js';
-import { add, sub, mul, unit, dot, deg } from './maths.js';
+import { add, sub, mul, unit, dot, deg, rad } from './maths.js';
 import { angle, levelAt } from './hold.js';
+import { FINE } from './drift.js';
+import { BENCH, pads } from './bench.js';
 
 const mid = (...p) => [0, 1, 2].map((i) => p.reduce((a, v) => a + v[i], 0) / p.length);
 const both = (s, name) => mid(s.joints.L[name], s.joints.R[name]);
@@ -39,13 +43,34 @@ const palmsUnder = (s, gear) => {
   return { lines: [], arrows: SIDES.map((d) => { const p = add(under, [0, 0, sign(d) * 0.06]); return [sub(p, mul(up, 0.11)), sub(p, mul(up, 0.02))]; }), dots: [], label: add(under, [0, -0.06, 0.07]) };
 };
 /** Each hand straight above its elbow. */
-const stacked = (s) => ({ holds: SIDES.map((d) => [s.joints[d].elbow, add(s.joints[d].wrist, [0, 0.03, 0])]), dots: SIDES.map((d) => s.joints[d].elbow), label: SIDES.map((d) => s.joints[d].elbow) });
+const stacked = (s) => ({ holds: SIDES.map((d) => [s.joints[d].elbow, add(s.joints[d].wrist, [0, 0.03, 0])]), dots: SIDES.map((d) => s.joints[d].elbow), label: SIDES.map((d) => s.joints[d].elbow), words: [0.04, 0.1] });
 
 /** The angle between his ribs and each upper arm, as a slice of light. */
 const elbowAngle = (s) => {
   const ribs = sub(s.joints.hips, s.joints.neck), two = SIDES.map((d) => angle(s.joints[d].shoulder, ribs, sub(s.joints[d].elbow, s.joints[d].shoulder)));
   return { slices: two.map((x) => x.slice), holds: two.flatMap((x) => x.holds), label: SIDES.map((d) => s.joints[d].elbow) };
 };
+/**
+ * The range for the elbows: a faint right angle out from the ribs, a bright line halfway, the good range as a soft green wedge. Where the
+ * arm goes past it, that part turns red, and so does a small spot at the front of his shoulder.
+ */
+const elbowRange = (s) => {
+  const fills = [], faint = [], bright = [], ends = [], far = 0.33; let wide = false;
+  for (const d of SIDES) {
+    const S = s.joints[d].shoulder, ribs = unit(sub(s.joints.hips, s.joints.neck)), arm = unit(sub(s.joints[d].elbow, S)), now = deg(Math.acos(dot(ribs, arm))), out = unit(sub(arm, mul(ribs, dot(arm, ribs))));
+    const at = (a, r) => add(S, add(mul(ribs, Math.cos(rad(a)) * r), mul(out, Math.sin(rad(a)) * r))), wedge = (a, b, r) => [S, ...Array.from({ length: 13 }, (_, i) => at(a + ((b - a) * i) / 12, r))];
+    fills.push({ pts: wedge(FINE.min, FINE.max, 0.3), tone: 'good' }); if (now > FINE.max + 1) { wide = true; fills.push({ pts: wedge(FINE.max, now, 0.3), tone: 'bad' }); }
+    faint.push([S, at(0, far)], [S, at(90, far)]); ends.push(at(45, far)); bright.push([S, at(45, far)]);
+  }
+  return { fills, faint, bright, label: ends, sore: wide };
+};
+/** How far the back of the bench is tipped up, seen square from the side: level, the pad, and the arc between them. */
+const benchTilt = (set) => () => {
+  const { back } = pads(set), z = BENCH.wide / 2 + 0.01, H = [back.from[0], back.from[1], z], along = back.along, r = 0.62, tip = deg(Math.atan2(along[1], along[0])), at = (a, l) => add(H, [Math.cos(rad(a)) * l, Math.sin(rad(a)) * l, 0]);
+  return { fills: [{ pts: [H, ...Array.from({ length: 13 }, (_, i) => at((tip * i) / 12, r))], tone: 'plan' }], holds: [[H, at(0, 0.98)], [H, at(tip, 0.98)]], label: at(tip / 2, r + 0.02), words: [0.1, -0.02] };
+};
+/** Halfway, too wide, and back again. */
+const RANGE = [{ line: 'Halfway out, about 45°', mark: elbowRange, secs: 2.4, drift: 0 }, { line: 'Harder on your shoulder', mark: elbowRange, secs: 2.6, drift: 1, bad: true }, { line: 'Back to halfway', mark: elbowRange, secs: 1.8, drift: 0 }];
 /** A line across the chest from one weight to the other. */
 const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.grip.L.at, s.grip.R.at]; return { holds: [[[l[0], y, l[2] - 0.215], [r[0], y, r[2] + 0.215]]], dots: [], label: [r[0] + 0.02, r[1], r[2] - 0.135], words: [0.07, 0.1] }; };
 
@@ -76,11 +101,17 @@ const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat
 
 export const SPOTS = {
   // high enough to see the chest work, not so high that up stops reading as up
-  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }, { line: 'Weights beside your chest', mark: beside }] }] },
+  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
   'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
   'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
-  'incline-press': { main: { round: 55, up: 24 }, spots: [{ when: 'far', seat: above({ round: 90, up: 60 }), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
+  'incline-press': {
+    main: { round: 55, up: 24 },
+    spots: [
+      { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
+      { when: 'far', seat: above({ round: 90, up: 60, tall: 1.36, slide: 0.36 }), say: RANGE },
+    ],
+  },
   'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
   // low and nearly square on, so level thighs look level
   'goblet-squat': {
@@ -100,8 +131,8 @@ export const SPOTS = {
   'face-pull': { main: { round: 20, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   'band-pull-apart': { main: { round: 72, up: 8 }, spots: [{ when: 'far', seat: above({ round: 90 }), say: [{ line: 'Arms straight out to a T', mark: armsWide }] }] },
   'lateral-raise': { main: { round: 76, up: 5 }, spots: [{ when: 'far', seat: above({ round: 90, tall: 1.5, slide: 0.42 }), say: [{ line: 'Hands a little in front', mark: inFront }] }] },
-  'seated-ohp': { main: { round: 24, up: 6 }, ours: 'no sheet yet: from the side a hand that drifts in or out over the elbow does not show', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
-  ohp: { main: { round: 24, up: 6 }, ours: 'as the seated one', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
+  'seated-ohp': { main: { round: 52, up: 10 }, ours: 'no sheet yet: from the side a hand that drifts in or out over the elbow does not show', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
+  ohp: { main: { round: 52, up: 8 }, ours: 'as the seated one', spots: [{ when: 'start', seat: (s) => ({ at: mid(both(s, 'elbow'), s.joints.crown), round: 78, up: 5, tall: 1.2, slide: 0.36 }), say: [{ line: 'Hands straight above elbows', mark: stacked }] }] },
 };
 /** From nearly in front, so both biceps show at the top and the plates pass under his chin, not over his face. */
 for (const id of ['curl', 'hammer-curl']) // ez-curl too, once lifts/ez-curl.js loads: it asks family-arms.js for a barCurl nobody wrote yet

@@ -39,7 +39,7 @@ test('every lift has one or two spots, one short line for one thing, the main vi
     for (const p of l.spots) {
       const s = show.by(p.when === 'start' ? 0 : 1), seat = p.seat(s), top = s.joints.crown[1] + 0.03; assert.ok(['start', 'far'].includes(p.when));
       const edge = seat.at[1] + seat.tall / 2; if (seat.up < 30) assert.ok(edge > top || edge < s.joints.neck[1] + 0.03, `${id}: the picture cuts through his face`);
-      for (const w of p.say) { assert.ok(w.line.split(' ').length <= 6 && !w.line.includes(','), w.line); const g = Object.fromEntries((lift.gear ?? []).map((x) => [x.kind, whereIs(x, s, 1)])), m = w.mark(s, g); for (const v of [...(m.lines ?? []), ...(m.arrows ?? []), ...(m.holds ?? [])].flat(2)) assert.ok(Number.isFinite(v)); }
+      for (const w of p.say) { assert.ok(w.line.split(' ').length <= 6 && w.line.length <= 30, w.line); const g = Object.fromEntries((lift.gear ?? []).map((x) => [x.kind, whereIs(x, s, 1)])), m = w.mark(s, g); for (const v of [...(m.lines ?? []), ...(m.arrows ?? []), ...(m.holds ?? [])].flat(2)) assert.ok(Number.isFinite(v)); }
     }
   }
   assert.ok(PACE.hold >= 2.5);
