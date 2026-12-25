@@ -29,6 +29,7 @@
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -50,6 +51,7 @@ import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario } from './laptop.mjs';
+import { liftScreensScenario, liftScreensKnownScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -912,8 +914,7 @@ export const SCENARIOS = [
       await p.waitFor(`${row(2)} && ${visible('history')}`, 'the three rides');
       await fits(p, [], device?.metrics.mobile);
       check((await p.evaluate(`Math.min(...[...document.querySelectorAll('.history-do')].map((b) => b.getBoundingClientRect().height))`)) >= 56, 'Discard is too small for a sweaty tap');
-      await tap(1);
-      await tap(1); // a double tap: Undo is under the finger now
+      await p.evaluate(`for (let n = 0; n < 2; n++) ${row(1)}.querySelector('.history-do').click()`); // a double tap: Undo is under the finger now. In one go: two trips to a busy browser can outlast the app's grace (past-ui.js GRACE_MS)
       check((await does(1)) === 'Undo' && /1:0\d discarded/.test(await p.evaluate(`${row(1)}.textContent`)), 'the row does not say it is discarded, or a double tap took it back');
       await p.waitFor(`JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 210`, 'its best to go with it');
       await new Promise((r) => setTimeout(r, 800));
@@ -945,6 +946,8 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  liftScreensScenario,
+  liftScreensKnownScenario,
   dinnerScenario,
   liftScenario,
   rideScenario,
@@ -965,8 +968,12 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
-/** The longest, a whole ride, takes 120 to 140 s on GitHub; the gate itself gives them all 240 s. */
-const LONGEST_MS = 200000;
+/**
+ * How long before one counts as hung. The longest (a whole lift, a whole ride, a new version by voice) took 99 to 180 s
+ * on seven of GitHub's machines on Dec 24, by how fast the machine was, and over 200 on an eighth. The long ones start
+ * first, and the gate stops them all at 330 s (deploy.yml), so this has to end sooner than that to say which one hung.
+ */
+const LONGEST_MS = 270000;
 
 /**
  * Run every scenario (or those matching `only`) on each device against

@@ -23,7 +23,7 @@ export function brush(pts, width) {
 export const press = (w, peak = 0.35, tip = 0.08) => (u) => w * (tip + (1 - tip) * (u < peak ? Math.sin((u / peak) * Math.PI / 2) : Math.cos(((u - peak) / (1 - peak)) * Math.PI / 2)));
 
 export const path = (pts, c, more = {}) => ({ k: 'poly', pts, c, ...more });
-const EDGE = 1.9;
+export const EDGE = 1.9;
 /** A shape with a night edge under it, so near parts stand off what is behind them. */
 export const edged = (pts, c) => [path(pts, c, { stroke: 'bg', sw: EDGE * 2, under: true })];
 /** Ink strokes laid along a bone: rows of [from u, to u, offset from, offset to, width]. */

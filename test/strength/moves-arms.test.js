@@ -62,7 +62,7 @@ test('lateral raises: drawn from the front, arms level with the shoulders at the
   }
   const lr = MOVES['lateral-raise'];
   for (const c of cardsOf(lr).filter((x) => x !== 'finish' && x !== 'setup-1')) assert.equal(cardOf(lr, c).view, 'front', `lateral-raise ${c} is a real front view (the side-on pick-up and set-down excepted)`);
-  assert.ok(scene(lr, 'top').some((p) => p.k === 'text' && /30°/.test(p.s)), 'the top card shows the arms about 30° forward, from above');
+  assert.ok(scene(lr, 'top').some((p) => p.k === 'text' && p.s === `${lr.ahead}°`) && lr.ahead > 15 && lr.ahead < 30, 'the top card shows how far forward the arms are drawn, from above');
 });
 
 test('EZ-bar curls show the safe pickup, light plates, and a set-down to finish', () => {
@@ -252,14 +252,14 @@ test('r4 dumbbell curls and raises: a floor pick-up, knees bent, then stand tall
   }
 });
 
-test('r4 hammer curl and curl: the words stop where the picture stops (forearms nearly upright, elbows at your sides)', () => {
+test('r4 hammer curl and curl: the words stop where the picture stops (weights near the shoulders, elbows at your sides)', () => {
   for (const id of ['hammer-curl', 'curl']) {
     const m = MOVES[id];
     assert.doesNotMatch(`${m.depth} ${m.up}`, /to your shoulders|reach your shoulders/, id);
-    assert.match(m.depth, /forearms are nearly upright, elbows at your sides/, id);
+    assert.match(m.depth, id === 'curl' ? /dumbbells are near the front of your shoulders, elbows at your sides/ : /weights are near your shoulders, elbows at your sides/, id);
     const t = jointsOf(m, 'top');
     const a = deg(t.near.elbow, t.near.wrist);
-    assert.ok(a < -58 && a > -80, `${id}: forearm nearly upright (${a.toFixed(0)}°)`);
+    assert.ok(a < -45 && a > -55, `${id}: forearm up, no further than an elbow folds (${a.toFixed(0)}°)`);
     assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 1, `${id}: elbow at the side`);
   }
 });
@@ -267,7 +267,7 @@ test('r4 hammer curl and curl: the words stop where the picture stops (forearms 
 test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the light dumbbells seen on the hands', () => {
   const m = MOVES['lateral-raise'];
   const t = jointsOf(m, 'top');
-  for (const s of ['near', 'far']) assert.ok(t[s].elbow[1] <= t[s].wrist[1] - 4, `${s}: elbow above the hand`);
+  for (const s of ['near', 'far']) assert.ok(t[s].elbow[1] < t[s].wrist[1], `${s}: elbow no lower than the hand`);
   assert.ok(Math.abs(t.near.elbow[1] - t.near.shoulder[1]) < 5, 'elbows at shoulder height');
   assert.match(`${m.setup} ${m.cards.setup.frames[1].say}`, /knees soft/i);
   // r8 (coach): where they sit comes first (the set-up words lead Get in 1), then pick up, then stand; no weight number

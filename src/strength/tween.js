@@ -9,7 +9,8 @@
  *   straight to its mark;
  * - a foot that changes place steps: it lifts, travels and lands, and
  *   when both change place they go one after the other;
- * - a foot that steps back to take a lunge lands before the body drops onto it;
+ * - a foot that steps back to take a lunge lands before the body drops onto it,
+ *   and until then the hips stay over the foot that is standing;
  * - a foot flat at both ends stays flat; a heel that rises turns on its
  *   toes, which stay put; any other foot turns at the ankle;
  * - an arm that hangs long at both ends stays long (a deadlift's elbows
@@ -38,6 +39,11 @@ const REST = 5;
 /** A drop of the hips this deep onto a foot that steps is a lunge: the foot lands at LAND of the way. */
 const LUNGE = 15;
 const LAND = 0.55;
+/**
+ * How the body follows that foot, as powers of the way down: the hips go back slowly until it lands (a third of the way),
+ * sink about halfway while the leg reaches, and the chest leans first. Anyone whose hips went back evenly would sit down on air.
+ */
+const FOLLOW = { back: 1.8, down: 1.12, lean: 0.65 };
 /** How straight up a press overhead goes (0: the arc about the shoulder, 1: a straight line). */
 const UPRIGHT = 0.55;
 /** How high a stepping foot lifts at most. */
@@ -123,8 +129,9 @@ export function tween(a, b, u) {
     p.hip = add(ja.near.ankle, [Math.cos(rad(at)) * r, Math.sin(rad(at)) * r]);
   }
   if (lunge) { // the step first, then the weight onto it
-    const down = u ** 1.7;
-    p.hip = [p.hip[0], lerp(ja.hip[1], jb.hip[1], down)];
+    p.hip = [lerp(ja.hip[0], jb.hip[0], u ** FOLLOW.back), lerp(ja.hip[1], jb.hip[1], u ** FOLLOW.down)];
+    const lean = u ** FOLLOW.lean;
+    Object.assign(p, { lean: lerp(a.lean, b.lean, lean), upper: lerp(a.upper ?? a.lean, b.upper ?? b.lean, lean) });
   }
   for (const s of SIDES) p.legs[s].foot = u < 0.5 ? ja[s].foot : jb[s].foot;
   const both = (s) => onFloor(ja[s]) && onFloor(jb[s]);
@@ -143,8 +150,10 @@ export function tween(a, b, u) {
   if (still('shoulder')) {
     const shoulder = joints(p).shoulder;
     for (const s of SIDES) {
-      // an arm raised out of the side view at one end (free) swings toward you: seen from the side, straight across
-      if (a.arms[s].free || b.arms[s].free) { Object.assign(p.arms[s], { free: true, elbow: lerp2(ja[s].elbow, jb[s].elbow, u), wrist: lerp2(ja[s].wrist, jb[s].wrist, u) }); continue; }
+      const [pa, pb] = [a.arms[s].press, b.arms[s].press];
+      if (pa && pb) continue; // blend() solved it in depth
+      // an arm raised out of the side view at one end (free, or a press's open elbow) swings toward you: seen from the side, straight across
+      if (a.arms[s].free || b.arms[s].free || pa || pb) { Object.assign(p.arms[s], { free: true, elbow: lerp2(ja[s].elbow, jb[s].elbow, u), wrist: lerp2(ja[s].wrist, jb[s].wrist, u) }); continue; }
       const arc = swing([ja.shoulder, ja[s].elbow, ja[s].wrist], [jb.shoulder, jb[s].elbow, jb[s].wrist], shoulder, u);
       p.arms[s].wrist = overhead(ja, jb, s) ? lerp2(arc, p.arms[s].wrist, UPRIGHT) : arc;
     }

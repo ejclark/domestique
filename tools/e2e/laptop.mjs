@@ -13,15 +13,20 @@ export const laptopScenario = {
   name: 'lifting from the laptop',
   async run(p) {
     const dir = mkdtempSync(join(tmpdir(), 'e2e-lifts-'));
-    const port = 30000 + Math.floor(Math.random() * 20000);
-    const local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
-    await local.listen();
+    let port, local;
+    for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
+      port = 20000 + Math.floor(Math.random() * 10000);
+      local = createLocal({ port, keeper: createKeeper(dir), ask: async () => ({ error: 'busy' }) });
+      try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
+    }
     try {
       await p.go(`http://localhost:${port}/strength.html?day=easy`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
       must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
       await p.tap('#buddy-row'); // by taps from here: there is no microphone
       await p.tap('#start');
+      await p.waitFor(`!document.getElementById('usual').hidden`, 'what do you usually lift, before the first workout');
+      await p.tap('#usual-light');
       await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
       await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
       await p.tap('#ask-box button'); // "No"
@@ -36,7 +41,7 @@ export const laptopScenario = {
       must(await p.evaluate('globalThis.before === true'), 'the page went away in the middle of a set');
       await p.tap('#done');
       await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
-      must(/\b1 of \d+ sets/.test(await p.evaluate(text('progress'))), 'the set just done is gone');
+      must(await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`) === 1, 'the set just done is gone');
       must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
       await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
       await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');

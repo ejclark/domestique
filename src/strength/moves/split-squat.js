@@ -9,19 +9,21 @@
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
-import { dumbbell, leg, arm, blend, add, joints, SEG, THICK } from '../figure.js';
+import { dumbbell, leg, arm, add, joints, SEG, THICK } from '../figure.js';
 import { ghostPose, kneeInset, tracksInset, cradleTo } from '../figure-legs.js';
+import { tween } from '../tween.js';
 
 const FRONT = [140, 177];
 const BACK = [62, 168]; // back foot on its ball
 const legs = (front = leg(FRONT, 0, -1)) => ({ near: front, far: leg(BACK, 45, -1) });
 const arms = (w) => ({ near: arm(w, -1), far: arm(add(w, [-3, -1]), -1) });
 /** Arms long: the hands hang straight under the shoulders, beside the hips. */
-const hanging = (p) => { const sh = joints({ ...p, arms: arms(p.hip) }).shoulder; return { near: arm(add(sh, [1, 54.4]), -1), far: arm(add(sh, [-2, 54.2]), -1) }; };
+export const hanging = (p) => { const sh = joints({ ...p, arms: arms(p.hip) }).shoulder; return { near: arm(add(sh, [1, 54.8]), -1), far: arm(add(sh, [-2, 54.8]), -1) }; };
 const stance = (hip, lean, head) => { const p = { hip, lean, head, legs: legs() }; return { ...p, arms: hanging(p) }; };
 
-const start = stance([104, 106], 4, -4);
-const bottom = stance([100, 134], 8, -6);
+// the body sits nearer the front foot, which carries most of the weight; the back knee drops under the hip
+const start = stance([108, 104.3], 4, -4);
+const bottom = stance([110, 133], 15, -6);
 
 /** Where the fist is when its dumbbell rests on the floor (the handle sits 3 below the fist). */
 const ON_FLOOR = 182 - 8.5 - 3;
@@ -72,7 +74,7 @@ export default {
       pose: start,
       say: 'Right foot back, heel up. Lower straight down over 2 s, feet stay put. Wobbly? Do your first set with no weights.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }, { word: 'Back\nheel up', part: 'heel', side: 'far', at: [6, 140] }],
-      arrows: [{ a: [90, 38], b: [90, 70], label: 'down\n2 s', at: [87, 90], anchor: 'end' }],
+      arrows: [{ a: [78, 38], b: [78, 70], label: 'down\n2 s', at: [87, 88], anchor: 'end' }],
       // from above: the back foot steps straight back on its own hip-width track
       extra: () => tracksInset(4, 34, { w: 50 }),
     },
@@ -80,14 +82,14 @@ export default {
       pose: bottom,
       depthAt: { x0: 64, x1: 112, y: 177 },
       cues: [
-        { word: 'Back knee\nstraight down', part: 'knee', side: 'far', at: [4, 44] },
+        { word: 'Back knee\nstraight down', part: 'knee', side: 'far', at: [4, 132] },
         { word: 'Heel\ndown', part: 'heel', at: [155, 150] },
       ],
       // from the front: the knee follows the toes, it doesn't cave in
-      extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee follows toes' }),
+      extra: () => kneeInset(4, 34, { kind: 'lunge', label: 'knee follows toes' }),
     },
     up: {
-      pose: blend(start, bottom, 0.45),
+      pose: tween(start, bottom, 0.45),
       ghost: 'bottom',
       cues: [{ word: 'Drive\nfront heel', part: 'heel', at: [134, 150] }, { word: 'Stand\ntall', part: 'chest', at: [150, 64] }],
       arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }],

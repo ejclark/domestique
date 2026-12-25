@@ -8,6 +8,8 @@ import { numbersIn } from './heard.js';
 import { warmWeight } from './planner.js';
 import { repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
+import { teachingFor } from './teaching/index.js';
+import { isOffDay, parseHeard, startsLight, usualIn } from './heard.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -86,6 +88,15 @@ export const commands = {
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
       case 'show':
         return this.teach('show');
+      case 'fixset':
+      case 'options':
+        return this.teach(cmd.type);
+      case 'more-on-it': {
+        const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
+        if (!more) return false;
+        this.reply(more);
+        return true;
+      }
       case 'known':
         if (!this.teach('known')) return false;
         this.reply("Okay. Say show me if you want it back.");
@@ -111,6 +122,22 @@ export const commands = {
         const line = this.changeWeight(cmd.type, '', { theirs: true });
         if (line) this.reply(line, { passing: line.includes('for the next set') }); // the new weight and what the hands do are on the screen already
         return Boolean(line);
+      }
+      case 'easy': {
+        const k = s.log.findLastIndex((r) => r.kind === 'work');
+        if (s.phase === 'set' || s.phase === 'ready' || k < 0) return false;
+        s.fix(k, { rir: 4 });
+        const limit = this.limits.follow(s.log[k]);
+        this.wantReps = false;
+        if (limit) this.limitSays(limit);
+        else this.reply(this.changeWeight('heavier', '', { theirs: true }) ?? W.ackLine({ rir: 4 }));
+        return true;
+      }
+      case 'closer':
+      case 'further': {
+        const to = this.check?.onEffort(cmd.type === 'closer' ? 1 : -1);
+        if (to) this.reply(W.effortSay(to));
+        return Boolean(to);
       }
       case 'down': {
         const line = this.nextDown();
@@ -153,6 +180,49 @@ export const commands = {
       default:
         return false; // yes, no with nothing to answer
     }
+  },
+
+  /** Before the first set: what they usually lift, not knowing it, or an off day. Said again, the newer word goes. @returns {boolean} handled */
+  checked(text) {
+    if (!this.check) return false;
+    const n = this.checking ? parseHeard(text) : null;
+    if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
+    const said = usualIn(text) ?? (['number', 'weight'].includes(n?.type) ? { 'db-bench': n.weight ?? n.n } : null); // a bare number: the one everybody knows
+    const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
+    if (said) {
+      const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
+      this.check.onUsual(told);
+      this.checking = false;
+      this.loads[this.session.step.ex] = this.session.step.weight;
+      this.reply(`${W.toldLine(told)} ${first()}`);
+      return true;
+    }
+    if (isOffDay(text)) {
+      this.checking = false;
+      this.check.onEasy();
+      this.reply(W.EASY_LINE);
+      return true;
+    }
+    const light = startsLight(text);
+    if (!this.checking || !(light || ['ready', 'skip', 'no'].includes(n?.type))) return false;
+    this.checking = false;
+    if (light) this.check.onUsual({});
+    this.reply(`Light it is, and we find your weights as we go. ${first()}`);
+    return true;
+  },
+
+  /** It stood still, and here they are: "carry on", or "ready" for a set. Everything else means what it always does. */
+  backAgain(text) {
+    const s = this.session;
+    const type = parseHeard(text)?.type;
+    if (type === 'finish' || /^(finish|end|stop)( here| up| it)?$/.test(normal(text))) {
+      this.play(s.finish(this.now())); // it has just been offered
+      return true;
+    }
+    if (type !== 'resume' && !(type === 'ready' && s.phase === 'set')) return false;
+    this.play(s.carryOn(this.now()));
+    if (s.phase === 'rest') this.reply(`Okay. ${W.againLine(s.next, this.kit, this.guide(s.next, false))} Say ready when you're set.`);
+    return true;
   },
 
   /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */
@@ -263,6 +333,7 @@ export const commands = {
     const set = (lb) => {
       if (lb > step.weight) this.raised.add(ex);
       s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
+      s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, told: true } : x)); // their number from here on (limits.js cameFrom)
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
       if (fits && lb < just.weight) takeLoad(s, just, lb);

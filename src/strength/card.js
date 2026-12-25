@@ -400,7 +400,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
-  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key) || more === 'extra')) P.push(...card.extra(j));
+  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
@@ -486,7 +486,8 @@ export function toSvg(p) {
   switch (p.k) {
     case 'cap': return `<line x1="${r1(p.a[0])}" y1="${r1(p.a[1])}" x2="${r1(p.b[0])}" y2="${r1(p.b[1])}" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="round"/>`;
     case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}${st}/>`;
-    case 'poly': return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
+    case 'poly': if (p.disc) return `<circle cx="${r1((p.pts[0][0] + p.pts[2][0]) / 2)}" cy="${r1((p.pts[0][1] + p.pts[2][1]) / 2)}" r="${p.disc}" fill="${col(p.c)}"${st}/>`;
+      return `<polygon points="${pts(p.pts)}" fill="${col(p.c)}"${st} stroke-linejoin="round"/>`;
     case 'circle': return `<circle cx="${r1(p.at[0])}" cy="${r1(p.at[1])}" r="${p.r}" fill="${col(p.c)}"${st}/>`;
     case 'rect': return `<rect x="${r1(p.x)}" y="${r1(p.y)}" width="${r1(p.w)}" height="${r1(p.h)}" rx="${p.rx ?? 0}" fill="${col(p.c)}"${st}/>`;
     case 'text': {
@@ -497,26 +498,26 @@ export function toSvg(p) {
   }
 }
 
-/** One rep of the lift now on the set screen, already drawn: a set is the same rep over and over, and drawing it is the page's heaviest work. */
+/** The frames of the lift now on the set screen, already drawn: a set is one rep over and over, and drawing it is the page's heaviest work. */
 const reel = { of: null, look: null, frames: new Map() };
-const REEL_FPS = 30; // what the page plays (technique-ui.js FPS_MS)
+/** How far back a look's stroke and headband follow the movement, in seconds (ink-cloth.js). */
+const TRAILS = [0.13, 0.26, 0.5];
 
-/** A frame of the looping rep, drawn the first time round and kept for the rest of the set. */
-function loopFrame(move, opts) {
-  const { up, down } = move.tempo;
-  const count = Math.round((up + down + 1) * REEL_FPS); // repPhase's loop, its two half-second holds included
-  const n = ((Math.round(opts.sec * REEL_FPS) % count) + count) % count;
+/** A moving frame, kept for the rest of the set: the same place in the rep, reached the same way, is the same picture. */
+function movingFrame(move, id, opts) {
   const of = [move.id, opts.start ?? '', opts.grip ? 1 : 0, opts.box ?? ''].join('|');
   if (reel.of !== of || reel.look !== worn()) Object.assign(reel, { of, look: worn(), frames: new Map() });
-  const key = `${n}|${opts.ring ?? ''}`; // a part ringed at one end of the rep, while the lift is still taught
-  if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, repPhase(move.tempo, n / REEL_FPS, move.starts), { ...opts, sec: n / REEL_FPS }));
+  const phase = opts.phase || ((s) => repPhase(move.tempo, s, move.starts));
+  const at = Math.round(id * 90) / 90; // a two-second way at 45 pictures a second
+  const key = [at, ...TRAILS.map((d) => Math.round(phase(opts.sec - d) * 30)), opts.ring ?? ''].join('|');
+  if (!reel.frames.has(key)) reel.frames.set(key, drawSvg(move, at, opts));
   return reel.frames.get(key);
 }
 
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
-  const looping = opts.mode === 'demo' && opts.sec != null && !opts.phase && typeof id === 'number' && Math.abs(id - repPhase(move.tempo, opts.sec, move.starts)) < 1e-9;
-  return looping ? loopFrame(move, opts) : drawSvg(move, id, opts);
+  const moving = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && !opts.more;
+  return moving ? movingFrame(move, id, opts) : drawSvg(move, id, opts);
 }
 
 function drawSvg(move, id, opts) {

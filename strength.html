@@ -85,6 +85,7 @@
         <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
         <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
         <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
+        <button id="usual-row" class="st-ghost st-wide" type="button">What you usually lift ›</button>
         <p id="kit-line" class="st-sub"></p>
         <details id="kit"><summary>Equipment</summary>
           <div class="st-kit">
@@ -124,6 +125,12 @@
 
     <!-- Rest is over: the whole screen says so for a moment, to be seen from the bench (main.js) -->
     <div id="go" class="st-goflash" aria-hidden="true" hidden><b id="go-word">Go</b><span id="go-lift"></span></div>
+    <!-- Nobody has moved it on in a while: paused, what is kept, and the two ways on (still-ui.js) -->
+    <div id="still" class="st-stopped" role="dialog" aria-modal="true" aria-labelledby="still-title" aria-describedby="still-sub" hidden>
+      <h1 id="still-title"></h1><p id="still-sub"></p>
+      <button id="still-go" class="st-primary st-huge" type="button"></button>
+      <div class="st-row"><button id="still-done" type="button"></button><button id="still-finish" type="button">Finish here</button></div>
+    </div>
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
@@ -133,12 +140,16 @@
       <h2 id="exercise" class="st-exercise"></h2>
       <!-- A lift that is still new, while it is set up: its two to four points side by side, a guideline on each (teach.js) -->
       <div id="stills" class="st-stills" hidden></div>
+      <!-- The next set's lift in three short steps, beside the figure, while it is still being learnt (teach.js) -->
+      <ol id="steps" class="st-steps-3" hidden></ol>
       <div id="stage" class="st-stage" hidden>
         <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
         <!-- Before the first rep: 3, 2, 1 over the figure (count.js). Its two buttons sit on the figure they are about -->
         <b id="count-in" class="st-count-in" aria-hidden="true" hidden></b>
         <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       </div>
+      <!-- The rep under way, one mark drawn as the lifter moves (count.js) -->
+      <div id="rep-mark" class="st-rep" aria-hidden="true" hidden></div>
       <p id="target" class="st-target"></p>
       <p id="plates" class="st-plates"></p>
       <p id="grip" class="st-grip"></p>
@@ -157,14 +168,14 @@
       <!-- One question over the moment: what hurts before the first lift, or a raise that is a lot (ask-ui.js) -->
       <div id="ask-box" class="st-ask-box" role="status" hidden></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
-      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button></div>
+      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button><button id="undo" type="button">Back to set</button><button id="set-was" type="button" hidden>Fix last set</button></div>
       <div id="ask" class="st-ask" hidden>
         <p id="question" class="st-q"></p>
         <div id="rir-row" class="st-rir-row"></div>
         <p id="hint" class="st-sub"></p>
         <p id="logged" class="st-logged"></p>
         <div class="st-fix">
-          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps done</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
           <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
         </div>
         <div id="set-check" class="st-set-check"></div>
@@ -173,9 +184,17 @@
       <button id="coach-said" class="st-said" type="button" hidden><span id="coach-said-text"></span><small>Tap to hear it again</small></button>
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
-      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
+      <div id="rest-ctl" class="st-row" hidden><button id="options" type="button" aria-expanded="false" aria-controls="lift-ctl">Options</button><button id="more" type="button">More rest</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
+    </section>
+
+    <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
+    <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
+      <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
+      <p id="usual-sub"></p>
+      <div id="usual-lifts"></div>
+      <div class="st-sheet-foot"><button id="usual-go" class="st-primary st-wide" type="button"></button><button id="usual-light" class="st-ghost st-wide" type="button">I don't know yet: start me light</button></div>
     </section>
 
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>

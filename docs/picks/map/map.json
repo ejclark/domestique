@@ -1,0 +1,303 @@
+{
+ "asOf": "11:02 PM",
+ "needsYou": "Nothing right now",
+ "stops": [
+  "Tonight",
+  "Next",
+  "Later"
+ ],
+ "lanes": [
+  {
+   "name": "What you see",
+   "items": [
+    {
+     "at": 0,
+     "text": "Squat in ink",
+     "state": "live"
+    },
+    {
+     "at": 0,
+     "text": "Bench and rest screens",
+     "state": "building"
+    },
+    {
+     "at": 1,
+     "text": "Five lifts drawn right",
+     "state": "building"
+    },
+    {
+     "at": 1,
+     "text": "Getting into each lift",
+     "state": "built"
+    },
+    {
+     "at": 0,
+     "text": "Leg lifts redrawn",
+     "state": "building"
+    },
+    {
+     "at": 2,
+     "text": "Your light on every lift",
+     "state": "next"
+    }
+   ]
+  },
+  {
+   "name": "What the coach knows",
+   "items": [
+    {
+     "at": 0,
+     "text": "Short, dry words",
+     "state": "next"
+    },
+    {
+     "at": 1,
+     "text": "Your real weights",
+     "state": "built"
+    },
+    {
+     "at": 0,
+     "text": "Four days, lighter start",
+     "state": "building"
+    },
+    {
+     "at": 1,
+     "text": "Your limits",
+     "state": "built"
+    },
+    {
+     "at": 2,
+     "text": "Are you on track?",
+     "state": "next"
+    }
+   ]
+  },
+  {
+   "name": "What catches mistakes",
+   "items": [
+    {
+     "at": 0,
+     "text": "Ride coach keeps answers",
+     "state": "live"
+    },
+    {
+     "at": 0,
+     "text": "Coach break tests",
+     "state": "building"
+    },
+    {
+     "at": 1,
+     "text": "Wrong form can't ship",
+     "state": "built"
+    },
+    {
+     "at": 1,
+     "text": "Backup check",
+     "state": "built"
+    }
+   ]
+  }
+ ],
+ "night": {
+  "from": "2026-12-24T22:00",
+  "marks": [
+   "22:00",
+   "23:00",
+   "0:00",
+   "1:00"
+  ],
+  "built": [
+   {
+    "t": "22:00",
+    "text": "Squat in ink",
+    "state": "live"
+   },
+   {
+    "t": "22:08",
+    "text": "Ride coach fix",
+    "state": "live"
+   },
+   {
+    "t": "22:38",
+    "text": "Big screen",
+    "state": "live"
+   },
+   {
+    "t": "22:47",
+    "text": "Made-up season",
+    "state": "live"
+   },
+   {
+    "t": "23:00",
+    "text": "Ride coach break test",
+    "state": "building"
+   },
+   {
+    "t": "23:30",
+    "text": "Bench and rest",
+    "state": "building"
+   },
+   {
+    "t": "23:30",
+    "text": "Working offline",
+    "state": "building"
+   },
+   {
+    "t": "0:00",
+    "text": "Laptop version",
+    "state": "building"
+   },
+   {
+    "t": "0:00",
+    "text": "Lift coach break test",
+    "state": "building"
+   },
+   {
+    "t": "0:30",
+    "text": "Backup check",
+    "state": "built"
+   },
+   {
+    "text": "Backup check live",
+    "state": "next"
+   },
+   {
+    "text": "Row, squat, incline, curl redrawn",
+    "state": "building"
+   },
+   {
+    "text": "Elbows made obvious",
+    "state": "building"
+   },
+   {
+    "text": "Leg lifts redrawn",
+    "state": "building"
+   },
+   {
+    "text": "Four-day plan on the laptop",
+    "state": "building"
+   },
+   {
+    "text": "Five worst faults fixed",
+    "state": "building"
+   },
+   {
+    "text": "Critics on every screen",
+    "state": "built"
+   }
+  ]
+ },
+ "flow": {
+  "fresh": [
+   "Five pieces joined",
+   "Finish tap fixed"
+  ],
+  "see": [
+   "Bench set-up",
+   "New rest screen"
+  ],
+  "lines": [
+   {
+    "name": "Drawings",
+    "to": "laptop",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Squat",
+      "state": "live"
+     },
+     {
+      "col": 1,
+      "text": "Four more lifts",
+      "state": "building",
+      "judge": "copy test checks"
+     },
+     {
+      "col": 2,
+      "text": "Technique check",
+      "state": "next"
+     }
+    ],
+    "id": "drawings"
+   },
+   {
+    "name": "Rules and words",
+    "to": "laptop",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Four-day plan",
+      "state": "built"
+     },
+     {
+      "col": 1,
+      "text": "Worst faults",
+      "state": "building",
+      "judge": "break test checks"
+     },
+     {
+      "col": 2,
+      "text": "Short, dry words",
+      "state": "next"
+     }
+    ],
+    "id": "rules"
+   },
+   {
+    "name": "Ride coach",
+    "to": "release",
+    "stops": [
+     {
+      "col": 0,
+      "text": "Keeps answers",
+      "state": "live",
+      "judge": "break test checks"
+     },
+     {
+      "col": 1,
+      "text": "Four fixes",
+      "state": "built"
+     }
+    ],
+    "id": "ride"
+   },
+   {
+    "name": "Backup",
+    "to": "release",
+    "stops": [
+     {
+      "col": 1,
+      "text": "Backup check",
+      "state": "built"
+     }
+    ],
+    "id": "backup"
+   }
+  ],
+  "meets": [
+   {
+    "id": "laptop",
+    "to": "lift",
+    "text": "Laptop version",
+    "note": "pieces joining",
+    "state": "building",
+    "holding": true,
+    "judge": "critics check"
+   }
+  ],
+  "ends": [
+   {
+    "id": "lift",
+    "text": "Next lift"
+   },
+   {
+    "id": "release",
+    "text": "Next release",
+    "note": "backup goes first"
+   }
+  ],
+  "settled": [
+   "bench"
+  ]
+ }
+}

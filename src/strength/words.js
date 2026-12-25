@@ -180,8 +180,8 @@ export function speechFor(ev) {
     case 'set-start':
       return { say: `${ev.step.name}. ${setLine(ev.step)}. ${rirText(ev.step)}.`, p: 'step', chime: 'go', buzz: 'work' };
     case 'rest-start':
-      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.${ev.ask ? ' Tap how many were left.' : ''}`, p: 'step', buzz: 'rest' };
-      return { say: `Rest ${restWords(ev.sec)}.${ev.ask ? ' How many reps were left in the tank?' : ''}`, p: 'step', buzz: 'rest' };
+      if (ev.move && ev.sec <= PAIR_MOVE) return { say: `Now ${ev.next.name}. ${setLine(ev.next)}.`, p: 'step', buzz: 'rest' };
+      return { say: `Rest ${restWords(ev.sec)}.`, p: 'step', buzz: 'rest' };
     case 'rest-call':
       return { say: `${ev.sec} seconds.`, p: 'info' };
     case 'heads-up':
@@ -192,9 +192,13 @@ export function speechFor(ev) {
       // Every set start says how close to stop (P-41), not only the first.
       return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'lift', buzz: 'work' };
     case 'ask-last':
-      return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
+      return { say: 'Last set done. How many more could you have done?', p: 'choice', buzz: 'choice' };
     case 'set-long':
       return { say: 'Still going? Tap Done when you finish.', p: 'step', chime: 'heads', buzz: 'heads' };
+    case 'still':
+      return { say: "Paused. Carry on when you're ready.", p: 'step', chime: 'heads', buzz: 'heads' };
+    case 'back':
+      return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'lift-back':

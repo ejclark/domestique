@@ -93,6 +93,7 @@ async function follow() {
       const res = await ask('/local/changes', { version });
       if (res.status === 403) return void reload(); // the server was started again, and has a new mark
       const n = await res.json();
+      n.changed = n.changed.filter((p) => !p.startsWith('docs/')); // the big screen's pictures (docs/picks/) are nothing to a workout
       const js = n.changed.filter((p) => !p.endsWith('.css'));
       if (n.changed.length && !js.length) restyle(n.changed, n.version);
       if (js.length) reload();

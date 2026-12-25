@@ -11,6 +11,7 @@
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
  * The easy day and day A are walked again with the phone on its side, as a TV mirrors it (strength-wide.css).
  */
+import { LOOK, MOST_WORDS } from '../e2e/lift-screens.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
@@ -18,7 +19,7 @@ import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up wat
 export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
-export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
+export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: {} }, startAt: Date.UTC(2026, 11, 14, 14) }) });
 
 /** A microphone that hears what __hear() is given, a Claude that has nothing to add, and an intervals.icu that has the watch's file once __watch is set. */
 const STAND_INS = `(() => {
@@ -52,10 +53,11 @@ const ROW = "/row/.test($('exercise').textContent)";
 const MIN_FIG = 130;
 const MIN_REST_FIG = 60;
 /** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0040) promises to. */
-const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
+const FITS = `{ const look = ${LOOK}; if (/^(set|rest)/.test(look.screen) && look.words.length > ${MOST_WORDS}) (window.__tight ??= []).push(look.lift + ', ' + look.screen + ': ' + look.words.length + ' words: ' + look.words.join(' '));
+  const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
   if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
-    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, picture ' + fig + ' px)'); }`;
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
 
 /** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
@@ -95,7 +97,7 @@ export async function liftJob(t, base) {
   await hear('feedback the picture on the row has the bench a bit too low for me', 2000);
   out['lift-feedback'] = await t.shot();
   await wait(6000);
-  await t.evaluate("document.getElementById('rir-row').children[2].click()");
+  await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
   await wait(1500);
   out['lift-next'] = await t.shot();
   await t.evaluate(TO("/EZ-bar/.test($('exercise').textContent)"));
