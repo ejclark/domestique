@@ -101,22 +101,23 @@ export function ik(a, target, l1, l2, bend, maxFlex = 180) {
  * The forearm stays upright from the side the whole way, so the elbow is right under the hand.
  * @returns {{ elbow: number[], wrist: number[], z: { elbow: number, wrist: number } }}
  */
-function openArm(shoulder, torso, face, { open, dip = 0, k = 1, top = [54.7, 2], nudge = [0, 0] }) {
+function openArm(shoulder, torso, face, { open, dip = 0, k = 1, top = [54.7, 2], tip = 0, nudge = [0, 0] }) {
   const [t, o, d] = [unit(torso), rad(open), rad(dip)];
   const belly = mul([-t[1], t[0]], face);
   const flat = Math.cos(o); // the angle to the torso is the whole angle, the drop included
   const out = Math.sqrt(Math.max(1 - flat ** 2 - Math.sin(d) ** 2, 0));
   const low = [0, 1].map((i) => (-t[i] * flat - belly[i] * Math.sin(d)) * SEG.upper);
   const hand = [lerp(0, low[0], k), lerp(-top[0], low[1] - SEG.fore, k), lerp(top[1], out * SEG.upper, k)];
-  // right under the hand from the side: where the two circles of upper arm and forearm meet, the outer one of the two
+  const [ahead, fore] = [tip * k * Math.sign(t[0] || 1), Math.sqrt(SEG.fore ** 2 - (tip * k) ** 2)]; // tip: how much nearer the head than the elbow the hand is held
+  // right under the hand from the side (but for the tip): where the two circles of upper arm and forearm meet, the outer one of the two
   const r = Math.sqrt(Math.max(SEG.upper ** 2 - hand[0] ** 2, 0));
-  const D = Math.min(Math.hypot(hand[1], hand[2]), r + SEG.fore - 0.01);
-  const x = (D * D + r * r - SEG.fore ** 2) / (2 * D);
+  const D = Math.min(Math.hypot(hand[1], hand[2]), r + fore - 0.01);
+  const x = (D * D + r * r - fore ** 2) / (2 * D);
   const h = Math.sqrt(Math.max(r * r - x * x, 0));
   const [uy, uz] = [hand[1] / Math.hypot(hand[1], hand[2]), hand[2] / Math.hypot(hand[1], hand[2])];
   const elbow = [hand[0], uy * x + uz * h, uz * x - uy * h];
   const at = (v) => add(add(shoulder, [v[0], v[1]]), nudge);
-  return { elbow: at(elbow), wrist: at([hand[0], uy * D]), z: { elbow: elbow[2], wrist: uz * D } };
+  return { elbow: at(elbow), wrist: at([hand[0] + ahead, uy * D]), z: { elbow: elbow[2], wrist: uz * D } };
 }
 
 /** How far a foot is turned off its shin, in degrees (ANKLE_LIMITS). */
