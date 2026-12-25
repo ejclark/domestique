@@ -15,6 +15,7 @@ import { holdWakeLock, releaseWakeLock } from '../wake.js';
 import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
+import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, startText, minLeft } from './words.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -77,11 +78,18 @@ function seg(host, items, onPick) {
 
 /* ---------- program ---------- */
 
+/** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
+let drawnOn = 0;
+const newDay = () => { if (!run && !$('pick').hidden && drawnOn !== dayAt(Date.now())) drawPick(); };
+
 function drawPick() {
+  drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
   dotted($('today-title'), vm.today.header);
   $('today-meta').textContent = vm.today.meta;
+  $('today-none').textContent = vm.today.none;
+  $('start').classList.toggle('st-early', Boolean(vm.today.none));
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
@@ -93,7 +101,12 @@ function drawPick() {
   $('easy-row').hidden = !vm.easy.offer;
   $('easy-title').textContent = `${vm.easy.title} ›`;
   $('easy-sub').textContent = vm.easy.sub;
-  $('week').replaceChildren(...[...vm.week, { ...vm.easy.tile, id: vm.easy.id, on: vm.easy.on }].map((d) => {
+  $('bonus-row').hidden = !vm.bonus.offer;
+  $('bonus-title').textContent = `${vm.bonus.title} ›`;
+  $('bonus-sub').textContent = vm.bonus.sub;
+  drawWeekStrip();
+  drawNote();
+  $('week').replaceChildren(...[...vm.week, ...[vm.easy, vm.bonus].map((x) => ({ ...x.tile, id: x.id, on: x.on }))].map((d) => {
     const b = el('button', { type: 'button' },
       el('span', { className: 'st-when', textContent: d.when }),
       el('span', { className: 'st-name', textContent: d.name }),
@@ -133,6 +146,39 @@ function drawPick() {
   drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+/** The week at a glance: seven cells, today outlined, a missed day struck through and where it went (week-plan.js). */
+function drawWeekStrip() {
+  $('strip').hidden = !vm.strip.length;
+  $('strip').replaceChildren(...vm.strip.map((c) => {
+    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || '·' }));
+    n.dataset.state = c.state;
+    if (c.today) n.dataset.today = 'true';
+    return n;
+  }));
+  $('strip').setAttribute('aria-label', vm.strip.map((c) => `${c.day}${c.today ? ', today' : ''}: ${{ open: 'nothing planned', done: `${c.name} done`, missed: `${c.name} missed`, plan: c.name }[c.state]}`).join(', '));
+}
+
+/** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */
+function drawNote() {
+  const { note } = vm;
+  $('week-note').hidden = !note;
+  if (!note) return;
+  $('note-title').textContent = note.title;
+  $('note-sub').textContent = note.sub;
+  $('note-options').replaceChildren(...note.options.map(([id, label]) => {
+    const b = el('button', { type: 'button', textContent: label });
+    b.addEventListener('click', () => {
+      if (id === DID[0]) markDone(note.id, note.at + 12 * 3600000);
+      else if (note.kind === 'miss') store.addMiss(note.day, id);
+      else if (id === 'back') store.setPrefs({ days: store.data.was });
+      else store.keepPlan();
+      drawPick();
+      $('week-note').focus?.({ preventScroll: true }); // the button tapped is gone
+    });
+    return b;
+  }));
 }
 
 const SURE_DROP = 'Tap again to delete';
@@ -231,9 +277,10 @@ function drawKit() {
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
 }
 
-function markDone() {
-  const w = vm.workout;
-  const lift = { dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
+/** Done without the coach: the day on screen, or one from the week at its own time. */
+function markDone(dayId = vm.today.id, at = Date.now()) {
+  const w = dayId === vm.today.id ? vm.workout : programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), pick: dayId, pickAt: Date.now() }).workout;
+  const lift = { dayId, name: w.name, at, coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
   const detail = liftDetail(w, store.lifts);
   store.addSession(lift, {}, detail);
   keepLift(store, liftRows, { ...lift, ...detail });
@@ -241,7 +288,7 @@ function markDone() {
 }
 
 function wirePick() {
-  $('easy-row').addEventListener('click', () => { store.setPrefs({ pick: vm.easy.id }); drawPick(); });
+  for (const x of ['easy', 'bonus']) $(`${x}-row`).addEventListener('click', () => { store.setPrefs({ pick: vm[x].id }); drawPick(); });
   wireRow('week-row', 'week-panel');
   wireRow('settings-row', 'settings-panel');
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
@@ -258,7 +305,7 @@ function wirePick() {
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
   $('start').addEventListener('click', () => begin(false));
-  $('mark').addEventListener('click', markDone);
+  $('mark').addEventListener('click', () => markDone());
   $('show').addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
     const used = Object.entries(STRENGTH_CUES).filter(([, v]) => v === id).map(([c]) => c.replace(/-/g, ' ')).join(', ');
@@ -441,7 +488,7 @@ function draw() {
     }
   }
   const loads = run.demo || v.phase !== 'rest' || v.asking ? [] : nextLoads(run.session, lastSet(), run.kit);
-  drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad);
+  drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
   $('answered').textContent = loads.length ? '' : vm.answered ?? '';
 }
 
@@ -604,6 +651,8 @@ const updates = setupUpdateNote({
   isHeld: () => ['summary', 'body', 'tech', 'gear'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
+globalThis.addEventListener?.('pageshow', newDay);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
 globalThis.addEventListener?.('beforeunload', (e) => {
   if (!run || run.demo || run.session.phase === 'ready') return;
@@ -617,7 +666,12 @@ wireLiftCtl();
 wireTechnique();
 wireGear({ onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
-if (linked) store.setPrefs({ pick: linked });
+if (linked) {
+  store.setPrefs({ pick: linked });
+  const at = new URL(location.href);
+  at.searchParams.delete('day'); // used once: a reload tomorrow, or after the lift, is not asking for that day again
+  globalThis.history?.replaceState(history.state, '', at);
+}
 drawPick();
 watch.check();
 globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); } }); // a lift from another device (home/follow.js)

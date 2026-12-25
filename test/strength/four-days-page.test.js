@@ -1,0 +1,69 @@
+/** The four-day week on the page: the note about the change, a missed day answered in one tap, and the bonus from its row. */
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { byId, storage } from './page-dom.js';
+import { KEY } from '../../src/strength/store.js';
+
+const FRI = new Date(2026, 11, 25, 9).getTime();
+storage.set(KEY, JSON.stringify({ days: 3, buddy: false, watch: false, gearSeen: true, startAt: FRI - 6 * 864e5, lifts: { 'db-bench': { weight: 25, reps: 9 } }, sessions: [{ dayId: 'easy', name: 'Easy day', at: FRI - 14 * 36e5, coached: true, setsDone: 13, minutes: 33, lifts: [] }] }));
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: FRI });
+await import('../../src/strength/main.js');
+const $ = (id) => byId[id];
+const kept = () => JSON.parse(storage.get(KEY));
+const buttons = () => $('note-options').children;
+/** Move the clock to a day and have the page look again. */
+const on = (n, h = 7) => { mock.timers.setTime(new Date(2026, 11, n, h).getTime()); $('superset').checked = true; $('superset').change(); };
+
+test('the phone opens on four days from Monday, his weights and last lift intact, with the way back in reach', () => {
+  assert.equal($('today-title').textContent, 'Monday · Upper 1 · about 35 min', 'his bench is heavier than the row, so the dials turn');
+  assert.match($('lead').textContent, /Dumbbell bench press4 × 8-12 \(aim 9\) · 25 lb each hand/);
+  assert.match($('note-title').textContent, /four short days/);
+  assert.equal(kept().sessions.length, 1);
+  buttons()[1].click();
+  assert.match($('today-title').textContent, /Day A/);
+  assert.equal($('week-note').hidden, true);
+  $('days').children[2].click();
+  assert.equal(kept().planAt, new Date(2026, 11, 28).getTime());
+  assert.equal($('week-note').hidden, true, 'picked by hand: nothing to explain');
+});
+
+test('Tuesday, after a missed Monday: one tap answers, the strip shows where it went, and the same reason twice works on the cause', () => {
+  on(29);
+  assert.equal($('today-title').textContent, 'Today · Upper 1 · about 35 min', 'his bench is heavier than the row, so the dials turn');
+  assert.deepEqual($('strip').children.map((c) => c.dataset.state), ['missed', 'plan', 'plan', 'plan', 'plan', 'open', 'open']);
+  assert.match($('note-title').textContent, /Monday's Upper 1 didn't happen/);
+  assert.equal(buttons().length, 5);
+  buttons()[1].click();
+  assert.equal(buttons().length, 0);
+  assert.match($('note-sub').textContent, /^It happens\./);
+  assert.deepEqual(kept().misses.map((m) => m.why), ['time']);
+  on(30);
+  assert.match($('note-title').textContent, /Tuesday's Upper 1/);
+  buttons()[1].click();
+  assert.match($('note-sub').textContent, /^Twice now it was time\./);
+});
+
+test('a missed day that did happen: one tap marks it on its own day, and the week carries on from there', () => {
+  on(31);
+  assert.match($('note-title').textContent, /Wednesday's Upper 1/);
+  buttons()[4].click();
+  const s = kept().sessions[0];
+  assert.deepEqual([s.dayId, new Date(s.at).getDate(), s.coached, s.lifts.length], ['u4a', 30, false, 5]);
+  assert.equal($('today-title').textContent.split(' · ')[1], 'Lower 1');
+  assert.equal(kept().misses.length, 2, 'no reason kept: nothing got in the way');
+});
+
+test('a spare day offers the bonus, and it starts like any workout without moving the week', () => {
+  on(31);
+  $('mark').click(); // Lower 1 on Thursday
+  mock.timers.setTime(new Date(2027, 0, 2, 7).getTime());
+  $('mark').click(); // Upper 2 on Saturday: its last day
+  mock.timers.setTime(new Date(2027, 0, 3, 7).getTime());
+  $('superset').change();
+  assert.equal($('today-title').textContent.split(' · ')[1], 'Lower 2');
+  $('mark').click();
+  mock.timers.setTime(new Date(2027, 0, 6, 7).getTime());
+  $('superset').change();
+  assert.equal($('bonus-row').hidden, true, 'Wednesday, but Monday slid onto it');
+  assert.ok($('week').children.some((b) => /Spare day.*Bonus/.test(b.textContent)), 'it is always under This week');
+});

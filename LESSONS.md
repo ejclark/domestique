@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
+- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 154]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
@@ -633,3 +633,9 @@ The gate gives the tests 300 s beside the browser run. The release before had pa
 and nothing went live an hour before it was needed. Nobody had looked at how close it was. A profile showed 85% of every replayed ride was
 the plan strip drawing into a pretend screen; giving that screen no size took three rides from 11.5 s to 0.25 s, word for word the same.
 Rule: when a check is slow, profile it before giving it more time, and read a limit's headroom on every green run, not on the first red one.
+
+## 154. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
+Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
+page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
+from another device lost its count of planned sets, and a 25-second move lost the words that belonged to a 15-second one. Rule: when a
+screen starts to depend on the date, list who else reads or keeps "today" (other pages, open tabs, links, other devices) and test each one.

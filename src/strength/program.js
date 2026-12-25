@@ -61,26 +61,27 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
-  u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, rows, arms', items: [
+  // Four short days (about 35 minutes each): chest and arms first. Curls and rows are palms facing or palms up. A pair
+  // never moves the bench: flat all of Upper 1 and Lower 2, two notches along the way on Upper 2, the leg attachment on Lower 1 only.
+  u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, row, arms', items: [
     S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
-    S('seated-ohp', 3, 8, 12, 15), S('ez-row', 3, 8, 12, 50),
-    S('ez-curl', 3, 10, 12, 30), S('kickback', 3, 10, 15, 5),
-    S('lateral-raise', 3, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
+    S('close-press', 4, 10, 12, 12.5), S('hammer-curl', 4, 10, 12, 12.5),
+    S('lateral-raise', 3, 12, 20, 5),
   ] },
-  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, Romanian deadlift', items: [
+  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, leg curl and extension', items: [
     S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5, { alt: 'sl-rdl' }),
     S('rdl', 3, 8, 12, 15), S('leg-extension', 3, 12, 15, 10),
-    S('calf-raise', 3, 10, 15, 40),
+    S('calf-raise', 3, 10, 15, 20),
   ] },
-  u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, raises, arms', items: [
-    S('incline-press', 4, 8, 12, 15), S('cs-row', 4, 8, 12, 20),
-    S('lateral-raise', 3, 12, 20, 5), S('face-pull', 3, 15, 20, 1),
-    S('hammer-curl', 3, 10, 12, 12.5), S('triceps', 3, 10, 15, 8),
+  u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, curls, back', items: [
+    S('incline-press', 4, 8, 12, 15), S('curl', 4, 10, 12, 12.5),
+    S('cs-row', 4, 8, 12, 20), S('lateral-raise', 3, 12, 20, 5, { keep: true }), // Upper 1's swaps; one side at a time twice a week is too long
+    S('triceps', 3, 10, 15, 8), S('band-pull-apart', 2, 15, 20, 1),
   ] },
-  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
-    S('reverse-lunge', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5),
-    S('db-hip-thrust', 3, 8, 12, 25), S('leg-extension', 3, 12, 15, 10),
-    S('sl-rdl', 2, 10, 12, 15), S('calf-raise', 3, 10, 15, 40),
+  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Hip thrust, lunge, core', items: [
+    S('db-hip-thrust', 4, 8, 12, 25), S('calf-raise', 2, 10, 15, 20),
+    S('reverse-lunge', 3, 8, 12, 10), S('reverse-crunch', 3, 8, 15, 0),
+    S('sl-rdl', 3, 10, 12, 15),
   ] },
 };
 
@@ -90,13 +91,25 @@ export const DAYS = {
  * dials least (flat, then the incline; one dial change; warm-up and curls with the fixed dumbbells). Nothing needs the bar
  * or a hard grip. warm: one light set before this lift, lb; light: stays at its weight today, however easy it feels.
  */
-DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and arms', straight: true, items: [
+DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and arms', straight: true, outside: true, items: [
   S('bodyweight-squat', 3, 10, 15, 0), S('db-bench', 3, 8, 12, 20, { warm: 8 }),
   S('row', 2, 8, 12, 15, { light: true }), S('incline-press', 3, 8, 12, 15),
   S('curl', 2, 10, 15, 8, { light: true }),
 ] };
 /** Its place in the address: strength.html?day=easy. */
 export const EASY = 'easy';
+
+/**
+ * The bonus for a day with no workout: core, shoulders, calves in under 15 minutes. No bench and no dials, so there is nothing
+ * to set up. Never "next" and never missed.
+ */
+DAYS.bonus = { id: 'bonus', name: 'Bonus', focus: 'Core, shoulders, calves', outside: true, items: [
+  S('dead-bug', 2, 8, 12, 0), S('lateral-raise', 3, 12, 20, 5),
+  S('reverse-crunch', 2, 8, 15, 0), S('calf-raise-bw', 2, 12, 20, 0),
+] };
+export const BONUS = 'bonus';
+/** Days outside the week: picked by hand or offered, not in any split. */
+const OUTSIDE = [EASY, BONUS];
 /** This long without a lift and the start screen offers the easy day first (our own rule, not a sourced one). */
 export const AWAY_DAYS = 14;
 
@@ -105,11 +118,15 @@ export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
 /** No lift done in the last two weeks. */
 export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && now - s.at < AWAY_DAYS * 86400000);
 
-/** Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. */
+/**
+ * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps
+ * to a calendar (week-plan.js): the weekday each day is planned for (0 = Monday), and in `by` the last weekday it may slide
+ * to, so the next week's first upper day never comes the day after this week's last one.
+ */
 export const SPLITS = {
   3: { days: ['f3a', 'f3b', 'f3c'], week: ['Mon', 'Wed', 'Fri'], label: '3 days, full body' },
   2: { days: ['f2a', 'f2b'], week: ['Mon', 'Thu'], label: '2 days, full body' },
-  4: { days: ['u4a', 'l4a', 'u4b', 'l4b'], week: ['Mon', 'Tue', 'Thu', 'Fri'], label: '4 days, upper and lower' },
+  4: { days: ['u4a', 'l4a', 'u4b', 'l4b'], week: ['Mon', 'Tue', 'Thu', 'Fri'], label: '4 days, upper and lower', on: [0, 1, 3, 4], by: [5, 6, 5, 6] },
 };
 
 export const DEFAULT_DAYS = 3;
@@ -120,10 +137,11 @@ export const BLOCK_WEEKS = 5;
 /** Block 2 accessory swaps: one per muscle; main lifts stay. [lift, starting weight guess]. */
 export const ROTATION = {
   'ez-curl': ['incline-curl', 20],
-  'hammer-curl': ['ez-reverse-curl', 35],
+  'hammer-curl': ['curl', 12.5],
+  curl: ['hammer-curl', 12.5],
   'lateral-raise': ['lean-lateral-raise', 15],
   'skull-crusher': ['close-press', 35],
-  triceps: ['kickback', 15],
+  triceps: ['kickback', 8],
   'face-pull': ['rear-delt-fly', 8],
 };
 
@@ -166,9 +184,10 @@ const rotationStart = (ex, block, kit) => {
  */
 export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
   const day = DAYS[dayId];
+  if (day.outside) block = 1; // chosen for its gear, so nothing swaps
   const items = day.items.map((slot) => {
-    let ex = rotate(slot.ex, block, kit);
-    let start = rotationStart(slot.ex, block, kit);
+    let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
+    let start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; lifts[ex]?.to && hops < 3; hops++) ex = lifts[ex].to;
     const mine = lifts[ex];
     const base = { ...slot, ex, slot: slot.ex };
@@ -190,7 +209,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
 export function dayFromQuery(search, days) {
   const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
   if (!v) return null;
-  if (v === EASY) return EASY;
+  if (OUTSIDE.includes(v)) return v;
   const order = SPLITS[days]?.days ?? [];
   if (order.includes(v)) return v;
   const k = v.length === 1 ? v.charCodeAt(0) - 97 : -1;
@@ -229,7 +248,7 @@ export const SHORT_MIN = 25;
 
 /**
  * A shorter version of a day for a short window (short-day): drop the last
- * superset pairs until it fits, then take main lifts to 2 sets if it still
+ * superset pairs until it fits (a fourth set goes before a lift does), then take main lifts to 2 sets if it still
  * doesn't. Main lifts always stay. Returns what was dropped, for the screen.
  * @param {{items: object[]}} workout
  * @param {number} minutes
@@ -239,7 +258,9 @@ export function fitMinutes(workout, minutes, kit) {
   let items = workout.items.slice();
   const dropped = [];
   const fits = (its) => estimates({ items: its }, kit).superset <= minutes;
+  const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
+    if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes
     const cut = Math.max(2, items.length - (items.length % 2 ? 1 : 2));
     dropped.unshift(...items.splice(cut).map((it) => it.ex));
   }

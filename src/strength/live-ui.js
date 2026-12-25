@@ -113,11 +113,11 @@ export function drawNext(words, pics, step, { room }) {
 
 /**
  * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
- * @param {(weight: number) => void} onPick
+ * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so these aren't its weights
  */
-export function drawLoads(host, name, loads, onPick) {
+export function drawLoads(host, name, loads, onPick, after = false) {
   host.hidden = !loads.length;
-  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
+  show(host, loads.length ? JSON.stringify([name, loads, after]) : '', () => (loads.length ? [el('p', 'st-q', after ? `After that, ${name.charAt(0).toLowerCase()}${name.slice(1)} again at` : `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
     const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
     b.type = 'button';
     b.setAttribute('aria-pressed', String(l.on));

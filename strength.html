@@ -46,12 +46,17 @@
            first lift as a big picture card, then the rest of today. -->
       <h1 id="today-title" class="st-today"></h1>
       <p id="today-meta" class="st-meta-line"></p>
+      <p id="today-none" class="st-none"></p>
       <p id="dropped" class="st-sub"></p>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-      <!-- The easy day (program.js), offered after two weeks without a lift -->
+      <!-- The four-day week at a glance, and the one note it can carry: the plan changed, or a day was missed (week-plan.js) -->
+      <div id="strip" class="st-strip" role="img" hidden></div>
+      <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
+      <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
       <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
+      <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
       <div class="st-rows">
         <button id="week-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
         <button id="settings-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
@@ -153,7 +158,7 @@
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
       <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
       <div class="st-bm-map">
-        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
+        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
         <div id="body-fig" class="st-bm-fig"></div>
         <div class="st-bm-side"><button id="body-back" type="button">Back</button><button id="body-chest" type="button">Chest</button><button id="body-legs" type="button">Legs</button></div>
       </div>

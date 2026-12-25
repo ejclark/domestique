@@ -1,7 +1,7 @@
 /**
  * Kept on the phone (localStorage, one JSON value): the lifter's kit, the
  * program settings (days per week, phase, short-day switch, start date for
- * the 5-week blocks), each lift's own numbers (weights move on after a
+ * the 5-week blocks, the four-day week's first day and its missed days), each lift's own numbers (weights move on after a
  * session, read back by lift on every day it appears), and a short list of
  * past sessions. A Map-backed stand-in works for tests. Demo sessions are
  * never saved. v2: the program replaced the v1 templates, so v1 data is
@@ -10,6 +10,7 @@
  */
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
+import { dayAt, startOf } from './week-plan.js';
 import { K } from '../saved.js';
 
 export const KEY = K.strength;
@@ -21,7 +22,13 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
-const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null });
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null,
+  // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
+  planAt: null, was: null, misses: [] });
+/** Missed days kept: enough to see a reason come back. */
+const MISSES = 20;
+/** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
+const MOVED = { from: 3, to: 4 };
 
 /** What the phone holds, with whatever an older version lacked filled in. @param {Storage} storage @param {number} now */
 function readFrom(storage, now) {
@@ -34,7 +41,7 @@ function readFrom(storage, now) {
   const fresh = blank(now);
   const data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
   if (!SPLITS[data.days]) data.days = DEFAULT_DAYS;
-  return { data, started: Boolean(saved.startAt) };
+  return { data, started: Boolean(saved.startAt), said: saved.days };
 }
 
 export class StrengthStore {
@@ -43,9 +50,15 @@ export class StrengthStore {
     this.storage = storage;
     this.kept = new Set(); // sessions that have a row of their own, by `at`: only these may drop off the end of the list
     this.unsaved = []; // changes a full phone turned down, made again with the next one
-    const { data, started } = readFrom(storage, now);
+    const { data, started, said } = readFrom(storage, now);
     this.data = data;
-    if (!started) this.edit(() => {});
+    if (data.planAt == null) {
+      const move = started && said === MOVED.from;
+      this.edit((d) => {
+        d.planAt = started && !move ? dayAt(now) : startOf(now); // a week under way goes on
+        if (move) Object.assign(d, { days: MOVED.to, was: MOVED.from, pick: null });
+      });
+    }
   }
 
   /**
@@ -99,11 +112,23 @@ export class StrengthStore {
   }
 
   /** Days per week, phase, short day, supersets, the day being looked at, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
-  setPrefs(p) {
+  setPrefs(p, now = Date.now()) {
     this.edit((d) => {
+      if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
       for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched']) if (p[k] !== undefined) d[k] = p[k];
-      if (p.days !== undefined) d.pick = null;
+      if (p.pick !== undefined) d.pickAt = now;
+      if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });
+  }
+
+  /** The new plan is fine: its note goes. */
+  keepPlan() {
+    this.edit((d) => { d.was = null; });
+  }
+
+  /** What a missed day was put down to. @param {string} day "2026-12-28" @param {string} why one of week-plan.js REASONS @param {number} [now] */
+  addMiss(day, why, now = Date.now()) {
+    this.edit((d) => { d.misses = [...(d.misses ?? []).filter((m) => m.day !== day), { day, why, at: now }].slice(-MISSES); });
   }
 
   /**

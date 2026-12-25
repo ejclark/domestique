@@ -128,8 +128,10 @@ export async function liftTapsJob(t, base) {
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
   const tight = [];
-  for (const day of ['Easy day', 'Day A', 'Day B', 'Day C']) {
+  for (const day of ['Easy day', 'Day A', 'Day B', 'Day C', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus']) {
     await open(t, base);
+    if (/^(Upper|Lower) /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days button')].find((b) => b.textContent.startsWith('4'))?.click(), !!document.getElementById('strip'))"))) continue; // a checkout from before the four short days
+    if (!(await t.evaluate(`[...document.querySelectorAll('#week button')].some((b) => b.textContent.includes('${day}'))`))) continue;
     await t.evaluate(`(async () => {
       [...document.querySelectorAll('#week button')].find((b) => b.textContent.includes('${day}')).click();
       document.getElementById('buddy-row')?.click(); // on

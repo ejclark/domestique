@@ -1,0 +1,33 @@
+# 0074 Four short days on a calendar that slides, and phones on the old three days move to it
+
+- Status: accepted (the owner said yes to four days from Monday, Dec 28, and to shipping stories under this epic once checks pass)
+- Date: 2026-12-24
+- Structural: a split can keep to weekdays, the saved lifting value gains fields, and an existing setting changes once by itself
+
+## Context
+Eric wants more muscle, chest and arms leading, in about 35 minutes a day, four days a week. The four-day split in the app ran 5 to 8
+lifts a day, and the program only knew "the one after the last": a missed Monday was invisible. He asked for a coach that finds out what
+happened and adapts: sometimes the week shifts, sometimes you march on. His phone has three days saved, and he should not have to hunt for
+a setting on Monday morning.
+
+## Options
+- **The missed day**: slide the whole rest of the week in order (chosen); drop the missed one into the next open day (puts two upper
+  days side by side); keep the plain sequence (never says a day was missed).
+- **The setting**: move phones that saved three days, with a note and one tap back (chosen); ask first (a question before the first
+  lift); leave it to Plan settings.
+- **New phones**: stay on three full-body days, the easier start for someone new.
+
+## Decision
+- `week-plan.js` holds every rule about days: each workout falls on the later of its weekday and the day after the one before; one a day;
+  never two upper or two lower days running; an upper day no later than Saturday; Monday starts over. The easy day takes the day it is done on.
+- One question after a missed day, answered in a tap or not at all; Start stays first. "I did it anyway" marks it done on its own day.
+  The same reason twice in 28 days gets an answer about the cause. Reasons, replies and the 28 days are our own rules, in one table.
+- The saved value gains `planAt`, `was`, `misses` and `pickAt`; nothing is renamed or removed, so an older page still reads it.
+- Time estimates count a set done one side at a time as 60 s, and 10 s more between two lifts that turn the same dumbbells' dials.
+  Every split's minutes read 1 to 7 longer, and the short day drops a fourth set before it drops a lift.
+
+## Consequences
+- The Today page follows the lifting plan's days on this split; the usual week only gives the time.
+- Two- and three-day weeks keep no calendar. Adding one is a line in `SPLITS`.
+- The 30 to 34 minutes were walked on a turned clock with 3 s a rep, not with a person. Real weeks will say.
+- Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.
