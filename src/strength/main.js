@@ -45,6 +45,7 @@ import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
+import { benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from './day-map.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
@@ -149,6 +150,7 @@ function drawPick() {
   $('bonus-row').hidden = !vm.bonus.offer;
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
+  drawDay();
   drawWeekStrip();
   drawNote();
   $('week').replaceChildren(...[...vm.week, ...[vm.easy, vm.bonus].map((x) => ({ ...x.tile, id: x.id, on: x.on }))].map((d) => {
@@ -185,7 +187,7 @@ function drawPick() {
   $('ease').checked = Boolean(vm.ease);
   $('ease-line').textContent = vm.easeLine;
   $('build-up').textContent = vm.buildUp;
-  $('start').textContent = vm.start;
+  $('start').replaceChildren('Start', el('span', { textContent: vm.start.replace(/^Start/, '') }));
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
@@ -198,6 +200,27 @@ function drawPick() {
   drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+/** What today works, on one screen (day-map.js). */
+function drawDay() {
+  $('day-body').innerHTML = dayBodyHtml(vm.workout);
+  $('today-title').dataset.long = String(vm.workout.name.length > 10);
+  const rows = liftRowsOf(vm.workout);
+  $('day-lifts').replaceChildren(...rows.map((l) => {
+    const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
+    const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
+    return el('li', {}, el('span', {}, name, el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of)),
+      el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
+  }));
+  const many = rows.length > 5;
+  $('day-lifts').dataset.many = String(many);
+  $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
+  $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.id).map((d) => {
+    const n = el('li', {}, el('span', { textContent: d.day }), el('b', { textContent: d.name || 'off' }));
+    n.dataset.on = String(Boolean(d.id));
+    return n;
+  }));
 }
 
 /** The week at a glance: seven cells, today outlined, a missed day struck through and where it went (week-plan.js). */
@@ -369,6 +392,13 @@ function wirePick() {
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
+  $('day-more').addEventListener('click', () => {
+    const open = $('pick').dataset.more !== 'true';
+    $('pick').dataset.more = String(open);
+    $('day-more').setAttribute('aria-expanded', String(open));
+    $('day-more').textContent = open ? 'Back to today' : 'Plan and settings';
+    if (!open) globalThis.scrollTo?.(0, 0);
+  });
   $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
   $('mark').addEventListener('click', () => markDone());
   $('show').addEventListener('click', () => begin(true));

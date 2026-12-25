@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="family.css">
   <link rel="stylesheet" href="strength.css">
   <link rel="stylesheet" href="strength-wide.css">
+  <link rel="stylesheet" href="strength-start.css">
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="watch.css">
   <link rel="stylesheet" href="body.css">
@@ -56,6 +57,11 @@
       <p id="dropped" class="st-sub"></p>
       <p id="done-by" class="st-done-by"></p>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
+      <!-- What today works, all of it at a glance (day-map.js): the body front and back, the most worked muscles, every lift, the next seven days -->
+      <div id="day-body" class="st-day-map"></div>
+      <div id="day-side" class="st-day-side"><ol id="day-lifts" class="st-day-lifts"></ol></div>
+      <ol id="day-week" class="st-day-week" aria-label="The next seven days"></ol>
+      <button id="day-more" class="st-ghost" type="button" aria-expanded="false">Plan and settings</button>
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
       <!-- The four-day week at a glance, and the one note it can carry: the plan changed, or a day was missed (week-plan.js) -->

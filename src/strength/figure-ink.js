@@ -37,7 +37,8 @@ const crease = (m, { into, reach, bend }, from, w) => (bend < 0.02 ? [] : [path(
 function armInk(j, side, tone, told) {
   const A = armParts(j, side);
   const P = whole([A.upper, A.tip, A.fore], tone);
-  if (tone === 'body') P.push(...crease(A.elbow, A.fold, 1.4, 1.5), ...grain(A.up, [[-0.06, 0.4, -4.6, -1.2, 1.5, -0.8]])); // under the shoulder cap
+  const short = len(sub(j[side].elbow, j.shoulder)) < 20; // pointing partly at you: marks along it would bunch up into a knot
+  if (tone === 'body' && !short) P.push(...crease(A.elbow, A.fold, 1.4, 1.5), ...grain(A.up, [[-0.06, 0.4, -4.6, -1.2, 1.5, -0.8]])); // under the shoulder cap
   return [...P, ...hand(j, side, { ...told, load: told.load?.[side] ?? [], tone }), path(A.wrist, tone)];
 }
 

@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 export function pickLine({ on, key, ears }) {
   if (!ears) return { title: "Gym buddy can't listen here", sub: 'This browser has no speech recognition. Chrome on your phone does.', tone: 'off' };
   if (!on) return { title: 'Gym buddy off', sub: 'Buttons only. Tap to turn the buddy on.', tone: 'off' };
-  if (!key) return { title: 'Gym buddy on, but it can\'t chat', sub: "No Claude key on this phone. It still runs your sets and keeps your feedback. Add the key on the ride page: Preflight, Coach's voice.", tone: 'warn' };
+  if (!key) return { title: "Gym buddy can't chat", sub: "Add the Claude key: ride page, Preflight, Coach's voice.", tone: 'warn' };
   return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
 }
 

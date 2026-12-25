@@ -51,6 +51,7 @@ test('the ink made for a fill is declared as a pair with that fill', () => {
   for (const z of [1, 2, 3, 4, 5, 6, 7]) assert.ok(pairs('on-bright').includes(`z${z}`), `on-bright on z${z}`);
   // every text colour that isn't an on-fill ink is checked on the solid panel
   for (const [name, t] of Object.entries(TOKENS)) {
+    if (name === 'work' || name === 'work-cloth') continue; // washed over the lifter's skin (strength-start.css), never on the page
     if (['ink', 'status', 'metric', 'zone-ink', 'mood'].includes(t.kind)) assert.ok(pairs(name).includes('panel-solid'), `--${name} on panel-solid`);
   }
 });

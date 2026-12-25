@@ -55,8 +55,8 @@ test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time
   assert.equal(easy.items.length, 5);
   const e = estimates(easy, kit);
   assert.ok(e.superset === e.straight && e.straight >= 30 && e.straight <= 60, `${e.straight} min`);
-  assert.match(vm.today.header, /^Today · Easy day · about \d+ min$/);
-  assert.match(vm.today.meta, /13 sets · one lift at a time$/);
+  assert.match(vm.today.header, /^Today, \w+day · Easy day · about \d+ min$/);
+  assert.match(vm.today.meta, /13 sets$/);
   assert.equal(easy.items[0].ex, 'bodyweight-squat');
   assert.ok(buildSteps(easy, { kit, superset: true }).every((s) => !s.pair), 'no pairs even with supersets on');
   assert.ok(easy.items.every((it) => EXERCISES[it.ex].load !== 'ez' && !EXERCISES[it.ex].kit.includes('legext')), 'no bar, no attachment');

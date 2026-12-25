@@ -91,6 +91,9 @@ export function plannedOnDay(s, t) {
 /** "Today", "Tomorrow" or the weekday. */
 export const whenWord = (t, now) => (dayAt(t) === dayAt(now) ? 'Today' : dayAt(t) === dayAt(now, 1) ? 'Tomorrow' : longDay(t));
 
+/** The day over a workout: "Today, Saturday", or whose workout it is, "Next: Monday". */
+export const dayLabelOf = (t, now) => (dayAt(t) === dayAt(now) ? `Today, ${longDay(t)}` : `Next: ${longDay(t)}`);
+
 /**
  * The missed day to ask about: the latest one, this week's or last week's, unless it was answered or a workout has been done
  * since. Null when there is nothing to ask.

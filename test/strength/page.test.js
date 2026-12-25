@@ -30,7 +30,7 @@ test('the first screen is today: header, Start, This week and Plan settings rows
 
 test('the program screen: Day A today, header with minutes, first lift then Start, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
-  assert.equal(text('today-title'), 'Today · Day A · about 51 min');
+  assert.match(text('today-title'), /^Today, \w+day · Day A · about 51 min$/);
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets · supersets');
   assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   assert.equal($('lead').childElementCount, 1, 'one big card before Start');
@@ -260,7 +260,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   assert.deepEqual(saved.lifts['split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this phone/);
   $('again').click();
-  assert.match(text('today-title'), /^Today · Day A/);
+  assert.match(text('today-title'), /^Today, \w+day · Day A/);
   assert.doesNotMatch(text('week'), /done ✓/);
   assert.equal($('easy-row').hidden, false, 'and the easy day is still offered');
   assert.equal($('guide').open, false, 'the rules fold away after the first workout');
@@ -273,7 +273,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.equal(saved.sessions[0].dayId, 'f3a');
   assert.equal(saved.sessions[0].coached, false);
   assert.equal(JSON.stringify(saved.lifts), before);
-  assert.match(text('today-title'), /^Today · Day B/);
+  assert.match(text('today-title'), /^Today, \w+day · Day B/);
   assert.match(text('week'), /done ✓/);
   assert.equal($('easy-row').hidden, true, 'a lift done: no longer away');
 });
