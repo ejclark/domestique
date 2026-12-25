@@ -49,7 +49,7 @@ Caps, all proposals for the owner to set: 20 notes a day (`relay.gs`), 3 builds 
    To end every old link, run `newInvite`. Share it only once this version of the app is live. The first note makes the labels.
    After changing the script: Deploy, Manage deployments, edit, New version. A new deployment would change the link.
 
-**Builds** (after the rule on main from ADR 0048: a pull request and `gate` required, add `scope` to it, nobody on the bypass list)
+**Builds** (after the rule on main from ADR 0048: a pull request and `gate` required, add the status `scope` to it once a first feedback pull request has shown it, nobody on the bypass list)
 1. At [claude.ai/code/routines](https://claude.ai/code/routines), a new task on this repository with the prompt below, no schedule, no connectors, trigger API,
    on an environment with Limited network and no keys in it.
    Copy its address and generate its token.
