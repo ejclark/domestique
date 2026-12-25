@@ -42,7 +42,7 @@ function sitting(k, push, h, body) {
 function lying(k, push, h, breath) {
   const pelvis = facing(-90 - SLOPE + 1.5 * push), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
   for (const s of SIDES) { const a = rad(rise + mix(2, 100, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(rise)), Math.sin(rad(rise)), sign(s) * 0.03], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
-  for (const s of SIDES) arms[s] = reachTo([-0.21, 0.405, sign(s) * 0.17], [-0.2, -0.3, sign(s)], openHand([-1, -0.26, -sign(s) * 0.15], [0, -0.6, -sign(s) * 0.8], 0.5));
+  for (const s of SIDES) arms[s] = reachTo([-0.2, 0.388, sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
   return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
 }
 const EXTENSION = { bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,

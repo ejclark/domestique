@@ -1,0 +1,46 @@
+/**
+ * What is drawn over him while the camera waits at a stop of the lesson (tour.js): the line or angle to keep, one word beside it with a check, and when he
+ * drifts, a big cross on what is wrong and the word for it. Right and wrong never rest on color alone. Plain canvas over the 3D one, sharp at any size.
+ */
+import { drawMark } from './marks.js';
+import { clamp } from './maths.js';
+
+/** Eric's pick, Dec 25: a red that is not the muscle's. */
+export const OK = '#1fd655', BAD = '#ff1414';
+
+/** Share of the way into wrong at which the cross comes, and the word changes. */
+const TURNS = 0.5;
+/** How much of the word is there: it goes out as he turns, so no word ever stands beside the other picture. */
+export const wordAt = (drift) => clamp((Math.abs(drift - TURNS) - 0.2) / 0.2);
+
+/** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those. */
+export function placeWord([x, y], [w, h], [W, H], body, gap) {
+  const edge = gap * 0.6, from = edge + (W > H * 1.2 ? W * 0.2 : 0), inside = ([a, b]) => [clamp(a, from, Math.max(from, W - edge - w)), clamp(b, edge, Math.max(edge, H - edge - h))];
+  const [l, r, t, b] = [Math.min(...body.map((p) => p[0])), Math.max(...body.map((p) => p[0])), Math.min(...body.map((p) => p[1])), Math.max(...body.map((p) => p[1]))];
+  const places = [[Math.max(x, r) + gap, y - h / 2], [Math.min(x, l) - gap - w, y - h / 2], [x - w / 2, Math.min(t, y - gap) - gap - h], [x - w / 2, b + gap]];
+  const hits = ([a, c]) => Math.max(0, Math.min(a + w, r) - Math.max(a, l)) * Math.max(0, Math.min(c + h, b) - Math.max(c, t));
+  const off = ([a, c]) => Math.hypot(a + w / 2 - x, c + h / 2 - y);
+  return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
+}
+
+/**
+ * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
+ * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
+ * @param {{mark: object, show: number, drift: number, ok?: string, wrong?: string, cross: number[][], body: number[][], font: string, flip?: boolean}} o body: points round him
+ */
+export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, font }) {
+  if (show < 0.01) return;
+  const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
+  // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
+  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], edges: [], signs: [] }, null, show);
+  x.save(); x.globalAlpha = show * clamp((drift - TURNS) * 4); x.lineCap = 'round';
+  if (x.globalAlpha > 0.01) for (const p of cross) { const [a, b] = on(p), r = 26 * k; for (const [c, w] of [['#04070e', 21], ['#f2f7ff', 15], [BAD, 10]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.moveTo(a - r, b - r); x.lineTo(a + r, b + r); x.moveTo(a + r, b - r); x.lineTo(a - r, b + r); x.stroke(); } }
+  const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);
+  if (o > 0.01) {
+    x.globalAlpha = o; x.font = `700 ${size}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const w = x.measureText(word).width + 34 * k, h = size + 20 * k, marks = bad ? cross.map(on) : [mark.label].flat(Array.isArray(mark.label[0]) ? 1 : 0).map(on);
+    const [l, t] = placeWord(marks.reduce((a, b) => (b[0] > a[0] ? b : a)), [w, h], [W, H], [...body.map(on), ...marks], 26 * k);
+    x.fillStyle = '#04070ee0'; x.strokeStyle = bad ? BAD : OK; x.lineWidth = 3 * k; x.beginPath(); x.roundRect(l, t, w, h, h / 2); x.fill(); x.stroke(); x.fillStyle = '#f2f7ff'; x.fillText(word, l + w / 2, t + h / 2 + k);
+  }
+  x.restore();
+}

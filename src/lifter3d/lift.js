@@ -13,16 +13,18 @@ import { mix, smooth } from './maths.js';
 const SIDES = ['L', 'R'];
 /** Everything that must stay in the picture for a solved pose: the head, hands, knees, shoes, and both ends of a dumbbell. */
 export function edges(s, held = true, [half, r] = [0.17, 0.07]) {
-  const back = [[s.joints.neck, 0.13], [s.joints.hips, 0.13]].map(([[x, y, z], up]) => [x, y + up, z]); // his back when he is bent over: higher than his head
+  const back = [[s.joints.neck, 0.13], [s.joints.hips, 0.13], [s.joints.hips, -0.13]].map(([[x, y, z], up]) => [x, y + up, z]); // his back when he is bent over: higher than his head; and his seat when he sits on the floor: lower than his feet
   return back.concat(SIDES.flatMap((d) => { const j = s.joints[d], g = s.grip[d], a = j.ankle, u = g.axis; return [s.joints.crown, j.elbow, j.wrist, j.knee, [a[0] - 0.2, 0, a[2]], [a[0] + 0.08, 0, a[2]], ...(held ? [-half, half].flatMap((e) => [-r, r].map((h) => [g.at[0] + u[0] * e, g.at[1] + u[1] * e + h, g.at[2] + u[2] * e])) : [])]; }));
 }
 /** Full on the way down and round the turn, let go on the way up, taken again while he waits: as kit.js liftClock has it for the other lifts. */
 const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x = (((sec - b.down - b.turn) % whole) + whole) % whole; return 1 - smooth(b.up * 0.35, b.up + b.top * 0.3, x) + smooth(b.up + b.top * 0.3, b.up + b.top + 0.4, x); };
 /**
  * kind: which dumbbells he holds, so the whole of them stays in the picture. Answers { rep, beat, starts, clock(sec): how far the rep is, 0..1, when, solved(sec), load(sec), .. };
+ * even: a rep the running workout can count: one way out, one way back, so without the half rise of a rep and a half, as the flat figure has it.
+ * solved(sec, out): out 0..1 is how far he has drifted into the lift's one mistake.
  * use(on): puts this lift's own gear, bench and working muscles out, or away again, when several lifts share one stage. It is out to begin with.
  */
-export async function liftFor(id, body, stage, kind = 'round') {
+export async function liftFor(id, body, stage, kind = 'round', { even = false } = {}) {
   const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
   if (id === 'db-bench') {
     const low = undersides(body), clock = repClock(), solved = (sec, drift = 0) => settle(body.rig, lying(clock.at(sec), { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
@@ -30,9 +32,9 @@ export async function liftFor(id, body, stage, kind = 'round') {
     return { use, clock: clock.at, breath: (t) => breathOf(clock.beat, t), beat: clock.beat, starts: 'top', weight: stage.words([{ kind: 'bell' }, { kind: 'bell' }]), rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
   }
   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }, { pressing }] = await Promise.all(['index', 'move', 'gear', 'where', 'family-presses'].map((f) => import(`./lifts/${f}.js`)));
-  const as = onLegPiece((await loadLifts([id]))[id]), plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
+  const own = onLegPiece((await loadLifts([id]))[id]), as = even && own.beat?.half ? { ...own, beat: { ...own.beat, half: null } } : own, plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
   const use = (on = true) => { for (const { m } of gear.list) m.g.visible = on; if (!on) return; stage.set({ bench: lift.bench ?? false }); gear.works(); };
-  const at = (sec) => show.at(sec % show.total), solved = (sec, out = 0) => { drift?.set(out); const m = at(sec); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
+  const at = (sec, out) => show.at(sec % show.total, out), solved = (sec, out = 0) => { drift?.set(out); const m = drift ? at(sec) : at(sec, out); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
   const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
   return { use, clock: (t) => show.clock.at(t).k, breath: (t) => show.clock.at(t).breath, beat: show.clock.beat, starts: lift.starts ?? 'top', weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
 }

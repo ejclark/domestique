@@ -23,11 +23,11 @@ export default {
   id: 'db-hip-thrust', starts: 'bottom', still: ['feet'], turned: ACROSS,
   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.7 },
   bench: { incline: 0, seat: 0 }, kg: 11, muscles: ['glutes', 'hamstrings'],
-  gear: [{ kind: 'cloth', color: 0x9aa6bd, at: (s, k) => towel(s, k) }, { kind: 'bell', lies: true, r: HEAD.r, at: (s, k) => lies(s, k, room(k)) }],
+  gear: [{ kind: 'cloth', color: 0x42567d, at: (s, k) => towel(s, k) }, { kind: 'bell', lies: true, r: HEAD.r, at: (s, k) => lies(s, k, room(k)) }],
   work: (s, k) => mix(0.55, 1, smooth(0, 1, k)),
   pose(k, { push = 0, breath = 1, body }) {
     room = hug(body, 'db-hip-thrust', (h, c) => thrust(h, c, 0, 1, body), (p, s, h, c) => offBell(p, lies(s, h, c)), { gap: CLOTH - 0.01, from: 0.08, to: 0.36, bones: /leg|root|pelvis|fold|spine0[2345]/ });
-    towel = drape(body, 'db-hip-thrust', (h) => thrust(h, room(h), 0, 1, body), (h) => spot(h, room(h)), { r: HEAD.r, thick: CLOTH });
+    towel = drape(body, 'db-hip-thrust', (h) => thrust(h, room(h), 0, 1, body), (h) => spot(h, room(h)), { r: HEAD.r, thick: CLOTH, reach: [36, 40] });
     return thrust(k, room(k), push, breath, body);
   },
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [24, 30, 18], near: 0.9, thumb: 0.05 }), solved),
