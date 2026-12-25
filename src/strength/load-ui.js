@@ -51,7 +51,7 @@ function gear({ load, weight }, kit) {
 const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from.load) && !['body', 'band'].includes(next.load) && from.weight !== next.weight;
 
 /** How wide a number stands at a size. */
-const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : 0.62) * size, 0);
+const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : c === '1' ? 0.46 : 0.62) * size, 0);
 
 /**
  * The weight of a set as one picture; with the set before it, what changes. @param {object} step @param {object} kit

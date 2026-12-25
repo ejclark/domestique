@@ -59,18 +59,19 @@ function show(host, key, make) {
 /** One big number with its small words; a load with no number is the word itself. */
 const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
+/** A weight as the thing it is; its words stay for a screen reader. */
+function loadMark(step, kit) {
+  const pic = el('span', 'st-load-mark');
+  pic.innerHTML = loadSvg(step, kit);
+  return pic;
+}
+
 /** "10 reps each side × 10 lb each hand" as pieces the sheet can size. count: the reps cell while it counts, "5" then "of 13 reps". */
-function targetKids(step, count = null, { kit, from = null, both = false } = {}) {
+function targetKids(step, count = null, { kit } = {}) {
   const { reps, load, tempo } = targetParts(step);
-  const pic = el('span', 'st-load-mark'); // the weight as the thing it is; its words stay for a screen reader
-  pic.innerHTML = loadSvg(step, kit, from);
   const n = cell(count ? { n: String(count.n), u: ` / ${count.of}`, sub: count.sub } : reps);
   if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
-  if (both && step.side) { // "10+10 reps": one side, then the other
-    n.children[0].dataset.both = reps.n;
-    n.children[2].className = 'st-per st-off';
-  }
-  return [n, el('span', 'st-by st-off', ' × '), cell(load, 'st-cell st-off'), pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+  return [n, el('span', 'st-by st-off', ' × '), cell(load, 'st-cell st-off'), loadMark(step, kit), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
 }
 
 /** What the reps cell shows for a count's view: the target until the first rep, then the count. @param {ReturnType<import('./count.js').RepCount['view']>|null} v */
@@ -178,25 +179,102 @@ export function drawCanSay(host, says, first = '') {
   show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
 }
 
-/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
+/**
+ * What the hands do about the weight in this rest, in a word or two over its picture; '' when it is the one they just had.
+ * The old weight isn't shown beside it: two numbers and an arrow left it open whose the first one was.
+ */
+export function changeWord(from, next) {
+  if (next.load === 'body' || (from && from.load === next.load && from.weight === next.weight)) return '';
+  const hands = [from?.load, next.load].every((l) => ['each', 'one'].includes(l));
+  if (hands && from.weight === next.weight) return next.load === 'one' ? 'Just one now' : 'Two now';
+  return hands || from?.load === next.load ? 'Change to' : 'Get';
+}
+
+/** Under the weight's picture, what it can't show: that the number is for each hand, or what goes on the bar. */
+const loadNote = (step, kit) => (step.load === 'each' ? 'each hand' : ['ez', 'plates'].includes(step.load) ? loadHow(step, kit) : '');
+
+/** What comes after the rest: its set, its name, how many, and the weight as the thing it is. How to set it up is the foot line's (restFoot). */
 export function drawNext(words, step, { from = null, kit, say = null }) {
-  const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
+  const set = step.kind === 'warmup' ? (step.of > 1 ? `warm-up ${step.set} of ${step.of}` : 'warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
-  const first = change === 'New lift'; // its pictures say it is the first
   const gear = [change === 'New lift' ? benchLine(from, step) : '', gearStep(from, step, kit)].filter(Boolean).join(' ');
-  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), el('span', first ? 'st-off' : '', set)), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step, null, { kit, from, both: true })), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' '))]);
+  const { reps, load, tempo } = targetParts(step);
+  show(words, `${say}|${change}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+    const none = step.load === 'body';
+    const pic = none ? [] : [loadMark(step, kit)];
+    for (const p of pic) Object.assign(p.dataset, { change: changeWord(from, step), note: loadNote(step, kit) });
+    return [
+      el('span', 'st-key st-off', change, ': '), el('b', 'st-next-name', ...named(step.name)), el('span', 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+      el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+    ];
+  });
+}
+
+/** Our own numbers, ms: how long something just said has the foot line to itself, and how long each line of a set-up stands. */
+const FRESH_MS = 12000;
+const TURN_MS = 6000;
+/** As much as is read in one look. */
+const ONE_LINE = 58;
+
+/** How to set the next lift up, a line at a time: the bench where it moves, how to hold it. What to pick up is drawn. @returns {string[]} */
+export function setupLines(from, next) {
+  const change = liftChange(from, next);
+  if (change === 'Same lift') return [];
+  const bench = change === 'New lift' ? benchLine(from, next) : '';
+  const down = next.load === 'body' ? gearStep(from, next) : '';
+  const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
+  const all = [down, bench, hold].filter(Boolean);
+  return all.join(' ').length <= ONE_LINE ? [all.join(' ')].filter(Boolean) : all;
+}
+
+const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+/** A question of the coach's, as the screen asks it: which set it is about, and what to say. */
+const ofLastSet = (question, hint) => ({ say: `Last set: ${lowerFirst(question)}`, hint });
+
+/**
+ * The one line of text a rest has, under the figure: the thing that matters most just now, and only that.
+ * @param {{ms: number, voice?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, fixing?: boolean,
+ *   answer?: string, answerMs?: number, step?: string, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
+ *   hears them; asked: a question the coach put out loud askedMs ago and nobody has answered; answer: the last thing it answered, answerMs ago; step:
+ *   the guideline the figure is showing; question: reps left, for a weight that was a guess; back: they just came back to a workout
+ * @returns {{say: string, hint: string}} hint: what to say back
+ */
+export function restFoot({ ms, voice = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, fixing = false, answer = '', answerMs = 0, step = '', question = '', setup = [] }) {
+  const c = named ? 'coach, ' : '';
+  if (wait) return { say: wait, hint: '' };
+  const theirs = voice && asked ? ofLastSet(asked, /all\?$/.test(asked) ? `“${named ? 'Coach, yes' : 'Yes'}” or “${c}I did 8”` : `“${named ? 'Coach, ten' : 'Ten'}”`) : null;
+  if (theirs && askedMs < FRESH_MS) return theirs;
+  if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
+  if (voice && fixing) return { say: '', hint: `Say “${c}I did 8”, or “${c}two left”` };
+  if (back) return { say: back, hint: '' };
+  if (step) return { say: step, hint: '' };
+  if (voice && question && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+  if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
+  if (theirs) return theirs;
+  if (answer) return { say: answer, hint: '' };
+  return { say: '', hint: voice && first ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+}
+
+/** @param {HTMLElement} host @param {{say: string, hint: string}} line */
+export function drawFoot(host, { say, hint }) {
+  host.hidden = !say && !hint;
+  host.dataset.long = String(say.length + hint.length > ONE_LINE + 6); // smaller, on two lines: the room for it never changes
+  show(host, `${say}|${hint}`, () => [...(say ? [el('b', '', say)] : []), ...(hint ? [el('span', '', hint)] : [])]);
 }
 
 /**
- * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
- * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so these aren't its weights
+ * The other weights the lift could go on with (next-load.js), a button each: what it felt like, then the weight and its reps.
+ * The one it will use already stands in what comes next, so it isn't offered: two buttons, one of them lit, left it open which was on.
+ * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so the name is said
  */
 export function drawLoads(host, name, loads, onPick, after = false) {
-  host.hidden = !loads.length;
-  show(host, loads.length ? JSON.stringify([name, loads, after]) : '', () => (loads.length ? [el('p', 'st-q', after ? `After that, ${name.charAt(0).toLowerCase()}${name.slice(1)} again at` : `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
-    const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
+  const others = loads.filter((l) => !l.on);
+  host.hidden = !others.length;
+  const why = (l) => (l.way === 'down' ? 'Too heavy?' : l.way === 'up' ? 'Too easy?' : 'Or stay at');
+  show(host, others.length ? JSON.stringify([name, others, after]) : '', () => (others.length ? [...(after ? [el('p', 'st-q', `${name} after this`)] : []), el('div', 'st-loads', ...others.map((l) => {
+    const b = el('button', 'st-load', el('span', 'st-aim', why(l)), el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
     b.type = 'button';
-    b.setAttribute('aria-pressed', String(l.on));
     b.addEventListener('click', () => onPick(l.weight));
     return b;
   }))] : []));
