@@ -5,7 +5,7 @@
  * across the end of the bench pad, dumbbells on the floor by your feet, the
  * one-arm lifts' dumbbell on the floor beside the bench. Data for leadin.js.
  */
-import { arm, add, dumbbell, ezEnd, FLOOR } from '../figure.js';
+import { arm, add, dumbbell, ezEnd, joints, FLOOR } from '../figure.js';
 import { dbEnd, ezEndSmall, ezPick, padEnd, PAD, floorPick } from '../figure-pulls.js';
 import { ezLight } from '../figure-arms.js';
 import { stand } from './stand.js';
@@ -65,7 +65,7 @@ const besideBench = (draw, { left } = {}) => (move) => {
   const foot = start.legs.near.ankle;
   const other = left ?? add(foot, [-4, 0]); // where the left foot stands first
   const x = left ? 72 : foot[0] - 2;
-  const shoulder = [127.4, 94];
+  const { shoulder } = joints(start);
   const first = stand(x, { near: foot, far: other });
   return {
     then: ['start'],
