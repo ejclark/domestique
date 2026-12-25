@@ -7,7 +7,7 @@
 # and the live site. The gate runs the Pixel 6 on every change (ADR 0049); the
 # Mac laptop (tools/e2e/devices.mjs) and the live site are only here.
 # A third job rides made-up rides with trouble in them (ADR 0085), new ones
-# every night: first five old bugs are put back and have to be caught, then
+# every night: first the old bugs are put back and have to be caught, then
 # 15 minutes of rides. Red when a break has a cause not yet on the list of
 # known ones (tools/chaos/ride/rules.mjs); the report names a seed for each.
 name: nightly-ux
