@@ -65,4 +65,11 @@ export function nothingHurts(mock) {
 export function startWell(mock) {
   byId.start.click();
   nothingHurts(mock);
+  readyWhenTaught(mock);
+}
+/** A first lift that is new has its lesson and then waits for a tap (lesson/). By voice they say it: nothing is tapped. */
+export function readyWhenTaught(mock) {
+  if (!byId['buddy-bar'].hidden || byId.live.dataset.screen !== 'ready') return;
+  mock.timers.tick(750); // a tap this soon after the last is taken for the same one
+  if (byId.live.dataset.screen === 'ready' && !byId.done.hidden) byId.done.click();
 }

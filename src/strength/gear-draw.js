@@ -12,8 +12,9 @@
  * adjustable dumbbell in its cradle, a bench, a plate-loaded leg lever, an
  * EZ bar, tube bands); no maker's art.
  */
-import { FLOOR, add, lerp2, rad, curve, arrow, ezFront } from './figure.js';
-import { lever, uprightBench, handle } from './figure-legs.js';
+import { FLOOR, add, rad, curve, arrow, ezFront } from './figure.js';
+import { handle } from './figure-legs.js';
+import { legBench, legLever, leverAt, onSlope } from './leg-bench.js';
 import { mini } from './figure-presses.js';
 import { moveFor } from './technique.js';
 
@@ -84,7 +85,7 @@ export function dumbbellCard() {
   for (const x of [40, 160]) P.push({ k: 'line', pts: [[x, 174], [x, FLOOR - 1]], w: 4, c: 'kit' });
   // lift straight up (and set it back straight down)
   P.push(...arrow([100, 112], [100, 62], { w: 5 }));
-  P.push(txt([107, 74], 'lift', { size: 11, c: 'cyan', anchor: 'start' }), txt([107, 87], 'straight up', { size: 11, c: 'cyan', anchor: 'start' }));
+  P.push(txt([112, 74], 'lift', { size: 11, c: 'cyan', anchor: 'start' }), txt([112, 87], 'up', { size: 11, c: 'cyan', anchor: 'start' }));
   // the dial's face, end on, in a small panel, with a dashed line to the right-hand dial
   const o = [168, 58];
   P.push({ k: 'line', pts: [[159, 100], [163, 82]], w: 1.4, c: 'sub', dash: [3, 2] });
@@ -153,12 +154,12 @@ export function benchCard() {
   for (const d of BACK_NOTCHES) {
     if (d === 0 || d === 85) continue;
     const [x, y] = backTip(d, BACK_LEN + 10);
-    P.push(txt([x + (d === 75 ? 4 : 0), y + 3.5], `${d}°`, { size: 9, c: 'cyan' }));
+    P.push(txt([x + (d === 75 ? 4 : 0), y + (d === 75 ? 0 : 3.5)], `${d}°`, { size: 9, c: 'cyan' }));
   }
   const up = backTip(85, BACK_LEN + 6);
-  P.push(txt([up[0] - 6, up[1] - 4], 'all the way up 85°', { size: 9, c: 'cyan', anchor: 'middle' }));
+  P.push(txt([up[0] - 3, up[1] - 3], 'all the way up 85°', { size: 9, c: 'cyan', anchor: 'end' }));
   const flat = backTip(0, BACK_LEN + 4);
-  P.push(txt([flat[0] - 2, flat[1] - 6], 'flat 0°', { size: 9, c: 'cyan', anchor: 'end' }));
+  P.push(txt([Math.max(flat[0], 196), flat[1] - 5], 'flat 0°', { size: 9, c: 'cyan', anchor: 'end' })); // past the ends of the lines, so none runs through it
   for (const d of SEAT_NOTCHES) {
     const [x, y] = seatTip(d, SEAT_LEN + 4);
     P.push(txt([x, y + 3.5], `${d}°`, { size: 9, c: 'cyan', anchor: 'end' }));
@@ -168,24 +169,20 @@ export function benchCard() {
 
 // ---- 3 the leg attachment's parts --------------------------------------------
 
-const LEG_SEAT = { x0: 40, x1: 100, y: 130 };
-const LEG = { pivot: [107, 123], pad: [112, 158], side: -1 };
-const LEG_K = 1.45;
-const LEG_FROM = [100, FLOOR];
+const LEG_END = 136; // the bench's high end
+const LEG = leverAt(add(onSlope(LEG_END, 5, 8), [0, 2]));
+const LEG_K = 1.18;
+const LEG_FROM = [LEG_END - 37, FLOOR];
 const LEG_TO = [100, FLOOR];
 const legPt = (p) => [LEG_TO[0] + (p[0] - LEG_FROM[0]) * LEG_K, LEG_TO[1] + (p[1] - LEG_FROM[1]) * LEG_K];
-/** The peg the plate hangs on (lever(): the lever's middle, offset to one side). */
-const pegOf = ({ pivot, pad, side }) => {
-  const d = [pad[0] - pivot[0], pad[1] - pivot[1]];
-  const l = Math.hypot(...d);
-  return add(lerp2(pivot, pad, 0.5), [(d[1] / l) * -side * 12, (-d[0] / l) * -side * 12]);
-};
-export const LEGS = { pivot: legPt(LEG.pivot), roller: add(legPt(LEG.pad), [6, 0]), peg: legPt(pegOf(LEG)), handle: legPt([90, 128]) };
+const LEG_HANDLE = onSlope(LEG_END, -40, 3);
+export const LEGS = { pivot: legPt(LEG.pivot), roller: add(legPt(LEG.low), [-6, 2]), upper: add(legPt(LEG.up), [0, -6]), peg: legPt(LEG.peg), handle: legPt(LEG_HANDLE) };
 
+/** The bench with the attachment on: one slope, high end at the lever, two rollers. */
 export function legCard() {
-  const P = [...uprightBench({ ...LEG_SEAT, deg: 85, len: 48 }), ...handle([90, 126]), ...lever({ ...LEG, post: [LEG_SEAT.x1 - 6, 172], both: true })];
+  const P = [...legBench(LEG_END), ...handle(LEG_HANDLE), ...legLever(LEG_END, LEG)];
   const out = zoom(P, LEG_K, LEG_FROM, LEG_TO);
-  out.push({ k: 'circle', at: LEGS.pivot, r: 10, c: 'none', stroke: 'cyan', sw: 2.4 }); // the pivot ring (as on the lift cards)
+  out.push({ k: 'circle', at: LEGS.pivot, r: 9, c: 'none', stroke: 'cyan', sw: 2.4 }); // the pivot ring (as on the lift cards)
   return out;
 }
 
@@ -205,9 +202,9 @@ export function positionsCard() {
     P.push(...mini(pose, { box: { x: 6, y: 112, w: 188, h: 70 }, k: 0.5, from: [100, FLOOR], to: [58, 178], kit: (j) => curl.kit(j, 'start'), hold: (j) => curl.hold(j, 'start'), n: 'B', say: 'Curl: face down' }));
   }
   const words = (x, y, lines) => lines.map((s, i) => txt([x, y + i * 12], s, { size: 10, c: 'text', anchor: 'start' }));
-  P.push(...words(14, 66, ['back pad up,', 'roller on the', 'front of your', 'shins']));
+  P.push(...words(14, 66, ['on the high end,', 'lower roller on', 'the front of', 'your shins']));
   // r7: the curl's roller sits just above the heels (on the lower calf), as the leg curl's cards say
-  P.push(...words(114, 134, ['pads flat,', 'roller just', 'above your', 'heels']));
+  P.push(...words(114, 134, ['head low, the', 'upper roller', 'just above', 'your heels']));
   return P;
 }
 

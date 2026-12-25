@@ -14,7 +14,7 @@ await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const advance = async (ms) => { for (let t = 0; t < ms; t += 250) { mock.timers.tick(250); await new Promise((ok) => setImmediate(ok)); } };
 const live = () => $('live').dataset;
-const reps = () => Number($('target').textContent.match(/\d+/)[0]);
+const reps = () => (/^Go/.test($('target').textContent) ? 0 : Number($('target').textContent.match(/\d+/)[0])); // "Go" until the first is done
 const until = async (state) => { for (let k = 0; k < 400 && live().count !== state; k += 1) await advance(250); assert.equal(live().count, state); };
 /** First the lift's own points on the figure, then every card: this long, then back to the set. */
 const lookUp = async (ms) => {

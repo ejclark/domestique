@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { RepCount } from '../../src/strength/count.js';
 import { OUT_OF_SIGHT, countSay } from '../../src/strength/out-of-sight.js';
-import { EXERCISES } from '../../src/strength/library.js';
+import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 
 /** Every word the count says over one set, a tenth of a second at a time. */
@@ -73,13 +73,14 @@ test('Q: It asks what I usually lift. Is the question on the screen, and what if
   const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, named: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
   await g.wait(12);
   assert.match(g.all(), /What do you usually lift for ten reps\?/);
-  const q = questionOf({}, g.b.view().checking);
-  assert.equal(q.line, 'What do you usually lift for ten reps?');
-  assert.deepEqual(q.buttons, [['unsure', 'Not sure']]);
+  const ready = { session: { phase: 'ready' }, kit: DEFAULT_KIT };
+  const q = questionOf(ready, { view: g.b.view(), hears: true });
+  assert.equal(q.line, 'What do you usually lift for 10 reps, in each hand?');
+  assert.deepEqual(q.buttons, [['usual', 'Not sure, start light']]);
   g.b.checked('not sure');
   await g.wait(4);
   assert.match(g.all(), /Bench press starts at 20 .*a guess\. Too heavy\?/);
-  assert.equal(questionOf({}, g.b.view().checking), null);
+  assert.equal(questionOf(ready, { view: g.b.view(), hears: true }), null);
 });
 
 test('Q: On my back with the weights up, I said ready, and it is quiet for twelve seconds. Wait, or start?', async () => {

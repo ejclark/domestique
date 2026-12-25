@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'in' },
   checks: [
+    { at: 1, measure: 'travel', min: -30, max: -12, aim: -20, guards: 'muscle', part: 'back',
+      fault: 'the dumbbells go straight up, or are dragged past the hips', why: 'Under the shoulder at the start, beside the lowest ribs or the waist at the top: that is how far the hand has to go. No measured path found, so the distance is ours.',
+      backing: 'ours', src: ['lifetime-row'] },
     { at: [0, 1], measure: 'torsoSway', max: 5, aim: 0, guards: 'both', part: 'lower back',
       fault: 'the chest comes off the pad to heave the weight', why: 'The pad is there so your lower back can rest. Lift off it and the back has to hold you up, and swing does the row.',
       backing: 'coaching', src: ['ace-machine-row', 'peloton-cs-row', 'barbend-cs-row', 'ggr-cs-row'] },

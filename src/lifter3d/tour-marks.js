@@ -13,9 +13,10 @@ const TURNS = 0.5;
 /** How much of the word is there: it goes out as he turns, so no word ever stands beside the other picture. */
 export const wordAt = (drift) => clamp((Math.abs(drift - TURNS) - 0.2) / 0.2);
 
-/** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those. */
-export function placeWord([x, y], [w, h], [W, H], body, gap) {
-  const edge = gap * 0.6, from = edge + (W > H * 1.2 ? W * 0.2 : 0), inside = ([a, b]) => [clamp(a, from, Math.max(from, W - edge - w)), clamp(b, edge, Math.max(edge, H - edge - h))];
+/** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those.
+ * sides: how much of the picture on the left and right lies under the page's own words. */
+export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0]) {
+  const edge = gap * 0.6, from = Math.max(edge + (W > H * 1.2 ? W * 0.2 : 0), sides[0]), inside = ([a, b]) => [clamp(a, from, Math.max(from, W - Math.max(edge, sides[1]) - w)), clamp(b, edge, Math.max(edge, H - edge - h))];
   const [l, r, t, b] = [Math.min(...body.map((p) => p[0])), Math.max(...body.map((p) => p[0])), Math.min(...body.map((p) => p[1])), Math.max(...body.map((p) => p[1]))];
   const places = [[Math.max(x, r) + gap, y - h / 2], [Math.min(x, l) - gap - w, y - h / 2], [x - w / 2, Math.min(t, y - gap) - gap - h], [x - w / 2, b + gap]];
   const hits = ([a, c]) => Math.max(0, Math.min(a + w, r) - Math.max(a, l)) * Math.max(0, Math.min(c + h, b) - Math.max(c, t));
@@ -26,9 +27,9 @@ export function placeWord([x, y], [w, h], [W, H], body, gap) {
 /**
  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
- * @param {{mark: object, show: number, drift: number, ok?: string, wrong?: string, cross: number[][], body: number[][], font: string, flip?: boolean}} o body: points round him
+ * @param {{mark: object, show: number, drift: number, ok?: string, wrong?: string, cross: number[][], body: number[][], font: string, sides?: number[]}} o body: points round him; sides: placeWord's
  */
-export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, font }) {
+export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, font, sides }) {
   if (show < 0.01) return;
   const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
   // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
@@ -39,7 +40,7 @@ export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong =
   if (o > 0.01) {
     x.globalAlpha = o; x.font = `700 ${size}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
     const w = x.measureText(word).width + 34 * k, h = size + 20 * k, marks = bad ? cross.map(on) : [mark.label].flat(Array.isArray(mark.label[0]) ? 1 : 0).map(on);
-    const [l, t] = placeWord(marks.reduce((a, b) => (b[0] > a[0] ? b : a)), [w, h], [W, H], [...body.map(on), ...marks], 26 * k);
+    const [l, t] = placeWord(marks.reduce((a, b) => (b[0] > a[0] ? b : a)), [w, h], [W, H], [...body.map(on), ...marks], 26 * k, sides);
     x.fillStyle = '#04070ee0'; x.strokeStyle = bad ? BAD : OK; x.lineWidth = 3 * k; x.beginPath(); x.roundRect(l, t, w, h, h / 2); x.fill(); x.stroke(); x.fillStyle = '#f2f7ff'; x.fillText(word, l + w / 2, t + h / 2 + k);
   }
   x.restore();

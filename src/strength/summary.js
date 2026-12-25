@@ -1,7 +1,7 @@
 /**
  * The after-workout summary: time, sets, and what goes up next time.
  */
-import { EXERCISES } from './library.js';
+import { BANDS, EXERCISES } from './library.js';
 import { nextForWorkout } from './progression.js';
 import { nextText, weightText } from './words.js';
 import { wentPast } from './limits.js';
@@ -12,6 +12,31 @@ function setsText(rows, ex) {
   const ws = [...new Set(rows.map((r) => r.weight))];
   const at = ex.load === 'body' ? 'bodyweight' : ws.map((w) => weightText({ load: ex.load, weight: w })).join(' / ');
   return `${rows.length} × ${reps} ${ex.load === 'band' ? 'with the' : 'at'} ${at}`;
+}
+
+/**
+ * What next time brings, as a mark and a word or two: read from across the room, where nextText is the whole sentence.
+ * to: 'up' heavier or harder, 'more' the same weight and more reps, 'same', 'down' lighter.
+ * @param {object} n progression.js nextTime() @param {object} ex @param {object[]} rows today's sets of it @param {number} [planned] how many sets it was to have @returns {{to: string, word: string}|null} null: not done today
+ */
+export function nextMark(n, ex, rows, planned = rows.length) {
+  if (!rows.length) return null;
+  const load = (w) => (ex.load === 'band' ? BANDS[w] ?? 'band' : `${w} lb`);
+  if (n.action === 'up') return { to: 'up', word: load(n.weight) };
+  if (n.action === 'max') return { reps: { to: 'more', word: `up to ${n.high} reps` }, tempo: { to: 'up', word: 'slower down' }, harder: { to: 'up', word: 'harder lift' }, set: { to: 'up', word: '1 more set' } }[n.stage] ?? { to: 'same', word: 'same' };
+  if (n.why === 'missed') return { to: 'down', word: load(n.weight) };
+  if (n.action !== 'hold') return { to: 'same', word: 'your usual' };
+  const more = n.reps - Math.min(...rows.filter((r) => r.weight === n.from).map((r) => r.reps));
+  return more > 0 && rows.length >= planned ? { to: 'more', word: `${more} rep${more === 1 ? '' : 's'}` } : { to: 'same', word: 'same' }; // sets left undone: no more is asked before they are done
+}
+
+/**
+ * The muscles the lifts done trained, by the library's own lists: 'main', or 'helped' for one that no lift was for. A muscle no lift
+ * lists isn't there: by areas, a squat lit the calves. @param {{ex: string, done: number}[]} lifts @returns {Record<string, 'main'|'helped'>}
+ */
+function workedMuscles(lifts) {
+  const did = lifts.filter((l) => l.done).map((l) => EXERCISES[l.ex]);
+  return { ...Object.fromEntries(did.flatMap((ex) => ex.also.map((m) => [m, 'helped']))), ...Object.fromEntries(did.flatMap((ex) => ex.muscles.map((m) => [m, 'main']))) };
 }
 
 /**
@@ -32,6 +57,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
       sets: rows.length ? setsText(rows, ex) : 'not done',
       rir: rirs.length ? rirs.join(', ') : null,
       ...(rows.length && ex.load !== 'body' && { top: Math.max(...rows.map((r) => r.weight)), past: wentPast(rows, it, kit) }),
+      reps: rows.map((r) => r.reps), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
       next: next[k], nextText: nextText(next[k], { ...ex, high: it.high }),
     };
   });
@@ -45,6 +71,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
     upCount: next.filter((n) => n.action === 'up').length,
     downCount: next.filter((n) => n.why === 'missed').length,
     lifts,
+    worked: workedMuscles(lifts),
     next,
   };
 }

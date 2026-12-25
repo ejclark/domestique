@@ -58,7 +58,7 @@ export default {
   'bench-bar-path': {
     who: 'Larsen et al. 2021, bench press by grip width', kind: 'motion',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7862765',
-    says: 'Fourteen trained men, heaviest barbell single: at its lowest the bar was about 13 cm along the body from where it began, and came back to within about 2 cm, at every grip width.',
+    says: 'Fourteen trained men, heaviest barbell single: at its lowest the bar was 13 cm (give or take 4) along the body from where it began, and came back to within about 2 cm, at every grip width. A bar, not dumbbells; the paper does not say where on the body its zero lies.',
   },
   'bench-experts': {
     who: 'Madsen and McLaughlin 1984, novice and expert bench pressers', kind: 'motion',
@@ -104,5 +104,10 @@ export default {
     who: 'Ogasawara et al. 2012, bench press training over 24 weeks', kind: 'growth',
     url: 'https://pubmed.ncbi.nlm.nih.gov/24265879/',
     says: 'Abstract only. Seven untrained men, barbell, three times a week for 24 weeks: the chest got thicker first, the triceps weeks later, the biceps not at all.',
+  },
+  'press-arm-angle': {
+    who: 'Mausehund et al. 2022, Journal of Strength and Conditioning Research: bench press mechanics', kind: 'motion',
+    url: 'https://www.klokeavskade.no/globalassets/publications/mausehund_2022_understanding-bench-press.pdf',
+    says: '35 lifters, 13 of them powerlifters, near their best for 6 reps with a bar. Upper arm out from the body at the bottom: 66 degrees with a wide grip, 59 with a medium one, 57 narrow with the elbows out, 38 narrow with them in, each give or take 7 or 8. It says what they did, not what is safest.',
   },
 };

@@ -49,6 +49,8 @@ async function byButtons(stopAt) {
   let sets = 0;
   for (const began = r.now(); r.now() - began < 120 * 60000;) {
     if (seen('summary')) return { sets, over: true };
+    window.dispatchEvent(new PointerEvent('pointerdown')); // a hand on the screen: with a microphone on, the buttons of a rest come back to it
+    await r.run(100);
     if (sets >= stopAt) return { sets, over: false };
     if (seen('done')) {
       await r.run(35000);
@@ -60,7 +62,7 @@ async function byButtons(stopAt) {
       if (seen('ask')) $('rir-row').children[2]?.click();
       await r.run(900);
       if (seen('skip')) $('skip').click(); // the rests hold nothing that is saved
-    }
+    } else if (seen('skip') && $('live')?.dataset.screen === 'rest') $('skip').click(); // a press right after the buttons came back is let go by
     await r.run(1000);
   }
   return { sets, over: false, stuck: document.body.innerText.slice(0, 200) };

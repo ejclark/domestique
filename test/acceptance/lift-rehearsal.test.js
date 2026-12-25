@@ -84,7 +84,7 @@ test('Q: I warmed up and said "that was easy". Is the answer about the lift I am
 });
 
 test('Q: I stopped at 3 of 10 and never answered. What is written down?', async () => {
-  const kept = async (got, line = null) => {
+  const kept = async (got, line = null, late = null) => {
     const g = gym({ workout: S, named: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => got });
     await g.wait(16);
@@ -94,12 +94,14 @@ test('Q: I stopped at 3 of 10 and never answered. What is written down?', async 
     await g.wait(4);
     if (line) await g.say(line);
     await g.wait(30);
-    return [g.session.log[0].reps, /Did you get them all/.test(g.all()), /I'll put 3\./.test(g.all())];
+    if (late) { await g.say(late); await g.wait(4); }
+    return [g.session.log[0].reps, /Did you get them all/.test(g.all()), /I'll put 3 reps for that set\./.test(g.all())];
   };
   assert.deepEqual(await kept(3), [3, true, true], 'asked, no answer: what the count saw, and it says so');
   assert.deepEqual(await kept(7), [10, true, false], 'close to the whole set may be someone faster than the count');
   assert.deepEqual(await kept(3, 'yes'), [10, true, false], 'their word goes');
   assert.deepEqual(await kept(3, 'coach, no, four'), [4, true, false]);
+  assert.deepEqual(await kept(3, null, 'coach, I got 8'), [8, true, true], 'said after the number was put down, it still puts it right');
 });
 
 test('Q: It asks how many I got. Is my number written down, or does the next lift talk over it?', async () => {
@@ -129,7 +131,7 @@ test('Q: It asks how many I got. Is my number written down, or does the next lif
   const quiet = await stopped({ sec: 24, got: 6, lifts: 38 });
   await quiet.wait(60);
   assert.equal(quiet.session.log[0].reps, 6, 'I said they were not all there, so 10 is never kept: the count knows how far it got');
-  assert.match(quiet.all(), /I'll put 6\./);
+  assert.match(quiet.all(), /I'll put 6 reps for that set\./);
 });
 
 test('Q: I am faster than the count, and "did you get them all?" gets "three left". Is that kept as 4 of 10?', async () => {

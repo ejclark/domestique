@@ -28,7 +28,9 @@ export async function LIFT(w) {
   const from = await sec();
   await pass(2);
   await take('the page as it opens');
-  // looking round before the first workout, as anyone would: how a lift is done, what the plan asks
+  // looking round before the first workout, as anyone would: how a lift is done, what the plan asks. On a laptop both wait behind one button
+  const more = await tap('day-more');
+  if (more) { await pass(2); await take('the plan and the settings'); }
   for (const [opens, by, closes, why] of [['tech', "[...document.querySelectorAll('#lead button, #plan button')]", 'tech-close', 'how to do the first lift'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
     let named = '';
     for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
@@ -43,7 +45,8 @@ export async function LIFT(w) {
     await tap(closes);
     await pass(1);
   }
-  if (await p.evaluate(shown('settings-panel'))) await tap('settings-row');
+  if (await p.evaluate(shown('settings-panel')) && !await tap('settings-close')) await tap('settings-row');
+  if (more) await tap('day-more');
   await p.evaluate('scrollTo(0, 0)');
   await pass(1);
   if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');
@@ -92,7 +95,8 @@ export async function LIFT(w) {
           await pass(1);
         }
       } else if (first || sets < 4) await take('the set');
-      const reps = Number(/\d+/.exec(await p.evaluate(text('target')))?.[0] ?? 10);
+      // "0 / 13 reps": the goal, not the count
+      const reps = Number(/(\d+) rep/.exec(await p.evaluate(text('target')))?.[1] ?? 10);
       if (sets === 3) { await pass(150); await take('still in the set: I finished a while ago and forgot to say so'); }
       else await pass(reps * 3.5);
       await say('done');
@@ -123,6 +127,12 @@ export async function LIFT(w) {
   await tap('again');
   await pass(2);
   await take('back at the start page, one workout done');
+  if (await tap('day-more')) await pass(1);
+  if (!await tap('progress-row')) throw new Error('the walk found no way to Your progress (tools/critic/scripts.mjs)');
+  await pass(3);
+  await take('my progress after one workout');
+  await pass(4);
+  await tap('progress-close');
 }
 
 export { RIDE } from './ride-walk.mjs';

@@ -293,7 +293,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40 && Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12, 'top: arms out wide, about level');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the Start card also shows it from the side');
   assert.ok(m.cards.top.cues.some((q) => /Out wide,\nnot back/.test(q.word)), 'out wide, not back');
-  assert.match(m.setup, /^Back to 45\./, 'the numbers on the bench');
+  assert.match(m.setup, /^Back to 45, seat to 0\./, 'the numbers on the bench');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
   assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');

@@ -46,7 +46,7 @@ export function strengthScreens() {
   out['pick-short'] = toText(programView({ ...base, short: true, now: BATCH_NOW + 2 * DAY, sessions: [{ dayId: 'f3a', at: BATCH_NOW }] }), both);
   out['pick-4day'] = toText(programView({ ...base, days: 4 }), both);
   // one tap on the first lift's pictures
-  const lead = programView(base).today.lead.lift;
+  const lead = programView(base).today.groups[0].lifts[0];
   out.tech = toText(techView(lead.id, lead.start));
   // one tap on "New to this gear? 30-second look"
   out.gear = toText(gearView());

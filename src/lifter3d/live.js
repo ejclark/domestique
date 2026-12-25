@@ -76,7 +76,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
-    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], body: [...l.outline(solved, sec), ...[-0.2, 0.2].map((x) => [solved.joints.hips[0] + x, solved.joints.hips[1], 0])], font })));
+    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], body: [...l.outline(solved, sec), ...[-0.2, 0.2].map((x) => [solved.joints.hips[0] + x, solved.joints.hips[1], 0])], font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */

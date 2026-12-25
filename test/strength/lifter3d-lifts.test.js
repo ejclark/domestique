@@ -26,6 +26,7 @@ const KNOWN = {
   'sl-rdl': { 'handAhead at 0.4,1 (far)': FULLER },
   'glute-bridge': { 'shoulder turns in too far': 'the upper arms lie turned in 98 degrees, palms on the floor' },
   'goblet-squat': { 'wrist tips to the thumb too far': 'the cupped hands tip 34 degrees; both palms under one plate' },
+  'leg-curl': { 'torsoLean at 0,1': 'his bench still lies flat; with its leg attachment on the real one slopes 15 degrees (technique-sheets/benches.js). Not one of the lifts shown in 3D (in3d.js IN_3D)' },
   'reverse-crunch': { 'shoulder turns in too far': 'the upper arms are turned in 93 degrees at the top' },
   triceps: { 'forearm turns palm down too far': 'the palms under the plate are turned 102 degrees' },
 };

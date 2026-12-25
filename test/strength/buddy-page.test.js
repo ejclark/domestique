@@ -8,6 +8,7 @@ import { byId, startWell, storage, html } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
+import { readBody } from '../../src/strength/body-log.js';
 
 const said = [];
 let current = null;
@@ -64,7 +65,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(said[0], 'Day A.');
   assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Just talk, or say what any button says. Not your day? “Go easy”', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
@@ -114,8 +115,13 @@ test('feedback is written down whole on screen, then in the report under the sum
   $('finish').click(); $('finish').click();
   assert.equal($('summary').hidden, false);
   assert.equal($('buddy-bar').hidden, false, 'the mic is still on, and says so');
-  assert.equal(text('buddy-mic'), 'Stop');
+  assert.equal(text('buddy-mic'), 'Nothing', 'the answer to its question, by tap');
   await advance(15000);
+  assert.match(said.at(-1), /How hard was it, 1 to 10\?$/);
+  await say('about a seven');
+  assert.deepEqual(readBody(globalThis.localStorage).hard.map((e) => e.n), [7], 'said, kept, and lit on the screen');
+  assert.ok($('hard').all().some((e) => e.ariaLabel === '7 of 10' && e.attrs['aria-pressed'] === 'true'));
+  await advance(6000);
   await say('and I want music under it');
   $('buddy-mic').click(); // stops in the middle of it
   assert.equal($('buddy-bar').hidden, true);
@@ -124,7 +130,7 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
   assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
   assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
-  assert.ok(html.indexOf('id="buddy-report"') < html.indexOf('id="sum-lifts"'), 'above the long list of lifts');
+  assert.ok(html.indexOf('id="again"') < html.indexOf('id="buddy-report"') && html.indexOf('id="buddy-report"') < html.indexOf('id="sum-more"'), 'under the way out, never folded away');
 });
 
 test('switched off, Start behaves as before: no microphone, no waiting', async () => {
