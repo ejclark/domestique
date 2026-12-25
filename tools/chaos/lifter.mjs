@@ -190,7 +190,7 @@ export class Lifter {
     const { roll, m } = this;
     const q = this.world.says.at(-1);
     if (!q || q.cut || q === this.replied || !/\?$|shorter rests|hurting|anyway\.$/.test(q.text)) return false;
-    if (this.world.speaking || t < (q.end ?? q.at) + roll.between(`${m.name}reply`, 0.75, 4) * 1000) return false;
+    if (this.world.speaking || t < (q.end ?? q.at) + roll.between(`${m.name}reply`, 0.75, 4) * 1000) return true; // listening, or thinking: not on to the next thing yet
     this.replied = q;
     const last = this.sets.at(-1);
     const name = roll.chance(`${m.name}named`, 0.6) ? 'coach, ' : '';

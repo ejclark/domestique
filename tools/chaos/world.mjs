@@ -154,6 +154,9 @@ export class Tab {
     this.loads = 0;
   }
 
+  /** Draw what waits for the next frame, the moving figure too: only before a picture, since no rule looks at it. */
+  paint() { for (const fn of this.frames.splice(0)) fn(1e9); }
+
   /** (Re)load the page: every timer, line and microphone of the old one is gone. */
   async load() {
     const { world } = this;

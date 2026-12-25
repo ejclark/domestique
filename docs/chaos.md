@@ -45,6 +45,8 @@ and Claude behave: how often a fault strikes here is our guess. `likely` only pu
 Rows in the browser's database (`records('lift')`) are not made up here, so only the page's own saved value is checked.
 
 ## What the first night gave (Dec 24, 2026)
-3,441 workouts and 52,821 sets, on four versions of the coach as it was being changed. The first 1,600 broke 37 ways: about 15 were real, the rest
+3,839 workouts and about 58,900 sets, on five versions of the coach as it was being changed. The first 1,600 broke 37 ways: about 15 were real, the rest
 were the same cause under two names or a mistake in the made-up world. That is the main cost of this method: play and read each new find before passing it on.
 On the version that joins the evening's work 67 of 452 workouts broke a rule, for the 15 causes on file, one of them new.
+The last 398 brought one small new cause, so for these faults it is nearly dry. Replaying the cases on file against a branch that says it fixed
+them (`--known --app <copy>`) found 8 of 18 gone, and 50 fresh workouts aimed at the same faults still saved a wrong set in 5.

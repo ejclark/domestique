@@ -30,7 +30,7 @@ export async function moment({ seed, plan, faults }, ms) {
   sim.trace = (l) => /^!!/.test(l) && lines('goes wrong', l.replace(/^!! \w+: /, ''));
   let html = null;
   const tick = sim.watch.tick.bind(sim.watch);
-  sim.watch.tick = () => { tick(); if (!html && sim.world.t >= ms && sim.tab && !sim.tab.closed) html = toHtml(sim.tab.document.body); };
+  sim.watch.tick = () => { tick(); if (!html && sim.world.t >= ms && sim.tab && !sim.tab.closed) { sim.tab.paint(); html = toHtml(sim.tab.document.body); } };
   const hook = sim.world.saysHook;
   sim.world.saysHook = (row) => { lines('it says', row.text); hook(row); };
   await sim.run();

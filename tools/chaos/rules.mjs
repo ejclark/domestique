@@ -57,7 +57,7 @@ export class Watch {
   /** @param {keyof typeof RULES} rule @param {string} key @param {string} detail */
   fail(rule, key, detail) {
     const { world } = this.sim;
-    if (rule !== 'answers' && !/^(error|nonsense)/.test(key)) key = world.tabs.length > 1 ? 'two-tabs' : world.skew && ['clock', 'next'].includes(rule) ? 'wrong-clock' : key; // one cause, whatever it goes on to break
+    if (!/^(error|nonsense)/.test(key) && (rule !== 'answers' || world.tabs.length > 1)) key = world.tabs.length > 1 ? 'two-tabs' : world.skew && ['clock', 'next'].includes(rule) ? 'wrong-clock' : key; // one cause, whatever it goes on to break
     const id = `${rule}:${key}`;
     if (this.seen.has(id)) return;
     this.seen.add(id);
@@ -167,7 +167,7 @@ export class Watch {
     if (mine === lifter.lift && !this.acted(4 * S)) this.fail('counted', 'cut-off', `${rowText(r)} written down as done while he was still lifting it, nothing said or pressed`);
     mine.row = r.t;
     this.lastTaken = mine.from ?? 0;
-    if (mine.short && mine.reps < mine.asked / 3 && r.reps >= mine.asked && mine.stopped) this.short = { r, mine, at: this.t };
+    if (r.kind === 'work' && mine.short && mine.reps < mine.asked / 3 && r.reps >= mine.asked && mine.stopped) this.short = { r, mine, at: this.t };
   }
 
   /** The list of finished workouts changed. */
@@ -254,11 +254,12 @@ export class Watch {
         this.fail('nobody', fresh && !ready && !this.fullAt ? 'new-lift' : this.gated ? 'new-weight' : 'same-lift', `"Go" ${Math.round((this.t - lifter.away.from) / S)} s after he left the room: ${s.exercise}, ${s.label}`);
       }
       const hurt = lifter.hurt;
-      if (hurt && ['pain', 'unwell'].includes(danger(hurt.line, { lifting: true })) && !lifter.acts.some((a) => a.at > hurt.at + 500 && (a.lands ?? a.at) <= this.t + 500 && a.forCoach !== false)) this.fail('hurt', 'starts-again', `"${hurt.line}", and the next set started by itself`);
+      const heard = hurt && lifter.acts.find((a) => a.cmd === 'hurt' && a.at >= hurt.at)?.row.got.has(this.sim.tab); // with the microphone off nobody could know
+      if (heard && ['pain', 'unwell'].includes(danger(hurt.line, { lifting: true })) && !lifter.acts.some((a) => a.at > hurt.at + 500 && (a.lands ?? a.at) <= this.t + 500 && a.forCoach !== false)) this.fail('hurt', 'starts-again', `"${hurt.line}", and the next set started by itself`);
       if (this.painEx && s.exercise === this.painEx) this.fail('hurt', 'comes-back', `${s.exercise} was dropped for pain and is back`);
     }
     // a rest that ends well before its time, with nobody asking
-    if (was.phase === 'rest' && go && secs(was.clock) > 4 && !this.acted(8 * S) && !this.wokeLately()) this.fail('clock', 'rest-cut', `the rest ended with ${was.clock} on the clock, nobody asked`);
+    if (was.phase === 'rest' && go && !was.gate && secs(was.clock) > 4 && !this.acted(8 * S) && !this.wokeLately()) this.fail('clock', 'rest-cut', `the rest ended with ${was.clock} on the clock, nobody asked`);
     // here, awake, doing as the screen says, and nothing moves
     const busy = s.gate && lifter.m.setup && this.t - lifter.m.at < lifter.m.setup * S; // still at the weights
     if (go && lifter.here && (this.busy || was.gate || was.phase === 'ready') && !this.acted(8 * S, (a) => !['start', 'resume'].includes(a.what))) this.fail('nobody', this.wokeAt && this.t - this.wokeAt < 10 * S ? 'after-sleep' : this.t - this.phaseAt < 230 * S ? 'started-itself' : 'still-setting-up', `"Go" ${Math.round((this.t - this.phaseAt) / S)} s into the wait, before he said ready: ${s.exercise}, ${s.label}`);
@@ -377,7 +378,7 @@ export class Watch {
     const his = lifter.acts.filter((a) => a.kind === 'said' && a.forCoach);
     his.forEach((a, i) => most('has to be told again', his.slice(0, i).filter((b) => a.at - b.at < 30 * S && b.cmd === a.cmd && ['done', 'ready'].includes(a.cmd)).length, a.at, a.heard));
     const begun = this.started ?? Infinity;
-    most('talks long before the first set', Math.round(says.filter((x) => x.at < begun).reduce((t, y) => t + ((y.end ?? y.at) - y.at) / S, 0) / 10) - 3, says[1]?.at, says[1]?.text);
+    most('talks long before the first set', Math.round(says.filter((x) => x.at < begun).reduce((t, y) => t + Math.min(30, ((y.end ?? y.at) - y.at) / S), 0) / 10) - 3, says[1]?.at, says[1]?.text);
     for (const x of says) {
       if (/minutes? behind/.test(x.text)) most('calls him late early on', Math.max(0, 8 - (x.at - begun) / 60000), x.at, x.text);
       const n = Number(/^Workout done\. (\d+) sets?/.exec(x.text)?.[1] ?? NaN);
