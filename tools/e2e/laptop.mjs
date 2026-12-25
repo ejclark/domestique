@@ -1,0 +1,80 @@
+/** Lifting from the owner's laptop (ADR 0075): a practice takes a change at a rest and goes on where it was; a real lift ends on the version it began with, and is on the disk. Claude is made up. */
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createKeeper } from '../local/keep.mjs';
+import { createLocal } from '../local/serve.mjs';
+
+const text = (id) => `document.getElementById('${id}').textContent`;
+const screen = (is) => `!document.getElementById('live').hidden && document.getElementById('live').dataset.screen === '${is}'`;
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+
+/** The app from the laptop's own server, the first set of the easy day on the screen. @param {{keeper: object, practice?: boolean}} o */
+async function begun(p, o) {
+  let port, local;
+  for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
+    port = 20000 + Math.floor(Math.random() * 10000);
+    local = createLocal({ port, ask: async () => ({ error: 'busy' }), ...o });
+    try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
+  }
+  await p.go(`http://localhost:${port}/strength.html?day=easy`);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
+  must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
+  await p.tap('#buddy-row'); // by taps from here: there is no microphone
+  await p.tap('#start');
+  await p.waitFor(`!document.getElementById('usual').hidden`, 'what do you usually lift, before the first workout');
+  await p.tap('#usual-light');
+  await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+  await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
+  await p.tap('#ask-box button'); // "No"
+  await p.waitFor(screen('set'), 'the first set');
+  await p.evaluate('globalThis.before = true');
+  return local;
+}
+const off = (local) => { local.server.closeAllConnections(); local.server.close(); };
+const pause = (p, ms) => p.evaluate(`new Promise((ok) => setTimeout(ok, ${ms}))`);
+
+export const laptopScenario = {
+  name: 'lifting from the laptop',
+  async run(p) {
+    const dir = mkdtempSync(join(tmpdir(), 'e2e-lifts-'));
+    let local;
+    try {
+      local = await begun(p, { keeper: createKeeper(dir), practice: true });
+      const lift = await p.evaluate(text('exercise'));
+      local.touch(['strength.css']);
+      await p.waitFor(`document.querySelector('link[href*="strength.css?v="]')`, 'the new look, mid-set');
+      local.touch(['src/strength/main.js']);
+      await p.waitFor(`document.getElementById('local-note')`, 'word that a change waits');
+      await pause(p, 1000);
+      must(await p.evaluate('globalThis.before === true'), 'the page went away in the middle of a set');
+      await p.tap('#done');
+      await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
+      must(await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`) === 1, 'the set just done is gone');
+      must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
+      await p.evaluate('globalThis.localReload = true'); // no "leave the workout?" on the way to the real one
+      off(local);
+
+      local = await begun(p, { keeper: createKeeper(dir) });
+      local.touch(['strength.css']);
+      local.touch(['src/strength/main.js']);
+      await pause(p, 2000); // a Done right after Go is taken for a slip
+      await p.tap('#done');
+      await p.waitFor(screen('rest'), 'a rest in a real lift');
+      await pause(p, 1500);
+      must(await p.evaluate(`globalThis.before === true && !document.querySelector('link[href*="strength.css?v="]')`), 'a new version came into a real lift');
+      await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
+      await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');
+      for (let i = 0; i < 40 && !readdirSync(dir).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+      const file = readdirSync(dir).find((f) => f.startsWith('lift '));
+      must(file && JSON.parse(readFileSync(join(dir, file), 'utf8')).log.length === 1, 'the lift is not on the disk, whole');
+      const back = await p.evaluate(text('sum-title'));
+      await p.evaluate(`document.getElementById('again').click()`);
+      await p.waitFor(`globalThis.before !== true && document.documentElement.dataset.ready === 'strength'`, 'the new version, on the start screen');
+      return { back, file };
+    } finally {
+      off(local);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+};

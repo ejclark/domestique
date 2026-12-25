@@ -29,6 +29,9 @@
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
+ *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
+ *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -50,6 +53,10 @@ import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
+import { laptopScenario } from './laptop.mjs';
+import { bigScreenScenario } from './big-screen.mjs';
+import { liftMotionScenario } from './lift-motion.mjs';
+import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -922,8 +929,7 @@ export const SCENARIOS = [
       await p.waitFor(`${row(2)} && ${visible('history')}`, 'the three rides');
       await fits(p, [], device?.metrics.mobile);
       check((await p.evaluate(`Math.min(...[...document.querySelectorAll('.history-do')].map((b) => b.getBoundingClientRect().height))`)) >= 56, 'Discard is too small for a sweaty tap');
-      await tap(1);
-      await tap(1); // a double tap: Undo is under the finger now
+      await p.evaluate(`for (let n = 0; n < 2; n++) ${row(1)}.querySelector('.history-do').click()`); // a double tap: Undo is under the finger now. In one go: two trips to a busy browser can outlast the app's grace (past-ui.js GRACE_MS)
       check((await does(1)) === 'Undo' && /1:0\d discarded/.test(await p.evaluate(`${row(1)}.textContent`)), 'the row does not say it is discarded, or a double tap took it back');
       await p.waitFor(`JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 210`, 'its best to go with it');
       await new Promise((r) => setTimeout(r, 800));
@@ -955,6 +961,13 @@ export const SCENARIOS = [
   homeCutScenario(serve),
   todayScenario,
   appsScenario,
+  laptopScenario,
+  bigScreenScenario,
+  liftMotionScenario,
+  liftHandsScenario,
+  liftReloadScenario,
+  liftScreensScenario,
+  liftScreensKnownScenario,
   dinnerScenario,
   liftScenario,
   rideScenario,

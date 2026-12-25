@@ -7,24 +7,24 @@
  * a front view draws the clips and the grip as two labels; the Finish card
  * sets it back the same way. The bar carries small plates, the start load.
  * Round 6: the harder step after the dumbbell RDL (rdl.js), said on Set up.
- * Round 7 (the dumbbell RDL's fixes, so the two hinges say the same): the
- * knees drawn bent a little (a hand's width forward of the ankle on Start)
- * and kept at the same bend; the hard stop leads the Bottom caption; the
+ * The body is the dumbbell RDL's (HINGE in rdl.js), so the two hinges say
+ * the same: a small knee bend that stays, hips straight back; the hard stop leads the Bottom caption; the
  * back check is plain words and a phone on a stand (the old phone-with-a-
  * lens icon read as "film"), with a straight edge along the back. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
 import { leg, arm, add, arrow } from '../figure.js';
-import { ezEndSmall, onLegs, hingeHip, HINGE_FEET, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
+import { ezEndSmall, onLegs, HINGE_FEET, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
+import { tween } from '../tween.js';
+import { HINGE } from './rdl.js';
 
 const FEET = HINGE_FEET;
 const stand = (hip, lean, wrist, more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the bar against the legs
 
-// knees bent a little and kept that way (fix list r7, as the dumbbell RDL): the knee sits about a hand's
-// width forward of the ankle and stays there on Start, Bottom and Up (the shin keeps its angle)
-const start = stand(hingeHip(13.5), 2);
-const bottom = stand(hingeHip(46), 64, null, { head: -2 }); // bar just under the knees, on the legs; neck long, eyes on the floor ahead
+const start = stand(HINGE.tall.hip, HINGE.tall.lean);
+const bottom = stand(HINGE.back.hip, HINGE.back.lean, null, { head: HINGE.back.head }); // bar just under the knees, on the legs
+const mid = tween(start, bottom, 0.45);
 // getting the bar: it waits across the end of the bench pad at about knee height; the KNEES bend (chest up, back flat) to reach it
 const pickup = ezPick();
 const bar = (j) => ezEndSmall(add(j.near.wrist, [1, 1]));
@@ -36,7 +36,7 @@ export default {
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
   setup: 'After the dumbbell RDL feels easy. Hands shoulder-width on the angled grips, palms facing you. Clips on.',
-  depth: 'stop when you feel a strong stretch behind your knees, or hands just below your knees, whichever comes first',
+  depth: 'stop at a strong stretch behind your thighs, or hands just below your knees, whichever comes first',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
   finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat. Unload a side at a time.',
   mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
@@ -75,8 +75,7 @@ export default {
       extra: (j) => [...flatEdge(j), ...planWords([6, 41], PHONE_WORDS), ...phoneStand(20, j.hip[1])],
     },
     up: {
-      // halfway up on the hinge: the knee stays where it was
-      pose: stand(hingeHip(30), 33, null, { head: -6 }),
+      pose: stand(mid.hip, mid.lean, null, { head: mid.head }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglutes', part: 'glutes', at: [8, 150] }, { word: 'No lean\nback', part: 'shoulder', at: [8, 52] }],
       arrows: [

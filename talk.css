@@ -50,11 +50,6 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .key-do button { width: auto; min-height: 50px; margin: 0; padding: 0 16px; }
 .key-do #key-go { background: var(--go); color: var(--on-go); border: none; font-weight: 700; }
 .key-box .hint { margin: 0; font-size: 14px; }
-/* The microphone's and the coach's voice's icons, on and crossed out (gear.css) */
-:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M20 9.3a4.2 4.2 0 0 1 0 5.9'/%3E%3C/svg%3E");
-  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
-:root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
-  --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 /* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the
    drawing shrinks to what is left, and if a screen is too short even then it scrolls, so nothing slides under the strip */
 body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }

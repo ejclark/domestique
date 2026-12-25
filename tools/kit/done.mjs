@@ -193,7 +193,7 @@ function commitsOf(sha, base) {
 }
 
 function caseOf(sha, i) {
-  const files = git(['show', '--format=', '--numstat', sha]).split('\n').map((l) => l.split('\t')).filter((r) => r[2] && !/LESSONS|^metrics\/|^docs\//.test(r[2])).sort((a, b) => b[0] - a[0]).map((r) => `${r[2]} (+${r[0]})`);
+  const files = git(['show', '--format=', '--numstat', sha]).split('\n').map((l) => l.split('\t')).filter((r) => r[2] && !/LESSONS|^metrics\/|^docs\//.test(r[2])).sort((a, b) => (Number(b[0]) || 0) - (Number(a[0]) || 0)).map((r) => `${r[2]} (${r[0] === '-' ? 'not text' : `+${r[0]}`})`);
   return { id: `C${i + 1}`, text: handBack({ message: git(['show', '-s', '--format=%B', sha]), tests: testNames(git(['show', '--format=', '-U0', sha, '--', 'test', 'tools/e2e', 'tools/evals'])), files }) };
 }
 

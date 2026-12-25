@@ -1,0 +1,45 @@
+/** The script the laptop's server adds (tools/local/page.js), on a stand-in page: when a new version may come in. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let n = 0;
+/** @param {{practice?: boolean, paths?: string[], status?: number}} o @returns {Promise<{el: object, loads: () => number, looks: () => number}>} */
+async function page({ practice = false, paths = ['src/strength/buddy.js'], status = 200 }) {
+  const part = (more = {}) => ({ hidden: false, dataset: {}, style: {}, setAttribute() {}, append() {}, remove() {}, ...more });
+  const el = { pick: part({ hidden: true }), live: part({ dataset: { screen: 'rest' } }), 'demo-tag': part({ hidden: true }), 'buddy-bar': part({ hidden: true }), 'buddy-mic': part(), 'open-lift': part({ hidden: true }) };
+  let loads = 0;
+  let looks = 0;
+  let asked = 0;
+  const put = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  put('document', {
+    documentElement: part({ dataset: { ready: 'strength' } }), body: part(), head: part(), createElement: () => part(), getElementById: (id) => el[id] ?? null,
+    querySelector: (q) => (q.includes('local-mark') ? { content: 'm', dataset: { version: '0' } } : q.includes('local-practice') && practice ? {} : null),
+    querySelectorAll: () => { looks += 1; return []; },
+  });
+  put('addEventListener', () => {});
+  put('sessionStorage', { getItem: () => null, setItem() {}, removeItem() {} });
+  put('location', { origin: 'http://localhost:8765', reload: () => { loads += 1; } });
+  put('fetch', async () => { asked += 1; return asked === 1 ? { status, json: async () => ({ version: 1, changed: paths }) } : new Promise(() => {}); });
+  const error = console.error;
+  console.error = () => {}; // no saved.js at a server's address here
+  await import(`../../tools/local/page.js?${n += 1}`);
+  await wait(300);
+  console.error = error;
+  return { el, loads: () => loads, looks: () => looks };
+}
+
+test('Q: A new version is ready while I rest in a real workout. Does it swap in under me?', async () => {
+  for (const paths of [['src/strength/buddy.js'], ['strength-wide.css']]) {
+    const p = await page({ paths });
+    assert.deepEqual([p.loads(), p.looks()], [0, 0], `${paths}: the workout ends on the version it began with`);
+    p.el.pick.hidden = false;
+    await wait(300);
+    assert.equal(p.loads(), 1, 'back on the start screen it comes in by itself');
+  }
+});
+
+test('Q: And looks on the start screen, or in a practice run?', async () => {
+  const p = await page({ practice: true, paths: ['strength-wide.css'] });
+  assert.deepEqual([p.loads(), p.looks()], [0, 1], 'practice: new looks at once');
+});
