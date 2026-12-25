@@ -21,6 +21,7 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
 /**
  * kind: which dumbbells he holds, so the whole of them stays in the picture. Answers { rep, beat, starts, clock(sec): how far the rep is, 0..1, when, solved(sec), load(sec), .. };
  * even: a rep the running workout can count: one way out, one way back, so without the half rise of a rep and a half, as the flat figure has it.
+ * solved(sec, out): out 0..1 is how far he has drifted into the lift's one mistake.
  * use(on): puts this lift's own gear, bench and working muscles out, or away again, when several lifts share one stage. It is out to begin with.
  */
 export async function liftFor(id, body, stage, kind = 'round', { even = false } = {}) {
@@ -33,7 +34,7 @@ export async function liftFor(id, body, stage, kind = 'round', { even = false } 
   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }, { pressing }] = await Promise.all(['index', 'move', 'gear', 'where', 'family-presses'].map((f) => import(`./lifts/${f}.js`)));
   const own = onLegPiece((await loadLifts([id]))[id]), as = even && own.beat?.half ? { ...own, beat: { ...own.beat, half: null } } : own, plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
   const use = (on = true) => { for (const { m } of gear.list) m.g.visible = on; if (!on) return; stage.set({ bench: lift.bench ?? false }); gear.works(); };
-  const at = (sec) => show.at(sec % show.total), solved = (sec, out = 0) => { drift?.set(out); const m = at(sec); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
+  const at = (sec, out) => show.at(sec % show.total, out), solved = (sec, out = 0) => { drift?.set(out); const m = drift ? at(sec) : at(sec, out); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
   const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
   return { use, clock: (t) => show.clock.at(t).k, breath: (t) => show.clock.at(t).breath, beat: show.clock.beat, starts: lift.starts ?? 'top', weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
 }

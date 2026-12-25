@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>tour</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden;font-family:Manrope,system-ui,sans-serif}canvas{position:absolute;left:0;top:0;width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><canvas id="m"></canvas>
+<script type="module">
+// A rest's lesson exactly as the app draws it (live.js, tour.js), without the workout round it. ?lift=db-bench&lb=25&one  shot(seconds)  plan()  ?play
+import { makeLive } from '/src/lifter3d/live.js';
+const q = new URLSearchParams(location.search), id = q.get('lift') ?? 'db-bench', lb = +(q.get('lb') ?? 25), $ = (s) => document.querySelector(s);
+const live = await makeLive($('#c'), [id], { marks: $('#m'), font: 'system-ui, sans-serif', quality: q.get('quality') ?? 'laptop' }), tour = live.lesson(id, { one: q.has('one') });
+const side = innerWidth > innerHeight * 1.2 ? Math.min(0.2, 230 / innerWidth) : 0.03, room = [side, side, 0.05, 0.05]; // as in3d.js roomIn has it
+window.shot = (t) => { const m = tour.at(t); live.draw({ ex: id, lb, k: m.k, back: m.back, look: m }, { width: innerWidth, height: innerHeight, room }); return true; };
+window.plan = () => ({ sec: tour.sec, steps: tour.steps }); window.tour = tour; window.ready = true; shot(0);
+if (q.has('play')) { const from = performance.now(), go = (now) => { shot(((now - from) / 1000) % (tour.sec + 1)); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+</script>

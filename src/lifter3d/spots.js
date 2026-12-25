@@ -56,7 +56,7 @@ const elbowAngle = (s) => {
  * The range for the elbows: a faint right angle out from the ribs, a bright line halfway, the good range as a soft green wedge. Where the
  * arm goes past it, that part turns red behind a dashed line, and so does a small spot at the front of his shoulder.
  */
-const elbowRange = (s) => {
+export const elbowRange = (s) => {
   const fills = [], faint = [], bright = [], ends = [], tips = [], edges = [], signs = [], far = 0.33; let wide = false;
   for (const d of SIDES) {
     const S = s.joints[d].shoulder, ribs = unit(sub(s.joints.hips, s.joints.neck)), arm = unit(sub(s.joints[d].elbow, S)), now = deg(Math.acos(dot(ribs, arm))), out = unit(sub(arm, mul(ribs, dot(arm, ribs))));
@@ -79,9 +79,9 @@ const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.gri
 /** Two tracks on the floor, one a foot, so it shows they are not in one line. */
 const tracks = (s) => { const { ahead } = facingOf(s), feet = SIDES.map((d) => [s.joints[d].ankle[0], 0.005, s.joints[d].ankle[2]]), m = mid(...feet), ends = feet.map((p) => { const back = dot(sub(p, m), ahead), base = sub(p, mul(ahead, back)); return [add(base, mul(ahead, -0.5)), add(base, mul(ahead, 0.62))]; }); return { holds: ends, dots: [], label: ends.map((e) => e[1]) }; };
 /** From each knee (or the front one) down to the toes under it. */
-const kneesOverToes = (s) => { const { ahead, left } = facingOf(s), reach = (d) => dot(s.joints[d].ankle, ahead), apart = Math.abs(reach('L') - reach('R')) > 0.25, legs = SIDES.filter((d) => !apart || reach(d) === Math.max(reach('L'), reach('R'))); return { holds: legs.map((d) => { const a = s.joints[d].ankle; return [s.joints[d].knee, add([a[0], 0.05, a[2]], add(mul(ahead, 0.14), mul(left, sign(d) * 0.025)))]; }), dots: legs.map((d) => s.joints[d].knee), label: legs.map((d) => s.joints[d].knee) }; };
+export const kneesOverToes = (s) => { const { ahead, left } = facingOf(s), reach = (d) => dot(s.joints[d].ankle, ahead), apart = Math.abs(reach('L') - reach('R')) > 0.25, legs = SIDES.filter((d) => !apart || reach(d) === Math.max(reach('L'), reach('R'))); return { holds: legs.map((d) => { const a = s.joints[d].ankle; return [s.joints[d].knee, add([a[0], 0.05, a[2]], add(mul(ahead, 0.14), mul(left, sign(d) * 0.025)))]; }), dots: legs.map((d) => s.joints[d].knee), label: legs.map((d) => s.joints[d].knee) }; };
 /** A line across him, a little past both sides, to see that he is level. round: where that camera stands, so the line is level in the picture too. */
-const level = (name, up, round) => (s) => levelAt(add(both(s, name), [0, up, 0]), typeof round === 'function' ? round(s) : round, Math.abs(s.joints.L[name][2] - s.joints.R[name][2]) / 2 + 0.13);
+export const level = (name, up, round) => (s) => levelAt(add(both(s, name), [0, up, 0]), typeof round === 'function' ? round(s) : round, Math.abs(s.joints.L[name][2] - s.joints.R[name][2]) / 2 + 0.13);
 /** How far in front of his sides the arms are, from above. */
 const inFront = (s) => ({ slices: SIDES.map((d) => { const S = s.joints[d].shoulder, a = [0, 0, sign(d)], b = unit(sub(s.joints[d].wrist, S)), flat = unit([b[0], 0, b[2]]); return [S, ...Array.from({ length: 9 }, (_, i) => add(S, mul(unit(add(mul(a, 1 - i / 8), mul(flat, i / 8))), 0.5)))]; }), dots: SIDES.map((d) => s.joints[d].wrist), label: SIDES.map((d) => s.joints[d].wrist) });
 /** Straight out from the shoulders. */

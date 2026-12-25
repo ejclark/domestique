@@ -8,6 +8,7 @@
  *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
  *   prepare(ids)            load and warm up; again with other lifts: only what is new
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
+ *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
  *   undim()                 the workout is over: a light page is light again
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
@@ -44,7 +45,7 @@ export function asked(search = globalThis.location?.search, on = IN_3D) {
   return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
 }
 
-let mode = null; let live = null; let canvas = null; let why = ''; let ids = new Set(); let loading = null; let was = 0; let shot = null;
+let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; let ids = new Set(); let loading = null; let was = 0; let shot = null;
 const took = { loadMs: 0, frameMs: 0, loads: 0 };
 const pace = slowness();
 
@@ -52,9 +53,9 @@ const pace = slowness();
 function stop(reason) {
   if (why) return;
   why = String(reason?.message ?? reason);
-  const [l, c] = [live, canvas];
-  live = null; canvas = null;
-  try { c?.remove(); } catch { /* the page is going away */ }
+  const [l, c, m] = [live, canvas, marks];
+  live = null; canvas = null; marks = null;
+  try { c?.remove(); m?.remove(); } catch { /* the page is going away */ }
   setTimeout(() => { try { l?.stop(); } catch { /* it is gone already */ } }, 0);
 }
 globalThis.document?.addEventListener?.('visibilitychange', () => pace.clear());
@@ -74,7 +75,8 @@ export const fade = (wide) => ['to right', 'to bottom'].map((way, i) => { const 
 function place(c, over) {
   if (c.dataset.over === String(over)) return;
   c.dataset.over = over;
-  Object.assign(c.style, { left: `${-over * 100}%`, width: `${(1 + 2 * over) * 100}%`, maskImage: fade(over > 0) });
+  for (const n of [c, marks]) if (n) Object.assign(n.style, { left: `${-over * 100}%`, width: `${(1 + 2 * over) * 100}%` });
+  c.style.maskImage = fade(over > 0);
 }
 
 /** A phone in daylight has a light page, and his room is dark: words that lie over it could not be read. While he is there the page is dark, as it always is on a laptop. */
@@ -99,7 +101,9 @@ async function load(want) {
   Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskComposite: 'intersect' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
   const { makeLive } = await import('../lifter3d/live.js');
-  const l = await makeLive(c, want);
+  const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
+  Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
+  const l = await makeLive(c, want, { marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
   const most = mode === 'any' ? Infinity : SLOW_MS;
@@ -111,7 +115,7 @@ async function load(want) {
   took.loadMs = Math.round(performance.now() - from);
   if (ms > SLOW_MS && mode !== 'any') { l.stop(); return stop(`a picture takes ${Math.round(ms)} ms`); }
   const old = live;
-  live = l; canvas = c; ids = new Set(want); pace.clear();
+  live = l; canvas = c; marks = m; ids = new Set(want); pace.clear();
   setTimeout(() => { try { old?.stop(); } catch { /* it is gone already */ } }, 0);
 }
 
@@ -133,7 +137,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
   if (!live || !want || !ids.has(want.ex)) return false;
   try {
     const now = performance.now();
-    if (canvas.parentNode !== host) { host.replaceChildren(canvas); live.away(); pace.clear(); was = 0; }
+    if (canvas.parentNode !== host) { host.replaceChildren(canvas, marks); live.away(); pace.clear(); was = 0; }
     if (was && pace.add(now - was) && mode !== 'any') { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
     was = now;
     const { width: w, height: h } = host.getBoundingClientRect(); // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
@@ -149,6 +153,8 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     return false;
   }
 }
+/** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
+export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
