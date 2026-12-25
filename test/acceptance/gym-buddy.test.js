@@ -41,7 +41,7 @@ test('Q: What am I lifting, how much, how many, and what do I watch? One cue, th
   const at = g.now();
   await g.wait(60);
   const said = g.since(at);
-  assert.deepEqual(said, ['Set 1 of 2, 10 reps. As deep as you can with heels down. Stop with 2 or 3 left. Say done when you finish.']);
+  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Stop with 2 or 3 left. Say done when you finish.']);
 });
 
 test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', async () => {
