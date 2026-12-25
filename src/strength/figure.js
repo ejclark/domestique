@@ -49,7 +49,7 @@ export const PALETTE = {
   amber: ['--warn', '#e09a1c'],
   ink: ['--on-bright', '#0b0f1a'],
   mood: ['--muted', '#6f81a3'], // the ink figure's headband: the color of the shorts, so it never reads as hair and never as a warning
-  work: ['--fig-work', '#3ddc5a'], // the muscle doing the work, dim to bright as the load builds: green is good work, red (risk) is back off
+  work: ['--fig-work', '#16bd49'], // the muscle doing the work, a pale wash to a deep full green as the load builds: green is good work, red (risk) is back off
   risk: ['--bad', '#f0524a'], // the joint a mistake puts at risk, and nothing else
 };
 

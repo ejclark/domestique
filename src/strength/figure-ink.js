@@ -24,7 +24,7 @@ import { placeStance } from './ink-stance.js';
 import { legParts, armParts, trunk, headParts, smooth } from './anatomy.js';
 import { brush, press, path, edged, solid, grain } from './ink-brush.js';
 import { headband, wake } from './ink-cloth.js';
-import { hand } from './ink-hands.js';
+import { hand, handParts } from './ink-hands.js';
 import { placeCloseup } from './ink-closeups.js';
 import { frontInk, facing, frontShape } from './ink-front.js';
 import { sideMuscle } from './ink-muscle.js';
@@ -36,10 +36,11 @@ const crease = (m, { into, reach, bend }, from, w) => (bend < 0.02 ? [] : [path(
 
 function armInk(j, side, tone, told) {
   const A = armParts(j, side);
-  const P = whole([A.upper, A.tip, A.fore], tone);
+  const H = handParts(j, side, { ...told, load: told.load?.[side] ?? [], tone });
+  const P = whole([A.upper, A.tip, A.fore, H.ring], tone); // shoulder to fingertips, one edge round it
   const short = len(sub(j[side].elbow, j.shoulder)) < 20; // pointing partly at you: marks along it would bunch up into a knot
   if (tone === 'body' && !short) P.push(...crease(A.elbow, A.fold, 1.4, 1.5), ...grain(A.up, [[-0.06, 0.4, -4.6, -1.2, 1.5, -0.8]])); // under the shoulder cap
-  return [...P, ...hand(j, side, { ...told, load: told.load?.[side] ?? [], tone }), path(A.wrist, tone)];
+  return [...P, ...H.on];
 }
 
 function legInk(j, side, tone) {
@@ -139,7 +140,7 @@ function before(id, told, prims) {
 }
 
 /** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js); before: what to see before the set. */
-export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, before, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
+export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, before, hand: (j, s, load, grip) => hand(j, s, { ...grip, load, tone: s === 'far' ? 'far' : 'body' }) };
 
 /** The floor: one long stroke. */
 export const ground = (y) => [path(brush(smooth([[10, y + 0.6], [70, y + 0.2], [140, y + 0.5], [192, y]], 8), (u) => 2.6 * (1 - u) ** 0.5 + 0.3), 'far')];

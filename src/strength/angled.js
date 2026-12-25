@@ -188,7 +188,6 @@ function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
   return [
     ...solid(joined(slices), 'body'),
     ...(works ? both((o) => [
-      path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
       path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : glow(load)) * show }), // one color, only brighter as the load builds
       ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),

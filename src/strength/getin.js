@@ -243,7 +243,7 @@ export function wayScene(move, at, { start = null } = {}) {
   const { j, items, still, key } = wayFrame(move, at);
   const held = (side) => items.filter((t) => t.hand === side).flatMap((t) => t.prims);
   const f = body(j, { load: { near: held('near'), far: held('far') }, ...gripOf(move.id) });
-  const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j) : t.prims));
+  const pick = (far, top) => items.filter((t) => t.far === far && t.top === top).flatMap((t) => (top ? onTop(t, j, gripOf(move.id)) : t.prims));
   const P = [
     ...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)),
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
@@ -255,8 +255,8 @@ export function wayScene(move, at, { start = null } = {}) {
 }
 
 /** A thing drawn over the arm that holds it: a navy edge so it parts from the light body, and the fist back round its handle. */
-function onTop(t, j) {
-  if (worn()) return [...t.prims, ...worn().hand(j, t.hand, t.prims)];
+function onTop(t, j, grip) {
+  if (worn()) return [...t.prims, ...worn().hand(j, t.hand, t.prims, grip)];
   const fist = { k: 'circle', at: j[t.hand].wrist, r: THICK.fist, c: t.far ? 'far' : 'body' };
   const edge = t.prims.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: (p.sw ?? 0) + 3.5 }));
   return [...edge, ...t.prims, { ...fist, r: fist.r + 1.75, c: 'bg' }, fist];

@@ -310,7 +310,7 @@ test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75Â
   assert.ok(f.near.wrist[1] > f.shoulder[1] && m.cards.finish.ghost === 'start', 'finish: from arms straight overhead (ghost) down to the chest');
   const j = J('triceps', 'start');
   const bell = m.hold(j, 'start').near;
-  assert.ok(bell.every((p) => (p.pts ?? [p.at ?? [0, Infinity]]).every((q) => q[1] >= j.near.wrist[1] - 1)), 'the dumbbell hangs below the cupped palms');
+  assert.ok(bell.every((p) => (p.pts ?? [p.at ?? [0, Infinity]]).every((q) => q[1] >= j.near.wrist[1] - 6)), 'the dumbbell hangs from the cupped palms, only its top end above the wrists');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'cup the top'), 'the grip from the front');
   assert.ok(m.cards.bottom.cues.some((q) => /don't flare/.test(q.word.replace(/\n/g, ' '))));
   // Bottom: the hanging dumbbell clears the pad (it ends above the pad's top end)

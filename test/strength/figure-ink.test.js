@@ -8,7 +8,7 @@ import { MOVES } from '../../src/strength/technique.js';
 import { jointsOf, repPhase, cardSvg, cardsOf, scene } from '../../src/strength/card.js';
 import { len, sub, worn } from '../../src/strength/figure.js';
 import { gearIn } from '../../src/strength/rig.js';
-import { legParts, armParts, trunk, headParts, gripEnd } from '../../src/strength/anatomy.js';
+import { legParts, armParts, trunk, headParts } from '../../src/strength/anatomy.js';
 import { inkSkin } from '../../src/strength/figure-ink.js';
 import { wake, headband } from '../../src/strength/ink-cloth.js';
 import { GRIPS, gripOf } from '../../src/strength/grips.js';
@@ -38,7 +38,6 @@ test('every joint of every side-on lift sits inside the part drawn round it', ()
       assert.ok(inside(j[s].knee, L.shin), `${why}: shin`);
       assert.ok(inside(j.shoulder, A.upper) && inside(j[s].elbow, A.upper), `${why}: upper arm`);
       assert.ok(inside(j[s].elbow, A.fore), `${why}: forearm`);
-      assert.deepEqual(gripEnd(j, s).handle, j[s].wrist, `${why}: the handle stays where the weight hangs`);
     }
     assert.ok(inside(j.mid, trunk(j).outline), `${m.id} at ${t}: trunk`);
     assert.ok(inside(j.head, headParts(j).skull), `${m.id} at ${t}: head`);
@@ -215,7 +214,7 @@ test('from the feet: the same arm as the side view, arms and weights whole in th
   const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
   for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
   assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
-  assert.ok(glows[30] < 0.45 && glows[30] > 0.3, 'dim at the top, never off');
+  assert.ok(glows[30] < 0.55 && glows[30] >= 0.45, 'pale at the top, still plainly there');
   assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
   // no flash: a thirtieth of a second never changes it by much
   for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);

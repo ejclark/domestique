@@ -55,5 +55,5 @@ export function loadOf(move, name, j, before = null) {
 }
 /** How long ago "a moment ago" is, in seconds. */
 export const LATELY = 0.12;
-/** How much of its green a muscle shows under a load: dim at rest, never off. */
-export const glow = (load) => 0.34 + 0.66 * load;
+/** How strong its green is under a load, 0..1 laid over the body: there from the first frame, so you see which muscle it is, and full at its hardest. */
+export const glow = (load) => 0.45 + 0.55 * load;

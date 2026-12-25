@@ -1,5 +1,5 @@
 /**
- * The working muscles in ink: each one whole, in its own shape, laid on the limb it belongs to. One green, brighter as its
+ * The working muscles in ink: each one whole, in its own shape, laid on the limb it belongs to. One green, stronger as its
  * load grows (load.js). Never another color: amber and red say something is wrong, lime says a mark was reached.
  *
  * A muscle is told by rows along a bone: [how far along, inner edge, outer edge], plus = the front of the limb.
@@ -46,9 +46,9 @@ const SHAPES = {
 /** Muscles on the near arm: drawn over it, where the rest go under. */
 export const ON_ARM = new Set(['delts', 'side-delts', 'rear-delts', 'biceps', 'triceps']);
 
-/** A muscle's outline as paint: night under it, then its green, tagged so the scene can set how bright. */
+/** A muscle's outline as paint: its green straight on the body, so a little is a pale wash of the body's own light and all of it is full and deep (never toward black). Tagged so the scene can set how strong. */
 export const lit = (name, pts, c = 'work') => (c === 'lime' || c === 'work'
-  ? [path(pts, 'bg', { works: name }), path(pts, 'work', { works: name, stroke: 'work', sw: 0.3 })]
+  ? [path(pts, 'work', { works: name })]
   : [path(pts, c, { works: name })]);
 
 /** One muscle on a figure seen from the side, or null for one this view has no shape for. */

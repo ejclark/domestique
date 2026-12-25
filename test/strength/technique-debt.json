@@ -1,8 +1,6 @@
 [
   {"lift":"band-lateral-raise","check":"armToTorso at top","guards":"joint","reads":"100 (near side)","wants":"75 to 95"},
   {"lift":"band-lateral-raise","check":"handAhead at top","guards":"joint","reads":"0 (near side)","wants":"8 to 32"},
-  {"lift":"close-press","check":"travel at 1","guards":"joint","reads":"24 (near side)","wants":"8 to 19.5"},
-  {"lift":"db-bench","check":"travel at 1","guards":"joint","reads":"18 (near side)","wants":"8 to 16"},
   {"lift":"ez-row","check":"balance at 0 to 1","guards":"joint","reads":"-0.12 (near side)","wants":"0.2 to 0.8"},
   {"lift":"face-pull","check":"elbowBehind at 1","guards":"joint","reads":"28 (far side)","wants":"-6 to 14"},
   {"lift":"kickback","check":"elbowBend at 0 to 1 (far)","guards":"joint","reads":"40 (far side)","wants":"up to 25"},
@@ -11,7 +9,6 @@
   {"lift":"triceps","check":"dont shows backBend","guards":"joint","reads":"0","wants":"15 or more"},
   {"lift":"band-lateral-raise","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
   {"lift":"band-pull-apart","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
-  {"lift":"close-press","check":"handDownTorso at 1","guards":"both","reads":"0.51 (near side)","wants":"0.25 to 0.45"},
   {"lift":"cs-row","check":"second view: above","guards":"both","reads":"not drawn","wants":"a view from above"},
   {"lift":"face-pull","check":"foreOffUpright at 1","guards":"both","reads":"63 (near side)","wants":"up to 25"},
   {"lift":"face-pull","check":"second view: front","guards":"both","reads":"not drawn","wants":"a view from the front"},
