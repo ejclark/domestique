@@ -46,7 +46,7 @@ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
-import { asksUsual, setupUsual } from './usual-ui.js';
+import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { effortOf, goEasy } from './build-up.js';
 import { drawStill, wireStill } from './still-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
@@ -398,7 +398,7 @@ function play(events) {
 
 const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
 /** What the workout's own clock asks the count, in a fresh workout and in one the page closed on. */
-const clocks = (session) => Object.assign(session, { getIn, countOf: () => run?.count?.sofar(Date.now()) ?? null });
+const clocks = (session) => Object.assign(session, { getIn, countOf: () => run?.count?.sofar(Date.now()) ?? null, reached: (less) => run?.count?.reached(Date.now(), less) ?? null });
 const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 
 /** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
@@ -407,6 +407,8 @@ function countFor(events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
     if (ev.type === 'undone') { run.count?.off(); }
+    if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
+    if (ev.type === 'on') run.count?.goOn(Date.now());
     setBy();
   }
 }
@@ -542,7 +544,7 @@ function checkFor(session) {
     draw();
   };
   return {
-    asks: asksUsual(vm.workout, store.data.usual),
+    asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {

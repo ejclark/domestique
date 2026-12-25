@@ -133,6 +133,7 @@ export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HO
 export const againLine = (step, kit, guide = null, bench = '') => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, bench, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
 
 /** Nobody has moved the workout on in a good while (session.js, still). */
+export const PAUSED_LINE = 'Paused. Say carry on.';
 export const STILL_LINE = 'Paused. Say carry on, or finish.';
 
 /** The first set of a lift whose weight was a guess: its count, asked for once the breath is back. */

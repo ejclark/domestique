@@ -16,14 +16,13 @@
 import { moveFor } from './technique.js';
 import { wayIn } from './getin.js';
 import { repPhase } from './card.js';
+import { PUT_DOWN_SEC } from './session.js';
 
 export const LEAD = 3;
 /** The figure's pause at each end of a rep (card.js repPhase). */
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */
 const HEARD_SEC = 1;
-/** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
-const PUT_DOWN_SEC = 6;
 
 /**
  * Seconds from "the set is on" to the first rep: ten to pick up and stand, and more where the way in has more to it (sit,
@@ -82,6 +81,7 @@ export class RepCount {
     this.side = 1;
     this.first = now + lead * 1000; // the first rep of this side
     this.from = 0; // reps this side already had then
+    this.heldAt = null; // paused, since then
   }
 
   get rep() {
@@ -105,7 +105,8 @@ export class RepCount {
    * @returns {{state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number}}
    *   left: whole seconds to the first rep; at: seconds into the figure's rep, whole reps past 0
    */
-  view(now) {
+  view(clock) {
+    const now = this.heldAt ?? clock;
     const { of, sides } = this;
     if (this.own && !this.isOff) return { state: 'own', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
     if (this.isOff) return { state: 'off', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
@@ -125,6 +126,28 @@ export class RepCount {
   /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or one side at a time). */
   sofar(now) {
     return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
+  }
+
+  /** Whole reps of both sides, `less` seconds ago; null when it is off. */
+  reached(now, less = 0) {
+    if (this.isOff) return null;
+    const { side } = this.view(now);
+    return (side - 1) * this.of + Math.max(0, Math.floor(this.done((this.heldAt ?? now) - less * 1000)));
+  }
+
+  /** Paused: the number and the figure stay where they are. */
+  hold(now) {
+    this.heldAt ??= now;
+  }
+
+  /** On again: from the rep they were on, after a 3, 2, 1. */
+  goOn(now) {
+    if (this.heldAt === null) return;
+    const { state, n } = this.view(now);
+    const away = now - this.heldAt;
+    this.heldAt = null;
+    if (state === 'follow') Object.assign(this, { from: n, first: now + LEAD * 1000 });
+    else this.first = Math.max(this.first + away, state === 'finished' ? 0 : now + LEAD * 1000);
   }
 
   /** From the 3, 2, 1 again, on the side they are on. */
