@@ -14,10 +14,10 @@
  *   toes    { height? }   no gear: his own shoes bend at the ball of the foot, so the toes stay flat on what he stands on when the heel is up
  */
 import * as T from '../vendor/three.js';
+import { makeLegPiece } from '../leg-piece.js';
 import { COLOR } from '../stage.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { BENCH } from '../bench.js';
-import { makeLegPiece } from '../leg-piece.js';
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
 const solid = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };

@@ -124,6 +124,8 @@ export const SPOTS = {
     ],
   },
   'bodyweight-squat': { main: { round: 10, up: 2 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
+  // two dumbbells at his sides: from halfway round both weights and the depth show
+  'db-squat': { main: { round: 34, up: 4 }, ours: 'the sheet is the technique job\'s to write', spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Knees over your toes', mark: kneesOverToes }] }] },
   'split-squat': lunge(), 'reverse-lunge': lunge(),
   'rfe-split-squat': { ...lunge(), main: { round: -48, up: 6 } }, 'rfe-1half': { ...lunge(), main: { round: -48, up: 6 } },
   'calf-raise': { main: { round: -40, up: 5 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },

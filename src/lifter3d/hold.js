@@ -65,6 +65,7 @@ export const HOLD = {
   'leg-extension': { keep: 'the thigh level on the seat', measure: 'thighOverLevel' },
   'calf-raise': { keep: 'the knee straight', measure: 'kneeBend' },
   'calf-raise-bw': { keep: 'the knee straight', measure: 'kneeBend' },
+  'db-squat': { keep: 'thighs level at the bottom', show: [thighsLevel] },
   // written for the lifts the motion job is adding, so they have it the day they land
   'band-curl': { keep: 'the upper arm hanging straight down', measure: 'armOffHang' },
   'ez-reverse-curl': { keep: 'the upper arm hanging straight down', measure: 'armOffHang' },
