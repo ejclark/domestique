@@ -1,0 +1,18 @@
+{"rows":[{"id":"bodyweight-squat","say":"Thighs level with the floor","shown":0,"see":{"0":[[0.07,0.54,0.71],[0.45,0.53,0.68]],"1":[[0.22,0.59,0.7],[0.13,0.45,0.69]],"home":[[0.17,0.63,0.7],[0.1,0.54,0.67]],"set":[[0.17,0.63,0.7],[0.1,0.54,0.67]]}},{"id":"bodyweight-squat","say":"Knees over your toes","shown":1,"see":{"0":[[0.04,0.46,0.71],[0.07,0.45,0.68]],"1":[[0.04,0.63,0.72],[0.04,0.39,0.71]],"home":[[0.04,0.6,0.72],[0.04,0.45,0.68]],"set":[[0.04,0.6,0.72],[0.04,0.45,0.68]]}},{"id":"bodyweight-squat","say":"Heels stay on the floor","shown":-1,"see":{"0":[[0.04,0.55,0.91],[0.7,0.53,0.86]],"1":[[0.04,0.61,0.88],[0.04,0.43,0.88]],"home":[[0.04,0.65,0.9],[0.04,0.53,0.85]],"set":[[0.04,0.65,0.9],[0.04,0.53,0.85]]}},{"id":"db-bench","say":"Shoulder blades back and down","shown":-1,"see":{"0":[[0.1,0.63,0.3],[0.07,0.37,0.3]],"1":[[0.07,0.7,0.59],[0.7,0.67,0.56]],"home":[[0.07,0.7,0.51],[0.45,0.57,0.45]],"set":[[0.1,0.61,0.28],[0.1,0.39,0.28]]}},{"id":"db-bench","say":"Elbows halfway out","shown":0,"see":{"0":[[0.1,0.73,0.45],[0.1,0.27,0.45]],"1":[[0.04,0.6,0.66],[1,0.58,0.6]],"home":[[0.04,0.68,0.6],[0.7,0.46,0.49]],"set":[[0.13,0.69,0.4],[0.13,0.31,0.4]]}},{"id":"db-bench","say":"Finish over your shoulders","shown":1,"see":{"0":[[0.1,0.63,0.3],[0.07,0.37,0.3]],"1":[[0.07,0.7,0.59],[0.7,0.67,0.56]],"home":[[0.07,0.7,0.51],[0.45,0.57,0.45]],"set":[[0.1,0.61,0.28],[0.1,0.39,0.28]]}}]}
+(node:2457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:3100
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/tmp/frames-oRsGQx/0.png' -> '/home/runner/work/domestique/domestique/out/s.png'
+    at copyFileSync (node:fs:3100:11)
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:84:12 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/tmp/frames-oRsGQx/0.png',
+  dest: '/home/runner/work/domestique/domestique/out/s.png'
+}
+
+Node.js v22.24.0
