@@ -68,7 +68,8 @@
   body.st-lift #live[data-screen="checkin"] > .st-ask { grid-area: say; align-self: start; width: 330px; margin: 52px 0 0; }
   #live[data-screen="checkin"] > .st-ask :is(.st-past-row, .st-logged) { display: none; }
   #live[data-screen="checkin"][data-hands="free"]:not([data-options="true"]) > .st-ask .st-fix { display: none; } /* a word puts the number right; a touch brings the buttons */
-  body.st-lift #live[data-screen="checkin"] > #rest-ctl { grid-area: opts; width: 330px; margin: 0; padding: 0; grid-template-columns: 1fr 1fr; }
+  body.st-lift #live[data-screen="checkin"] > #rest-ctl { grid-area: opts; align-self: end; width: 330px; margin: 0; padding: 0; grid-template-columns: 1fr 1fr; }
+  body.st-lift #live[data-screen="checkin"] > #rest-ctl button { min-height: 48px; }
   #live[data-screen="checkin"] > #rest-ctl > #more { display: none; } /* there is no rest left to make longer */
   body.st-lift #live[data-screen="checkin"] > .st-lift-ctl { display: none; }
 
