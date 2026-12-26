@@ -1,0 +1,18 @@
+{"rows":[{"id":"hammer-curl","say":"Arms hang straight down","shown":0,"see":{"0":[[0.04,0.59,0.37],[0.7,0.57,0.37]],"1":[[0.04,0.59,0.37],[0.7,0.57,0.37]],"home":[[0.04,0.62,0.36],[0.04,0.43,0.37]],"set":[[0.04,0.62,0.36],[0.04,0.43,0.37]]}},{"id":"hammer-curl","say":"Only your forearms move","shown":1,"see":{"0":[[0.04,0.55,0.32],[0.45,0.54,0.32]],"1":[[0.04,0.54,0.32],[0.45,0.53,0.32]],"home":[[0.04,0.59,0.31],[0.04,0.42,0.32]],"set":[[0.04,0.59,0.31],[0.04,0.42,0.32]]}},{"id":"hammer-curl","say":"Stop near your shoulders","shown":-1,"see":{"0":[[0.04,0.51,0.26],[0.45,0.5,0.27]],"1":[[0.04,0.51,0.26],[0.45,0.5,0.27]],"home":[[0.04,0.58,0.26],[0.13,0.41,0.26]],"set":[[0.04,0.58,0.26],[0.13,0.41,0.26]]}},{"id":"lateral-raise","say":"Reach a little in front","shown":0,"see":{"0":[[0.04,0.88,0.49],[0.04,0.12,0.49]],"1":[[0.04,0.77,0.34],[0.04,0.23,0.34]],"home":[[0.1,0.73,0.27],[0.04,0.27,0.27]],"set":[[0.17,0.78,0.26],[0.04,0.2,0.27]]}},{"id":"lateral-raise","say":"Stop at shoulder height","shown":1,"see":{"0":[[0.04,0.75,0.41],[0.04,0.25,0.41]],"1":[[0.04,0.67,0.31],[0.04,0.32,0.31]],"home":[[0.1,0.67,0.24],[0.04,0.36,0.24]],"set":[[0.07,0.68,0.24],[0.04,0.31,0.24]]}},{"id":"lateral-raise","say":"Keep your shoulders down","shown":-1,"see":{"0":[[0.04,0.62,0.36],[0.04,0.38,0.36]],"1":[[0.04,0.58,0.31],[0.04,0.42,0.31]],"home":[[0.07,0.6,0.23],[0.07,0.46,0.24]],"set":[[0.04,0.59,0.23],[0.04,0.41,0.24]]}}]}
+(node:2420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:3100
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/tmp/frames-pRyuvG/0.png' -> '/home/runner/work/domestique/domestique/out/s.png'
+    at copyFileSync (node:fs:3100:11)
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:84:12 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/tmp/frames-pRyuvG/0.png',
+  dest: '/home/runner/work/domestique/domestique/out/s.png'
+}
+
+Node.js v22.24.0
