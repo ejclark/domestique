@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fd1504e",
+    "at": "2026-12-26T19:49:15.641Z",
+    "run": "51999344506",
+    "note": "Know the rider's own day, and fit Overview to a laptop; Log the reviews of the rider's day; Give the rider's day a file of its own; +3 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "a64e343",
     "at": "2026-12-26T05:28:16.475Z",
     "run": "51902817253",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T01:08:32.567Z",
     "run": "51699005379",
     "note": "Add the lift coach that keeps you to a clock; Stop drawing the plan strip in replayed rides. Look at screens: strength, lift-today, lift-ready, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-last, lift-done, lift-watch."
-  },
-  {
-    "sha": "00a47c3",
-    "at": "2026-12-24T20:13:40.444Z",
-    "run": "51659368455",
-    "note": "Ask \"can he now do it?\" before done, and fix a third miss unasked; Fix what an independent read found, and keep the trend. Nothing to rate: docs/test/tooling only."
   }
 ]
