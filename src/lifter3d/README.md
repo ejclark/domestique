@@ -94,7 +94,12 @@ in the set's view, and the clean reps follow. Rules the tests hold: a lying lift
 - Look at one: `tools/lifter3d/tour.html?lift=row&play` (add `&one` for the short one between two sets).
 - In the app: `src/strength/lesson3d.js` puts it in the rest as a film (`film.js`); before a new lift all of it, between two sets of a lift still new only the step that matters most,
   none once the lift is known. No room, no 3D, or "Got it": the flat film as before.
-- A new lift: a line in `TOURS`. Without one the rest is still in 3D, in the set's own view, on the flat film's clock.
+- A new lift: a line in `TOURS`, and its mistake in the lift's own file (`wrong` in words, and 0..1 of it in `pose`). Without one the rest is still in 3D, in the set's own view,
+  on the flat film's clock. Taught so far: the five of the easy day and every lift of the four-day week.
+- Where a lesson comes from: the step is a cue of the lift or words from its technique sheet, and the mistake is the sheet's red picture (`dont`), far enough in to be read as it by the
+  ruler. The tests hold both; a step in words of our own names the check it stands for (`OURS`), a mistake only the second view shows is listed (`SECOND`).
+- `near` comes in close (hands, shins, below the hips); after a close stop the camera goes out first and he moves second, or he leaves the picture.
+- All of them at one look: each stop right and wrong, at phone size. Four Chromes at once are slower than two one after the other: the pictures are drawn without a graphics card here.
 
 ## In the running workout
 

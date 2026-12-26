@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words; film what moves; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders run after first paint [66, 74]
@@ -756,3 +756,7 @@ to tell it from an instruction. Rule: after a join, live each side's own walk on
 Swapping the drawings on the how-to sheet for pictures of the 3D lifter dropped some 30 cues written inside the drawings, and every arrow; it looked right to its builder.
 Three fresh readers in a row would rather copy from the old drawings (6, 6 and 5 of 7 against 5, 5 and 4), also after the words and arrows were back: the working muscle hardly shows.
 Rule: before replacing a picture that teaches, list what the old one says (words, arrows, marks, color) and have a test hold the new one to it; then ask a fresh reader to copy from each.
+
+## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
+The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
+mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.

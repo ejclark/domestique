@@ -8,8 +8,9 @@ const FOLD = (k) => mix(74, 8, k), CLOTH = 0.022; // how far the hips are bent, 
 const spot = (k, clear) => nest(FOLD(k), clear, mix(-0.09, -0.012, k));
 const lies = (solved, k, clear) => ({ at: onPelvis(solved, spot(k, clear)), axis: turn(solved.bones[0].q, [1, 0, 0]) });
 let room = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
-function thrust(k, clear, push, breath, body) {
-  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
+function thrust(k, clear, push, breath, body, wrong = 0) {
+  const arch = wrong * smooth(0.5, 1, k); // only near the top, where he looks for more height
+  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 26 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 20 * arch), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
   const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms = {}, legs = {};
   for (const s of SIDES) {
     const o = sign(s);
@@ -25,10 +26,11 @@ export default {
   bench: { incline: 0, seat: 0 }, kg: 11, muscles: ['glutes', 'hamstrings'],
   gear: [{ kind: 'cloth', color: 0x42567d, at: (s, k) => towel(s, k) }, { kind: 'bell', lies: true, r: HEAD.r, at: (s, k) => lies(s, k, room(k)) }],
   work: (s, k) => mix(0.55, 1, smooth(0, 1, k)),
-  pose(k, { push = 0, breath = 1, body }) {
+  wrong: 'His low back arches to get his hips higher.',
+  pose(k, { push = 0, breath = 1, body, wrong = 0 }) {
     room = hug(body, 'db-hip-thrust', (h, c) => thrust(h, c, 0, 1, body), (p, s, h, c) => offBell(p, lies(s, h, c)), { gap: CLOTH - 0.01, from: 0.08, to: 0.36, bones: /leg|root|pelvis|fold|spine0[2345]/ });
     towel = drape(body, 'db-hip-thrust', (h) => thrust(h, room(h), 0, 1, body), (h) => spot(h, room(h)), { r: HEAD.r, thick: CLOTH, reach: [36, 40] });
-    return thrust(k, room(k), push, breath, body);
+    return thrust(k, room(k), push, breath, body, wrong);
   },
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [24, 30, 18], near: 0.9, thumb: 0.05 }), solved),
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.35, 0.72], front: [-0.0001, 0.3, 1], back: [0.8, 0.35, -0.72] },

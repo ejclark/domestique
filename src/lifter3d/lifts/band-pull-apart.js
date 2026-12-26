@@ -12,7 +12,8 @@ export default {
   gear: [{ kind: 'band', at: acrossChest }, { kind: 'band', at: tail('L') }, { kind: 'band', at: tail('R') }],
   track: (s) => s.grip.L.at,
   work: (s, k) => clamp(0.3 + 0.7 * k),
-  pose(k, { push, breath }) {
+  wrong: 'His shoulders creep up to his ears.',
+  pose(k, { push, breath, wrong = 0 }) {
     const arms = {}, legs = {}, open = mix(8, 81, mix(k, early(k), 0.25)), drop = mix(9, 8, k), lean = 1.4 + braced(k, { push: -push, breath }, { give: 2 });
     for (const s of SIDES) {
       const u = (d, low) => way(s, Math.cos(rad(d)) * Math.cos(rad(low)), -Math.sin(rad(low)), Math.sin(rad(d)) * Math.cos(rad(low)));
@@ -20,7 +21,7 @@ export default {
       arms[s] = limb(u(open, drop), f, { handle: way(s, -Math.sin(rad(open - 10)), 0, Math.cos(rad(open - 10))) });
       legs[s] = legTo(s, flat(s, 0, 0.13, 10));
     }
-    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: glide(k, { from: -8, to: 18, up: 0, down: -5 }), arms, legs };
+    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: ((b) => ({ ...b, up: b.up + 42 * wrong }))(glide(k, { from: -8, to: 18, up: 0, down: -5 })), arms, legs };
   },
   camera: { three: [-0.8, 0.45, 0.65] },
   sourced: [

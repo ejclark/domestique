@@ -8,8 +8,9 @@ export default {
   beat: { down: 2.1, turn: 0.2, up: 1.15, top: 0.35 },
   bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 22, gear: [{ kind: 'toes' }, { kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['back'],
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.24); },
-  pose(k, { push, breath }) {
-    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 });
+  wrong: 'His chest comes up off the pad to heave the weight.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 24 * wrong;
     for (const s of SIDES) {
       arms[s] = rowArm(s, k, { back: 68, out: [6, 27], foreOut: [3, 17] });
       legs[s] = legTo(s, onBall(s, 0.19, 0.355, 30, { toes: 14, height: 0 }), { apart: 0.54 });
