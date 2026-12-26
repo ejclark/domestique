@@ -105,12 +105,15 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 /** What to do with the weights just lifted, said at once: "Put the 5s down." '' when the hands keep what they have. */
 export const downLine = (from, next, kit) => /^Put .*?\.(?= |$)/.exec(handsSay(from, next, kit))?.[0] ?? '';
 
+/** Right after "done": what to do with the weights, and how long there is, which also says that "done" was heard. A move to the paired lift has no length worth saying. */
+export const landLine = ({ sec, down = '', said = '' }) => sentence(down, said, sec > PAIR_MOVE ? `Rest ${sec}.` : down || said ? '' : 'Got it.');
+
 /** The lift, and its load when that is new, for a set whose rest was over before there was time to say them. */
 export const nowLine = (step, kit, load) => `Now ${lower(liftName(step))}${step.load === 'body' || !load ? '' : `, ${loadSay(step, kit)}`}.`;
 
 /**
  * Once they have landed (land.js), what comes next. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
- * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine). The rest's length isn't said: the clock shows it.
+ * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine). The rest's length was said as it began (landLine).
  * said: the part about putting weights down, which was said already (downLine).
  * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string, beat?: string}} o
  */

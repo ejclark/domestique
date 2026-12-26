@@ -311,7 +311,7 @@ export class Buddy {
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       const said = W.downLine(step, next, this.kit);
       const { rest } = this;
-      if (down || said) this.cue(() => `${down} ${said}`); // all they can use while they land (land.js)
+      this.cue(() => W.landLine({ sec, down, said })); // all they can use while they land (land.js)
       this.cue(() => {
         if (!rest.due) return ''; // told already, as an answer
         rest.due = false;
@@ -418,7 +418,7 @@ export class Buddy {
     this.ending = 0;
     this.guessed = Boolean(this.session.step.guess && !this.session.step.told); // nobody knows this weight yet: they may well stop short
     this.confirm = () => { this.settled(true); };
-    if (this.rest?.askAt) this.rest.askAt += BREATH_MS;
+    if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.now() + 2 * BREATH_MS); // after this question's turn, not after the landing as well
     this.askAll();
   }
 

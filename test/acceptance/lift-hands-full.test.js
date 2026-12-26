@@ -28,7 +28,7 @@ async function stopsAtFive(workout, { full = true, named = true, quick = false }
 }
 
 test('Q: I stop at five of ten, flat on my back with a weight in each hand. How do I get up?', async () => {
-  for (const named of [true, false]) assert.match(await stopsAtFive(PRESS, { named }), /^Weights to your chest, then knees up, sit up\.$/, 'how they come down, and not a word more while they land (land.js)');
+  for (const named of [true, false]) assert.match(await stopsAtFive(PRESS, { named }), /^Weights to your chest, then knees up, sit up\. Rest \d+\.$/, 'how they come down, how long there is, and not a word more while they land (land.js)');
   assert.doesNotMatch(await stopsAtFive(PRESS, { full: false }), /chest/, 'counted through, it was said already');
 });
 

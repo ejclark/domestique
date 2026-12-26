@@ -22,7 +22,7 @@ async function restAfter(n, o = {}) {
 }
 const between = (g, from, to) => g.spoken.filter((s) => s.at >= from && s.at < to).map((s) => s.text);
 
-test('Q: I just put the weights down. Is anybody talking at me? Not for 20 seconds after a hard set, 10 after a warm-up', async () => {
+test('Q: I just put the weights down. Is anybody talking at me? One short line that I was heard, then nothing for 20 seconds after a hard set, 10 after a warm-up', async () => {
   for (const [n, kind] of [[0, 'warmup'], [3, 'work'], [5, 'work']]) {
     const { g, at } = await restAfter(n);
     assert.equal(g.session.step.kind, kind);
@@ -31,7 +31,9 @@ test('Q: I just put the weights down. Is anybody talking at me? Not for 20 secon
     const { i } = g.session;
     await g.wait(land / 1000 - 1);
     if (g.session.i !== i || g.session.phase !== 'rest') continue; // a rest too short for more
-    for (const t of between(g, at, at + land - 1000)) assert.match(t, /^Put /, `after set ${n}`);
+    const said = between(g, at, at + land - 1000);
+    assert.equal(said.length, 1, `after set ${n}: ${said.join(' | ')}`);
+    assert.match(said[0], /^(Put the [^.]+\.|(Put the [^.]+\. )?Rest \d+\.|Got it\.)$/, `after set ${n}`);
   }
 });
 
@@ -54,7 +56,7 @@ test('Q: My next set starts seconds after this one. Do I still know which lift i
     await g.wait(getIn);
     const said = between(g, at, g.now()).join(' ');
     assert.match(said, /Now one-arm row[.,]/, `${getIn} s to get in`);
-    assert.doesNotMatch(between(g, at, at + 6000).join(' '), /./, 'and not a word as the weights go down');
+    assert.equal(between(g, at, at + 6000).join(' '), 'Got it.', 'heard, and not a word more as the weights go down');
   }
 });
 

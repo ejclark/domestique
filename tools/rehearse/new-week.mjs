@@ -42,8 +42,10 @@ function checkout(plant) {
   writeFileSync(join(dir, file), was ? text.replace(was, is) : text + is);
   return dir;
 }
-/** The version that is live, or another, as files. */
+/** The version that is live, or another, as files. A checkout of one commit (GitHub's) has no main yet, so it is fetched. */
 function versionOf(sha) {
+  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { stdio: 'ignore' });
+  try { git('rev-parse', '--verify', `${sha}^{commit}`); } catch { git('fetch', '--depth', '1', 'origin', sha.replace(/^origin\//, '')); sha = 'FETCH_HEAD'; }
   const dir = folder('live');
   execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['-C', repo, 'archive', '--format=tar', sha], { maxBuffer: 1 << 28 }) });
   return dir;

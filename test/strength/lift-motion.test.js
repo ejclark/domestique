@@ -18,7 +18,9 @@ test('a machine that draws every picture slowly keeps the pace, and only that', 
   assert.deepEqual(jumps(film(...slow, [246, 246], [240, 240])).bad, []);
   assert.match(jumps(film(...slow, [246, 500])).bad[0], /jumps 500 ms/, 'further than it waited');
   assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
-  assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
+  assert.match(jumps(film(...steady, ...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
+  assert.deepEqual(jumps(film(...slow.slice(2), [246, 246])).bad, [], 'slow before anybody watched: the figure had counted them');
+  assert.match(jumps(film(...slow.slice(2), [246, 400])).bad[0], /jumps 400 ms/, 'and still never further than it waited');
 });
 test('a page that hardly draws is slowed less, and one that draws freely is slowed again, never past four times', () => {
   assert.equal(slowing(4, 8), 2); // GitHub's slow machine, Dec 25: four a second
