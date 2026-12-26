@@ -5,26 +5,23 @@
      the bar beside it             the same number, drawn
      the name                      the lift, with its weight and reps under it
      left, under them              words: how to start, one cue, how to end it
-     right                         the lifter, in one box (--fr-him-*). in3d.js reads where that box is and frames him in it */
+     right                         the lifter, in one box the same one for every lift. in3d.js reads where it is and frames him in it */
 .st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-under, #summary > .st-stage { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   body.st-lift {
     --fr-on: 1;
-    --fr-big: 67px;            /* the number and the name, on one baseline */
-    --fr-word: 21px;           /* over them */
+    --fr-big: 68px;            /* the number and the name, on one baseline */
+    --fr-word: 18px;           /* over them */
     --fr-small: 18px;          /* under them */
     --fr-columns: 32px 164px 152px 17px minmax(0, 1fr);            /* with the page's own 16: number at 48, bar 212 to 364, name at 381 */
-    --fr-rows: 50px 26px 64px 42px minmax(0, 1fr) 40px;             /* bar, word, number, small, words, foot */
-    --fr-him-left: 119px;      /* from the name's left edge: 500 to 848 across */
-    --fr-him-from: 5;          /* the row he begins in: under the name, for a long one passes over him */
+    --fr-rows: 50px 26px 64px 38px minmax(0, 1fr) 40px;             /* bar, word, number, small, words, foot */
+    --fr-him-left: 100px;      /* from the name's left edge: 481 to 848 across, from under the name to the foot, whatever the lift */
   }
-  /* Beside a short name there is room for all of his height */
-  :is(#live, #summary)[data-tall="true"] { --fr-him-from: 2; }
 
   /* ---------- the set ---------- */
   body.st-lift #live[data-screen="set"]:not([hidden]) { display: grid; column-gap: 0; row-gap: 0; grid-template-columns: var(--fr-columns); grid-template-rows: var(--fr-rows);
     grid-template-areas: "bar bar bar bar bar" ". word word word over" ". num line . name" ". small small small what" ". say say say say" ". opts done done done"; }
-  body.st-lift #live[data-screen="set"] > .st-stage, body.st-lift #summary > .st-stage { grid-area: var(--fr-him-from) / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); }
+  body.st-lift #live[data-screen="set"] > .st-stage, body.st-lift #summary > .st-stage { grid-area: 5 / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); }
   body.st-lift #live[data-screen="set"] > .st-label { grid-area: word; align-self: end; font-size: var(--fr-word); }
   body.st-lift #live[data-screen="set"] > .st-target { grid-area: num; align-self: center; }
   body.st-lift #live[data-screen="set"] > .st-target .st-n { font-size: var(--fr-big); line-height: 0.95; }
@@ -32,16 +29,13 @@
   body.st-lift #live[data-screen="set"] > .st-set-line { grid-area: line; width: 152px; align-self: center; }
   body.st-lift #live[data-screen="set"] > .st-exercise { position: static; width: auto; height: auto; overflow: visible; clip-path: none; grid-area: name; align-self: center; margin: 0; white-space: nowrap;
     font: 700 min(var(--fr-big), 467px / (var(--letters, 11) * 0.575))/0.95 var(--font-num); letter-spacing: -0.03em; }
-  .st-set-last { left: -164px; top: 51px; width: auto; text-align: left; font-size: var(--fr-small); }
-  #live:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { grid-area: what; display: flex; gap: 0 22px; margin: 6px 0 0; color: var(--text); font: 700 21px/1.35 var(--font-text); white-space: nowrap; }
-  #live[data-tall="true"]:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { display: block; height: 0; } /* beside him there is no width for one line: they stack, over free floor */
-  #live[data-tall="true"] > .st-set-what > span { display: block; }
+  .st-set-last { left: -164px; top: 48px; width: auto; text-align: left; font-size: var(--fr-small); }
+  #live:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { grid-area: what; display: flex; gap: 0 24px; margin: 0; align-items: center; color: var(--strong); font: 700 22.5px/38px var(--font-text); white-space: nowrap; }
   /* the one place for words */
   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
-  #live[data-screen="set"][data-tall="true"] > .st-set-cue { max-width: 400px; }
   /* when it ends stands where it always does */
   body.st-lift #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time { position: static; width: 236px; height: auto; overflow: visible; clip-path: none; }
   #live[data-screen="set"] > .st-bar #progress { display: none; }
@@ -56,7 +50,7 @@
   /* ---------- the last set is in, and its one question is up: the set's own places, the answers where the words were ---------- */
   body.st-lift #live[data-screen="checkin"]:not([hidden]) { display: grid; column-gap: 0; row-gap: 0; grid-template-columns: var(--fr-columns); grid-template-rows: var(--fr-rows);
     grid-template-areas: "bar bar bar bar bar" ". word word word over" ". num line . name" ". small small small what" ". say say say say" ". opts opts opts opts"; }
-  body.st-lift #live[data-screen="checkin"] > .st-stage { grid-area: var(--fr-him-from) / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); animation: none; }
+  body.st-lift #live[data-screen="checkin"] > .st-stage { grid-area: 5 / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); animation: none; }
   body.st-lift #live[data-screen="checkin"] > .st-bar { grid-area: bar; }
   body.st-lift #live[data-screen="checkin"] > .st-label { grid-area: word; align-self: end; margin: 0; color: var(--ok); font: 600 var(--fr-word)/1.2 var(--font-text); letter-spacing: 0; }
   #live[data-screen="checkin"] > .st-label::after { display: none; }
@@ -84,9 +78,9 @@
   body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) { --head: 50px; position: relative; display: block; max-width: none; min-height: 0; height: calc(100 * var(--dvh)); padding: 8px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   body.st-lift:has(#summary[data-scene="true"]:not([hidden])), html:has(#summary[data-scene="true"]:not([hidden])) { overflow: hidden; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) { position: relative; display: grid; column-gap: 0; align-items: start; height: 100%; overflow: hidden auto; scrollbar-width: none; --shown: calc(100 * var(--dvh) - 18px);
-    grid-template-columns: var(--fr-columns); grid-template-rows: 50px 26px 64px 42px calc(var(--shown) - 234px) 52px; grid-auto-rows: auto; }
+    grid-template-columns: var(--fr-columns); grid-template-rows: 50px 26px 64px 38px calc(var(--shown) - 230px) 52px; grid-auto-rows: auto; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > * { grid-column: 2 / -1; z-index: 1; }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-stage { grid-area: var(--fr-him-from) / 5 / 7 / 6; z-index: 0; position: relative; display: grid; container-type: size; align-self: stretch; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-stage { grid-area: 5 / 5 / 7 / 6; z-index: 0; position: relative; display: grid; container-type: size; align-self: stretch; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > :is(.st-end-line, #sum-under) { display: block; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-bar { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; height: var(--head); }
   .st-lift .st-end-bar .st-marks .st-mark[data-at="next"] { scale: none; border: 1px solid var(--muted); opacity: 0.6; } /* nothing is next: it is over */

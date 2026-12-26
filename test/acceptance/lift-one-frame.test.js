@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FRAME, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
+import { FRAME, lettersIn, underName } from '../../src/strength/frame.js';
 import { goodbye, resultLine } from '../../src/strength/finish/line.js';
 import { againstLast } from '../../src/strength/last-time.js';
 import { fade, roomIn } from '../../src/strength/in3d.js';
@@ -21,10 +21,9 @@ test('Q: "What am I lifting, and how many?" The set says it under the name, in t
   assert.deepEqual(underName(step('row', { weight: 15, reps: 10 })), ['15 lb dumbbell', '10 reps each side']);
 });
 
-test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest before a set and the set give him the same one', () => {
-  assert.deepEqual(['curl', 'row', 'bodyweight-squat', 'db-bench', 'incline-press'].map((ex) => standsTall(step(ex))), [true, true, true, false, false]);
-  assert.equal(standsTall(step('curl', { set: 2 })), standsTall(step('curl', { set: 1 })));
-  assert.equal(standsTall(null), false);
+test('Q: "Why did he move?" He doesn’t: the set, the last question and the end give him one box, whatever the lift is called', () => {
+  const boxes = [...css.matchAll(/> \.st-stage[^{]*\{ grid-area: ([^;]+);/g)].map((m) => m[1]);
+  assert.deepEqual(boxes, ['5 / 5 / -1 / 6', '5 / 5 / -1 / 6', '5 / 5 / 7 / 6']);
 });
 
 test('Q: "Why did the room jump?" The picture fills the frame wherever his box in it stands, and he is framed in his box', () => {
