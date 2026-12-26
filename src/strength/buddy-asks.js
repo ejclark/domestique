@@ -7,7 +7,7 @@ import { EXERCISES } from './library.js';
 import { ANSWER_MS } from './buddy.js';
 import { liftName } from './buddy-words.js';
 
-/** "How many more could you have done?" may go unanswered, so it gives the rest back after this long, ms (our own number). */
+/** "How many more could you have done?", or a question they brought back, may go unanswered, so it gives the rest back after this long, ms (our own number). */
 export const TANK_MS = 20000;
 /** How many numbers a count is offered as: the likely ones, and another way to any (our own number). */
 const COUNTS = 5;
@@ -40,7 +40,7 @@ export const asks = {
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
     if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
-    const back = this.again === s.i && this.openRow() === row; // they pressed "10? reps"
+    const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
     if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     if (back || (this.hurried && this.askedAll)) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const [k] = this.tankOf();
@@ -51,7 +51,7 @@ export const asks = {
 
   /** The question about the last set once more, big: its line was pressed. @returns {boolean} false: it has its answer */
   askAgain() {
-    this.again = this.session.i;
+    this.again = { i: this.session.i, at: this.now() };
     return Boolean(this.openRow());
   },
 

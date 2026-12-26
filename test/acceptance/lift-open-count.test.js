@@ -80,6 +80,9 @@ test('Q: And if I press "10? reps" after that? The question is back, big, with i
   await g.say('two left');
   await g.wait(5);
   assert.ok(g.buddy.askAgain());
+  await g.wait(21);
+  assert.equal(g.buddy.view().ask, null, 'left alone, it gives the rest back');
+  assert.ok(g.buddy.askAgain());
   assert.deepEqual(g.buddy.view().ask.buttons.map(([id]) => id), ['yes', 'no']);
   assert.ok(g.buddy.tapped('no'));
   await g.wait(3);
