@@ -171,6 +171,10 @@ export function baseOf(sha, cwd = ROOT) {
     const i = log.findIndex((h) => h.startsWith(sha) || sha.startsWith(h));
     if (i >= 0 && log[i + 1] && log[i + 1] !== log[i]) { git(['merge-base', '--is-ancestor', log[i + 1], sha], cwd); return log[i + 1]; }
   } catch { /* no record here */ }
+  try { // a branch for a pull request (ADR 0048): from where it left main, so what push.mjs merged in isn't counted as its work
+    const left = git(['merge-base', 'origin/main', sha], cwd).trim();
+    if (left && left !== git(['rev-parse', `${sha}^{commit}`], cwd).trim()) return left;
+  } catch { /* unknown here */ }
   return `${sha}~1`;
 }
 

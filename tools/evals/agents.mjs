@@ -30,7 +30,7 @@ export function ruleSince(phrase) {
 
 /** Commits since an ISO time, oldest first, with body and files. */
 export function commits(since, limit = 400) {
-  const shas = git('log', `--since=${since}`, `-n`, String(limit), '--reverse', '--format=%h').split('\n').filter(Boolean);
+  const shas = git('log', '--no-merges', `--since=${since}`, `-n`, String(limit), '--reverse', '--format=%h').split('\n').filter(Boolean);
   return shas.map((sha) => {
     const { body, files } = parseShow(git('show', '--name-status', '--format=%B%x00', sha));
     const at = git('show', '-s', '--format=%cI', sha).trim();
@@ -106,9 +106,9 @@ export function agentCases() {
     },
     {
       id: 'A-6', area: 'agents', kind: 'regression',
-      given: 'a builder pushes after the shared push rule (ADR 0019)',
+      given: 'a change reaches main after the shared push rule (ADR 0019, 0048)',
       when: 'CI runs on that push',
-      then: [{ it: 'it is green (the push tool tests a clean checkout first, so red means it was skipped)', check: (r) => r.conclusion === 'success' || r.conclusion === 'cancelled' || `${r.conclusion}` }],
+      then: [{ it: 'it is green (the push tool and the gate tested it first, so red means one was skipped or two changes clashed)', check: (r) => r.conclusion === 'success' || r.conclusion === 'cancelled' || `${r.conclusion}` }],
       samples: () => { const s = git('log', '--diff-filter=A', '--format=%cI', '--', 'tools/ci/push.mjs').trim().split('\n').at(-1) || null; return s ? ci().filter((r) => r.kind === 'push' && Date.parse(r.pushed_at) >= Date.parse(s)).map((r) => ({ ...r, label: `run ${r.sha}` })) : []; },
     },
   ];
