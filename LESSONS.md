@@ -554,6 +554,8 @@ A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing,
 A check that reads a moving count allows for the one in flight, both ways.
 A fifth, Dec 25: the moving figure, slowed four times on a machine already half as fast, drew four pictures a second and "jumped" by its own rule.
 A check that slows the machine on purpose measures the page and slows it less when it is slow already.
+A sixth, Dec 26, stopped a release: the same check and the figure's clock each counted slow pictures by their own reading, a few ms apart, and disagreed where a picture took just the limit.
+A check that repeats the app's rule is run against the app's own code, with the two clocks out of step.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
