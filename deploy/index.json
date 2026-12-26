@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a64e343",
+    "at": "2026-12-26T05:28:16.475Z",
+    "run": "51902817253",
+    "note": "Teach every lift of the four-day week in 3D rests; Keep a lesson's word off his face; Teach the second lift of a pair in its short rest; +2 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9eccd51",
     "at": "2026-12-26T04:58:06.886Z",
     "run": "51899539844",
@@ -112,11 +118,5 @@
     "at": "2026-12-24T20:13:40.444Z",
     "run": "51659368455",
     "note": "Ask \"can he now do it?\" before done, and fix a third miss unasked; Fix what an independent read found, and keep the trend. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ab69249",
-    "at": "2026-12-24T03:09:39.418Z",
-    "run": "51497669688",
-    "note": "Name a job's likeliest past misses in its brief. Nothing to rate: docs/test/tooling only."
   }
 ]
