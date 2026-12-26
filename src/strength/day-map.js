@@ -1,11 +1,11 @@
 /**
- * What a workout works, for the start screen: the lifter from the front and from behind with every muscle shaded by its
+ * What a workout works, for the start screen: the lifter from the front and from behind with every muscle lit by its
  * sets, the lifts in order (each with its muscle, its bench and its weight on its own row), and the next seven days, today
  * first. Pure: a workout in, a view out. The body is the 3D lifter's own.
  *
- * On the body a set counts whole for a muscle the lift trains and half for one that helps (program.js weeklySets), so a shade says
- * how many sets, not how hard. Only areas a row names are lit, so body and list agree. One hue says "worked": red and
- * green are about form.
+ * On the body a set counts whole for a muscle the lift trains and half for one that helps (program.js weeklySets), so the light says
+ * how many sets, not how hard. Only areas a row names are lit, so body and list agree. Light, not color: what the day works stands in
+ * the lamp and the rest of him a step back, as in a set (../lifter3d/lifter.js LAMP). A red wash read as sunburn, and six lit islands as a face.
  */
 import { benchFor } from './bench-set.js';
 import { EXERCISES } from './library.js';
@@ -46,7 +46,7 @@ export function dayBodyHtml(workout) {
   const deep = Object.fromEntries(Object.entries(shadesOf(workout)).filter(([m]) => listed.includes(m))); // lit and listed are the same: a muscle that only helps, with no line of its own, stays dark
   const at = (f) => new URL(`./day-body/${f}.webp`, import.meta.url).href;
   const words = `Works ${areasOf(workout).map((a) => a.name.toLowerCase()).join(', ')}, most first.`;
-  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="518" height="1155">${Object.entries(LAYERS[view]).filter(([m]) => deep[m] > 0).map(([m, f]) => `<i data-m="${m}" style="--deep:${deep[m].toFixed(2)};--mask:url(${at(`${view}-${f}`)})"></i>`).join('')}</span>`;
+  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="536" height="1155"><i class="st-day-head" style="--lit:url(${at(view)})"></i>${Object.entries(LAYERS[view]).filter(([m]) => deep[m] > 0).map(([m, f]) => `<i data-m="${m}" style="--deep:${deep[m].toFixed(2)};--lit:url(${at(view)});--mask:url(${at(`${view}-${f}`)})"></i>`).join('')}</span>`;
   return `<div class="st-day-body" role="img" aria-label="${words}">${side('front')}${side('back')}</div>`;
 }
 

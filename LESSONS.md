@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168]
+- Marks answer in words (what, how much, when), are found, remind of nothing; know a line's job, cut; eye lands on the instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 186]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -789,3 +789,7 @@ The pain list held the joints and the wordings its builder thought of, and its t
 ## 185. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
 Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
 at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
+
+## 186. "He looks like he's sunburned" (Dec 26, Eric on the start screen)
+Muscles washed in red on skin read as sore, and the back's six patches as a face with a moustache. Critics had read that screen for its words and its order; nobody was asked what the man himself looks like. A flat gray
+man with any color on him failed too: tan lines, a bra, armor. What held: his own skin, with more light where it works. Rule: a figure is shown once to someone who is asked only "what does this remind you of?", before anyone is told what it means.

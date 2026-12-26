@@ -4,8 +4,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
-import { FOLD, effort, shortness } from '../../src/lifter3d/effort.js';
+import { FOLD, TONE, effort, shortness } from '../../src/lifter3d/effort.js';
 import { NAMES, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
 import { turn, add, sub } from '../../src/lifter3d/maths.js';
 import { SHADES } from '../../src/lifter3d/lifts/shades.js';
@@ -51,4 +52,11 @@ test('a bent arm keeps its fullness: what bending the skin takes away above the 
   /** How far the skin of the front of the upper arm, just above the elbow, lies from the bone. */
   const thick = (id, k) => { const s = perform(LIFTS[id], body).by(k), J = s.joints.R, axis = sub(J.elbow, J.shoulder), l = Math.hypot(...axis), u = axis.map((v) => v / l); let sum = 0, all = 0; for (let i = 0; i < n; i++) { const x = -pos[i * 3] - 0.2, y = pos[i * 3 + 1] - 1.39, z = pos[i * 3 + 2], t = (x * along[0] + y * along[1]) / 0.256; if (t < 0.75 || t > 0.95 || Math.abs(x * along[1] - y * along[0]) > 0.08 || z < 0.03) continue; let p = [0, 0, 0]; for (let q = 0; q < 4; q++) { const w = how[i * 4 + q] / 255; if (w) { const b = s.bones[who[i * 4 + q]]; p = add(p, add(b.p, turn(b.q, sub([pos[i * 3], pos[i * 3 + 1], z], rig.bones[who[i * 4 + q]].head))).map((v) => v * w)); } } const d = sub(p, J.shoulder), a = d[0] * u[0] + d[1] * u[1] + d[2] * u[2]; sum += Math.hypot(...d.map((v, q) => v - u[q] * a)); all++; } assert.ok(all > 20); return sum / all; };
   for (const id of ['row', 'curl']) { const lost = thick(id, 0) - thick(id, 1); assert.ok(lost < FOLD, `${id}: ${(lost * 100).toFixed(1)} cm lost`); }
+});
+
+test('Q: "Is he sunburned?" the muscle that works gets light, not color, and no hue on offer is a red one', () => {
+  const src = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
+  assert.match(src, /lamp = \{ value: 1 \}/, 'light is what he starts with'); const [, rest, gain] = /LAMP = \{ rest: ([\d.]+), gain: ([\d.]+) \}/.exec(src).map(Number);
+  assert.ok(rest > 0.75 && rest < 0.95, 'the rest of him a step darker, never in the dark'); assert.ok(1 + gain * TONE(1) > 1.5 && 1 + gain * TONE(1) < 2, 'plainly brighter at full work, and not washed out');
+  const hues = /TINTS = (\{[^;]+\});/.exec(src)[1].match(/0x[0-9a-f]{6}/g); assert.ok(hues.length > 3); for (const h of hues) { const n = Number(h), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]; assert.ok(r < Math.max(g, b), h); }
 });

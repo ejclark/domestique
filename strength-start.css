@@ -3,11 +3,12 @@
    muscle, its bench and its weight on its own row. Along the foot the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
    lays it out. A phone keeps that one, upright or on its side: this one is drawn for 864 by 491. */
 .st-day-map, .st-day-side, .st-day-week, #day-more { display: none; }
-.st-day-body { display: flex; justify-content: center; gap: 6px; }
+.st-day-body { display: flex; justify-content: center; }
 .st-day-fig { position: relative; display: block; }
-.st-day-fig img { display: block; }
-.st-day-fig i { position: absolute; inset: 0; background: var(--work); -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; opacity: calc(0.2 + 0.74 * var(--deep)); }
-.st-day-fig i:is([data-m="quads"], [data-m="hamstrings"], [data-m="glutes"]) { background: var(--work-cloth); }
+/* The rest of him a step back, what the day works in the lamp: his own picture again, only where the muscle is. No color on his skin */
+.st-day-fig img { display: block; filter: brightness(0.62); }
+.st-day-fig i { position: absolute; inset: 0; background: var(--lit) 0 0 / 100% 100% no-repeat; filter: brightness(1.1); -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; opacity: calc(0.5 + 0.5 * var(--deep)); }
+.st-day-fig .st-day-head { --mask: radial-gradient(16% 8.5% at 50% 6.2%, #000 65%, transparent); opacity: 0.6; } /* and his face, or he looks unwell */
 
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
   .st-lift #pick:not([data-open="true"]) #day-more { display: block; }
@@ -51,7 +52,7 @@
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
     .st-day-bench { width: 34px; margin-left: 10px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
-    .st-day-area { min-width: 50px; margin-right: 8px; color: var(--work-ink); }
+    .st-day-area { min-width: 50px; margin-right: 8px; font-weight: 700; }
     /* long names or more than five lifts: all a step smaller */
     .st-day-lifts[data-tight="true"] li { padding: 8px 0; font-size: 13px; }
     .st-day-lifts[data-tight="true"] b { font-size: 16px; }
