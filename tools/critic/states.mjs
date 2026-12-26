@@ -288,7 +288,7 @@ export const WALKS = [
   { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
     const asks = (re) => h.until(`!document.getElementById('ask-box').hidden && ${re}.test(document.querySelector('#ask-box .st-ask-line').textContent)`, 60);
     const must = async (what, ok) => { if (!await ok) throw new Error(`${what} never came up`); };
-    const pick = (id) => p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent.startsWith(${JSON.stringify(id)}))?.click()`, { userGesture: true });
+    const pick = async (id) => { await h.run(1); await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent.startsWith(${JSON.stringify(id)}))?.click()`, { userGesture: true }); }; // a question takes no tap in its first moment
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light');

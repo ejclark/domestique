@@ -34,8 +34,8 @@
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) button { padding: 0; font: 700 28px/1 var(--font-num); }
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: 1 / -1; min-height: 44px; font: 600 17px/1 var(--font-text); }
-.st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over the button that answers it */
 @media (orientation: landscape), (min-width: 600px) {
+  .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] { padding-right: 24px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, calc(3.4 * var(--vw)), 58px); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(16px, calc(1.6 * var(--vw)), 26px); }

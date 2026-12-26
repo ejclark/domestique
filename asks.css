@@ -140,7 +140,8 @@ main:has(> #live > .st-ask-box[data-first="true"]:not([hidden])) > .st-buddy:not
   .st-tech-clock b { font-size: 34px; }
   .st-lift #tech-cards > .st-tech-card { grid-template-columns: 26% minmax(0, 1fr); }
   .st-lift[data-sheet] .st-sheet-bar { height: var(--head); padding-right: 0; }
-  main:has(> .st-buddy:not([hidden])) > #tech .st-tech-clock { margin-right: 84px; } /* the microphone stands between the clock and Close */
+  main:has(> .st-buddy:not([hidden])) > #tech :is(.st-tech-clock, .st-tech-say:has(+ .st-tech-clock[hidden])) { margin-right: 84px; } /* the microphone stands between the clock, or the words that close it, and Close */
+  .st-lift[data-sheet="live"] main > .st-buddy:not([data-state="trouble"]) .st-buddy-text { visibility: hidden; } /* and nothing it says lies over them */
 }
 @media (min-width: 900px) and (min-height: 560px) {
   /* All of them at once, whole: up to five abreast, and more in two rows */
