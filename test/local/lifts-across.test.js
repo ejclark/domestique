@@ -3,9 +3,9 @@
  * "I had tried things out: do those count now?", "Who else could get in through this?". The real server, the laptop's real server
  * between them, made-up people and workouts.
  */
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer, request } from 'node:http';
+import { request } from 'node:http';
 import { K, memoryRows, records } from '../../src/saved.js';
 import { memoryStorage, StrengthStore } from '../../src/strength/store.js';
 import { asker, signedIn, sync } from '../../src/home/sync.js';
@@ -24,6 +24,10 @@ const HOME = 'http://home.test';
 const lift = (at, more = {}) => ({ id: at, at, dayId: 'f4a', name: 'Bench day', coached: true, minutes: 40, setsDone: 12, setsPlanned: 13, lifts: [], items: [], weights: { 'db-bench': { weight: 30 } }, log: [{ ex: 'db-bench', reps: 10 }], ...more });
 const LAPTOP = { home: 'x', door: DOOR, kinds: ['lift'], place: 'laptop' };
 
+/** Every server a test started: one that fails must say so, not wait for its server for ever. */
+const running = new Set();
+afterEach(() => { for (const stop of running) stop(); running.clear(); });
+
 /** The laptop's server with a home behind it; `net.on = false` is no internet. */
 async function laptop(h, o = {}) {
   const net = { on: true, asked: [] };
@@ -40,7 +44,8 @@ async function laptop(h, o = {}) {
     });
     req.on('error', no).end(body ? Buffer.from(body) : undefined);
   });
-  return { base, net, get, at: `${base}/local/home`, stop: () => { local.server.closeAllConnections(); local.server.close(); } };
+  running.add(() => { local.server.closeAllConnections(); local.server.close(); });
+  return { base, net, get, at: `${base}/local/home` };
 }
 
 /** One device: its browser's storage, its lifts, and one round of copying as the pages do it. */
@@ -84,7 +89,6 @@ test('"Is Monday’s workout on my phone?" Every set of it, once, and it sets th
   assert.equal(phone.store().lifts['db-bench'].weight, 30);
   for (const d of [lap, phone, lap, phone]) assert.deepEqual(await d.go(), { did: 'all', sent: 0, got: 0 }, 'and nothing goes twice');
   assert.deepEqual(phone.listed(), [T], 'once in the list');
-  l.stop();
 });
 
 test('A season on both: none missing, none twice, on either', async () => {
@@ -102,7 +106,6 @@ test('A season on both: none missing, none twice, on either', async () => {
     assert.deepEqual((await d.rows.lift.all()).map((r) => r.id).sort((a, b) => b - a), want);
     assert.equal(d.store().lifts['db-bench'].weight, 53, 'the newest lift sets the weights');
   }
-  l.stop();
 });
 
 test('A lift put right afterwards: the newer one wins on both', async () => {
@@ -112,7 +115,6 @@ test('A lift put right afterwards: the newer one wins on both', async () => {
   await lap.go(); await phone.go();
   assert.equal((await phone.rows.lift.get(T)).reps, 99);
   assert.deepEqual(phone.listed(), [T]);
-  l.stop();
 });
 
 test('"No internet in the gym?" It says that it waits, the lift stays, and it goes later by itself', async () => {
@@ -126,7 +128,6 @@ test('"No internet in the gym?" It says that it waits, the lift stays, and it go
   l.net.on = true;
   assert.equal((await lap.go()).did, 'all');
   assert.equal((await phone.go()).got, 1);
-  l.stop();
 });
 
 test('"I was trying things out." A try left out never leaves the laptop, and no longer counts there', async () => {
@@ -145,7 +146,6 @@ test('"I was trying things out." A try left out never leaves the laptop, and no 
   await putBack(lap.storage, lap.rows.lift, T - DAY);
   assert.deepEqual(lap.listed(), [T - DAY, T - 2 * DAY]);
   assert.equal(lap.store().lifts['db-bench'].weight, 99);
-  l.stop();
 });
 
 test('A weight changed since, by a later lift or by hand, is left alone when an old try goes', async () => {
@@ -155,7 +155,6 @@ test('A weight changed since, by a later lift or by hand, is left alone when an 
   lap.store().setLifts({ curl: { weight: 12 } });
   await leaveOut(lap.storage, lap.rows.lift, T - 2 * DAY);
   assert.deepEqual(lap.store().lifts, { 'db-bench': { weight: 25 }, curl: { weight: 12 } });
-  l.stop();
 });
 
 test('I closed the lid on Monday’s bench, did legs on the phone on Wednesday. Does Monday still set my bench?', async () => {
@@ -176,7 +175,19 @@ test('I closed the lid on Monday’s bench, did legs on the phone on Wednesday. 
   listOnly.store().addSession({ at: T + DAY, name: 'x', lifts: [{ ex: 'curl' }] }, { curl: { weight: 20 } });
   settleLift(listOnly.storage, lift(T, { weights: { curl: { weight: 10 } } }));
   assert.equal(listOnly.store().lifts.curl.weight, 20);
-  l.stop();
+});
+
+test('A full list: a lift from its own time joins it, one from before all of it has its row only, and it sets nothing', () => {
+  const d = device({ at: HOME });
+  for (let i = 0; i < 60; i += 1) d.store().addSession({ at: T + 2 * i * DAY, name: 'x', lifts: [{ ex: 'row' }] }, { row: { weight: 80 } });
+  assert.equal(settleLift(d.storage, lift(T - DAY, { weights: { curl: { weight: 5 } } })), false);
+  assert.equal(settleLift(d.storage, lift(T + DAY, { weights: { curl: { weight: 10 }, row: { weight: 70 } } })), true);
+  assert.equal(d.listed().length, 61);
+  assert.deepEqual(d.store().lifts, { row: { weight: 80 }, curl: { weight: 10 } }, 'the lift nobody did since is set, the one done since is not');
+  assert.equal(settleLifts(d.storage, [lift(T + 3 * DAY)]), true, 'one to add, none to take out');
+  d.store().edit((x) => { x.forRows = [{ at: T + 3 * DAY }, { at: 1 }]; });
+  settleLift(d.storage, { ...lift(T + 3 * DAY), discarded: 1 });
+  assert.deepEqual(d.store().data.forRows, [{ at: 1 }], 'nothing of it waits to be written down');
 });
 
 test('An older lift put right on the laptop puts its weight right on the phone', async () => {
@@ -186,7 +197,6 @@ test('An older lift put right on the laptop puts its weight right on the phone',
   await lap.rows.lift.put({ ...(await lap.rows.lift.get(T)), weights: { 'db-bench': { weight: 35 } } });
   await lap.go(); await phone.go();
   assert.equal(phone.store().lifts['db-bench'].weight, 35);
-  l.stop();
 });
 
 test('Unticked by mistake and ticked again: an older workout has its weights back too', async () => {
@@ -217,7 +227,6 @@ test('A lift thrown away on one device leaves the list on the other', async () =
   assert.ok((await phone.rows.lift.get(T)).discarded);
   await phone.go(); await lap.go();
   for (const d of [phone, lap]) assert.deepEqual(d.listed(), [T + DAY], 'and it does not come back');
-  l.stop();
 });
 
 test('My phone was full when the lift came. Once there is room, is it in the list, and does it set my weights?', async () => {
@@ -236,7 +245,6 @@ test('My phone was full when the lift came. Once there is room, is it in the lis
   assert.deepEqual(phone.listed(), [T, T - DAY]);
   assert.equal(phone.store().lifts['db-bench'].weight, 30);
   assert.equal(settleLifts(phone.storage, await all()), false, 'and then there is nothing left to do');
-  l.stop();
 });
 
 test('Settling the list never brings back an old one that made room, one thrown away, or the lift still open', async () => {
@@ -274,7 +282,6 @@ test('"Who else could get in through my laptop?" Only its own page, only with a 
   assert.equal(await status('/signin', { method: 'DELETE' }), 200, 'signing out goes through');
   assert.equal((await lap.go()).did, 'signed-out');
   assert.equal(h.db.prepare('SELECT count(*) AS n FROM devices').get().n, 1, 'the phone stays signed in');
-  l.stop();
 });
 
 test('"And a practice?" It has no way online, on any page, nor has any other address', async () => {
@@ -288,10 +295,8 @@ test('"And a practice?" It has no way online, on any page, nor has any other add
     const l = await laptop(h, o);
     for (const p of ['strength.html', 'devices.html', 'index.html', 'ride.html']) assert.match(await page(l, p), /domestiqueHome = \{"home":null\}/, p);
     assert.equal((await l.get(`${l.at}/since/0`, { headers: { authorization: 'Bearer x' } })).status, 404);
-    l.stop();
-  }
+    }
   assert.deepEqual(real.net.asked, []);
-  real.stop();
   assert.equal(WHERE.laptop, `http://localhost:${PORT}`, 'the public page answers the real address only');
 });
 
