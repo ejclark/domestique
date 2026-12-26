@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/m.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&even&bells=dial&lb=20&words=0&before=3",
+  "(async()=>{const S=await import('/src/lifter3d/swing.js'),G=await import('/src/lifter3d/stage.js');const c=document.querySelector('canvas'),W=1920,H=1080,p=lift.keep(),k=[]; const fitted=(v,r)=>S.seatOf(G.fit(S.camera({at:[0,.8,0],tall:2,...v}),p,W/H,r)); const a0=fitted({round:-58,up:9},[.04,.04,.05,.04]),A={...a0,round:-58,tall:a0.tall/1.4,slide:-.3,at:[a0.at[0],a0.at[1]+.05,a0.at[2]]},b0=fitted({round:90,up:78},[.41,.25,.1,.1]),B={...b0,slide:b0.slide??0,round:90}; const mix=(x,y,u)=>x+(y-x)*u,L=stage.lights,was=L.map(l=>({i:l.intensity,c:l.color.clone(),p:l.position.clone()})),warm=[[5.4,0xffdcba,[-2.2,2.7,1]],[5.5,0xc4d4ff,[2.6,2.2,-2.4]],[.7,0xffd9b4,[-2.4,1.2,2.4]],[.3,null,null],[.25,null,null]],bg=stage.scene.background,g=bg.image.getContext('2d'),w=bg.image.width,h=bg.image.height,old=g.getImageData(0,0,w,h),keep=document.createElement('canvas');keep.width=w;keep.height=h;keep.getContext('2d').putImageData(old,0,0); for(let i=40;i<40+8;i++){const t=i/47,u=t*t*t*(t*(6*t-15)+10); L.forEach((l,j)=>{const q=warm[j];if(!q)return;l.intensity=mix(q[0],was[j].i,u);if(q[1]!=null){l.color.set(q[1]).lerp(was[j].c,u)}if(q[2])l.position.set(...q[2].map((v,n)=>mix(v,was[j].p.getComponent(n),u)))}); g.globalAlpha=1;g.fillStyle='#05080f';g.fillRect(0,0,w,h);const r=g.createRadialGradient(w*.7,h*.3,0,w*.7,h*.3,w*.5);r.addColorStop(0,'rgba(120,82,52,.8)');r.addColorStop(.45,'rgba(120,82,52,.3)');r.addColorStop(1,'rgba(120,82,52,0)');g.fillStyle=r;g.fillRect(0,0,w,h);g.globalAlpha=u;g.drawImage(keep,0,0);g.globalAlpha=1;bg.needsUpdate=true; const s={at:A.at.map((v,n)=>mix(v,B.at[n],u)),round:mix(A.round,B.round,u),up:mix(A.up,B.up,u),slide:mix(A.slide,B.slide,u),tall:Math.exp(mix(Math.log(A.tall),Math.log(B.tall),u)),fov:mix(A.fov??30,B.fov??30,u)}; const sec=lift.when.far*(1-u);stage.draw(lift.solved(sec),S.camera(s),{load:mix(1,lift.load(sec),u),light:u,held:lift.held});const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(stage.renderer.domElement,0,0,W,H);k.push(q)} c.width=W*4;c.height=H*2;const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%4)*W,(i>>2)*H));return true})() ",
+  "0",
+  "0",
+  "1",
+  "1920",
+  "1080"
+ ],
+ "code": 0,
+ "seconds": 26
+}
