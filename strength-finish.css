@@ -22,6 +22,14 @@
 .st-hard-said button { flex: 0 0 auto; }
 .st-lift button.st-link { min-height: 44px; padding: 0 4px; border: 0; color: var(--accent); font: 700 16px var(--font-text); text-decoration: underline; text-underline-offset: 3px; }
 
+/* A set that never got its count: asked before how hard it was, one tap a number */
+.st-open { margin: 10px 0 14px; }
+.st-lift .st-open h2 { margin: 0; color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.01em; text-transform: none; }
+.st-open-say { margin: 2px 0 8px; color: var(--ok); font: 600 16px/1.3 var(--font-text); }
+.st-open-row { display: flex; gap: 6px; }
+.st-lift .st-open-row button { flex: 1 1 0; min-height: 52px; padding: 0 2px; border-radius: 12px; font: 700 20px/1 var(--font-num); white-space: nowrap; }
+.st-lift .st-open-row button:is(:first-child, :last-child) { flex-grow: 1.5; font-size: 17px; }
+
 /* What comes next, then the way on */
 .st-on-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 4px 0 0; }
 .st-on-next:empty { display: none; }
@@ -51,6 +59,10 @@
   .st-lift .st-hard-row button { min-height: 60px; font-size: 14px; }
   .st-hard-row i { height: calc(5px + 3.2px * var(--n)); width: 15px; border-radius: 3px; }
   .st-lift #summary > .st-hard:not([hidden]) + .st-on-next { grid-column: 2; }
+  .st-lift #summary > .st-open:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; margin: 0 0 6px; }
+  .st-open > .st-open-say { grid-area: 2 / 1; margin: 0; }
+  .st-open > .st-open-row { grid-area: 1 / 2 / 3 / 3; }
+  .st-lift #summary:has(> .st-open:not([hidden])) > .st-climb > svg[data-shape="wide"] { height: min(38 * var(--vw), 100 * var(--dvh) - 224px); }
   .st-on-next { display: grid; justify-items: end; margin: 0 0 8px; }
   .st-on-next small { font-size: 14px; }
   .st-on-next b { font-size: 18px; }

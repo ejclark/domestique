@@ -34,8 +34,8 @@ export const commands = {
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
-    if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
-      const yes = this.confirm;
+    const yes = this.confirm ?? this.lateYes();
+    if (yes && (cmd.type === 'yes' || cmd.type === 'no')) {
       const { ending } = this;
       this.confirm = null;
       this.ending = 0;
@@ -44,8 +44,8 @@ export const commands = {
         this.reply('Okay.');
         this.goesOn();
       }
-      else if (this.wantReps) {
-        this.fewer = true;
+      else if (this.wantReps || this.openRow()) {
+        this.fewer = this.wantReps = true;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }

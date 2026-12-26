@@ -23,7 +23,7 @@ export function spentLine({ minutes, spent }) {
 
 /** "3 × 12, 12, 11 at 35 lb dumbbell" for one lift's logged sets. */
 function setsText(rows, ex) {
-  const reps = rows.map((r) => r.reps).join(', ');
+  const reps = rows.map((r) => `${r.reps}${r.unsure ? '?' : ''}`).join(', ');
   const ws = [...new Set(rows.map((r) => r.weight))];
   const at = ex.load === 'body' ? 'bodyweight' : ws.map((w) => weightText({ load: ex.load, weight: w })).join(' / ');
   return `${rows.length} × ${reps} ${ex.load === 'band' ? 'with the' : 'at'} ${at}`;
@@ -72,7 +72,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
       sets: rows.length ? setsText(rows, ex) : 'not done',
       rir: rirs.length ? rirs.join(', ') : null,
       ...(rows.length && ex.load !== 'body' && { top: Math.max(...rows.map((r) => r.weight)), past: wentPast(rows, it, kit) }),
-      reps: rows.map((r) => r.reps), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
+      reps: rows.map((r) => r.reps), unsure: rows.map((r) => Boolean(r.unsure)), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
       next: next[k], nextText: nextText(next[k], { ...ex, high: it.high }),
     };
   });

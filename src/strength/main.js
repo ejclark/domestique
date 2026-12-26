@@ -49,7 +49,7 @@ import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
 import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
-import { pendingFrom } from './watch-save.js';
+import { pendingFrom, saveSet } from './watch-save.js';
 import { programView, liveView, summaryView, SOON_SEC } from './render.js';
 import { benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from './day-map.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
@@ -64,6 +64,7 @@ import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, 
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { wireFinish } from './finish/page.js';
+import { plainName } from './finish/view.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
@@ -102,7 +103,7 @@ const settings = wireSettings({ store, onChange: () => drawPick() });
 const settingsSheet = wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen: () => !run, onChange: () => { settings.opened(); drawPick(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen: () => !run, onChange: () => drawPick() });
 
-const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), hard: $('hard'), next: $('sum-next') } });
+const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), open: $('sum-open'), hard: $('hard'), next: $('sum-next') } });
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
 /** How much of this lift is still taught (teach.js). */
@@ -1283,14 +1284,15 @@ function end() {
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
   if (!demo && run.pace) sum.spent = run.pace.spent();
-  let kept = true, saved = null, row = null;
+  let kept = true, saved = null, row = null, ending = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
     const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);
-    if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
+    ending = pendingFrom({ session, workout, sum, before, after: store.lifts });
+    if (counted && kept) watch.ended(ending);
     row = { ...lift, ...detail };
     saved = keepLift(store, liftRows, row); // also when the value had no room: the rows have room of their own
   }
@@ -1298,7 +1300,7 @@ function end() {
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, rated: finish.rated } : null); // it stays on a little: how hard it was, and what should change next time
+  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet } : null); // it stays on a little: how hard it was, and what should change next time
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;
@@ -1312,7 +1314,16 @@ function end() {
   $('live').hidden = true;
   $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('summary').hidden = false;
-  finish.show(rates ? { at: sum.at, endedAt: session.endedAt, name: sum.name, row, saved } : null);
+  /** A set that never got its count, put right on this page: the weights for next time follow it. */
+  const fix = (i, reps) => {
+    const done = saveSet(store, ending, i, reps);
+    if (!done) return null;
+    const after = view();
+    drawSummary(summaryView(Object.assign(done.sum, sum.spent && { spent: sum.spent }), { kept: true, dayId, next: after.after ?? '', due: after.due }), kit);
+    return { row: done.lift, saved: done.lift && keepLift(store, liftRows, done.lift) };
+  };
+  const sets = session.log.flatMap((r, i) => (r.unsure ? [{ i, lift: plainName(r.ex), set: r.set, reps: r.reps, near: Boolean(r.byCount || r.cut) }] : []));
+  finish.show(rates ? { at: sum.at, endedAt: session.endedAt, name: sum.name, row, saved, sets, fix, first: buddy.hears() ? (buddy.view()?.named ? 'coach, ' : '') : null } : null);
   updates.look(); // nothing looked during the lift
 }
 

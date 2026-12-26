@@ -76,7 +76,7 @@ export class BuddyLog {
   /** The sets as they stand, replaced each time. @param {object[]} rows Session.log */
   sets(rows) {
     if (!this.open) return;
-    this.open.sets = rows.map((r) => ({ lift: r.name, set: r.kind === 'warmup' ? 'warm-up' : `${r.set}/${r.of}`, reps: r.reps, weight: r.weight, load: r.load, left: r.rir, told: Boolean(r.told), cut: r.cut || undefined }));
+    this.open.sets = rows.map((r) => ({ lift: r.name, set: r.kind === 'warmup' ? 'warm-up' : `${r.set}/${r.of}`, reps: r.reps, weight: r.weight, load: r.load, left: r.rir, told: Boolean(r.told), cut: r.cut || undefined, unsure: r.unsure }));
     this.save();
   }
 

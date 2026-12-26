@@ -56,9 +56,9 @@ export function ceilingStage(item, ex) {
 /**
  * What to do next time with one lift.
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
- * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
+ * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -78,6 +78,7 @@ export function nextTime(item, sets, kit) {
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
   }
   if (!half) return hold;
+  if (sets.some((s) => s.unsure)) return { ...hold, reps: Math.min(hold.reps, Math.max(item.low, item.reps ?? item.low)), why: 'unsure' }; // it may have been less: nothing goes up on a set nobody spoke for
   /** The top was reached: a step up, or first once more. */
   const raise = () => (bigStep(ex, from, up) && item.last !== 'again' ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
   if (up != null && !tooClose && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return raise();

@@ -117,7 +117,7 @@ export function mainLifts(days) {
 
 /** The heaviest working set of a lift in one saved workout that made its rep range; the heaviest of all when none did. */
 function bestSet(row, item) {
-  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0);
+  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0 && !l.unsure);
   const made = sets.filter((s) => s.reps >= (item.low ?? 0));
   return (made.length ? made : sets).toSorted((a, b) => b.weight - a.weight || b.reps - a.reps)[0] ?? null;
 }

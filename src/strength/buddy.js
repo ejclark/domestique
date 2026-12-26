@@ -400,7 +400,7 @@ export class Buddy {
    */
   overLast(row, step = this.session.step) {
     if (row?.kind !== 'work' || step?.ex !== row.ex || step.guess || this.calm || this.hush || this.beaten.has(row.ex)) return '';
-    const counted = row.by === 'count' && !row.byCount && !row.open && !this.session.quick && this.session.reached?.(0) >= row.reps * (step.side ? 2 : 1);
+    const counted = row.by === 'count' && !row.byCount && !row.open && !row.unsure && !this.session.quick && this.session.reached?.(0) >= row.reps * (step.side ? 2 : 1);
     const beat = (row.toldReps || counted) && beats(row, this.lastTime(step));
     if (!beat) return '';
     this.beaten.add(row.ex);
@@ -448,6 +448,17 @@ export class Buddy {
     if (this.hurried) this.askAll();
   }
 
+  /** The last set, while nobody has said how many it was: for the rest after it the line on the screen asks, and a yes, a no or a number still puts it right. */
+  openRow() {
+    const row = this.session.log.at(-1);
+    return this.session.phase === 'rest' && row?.unsure ? row : null;
+  }
+
+  /** What a "yes" does once that question has gone from the screen. null: something else is open, or nothing is. */
+  lateYes() {
+    return this.openRow() && !this.limits.open && !this.paused && !this.fewer && this.wantUnit == null ? () => { this.session.vouch(); this.log.sets(this.session.log); } : null;
+  }
+
   /**
    * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
    * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows. Who
@@ -459,7 +470,7 @@ export class Buddy {
     const row = log.at(-1);
     const { fewer } = this;
     this.settled();
-    if (!fewer && (this.session.couldBeAll() || (row.rir != null && !this.guessed))) return;
+    if (!fewer && (this.session.couldBeAll() || (row.rir != null && !this.guessed))) return void this.session.vouch();
     if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
     Object.assign(row, { reps: Math.max(1, got), byCount: true });
     this.log.sets(log);
@@ -1063,7 +1074,7 @@ export class Buddy {
     this.wrapAt = this.now();
   }
 
-  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked */
+  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}, open?: () => object|null, fix?: (i: number, reps: number) => boolean}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked */
   finished(line, how = null) {
     this.how = how;
     this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${how ? ASK_LINE : W.WRAP_LINE}` : line), ok: () => true });
@@ -1071,6 +1082,11 @@ export class Buddy {
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const said = parseHeard(text), open = this.how?.open?.();
+    if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
+      this.reply(this.how.fix(open.i, said.reps) ? 'Got it.' : 'It isn\'t saved, there is no room.');
+      return true;
+    }
     const hard = this.how && hardIn(text);
     if (hard) {
       const { kept } = this.how.rate(hard);

@@ -26,7 +26,7 @@ const button = (label, className, fn) => {
 };
 
 /** "Say “coach, no” or “coach, my shoulder”": answers that work, as they have to be said here. @param {string[]} words */
-const sayThis = (words, name) => (words.length ? `Say ${words.map((w) => `“${name}${w}”`).join(' or ')}` : '');
+export const sayThis = (words, name) => (words.length ? `Say ${words.map((w) => `“${name}${w}”`).join(' or ')}` : '');
 
 /** The body, front and back, what hurts lit; a tap on it names the part, as its button does. */
 function body(sore, on, onPick) {
