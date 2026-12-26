@@ -9,12 +9,12 @@ import { createServer, request } from 'node:http';
 import { K, memoryRows, records } from '../../src/saved.js';
 import { memoryStorage, StrengthStore } from '../../src/strength/store.js';
 import { asker, signedIn, sync } from '../../src/home/sync.js';
-import { liftCame, settleLifts } from '../../src/home/arrive.js';
 import { homeWay } from '../../src/home/follow.js';
 import { pageHtml, takeCard } from '../../src/home/page.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
 import { WHERE } from '../../src/home/where.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
+import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
 import { DOOR, PORT, createLocal } from '../../tools/local/serve.mjs';
 
@@ -52,7 +52,13 @@ function device({ at, get, kinds = ['ride', 'lift'] }) {
   return {
     storage, rows, store,
     async lifted(row) { store().addSession({ at: row.at, name: row.name, dayId: row.dayId, setsDone: row.setsDone }, row.weights); await rows.lift.put(row); },
-    go: () => { const me = signedIn(storage); return sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used, busy: () => false, came: (kind, row) => { if (kind === 'lift') liftCame(storage, row); } }); },
+    async go() {
+      const me = signedIn(storage);
+      const here = new Map((await rows.lift.all()).map((r) => [r.id, r]));
+      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used, busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
+      settleLifts(storage, await rows.lift.all());
+      return r;
+    },
     listed: () => store().sessions.map((s) => s.at),
   };
 }
@@ -152,6 +158,56 @@ test('A weight changed since, by a later lift or by hand, is left alone when an 
   l.stop();
 });
 
+test('I closed the lid on Monday’s bench, did legs on the phone on Wednesday. Does Monday still set my bench?', async () => {
+  const { l, phone, lap } = await both();
+  await phone.lifted(lift(T - 7 * DAY, { weights: { 'db-bench': { weight: 40 }, squat: { weight: 90 } } }));
+  await phone.go(); await lap.go();
+  await lap.lifted(lift(T, { weights: { 'db-bench': { weight: 50 } } }));
+  await phone.lifted(lift(T + 2 * DAY, { weights: { squat: { weight: 100 } } }));
+  await phone.go(); await lap.go(); await phone.go(); await lap.go();
+  for (const d of [phone, lap]) assert.deepEqual(d.store().lifts, { 'db-bench': { weight: 50 }, squat: { weight: 100 } });
+  // but one I typed on the phone since stays, and so does one a newer workout left, also where only the list knows of it
+  await lap.lifted(lift(T + 3 * DAY, { weights: { 'db-bench': { weight: 55 } } }));
+  phone.store().setLifts({ 'db-bench': { weight: 45 } });
+  await phone.lifted(lift(T + 4 * DAY, { weights: {} }));
+  await lap.go(); await phone.go();
+  assert.equal(phone.store().lifts['db-bench'].weight, 45);
+  const listOnly = device({ at: HOME });
+  listOnly.store().addSession({ at: T + DAY, name: 'x', lifts: [{ ex: 'curl' }] }, { curl: { weight: 20 } });
+  settleLift(listOnly.storage, lift(T, { weights: { curl: { weight: 10 } } }));
+  assert.equal(listOnly.store().lifts.curl.weight, 20);
+  l.stop();
+});
+
+test('An older lift put right on the laptop puts its weight right on the phone', async () => {
+  const { l, phone, lap } = await both();
+  await lap.lifted(lift(T)); await lap.lifted(lift(T + DAY, { weights: { squat: { weight: 100 } } }));
+  await lap.go(); await phone.go();
+  await lap.rows.lift.put({ ...(await lap.rows.lift.get(T)), weights: { 'db-bench': { weight: 35 } } });
+  await lap.go(); await phone.go();
+  assert.equal(phone.store().lifts['db-bench'].weight, 35);
+  l.stop();
+});
+
+test('Unticked by mistake and ticked again: an older workout has its weights back too', async () => {
+  const d = device({ at: HOME });
+  await d.lifted(lift(T, { weights: { 'db-bench': { weight: 50 } } }));
+  await d.lifted(lift(T + DAY, { weights: { squat: { weight: 100 } } }));
+  await leaveOut(d.storage, d.rows.lift, T);
+  assert.deepEqual(d.store().lifts, { squat: { weight: 100 } });
+  await putBack(d.storage, d.rows.lift, T);
+  assert.deepEqual(d.store().lifts, { squat: { weight: 100 }, 'db-bench': { weight: 50 } });
+  assert.deepEqual(d.listed(), [T + DAY, T]);
+});
+
+test('I had set 60 for the bench myself, then tried things out. Without the try, is it 60 again? A guess goes back to a guess', async () => {
+  const d = device({ at: HOME });
+  d.store().setLifts({ 'db-bench': { weight: 60, reps: 8, guess: false } });
+  await d.lifted(lift(T, { items: [{ ex: 'db-bench', weight: 60, reps: 8, guess: false }, { ex: 'curl', weight: 15, reps: 10, guess: true }], weights: { 'db-bench': { weight: 80, reps: 8, guess: false }, curl: { weight: 40, guess: false } } }));
+  await leaveOut(d.storage, d.rows.lift, T);
+  assert.deepEqual(d.store().lifts, { 'db-bench': { weight: 60, reps: 8, guess: false } });
+});
+
 test('A lift thrown away on one device leaves the list on the other', async () => {
   const { l, phone, lap } = await both();
   await lap.lifted(lift(T)); await lap.lifted(lift(T + DAY)); await lap.go(); await phone.go();
@@ -177,7 +233,6 @@ test('My phone was full when the lift came. Once there is room, is it in the lis
   assert.deepEqual(phone.listed(), [T - DAY], 'no room for the list yet');
   phone.storage.setItem = setItem;
   assert.deepEqual((await phone.go()).got, 0, 'it is not sent for again');
-  assert.equal(settleLifts(phone.storage, await all()), true);
   assert.deepEqual(phone.listed(), [T, T - DAY]);
   assert.equal(phone.store().lifts['db-bench'].weight, 30);
   assert.equal(settleLifts(phone.storage, await all()), false, 'and then there is nothing left to do');
@@ -195,6 +250,9 @@ test('Settling the list never brings back an old one that made room, one thrown 
   await phone.rows.lift.put({ ...(await phone.rows.lift.get(T + 69 * DAY)), discarded: 1 }); // the page closed before the list heard of it
   assert.equal(settleLifts(phone.storage, await all()), true);
   assert.ok(!phone.listed().includes(T + 69 * DAY));
+  assert.ok(phone.listed().includes(T + 9 * DAY) && !phone.listed().includes(T), 'the next one back fills the gap, not the first ever');
+  assert.equal(phone.listed().length, 60);
+  assert.equal(settleLifts(phone.storage, await all()), false, 'and it says nothing changed when nothing did');
   await phone.rows.lift.put(lift(T + 80 * DAY));
   phone.storage.setItem(K.liftOpen, '{}'); // a full phone keeps a finished lift open, to finish again: it adds itself
   assert.equal(settleLifts(phone.storage, await all()), false);
@@ -280,6 +338,16 @@ test('The laptop takes a sign-in from the window it opened, and from nobody else
   assert.equal(await waits, null, 'closed without signing in: nothing is said');
   assert.equal(signedIn(storage), null);
   assert.match(await signInByWindow({ where: LAPTOP, storage, win: { ...main, open: () => null } }), /blocked the window/);
+});
+
+test('No room on the laptop to keep the sign-in: said, and nobody is left holding it', async () => {
+  const h = home();
+  const { main, small } = windows('http://localhost:8765');
+  const storage = { ...memoryStorage(), setItem() { throw new Error('full'); } };
+  const waits = signInByWindow({ where: { ...LAPTOP, home: HOME }, storage, win: main, get: h.fetch });
+  assert.match(await handOver(h.card('rider@example.com'), { home: HOME, laptop: 'http://localhost:8765', opener: main.face, get: h.fetch, win: small }), /no room/);
+  assert.match(await waits, /no room/);
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM devices').get().n, 0);
 });
 
 test('Not invited, or another account than the lifts here belong to: said in the window, and nothing mixes', async () => {

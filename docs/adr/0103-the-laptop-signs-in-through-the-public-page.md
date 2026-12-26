@@ -18,9 +18,11 @@ people in at the public address only, and the home online answers browsers from 
 - **Lifts only** (`kinds`). Rides have nothing to do on the laptop.
 - **Every page the laptop serves gets the same answer** about the home. They share one saved sign-in. A practice, or any other port, has none.
 - **Before the first copy each lift there can be left out** (`src/strength/leave-out.js`): off the list, its row marked thrown away and kept, and the weights it had set go
-  back, unless a later lift or a hand changed them since. Until now no lift could be taken out at all.
-- **A lift thrown away on one device leaves the list on the others.** `liftCame` used to keep it.
-- **The list and the rows are settled after every round** (`settleLifts`): a lift that came to a full phone, or as the page closed, joins the list and sets the weights at the next.
+  back to what they were, unless a later lift or a hand changed them since. Until now no lift could be taken out at all.
+- **What a lift changes in the list and the next weights is in one place** (`src/strength/settle.js`), also for lifts from other devices. Weights go lift by lift: Monday's bench that
+  arrives on Wednesday still sets the bench, unless a newer workout or a hand has. A lift thrown away leaves the list on every device; it used to stay.
+- **The list and the rows are settled after every round** (`settleLifts`): a lift that came to a full phone, or as the page closed, joins the list and sets its weights at the next.
+- **"Delete it" on a workout still open also marks the row** a full phone had already kept of it, so settling can't bring it back.
 
 ## Options weighed
 - Let Google and the home answer localhost: a change to his Google settings and to the server for everybody.
@@ -31,4 +33,5 @@ people in at the public address only, and the home online answers browsers from 
 - The public page goes live first; the laptop's half comes with its branch. Until both are there, nothing changes for anyone.
 - Something else listening on that port of his laptop could be handed a sign-in, if he signs in for it in that window. The window says what it is for.
 - Copying needs the laptop's page and Terminal open for a few seconds after a workout; otherwise it goes at the next open, and the start screen says so.
+- A second reader went over it before it was put up: no lift lost or doubled, six slips in the list and the next weights. Each has its test.
 - Not tried: the real Google in that window. The stand-in can't show it.

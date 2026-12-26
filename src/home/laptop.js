@@ -60,7 +60,10 @@ export function signInByWindow({ where, storage, win = globalThis, get, every = 
       clearInterval(timer);
       win.removeEventListener('message', hear);
       const { token, person, who } = e.data;
-      const said = await keepSignIn({ token, person, who }, { home: where.home, storage, get }).catch(() => 'There was no room to keep the sign-in on this laptop.');
+      const said = await keepSignIn({ token, person, who }, { home: where.home, storage, get }).catch(async () => {
+        await giveBack(token, { home: where.home, get });
+        return 'There was no room to keep the sign-in on this laptop.';
+      });
       small.postMessage({ domestique: ANSWER, said }, from);
       end(said);
     };

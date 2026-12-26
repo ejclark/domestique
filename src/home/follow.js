@@ -85,9 +85,10 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
     const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).map((k) => [k, records(k)]));
-    const { rideCame, liftCame, settleLifts, weightsBack } = await import('./arrive.js');
+    const [{ rideCame }, { settleLift, settleLifts }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js')]);
     const run = async () => {
       let some = false;
+      const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
       const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
@@ -95,21 +96,17 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
         // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
         came: (kind, row, had) => {
           some = true;
-          if (row.discarded) gone.push([kind, row, had]);
-          if (kind === 'lift') liftCame(storage, row);
-          else if (!row.discarded) rideCame(storage, row, had);
+          if (kind === 'lift') {
+            lifts.set(row.id, row);
+            settleLift(storage, row, [...lifts.values()]);
+          } else if (row.discarded) gone.push([row, had]);
+          else rideCame(storage, row, had);
         },
       });
-      for (const kind of new Set(gone.map(([k]) => k))) {
-        const kept = await rows[kind].readable().catch(() => null);
-        for (const [k, row, had] of kept ? gone : []) {
-          if (k !== kind) continue;
-          if (kind === 'lift') weightsBack(storage, row, kept.rows);
-          else rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
-        }
-      }
-      const lifts = await rows.lift?.readable().catch(() => null);
-      if (lifts && settleLifts(storage, lifts.rows)) some = true;
+      const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
+      if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
+      const now = await rows.lift?.readable().catch(() => null);
+      if (now && settleLifts(storage, now.rows)) some = true; // what an earlier round, or a full phone, left undone
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
       if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
