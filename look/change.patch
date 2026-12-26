@@ -13,7 +13,7 @@ index 5235a46a..a890fb2e 100644
    figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
    may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
 diff --git a/docs/strength.md b/docs/strength.md
-index 8601e865..1b9e7f4a 100644
+index 90c8277b..6732fbdd 100644
 --- a/docs/strength.md
 +++ b/docs/strength.md
 @@ -114,9 +114,9 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
@@ -30,25 +30,25 @@ index 8601e865..1b9e7f4a 100644
  - **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/metrics/critic.jsonl b/metrics/critic.jsonl
-index 60b65cec..79c4b475 100644
+index b2b93605..436aa4b0 100644
 --- a/metrics/critic.jsonl
 +++ b/metrics/critic.jsonl
-@@ -156,3 +156,7 @@
- {"id":"K-47","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
- {"id":"K-47","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
- {"id":"K-47","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
-+{"id":"K-48","page":"strength.html","at":"2026-12-26","kind":"recheck","of":"K-45","fingerprint":"4e7027c26d3b5064","walk":"40c9d944f2336774","looks":"db1d1b0089986c5f","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["recheck"],"found":{"stops":2,"slows":16,"small":5,"worse":1},"stops":[{"n":1,"by":"looks","moment":"DO, 9:01 to 9:09, pictures 24 and 25","what":"It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.","was":1},{"n":2,"by":"glance","moment":"10.png, 32.png","what":"Seconds before the set starts, the screen does not name the exercise.","was":2},{"n":3,"by":"recheck","moment":"8:09 to 9:06, 24.png, getting ready for the first bench press","what":"The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge."}]}
-+{"id":"K-48","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
-+{"id":"K-48","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
-+{"id":"K-48","stop":3,"answer":"On purpose. One step at a time in bigger letters meant two of the three could not be read while getting ready, and the last went after some 15 seconds; the owner picked three short steps up at once. Their letters are as big, for the window, as in the picture he picked, and as big as the last set and how to hold the weight beside them. A little bigger still is noted for the next version.","at":"2026-12-26"}
-diff --git a/metrics/critic/K-48.json b/metrics/critic/K-48.json
+@@ -165,3 +165,7 @@
+ {"id":"K-49","page":"strength.html","at":"2026-12-26","kind":"full","fingerprint":"a4e1e7ae84cd06c1","walk":"a341508f416556b0","looks":"ba285294e0f446c8","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["looks","glance"],"found":{"stops":2,"slows":39,"small":17,"worse":0},"stops":[{"n":1,"by":"looks","moment":"AROUND, 11:21, after bench set 1 (28.png)","what":"The coach had counted aloud only to 5 when the person said done, yet the set is written down as 10 reps, and the question about it gives no hint that the count stopped at 5."},{"n":2,"by":"glance","moment":"32.png","what":"With the set about to start, the screen gives no weight for the dumbbells drawn on the floor."}]}
+ {"id":"K-49","stop":1,"answer":"Not from this change: it has asked this way since the voice took over the set. Nothing is lost: the rest asks whether all 10 were done, out loud and in writing, and says how to give another number. Asking with the counted number in the question is a better line, kept as the next small fix.","at":"2026-12-26"}
+ {"id":"K-49","stop":2,"answer":"The rest before it shows the weight big, 20 lb each hand, for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. This change doesn't touch it.","at":"2026-12-26"}
++{"id":"K-50","page":"strength.html","at":"2026-12-26","kind":"recheck","of":"K-45","fingerprint":"4e7027c26d3b5064","walk":"40c9d944f2336774","looks":"db1d1b0089986c5f","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["recheck"],"found":{"stops":2,"slows":16,"small":5,"worse":1},"stops":[{"n":1,"by":"looks","moment":"DO, 9:01 to 9:09, pictures 24 and 25","what":"It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.","was":1},{"n":2,"by":"glance","moment":"10.png, 32.png","what":"Seconds before the set starts, the screen does not name the exercise.","was":2},{"n":3,"by":"recheck","moment":"8:09 to 9:06, 24.png, getting ready for the first bench press","what":"The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge."}]}
++{"id":"K-50","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
++{"id":"K-50","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
++{"id":"K-50","stop":3,"answer":"On purpose. One step at a time in bigger letters meant two of the three could not be read while getting ready, and the last went after some 15 seconds; the owner picked three short steps up at once. Their letters are as big, for the window, as in the picture he picked, and as big as the last set and how to hold the weight beside them. A little bigger still is noted for the next version.","at":"2026-12-26"}
+diff --git a/metrics/critic/K-50.json b/metrics/critic/K-50.json
 new file mode 100644
-index 00000000..5fac1e5b
+index 00000000..13053d53
 --- /dev/null
-+++ b/metrics/critic/K-48.json
++++ b/metrics/critic/K-50.json
 @@ -0,0 +1,199 @@
 +{
-+ "id": "K-48",
++ "id": "K-50",
 + "page": "strength.html",
 + "at": "2026-12-26",
 + "findings": [
@@ -246,11 +246,11 @@ index 00000000..5fac1e5b
 +  }
 + ]
 +}
-diff --git a/metrics/critic/K-48.txt b/metrics/critic/K-48.txt
+diff --git a/metrics/critic/K-50.txt b/metrics/critic/K-50.txt
 new file mode 100644
 index 00000000..eccedd2b
 --- /dev/null
-+++ b/metrics/critic/K-48.txt
++++ b/metrics/critic/K-50.txt
 @@ -0,0 +1,711 @@
 +(The window is 1512 by 860.)
 +0:10  ON SCREEN NOW: Lifting | Today, Monday Easy day about 34 min | [Start] | [Plan and settings] | Squat no weight legs 3 × 10-15 | Bench press 20 lb chest 3 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
@@ -1041,7 +1041,7 @@ index 520ae51a..2a3ae5d4 100644
      svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
    };
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index 45d7ab81..4a0ca2b9 100644
+index 45d7ab81..cb06435e 100644
 --- a/src/strength/live-ui.js
 +++ b/src/strength/live-ui.js
 @@ -276,9 +276,10 @@ export function drawTank(host, step) {
@@ -1093,25 +1093,42 @@ index 45d7ab81..4a0ca2b9 100644
 - *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
 - * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
 + *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
-+ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
++ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean, aside?: string}} aside: where the list doesn't fit (a phone on its side), the line that stands there in its place; hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
   */
 -export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '' }) {
 +export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '', list = false }) {
    const c = named ? 'coach, ' : '';
    if (down) return { say: down.replace(/\.$/, ''), hint: '' };
    if (wait) return { say: wait, hint: '' };
-@@ -378,9 +379,10 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
+@@ -378,10 +379,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
    if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
    if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
    if (back) return { say: back, hint: '' };
 -  if (step) return { say: step, hint: '', cue: true };
-+  if (step) return list ? { say: '', hint: '', list: true } : { say: step, hint: '', cue: true };
++  if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
    if (soon && !gate) return { say: '', hint: '' };
    if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
-+  if (list) return { say: '', hint: '', list: true };
-   if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
+-  if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
++  const hold = setup.length ? setup[Math.floor(ms / TURN_MS) % setup.length] : '';
++  if (list) return { say: '', hint: '', list: true, aside: hold };
++  if (hold) return { say: hold, hint: '' };
    if (theirs) return theirs;
    if (answer) return { say: answer, hint: '' };
+   return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+@@ -425,8 +428,11 @@ export function drawWorks(host, ex) {
+   });
+ }
+ 
+-/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
+-export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
++/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color; aside: a line only a phone on its side shows, where the list of steps has no room (strength-wide.css) */
++export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }) {
++  host.dataset.aside = String(Boolean(aside));
++  host.setAttribute('aria-hidden', String(Boolean(aside)));
++  if (aside) say = aside;
+   host.hidden = !say && !hint;
+   host.dataset.cue = String(cue);
+   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
 diff --git a/src/strength/main.js b/src/strength/main.js
 index da3590eb..8bfcd3f0 100644
 --- a/src/strength/main.js
@@ -1395,7 +1412,7 @@ index fdd26923..6d6bf312 100644
  function daysOf(ex, sessions) {
    const days = new Map();
 diff --git a/src/strength/teaching/arms.js b/src/strength/teaching/arms.js
-index 2a5dfa78..79dcf96e 100644
+index 488a015d..81e46303 100644
 --- a/src/strength/teaching/arms.js
 +++ b/src/strength/teaching/arms.js
 @@ -108,7 +108,7 @@ export const lifts = {
@@ -1439,15 +1456,15 @@ index a02b8f77..daa85121 100644
      differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
    },
 diff --git a/src/strength/teaching/presses.js b/src/strength/teaching/presses.js
-index d4a99d06..0cc6144b 100644
+index 9eb42faf..3ca003ac 100644
 --- a/src/strength/teaching/presses.js
 +++ b/src/strength/teaching/presses.js
 @@ -37,7 +37,7 @@ export const lifts = {
      },
      also: { at: 'setup-2' },
      first: 'avoid',
--    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
-+    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
+-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
++    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
      moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
      differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
    },
@@ -1485,7 +1502,7 @@ index 6d68acb3..c10c2311 100644
  #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
  .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
 diff --git a/strength-wide.css b/strength-wide.css
-index 074e079e..e8d1d932 100644
+index 074e079e..8c502747 100644
 --- a/strength-wide.css
 +++ b/strength-wide.css
 @@ -49,6 +49,9 @@
@@ -1498,20 +1515,21 @@ index 074e079e..e8d1d932 100644
    #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
    #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
    #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
-@@ -118,6 +121,8 @@
-   #live[data-screen="rest"] .st-rest-line { height: 9px; }
-   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
-   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
-+  .st-lift .st-steps-3[data-list="true"] li { font-size: 15px; }
-+  #live[data-screen="rest"] .st-hold { margin-top: 3px; font-size: 13px; }
-   #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
-   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
-   #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
+@@ -110,6 +113,9 @@
+   #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
+   .st-can-say .st-key { grid-column: 1 / -1; }
+   .st-steps-3 li { font-size: 19px; }
++  /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
++  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
++  #live[data-screen="rest"] > .st-foot[data-aside="true"]:not([hidden]) { display: block; }
+   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
+   #live[data-screen="rest"] > .st-label { margin-top: 0; }
+   #live[data-screen="rest"] .st-next { margin-top: 4px; }
 diff --git a/strength.css b/strength.css
-index c74c1f7d..26f2fcc1 100644
+index c74c1f7d..f5459167 100644
 --- a/strength.css
 +++ b/strength.css
-@@ -83,11 +83,17 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+@@ -83,11 +83,18 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
  /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
  .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
  .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
@@ -1524,13 +1542,14 @@ index c74c1f7d..26f2fcc1 100644
 +/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
 +   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
 +.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
++.st-foot[data-aside="true"] { display: none; }
 +.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
 +.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
 +.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
  .st-shown { grid-area: said; align-self: end; margin: 0; color: var(--muted); font: 600 22px/1.2 var(--font-num); font-variant-numeric: tabular-nums; } /* the figure's reps, not theirs: small and quiet, away from the clock */
  .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
  .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
-@@ -120,7 +126,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+@@ -120,7 +127,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
    /* the microphone works: the buttons a touch brings lie over the line, under the lifter, and move nothing. What is asked or picked has room of its own, and the lifter stands above it, whole */
    .st-lift #live[data-screen="rest"][data-hands="free"]:not([data-options="true"], :has(.st-offer), :has(> :is(#load-pick, .st-ask):not([hidden]))) > #rest-ctl { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0; background: var(--bg); }
    #live[data-screen="rest"][data-buttons="false"] > :is(#rest-ctl, .st-lift-ctl, #load-pick:not(:has(.st-offer))), #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
@@ -1539,7 +1558,7 @@ index c74c1f7d..26f2fcc1 100644
    #live[data-screen="rest"] .st-next-target > .st-cell ~ .st-cell { align-self: flex-end; }
    .st-lift #live[data-screen="rest"] .st-load:only-child { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-height: 52px; }
    #live[data-screen="rest"] .st-load:only-child .st-aim { margin: 0 5px; }
-@@ -131,6 +137,9 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+@@ -131,6 +138,9 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
    #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
    #live .st-foot > b + span { margin: 0; }
    #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
@@ -1549,7 +1568,7 @@ index c74c1f7d..26f2fcc1 100644
  }
  /* In a rest: the clock, what is next, and that lift moving */
  #live[data-screen="rest"] > .st-label { grid-area: label; }
-@@ -162,11 +171,12 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+@@ -162,11 +172,12 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
    .st-bench { grid-template-columns: max-content max-content; align-items: center; gap: 10px; margin: 4px 0 0; } /* one low row: the lifter's head is right under it */
    .st-bench-pic { width: auto; height: 30px; }
    .st-bench b { font-size: 15px; white-space: nowrap; }
@@ -1563,7 +1582,7 @@ index c74c1f7d..26f2fcc1 100644
  #live[data-options="false"] > .st-lift-ctl, #live[data-screen="rest"][data-options="true"] > #load-pick:not(:has(.st-offer)) { display: none; } /* what is unfolded needs the room */
  /* The microphone works: no buttons, and the figure has their room. Touched, they come back over it; nothing moves (hands-free.js) */
  #live :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish, #load-pick) { transition: opacity 0.25s; }
-@@ -190,6 +200,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+@@ -190,6 +201,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
  .st-target .st-word { grid-column: 1 / -1; font-size: 26px; line-height: 1.1; }
  .st-target .st-none { font-size: clamp(34px, 10vw, 44px); line-height: 0.98; }
  .st-grip { margin: 6px 0 0; color: var(--strong); font: 700 17px/1.3 var(--font-text); }
@@ -1573,10 +1592,10 @@ index c74c1f7d..26f2fcc1 100644
  .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
 diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
 new file mode 100644
-index 00000000..087876b9
+index 00000000..9cb1d8cc
 --- /dev/null
 +++ b/test/acceptance/lift-came-back.test.js
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,74 @@
 +/**
 + * What went missing when the lifting screens were joined (Dec 25) and nobody said so: brought back, and held here so that the next join can't drop it
 + * without a red test. The three short steps before a lift went twice in one day; a comment beside them did not save them.
@@ -1619,6 +1638,15 @@ index 00000000..087876b9
 +  assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
 +});
 +
++test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
++  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
++  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
++  assert.match(css('strength'), /\.st-foot\[data-aside="true"\] \{ display: none; \}/);
++  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
++  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
++  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
++});
 +test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
 +  assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);
 +});
@@ -1643,7 +1671,7 @@ index 00000000..087876b9
 +  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
 +});
 diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
-index ff4cc940..44df0e38 100644
+index ff4cc940..7686963b 100644
 --- a/test/acceptance/rest-screen.test.js
 +++ b/test/acceptance/rest-screen.test.js
 @@ -66,6 +66,9 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
@@ -1651,7 +1679,7 @@ index ff4cc940..44df0e38 100644
    assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
    assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
 +  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
-+  assert.equal(text('foot'), '', 'and they have the foot of the screen to themselves');
++  assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
 +  assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
    assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
    assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
