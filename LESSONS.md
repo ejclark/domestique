@@ -30,7 +30,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
-- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
+- Test the outcome, all layers, or each writer of a field; find a line by what it is [21, 52, 185]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
@@ -785,3 +785,7 @@ nothing fails and names what it knows, and a name that has to be the only one is
 
 ## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
 The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
+Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
+at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
