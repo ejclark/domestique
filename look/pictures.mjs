@@ -3,11 +3,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { serve } from '../tools/e2e/run.mjs';
 import { open } from '../tools/lifter3d/film.mjs';
 import { worldSource } from '../tools/rehearse/world.js';
-const out = process.argv[2]; mkdirSync(out, { recursive: true });
+const out = process.argv[2], before = process.argv[3] === 'before'; mkdirSync(out, { recursive: true });
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 const site = await serve();
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-for (const [name, W, H, mode] of [['laptop-3d', 1512, 860, '3d-any'], ['laptop-flat', 1280, 744, 'flat'], ['phone-3d', 412, 780, '3d-any'], ['side-flat', 780, 328, 'flat']]) {
+for (const [name, W, H, mode] of before ? [['tv-before', 1920, 1080, '3d-any']] : [['tv-after', 1920, 1080, '3d-any'], ['laptop-3d', 1512, 860, '3d-any'], ['laptop-flat', 1280, 744, 'flat'], ['phone-3d', 412, 780, '3d-any']]) {
   try {
     const p = await open(`${site.url}strength.html?day=easy&lifter=${mode}`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
     const st = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
@@ -20,7 +20,7 @@ for (const [name, W, H, mode] of [['laptop-3d', 1512, 860, '3d-any'], ['laptop-f
     for (let i = 0; i < 900 && got.size < 7; i++) {
       const v = await at(); if (!v.screen) break;
       const lift = (v.next ?? '').replace(/\W+/g, '-').toLowerCase();
-      const want = v.screen === 'set' && v.count === 'follow' ? 'set' : v.screen === 'rest' && v.list === 'true' ? (v.on >= 0 ? `rest-lit-${lift}` : v.lesson !== 'true' ? `rest-list-${lift}` : null) : null;
+      const want = v.screen === 'set' && v.count === 'follow' ? 'set' : v.screen === 'rest' && (v.list === 'true' || before) ? (v.on >= 0 ? `rest-lit-${lift}` : v.lesson !== 'true' ? `rest-list-${lift}` : null) : null;
       if (want && !got.has(want)) { got.add(want); await shoot(want); }
       since = v.screen === 'rest' ? since + 1 : 0;
       if (v.screen === 'ready') { await p.run(`rehearsal.ear.say('ready')`); await step(2500); }
