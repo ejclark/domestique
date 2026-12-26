@@ -28,4 +28,5 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
   155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
 - Worth it for the tests: about a minute a gate, a release goes through the gate twice (its pull request, then main), nine releases a day from
-  Dec 24 to 26: some 18 minutes a day of a queue where one release goes at a time, for two more machines a run. After: MEASURED.
+  Dec 24 to 26: some 18 minutes a day of a queue where one release goes at a time, for two more machines a run. After: 93 and 101 s,
+  all 3,816 tests run between them, where one machine took 174 s the run before.
