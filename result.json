@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/first-lift.mjs",
+  "--out",
+  "{out}",
+  "--day",
+  "easy",
+  "--words",
+  "--looks",
+  "--as",
+  "plain,pauser,misspeaks,sleeper,early,talker,silent"
+ ],
+ "code": 124,
+ "seconds": 1200
+}
