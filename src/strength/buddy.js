@@ -130,6 +130,7 @@ export class Buddy {
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
+    this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
     this.askedCount = false; // and it was for a count of reps
     this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -433,18 +434,20 @@ export class Buddy {
    * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
    * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows. Who
    * told how many were left spoke of a finished set, but at a guessed weight they may have stopped there. Who has said yes today
-   * to a set done as fast is quicker than the count: silence is no reason to take reps away.
+   * to a set done as fast is quicker than the count: silence is no reason to take reps away. Then the plan's number stands, but
+   * never quietly: it is said, and marked as ours (byCount), so the rest shows how to put it right and it proves nothing next time.
    */
   leftAt() {
     const { got, log } = this.session;
     const row = log.at(-1);
     const { fewer } = this;
     this.settled();
-    if (!fewer && (this.session.couldBeAll() || (row.rir != null && !this.guessed))) return;
-    if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
-    Object.assign(row, { reps: Math.max(1, got), byCount: true });
+    if (got === null || row.toldReps || got >= row.reps || (!fewer && row.rir != null && !this.guessed)) return;
+    const stands = fewer ? !got && !this.counting() : this.session.couldBeAll() || !got || got * 2 >= row.reps;
+    Object.assign(row, { reps: stands ? row.reps : Math.max(1, got), byCount: true });
     this.log.sets(log);
-    this.reply(`I'll put ${row.reps} rep${row.reps === 1 ? '' : 's'} for that set.`, { passing: true }); // a bare number could be the weight, or what was left
+    this.lastKept = `I'll ${stands ? 'keep' : 'put'} ${row.reps} rep${row.reps === 1 ? '' : 's'} for that set.`; // a bare number could be the weight, or what was left
+    this.reply(this.lastKept, { passing: true });
   }
 
   /** "How many did you get?" has just been asked: the next lift and the clock wait that long for the number, so it isn't said into our own words. */
@@ -1037,10 +1040,19 @@ export class Buddy {
     this.wrapAt = this.now();
   }
 
+  /** The workout is ending, by voice or by tap: a question about its last set gets no answer any more. Before anything is saved; the wrap-up says it. */
+  closing() {
+    this.lastKept = '';
+    if (this.hurried) this.leftAt();
+  }
+
   /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked */
   finished(line, how = null) {
     this.how = how;
-    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${line} ${how ? ASK_LINE : W.WRAP_LINE}` : line), ok: () => true });
+    const all = [this.lastKept, line].filter(Boolean).join(' ');
+    if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
+    this.lastKept = '';
+    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}` : all), ok: () => true });
   }
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */

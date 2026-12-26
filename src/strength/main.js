@@ -1228,6 +1228,7 @@ function end() {
   const { session, workout, kit, demo, dayId, watch: counted } = run;
   clearInterval(run.timer);
   releaseWakeLock();
+  if (run.buddy) buddy.closing();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
   let kept = true, saved = null, row = null;
   if (!demo && sum.setsDone > 0) {

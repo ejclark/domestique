@@ -104,6 +104,32 @@ test('Q: I stopped at 3 of 10 and never answered. What is written down?', async 
   assert.deepEqual(await kept(3, null, 'coach, I got 8'), [8, true, true], 'said after the number was put down, it still puts it right');
 });
 
+test('Q: I stopped at 7 of 10, or it lost count, and I never answered. Is 10 kept behind my back?', async () => {
+  const kept = async (got, { line = null, late = null, end = false } = {}) => {
+    const g = gym({ workout: S, named: true, key: null });
+    Object.assign(g.session, { getIn: () => 10, reached: () => got });
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(25);
+    await g.say('coach done');
+    await g.wait(4);
+    if (line) await g.say(line);
+    if (end) { await g.say("coach, I'm done for the day"); await g.wait(3); await g.say('yes'); }
+    await g.wait(30);
+    if (late) { await g.say(late); await g.wait(4); }
+    return { row: g.session.log[0], told: /I'll keep 10 reps for that set\./.test(g.all()), all: g.all() };
+  };
+  for (const got of [7, 5, 0]) {
+    const { row, told } = await kept(got);
+    assert.deepEqual([row.reps, row.byCount, told], [10, true, true], `the count saw ${got}: 10 stands, it says so, and the row says nobody told it`);
+  }
+  const yes = await kept(7, { line: 'yes' });
+  assert.deepEqual([yes.row.reps, Boolean(yes.row.byCount), yes.told], [10, false, false], 'answered: nothing to add');
+  assert.equal((await kept(7, { late: 'coach, I got 8' })).row.reps, 8, 'and it can still be put right');
+  const ended = await kept(7, { end: true });
+  assert.deepEqual([ended.row.reps, ended.row.byCount, ended.told], [10, true, true], `ending the workout before the answer hides nothing: ${ended.all.slice(-300)}`);
+});
+
 test('Q: It asks how many I got. Is my number written down, or does the next lift talk over it?', async () => {
   const stopped = async ({ sec, got = 1, lifts = 20 }) => {
     const g = gym({ workout: S, named: true, key: null });

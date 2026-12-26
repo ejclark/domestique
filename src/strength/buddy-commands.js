@@ -221,7 +221,6 @@ export const commands = {
         return true;
       case 'finish':
         this.confirm = () => {
-          if (this.hurried) this.leftAt(); // no answer about that set's reps is coming any more
           this.play(s.finish(this.now()));
         };
         this.ending = t;

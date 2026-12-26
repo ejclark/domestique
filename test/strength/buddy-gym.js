@@ -40,7 +40,7 @@ export function gym({ key = 'k', reply = () => says('Fair enough.'), replyMs = 1
   const play = (evs) => {
     events.push(...evs.map((e) => ({ at: t, ...e })));
     b.events(evs);
-    if (evs.some((e) => e.type === 'finished')) b.finished(finishLine({ setsDone: session.log.length, minutes: 20, upCount: 0 }));
+    if (evs.some((e) => e.type === 'finished')) b.closing(), b.finished(finishLine({ setsDone: session.log.length, minutes: 20, upCount: 0 }));
   };
   const g = { spoken, calls, storage, log, session, events, stopped: 0 };
   const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });

@@ -151,3 +151,22 @@ test('Show me never opens the microphone', async () => {
   await advance(3000);
   assert.equal(recs.length, 1);
 });
+
+test('a set done early, and End workout pressed before "did you get them all?" is answered: the number it writes down is said', async () => {
+  $('again').click();
+  $('listen').checked = true;
+  $('listen').change();
+  startWell(mock);
+  await advance(19000);
+  await say('ready');
+  for (let n = 0; n < 12 && !/^Set 1 of/.test(text('label')); n += 1) { $('done').click(); await advance(1000); if ($('live').dataset.screen === 'rest') { $('skip').click(); await advance(1000); if ($('live').dataset.screen === 'rest') $('skip').click(); await advance(1500); } }
+  assert.match(text('label'), /^Set 1 of/);
+  await advance(30000);
+  await say('done');
+  const from = said.length;
+  $('finish').click();
+  $('finish').click();
+  await advance(30000);
+  assert.equal($('summary').hidden, false);
+  assert.match(said.slice(from).join(' '), /I'll (keep|put) \d+ reps for that set\./, said.slice(from - 3).join(' | '));
+});
