@@ -126,6 +126,15 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
 - **What sits inside the body:** ten questions about a squat's picture missed both things the owner said first: the hips turn in the wrong place, and the trunk is one stiff piece.
   `tools/critic/joints.mjs <lift>` reads the 3D lifter's own joints, for free: hip joints 5 cm too far back against 11 measured adults, a low back that bends 0 degrees where 23 lifters bend 18.
   With `--look` it draws the joints over the deepest frame for one helper. A trial with only those numbers changed won a blind comparison, 6 of 10 against 4.
+- **The muscle's place** (Dec 26): on 21 remarks of the owner's about nine pictures the judge had never met, its first three guesses a picture had 2 for sure and 5 in part, and **not one for
+  sure of the 7 about how a body is built** (a biceps lit on the triceps side, a hole in the arm). New wording, close-ups, his past remarks as examples and one picture a judge changed nothing.
+  Two answers, both beside today's judge, neither instead of it:
+  - Plain code, `tools/critic/muscles.mjs`: how much of a muscle's color lands on the wrong side of the bone. The arm he objected to had 12% there, today's has none. An earlier try compared the
+    chart of the muscles with the bones and passed that arm: the chart held, the skin did not. The 5% line is ours, from one known fault.
+  - One reader asked only about place, outline and fibers: **2 of 4 remarks about the body on three old pictures, where the other three judges had none**; about light and color it had 0 of 4,
+    they 2 in part. 7 of its 9 first guesses were things he never said. The same questions **with** an anatomy drawing (Gray 1918, plates 409 and 411, public domain) found the same two, so the
+    drawing stays out. One person, one run each, and the questions were written after we knew where the judge was weak: only his next remarks can prove it. So it is told, and stops nothing.
+    As `clip.mjs` hands it over, one file at a time with our own enlargements, it is close to what was scored but not the same.
 - **What no picture shows:** a drawing can be right in itself and wrong for the gear. `tools/critic/setup.mjs` holds our setup words and the drawn bench of every lift against what the
   maker says, text only, 93,000 tokens for all of them at once. Given the maker's page alone it put first what the owner had caught: a leg curl taught flat on a bench that declines 15 degrees.
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
