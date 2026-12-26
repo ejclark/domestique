@@ -49,7 +49,7 @@ tasks; it stays only if it holds.
 
 ## 5. Ship or drop
 Ship only if the winner beats main on its tasks with no severity 3-4 and no
-other task down. Rebase onto main, full `npm test`, push per `CLAUDE.md`.
+other task down. Push per `CLAUDE.md` (it merges main in and runs the full tests).
 Delete the variant branches locally; never push them.
 
 ## 6. Log (always, even when nothing ships)

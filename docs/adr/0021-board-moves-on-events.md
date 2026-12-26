@@ -27,6 +27,6 @@ is a view of it.
 
 ## Consequences
 - Nobody tends the board; it can't drift from issue and PR state.
-- Pushes straight to main (our usual path) don't move cards; closing the
+- Pushes straight to main (our usual path until 0048) don't move cards; closing the
   issue (or "fixes #n" in a merged PR) does.
 - One more token to keep; it only needs project scope.
