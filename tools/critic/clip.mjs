@@ -13,6 +13,9 @@
  * .mp4, .webm, .png, .jpg, or .html (a page is opened at 1920 by 1080, pictured and measured). A page's --role says how strict.
  * Same file, same receipt: nothing is judged twice by the same questions. One helper: about 115,000 tokens for one clip, 150,000 for
  * two, and it finds as much in each: so hand over two at a time.
+ *
+ * With --lift it also prints a second line, for another fresh helper: does the lit muscle sit where a real one does (muscles.mjs)? Once for each new look of the body, not for
+ * every clip. What it finds is told and kept, and never closes the door: it has been scored on three pictures.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
@@ -21,6 +24,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LAYERS, VERSION, clipPrompt, layerOf } from './clips.mjs';
 import { codeHash, colors, prepare, small } from './frames.mjs';
+import { litBy, musclesPrompt, readMuscles } from './muscles.mjs';
 import { ROLES, facts, lineRules, motionRules, pictureRules, screenRules } from './rules.mjs';
 
 /** Shared by every job, outside the repo: what waits for his TV is not public. */
@@ -105,6 +109,10 @@ function prepareOne(file, o, seen) {
   const out = join(dir, 'answer.json');
   writeFileSync(out, '{}');
   writeFileSync(join(dir, 'job.json'), JSON.stringify({ ...o, file: resolve(file), out, broken: [...broken, ...line], control: r.control, codes: Object.fromEntries(r.pictures.map((p) => [p.name, codeHash(p.name, p.code)])) }));
+  if (o.lit) {
+    writeFileSync(join(dir, 'muscles.json'), '{}');
+    writeFileSync(join(dir, 'muscles.md'), musclesPrompt({ dir, lit: o.lit, out: join(dir, 'muscles.json'), pictures: r.pictures.filter((p) => /^(big|near)-/.test(p.name)) })); // whole and close, never the spoilt sheet
+  }
   return { rules: [...broken, ...line], prompt: clipPrompt({ dir, ask: o.ask, pictures: r.pictures, out, numbers: Boolean(r.numbers), plan: o.role === 'plan', real: o.real, ...(o.about && { about: o.about }) }) };
 }
 
@@ -114,13 +122,15 @@ function recordOne(file) {
   const job = JSON.parse(readFileSync(join(dir, 'job.json'), 'utf8'));
   const a = readClip(readFileSync(job.out, 'utf8'), job);
   if (!a.ok) throw new Error(`${name}: the helper didn't do the job: ${a.why.join('; ')}. Give it to a fresh one.`);
+  const theirs = join(dir, 'muscles.json'), m = job.lit && existsSync(theirs) ? readMuscles(readFileSync(theirs, 'utf8')) : null;
   const stops = [...job.broken.map((b) => ({ what: `settled rule "${b.rule}": ${b.why}` })), ...a.findings.filter((f) => f.hurts === 'stops').map((f) => ({ what: f.what, layer: f.layer }))].map((s, i) => ({ n: i + 1, ...s }));
   const before = rows().filter((r) => r.sha === sha && r.findings).at(-1);
-  add({ sha, file: name, path: job.file, topic: job.topic, role: job.role, ask: job.ask, version: VERSION, at: new Date().toISOString(), stops, findings: a.findings, body: a.body, first: a.first, knew: a.knew, ...(before && { again: true, passedBefore: !mayShow(sha, rows()).length }) });
+  add({ sha, file: name, path: job.file, topic: job.topic, role: job.role, ask: job.ask, version: VERSION, at: new Date().toISOString(), stops, findings: a.findings, body: a.body, first: a.first, knew: a.knew, ...(m && { muscles: m }), ...(before && { again: true, passedBefore: !mayShow(sha, rows()).length }) });
   const more = a.findings.filter((f) => f.hurts !== 'stops');
   const layer = LAYERS.find((l) => a.findings.some((f) => f.layer === l && f.hurts !== 'small') || (l === 'body' && a.body.length));
   return [`${name}: ${stops.length} to settle before he sees it, ${more.length} more, ${a.body.length} parts of the body off. Work on the first layer that has faults: ${layer ?? 'none has'}.`, ...stops.map((s) => `  ${s.n}. ${s.what}`),
     ...more.map((f) => `  ${f.hurts}  ${f.layer}, ${f.way} ${f.at ?? ''}: ${f.what}`), ...a.body.map((x) => `  body  ${x}`), 'What he may say first:', ...a.first.map((x) => `  "${x}"`),
+    ...(m?.broken ? ['Against a real body: the muscle reader\'s answer can\'t be read. Nothing is held up by it.'] : m ? [`Against a real body, first three count (told, not a stop):${m.said.length ? '' : ' nothing off'}`, ...m.said.map((x) => `  ${x}`), ...(m.knew.length ? [`  (It had heard: ${m.knew.join('; ')})`] : [])] : []),
     ...(a.knew.length ? [`(The helper had heard remarks already, don't count it as blind: ${a.knew.join('; ')})`] : [])].join('\n');
 }
 
@@ -131,6 +141,7 @@ async function main(argv) {
   const facts = (name) => { const p = join(process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real', `${name}.txt`); return existsSync(p) ? readFileSync(p, 'utf8').trim() : ''; };
   const lifts = opt('--lift', '').split(',').filter(Boolean); // what is known about them, about the gear at hand and about a real body goes along by itself
   o.real = [o.real, ...lifts.map(facts), ...(lifts.length ? [facts('gear'), facts('body'), o.role === 'lesson' && facts('lesson')] : [])].filter(Boolean).join(' ');
+  o.lit = o.role === 'plan' ? '' : await litBy(lifts);
   const unseen = opt('--unseen');
   const verb = ['rules', 'record', 'answer', 'gate', 'show', 'again'].includes(argv[0]) ? argv.shift() : 'judge';
   if (verb === 'again') return olderPasses(rows()).map((r) => `${r.path ?? r.file}  passed the questions of version ${r.version ?? 1}`).join('\n') || `Everything that passed has met the questions of version ${VERSION}.`;
@@ -178,6 +189,7 @@ async function main(argv) {
     const two = jobs.slice(i, i + 2), ask = join(two[0].dir, 'ask.md');
     writeFileSync(ask, two.length === 1 ? two[0].prompt : `Two jobs, one after the other. Finish the first, answer file and all, before you open anything of the second. Nothing you saw in one counts for the other.\n${two.map((j, n) => `\n===== JOB ${n + 1} =====\n\n${j.prompt.replace('Then answer with the one word: done', n ? 'Then answer with the one word: done' : 'Then go on with the next job.')}`).join('')}`);
     said.push(`\nOne fresh helper that can read pictures and nothing else (Agent tool, subagent_type "statusline-setup"), with this and no other word:\n  This is not a status line job: ignore that part. Read ${ask} and do exactly what it says.\nThen: node ${relative(process.cwd(), fileURLToPath(import.meta.url))} record ${two.map((j) => j.f).join(' ')}`);
+    if (o.lit) said.push(`A new look of the body? Before you record, another fresh helper for ${two.length > 1 ? 'each of these' : 'this'}, about where the lit muscle sits (${o.lit}):\n${two.map((j) => `  This is not a status line job: ignore that part. Read ${join(j.dir, 'muscles.md')} and do exactly what it says.`).join('\n')}`);
   }
   return said.join('\n');
 }

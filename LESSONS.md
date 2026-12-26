@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 186]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -772,10 +772,9 @@ The pictures of a workout, taken after every release, had stopped working when t
 said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
 rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).
 
-## 182. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
-The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
-three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
-nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
+## 182. The check passed the very arm he had turned down (Dec 26, teaching the judges his eye)
+A first check held the chart of the muscles against the bones and called the arm with the red on the triceps side fine: the chart's heights held, the color on the skin did not. Run on the version he
+had seen, it said so in a second; run only on today's, it would have looked like proof. Rule: a new check meets the version the owner objected to before anything else, and measures what he sees.
 
 ## 183. A third button hid the tip (Dec 26, the four-day plan)
 "Swap this lift" joined a row of two on the get-ready screen, wrapped to a second row, and the shorter figure pushed the squat's one tip off the
@@ -790,3 +789,8 @@ the five agreed because a test read them against one table; the fifth had a tabl
 A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
 holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
 alone, before it goes on the ladder; what isn't named safe is refused.
+
+## 186. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
+The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
+three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
+nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
