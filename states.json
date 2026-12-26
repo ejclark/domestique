@@ -1,0 +1,3575 @@
+{
+ "rows": [
+  {
+   "state": "asked-all",
+   "size": "laptop",
+   "moment": "You stopped the bench press early and said done. The coach has just asked \"Did you get them all?\".",
+   "picture": "laptop/asked-all.png",
+   "words": [
+    "Done by 3:27",
+    "Rest",
+    "1:24",
+    "Bench press set 2 of 3 10 reps 20 lb",
+    "Last set: did you get all 10?",
+    "Say “coach, yes” or “coach, no”",
+    "[Yes, all 10]",
+    "[No, fewer]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 8.7,
+      "letters": 28,
+      "box": [
+       1134,
+       116,
+       1467,
+       458
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Yes, all 10",
+      "share": 4.9,
+      "letters": 49,
+      "box": [
+       49,
+       717,
+       551,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No, fewer",
+      "share": 4.9,
+      "letters": 49,
+      "box": [
+       565,
+       717,
+       1068,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set: did you get all 10?",
+      "share": 4.6,
+      "letters": 51,
+      "box": [
+       49,
+       590,
+       1068,
+       649
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, yes” or “coach, no”",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       49,
+       663,
+       1068,
+       699
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       1134,
+       328,
+       1459,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27 4 of 13 sets · 3:50",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       28,
+       35,
+       441,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       28,
+       35,
+       441,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.2,
+      "letters": 40,
+      "box": [
+       1134,
+       166,
+       1467,
+       211
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.9,
+      "letters": 105,
+      "box": [
+       1134,
+       228,
+       1256,
+       323
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.8,
+      "letters": 105,
+      "box": [
+       1134,
+       228,
+       1241,
+       323
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.3,
+      "letters": 22,
+      "box": [
+       28,
+       116,
+       118,
+       153
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 70
+   },
+   "plain": [],
+   "said": [
+    "2.",
+    "Weights to your chest, then knees up, sit up. Rest 90."
+   ]
+  },
+  {
+   "state": "asked-through",
+   "size": "laptop",
+   "moment": "You did the last rep of the set a while ago. The coach has just asked \"Through?\".",
+   "picture": "laptop/asked-through.png",
+   "words": [
+    "[End workout]",
+    "Set 1 of 3",
+    "13 / 13",
+    "Say “coach, done”",
+    "[Options]",
+    "[Through? Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 42.4,
+      "letters": 0,
+      "box": [
+       314,
+       36,
+       1057,
+       778
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 4.9,
+      "letters": 28,
+      "box": [
+       28,
+       151,
+       370,
+       337
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Through? Set done",
+      "share": 3.8,
+      "letters": 39,
+      "box": [
+       1134,
+       701,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 3.4,
+      "letters": 202,
+      "box": [
+       28,
+       151,
+       263,
+       337
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.8,
+      "letters": 26,
+      "box": [
+       28,
+       773,
+       354,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35",
+      "share": 1.1,
+      "letters": 42,
+      "box": [
+       28,
+       57,
+       130,
+       195
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       28,
+       23,
+       210,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 1,
+      "letters": 33,
+      "box": [
+       28,
+       106,
+       354,
+       146
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, done”",
+      "share": 0.8,
+      "letters": 33,
+      "box": [
+       599,
+       790,
+       889,
+       825
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       103,
+       174,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 77,
+      "box": [
+       29,
+       300,
+       40,
+       376
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 45
+   },
+   "plain": [],
+   "said": [
+    "Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say “coach, done”.",
+    "That's 13. Say “coach, done”."
+   ]
+  },
+  {
+   "state": "goblet-hold",
+   "size": "laptop",
+   "moment": "You look at how to hold it.",
+   "picture": "laptop/goblet-hold.png",
+   "words": [
+    "Goblet squat",
+    "Say “coach, close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep]",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.]",
+    "[6 Set it down ▶ Way out]",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.]",
+    "✕ Don't: chest drops, back rounds",
+    "Fix: chest up; stop before your back rounds.",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.",
+    "Standard coaching cues, not results from a study. Drawings are our own."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 10.6,
+      "letters": 0,
+      "box": [
+       566,
+       69,
+       937,
+       440
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 Up ▶ Rep Up in 1 s: push through your whole foot and stand",
+      "share": 9.9,
+      "letters": 30,
+      "box": [
+       28,
+       440,
+       374,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 Set it down ▶ Way out Stop while you could still do 2-3 mo",
+      "share": 9.9,
+      "letters": 30,
+      "box": [
+       398,
+       440,
+       744,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 8.9,
+      "letters": 28,
+      "box": [
+       1134,
+       178,
+       1484,
+       507
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       28,
+       105,
+       374,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       398,
+       105,
+       744,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       768,
+       105,
+       1114,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       1138,
+       105,
+       1484,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6.1,
+      "letters": 73,
+      "box": [
+       28,
+       112,
+       354,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 3.1,
+      "letters": 37,
+      "box": [
+       28,
+       38,
+       1016,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "Standard coaching cues, not results from a study. Drawings a",
+      "share": 3.1,
+      "letters": 19,
+      "box": [
+       28,
+       816,
+       1484,
+       844
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.9,
+      "letters": 0,
+      "box": [
+       1134,
+       327,
+       1478,
+       435
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 39,
+      "box": [
+       28,
+       161,
+       354,
+       262
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       855,
+       499,
+       1033,
+       677
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 28
+   },
+   "plain": [
+    "\"▶ Way in\" is 18 px",
+    "\"▶ Rep\" is 18 px",
+    "\"▶ Way out\" is 18 px"
+   ],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-how",
+   "size": "laptop",
+   "moment": "You asked how to do the goblet squat.",
+   "picture": "laptop/goblet-how.png",
+   "words": [
+    "Goblet squat",
+    "Say “coach, close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep]",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.]",
+    "[6 Set it down ▶ Way out]",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.]",
+    "✕ Don't: chest drops, back rounds",
+    "Fix: chest up; stop before your back rounds.",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.",
+    "Standard coaching cues, not results from a study. Drawings are our own."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 10.6,
+      "letters": 0,
+      "box": [
+       566,
+       69,
+       937,
+       440
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 Up ▶ Rep Up in 1 s: push through your whole foot and stand",
+      "share": 9.9,
+      "letters": 30,
+      "box": [
+       28,
+       440,
+       374,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 Set it down ▶ Way out Stop while you could still do 2-3 mo",
+      "share": 9.9,
+      "letters": 30,
+      "box": [
+       398,
+       440,
+       744,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 8.9,
+      "letters": 28,
+      "box": [
+       1134,
+       178,
+       1484,
+       507
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       28,
+       105,
+       374,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       398,
+       105,
+       744,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       768,
+       105,
+       1114,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 8.7,
+      "letters": 30,
+      "box": [
+       1138,
+       105,
+       1484,
+       433
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6.1,
+      "letters": 73,
+      "box": [
+       28,
+       112,
+       354,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 3.1,
+      "letters": 37,
+      "box": [
+       28,
+       38,
+       1016,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "Standard coaching cues, not results from a study. Drawings a",
+      "share": 3.1,
+      "letters": 19,
+      "box": [
+       28,
+       816,
+       1484,
+       844
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.9,
+      "letters": 0,
+      "box": [
+       1134,
+       327,
+       1478,
+       435
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 39,
+      "box": [
+       28,
+       161,
+       354,
+       262
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       855,
+       499,
+       1033,
+       677
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 29
+   },
+   "plain": [
+    "\"▶ Way in\" is 18 px",
+    "\"▶ Rep\" is 18 px",
+    "\"▶ Way out\" is 18 px"
+   ],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-rest",
+   "size": "laptop",
+   "moment": "You swapped the squat for the other one and rest before it.",
+   "picture": "laptop/goblet-rest.png",
+   "words": [
+    "Bad day? Say “coach, go easy”",
+    "Done by 6:40",
+    "[End workout]",
+    "Say “coach, ready”",
+    "Goblet squat",
+    "8 reps 12.5 lb",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 42.4,
+      "letters": 0,
+      "box": [
+       388,
+       36,
+       1130,
+       778
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 17.9,
+      "letters": 28,
+      "box": [
+       1134,
+       178,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6.1,
+      "letters": 73,
+      "box": [
+       28,
+       112,
+       354,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.9,
+      "letters": 0,
+      "box": [
+       1134,
+       327,
+       1478,
+       435
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 39,
+      "box": [
+       28,
+       496,
+       354,
+       598
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.8,
+      "letters": 26,
+      "box": [
+       28,
+       612,
+       354,
+       682
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.8,
+      "letters": 26,
+      "box": [
+       28,
+       692,
+       354,
+       762
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.8,
+      "letters": 26,
+      "box": [
+       28,
+       773,
+       354,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 6:40",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       28,
+       35,
+       441,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5",
+      "share": 1.4,
+      "letters": 105,
+      "box": [
+       1134,
+       116,
+       1321,
+       210
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bad day? Say “coach, go easy”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       889,
+       30,
+       1187,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.2,
+      "letters": 40,
+      "box": [
+       1134,
+       116,
+       1484,
+       161
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.4,
+      "letters": 105,
+      "box": [
+       1134,
+       178,
+       1193,
+       273
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 22
+   },
+   "plain": [],
+   "said": [
+    "Like this: weight stays on your chest.",
+    "Then your legs carry it, not your lower back."
+   ]
+  },
+  {
+   "state": "asked-all",
+   "size": "phone",
+   "moment": "You stopped the bench press early and said done. The coach has just asked \"Did you get them all?\".",
+   "picture": "phone/asked-all.png",
+   "words": [
+    "Done by 3:26",
+    "Rest",
+    "1:24",
+    "Bench press set 2 of 3 10 reps 20 lb",
+    "Last set: did you get all 10?",
+    "Say “yes” or “no”",
+    "[Yes, all 10]",
+    "[No, fewer]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.1,
+      "letters": 0,
+      "box": [
+       77,
+       264,
+       336,
+       523
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 7.4,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set: did you get all 10?",
+      "share": 3.4,
+      "letters": 26,
+      "box": [
+       16,
+       592,
+       396,
+       622
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Yes, all 10",
+      "share": 3.3,
+      "letters": 18,
+      "box": [
+       16,
+       661,
+       202,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No, fewer",
+      "share": 3.3,
+      "letters": 18,
+      "box": [
+       210,
+       661,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “yes” or “no”",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       630,
+       396,
+       651
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       271,
+       145,
+       383,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:26 4 of 13 sets · 3:36",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       16,
+       19,
+       166,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:26",
+      "share": 1.2,
+      "letters": 24,
+      "box": [
+       16,
+       19,
+       166,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.7,
+      "letters": 46,
+      "box": [
+       172,
+       197,
+       225,
+       239
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.6,
+      "letters": 46,
+      "box": [
+       172,
+       146,
+       219,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.3,
+      "letters": 13,
+      "box": [
+       16,
+       82,
+       68,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 64
+   },
+   "plain": [],
+   "said": [
+    "Weights to your chest, then knees up, sit up. Rest 90.",
+    "Did you get them all?"
+   ]
+  },
+  {
+   "state": "asked-through",
+   "size": "phone",
+   "moment": "You did the last rep of the set a while ago. The coach has just asked \"Through?\".",
+   "picture": "phone/asked-through.png",
+   "words": [
+    "[End workout]",
+    "Set 1 of 3",
+    "13 / 13",
+    "[Options]",
+    "[Through? Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 62.1,
+      "letters": 0,
+      "box": [
+       0,
+       166,
+       412,
+       671
+      ],
+      "cut": true
+     },
+     {
+      "what": "button Through? Set done",
+      "share": 4.2,
+      "letters": 28,
+      "box": [
+       116,
+       669,
+       396,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 3.6,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       166,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       118,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.4,
+      "letters": 15,
+      "box": [
+       16,
+       669,
+       108,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       16,
+       82,
+       86,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 42,
+      "box": [
+       17,
+       167,
+       23,
+       208
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 24
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say done."
+   ]
+  },
+  {
+   "state": "goblet-hold",
+   "size": "phone",
+   "moment": "You look at how to hold it.",
+   "picture": "phone/goblet-hold.png",
+   "long": "phone/goblet-hold.long.png",
+   "screens": 2.1,
+   "words": [
+    "Goblet squat",
+    "Say “close”",
+    "[Close]",
+    "Down 2 s, up 1 s. Tap ▶ to see it move.",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep]",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.]",
+    "[6 Set it down ▶ Way out] (below the screen)",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.] (below the screen)",
+    "✕ Don't: chest drops, back rounds (below the screen)",
+    "Fix: chest up; stop before your back rounds. (below the screen)",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial. (below the screen)",
+    "Standard coaching cues, not results from a study. Drawings are our own. (below the screen)",
+    "[Back to the workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       112,
+       396,
+       309
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       309,
+       396,
+       506
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       506,
+       396,
+       702
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 12.8,
+      "letters": 17,
+      "box": [
+       16,
+       0,
+       396,
+       112
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 Up ▶ Rep Up in 1 s: push through your whole foot and stand",
+      "share": 12.6,
+      "letters": 17,
+      "box": [
+       16,
+       702,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       209,
+       396,
+       275
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back to the workout",
+      "share": 5.6,
+      "letters": 17,
+      "box": [
+       16,
+       744,
+       396,
+       793
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       142,
+       0,
+       275,
+       118
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest drops, weight drifts away",
+      "share": 2.5,
+      "letters": 19,
+      "box": [
+       16,
+       127,
+       396,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tell me more",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       157,
+       139,
+       201
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       157,
+       267,
+       201
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       157,
+       396,
+       201
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 10
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-how",
+   "size": "phone",
+   "moment": "You asked how to do the goblet squat.",
+   "picture": "phone/goblet-how.png",
+   "long": "phone/goblet-how.long.png",
+   "screens": 2.1,
+   "words": [
+    "Goblet squat",
+    "Say “close”",
+    "[Close]",
+    "Down 2 s, up 1 s. Tap ▶ to see it move.",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep] (below the screen)",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.] (below the screen)",
+    "[6 Set it down ▶ Way out] (below the screen)",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.] (below the screen)",
+    "✕ Don't: chest drops, back rounds (below the screen)",
+    "Fix: chest up; stop before your back rounds. (below the screen)",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial. (below the screen)",
+    "Standard coaching cues, not results from a study. Drawings are our own. (below the screen)",
+    "[Back to the workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       91,
+       396,
+       287
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       287,
+       396,
+       484
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 22.3,
+      "letters": 17,
+      "box": [
+       16,
+       484,
+       396,
+       681
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 15,
+      "letters": 17,
+      "box": [
+       16,
+       681,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       384,
+       396,
+       450
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back to the workout",
+      "share": 5.6,
+      "letters": 17,
+      "box": [
+       16,
+       744,
+       396,
+       793
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 5.3,
+      "letters": 0,
+      "box": [
+       142,
+       161,
+       275,
+       293
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 3.3,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       164
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest drops, weight drifts away",
+      "share": 2.5,
+      "letters": 19,
+      "box": [
+       16,
+       302,
+       396,
+       323
+      ],
+      "cut": false
+     },
+     {
+      "what": "Down 2 s, up 1 s. Tap ▶ to see it move.",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       16,
+       63,
+       396,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tell me more",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       332,
+       139,
+       376
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 15
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-rest",
+   "size": "phone",
+   "moment": "You swapped the squat for the other one and rest before it.",
+   "picture": "phone/goblet-rest.png",
+   "words": [
+    "Done by 6:40",
+    "[End workout]",
+    "Say “ready”",
+    "Goblet squat",
+    "Then your legs carry it, not your lower back.",
+    "8 reps 12.5 lb",
+    "[Tell me more]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 53.2,
+      "letters": 0,
+      "box": [
+       0,
+       134,
+       412,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Then your legs carry it, not your lower back.",
+      "share": 5,
+      "letters": 19,
+      "box": [
+       16,
+       561,
+       396,
+       605
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 3.3,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       164
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tell me more",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 6:40",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       16,
+       19,
+       168,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5",
+      "share": 1.1,
+      "letters": 46,
+      "box": [
+       172,
+       133,
+       254,
+       177
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.1,
+      "letters": 0,
+      "box": [
+       255,
+       136,
+       364,
+       170
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.3,
+      "letters": 46,
+      "box": [
+       172,
+       121,
+       198,
+       164
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 21
+   },
+   "plain": [],
+   "said": [
+    "Like this: weight stays on your chest.",
+    "Then your legs carry it, not your lower back."
+   ]
+  },
+  {
+   "state": "asked-all",
+   "size": "side",
+   "moment": "You stopped the bench press early and said done. The coach has just asked \"Did you get them all?\".",
+   "picture": "side/asked-all.png",
+   "words": [
+    "Done by 3:26",
+    "Rest",
+    "1:24",
+    "Bench press set 2 of 3",
+    "Last set: did you get all 10?",
+    "Say “yes” or “no”",
+    "[Yes, all 10]",
+    "[No, fewer]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Last set: did you get all 10?",
+      "share": 5,
+      "letters": 22,
+      "box": [
+       28,
+       211,
+       536,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Yes, all 10",
+      "share": 4.7,
+      "letters": 20,
+      "box": [
+       28,
+       270,
+       279,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No, fewer",
+      "share": 4.7,
+      "letters": 20,
+      "box": [
+       285,
+       270,
+       536,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “yes” or “no”",
+      "share": 3.9,
+      "letters": 15,
+      "box": [
+       28,
+       241,
+       536,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 :",
+      "share": 3.4,
+      "letters": 16,
+      "box": [
+       574,
+       58,
+       754,
+       107
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:26 4 of 13 sets · 3:36",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       18,
+       252,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:26",
+      "share": 2.4,
+      "letters": 24,
+      "box": [
+       16,
+       18,
+       252,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.4,
+      "letters": 18,
+      "box": [
+       574,
+       87,
+       754,
+       107
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       16,
+       54,
+       68,
+       76
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 77
+   },
+   "plain": [],
+   "said": [
+    "Weights to your chest, then knees up, sit up. Rest 90.",
+    "Did you get them all?"
+   ]
+  },
+  {
+   "state": "asked-through",
+   "size": "side",
+   "moment": "You did the last rep of the set a while ago. The coach has just asked \"Through?\".",
+   "picture": "side/asked-through.png",
+   "words": [
+    "[End workout]",
+    "Set 1 of 3",
+    "13 / 13",
+    "Say “done”",
+    "[Options]",
+    "[Through? Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Through? Set done",
+      "share": 5.8,
+      "letters": 20,
+      "box": [
+       574,
+       240,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       155,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 3.3,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       206,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 2.7,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       109,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       16,
+       11,
+       120,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “done”",
+      "share": 0.8,
+      "letters": 19,
+      "box": [
+       340,
+       294,
+       440,
+       314
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       53,
+       82,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 44,
+      "box": [
+       17,
+       127,
+       23,
+       170
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 56
+   },
+   "plain": [
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say done."
+   ]
+  },
+  {
+   "state": "goblet-hold",
+   "size": "side",
+   "moment": "You look at how to hold it.",
+   "picture": "side/goblet-hold.png",
+   "words": [
+    "Goblet squat",
+    "Say “close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.] (below the screen)",
+    "[5 Up ▶ Rep] (below the screen)",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.] (below the screen)",
+    "[6 Set it down ▶ Way out] (below the screen)",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.] (below the screen)",
+    "✕ Don't: chest drops, back rounds (below the screen)",
+    "Fix: chest up; stop before your back rounds. (below the screen)",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial. (below the screen)",
+    "Standard coaching cues, not results from a study. Drawings are our own. (below the screen)",
+    "[Back to the workout] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 68.7,
+      "letters": 17,
+      "box": [
+       16,
+       47,
+       764,
+       281
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 13.6,
+      "letters": 17,
+      "box": [
+       16,
+       0,
+       764,
+       47
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 13.6,
+      "letters": 17,
+      "box": [
+       16,
+       281,
+       764,
+       328
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 5
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-how",
+   "size": "side",
+   "moment": "You asked how to do the goblet squat.",
+   "picture": "side/goblet-how.png",
+   "words": [
+    "Goblet squat",
+    "Say “close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.] (below the screen)",
+    "[3 Start ▶ Rep] (below the screen)",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.] (below the screen)",
+    "[4 Bottom ▶ Rep] (below the screen)",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.] (below the screen)",
+    "[5 Up ▶ Rep] (below the screen)",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.] (below the screen)",
+    "[6 Set it down ▶ Way out] (below the screen)",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.] (below the screen)",
+    "✕ Don't: chest drops, back rounds (below the screen)",
+    "Fix: chest up; stop before your back rounds. (below the screen)",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial. (below the screen)",
+    "Standard coaching cues, not results from a study. Drawings are our own. (below the screen)",
+    "[Back to the workout] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 68.7,
+      "letters": 17,
+      "box": [
+       16,
+       54,
+       764,
+       289
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 11.5,
+      "letters": 17,
+      "box": [
+       16,
+       289,
+       764,
+       328
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 11.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 10.2,
+      "letters": 0,
+      "box": [
+       305,
+       40,
+       467,
+       201
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 4.8,
+      "letters": 21,
+      "box": [
+       16,
+       19,
+       552,
+       43
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       564,
+       144,
+       760,
+       205
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.5,
+      "letters": 20,
+      "box": [
+       16,
+       78,
+       202,
+       126
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest drops, weight drifts away",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       216,
+       203,
+       550,
+       225
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 6:40",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       18,
+       252,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.7,
+      "letters": 17,
+      "box": [
+       676,
+       7,
+       764,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tell me more",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       134,
+       106,
+       178
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 12
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-rest",
+   "size": "side",
+   "moment": "You swapped the squat for the other one and rest before it.",
+   "picture": "side/goblet-rest.png",
+   "words": [
+    "Done by 6:40",
+    "[End workout]",
+    "Say “ready”",
+    "Goblet squat",
+    "Then your legs carry it, not your lower back.",
+    "8 reps 12.5 lb",
+    "[Tell me more]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       258,
+       31,
+       519,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Then your legs carry it, not your lower back.",
+      "share": 5.7,
+      "letters": 16,
+      "box": [
+       216,
+       282,
+       550,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       564,
+       144,
+       760,
+       205
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 6:40",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       18,
+       252,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tell me more",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5",
+      "share": 1,
+      "letters": 40,
+      "box": [
+       564,
+       56,
+       635,
+       92
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.3,
+      "letters": 40,
+      "box": [
+       564,
+       82,
+       586,
+       118
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "Like this: weight stays on your chest.",
+    "Then your legs carry it, not your lower back."
+   ]
+  },
+  {
+   "state": "asked-all",
+   "size": "tv",
+   "moment": "You stopped the bench press early and said done. The coach has just asked \"Did you get them all?\".",
+   "picture": "tv/asked-all.png",
+   "words": [
+    "Done by 3:27",
+    "Rest",
+    "1:24",
+    "Bench press set 2 of 3 10 reps 20 lb",
+    "Last set: did you get all 10?",
+    "Say “coach, yes” or “coach, no”",
+    "[Yes, all 10]",
+    "[No, fewer]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 8.7,
+      "letters": 35,
+      "box": [
+       1445,
+       145,
+       1863,
+       575
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Yes, all 10",
+      "share": 4.9,
+      "letters": 62,
+      "box": [
+       62,
+       900,
+       703,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No, fewer",
+      "share": 4.9,
+      "letters": 62,
+      "box": [
+       720,
+       900,
+       1361,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set: did you get all 10?",
+      "share": 4.7,
+      "letters": 66,
+      "box": [
+       62,
+       739,
+       1361,
+       814
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, yes” or “coach, no”",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       62,
+       832,
+       1361,
+       878
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.7,
+      "letters": 0,
+      "box": [
+       1445,
+       412,
+       1854,
+       551
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27 4 of 13 sets · 3:50",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       35,
+       44,
+       554,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       35,
+       44,
+       554,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.1,
+      "letters": 50,
+      "box": [
+       1445,
+       208,
+       1863,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.9,
+      "letters": 132,
+      "box": [
+       1445,
+       287,
+       1598,
+       406
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.8,
+      "letters": 132,
+      "box": [
+       1445,
+       287,
+       1580,
+       406
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.3,
+      "letters": 29,
+      "box": [
+       35,
+       145,
+       149,
+       192
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 67
+   },
+   "plain": [],
+   "said": [
+    "2.",
+    "Weights to your chest, then knees up, sit up. Rest 90."
+   ]
+  },
+  {
+   "state": "asked-through",
+   "size": "tv",
+   "moment": "You did the last rep of the set a while ago. The coach has just asked \"Through?\".",
+   "picture": "tv/asked-through.png",
+   "words": [
+    "[End workout]",
+    "Set 1 of 3",
+    "13 / 13",
+    "Say “coach, done”",
+    "[Options]",
+    "[Through? Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 41.9,
+      "letters": 0,
+      "box": [
+       405,
+       45,
+       1337,
+       977
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 4.9,
+      "letters": 35,
+      "box": [
+       35,
+       189,
+       465,
+       424
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Through? Set done",
+      "share": 3.8,
+      "letters": 49,
+      "box": [
+       1445,
+       877,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 3.4,
+      "letters": 254,
+      "box": [
+       35,
+       189,
+       331,
+       424
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.7,
+      "letters": 33,
+      "box": [
+       35,
+       970,
+       444,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35",
+      "share": 1.1,
+      "letters": 53,
+      "box": [
+       35,
+       71,
+       164,
+       246
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       35,
+       29,
+       264,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 1,
+      "letters": 41,
+      "box": [
+       35,
+       133,
+       444,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, done”",
+      "share": 0.8,
+      "letters": 42,
+      "box": [
+       762,
+       992,
+       1127,
+       1036
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       129,
+       218,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 97,
+      "box": [
+       37,
+       378,
+       50,
+       472
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 44
+   },
+   "plain": [],
+   "said": [
+    "Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say “coach, done”.",
+    "That's 13. Say “coach, done”."
+   ]
+  },
+  {
+   "state": "goblet-hold",
+   "size": "tv",
+   "moment": "You look at how to hold it.",
+   "picture": "tv/goblet-hold.png",
+   "words": [
+    "Goblet squat",
+    "Say “coach, close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep]",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.]",
+    "[6 Set it down ▶ Way out]",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.]",
+    "✕ Don't: chest drops, back rounds",
+    "Fix: chest up; stop before your back rounds.",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.",
+    "Standard coaching cues, not results from a study. Drawings are our own."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 10.5,
+      "letters": 0,
+      "box": [
+       721,
+       86,
+       1187,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 Up ▶ Rep Up in 1 s: push through your whole foot and stand",
+      "share": 9.9,
+      "letters": 37,
+      "box": [
+       35,
+       553,
+       475,
+       1021
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 Set it down ▶ Way out Stop while you could still do 2-3 mo",
+      "share": 9.9,
+      "letters": 37,
+      "box": [
+       505,
+       553,
+       945,
+       1021
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 8.8,
+      "letters": 35,
+      "box": [
+       1445,
+       224,
+       1885,
+       637
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       35,
+       132,
+       475,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       505,
+       132,
+       945,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       975,
+       132,
+       1415,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       1445,
+       132,
+       1885,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6,
+      "letters": 92,
+      "box": [
+       35,
+       141,
+       444,
+       446
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 3.1,
+      "letters": 46,
+      "box": [
+       35,
+       47,
+       1296,
+       98
+      ],
+      "cut": false
+     },
+     {
+      "what": "Standard coaching cues, not results from a study. Drawings a",
+      "share": 3.1,
+      "letters": 24,
+      "box": [
+       35,
+       1025,
+       1885,
+       1060
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       1445,
+       411,
+       1877,
+       546
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 48,
+      "box": [
+       35,
+       202,
+       444,
+       329
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       1088,
+       628,
+       1309,
+       850
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 28
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-how",
+   "size": "tv",
+   "moment": "You asked how to do the goblet squat.",
+   "picture": "tv/goblet-how.png",
+   "words": [
+    "Goblet squat",
+    "Say “coach, close”",
+    "[Close]",
+    "[1 Set up ▶ Way in cradle dial fully clicked in]",
+    "[Shake-test the dial first: plates must not move. Out of the cradle, stand it by your feet.]",
+    "[Weight: 12.5 lb dumbbell]",
+    "[2 Set up ▶ Way in front view half under it]",
+    "[Squat down, both hands under its top plate, stand tall.]",
+    "[3 Start ▶ Rep]",
+    "[Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.]",
+    "[4 Bottom ▶ Rep]",
+    "[Thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes.]",
+    "[5 Up ▶ Rep]",
+    "[Up in 1 s: push through your whole foot and stand tall, the bell still on your chest.]",
+    "[6 Set it down ▶ Way out]",
+    "[Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.]",
+    "✕ Don't: chest drops, back rounds",
+    "Fix: chest up; stop before your back rounds.",
+    "Too heavy? your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.",
+    "Standard coaching cues, not results from a study. Drawings are our own."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 10.5,
+      "letters": 0,
+      "box": [
+       721,
+       86,
+       1187,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 Up ▶ Rep Up in 1 s: push through your whole foot and stand",
+      "share": 9.9,
+      "letters": 37,
+      "box": [
+       35,
+       553,
+       475,
+       1021
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 Set it down ▶ Way out Stop while you could still do 2-3 mo",
+      "share": 9.9,
+      "letters": 37,
+      "box": [
+       505,
+       553,
+       945,
+       1021
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 8.8,
+      "letters": 35,
+      "box": [
+       1445,
+       224,
+       1885,
+       637
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Set up ▶ Way in cradle dial fully clicked in Shake-test th",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       35,
+       132,
+       475,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 Set up ▶ Way in front view half under it Squat down, both ",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       505,
+       132,
+       945,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Start ▶ Rep Hug it to your chest: palms half under the top",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       975,
+       132,
+       1415,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 Bottom ▶ Rep Thighs about level, lower if your heels stay ",
+      "share": 8.7,
+      "letters": 37,
+      "box": [
+       1445,
+       132,
+       1885,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6,
+      "letters": 92,
+      "box": [
+       35,
+       141,
+       444,
+       446
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 3.1,
+      "letters": 46,
+      "box": [
+       35,
+       47,
+       1296,
+       98
+      ],
+      "cut": false
+     },
+     {
+      "what": "Standard coaching cues, not results from a study. Drawings a",
+      "share": 3.1,
+      "letters": 24,
+      "box": [
+       35,
+       1025,
+       1885,
+       1060
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       1445,
+       411,
+       1877,
+       546
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 48,
+      "box": [
+       35,
+       202,
+       444,
+       329
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       1088,
+       628,
+       1309,
+       850
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 29
+   },
+   "plain": [],
+   "said": [
+    "Then your legs carry it, not your lower back.",
+    "Not this: chest drops, weight drifts away."
+   ]
+  },
+  {
+   "state": "goblet-rest",
+   "size": "tv",
+   "moment": "You swapped the squat for the other one and rest before it.",
+   "picture": "tv/goblet-rest.png",
+   "words": [
+    "Bad day? Say “coach, go easy”",
+    "Done by 6:40",
+    "[End workout]",
+    "Say “coach, ready”",
+    "Goblet squat",
+    "8 reps 12.5 lb",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 41.9,
+      "letters": 0,
+      "box": [
+       497,
+       45,
+       1430,
+       977
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 reps × 12.5 lb dumbbell 12.5 lb",
+      "share": 17.7,
+      "letters": 35,
+      "box": [
+       1445,
+       224,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “coach, ready”",
+      "share": 6,
+      "letters": 92,
+      "box": [
+       35,
+       141,
+       444,
+       446
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       1445,
+       411,
+       1877,
+       546
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 2.5,
+      "letters": 48,
+      "box": [
+       35,
+       623,
+       444,
+       750
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.7,
+      "letters": 33,
+      "box": [
+       35,
+       768,
+       444,
+       856
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.7,
+      "letters": 33,
+      "box": [
+       35,
+       869,
+       444,
+       957
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.7,
+      "letters": 33,
+      "box": [
+       35,
+       970,
+       444,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 6:40",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       35,
+       44,
+       554,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5",
+      "share": 1.3,
+      "letters": 132,
+      "box": [
+       1445,
+       146,
+       1680,
+       264
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bad day? Say “coach, go easy”",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1137,
+       38,
+       1511,
+       107
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat",
+      "share": 1.2,
+      "letters": 50,
+      "box": [
+       1445,
+       145,
+       1885,
+       202
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.4,
+      "letters": 132,
+      "box": [
+       1445,
+       224,
+       1519,
+       343
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 22
+   },
+   "plain": [],
+   "said": [
+    "Like this: weight stays on your chest.",
+    "Then your legs carry it, not your lower back."
+   ]
+  }
+ ],
+ "trouble": [
+  "asked at side: how many never came up",
+  "asked at phone: how many never came up",
+  "asked at laptop: how many never came up",
+  "asked at tv: how many never came up"
+ ]
+}
