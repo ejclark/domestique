@@ -1,0 +1,48 @@
+{
+  "before": "efbf6455643a4c999439ab436fd0f175fc735fd4",
+  "after": "822d4824f53bfbf6fc4cba98ef3670ce02e79f33",
+  "paths": 28,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/builder.md",
+      ".claude/kit-check.mjs",
+      ".claude/skills/fan-out-reconcile/SKILL.md",
+      ".github/workflows/stall-watch.yml",
+      "CLAUDE.md",
+      "docs/adr/0006-workstreams-own-files.md",
+      "docs/adr/0019-shared-push-clean-checkout.md",
+      "docs/adr/0021-board-moves-on-events.md",
+      "docs/adr/0048-pull-requests-merge-on-the-gate.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/deploy-shots.md",
+      "docs/feedback.md",
+      "docs/ship-safety.md",
+      "metrics/reviews.jsonl",
+      "test/kit/done.test.js",
+      "test/ship/gate.test.js",
+      "test/ship/push.test.js",
+      "test/ship/stall.test.js",
+      "tools/ci/push.mjs",
+      "tools/ci/stall.mjs",
+      "tools/deploy-shots/run.mjs",
+      "tools/evals/agents.mjs",
+      "tools/info.mjs",
+      "tools/kit/brief.mjs",
+      "tools/kit/close.mjs",
+      "tools/kit/done.mjs",
+      "tools/loop/next.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}

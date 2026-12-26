@@ -1,0 +1,54 @@
+ok   overview (power)
+look pwr (power)
+     moves (low): on another view, button "Change this step's target" moved 70 px down, y 76
+ok   heart (power)
+look data (power)
+     moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
+ok   back on overview
+NEW  paused
+     moves (high): button "Change this step's target" moved 267 px left, y 76
+     moves (high): heading or label "heart" moved 80 px up, and 4 more moved, y 569
+ok   overview (hr)
+look pwr (hr)
+     moves (low): on another view, button "Change this step's target" moved 70 px down, y 76
+ok   heart (hr)
+look data (hr)
+     moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
+ok   back on overview (hr)
+NEW  paused (hr)
+     moves (high): button "Change this step's target" moved 253 px left, y 76
+     moves (high): heading or label "rpm" moved 80 px up, and 4 more moved, y 593
+ok   coach on
+ok   coach heard a question
+ok   an experiment on
+ok   experiments open
+look dial
+     near (high): now and next: "1:24" and "NEXT · IN 1:24" are 36% of the screen apart, with "225", "On target · Z5", "212" between, y 232 to 515
+ok   loop
+ok   start page
+look sensors found quiet
+     moves (high): button "Zero the pedals" moved 35 px down, and 5 more moved, y 305
+     moves (high): heading or label "Unclip, hold the cranks still, tap" moved 35 px down, and 1 more moved, y 310
+look change workout
+     moves (low): on another view, button "5 × 3 min VO2 47 min · load 48 top Z5, …" moved 743 px down, and 1 more moved, y 513
+ok   menu
+ok   settings
+ok   settings, experiments
+ok   one experiment
+ok   first visit
+ok   front door
+ok   lifting page
+ok   lifting, body map
+look lifting, an area
+     moves (low): on another view, button "Sign in By invite" moved 136 px down, y 584
+ok   what do you usually lift
+ok   lifting, anything hurting
+NEW  lifting, get ready
+     answers (high): nothing on screen shows that it was heard or tapped, whole screen
+NEW  lifting, first set
+     answers (high): nothing on screen shows that it was heard or tapped, whole screen
+NEW  lifting, set done
+     answers (high): nothing on screen shows that it was heard or tapped, whole screen
+ok   today
+ok   dinner
+37 screens in 25 s
