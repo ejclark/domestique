@@ -4,7 +4,7 @@
  */
 import { worldSource } from '../rehearse/world.js';
 
-/** px of the window two places may differ by: a hair of rounding in a zoomed page. */
+/** px of the window two places may differ by: a hair of rounding in a zoomed page, and its letters twice that. */
 const SAME = 1.5;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
@@ -12,7 +12,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const PLACES = `(() => { const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
   const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
   return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, tall: (end ? document.getElementById('summary') : live).dataset.tall, lift: document.getElementById('exercise').textContent,
-    number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: b('#exercise'), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
+    number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: (() => { const n = b('#exercise'); return n && { ...n, y: (n.y + n.b) / 2 }; })(), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
 
 export const liftFrameScenario = {
   name: 'one frame for a whole workout: nothing changes places from set to set to the end',
@@ -33,7 +33,7 @@ export const liftFrameScenario = {
         if (v.screen === 'end') { end = v; break; }
         if (v.screen === 'set') {
           first ??= v; box[v.tall] ??= v.him; sets += 1;
-          for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME && Math.abs(v[k].y - first[k].y) <= (k === 'name' ? 24 : SAME), `${width}: the ${k} moved in ${v.lift} (${v.count}): ${JSON.stringify(v[k])}, first ${JSON.stringify(first[k])}`);
+          for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME && Math.abs(v[k].y - first[k].y) <= SAME * 2, `${width}: the ${k} moved in ${v.lift} (${v.count}): ${JSON.stringify(v[k])}, first ${JSON.stringify(first[k])}`);
           for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(v.him[k] - box[v.tall][k]) <= SAME, `${width}: his box moved in ${v.lift}`);
           must(v.name.r <= v.wide, `${v.lift} runs off the screen`);
           if (['finished', 'own', ''].includes(v.count)) { await say('done'); await run(2500); } else await run(3000);

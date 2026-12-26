@@ -893,7 +893,7 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  drawUnder(v.phase === 'set' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : ''); // the last thing the rest showed
+  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : ''); // the last thing the rest showed
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
   const figure = (id) => { // the figure, doing what the count says
@@ -961,10 +961,11 @@ function draw() {
   const isSet = vm.screen === 'set';
   if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0));
   else $('label').textContent = vm.label ?? '';
-  drawName($('exercise'), isSet ? vm.exercise : '');
+  const after = vm.screen === 'checkin' && framed(); // the last set is in, its question is up: he and the set keep their places
+  drawName($('exercise'), after ? shortName(v.step) : isSet ? (framed() ? shortName(v.step) : vm.exercise) : ''); // in the frame, the rest's own name for it
   const into = v.phase === 'rest' && $('live').dataset.soon === 'true' && counting() && !v.next.own && !question ? aboutToCount(v.next, v.restLeftSec) : null; // the last seconds run on into the count: its place is there, empty
   $('live').dataset.into = String(Boolean(into));
-  drawTarget($('target'), $('plates'), isSet ? v.step : into ? v.next : null, run.kit, into ? countCell(into, v.next) : countCell(c, v.step));
+  drawTarget($('target'), $('plates'), isSet || after ? v.step : into ? v.next : null, run.kit, into ? countCell(into, v.next) : after ? { n: v.asking?.reps ?? v.step.reps, dim: false, of: v.step.reps, sub: '' } : countCell(c, v.step));
   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
   drawTrack($('track'), run.session, isWaiting(c));
   drawTank($('tank'), isSet ? v.step : null);
@@ -977,7 +978,8 @@ function draw() {
   let asks = false; // is the foot line a question
   const ask = askUp(v, b) && !question && !run.lessons?.on(run.film) && (opened || at < 0 || !steps[at] || now - shown.at < ASK_MS) ? vm.ask : null; // unanswered, it steps aside for the guideline
   const offer = run.demo || question ? null : run.pace.offer(run.session, now, { paused: Boolean(b?.paused || b?.calm) });
-  figure(isSet ? v.step.ex : vm.screen === 'rest' ? v.next.ex : null); // a rest has the lift that is coming from its first second
+  if (after) { $('stage').hidden = false; showDemo(`${v.step.ex}|end`, () => stillAt(v.step.ex), inHand(v.step)); $('skip').textContent = 'Finish'; }
+  else figure(isSet ? v.step.ex : vm.screen === 'rest' ? v.next.ex : null); // a rest has the lift that is coming from its first second
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {

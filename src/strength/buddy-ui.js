@@ -11,6 +11,7 @@ import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { WRAP_LINE } from './buddy-words.js';
+import { framed } from './frame.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
@@ -121,7 +122,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
-    const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
+    const wrap = buddy.mode === 'wrap' && !framed(); // after the workout it ends the talk, in a word; in the big screen's frame the microphone keeps its face (lift-frame.css)
     b.textContent = wrap ? WRAP_NO : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
     const m = micSwitch(buddy.view(), now);

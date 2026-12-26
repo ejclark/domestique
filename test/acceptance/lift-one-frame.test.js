@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { FRAME, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
 import { goodbye, resultLine } from '../../src/strength/finish/line.js';
 import { againstLast } from '../../src/strength/last-time.js';
-import { roomIn } from '../../src/strength/in3d.js';
+import { fade, roomIn } from '../../src/strength/in3d.js';
 import { EXERCISES } from '../../src/strength/library.js';
 
 const step = (ex, o = {}) => ({ kind: 'work', ex, name: EXERCISES[ex].name, load: EXERCISES[ex].load, set: 1, of: 2, reps: 13, weight: 8, side: EXERCISES[ex].side, ...o });
@@ -31,6 +31,7 @@ test('Q: "Why did the room jump?" The picture fills the frame wherever his box i
   const low = roomIn(600, 480, [800, 0], [250, 60]), tall = roomIn(600, 700, [800, 0], [30, 60]);
   assert.ok(Math.abs(480 * low.tall - 700 * tall.tall) < 1, 'the same height of picture');
   assert.ok(Math.abs(480 * low.tall * low.room[3] - (250 + 24)) < 1, 'nothing of him over his box');
+  assert.match(fade(true, [[10, 24], [1, 5]]), /^linear-gradient\(to right, transparent 10%, #000 24%, #000 95%, transparent 99%/, 'a head bent over a bench at the page’s edge doesn’t fade with the room');
   assert.deepEqual([roomIn(600, 480, [800, 0]).up, roomIn(600, 480, [800, 0]).tall], [0, 1], 'outside the frame it is as it was');
 });
 
