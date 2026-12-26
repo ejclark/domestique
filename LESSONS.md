@@ -760,3 +760,8 @@ Rule: before replacing a picture that teaches, list what the old one says (words
 ## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
 The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
 mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
+The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
+where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
+break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.

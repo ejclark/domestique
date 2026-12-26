@@ -197,7 +197,7 @@ export async function drive({ ride, truth: T }) {
       void total;
       /* RULE target-wrong: the target on the screen is the one last said */
       const aimed = text('.ss-aim')?.match(/\d+/g)?.map(Number);
-      const lastSaid = heard().findLast((s) => /\d+ to \d+ watts|under \d+ watts/.test(s.text) && !/ in \d+ seconds|Next:/.test(s.text));
+      const lastSaid = heard().findLast((s) => /\d+ to \d+ watts|under \d+ watts|by feel|by heart rate/.test(s.text) && !/ in \d+ seconds|Next:/.test(s.text));
       const line = lastSaid && lastSaid.at > (T.aimAt ?? 0) && w.now() - lastSaid.at > 3000 && w.now() - lastSaid.at < 8000 && T.sec - T.stepAt > 3 ? lastSaid.text.match(/(\d+) to (\d+) watts|under (\d+) watts/) : null;
       if (line && aimed && ride.mode === 'power') {
         const spoken = line[3] ? [Number(line[3])] : [Number(line[1]), Number(line[2])];
@@ -229,7 +229,7 @@ export async function drive({ ride, truth: T }) {
         const sign = seen(document.querySelector(`.gear-lost [data-gear="${k}"]`)) || seen(document.querySelector(`#platform-note [data-note="${k}"]`)) || e.dataset.lost === 'true';
         if (!sign) fail('no-sign', `${k} has sent nothing for ${Math.round(dark[k])} s and nothing on the screen says so`);
       }
-      unshown[k] = n === null && healthy[k] > 12 ? unshown[k] + 1 : 0;
+      unshown[k] = n === null && healthy[k] > 12 && lately.some((x) => x > 0) ? unshown[k] + 1 : 0;
       if (unshown[k] > 3) fail('not-back', `${k} has read well for ${healthy[k]} s and the screen shows "${e.textContent}"`);
       const s = c.sensors[k];
       T.near[k] = s.inRange && !s.hang && !s.live && T.had[k] ? (T.near[k] ?? 0) + 1 : 0;
@@ -250,7 +250,7 @@ export async function drive({ ride, truth: T }) {
     const hushed = $('gear-voice')?.dataset.state === 'off';
     const voiceSign = seen(document.querySelector('#platform-note [data-note="voice"]'));
     const now = `${text('.ss-name')}`;
-    if (now !== T.name) { if (T.name && now !== 'null' && !T.paused) ahead = { at: T.sec, from: w.now() }; T.name = now; }
+    if (now !== 'null' && now !== T.name) { if (T.name && !T.paused) ahead = { at: T.sec, from: w.now() }; T.name = now; } // a note on top takes the step's place for a while: the same step back is no change
     if (c.hidden) T.hiddenAt = T.sec;
     if (ahead && (T.paused || T.sec - (T.hiddenAt ?? -99) < 5)) ahead = null; // back on the screen, it draws a step that changed, and was said, while it was hidden
     if (ahead && T.sec - ahead.at > 25) {
@@ -258,7 +258,7 @@ export async function drive({ ride, truth: T }) {
       if (!said && !hushed && !voiceSign && healthy.voice > 25) fail('silent-coach', `the step changed ${T.sec - ahead.at} s ago and nothing was said`);
       ahead = null;
     }
-    const failedLately = c.voice.how !== 'ok' && c.voice.tried.filter((v) => v.how !== 'ok' && v.how !== 'noend' && w.now() - v.at < 60000).length > 0;
+    const failedLately = c.voice.how !== 'ok' && ['fails', 'drops'].includes(c.voice.tried.at(-1)?.how) && w.now() - c.voice.tried.at(-1).at < 60000; // a line that got out since, on its own or in place of a call's, is a voice that works
     voiceless = failedLately && !voiceSign && !c.hidden ? voiceless + 1 : 0;
     if (voiceless > 14) fail('silent-coach', 'the voice does not work, the coach tried to speak, and nothing on the screen says so');
 
@@ -277,7 +277,7 @@ export async function drive({ ride, truth: T }) {
       const strip = text('#talk-said');
       const seenIt = strip && strip !== q.strip && $('talk-bar')?.dataset.strip !== 'quiet' ? strip : '';
       const asked = c.net.asked.filter((a) => a.n > q.n);
-      const hit = (l) => (q.want === 'ANSWER' ? /^(Answer \d|Couldn|Claude|The key|This key|The answer)|Ease off|easing/i.test(l) : new RegExp(`${q.want}|^Answer`, 'i').test(l));
+      const hit = (l) => /^No (power|heart rate) reading/.test(l) || (q.want === 'ANSWER' ? /^(Answer \d|Couldn|Claude|The key|This key|The answer)|Ease off|easing/i.test(l) : new RegExp(`${q.want}|^Answer`, 'i').test(l));
       if (lines.some(hit) || (seenIt && hit(seenIt)) || (seenIt && /hear|signal|reach|busy|again/i.test(seenIt))) return false;
       if ($('gear-mic')?.dataset.sign === 'missed') return false;
       if (q.want === 'lap' && Number(document.getElementById('lap')?.textContent.match(/\d+/)?.[0] ?? 0) > q.lap) return false; // marked, though not said
