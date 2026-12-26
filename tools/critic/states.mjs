@@ -441,7 +441,7 @@ export const WALKS = [
     await snap('gear', 'You want to know what your equipment is called.');
   } },
   ...Object.entries({ 'getting-stronger': 'You did every workout for four weeks and got stronger, though not every time. You open Your progress.', 'stopped-gaining': 'For four weeks you have come and nothing has gone up. You open Your progress.', away: 'You were away for more than a week and open Your progress.' })
-    .map(([who, moment]) => ({ name: `progress-${who}`, ...seasoned(who), path: 'strength.html#progress', async go(h, snap) { await h.run(1); await snap(`progress-${who}`, moment); } })),
+    .map(([who, moment]) => ({ name: `progress-${who}`, ...seasoned(who), path: 'strength.html#progress', async go(h, snap, p) { await h.run(1); await p.waitFor(`${shown('progress-lifts')} && document.querySelector('#progress-lifts li')`, 'the lifts on Your progress'); await snap(`progress-${who}`, moment); } })),
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
     await h.tap('week-row'); await h.run(1);
