@@ -37,14 +37,14 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 184]
+- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
@@ -781,6 +781,9 @@ The first three asks for a browser on GitHub misspelt what they wanted. The lift
 three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
 nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
 
-## 184. The way in was on the page and out of sight (Dec 26, lifts from the laptop)
+## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. The way in was on the page and out of sight (Dec 26, lifts from the laptop)
 The laptop's start screen got its Sign in at the foot, where the phone has it. There the page is one screen that doesn't scroll, so nobody could have reached it; every unit
 test passed. The first browser walk looked for its words and found them. Rule: a walk checks that the thing to press is inside the window and that nothing lies under or over it.
