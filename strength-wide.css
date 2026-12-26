@@ -121,8 +121,6 @@
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
-  .st-lift .st-steps-3[data-list="true"] li { font-size: 15px; }
-  #live[data-screen="rest"] .st-hold { margin-top: 3px; font-size: 13px; }
   #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }

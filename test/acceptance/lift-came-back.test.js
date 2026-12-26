@@ -40,6 +40,11 @@ test('Q: "Do they stay there?" From the lesson to the last ten seconds of the re
   assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
 });
 
+test('a phone on its side, 328 px high, keeps one step at a time: the list put how to hold the weight 52 px under its edge', () => {
+  const code = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(code, /const list = !lowPhone\(\) && /);
+  assert.match(code, /lowPhone = \(\) => .*landscape.*max-height: 420px.*pointer: coarse/);
+});
 test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
   assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);
 });
