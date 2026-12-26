@@ -1,5 +1,11 @@
 [
   {
+    "sha": "84fc587",
+    "at": "2026-12-26T20:19:54.589Z",
+    "run": "52002923509",
+    "note": "Say how the weights come down, and that hurting stops the set; Take the release's workout pictures before the release too; Record that the ride page reads the same as before; +2 more. Look at screens: lift-set, lift-rest, lift-feedback, lift-next, lift-bar."
+  },
+  {
     "sha": "fd1504e",
     "at": "2026-12-26T19:49:15.641Z",
     "run": "51999344506",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T02:02:46.059Z",
     "run": "51705877433",
     "note": "Give the workout a wide layout for a phone on its side; Make the lift animations move like a real body and gear; Let \"Go\" lead a set, and give the TV the coach's words; +4 more. Look at screens: lift-today, lift-today (night), lift-body, lift-body (night), lift-set, lift-set (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night), lift-done, lift-done (night), lift-watch, lift-watch (night), apps, apps (night)."
-  },
-  {
-    "sha": "c0d6b34",
-    "at": "2026-12-25T01:08:32.567Z",
-    "run": "51699005379",
-    "note": "Add the lift coach that keeps you to a clock; Stop drawing the plan strip in replayed rides. Look at screens: strength, lift-today, lift-ready, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-last, lift-done, lift-watch."
   }
 ]
