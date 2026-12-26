@@ -10,7 +10,7 @@ import { copyWith, loadRules } from '../../tools/season/rules.js';
 const seasons = kept();
 const judged = async (dir) => { const R = await loadRules(dir); return fairness(seasons.map((k) => read(R, k))); };
 const says = (name, v, most) => assert.ok(v <= most, `${name}: ${Math.round(100 * v)} in 100, at most ${Math.round(100 * most)}. See: node tools/season/fair.mjs`);
-/** The most of each mistake that may pass. A better rule lowers them; nothing raises them but a reason in ADR 0100. */
+/** The most of each mistake that may pass. A better rule lowers them; nothing raises them but a reason in ADR 0104. */
 const MOST = { wrongStalled: 0.1, wrongOffTrack: 0.05, wrongEnd: 0.05, praisedIdle: 0, flatOnTrackAt6: 0.35 };
 /** And the least of what it must still catch, so it can't get kind by never saying it. */
 const LEAST = { stopsCaught: 0.95, stopsSeen: 0.9, flatCaught: 0.7 };

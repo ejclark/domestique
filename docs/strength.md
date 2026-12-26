@@ -67,7 +67,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   in. Until Dec 25 it asked for energy, 1 to 5: those answers stay, on their own bars. Pictures: `tools/finish/shoot.mjs`.
 - **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): first the lifts beaten against last time (`beaten.js`), then
   workouts done of those due so far (`LINE`), then one line that says on track, not on track, on hold, or too soon to tell; each main lift against its first
-  time (`lift-trend.js`), tape typed in, how hard each workout was, and hard sets for chest and arms over seven days. ADR 0100 has the rules, and
+  time (`lift-trend.js`), tape typed in, how hard each workout was, and hard sets for chest and arms over seven days. ADR 0104 has the rules, and
   `tools/season/fair.mjs` how often they are wrong on made-up lifters. A workout
   can only be missed after the lifter's first one. Adding a reading has the sheet to itself (`#measure`).
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line

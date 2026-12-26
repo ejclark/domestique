@@ -56,7 +56,7 @@ own check: one entry in `src/ride-checks.js` (ADR 0058), and the ride asks him a
 `npm run e2e` (headless Chrome, ~30 s; in the gate, ADR 0049): first run, demo ride, intervals.icu connect in mock
 mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never a real key), diagnostics. Settings →
 Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`docs/e2e.md`).
-- Prefer headless runs. Close any shared browser window when done (never hold
+- In a cloud job never start a browser from a shell: GitHub runs it, `node tools/look/ask.mjs` (`docs/look.md`, ADR 0103). Close any shared browser window when done (never hold
   one idle), and always leave one free for the owner's sign-ins.
 
 ## Push rule (work on a branch; main takes pull requests that pass `test`)

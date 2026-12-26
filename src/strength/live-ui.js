@@ -12,7 +12,7 @@ import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
 import { benchSvg } from './bench-set.js';
-import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
+import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
@@ -346,11 +346,12 @@ const TURN_MS = 6000;
 /** As much as is read in one look. */
 const ONE_LINE = 58;
 
-/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. @returns {string[]} */
-export function setupLines(from, next) {
-  if (liftChange(from, next) === 'Same lift') return [];
+/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. dials: the dumbbells were turned to a new weight (words.js turned), so a look at the plates comes last. @returns {string[]} */
+export function setupLines(from, next, dials = false) {
+  const last = dials ? [LOCK_LINE] : [];
+  if (liftChange(from, next) === 'Same lift') return last;
   const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
-  return hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean);
+  return [...(hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean)), ...last];
 }
 
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -362,13 +363,14 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
 /**
  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
- *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
+ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
  *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
  * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
  */
-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [] }) {
+export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '' }) {
   const c = named ? 'coach, ' : '';
+  if (down) return { say: down.replace(/\.$/, ''), hint: '' };
   if (wait) return { say: wait, hint: '' };
   const all = /all\?$/.test(asked);
   const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“${named ? 'Coach, yes' : 'Yes'}” or “${c}I got ${fewer(reps)}”` : `“${named ? 'Coach, ten' : 'Ten'}”`) : null;

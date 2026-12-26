@@ -24,16 +24,16 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 181]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 183]
 - A default says it's a guess, how to fix it; who set a value is kept; records need an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177]
+- Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
+- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -767,7 +767,17 @@ mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is meas
 windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
 Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.
 
-## 181. A verdict nobody had counted (Dec 26, Your progress)
+## 181. The release was photographed, except the part it changed (Dec 26, the lifting screens go live)
+The pictures of a workout, taken after every release, had stopped working when the new screens and the question about usual weights came in; the note
+said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
+rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).
+
+## 182. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
+The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
+three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
+nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
+
+## 183. A verdict nobody had counted (Dec 26, Your progress)
 The page's rules read well and every test passed: more weight is up, four times without a gain is a stall, one stall is "not on track". On made-up seasons it told 62 in 100
 who got stronger that they had stalled. Ten lifts judged every week for nine weeks is 90 chances to be wrong. Rule: before a screen judges somebody, run the rule over people
 whose truth is known and count both mistakes, the harsh one and the kind one; keep the count in the tests.
