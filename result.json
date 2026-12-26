@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html?day=easy",
+  "--size",
+  "1512x860"
+ ],
+ "code": 0,
+ "seconds": 7
+}
