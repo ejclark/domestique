@@ -1,0 +1,685 @@
+diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
+index fb6c20c6..4b4d8aad 100644
+--- a/src/lifter3d/live.js
++++ b/src/lifter3d/live.js
+@@ -82,7 +82,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
+     const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
+     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
+-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
++    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }) };
+     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+   };
+   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
+diff --git a/src/strength/in3d.js b/src/strength/in3d.js
+index 24999d72..321d3182 100644
+--- a/src/strength/in3d.js
++++ b/src/strength/in3d.js
+@@ -156,12 +156,23 @@ export function paint(host, want, by, { mirrored = false } = {}) {
+     place(canvas, over, all);
+     shot = { width: Math.round(w * all), height: Math.round(h), room };
+     live.draw(want, { ...shot, by, mirrored });
++    breathe(host, live.at()?.breath, by);
+     return true;
+   } catch (e) {
+     stop(e);
+     return false;
+   }
+ }
++/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
++const FOLLOW = 0.35;
++let air = 1, told = '';
++/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
++function breathe(host, to, by) {
++  if (to == null) return;
++  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
++  const now = air.toFixed(2);
++  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
++}
+ /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
+ export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+ /** Can this lift be drawn right now? */
+diff --git a/src/strength/lesson3d.js b/src/strength/lesson3d.js
+index 520ae51a..2a3ae5d4 100644
+--- a/src/strength/lesson3d.js
++++ b/src/strength/lesson3d.js
+@@ -3,7 +3,7 @@
+  * While he is there the camera goes round to each step (../lifter3d/tour.js, handed over by in3d.js, so a page without 3D loads none of it). If he goes in
+  * the middle of it, svg(t) is the flat figure at the same moment of the rep.
+  *
+- *   film3d(ex, o) -> a film with steps: the words of each step, solid(t): what in3d.js paint draws; or null: use film.js
++ *   film3d(ex, o) -> a film with steps: the words of each step it shows, all: of each it could, solid(t): what in3d.js paint draws; or null: use film.js
+  */
+ import { lessonOf } from './in3d.js';
+ import { repSec } from './count.js';
+@@ -23,17 +23,18 @@ export function film3d(ex, { level = 1, hidden = false, room = Infinity, from =
+   if (hidden || level > (same ? 1 : 2)) return null;
+   const left = room - (from ? OVER_SEC : 0);
+   const tour = ask(ex, { room: left - REPS_AFTER_SEC, brief: same ? 0 : left, one: same || level === 2 });
+-  return tour && filmed(ex, tour, from ? OVER_SEC : 0);
++  const all = tour && ask(ex, {})?.steps; // a short rest shows the one that matters most; the list beside him has them all
++  return tour && filmed(ex, tour, from ? OVER_SEC : 0, all ?? tour.steps);
+ }
+ 
+-function filmed(ex, tour, over) {
++function filmed(ex, tour, over, all) {
+   const move = moveFor(ex), sec = over + tour.sec;
+   const at = (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : tour.at(Math.max(0, t - over)).k);
+   return {
+-    ex, sec, rep: repSec(ex), steps: tour.steps, at,
++    ex, sec, rep: repSec(ex), steps: tour.steps, all, at,
+     ...(over && { over: (t) => t < over }),
+     step: (t) => (t < over || t >= sec ? -1 : tour.at(t - over).step),
+-    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over),
++    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over, all),
+     solid: (t) => { if (t >= sec) return { sec: t - sec }; const m = tour.at(Math.max(0, t - over)); return { k: m.k, back: m.back, look: m }; },
+     svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
+   };
+diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
+index b848727a..6be48f9e 100644
+--- a/src/strength/live-ui.js
++++ b/src/strength/live-ui.js
+@@ -276,9 +276,10 @@ export function drawTank(host, step) {
+ /** The rest left, as a line that gets shorter. */
+ export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
+ 
+-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
+-export function drawSteps(host, says, on = -1) {
++/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] */
++export function drawSteps(host, says, on = -1, list = false) {
+   host.hidden = !says.length;
++  host.dataset.list = String(list);
+   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+ }
+@@ -321,13 +322,13 @@ function handled(pic, step, kit, from) {
+   return pic;
+ }
+ 
+-/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. How to hold it is the foot line's (restFoot). */
+-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '' }) {
++/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
++export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
+   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
+   const change = liftChange(from, step);
+   const gear = gearStep(from, step, kit);
+   const { reps, load, tempo } = targetParts(step);
+-  show(words, `${over}|${last}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
++  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+     const none = step.load === 'body';
+     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
+     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
+@@ -335,7 +336,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
+       ...was,
+       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
+       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+-      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
++      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+     ];
+   });
+ }
+@@ -362,12 +363,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
+ /**
+  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
+  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
+- *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
++ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], list?: boolean}} o ms: since the rest began; voice: the microphone
+  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
+- *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
+- * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
++ *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
++ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+  */
+-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [] }) {
++export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], list = false }) {
+   const c = named ? 'coach, ' : '';
+   if (wait) return { say: wait, hint: '' };
+   const all = /all\?$/.test(asked);
+@@ -376,9 +377,10 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
+   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
+   if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
+   if (back) return { say: back, hint: '' };
+-  if (step) return { say: step, hint: '', cue: true };
++  if (step) return list ? { say: '', hint: '', list: true } : { say: step, hint: '', cue: true };
+   if (soon && !gate) return { say: '', hint: '' };
+   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
++  if (list) return { say: '', hint: '', list: true };
+   if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
+   if (theirs) return theirs;
+   if (answer) return { say: answer, hint: '' };
+diff --git a/src/strength/main.js b/src/strength/main.js
+index 9d6785fc..18c9a586 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -29,7 +29,7 @@ import { Lessons } from './lesson/live.js';
+ import { speechMs } from '../director.js';
+ import { film3d } from './lesson3d.js';
+ import { handsFree, canSay, LIST_MS } from './hands-free.js';
+-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
++import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, cueFor, stillsOf, figureNow } from './teach.js';
+ import { moveFor } from './technique.js';
+ import { holdLine } from './hold-line.js';
+ import { summarize, sessionLifts, plannedLifts } from './summary.js';
+@@ -858,9 +858,11 @@ function draw() {
+   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
+   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
+   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
++  const list = v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
+   $('steps').dataset.tone = one?.tone ?? '';
+   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
+-  drawSteps($('steps'), steps, one ? 0 : film && lesson ? litNow(lift.ex) : -1); // a lesson's line is up from its first word
++  const lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
++  if (!list.length) drawSteps($('steps'), steps, lit); // the list waits for what the foot line has to say (footNow)
+   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
+   $('shown').textContent = counted ? `Rep ${counted}` : '';
+   $('shown').hidden = !counted;
+@@ -962,15 +964,16 @@ function draw() {
+     if (held) $('label').textContent = ''; // the word in the clock's place says it
+     drawRest($('rest-line'), v);
+     $('why-rest').textContent = ask ? '' : vm.why;
+-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
++    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: list.length ? setupLines(v.step, v.next) : [] });
+     $('wait').textContent = b ? waitLine(b) : '';
+     $('wait').hidden = !$('wait').textContent;
+     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
+     $('talk').hidden = !said;
+     $('talk-said').textContent = said;
+     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
+-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
++    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: list.length > 0, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
+     says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
++    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), Boolean(says.list && !into));
+     if (into) drawCount(into, false, { say: says.say || says.hint });
+     drawFoot($('foot'), into ? { say: '', hint: '' } : says);
+     asks = Boolean(says.asks);
+@@ -1023,7 +1026,7 @@ function draw() {
+ /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
+ const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
+ /** The line at the foot of a rest (live-ui.js restFoot), from everything that could stand there. */
+-function footNow(v, { b, ask, said, now, step }) {
++function footNow(v, { b, ask, said, now, step, list }) {
+   if (said !== run.said?.text) run.said = { text: said, at: now };
+   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
+   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
+@@ -1032,7 +1035,7 @@ function footNow(v, { b, ask, said, now, step }) {
+     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
+     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
+     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
+-    answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
++    answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next), list,
+   });
+ }
+ /** How long the question about a guessed weight has a rest to itself, ms. */
+diff --git a/src/strength/moves/band-pull-apart.js b/src/strength/moves/band-pull-apart.js
+index fa13a51a..8d038d16 100644
+--- a/src/strength/moves/band-pull-apart.js
++++ b/src/strength/moves/band-pull-apart.js
+@@ -54,7 +54,7 @@ export default {
+   setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width. Arms almost straight, elbows soft.',
+   depth: 'arms out in a T, the band touching your chest',
+   up: 'until the band comes to your chest, arms almost straight, elbows soft; squeeze your back.',
+-  down: 'let your arms come back in front, slowly, the band still a little tight.',
++  down: 'let your arms come back in front, slowly, the band still a little tight. Stand tall, ribs down.',
+   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
+   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
+   tooHeavy: 'the shoulders shrug or the elbows bend more than a little: hands wider on the tube.',
+diff --git a/src/strength/moves/close-press.js b/src/strength/moves/close-press.js
+index b2808e27..1a0a2f3a 100644
+--- a/src/strength/moves/close-press.js
++++ b/src/strength/moves/close-press.js
+@@ -56,7 +56,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s to your lower chest, elbows close to your ribs.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
+       extra: lime(triceps),
+diff --git a/src/strength/moves/curl.js b/src/strength/moves/curl.js
+index 209d6cd2..0c3bab30 100644
+--- a/src/strength/moves/curl.js
++++ b/src/strength/moves/curl.js
+@@ -28,7 +28,7 @@ export default {
+   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
+   setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
+   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
+-  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
++  up: 'curl both arms until the dumbbells are near your shoulders. Elbows at your sides, wrists straight, body still.',
+   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
+   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
+   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
+diff --git a/src/strength/moves/db-hip-thrust.js b/src/strength/moves/db-hip-thrust.js
+index f73ead9e..569cb984 100644
+--- a/src/strength/moves/db-hip-thrust.js
++++ b/src/strength/moves/db-hip-thrust.js
+@@ -50,7 +50,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Hands on the plates at each end, not the dials.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',
+diff --git a/src/strength/moves/ez-floor-press.js b/src/strength/moves/ez-floor-press.js
+index 7aabf756..65c5a639 100644
+--- a/src/strength/moves/ez-floor-press.js
++++ b/src/strength/moves/ez-floor-press.js
+@@ -55,7 +55,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
++      say: 'Arms straight, bar over your shoulders, feet flat. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [94, 44] }, { word: 'Feet\nflat', part: 'foot', at: [6, 106] }],
+       behind: () => grip(),
+       arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],
+diff --git a/src/strength/moves/ez-hip-thrust.js b/src/strength/moves/ez-hip-thrust.js
+index 3866e2fe..6778ee00 100644
+--- a/src/strength/moves/ez-hip-thrust.js
++++ b/src/strength/moves/ez-hip-thrust.js
+@@ -89,7 +89,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'After dumbbell hip thrusts feel easy. Rest the bar\'s middle on a thick hip pad.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Shins upright, chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, bar onto your thighs, then to the floor beside you.',
+diff --git a/src/strength/moves/ez-row.js b/src/strength/moves/ez-row.js
+index 20c06961..b5a7c668 100644
+--- a/src/strength/moves/ez-row.js
++++ b/src/strength/moves/ez-row.js
+@@ -31,7 +31,7 @@ export default {
+   setup: 'Later lift: start with the chest-supported row instead. Clips on. Outer bends, palms down. Bend your knees to lift it.',
+   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
+   up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
+-  down: 'arms get long again, bar at the knees, back still flat.',
++  down: 'arms get long again, bar close, at the knees, back still flat.',
+   finish: 'Stand tall, step to the bench end, bend your knees and set the bar on the pad. Back tired? Do the chest-supported row.',
+   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, or one pair lighter', parts: ['hips'] },
+   tooHeavy: 'the torso swings up to lift it: take off the 5s, 40 lb total.',
+diff --git a/src/strength/moves/face-pull.js b/src/strength/moves/face-pull.js
+index 46f953e9..54bdf38f 100644
+--- a/src/strength/moves/face-pull.js
++++ b/src/strength/moves/face-pull.js
+@@ -35,7 +35,7 @@ export default {
+   setup: 'Needs a door anchor strap (not in your kit yet). For now: band round a sturdy post about face height, never a door handle.',
+   depth: 'hands beside your ears, above your elbows',
+   up: 'pull toward your face and apart; turn your thumbs back as you pull. Hands end beside your ears, above your elbows.',
+-  down: 'let your arms go straight toward the post, slowly, band still a little tight.',
++  down: 'let your arms go straight toward the post, slowly, standing tall, no arching back, band still a little tight.',
+   // r7: one claim: with no anchor the plan swaps in the rear-delt fly (library alt), so the card says the same
+   finish: 'After the last rep, step toward the post until the band goes slack, then lift it off. No post? Do the rear-delt fly.',
+   mistake: { fault: 'Elbows drop into a row', fix: 'elbows high, hands up by your ears', parts: ['elbow'] },
+diff --git a/src/strength/moves/floor-press.js b/src/strength/moves/floor-press.js
+index 4427eee2..ace33fe0 100644
+--- a/src/strength/moves/floor-press.js
++++ b/src/strength/moves/floor-press.js
+@@ -60,7 +60,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s, elbows about 45° from your body.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
+       arrows: [{ a: [152, 100], b: [152, 146], label: 'down\n2 s', at: [160, 116] }],
+     },
+diff --git a/src/strength/moves/goblet-squat.js b/src/strength/moves/goblet-squat.js
+index 52b7b932..b4432e08 100644
+--- a/src/strength/moves/goblet-squat.js
++++ b/src/strength/moves/goblet-squat.js
+@@ -49,7 +49,7 @@ export default {
+       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
+       frames: [
+         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
+-        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
++        { pose: start, say: 'Squat down to pick it up by the handle, stand tall. Big breath, brace', behind: () => ghostPose(floorPick) },
+       ],
+     },
+     start: {
+diff --git a/src/strength/moves/ohp.js b/src/strength/moves/ohp.js
+index 6bc59167..5e83663c 100644
+--- a/src/strength/moves/ohp.js
++++ b/src/strength/moves/ohp.js
+@@ -35,7 +35,7 @@ export default {
+   depth: 'arms straight, the dumbbells over your shoulders',
+   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
+   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
+-  finish: 'Lower the dumbbells to your shoulders, then down to your sides. Never drop them from overhead.',
++  finish: 'Lower the dumbbells to your shoulders, then to your sides, knees soft. Never drop them from overhead.',
+   mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
+   supports: [],
+   sources: [],
+diff --git a/src/strength/moves/rear-delt-fly.js b/src/strength/moves/rear-delt-fly.js
+index 4982fcb3..a9fd8c04 100644
+--- a/src/strength/moves/rear-delt-fly.js
++++ b/src/strength/moves/rear-delt-fly.js
+@@ -51,7 +51,7 @@ export default {
+   muscles: ['rear-delts'],
+   tempo: { down: 2, up: 1 },
+   // r7: name the dumbbell (riders didn't know which)
+-  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down; lift one, then the other.',
++  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down, head clear; lift one, then the other.',
+   depth: 'arms out wide, hands about level with your back',
+   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
+   down: 'lower slowly until the dumbbells hang under your shoulders again.',
+diff --git a/src/strength/moves/row.js b/src/strength/moves/row.js
+index 16c09537..e71b76d9 100644
+--- a/src/strength/moves/row.js
++++ b/src/strength/moves/row.js
+@@ -55,7 +55,7 @@ export default {
+   bench: 'Bench flat.',
+   sides: ['right arm', 'left arm'],
+   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
+-  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs',
++  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs, shoulder away from your ear',
+   up: 'pull your elbow to your back pocket, close to your side; the dumbbell ends beside your lowest ribs.',
+   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
+   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
+diff --git a/src/strength/moves/split-squat.js b/src/strength/moves/split-squat.js
+index c6ef310a..1c03e1b5 100644
+--- a/src/strength/moves/split-squat.js
++++ b/src/strength/moves/split-squat.js
+@@ -49,10 +49,10 @@ export default {
+   muscles: ['quads', 'glutes'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Right foot stays back, heel up, a dumbbell hanging at each side. Feet hip-width, like two tracks.',
+-  depth: 'back knee just above the floor',
++  depth: 'back knee just above the floor. Front knee can go forward, heel down',
+   up: 'push the floor away through the front heel. Your feet stay where they are.',
+   perSide: 'Right foot back for all reps, then switch: left foot back.',
+-  finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together.',
++  finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together; knees bent, back flat to set them down.',
+   tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
+   mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
+   supports: [],
+diff --git a/src/strength/teach.js b/src/strength/teach.js
+index fdd26923..6d6bf312 100644
+--- a/src/strength/teach.js
++++ b/src/strength/teach.js
+@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
+ import { teachingFor } from './teaching/index.js';
+ import { figureAt } from './count.js';
+ import { EXERCISES } from './library.js';
++import { isSetup } from './card.js';
+ import { moveFor } from './technique.js';
+ 
+ const DAY_MS = 86400000;
+@@ -52,6 +53,21 @@ export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
+ /** Which of those is being shown, for the film's step (film.js); -1: none of them. */
+ export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
+ 
++/**
++ * The three short steps as a list to read before a lift, all of them at once. Where the camera has a lesson of its own (../lifter3d/tour.js) its
++ * steps are the ones shown on him, so they are on the list in its words; it has two at most, and the third is the one that matters most of those
++ * it leaves out, the breath only when nothing else is left. Set up first, the rest after.
++ * @param {string} ex @param {string[]|null} [shown] every step the camera's lesson can show @returns {string[]}
++ */
++export function threeOf(ex, shown = null) {
++  if (!shown) return stepsOf(ex);
++  const t = teachingFor(ex);
++  const left = (t?.taught ?? []).filter((s) => !shown.includes(s.say));
++  const third = left.find((s) => s.say === t.first.say) ?? left.find((s) => s.role !== 'breath') ?? left[0];
++  if (!third || shown.length >= 3) return shown.slice(0, 3);
++  return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
++}
++
+ /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
+ function daysOf(ex, sessions) {
+   const days = new Map();
+diff --git a/src/strength/teaching/arms.js b/src/strength/teaching/arms.js
+index 2a5dfa78..79dcf96e 100644
+--- a/src/strength/teaching/arms.js
++++ b/src/strength/teaching/arms.js
+@@ -108,7 +108,7 @@ export const lifts = {
+     },
+     also: { at: 'setup', say: 'Press up past your face', src: ['common'] },
+     first: 'avoid',
+-    more: 'If your back arches off the pad, go lighter or lower it less.',
++    more: 'Keep the dumbbell behind your head, clear of your neck. If your back arches off the pad, go lighter or lower it less.',
+     moreSrc: ['hk-triceps', 'common'],
+     differ: 'ACE stops at about a right angle at the elbow; Wong lowers until the weight nearly touches the base of the head. We stop at the right angle, which keeps it clear of the neck.',
+   },
+diff --git a/src/strength/teaching/hinges.js b/src/strength/teaching/hinges.js
+index a02b8f77..daa85121 100644
+--- a/src/strength/teaching/hinges.js
++++ b/src/strength/teaching/hinges.js
+@@ -46,7 +46,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Weights slide up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights somewhere between your knees and the middle of your shins. If you can\'t tell whether your back stays flat, film one set from the side.',
++    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights between your knees and mid-shin. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['ace-rdl', 'nasm-db-rdl', 'common'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM hangs the dumbbells at the sides; we follow ACE and slide them down the thighs, close to the body.',
+   },
+@@ -57,7 +57,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Bar slides up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, as the bar passes your knees.',
++    more: 'Take the bar off the bench with your knees bent, and put it back the same way. Feet hip-width; to see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-rdl', 'nasm-bar-rdl'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM stops just short of standing tall; we stand tall, as ACE does.',
+   },
+@@ -69,7 +69,7 @@ export const lifts = {
+       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
+     },
+     first: 'avoid',
+-    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
++    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
+     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
+   },
+diff --git a/src/strength/teaching/presses.js b/src/strength/teaching/presses.js
+index d4a99d06..0cc6144b 100644
+--- a/src/strength/teaching/presses.js
++++ b/src/strength/teaching/presses.js
+@@ -37,7 +37,7 @@ export const lifts = {
+     },
+     also: { at: 'setup-2' },
+     first: 'avoid',
+-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
++    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
+     moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
+     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
+   },
+diff --git a/src/strength/week-view.js b/src/strength/week-view.js
+index 70cfcfe8..3a050e5e 100644
+--- a/src/strength/week-view.js
++++ b/src/strength/week-view.js
+@@ -77,7 +77,7 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
+     calendar: cal,
+     outside: 'Extras, not in the plan',
+     extras: extras.map((x) => ({ kind: 'extra', id: x.id, on: x.on, when: about[x.id][0], name: DAYS[x.id].name, line: about[x.id][1], ex: DAYS[x.id].items[x.id === EASY ? 1 : 0].ex, minutes: `${x.minutes} min`, act: actOf(x) })),
+-    rule: cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`,
++    rule: `${cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`} Hard rides on the days between.`,
+     change: `${swapIn === 1 ? 'Next week' : `In ${swapIn} weeks`} a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.`,
+   };
+ }
+diff --git a/strength-set.css b/strength-set.css
+index cd6e21c7..c24dd3a5 100644
+--- a/strength-set.css
++++ b/strength-set.css
+@@ -50,6 +50,12 @@
+ #live[data-screen="set"][data-side="2"] .st-demo-fig { scale: -1 1; }
+ #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; } /* over: the figure steps back */
+ 
++/* The floor in 3D is a room that fades out, so the line the flat figure stands on is drawn here: lifter over it, words under it, and nothing between them. It draws in as he breathes out
++   and widens as he breathes in (in3d.js --breath); a picture that stands still has it whole */
++.st-stage:has(> .st-demo-fig > .st-3d)::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--floor, 100%); height: 2px; background: linear-gradient(to right, transparent, var(--muted) 16%, var(--muted) 84%, transparent); translate: -50% 0; scale: calc(0.72 + 0.28 * var(--breath, 1)) 1; transition: width 0.35s; pointer-events: none; }
++@media (orientation: landscape), (min-width: 600px) { #live[data-screen="set"]:not([data-buttons="true"], [data-options="true"]) > .st-stage { --floor: 126%; } } /* nothing stands beside it in a set */
++@media (prefers-reduced-motion: reduce) { .st-stage::after { scale: none !important; } }
++
+ /* The buttons of a set: two, and the one that ends it is lit once the reps are done. The rest is folded behind Options */
+ #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
+ .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
+diff --git a/strength-wide.css b/strength-wide.css
+index a63f6665..50f8917a 100644
+--- a/strength-wide.css
++++ b/strength-wide.css
+@@ -49,6 +49,9 @@
+   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
+   #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
+   #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
++  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"] { grid-column: 1 / -1; }
++  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] { grid-column: 2; flex-direction: column; align-items: flex-start; gap: 0; justify-self: center; } /* the buttons stand on both sides of it */
++  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] li { font-size: 12.5px; line-height: 13.3px; }
+   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
+   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+   #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
+@@ -118,6 +121,8 @@
+   #live[data-screen="rest"] .st-rest-line { height: 9px; }
+   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
+   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
++  .st-lift .st-steps-3[data-list="true"] li { font-size: 15px; }
++  #live[data-screen="rest"] .st-hold { margin-top: 3px; font-size: 13px; }
+   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
+   #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
+   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-lift-ctl, .st-loads) button { min-height: 44px; font-size: 13px; }
+diff --git a/strength.css b/strength.css
+index 417bed01..82db9d20 100644
+--- a/strength.css
++++ b/strength.css
+@@ -83,11 +83,17 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
+ .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1.15; border: 2px solid var(--mark-cyan); }
+ .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
+-/* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
++/* The lift's three short points. Before the first lift only the one the figure is showing is on screen (film.js step); in the rest before a lift all three are, at its foot */
+ .st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
+ .st-steps-3[hidden], .st-shown[hidden] { display: none; }
+ .st-steps-3 li { grid-area: 1 / 1; color: var(--mark-cyan); font: 700 23px/1.15 var(--font-text); text-wrap: balance; transition: opacity 0.3s 0.15s; }
+ .st-steps-3 li:not([data-on="true"]) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; } /* gone before the next one comes: never two lines in one place */
++/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
++   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
++.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
++.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
++.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
++.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
+ .st-shown { grid-area: said; align-self: end; margin: 0; color: var(--muted); font: 600 22px/1.2 var(--font-num); font-variant-numeric: tabular-nums; } /* the figure's reps, not theirs: small and quiet, away from the clock */
+ .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+ .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
+@@ -119,7 +125,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   /* the microphone works: the buttons a touch brings lie over the line, under the lifter, and move nothing. What is asked or picked has room of its own, and the lifter stands above it, whole */
+   .st-lift #live[data-screen="rest"][data-hands="free"]:not([data-options="true"], :has(.st-offer), :has(> :is(#load-pick, .st-ask):not([hidden]))) > #rest-ctl { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0; background: var(--bg); }
+   #live[data-screen="rest"][data-buttons="false"] > :is(#rest-ctl, .st-lift-ctl, #load-pick:not(:has(.st-offer))), #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
+-  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
++  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) > :is(.st-foot, .st-steps-3), #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
+   #live[data-screen="rest"] .st-next-target > .st-cell ~ .st-cell { align-self: flex-end; }
+   .st-lift #live[data-screen="rest"] .st-load:only-child { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-height: 52px; }
+   #live[data-screen="rest"] .st-load:only-child .st-aim { margin: 0 5px; }
+@@ -130,6 +136,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
+   #live .st-foot > b + span { margin: 0; }
+   #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
++  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; }
++  .st-lift .st-steps-3[data-list="true"] li { font-size: 15.5px; line-height: 18px; }
+ }
+ /* In a rest: the clock, what is next, and that lift moving */
+ #live[data-screen="rest"] > .st-label { grid-area: label; }
+@@ -165,7 +173,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ 
+ .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
+ /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */
+-#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3, #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3:not([data-list="true"]), #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ #live[data-options="false"] > .st-lift-ctl, #live[data-screen="rest"][data-options="true"] > #load-pick:not(:has(.st-offer)) { display: none; } /* what is unfolded needs the room */
+ /* The microphone works: no buttons, and the figure has their room. Touched, they come back over it; nothing moves (hands-free.js) */
+ #live :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish, #load-pick) { transition: opacity 0.25s; }
+@@ -189,6 +197,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ .st-target .st-word { grid-column: 1 / -1; font-size: 26px; line-height: 1.1; }
+ .st-target .st-none { font-size: clamp(34px, 10vw, 44px); line-height: 0.98; }
+ .st-grip { margin: 6px 0 0; color: var(--strong); font: 700 17px/1.3 var(--font-text); }
++.st-hold { display: block; margin: 8px 0 0; color: var(--text); font: 600 16px/1.25 var(--font-text); text-wrap: balance; } /* how to hold what is next, under its weight */
+ .st-grip:empty { display: none; }
+ .st-grip .st-line { display: block; }
+ .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
+diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
+new file mode 100644
+index 00000000..ca4ff631
+--- /dev/null
++++ b/test/acceptance/lift-came-back.test.js
+@@ -0,0 +1,65 @@
++/**
++ * What went missing when the lifting screens were joined (Dec 25) and nobody said so: brought back, and held here so that the next join can't drop it
++ * without a red test. The three short steps before a lift went twice in one day; a comment beside them did not save them.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { EXERCISES } from '../../src/strength/library.js';
++import { stepsOf, threeOf } from '../../src/strength/teach.js';
++import { teachingFor } from '../../src/strength/teaching/index.js';
++import { restFoot } from '../../src/strength/live-ui.js';
++import { techView } from '../../src/strength/render.js';
++import { weekScreen } from '../../src/strength/week-view.js';
++import { DAYS, SPLITS } from '../../src/strength/program.js';
++import { TOURS } from '../../src/lifter3d/tour.js';
++
++const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
++
++test('Q: "What are the three things to do on this lift?" Three short steps, all up at once, on every lift, with the camera\'s own among them', () => {
++  for (const ex of Object.keys(EXERCISES)) {
++    const shown = TOURS[ex]?.stops.map((s) => s.step) ?? null;
++    const three = threeOf(ex, shown);
++    assert.equal(new Set(three).size, 3, `${ex}: ${three.join(' / ')}`);
++    if (shown) assert.deepEqual(shown.filter((s) => !three.includes(s)), [], `${ex}: a step the camera shows is on the list, so it can light up`);
++    else assert.deepEqual(three, stepsOf(ex));
++  }
++  assert.deepEqual(threeOf('triceps', TOURS.triceps.stops.map((s) => s.step)).at(-1), 'Weight stays off your head', 'the safety step is never the one left out');
++  assert.deepEqual(threeOf('db-bench', TOURS['db-bench'].stops.map((s) => s.step)), ['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders'], 'in the order they are done');
++});
++
++test('Q: "Do they stay there?" From the lesson to the last second of the rest; a question about the last set borrows the place, and gives it back', () => {
++  const rest = (o) => restFoot({ ms: 30000, voice: true, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.equal(rest({}).list, true);
++  assert.equal(rest({ step: 'Elbows halfway out' }).list, true, 'the one the figure shows is lit on the list, not said beside it');
++  assert.equal(rest({ ms: 3000, question: 'How many were left?' }).list, undefined);
++  assert.equal(rest({ ms: 13000, question: 'How many were left?' }).list, true);
++  assert.equal(restFoot({ ms: 30000, setup: ['Palms face your feet.'] }).say, 'Palms face your feet.', 'no list: the line says how to hold it, as before');
++  const all = css('strength');
++  assert.match(all, /\.st-steps-3\[data-list="true"\] li \{[^}]*opacity: 1; visibility: visible/, 'none of the three is hidden');
++  assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
++});
++
++test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
++  assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);
++});
++
++test('Q: "Where do my hard rides go?" The week screen says so, with a calendar and without one', () => {
++  const o = { sessions: [], now: Date.UTC(2026, 11, 26), planned: null, swapIn: 3, extras: [], workoutOf: (id) => DAYS[id], minutesOf: () => 30 };
++  const week = SPLITS[4].days.map((id, k) => ({ id, name: DAYS[id].name, today: k === 0, done: false }));
++  assert.match(weekScreen({ ...o, week, cells: [] }).rule, /Hard rides on the days between\.$/);
++});
++
++/** Said on the drawings until Dec 25 and nowhere else; read one by one, and the ones about safety or form put back in words. */
++const NOTES = {
++  triceps: /behind your head, clear of your neck/,
++  rdl: /back stays flat, film one set from the side, phone at hip height/, 'ez-rdl': /back stays flat, film one set from the side, phone at hip height/, 'sl-rdl': /back stays flat, film one set from the side, phone at hip height/,
++  'db-bench': /Head and hips stay on the bench/, 'floor-press': /feet flat/, 'ez-floor-press': /feet flat/, 'close-press': /feet flat/,
++  'db-hip-thrust': /Chin tucked, eyes forward/, 'ez-hip-thrust': /Shins upright, chin tucked, eyes forward/,
++  'goblet-squat': /Big breath, brace/, 'split-squat': /Front knee can go forward, heel down[^]*knees bent, back flat to set them down/,
++  'ez-row': /bar close/, row: /shoulder away from your ear/, 'face-pull': /no arching back/, 'band-pull-apart': /ribs down/, 'rear-delt-fly': /head clear/,
++  curl: /wrists straight/, ohp: /knees soft/,
++};
++test('Q: "How do I keep this one safe?" The notes that were only on the drawings are in the words now', () => {
++  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
++});
+diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
+index ff4cc940..44df0e38 100644
+--- a/test/acceptance/rest-screen.test.js
++++ b/test/acceptance/rest-screen.test.js
+@@ -66,6 +66,9 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
+   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
+   assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
++  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
++  assert.equal(text('foot'), '', 'and they have the foot of the screen to themselves');
++  assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
+   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
+   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
+ });

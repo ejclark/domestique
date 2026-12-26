@@ -1,0 +1,36 @@
+# For a moment only: walks and pictures of a change that is on no branch yet (look/change.patch), so it can be read before anyone pushes it. Goes again with the next push.
+name: look
+on:
+  pull_request:
+    paths: ['look/**']
+permissions:
+  contents: read
+concurrency:
+  group: look-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [critic, pictures, e2e]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look
+        run: |
+          git worktree add -q --detach /tmp/changed origin/main
+          cd /tmp/changed && git apply "$GITHUB_WORKSPACE/look/change.patch"
+          mkdir -p /tmp/out look && cp "$GITHUB_WORKSPACE"/look/*.mjs look/
+          case "${{ matrix.what }}" in
+            critic) node tools/critic/critic.mjs | tee /tmp/out/said.txt; cp -r /tmp/domestique-critic /tmp/out/ ;;
+            pictures) node look/pictures.mjs /tmp/out 2>&1 | tee /tmp/out/said.txt ;;
+            e2e) timeout 900 npm run -s e2e -- --require 2>&1 | cut -c1-900 ; exit 0 ;;
+          esac
+          tar -C /tmp/out -czf /tmp/out.tgz . && ls -la /tmp/out.tgz && echo BEGIN64 && base64 -w 1000 /tmp/out.tgz | sed 's/^/@@/' && echo END64
