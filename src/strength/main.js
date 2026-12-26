@@ -805,6 +805,8 @@ function filmNow(lift, before, v, now) {
 /** The line under the floor in a set. A lift nothing counts gets the words that end it once its reps have had their time (count.js paceOf). */
 function setCaption(c, step, now) {
   const { rep, getIn: first } = paceOf(step);
+  const whose = buddy.view()?.whose;
+  if (whose) return whose;
   return captionFor(c ?? { state: 'off', at: (now - (run.session.setAt ?? now)) / 1000 }, step, {
     done: buddy.hears() ? 'done' : '', setsDone: run.session.log.length, plannedSec: first + step.reps * (step.side ? 2 : 1) * rep,
     overSec: run.counted?.v.state === 'finished' ? (now - run.countedAt) / 1000 : 0,

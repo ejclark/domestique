@@ -387,7 +387,7 @@ export const room = {
     if (same && !twice) return false;
     this.wonderedAt = { t, type, again: twice };
     this.wonder = { cmd, text, t, until: t + UNSAID_MS, line, when: `${this.session.phase}${this.session.i}` };
-    this.reply(line);
+    this.reply(line, { whose: !['pause', 'more'].includes(type) });
     return true;
   },
 

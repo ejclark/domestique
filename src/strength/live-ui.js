@@ -158,7 +158,7 @@ const BESIDE = 24;
 /** The words the seconds stand with, so they are never a lone number, which was read as a rep: "Starts in", after what has to be known by then, if that is short. "Go" stands alone. */
 export function countInWords(v, say = '') {
   if (!isWaiting(v)) return '';
-  return say && say.length <= BESIDE ? `${say.replace(/[.!]$/, '')}, starts in` : 'Starts in';
+  return say && say.length <= BESIDE ? (say.endsWith('?') ? `${say} Starts in` : `${say.replace(/[.!]$/, '')}, starts in`) : 'Starts in';
 }
 
 /** The same count, still to begin, for the last seconds of a rest that run on into it: 0 of its reps, and the seconds the rest has left. */

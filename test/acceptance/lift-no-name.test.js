@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { ASK_LINE } from '../../src/strength/room.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
+import { countInWords } from '../../src/strength/live-ui.js';
 import { heldWord, liveLine, overWord, waitLine } from '../../src/strength/buddy-ui.js';
 
 const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
@@ -386,4 +387,30 @@ test('Q: Claude hears that the set is over, with my count in it. Is the count ke
   await g.say('coach, that one there was a strange old seven of a thing');
   await g.wait(8);
   assert.deepEqual([g.session.phase, g.session.log[0]?.reps], ['rest', 7]);
+});
+
+test('Q: Eight seconds of rest left, others talking, and it asks "Was that for me?" Do I still see my time, and does it run on?', async () => {
+  const left = (g) => g.session.view(g.now()).toGoSec;
+  for (const [words, runs] of [['skip it', true], ['did the dog get out', true], ['pause it', false]]) {
+    const g = await lifting(38);
+    await g.say('racked it');
+    while (left(g) > 18) await g.wait(1);
+    await chat(g);
+    while (left(g) > 8) await g.wait(0.5);
+    await g.say(words);
+    await g.wait(3);
+    if (runs) assert.deepEqual([left(g) <= 5, g.b.view().waiting], [true, false], `${words}: likely it was somebody else, and my rest is mine`);
+    else assert.ok(left(g) >= 8, 'asked about a pause, nothing starts over me');
+  }
+});
+
+test('Q: It asks in the middle of a set, and I missed it. Is it on the screen, with my count still there?', async () => {
+  const g = await lifting(3);
+  await chat(g);
+  await g.say('done');
+  await g.wait(1);
+  assert.equal(g.b.view().whose, ASK_LINE);
+  await g.wait(9);
+  assert.deepEqual([g.b.view().whose, g.session.phase, g.session.log.length], ['', 'set', 0], 'let go by: gone from the screen, and the set goes on');
+  assert.equal(countInWords({ state: 'lead', left: 9 }, ASK_LINE), `${ASK_LINE} Starts in`);
 });

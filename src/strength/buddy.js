@@ -847,9 +847,9 @@ export class Buddy {
     this.queue.push({ line, kind: 'cue', ok: () => at === `${this.session.i}${this.session.phase}` });
   }
 
-  /** An answer: the newest wins. @param {string} text @param {{passing?: boolean, asks?: boolean}} [o] passing: the coach's own word, not an answer, so it doesn't stay up; asks: a bare answer to it counts (answering) */
-  reply(text, { passing = false, asks = false } = {}) {
-    this.queue = [{ line: () => text, kind: 'reply', passing, asks, ok: () => true, ...(asks && { open: () => this.wantReps }) }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && (this.limits.open || text.endsWith('?'))))]; // before a call they talked over, and nothing comes between a question and its answer
+  /** An answer: the newest wins. @param {string} text @param {{passing?: boolean, asks?: boolean}} [o] passing: the coach's own word, not an answer, so it doesn't stay up; whose: it only asks whose words those were, and the rest's clock runs on; asks: a bare answer to it counts (answering) */
+  reply(text, { passing = false, asks = false, whose = false } = {}) {
+    this.queue = [{ line: () => text, kind: 'reply', passing, asks, whose, ok: () => true, ...(asks && { open: () => this.wantReps }) }, ...this.queue.filter((q) => q.kind !== 'reply' && !(q.again && (this.limits.open || text.endsWith('?'))))]; // before a call they talked over, and nothing comes between a question and its answer
   }
 
   /** One thing the page has to say (behind, and the ways out): after what is being said, and it stays up like an answer. */
@@ -990,7 +990,8 @@ export class Buddy {
       r.dial = dial;
       r.gate = Boolean(dial) || (this.canHear && !this.seen.has(next.ex));
     }
-    const busy = this.talking(t) || this.asking || this.owes(t) || (speaking && this.saying?.kind !== 'cue') || this.queue.some((q) => q.kind !== 'cue');
+    const theirs = this.room && (this.busy(t) || this.wonder) ? Boolean(this.turn) : this.talking(t); // with others talking, words coming in hold nothing until they are known to be the lifter's
+    const busy = theirs || this.asking || this.owes(t) || (speaking && this.saying?.kind !== 'cue' && !this.saying?.whose) || this.queue.some((q) => q.kind !== 'cue' && !q.whose); // "Was that for me?" is no talk with them: likely it was somebody else
     const waiting = r.gate; // for as long as it takes: a set that starts to an empty room is a wrong set
     const low = this.session.view(t).toGoSec <= HOLD_SEC;
     if (low && (busy || waiting)) r.held += t - r.heldAt;
@@ -1084,6 +1085,7 @@ export class Buddy {
       first: this.session.phase === 'ready',
       said: this.last.said,
       saidIsNewer: this.last.saidIsNewer,
+      whose: this.wonder?.said && this.mode === 'lift' ? this.wonder.line : '', // "Was that for me?", out loud and not answered yet: in a set too
       answer: this.answer?.text ?? '',
       asked: this.answer?.asked ?? '',
       calm: this.calm,
