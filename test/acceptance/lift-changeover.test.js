@@ -37,7 +37,7 @@ test('Q: My last rep is up and I’m on my back with a weight in each hand. How 
 });
 
 test('Q: An open set stops when I stop, and nobody can see that. Do I know the way out before it begins?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, room: true, key: null });
   g.b.counting = () => true;
   g.session.steps = g.session.steps.map((s) => ({ ...s, open: true }));
   await g.wait(16);
@@ -47,7 +47,7 @@ test('Q: An open set stops when I stop, and nobody can see that. Do I know the w
 });
 
 test('Q: Is it said after the last number, and not lost under it?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, room: true, key: null });
   g.b.counting = () => true;
   await g.wait(16);
   await g.say('coach ready');

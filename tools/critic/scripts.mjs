@@ -13,8 +13,8 @@ async function motion({ p, pass, take }, why, n = 4) {
 
 /** A lifting workout by voice. @param {object} w the walk's own tools */
 export async function LIFT(w) {
-  const { p, url, pass, take, add, sec, settle, minutes, onLaptop } = w;
-  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(onLaptop ? `coach, ${line}` : line)})`); await pass(2); };
+  const { p, url, pass, take, add, sec, settle, minutes } = w;
+  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
   const tap = async (id, what) => {
     if (!await p.evaluate(shown(id))) return false;
