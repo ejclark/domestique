@@ -98,9 +98,10 @@ jobs:
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
 
-  # The one name a pull request has to pass
+  # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
+  # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103)
   test:
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.ref != 'refs/heads/main'
     needs: [unit, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2

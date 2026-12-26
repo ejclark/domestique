@@ -126,3 +126,4 @@ What gets easier, what gets harder, what to watch.
 | [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
 | [0104](0104-the-laptop-signs-in-through-the-public-page.md) | Lifts from the owner's laptop reach the phone: it signs in once through a small window of the public page, and copies by way of its own server | proposed, in draft |
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
+| [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |

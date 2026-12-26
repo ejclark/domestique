@@ -39,7 +39,8 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
    pull request as a draft. Its check `test` runs on every push; a draft can't
-   merge.
+   merge. A page no critic has read yet goes up with `--draft`, held; its check
+   stays red until the reading is recorded (`docs/look.md`, ADR 0103).
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
 3. **Ready**: finish everything but the last commit (the close-out rows), then,
