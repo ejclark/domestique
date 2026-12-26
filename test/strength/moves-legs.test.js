@@ -230,7 +230,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match([MOVES[id].setup, ...(MOVES[id].cards.setup.frames ?? []).map((f) => f.say)].join(' '), /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
-    assert.match(m.setup, /^Back pad up a notch, seat down a notch: one 15° slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
+    assert.match(m.setup, /^Back to 15°, seat down 15°: one slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
     // getting in is drawn: a plate going onto a peg, then shins under the roller
     assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
     // the roller note's leader ends on the roller, not on the pivot
@@ -239,7 +239,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     assert.ok(roller && leader && Math.hypot(leader.pts[1][0] - roller.at[0], leader.pts[1][1] - roller.at[1]) < 9, 'roller note points at the roller');
   }
   if (has('leg-curl')) {
-    assert.match(MOVES['leg-curl'].setup, /one 15° slope, head low\..*just above your heels/);
+    assert.match(MOVES['leg-curl'].setup, /one slope, head low\..*just above your heels/);
     // r8: the direction in plain words, the knees placed by what a rider sees, no "toes to shins" puzzle
     assert.match(MOVES['leg-curl'].cards.start.say, /^Knees just past the high end of the bench pad/);
     assert.ok(!MOVES['leg-curl'].cards.start.cues.some((q) => q.word === 'Toes to\nshins'));

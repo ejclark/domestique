@@ -63,7 +63,7 @@ export const GEAR = [
   {
     id: 'leg-positions', title: 'Extension or curl', kit: 'the leg attachment, its two ways', draw: positionsCard,
     parts: [],
-    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back pad up a notch, seat down a notch.'],
+    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back to 15°, seat down 15°.'],
   },
   {
     id: 'ez-bar', title: 'EZ bar', kit: 'the EZ bar, plates and spring clips', draw: ezCard,

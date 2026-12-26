@@ -47,7 +47,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or number once for every reader [31, 44, 51]
+- Compute a judgment or number once for every reader [31, 44, 51, 182]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 181]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
@@ -770,3 +770,7 @@ alone, before it goes on the ladder; what isn't named safe is refused.
 "Swap this lift" joined a row of two on the get-ready screen, wrapped to a second row, and the shorter figure pushed the squat's one tip off the
 phone. Every test passed: each piece was right alone. A walk of the live page and the new one side by side (`tools/critic/walk.mjs --root`) showed
 it as one line, "GONE". Rule: after adding anything to a screen, walk old and new, and read what is gone, not only what is new.
+
+## 182. The bench number nobody held to the bench (Dec 26, the leg lifts)
+The words and the small drawing said back pad 85 for the leg extension and flat for the leg curl; the how-to, the big drawing and the 3D man all had one 15 degree slope. Four of
+the five agreed because a test read them against one table; the fifth had a table of its own. Rule: a fact shown in several places is read from one table, and the test walks every place.
