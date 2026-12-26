@@ -72,7 +72,7 @@ export function nextTime(item, sets, kit) {
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
-  const half = sets.length * 2 >= (item.sets ?? sets.length);
+  const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.js)
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
@@ -85,7 +85,7 @@ export function nextTime(item, sets, kit) {
   if (!item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
   if (!topAll || tooClose) return hold;
   if (up != null) return raise();
-  const stage = ceilingStage({ tempo: false, ...item, sets: item.sets ?? 3 }, ex);
+  const stage = ceilingStage({ tempo: false, ...item, sets: item.asked ?? item.sets ?? 3 }, ex);
   const max = { action: 'max', weight: from, from, stage };
   if (stage === 'reps') return { ...max, reps: item.high + 1, high: CEILING.high };
   if (stage === 'tempo') return { ...max, reps: item.low };

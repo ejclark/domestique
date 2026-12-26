@@ -12,6 +12,7 @@ import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { spentLine } from '../../src/strength/summary.js';
 import { programView, summaryView } from '../../src/strength/render.js';
 import { dayPlan } from '../../src/strength/build-up.js';
+import { resolveDay } from '../../src/strength/program.js';
 
 const T0 = new Date(2030, 0, 7, 9).getTime(); // a Monday
 const DAY = 86400e3;
@@ -96,4 +97,12 @@ test('Q: "The page closed halfway. Is the plan still there at the end?"', () => 
   const back = Pace.back(JSON.parse(JSON.stringify(p.keep())), s, T0 + 5000, { brief: true });
   assert.deepEqual([back.spent().planned, back.spent().stops], [p.spent().planned, 120]);
   assert.equal(Pace.back(undefined, s, T0, { brief: true }).spent().planned, 0, 'one opened before this keeps no plan, and shows none');
+});
+
+test('Q: I took a phone call in two workouts. Is my next plan an hour and a half? No: a stop is not a pace', () => {
+  const p = new Pace(buildSteps(resolveDay('u4a', { kit }), { superset: true, kit }), 0);
+  p.all.set = [300];
+  assert.equal(p.spent().set.each, 30, 'the most a set can take past the plan');
+  const one = { setsDone: 1, setsPlanned: 12, spent: { set: { n: 1, each: 30 } } };
+  assert.equal(ownPace([one, one]), null, 'and a workout stopped after one set says nothing');
 });

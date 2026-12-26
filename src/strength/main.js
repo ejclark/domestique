@@ -38,7 +38,7 @@ import { nextLoads } from './next-load.js';
 import { lastFor, lastLine, toBeat } from './last-time.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
-import { HurtAsk, soreNow } from './hurt-ask.js';
+import { HurtAsk, soreNow, fitLift } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
@@ -56,7 +56,7 @@ import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { drawStrip, drawWeek, wireSheet } from './week-ui.js';
 import { wireSettings } from './settings-ui.js';
 import { effortOf, goEasy, numbersOf } from './build-up.js';
-import { backupOf, swapDay, swapItem, swapSteps } from './swap.js';
+import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
 import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
@@ -549,7 +549,9 @@ function checkFor(session) {
     vm = view();
     if (session.phase !== 'ready' || run?.session !== session) return;
     const day = run.hurt ? run.hurt.fit(vm.workout) : vm.workout; // what hurts still counts
-    run.workout = easy ? goEasy(day) : day;
+    const back = swapAgain(day, run.swapped, swapWith(run.kit)); // and so does a lift they swapped
+    run.swapped = back.swapped;
+    run.workout = easy ? goEasy(back.workout) : back.workout;
     run.limits.plan(run.workout);
     session.steps = stepsFor(run.workout, run.kit);
     draw();
@@ -585,7 +587,7 @@ function begin(demo, picked = null, open = null) {
   } else if (open) {
     const session = reopen(open, now);
     clocks(session);
-    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, backAt: now, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
+    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, swapped: open.swapped ?? {}, backAt: now, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
     run.lessons = lessonsFor(session, now);
     run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
@@ -700,6 +702,9 @@ const drawAsk = askBox($('ask-box'), {
   onWipe() { run?.hurt?.wipe(); draw(); },
 });
 
+/** What a backup's first weight is worked out from. */
+const swapWith = (kit) => ({ kit, ...numbersOf({ ...store.data, sessions: store.sessions }) });
+
 /** The lift about to be set up, done as its backup today, or as itself again (swap.js). @returns {{from: string, next: object}|string} or why not */
 function swapDo() {
   const { session, workout, kit } = run;
@@ -710,13 +715,13 @@ function swapDo() {
   const to = was?.ex ?? backupOf(ex, kit, workout.items.map((it) => it.ex));
   if (!to) return "There's no other lift for this one today.";
   const mine = workout.items.find((it) => it.ex === ex);
-  let item = was ?? swapItem(mine, to, { kit, ...numbersOf({ ...store.data, sessions: store.sessions }) });
-  if (run.hurt?.sore?.length) [item] = run.hurt.fit({ ...workout, items: [item] }).items; // what hurts counts for this one too
-  if (item?.ex !== to) return "The other one isn't good for what hurts today.";
+  const item = fitLift(phone, was ?? swapItem(mine, to, swapWith(kit)), kit, Date.now()); // what hurts counts for this one too
+  if (!item) return "The other one isn't good for what hurts today.";
   const now = Date.now();
   const steps = swapSteps(session.steps, session.phase === 'rest' ? session.i + 1 : session.i, ex, item, kit);
   session.swapLift(steps, now);
-  run.swapped = { [to]: mine };
+  const { [ex]: _, ...others } = run.swapped ?? {};
+  run.swapped = { ...others, [to]: mine };
   run.workout = swapDay(workout, ex, item, session.log.filter((r) => r.ex === ex && r.kind === 'work').length);
   run.limits.plan(run.workout);
   keep();
@@ -1139,6 +1144,8 @@ function restOpen(what) {
   const v = run?.session.view(Date.now());
   if (!['rest', 'set'].includes(v?.phase) || (what === 'fixset' && !canFix(v))) return false;
   if (what === 'fixed' && run.open !== run.session.i) return false;
+  const fixing = run.open === run.session.i && Boolean(v.asking);
+  if (what === 'options' && !fixing) run.open = null; // answered already: this tap opens the options, not closes what is gone
   if (['options', 'fixed'].includes(what) && run.open === run.session.i) return (run.open = null, draw(), true); // "Done": the set stays as it reads
   if (what === 'fixset') Object.assign(run, { open: run.session.i, openAt: Date.now(), fix: { was: rowKey(v.asking), at: null } });
   optionsAt = what === 'options' && optionsAt === null ? `${v.phase}${run.session.i}` : null;

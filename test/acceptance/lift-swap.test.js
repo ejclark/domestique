@@ -9,8 +9,10 @@ import { DAYS, resolveDay } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, hasKit } from '../../src/strength/library.js';
 import { buildSteps, estimates } from '../../src/strength/planner.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
-import { BACKUP, backupOf, swapDay, swapItem, swapSteps } from '../../src/strength/swap.js';
+import { BACKUP, backupOf, swapAgain, swapDay, swapItem, swapSteps } from '../../src/strength/swap.js';
 import { parseHeard } from '../../src/strength/heard.js';
+import { fitLift } from '../../src/strength/hurt-ask.js';
+import { saveHurt } from '../../src/strength/body-log.js';
 
 const day = (id, o = {}) => resolveDay(id, { kit, ...o });
 const ids = (w) => w.items.map((it) => it.ex);
@@ -110,4 +112,48 @@ test('Q: I say swap in the rest, and swap again. Does it say what to do, wait fo
 test('the ways people ask for the other one, and what is no such ask', () => {
   for (const t of ['swap', 'swap it', 'swap this', 'swap to the goblet squat', 'switch lifts', 'the other one', 'do the other squat', 'something else', 'different lift', 'can we swap this please']) assert.equal(parseHeard(t)?.type, 'swap', t);
   for (const t of ['swap out the battery in my remote', 'skip this lift', 'the other day I did ten']) assert.notEqual(parseHeard(t)?.type, 'swap', t);
+});
+
+test('Q: One set of four, then I swap. Does that one set move my weight? No, up or down', () => {
+  const lifts = { 'db-bench': { weight: 40, reps: 10, guess: false } };
+  const w = day('u4a', { lifts });
+  const bench = w.items.find((i) => i.ex === 'db-bench');
+  for (const reps of [12, 6]) {
+    const now = swapDay({ ...w, items: [{ ...bench, sets: 4 }] }, 'db-bench', swapItem(bench, 'floor-press', { kit, lifts }), 1);
+    const [next] = nextForWorkout(now, [{ kind: 'work', ex: 'db-bench', reps, weight: 40, rir: 2 }], kit);
+    assert.deepEqual([next.ex, next.weight], ['db-bench', 40], `${reps} reps`);
+  }
+});
+
+test('Q: Out and back again: is the lift on my day once, with all its sets?', () => {
+  const w = day('l4a');
+  const mine = w.items.find((i) => i.ex === 'db-squat');
+  const out = swapDay(w, 'db-squat', swapItem(mine, 'goblet-squat', { kit }), 1);
+  const back = swapDay(out, 'goblet-squat', mine, 0);
+  assert.deepEqual(ids(back), ids(w));
+  assert.equal(back.items.find((i) => i.ex === 'db-squat').sets, mine.sets);
+  const partly = swapDay(out, 'goblet-squat', mine, 1);
+  assert.deepEqual(partly.items.filter((i) => /squat/.test(i.ex)).map((i) => [i.ex, i.sets]), [['goblet-squat', 1], ['db-squat', mine.sets - 1]]);
+});
+
+test('Q: I swapped, then told it my usual weights. Is my swap still there?', () => {
+  const w = day('l4a');
+  const { workout, swapped: s } = swapAgain(day('l4a', { told: { 'split-squat': 20 } }), { 'goblet-squat': w.items[0] }, { kit, told: { 'split-squat': 20 } });
+  assert.equal(workout.items[0].ex, 'goblet-squat');
+  assert.equal(s['goblet-squat'].weight, 22.5, 'and the pick waits with the new weight');
+});
+
+test('Q: "Another one" in a rest: did I lose my lift? No, only words for the other lift swap it', () => {
+  for (const t of ['another one', 'give me another one', 'one more']) assert.notEqual(parseHeard(t)?.type, 'swap', t);
+  for (const t of ['another lift', 'the other one', 'do the other squat', 'swap']) assert.equal(parseHeard(t)?.type, 'swap', t);
+});
+
+test('Q: My back hurts today. Can a swap bring in a lift that bends it? Not after the page reloads either', () => {
+  const at = 1e12;
+  const box = new Map();
+  const storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) };
+  saveHurt(storage, at, { back: 'move' });
+  const curl = day('l4a').items.find((i) => i.ex === 'leg-curl');
+  assert.equal(fitLift(storage, swapItem(curl, 'sl-rdl', { kit }), kit, at + 60000), null);
+  assert.equal(fitLift(storage, swapItem(curl, 'calf-raise', { kit }), kit, at + 60000).ex, 'calf-raise');
 });

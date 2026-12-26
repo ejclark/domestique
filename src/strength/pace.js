@@ -68,7 +68,7 @@ const OWN_OF = 3;
  * @param {object[]} sessions newest first, as saved @returns {{set: number, rest: number, change: number}|null}
  */
 export function ownPace(sessions) {
-  const last = sessions.filter((s) => s.spent?.set?.n).slice(0, OWN_OF);
+  const last = sessions.filter((s) => s.spent?.set?.n && !(s.setsPlanned && s.setsDone < s.setsPlanned / 2)).slice(0, OWN_OF); // one stopped early says little
   if (last.length < OWN_FROM) return null;
   const of = (kind) => {
     const n = last.reduce((t, { spent }) => t + (spent[kind]?.n ?? 0), 0);
@@ -142,9 +142,8 @@ export class Pace {
 
   /** What a finished workout keeps: the minutes it was planned at, what each kind of stretch took on top (the middle one, seconds), and the long stops, seconds. */
   spent() {
-    const of = (list) => ({ n: list.length, each: [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)] ?? 0 });
-    const { set, rest, change } = this.all;
-    return { planned: Math.round(this.planned / 60), set: of(set), rest: of(rest), change: of(change), stops: Math.round(this.stops) };
+    const of = (kind, list = this.all[kind]) => ({ n: list.length, each: Math.min(MOST[kind], [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)] ?? 0) }); // past that it is a stop
+    return { planned: Math.round(this.planned / 60), set: of('set'), rest: of('rest'), change: of('change'), stops: Math.round(this.stops) };
   }
 
   /** Seconds still to come after the stretch under way. */

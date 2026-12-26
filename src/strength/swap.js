@@ -60,5 +60,29 @@ export function swapSteps(steps, at, ex, item, kit) {
   return out;
 }
 
-/** The day with the backup in it: what was done of the pick stays, and is still counted. @param {{items: object[]}} workout @param {number} done its sets already done */
-export const swapDay = (workout, ex, item, done) => ({ ...workout, items: workout.items.flatMap((it) => (it.ex !== ex ? [it] : done ? [{ ...it, sets: done }, { ...item, sets: Math.max(1, it.sets - done) }] : [item])) });
+/**
+ * The day with the backup in it: what was done of the pick stays, and is still counted. `asked` keeps how many sets the plan wanted, so
+ * a lift stopped after one of four doesn't move up on that one (progression.js). A lift that comes back is one line of the day, not two.
+ * @param {{items: object[]}} workout @param {number} done its sets already done
+ */
+export function swapDay(workout, ex, item, done) {
+  const it = workout.items.find((x) => x.ex === ex);
+  const before = workout.items.find((x) => x.ex === item.ex); // its sets from before it was swapped out
+  const asked = it.asked ?? it.sets;
+  const left = Math.max(1, it.sets - done);
+  const to = { ...item, sets: left + (before?.sets ?? 0), ...((done || before) && { asked }) };
+  return { ...workout, items: workout.items.flatMap((x) => (x === before ? [] : x !== it ? [x] : done ? [{ ...it, sets: done, asked }, to] : [to])) };
+}
+
+/** The day laid out again before its first set (their own weights came in, or an easier day), with the lifts they swapped still swapped. @param {Record<string, object>} swapped the lift each stands in for, by its backup */
+export function swapAgain(workout, swapped, o) {
+  let day = workout;
+  const now = {};
+  for (const [to, { ex }] of Object.entries(swapped ?? {})) {
+    const mine = day.items.find((it) => it.ex === ex);
+    if (!mine) continue;
+    now[to] = mine;
+    day = swapDay(day, ex, swapItem(mine, to, o), 0);
+  }
+  return { workout: day, swapped: now };
+}
