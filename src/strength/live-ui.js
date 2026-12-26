@@ -280,6 +280,7 @@ export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 
 export function drawSteps(host, says, on = -1, list = false) {
   host.hidden = !says.length;
   host.dataset.list = String(list);
+  host.dataset.wait = 'false';
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
 }

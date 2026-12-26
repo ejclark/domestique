@@ -40,6 +40,13 @@ test('Q: "Do they stay there?" From the lesson to the last ten seconds of the re
   assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
 });
 
+test('Q: "Where do I look?" The steps stand left of the lifter, and the eye goes on from the words to him; he keeps his place all rest long', () => {
+  const wide = css('strength-wide');
+  assert.match(wide, /\[data-beside="true"\]:not\(\[hidden\]\) \{[^}]*grid-template-areas: "bar bar bar bar" "label steps stage next"/, 'words, then the picture they speak of, then the weight');
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(main, /dataset\.beside = String\(Boolean\(v\.phase === 'rest' && before\)\)/, 'from the first second, not when the words come');
+  assert.match(css('strength'), /\[data-list="true"\]\[data-wait="true"\] \{ display: none; \}/, 'upright they give the one line up to a question');
+});
 test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
   const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
   assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
