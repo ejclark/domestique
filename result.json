@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/db-bench.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&words=0",
+  "(async()=>{const c=document.querySelector('#c'),m=stage.lifter.material,old=m.onBeforeCompile,k=[];const V=[[1.6,1.0],[1.4,0.8],[2.6,0.72]];\nfor(let n=0;n<V.length;n++){const [e,rest]=V[n];m.onBeforeCompile=(sh)=>{old(sh);const f=sh.fragmentShader;sh.fragmentShader=f.replace('tint * vec3(1.15, 1.9, 1.35)','tint').replace('+ red * s * 0.9;','+ red * s * 0.9 + diffuseColor.rgb * depth * '+e.toFixed(2)+';').replace('vec3 lit = mix(diffuseColor.rgb, tintWorn','diffuseColor.rgb *= mix('+rest.toFixed(2)+', 1.0, smoothstep(0.0, 0.35, depth)); vec3 lit = mix(diffuseColor.rgb, tintWorn');if(!sh.fragmentShader.includes('smoothstep(0.0, 0.35, depth)'))throw new Error('no')};m.customProgramCacheKey=()=>'w'+n;m.needsUpdate=true;stage.lifter.tint([0xf0cba8,0x8fb0ff]);\nfor(const t of [lift.when.far*0.55,lift.when.far*0.95]){plain(t,[.04,.04,.05,.04]);const q=document.createElement('canvas');q.width=1280;q.height=720;q.getContext('2d').drawImage(c,0,0,1280,720);k.push(q)}}\nc.width=2560;c.height=2160;const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%2)*1280,(i/2|0)*720));return true})()",
+  "0",
+  "0",
+  "24",
+  "1280",
+  "720"
+ ],
+ "code": 0,
+ "seconds": 18
+}
