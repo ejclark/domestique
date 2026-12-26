@@ -273,6 +273,29 @@ const scenarios = [
     check(lifts['goblet-squat'].weight >= 27.5 && !lifts['goblet-squat'].guess && s.lifts.some((x) => x.ex === 'goblet-squat'), `kept ${JSON.stringify([lifts['db-squat'], lifts['goblet-squat']])}`);
     return { sets: s.setsDone, minutes: s.minutes, goblet: lifts['goblet-squat'].weight };
   }),
+  scenario('two lifts swapped, the page closes, both back again', page, async (l) => {
+    await l.open(at(0), held());
+    await l.start();
+    const tapSwap = `(() => { const b = document.getElementById('swap'); if (!b.checkVisibility()) document.getElementById('options').click(); return b.checkVisibility() && (b.click(), true); })()`;
+    const next = `document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next').textContent : 'no rest'`;
+    /** Goes on set by set until the rest before a lift. */
+    const until = async (name) => { for (let n = 0; n < 9 && !name.test(await l.p.evaluate(next)); n += 1) { const sofar = Number(await l.p.evaluate('window.lifterSets ?? 0')); await l.walk({ stopAt: sofar + 1 }); } await l.p.evaluate('rehearsal.run(2000)'); return l.p.evaluate(next); };
+    check(/One-arm|row/i.test(await until(/row/i)), 'no rest before the row');
+    check(await l.p.evaluate(tapSwap) && /Chest-supported/.test(await l.p.evaluate(next)), `the row became ${await l.p.evaluate(next)}`);
+    check(/bench press/i.test(await until(/bench press/i)), 'no rest before the bench');
+    check(await l.p.evaluate(tapSwap) && /Floor press/i.test(await l.p.evaluate(next)), `the bench became ${await l.p.evaluate(next)}`);
+    await l.open(at(0, 7.2));
+    await l.p.tap('#open-go');
+    await l.p.evaluate('rehearsal.run(1500)');
+    check(await l.p.evaluate(tapSwap) && /bench press/i.test(await l.p.evaluate(next)), `back again gave ${await l.p.evaluate(next)}`);
+    check(/Chest-supported/.test(await until(/Chest-supported/)), 'the other swap was lost');
+    check(await l.p.evaluate(tapSwap) && /Switch lift: Row|: Row,/.test(await l.p.evaluate(next)), `the row came back as ${await l.p.evaluate(next)}`);
+    const w = await l.walk();
+    check(w.over, `never ended (${w.sets} sets)`);
+    const s = (await l.saved()).sessions[0];
+    check(s.setsDone === s.setsPlanned && s.lifts.filter((x) => /bench/.test(x.ex)).length === 1, `saved ${s.setsDone} of ${s.setsPlanned}: ${s.lifts.map((x) => x.ex)}`);
+    return { sets: s.setsDone, lifts: s.lifts.map((x) => x.ex).join(' ') };
+  }),
   scenario('they drift off, the phone sleeps, the page closes', page, async (l) => {
     await l.open(at(0), held({ lifts: { 'db-bench': { weight: 25, reps: 9, guess: false } } }));
     await l.start();
