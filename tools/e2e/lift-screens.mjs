@@ -154,6 +154,7 @@ export const liftHandsScenario = {
       for (const screen of ['set', 'rest']) {
         if (screen === 'set') await intoSet(); else await say('done');
         must(await is(screen), `not in a ${screen}`);
+        for (let k = 0; k < 4 && await p.evaluate(`Boolean(document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'))`); k += 1) await say('yes'); // a question has its answers to tap (buddy-asks.js), and is gone once it is answered
         // a rest has its line of text under the floor, so the lifter is a little smaller there: never by more than this
         const size = await p.evaluate(`document.querySelector('#demo-fig svg').getBoundingClientRect().height`);
         if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest`);
