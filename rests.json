@@ -1,0 +1,495 @@
+{
+ "rows": [
+  {
+   "name": "02-bench-press-80",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "1:20",
+   "left": 80,
+   "next": "Bench press",
+   "bar": "--left: 88.9%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 51.1%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-43",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:43",
+   "left": 43,
+   "next": "Bench press",
+   "bar": "--left: 47.8%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-38",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:38",
+   "left": 38,
+   "next": "Bench press",
+   "bar": "--left: 42.2%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Bench press",
+   "bar": "--left: 38.9%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-32",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:32",
+   "left": 32,
+   "next": "Bench press",
+   "bar": "--left: 35.6%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Bench press",
+   "bar": "--left: 33.3%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-27",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Bench press",
+   "bar": "--left: 30.0%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-24",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Bench press",
+   "bar": "--left: 26.7%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Bench press",
+   "bar": "--left: 22.2%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-15",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:15",
+   "left": 15,
+   "next": "Bench press",
+   "bar": "--left: 16.7%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-held",
+   "screen": "rest",
+   "held": "true",
+   "wired": "false",
+   "busy": "false",
+   "clock": "Say “coach, ready”",
+   "left": null,
+   "next": "Bench press",
+   "bar": "--left: 11.1%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Breathe out as you push",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-80",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "true",
+   "clock": "1:20",
+   "left": 80,
+   "next": "Row",
+   "bar": "--left: 88.9%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Row",
+   "bar": "--left: 51.1%; --part: 0.0%",
+   "lit": "Then your back pulls it, not a swing.",
+   "steps": [
+    "Then your back pulls it, not a swing."
+   ],
+   "foot": "Then your back pulls it, not a swing.",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-43",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:43",
+   "left": 43,
+   "next": "Row",
+   "bar": "--left: 47.8%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Row",
+   "bar": "--left: 45.6%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-38",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:38",
+   "left": 38,
+   "next": "Row",
+   "bar": "--left: 42.2%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Row",
+   "bar": "--left: 38.9%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-32",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:32",
+   "left": 32,
+   "next": "Row",
+   "bar": "--left: 35.6%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Row",
+   "bar": "--left: 33.3%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-27",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Row",
+   "bar": "--left: 30.0%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-24",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Row",
+   "bar": "--left: 26.7%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Row",
+   "bar": "--left: 22.2%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-15",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:15",
+   "left": 15,
+   "next": "Row",
+   "bar": "--left: 16.7%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "06-row-held",
+   "screen": "rest",
+   "held": "true",
+   "wired": "false",
+   "busy": "false",
+   "clock": "Say “coach, ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 11.1%; --part: 0.0%",
+   "lit": "",
+   "steps": [
+    "Breathe out as you pull",
+    "Elbow to your back pocket",
+    "Chest faces the floor"
+   ],
+   "foot": "Breathe out as you pull",
+   "kept": "Last setBench press10 reps · 20 lbFix: “coach, I got 8”"
+  }
+ ],
+ "state": {
+  "on": "any",
+  "ready": false,
+  "why": "THREE.WebGLRenderer: Error creating WebGL context.",
+  "frameMs": 0
+ },
+ "errors": []
+}
