@@ -86,7 +86,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
   function fixSet(i, reps) {
     const mine = shown, done = mine?.fix(i, reps);
     if (!done) return drawOpen('Not saved: this device has no room for it.'), false;
-    Object.assign(mine, { sets: mine.sets.filter((s) => s.i !== i), top: null, since: Date.now() });
+    Object.assign(mine, { sets: mine.sets.filter((s) => s.i !== i), list: null, since: Date.now() });
     drawOpen();
     if (done.row) Promise.resolve(done.saved).catch(() => {}).then(() => drawClimb({ ...mine.w, row: done.row }, mine, (d) => { cancelAnimationFrame(frame); draw(d); }));
     return true;
@@ -96,19 +96,22 @@ export function wireFinish({ storage, rows, store, hosts }) {
     const { open } = hosts, set = openSet();
     open.hidden = !set;
     if (!set) return void open.replaceChildren();
-    const top = shown.top ?? (set.near ? null : set.reps), list = top === null ? likely(set.reps) : likely(top, true);
-    const tap = (text, go) => {
+    const { near, reps } = set, more = shown.sets.length - 1; // near: the number is what the count had got to, not the plan's
+    const list = shown.list ?? (near ? likely(reps) : likely(reps, true));
+    const tap = (text, go, word = true) => {
       const b = el('button', { type: 'button', textContent: text });
+      b.dataset.word = String(word);
       b.addEventListener('click', () => { if (Date.now() - shown.since >= SETTLE_MS) go(); });
       return b;
     };
+    const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
     open.replaceChildren(
-      el('h2', { textContent: `${set.lift}, set ${set.set}: ${set.reps}?` }),
-      el('p', { className: 'st-open-say', textContent: fault || (shown.first === null ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`], shown.first)) }),
+      el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} reps?` }),
+      el('p', { className: 'st-open-say', textContent: fault || [shown.first === null ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`], shown.first), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
       el('div', { className: 'st-open-row' },
-        ...(list[0] > 1 ? [tap('Fewer', () => { shown.top = list[0]; shown.since = Date.now(); drawOpen(); })] : []),
-        ...list.filter((n) => n < (shown.top ?? Infinity)).map((n) => tap(String(n), () => fixSet(set.i, n))),
-        ...(shown.top || set.near ? [] : [tap(`All ${set.reps}`, () => fixSet(set.i, set.reps))])));
+        ...(list[0] > 1 ? [tap('Fewer', move(likely(list[0], true)))] : []),
+        ...list.map((n) => tap(String(n), () => fixSet(set.i, n), false)),
+        list.includes(reps) || near || shown.list ? tap('More', move(likely(list.at(-1) + 2))) : tap(`All ${reps}`, () => fixSet(set.i, reps))));
   }
 
   async function drawClimb(w, mine, paint) {
@@ -132,7 +135,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
      *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; first: what to say before an answer, null when nobody listens
      */
     async show(w) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, first: w.first ?? null, top: null, w };
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, first: w.first ?? null, list: null, w };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';

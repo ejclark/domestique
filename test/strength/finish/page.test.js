@@ -103,7 +103,7 @@ test('A set I stopped early and never answered for: it says "10?", and one tap p
   await later();
   const saved = () => sessions()[0].reps, was = saved();
   assert.equal($('sum-open').hidden, false);
-  assert.match($('sum-open').textContent, new RegExp(`, set ${row.set}: ${plan}\\?`));
+  assert.match($('sum-open').textContent, new RegExp(`, set ${row.set}: ${plan} reps\\?`));
   assert.match($('sum-lifts').textContent, new RegExp(`${plan}\\?`));
   button('sum-open', String(plan - 2)).click();
   assert.equal(saved(), was, 'the tail of a double tap says nothing');
