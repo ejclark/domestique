@@ -31,7 +31,7 @@ export const liftPlacesScenario = {
     const refresh = async () => { await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, 'the page after a refresh'); };
     const load = async (hash = '') => { await p.go('about:blank'); await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-    await load();
+    await load('?day=easy');
 
     for (const [door, hash, screen, close] of [['week-row', '#week', 'week-panel', 'week-close'], ['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-later', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
       await press(door); await is(hash, screen, `opening ${hash}`);
@@ -54,7 +54,9 @@ export const liftPlacesScenario = {
     await back();
     const left = await is('', 'pick', 'Back out of a rest');
     must(/still on\|/.test(left.card) && left.log === 1, `the card on the first screen: ${JSON.stringify(left)}`);
-    await wait(400); await snap('first-screen-still-on');
+    await wait(400);
+    must(await p.evaluate(`['open-go', 'open-done'].every((id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })`), 'the way back in is below the first screen');
+    await snap('first-screen-still-on');
     await forward(); await is('#workout', 'live', 'Forward into the workout');
     await wait(700); await p.evaluate(`dispatchEvent(new Event('pointermove'))`); await wait(100);
     await p.tap('#leave'); await is('', 'pick', 'the arrow');
@@ -67,7 +69,8 @@ export const liftPlacesScenario = {
     await wait(300);
     must(Math.abs(sec(before) - sec((await at()).clock)) <= 6, `the rest went from ${before} to ${(await at()).clock}`);
     await wait(700); await press('skip'); await wait(700);
-    if ((await at()).screen === 'set') { await refresh(); const set = await is('#workout', 'live', 'a refresh in a set'); must(set.screen === 'set' && set.log === 1, `a refresh in a set: ${JSON.stringify(set)}`); }
+    if ((await at()).screen === 'set') { await refresh(); const set = await is('#workout', 'live', 'a refresh in a set'); must(set.screen === 'set' && set.log === 1,
+        `a refresh in a set: ${JSON.stringify(set)}`); }
 
     // the same lift in a second page, with this tab's own marks, as a copied tab has them: it waits there, and once carried on there it is let go here
     await p.evaluate(`document.body.append(Object.assign(document.createElement('iframe'), { id: 'two', src: 'strength.html#workout' }))`);
@@ -84,7 +87,7 @@ export const liftPlacesScenario = {
     const done = await is('#done', 'summary', 'the end');
     await refresh();
     const again = await is('#done', 'summary', 'a refresh on the summary');
-    must(done.saved === again.saved, `saved twice: ${done.saved}, then ${again.saved}`);
+    must(done.saved === 2 && again.saved === 2, `one lift before and one now, saved: ${done.saved}, after the refresh ${again.saved}`);
     await wait(3800); await snap('summary-after-refresh');
     await back(); await is('', 'pick', 'Back from the summary');
 

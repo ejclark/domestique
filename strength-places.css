@@ -13,5 +13,9 @@
   .st-lift #live > .st-bar:has(> .st-tag:not([hidden])) ~ .st-track { left: 390px; }
 }
 
-/* A workout still on, seen from the first screen: the microphone's line keeps its place under the card */
-.st-lift main:has(> #pick[data-going="true"]:not([hidden])) #open-lift { height: calc(100dvh - 54px - 84px); }
+/* A workout still on, seen from the first screen: one screen, with the microphone's line under it while there is one */
+.st-lift #pick[data-going="true"] #open-done { grid-column: 1 / -1; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #pick[data-going="true"] > #open-lift { height: calc(100dvh - 54px - 72px); }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift main:has(> .st-buddy:not([hidden])) > #pick[data-going="true"] > #open-lift { height: calc(100 * var(--dvh) - 24px - 72px); }
+}
