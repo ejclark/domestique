@@ -39,6 +39,9 @@ export const LOOK = `(() => {
   const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
   const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
+  /** The step at the foot and on the list at once: the same words twice. */
+  const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
+  for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
   /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
   const lesson = Boolean(document.querySelector('#steps').dataset.tone);

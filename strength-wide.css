@@ -127,7 +127,7 @@
   .st-steps-3 li { font-size: 19px; }
   /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
   .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
-  #live[data-screen="rest"] > .st-foot[data-aside="true"]:not([hidden]) { display: block; }
+  #live[data-screen="rest"] .st-foot[data-aside="true"]:not([hidden]) { display: block; }
   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
   #live[data-screen="rest"] > .st-label { margin-top: 0; }
   #live[data-screen="rest"] .st-next { margin-top: 4px; }

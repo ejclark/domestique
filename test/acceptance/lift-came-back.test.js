@@ -51,7 +51,8 @@ test('Q: "And with my phone on its side?" 328 px high, there is no room for the 
   const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
   assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
   assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
-  assert.match(css('strength'), /#live > \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
+  assert.match(css('strength'), /#live \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
+  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /id="rest"[\s\S]*id="foot"/, 'the line stands inside the rest, not right under #live');
   const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
   assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
   assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
