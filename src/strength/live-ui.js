@@ -16,6 +16,7 @@ import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, cloc
 import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
+import { lettersIn, underName } from './frame.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest, or before its first rep), 'todo'.
@@ -241,6 +242,7 @@ const isLong = (name) => String(name.length > NAME_LETTERS);
 export function drawName(host, name) {
   show(host, name, () => named(name));
   host.dataset.long = isLong(name);
+  host.setAttribute('style', `--letters: ${lettersIn(name)}`); // one line of the frame, whatever the lift is called (lift-frame.css)
 }
 
 /** A lift's short name (buddy-words.js shortName), on one line. */
@@ -248,7 +250,19 @@ function nameKid(tag, className, step) {
   const name = shortName(step);
   const kid = el(tag, className, ...named(name));
   kid.dataset.long = isLong(name);
+  kid.setAttribute('style', `--letters: ${lettersIn(name)}`);
   return kid;
+}
+
+/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] */
+export function drawUnder(step, cue = '') {
+  const what = document.getElementById('set-what'), said = document.getElementById('set-cue');
+  what.hidden = !step;
+  said.hidden = !step || !cue;
+  if (!step) return;
+  const words = underName(step);
+  show(what, words.join('|'), () => words.map((w) => el('span', '', w)));
+  show(said, cue, () => [cue]);
 }
 
 /** The workout so far, one mark a set. waiting: the first rep of this one is still to come. */

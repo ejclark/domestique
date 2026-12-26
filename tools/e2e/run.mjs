@@ -33,6 +33,7 @@
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -57,6 +58,7 @@ import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
+import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
@@ -967,6 +969,7 @@ export const SCENARIOS = [
   laptopScenario,
   looksScenario,
   bigScreenScenario,
+  liftFrameScenario,
   liftMotionScenario,
   liftHandsScenario,
   liftReloadScenario,

@@ -1,0 +1,58 @@
+/**
+ * One frame for a whole workout on a laptop or a TV (lift-frame.css). Eric, Dec 26, at the TV: a screen that swaps its parts "forces me to
+ * focus on the screen", and of the joined run, "motion looks pretty good overall". So the number, the bar, the name and the lifter keep
+ * their places from the rest to the set to the end. Where they really stand is measured in a browser: tools/e2e/lift-frame.mjs.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { FRAME, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
+import { goodbye, resultLine } from '../../src/strength/finish/line.js';
+import { againstLast } from '../../src/strength/last-time.js';
+import { roomIn } from '../../src/strength/in3d.js';
+import { EXERCISES } from '../../src/strength/library.js';
+
+const step = (ex, o = {}) => ({ kind: 'work', ex, name: EXERCISES[ex].name, load: EXERCISES[ex].load, set: 1, of: 2, reps: 13, weight: 8, side: EXERCISES[ex].side, ...o });
+const css = readFileSync(new URL('../../lift-frame.css', import.meta.url), 'utf8');
+
+test('Q: "What am I lifting, and how many?" The set says it under the name, in the words the rest used', () => {
+  assert.deepEqual(underName(step('curl')), ['8 lb each hand', '13 reps']);
+  assert.deepEqual(underName(step('bodyweight-squat', { weight: 0 })), ['no weight', '13 reps']);
+  assert.deepEqual(underName(step('row', { weight: 15, reps: 10 })), ['15 lb dumbbell', '10 reps each side']);
+});
+
+test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest before a set and the set give him the same one', () => {
+  assert.deepEqual(['curl', 'row', 'bodyweight-squat', 'db-bench', 'incline-press'].map((ex) => standsTall(step(ex))), [true, true, true, false, false]);
+  assert.equal(standsTall(step('curl', { set: 2 })), standsTall(step('curl', { set: 1 })));
+  assert.equal(standsTall(null), false);
+});
+
+test('Q: "Why did the room jump?" The picture fills the frame wherever his box in it stands, and he is framed in his box', () => {
+  const low = roomIn(600, 480, [800, 0], [250, 60]), tall = roomIn(600, 700, [800, 0], [30, 60]);
+  assert.ok(Math.abs(480 * low.tall - 700 * tall.tall) < 1, 'the same height of picture');
+  assert.ok(Math.abs(480 * low.tall * low.room[3] - (250 + 24)) < 1, 'nothing of him over his box');
+  assert.deepEqual([roomIn(600, 480, [800, 0]).up, roomIn(600, 480, [800, 0]).tall], [0, 1], 'outside the frame it is as it was');
+});
+
+test('Q: "How did it go?" One line: what beat last time, more weight first; else how much was done, and never what was less', () => {
+  const sum = { setsDone: 13, minutes: 34 }, set = (ex, weight, reps, n = 1) => ({ kind: 'work', ex, set: n, reps, weight, load: 'each' });
+  const rows = [{ at: 1, dayId: 'easy', items: [], log: [set('curl', 8, 11), set('db-bench', 20, 10)] }];
+  const line = (log) => resultLine(sum, againstLast(rows, log, { at: 9, dayId: 'easy' }), EXERCISES);
+  assert.equal(line([set('curl', 8, 13), set('db-bench', 20, 10)]), 'Curl: 2 reps more than last time');
+  assert.equal(line([set('curl', 8, 13), set('db-bench', 25, 8)]), 'Bench press: 5 lb more than last time');
+  assert.equal(line([set('curl', 8, 9)]), '13 sets in 34 minutes');
+  assert.equal(resultLine({ setsDone: 1, minutes: 1 }), '1 set in 1 minute');
+  assert.equal(resultLine({ setsDone: 0, minutes: 0 }), '');
+});
+
+test('Q: "What do you say when I’m done?" One thing, and it leads somewhere', () => {
+  assert.equal(goodbye({ day: 'Monday', focus: 'Incline press, curls' }), 'Good work. Monday is incline press and curls.');
+  assert.equal(goodbye({ day: 'Next', focus: 'Split squat, bench' }), 'Good work. Next time is split squat and bench.');
+  assert.equal(goodbye({ day: 'Today', focus: 'Legs' }), 'Good work. Next up is legs.');
+  assert.equal(goodbye(null), '');
+});
+
+test('the page and its sheet agree on which windows have the frame, and every name fits its line', () => {
+  assert.ok(css.includes(`@media ${FRAME} {`));
+  assert.deepEqual([lettersIn('Leg extension (bench attachment)'), lettersIn('Curl')], ['13', '4']);
+});

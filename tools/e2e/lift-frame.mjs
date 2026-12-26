@@ -1,0 +1,50 @@
+/**
+ * One frame for a whole workout on a laptop or a TV (lift-frame.css): where the number, the bar, the name and the lifter really stand, set after set, in every
+ * lift of the easy day, and at the end, measured in the browser. Once with the 3D lifter's own page and size for a TV, once for the laptop.
+ */
+import { worldSource } from '../rehearse/world.js';
+
+/** px of the window two places may differ by: a hair of rounding in a zoomed page. */
+const SAME = 1.5;
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+
+/** Page code: the places on screen now, px. */
+const PLACES = `(() => { const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
+  const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
+  return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, tall: (end ? document.getElementById('summary') : live).dataset.tall, lift: document.getElementById('exercise').textContent,
+    number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: b('#exercise'), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
+
+export const liftFrameScenario = {
+  name: 'one frame for a whole workout: nothing changes places from set to set to the end',
+  long: true,
+  async run(p, base) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
+    let sets = 0;
+    for (const [width, height] of [[1512, 860], [1920, 1080]]) {
+      await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await p.go(`${base}strength.html?day=easy`);
+      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+      await p.evaluate(`document.getElementById('start').click()`);
+      await run(12000);
+      let first = null, box = {}, end = null;
+      for (let i = 0; i < 500 && !end; i += 1) {
+        const v = await p.evaluate(PLACES);
+        if (v.screen === 'end') { end = v; break; }
+        if (v.screen === 'set') {
+          first ??= v; box[v.tall] ??= v.him; sets += 1;
+          for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME && Math.abs(v[k].y - first[k].y) <= (k === 'name' ? 24 : SAME), `${width}: the ${k} moved in ${v.lift} (${v.count}): ${JSON.stringify(v[k])}, first ${JSON.stringify(first[k])}`);
+          for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(v.him[k] - box[v.tall][k]) <= SAME, `${width}: his box moved in ${v.lift}`);
+          must(v.name.r <= v.wide, `${v.lift} runs off the screen`);
+          if (['finished', 'own', ''].includes(v.count)) { await say('done'); await run(2500); } else await run(3000);
+        } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
+      }
+      must(end, `${width}: the workout never ended`);
+      must(end.him && Object.keys(box).includes(end.tall), 'the lifter is gone at the end');
+      for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(end.him[k] - box[end.tall][k]) <= SAME * 2, `${width}: he moved at the end: ${JSON.stringify(end.him)}, in the set ${JSON.stringify(box[end.tall])}`);
+      must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
+      must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
+    }
+    return { sets };
+  },
+};

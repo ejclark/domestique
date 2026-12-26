@@ -36,7 +36,7 @@ import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { nextLoads } from './next-load.js';
-import { lastFor, lastLine, toBeat } from './last-time.js';
+import { againstLast, lastFor, lastLine, toBeat } from './last-time.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow } from './hurt-ask.js';
@@ -63,10 +63,14 @@ import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, 
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { wireFinish } from './finish/page.js';
+import { openEnd, closeEnd } from './finish/scene-end.js';
+import { goodbye, resultLine } from './finish/line.js';
+import { nextWorkout } from './finish/view.js';
+import { framed, standsTall } from './frame.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
-import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted } from './live-ui.js';
+import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -624,6 +628,7 @@ function begin(demo, picked = null, open = null) {
   readPast(run);
   $('pick').hidden = true;
   $('summary').hidden = true;
+  closeEnd();
   $('live').hidden = false;
   $('demo-tag').hidden = !demo;
   globalThis.scrollTo?.(0, 0); // Start was tapped from further down the page
@@ -862,6 +867,7 @@ function draw() {
   const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.lesson = String(lesson);
+  $('live').dataset.tall = String(standsTall(lift ?? v.step)); // one box for him in the rest before a set and in the set (lift-frame.css)
   const over = Boolean(film?.over?.(run.film.t)); // the lift just done is still on the screen: say that it is done, then what is next
   $('live').dataset.over = String(over);
   $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
@@ -887,6 +893,7 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
+  drawUnder(v.phase === 'set' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : ''); // the last thing the rest showed
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
   const figure = (id) => { // the figure, doing what the count says
@@ -1220,17 +1227,25 @@ function wireLive() {
       draw();
     });
   }
-  const back = () => { finish.hide(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
+  $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-climb').scrollIntoView?.({ behavior: 'smooth' }); });
+  const back = () => { finish.hide(); showDemo(null); closeEnd(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
   $('again').addEventListener('click', back);
   $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
 }
+
+/** The lifter once it is over: where the lift's last rep ends, or where the weights of a press come to. */
+function stillAt(ex) {
+  const down = putsDown(ex) ? putDown(ex, END_SEC) : null;
+  return down ? { t: 0, svg: down.svg, solid: { k: downPress(END_SEC), back: false } } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
+}
+/** Longer than any way of putting the weights down takes, seconds. */
+const END_SEC = 60;
 
 function end() {
   if (!run) return;
   if (document.body.dataset.sheet) closeSheet();
   goOff();
-  $('stage').hidden = true;
-  const { session, workout, kit, demo, dayId, watch: counted } = run;
+  const { session, workout, kit, demo, dayId, watch: counted, past = [] } = run;
   clearInterval(run.timer);
   releaseWakeLock();
   if (run.buddy) buddy.closing();
@@ -1248,7 +1263,9 @@ function end() {
   }
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
-  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
+  const line = resultLine(sum, demo ? [] : againstLast(past, session.log, { at: sum.at, dayId, items: row?.items }), EXERCISES);
+  const upNext = !demo && sum.setsDone ? goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())) : '';
+  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext || finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so one thing is said: what is next
   const rates = !demo && kept && sum.setsDone > 0;
   if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, rated: finish.rated } : null); // it stays on a little: how hard it was, and what should change next time
   else speaker.say(bye, PRIORITY.step);
@@ -1260,7 +1277,9 @@ function end() {
   const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due });
   drawSummary(vm, kit);
   $('rir-row').replaceChildren();
-  showDemo(null);
+  const stay = framed() ? openEnd({ session, title: vm.title, line, at: `Done at ${clockAt(session.endedAt ?? Date.now())}` }) : null;
+  if (stay) showDemo(`${stay.ex}|end`, () => stillAt(stay.ex), { lb: stay.weight, fixed: Boolean(fixedLine(stay, kit)) }); // he is still there, weights down, where the last set left him
+  else { showDemo(null); $('stage').hidden = true; }
   $('live').hidden = true;
   $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('summary').hidden = false;

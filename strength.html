@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
   <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
+  <link rel="stylesheet" href="lift-frame.css"><!-- one place for each thing from get set to the end, on a laptop or a TV; over the sheets above -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
@@ -159,6 +160,9 @@
       <div id="set-line" class="st-rest-line st-set-line" aria-hidden="true" hidden><i class="st-set-tick"></i><span id="set-last" class="st-set-last" hidden></span></div>
       <!-- The one line of words in a set, under the floor (live-ui.js captionFor) -->
       <p id="set-say" class="st-set-say"></p>
+      <!-- Laptop and TV (lift-frame.css): the set's weight and reps under its name, and one quiet cue, the one the coach says -->
+      <p id="set-what" class="st-set-what" hidden></p>
+      <p id="set-cue" class="st-set-cue" hidden></p>
       <!-- In the same place, the seconds to the first rep and the word that starts it, with what has to be known by then -->
       <p id="count-in" class="st-count-in" hidden></p>
       <p id="plates" class="st-plates"></p>
@@ -311,12 +315,16 @@
 
     <!-- Their climb, one question, what is next, the way out (strength-finish.css). Each lift today is folded at the foot (lift-finish.css) -->
     <section id="summary" hidden>
+      <!-- Laptop and TV (lift-frame.css): the first screen is the workout's own frame. The lifter (#stage) is moved in here, still there, and goes back with the next workout (finish/scene-end.js) -->
+      <div class="st-end-bar"><p id="sum-at"></p><div id="sum-track" class="st-track" aria-hidden="true"></div></div>
       <h1 id="sum-title"></h1>
+      <p id="sum-line" class="st-end-line"></p><!-- one line of result (finish/line.js) -->
       <p id="sum-still" class="st-still-do"></p>
       <div id="sum-climb" class="st-climb" hidden></div><!-- his own climb since day one (src/strength/finish/) -->
       <div id="hard" class="st-hard" hidden></div><!-- one tap, one word, or none; the workout is saved before this shows -->
       <p id="sum-next" class="st-on-next"></p>
       <button id="again" class="st-primary st-huge" type="button">Done</button>
+      <button id="sum-under" class="st-ghost" type="button">Each lift today ›</button>
       <p id="sum-saved" class="st-saved"></p>
       <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>
