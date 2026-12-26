@@ -47,3 +47,10 @@ test('a loss somebody wrote a line for is not asked about again; one behind a do
 test('the code is read without running it: comments and regexes are no words, a gap in a line is kept', () => {
   assert.deepEqual(strings("const a = /it's/; // don't\nsay(`Rest ${n > 1 ? 'a while' : ''} now`, \"Go on\"); const b = x / 2; const c = 'the end';"), ['a while', '', 'Rest … now', 'Go on', 'the end']);
 });
+
+test('a note that only a screen reader still gets is gone from the screen', () => {
+  const drew = structuredClone(OLD), now = structuredClone(OLD);
+  drew.doors[0].places[1].drawn = ['Wrist over elbow'];
+  now.doors[0].places[1].pictures = ['2, Bottom. Wrist over elbow. Back flat.'];
+  assert.deepEqual(compare(drew, now).gone.map((g) => `${g.kind}: ${g.text}`), ['drawn: Wrist over elbow']);
+});

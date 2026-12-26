@@ -9,6 +9,8 @@ what somebody thought of. When the lifting screens were rebuilt (pull request 11
 one at a time in a merge, for the second time in a day, and about 90 short notes in the how-to drawings stopped being drawn. No test, reader or
 pull request said so.
 
+The proof run, Dec 26: three of three things taken out were found; one version walked twice differed in nothing.
+
 ## Decision
 - **Compare the versions, not a list.** `tools/gone/run.mjs` walks both the same way: every button pressed once from the fewest taps, one
   workout lived through on a phone and a laptop. What the old one said, showed or offered and the new one doesn't is listed. Plain code.

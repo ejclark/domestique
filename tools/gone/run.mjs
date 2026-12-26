@@ -4,7 +4,7 @@
  * walked the same way in a real browser, every door opened (doors.mjs), one workout lived through (tools/critic/walk.mjs), and whatever the
  * old one said, showed or offered and the new one doesn't is listed (compare.mjs). No AI. On trial (docs/gone.md): it reports, it stops nothing.
  *
- *   node tools/gone/run.mjs --before <commit> --after <commit> --out <dir> [--said <file>]    about 6 minutes, needs Chrome
+ *   node tools/gone/run.mjs --before <commit> --after <commit> --out <dir> [--said <file>]    about 5 minutes, needs Chrome
  *   node tools/gone/run.mjs --out <dir> --proof [--after <commit>]                           can it see? one version twice, and once with things taken out
  *   node tools/gone/run.mjs --from <dir> [--said <file>]                                      the report again from what was met, no browser
  *

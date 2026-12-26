@@ -3,7 +3,7 @@
 Before a rebuilt lifting page goes out, both versions are walked the same way and the losses listed (ADR 0102, on trial, it stops nothing).
 
 ```sh
-node tools/gone/run.mjs --before origin/main --after HEAD --out /tmp/gone    # needs Chrome, about 6 minutes
+node tools/gone/run.mjs --before origin/main --after HEAD --out /tmp/gone    # needs Chrome, about 5 minutes
 node tools/gone/run.mjs --from /tmp/gone --said meant.txt                    # the report again, no browser
 node tools/gone/run.mjs --proof --out /tmp/proof                             # can it still see?
 ```

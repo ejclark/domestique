@@ -60,6 +60,7 @@ const PRESSED = ['button', 'link', 'fold', 'switch', 'field'];
 export function compare(oldMet, newMet, code = []) {
   const a = things(oldMet), b = things(newMet);
   const words = new Set([...b.values()].map((t) => flat(t.text)));
+  const seen = new Set([...b.values()].filter((t) => t.kind !== 'picture').map((t) => flat(t.text))); // a picture's label is only heard by a screen reader: a word that stood on the screen isn't kept by it
   const pressed = [...b.values()].filter((t) => PRESSED.includes(t.kind));
   const pressable = new Set(pressed.map((t) => flat(t.text)));
   const opened = new Set((newMet.doors ?? []).flatMap((v) => v.places.map((p) => flat(p.way.at(-1) ?? ''))));
@@ -67,19 +68,20 @@ export function compare(oldMet, newMet, code = []) {
   const near = (name, list) => list.has?.(flat(name)) || [...list].some((n) => alike(name, n) >= 0.6);
   const oldWords = new Set([...a.values()].map((t) => flat(t.text)));
   const fresh = [...b.values()].filter((t) => !oldWords.has(flat(t.text)));
-  const said = code.map((s) => new RegExp(flat(s.replaceAll('…', ' 0 ')).split(' 0 ').map((x) => x.replace(/[°%]/g, '.')).join('.*')));
+  const held = code.map((c) => flat(c.replaceAll('…', ' 0 ')).split(' 0 ').map((x) => x.trim())).map((x) => ({ letters: x.join('').length, re: new RegExp(x.map((y) => y.replace(/[°%]/g, '.')).join('.*')) }));
+  const inCode = (text) => { const t = flat(text); return held.some((h) => h.letters >= 0.6 * t.length && h.re.test(t)) || held.some((h) => h.re.source.includes(t)); }; // "… on the …" fits anything, so most of the line has to be there
   const doors = new Map(); // a door of the old one -> 'open', 'shut' or 'gone' in the new one
   const state = (d) => doors.get(d) ?? doors.set(d, near(d, openedNames) ? 'open' : near(d, pressedNames) ? 'shut' : 'gone').get(d);
   const out = { gone: [], reworded: [], farther: [], unopened: [], kept: 0 };
   for (const t of a.values()) {
     const there = b.get(t.key);
     if (there) { out.kept += 1; if (t.taps !== undefined && there.taps > t.taps && PRESSED.includes(t.kind)) out.farther.push({ ...t, now: there.taps, by: there.where }); continue; }
-    if (PRESSED.includes(t.kind) ? pressable.has(flat(t.text)) : t.kind !== 'says' && words.has(flat(t.text))) { out.kept += 1; continue; }
+    if (PRESSED.includes(t.kind) ? pressable.has(flat(t.text)) : t.kind !== 'says' && (t.kind === 'picture' ? words : seen).has(flat(t.text))) { out.kept += 1; continue; }
     let best = null, share = 0;
     for (const n of fresh) { if ((n.kind === 'says') !== (t.kind === 'says')) continue; const s = alike(t.text, n.text); if (s > share) { share = s; best = n; } }
     if (share >= 0.6) { out.reworded.push({ ...t, like: best.text }); continue; }
     if (t.door && state(t.door) === 'shut') { out.unopened.push(t); continue; }
-    out.gone.push({ ...t, inCode: said.some((r) => r.source.length > 5 && r.test(flat(t.text))) });
+    out.gone.push({ ...t, inCode: inCode(t.text) });
   }
   return out;
 }
