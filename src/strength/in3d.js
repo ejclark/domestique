@@ -77,14 +77,14 @@ export function roomIn(w, h, beside = [0, 0]) {
   return { over, all: 1 + 2 * over, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
 }
 /** The picture's edges: its room fades out into the page's own dark. On an upright phone he fills it from side to side, so there it fades only in the room that is left free: a knee or the end of the bench must not go with it. */
-export const fade = (wide) => ['to right', 'to bottom'].map((way, i) => { const [a, b] = i ? [0, 8] : wide ? [10, 24] : [0, 3]; return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - b}%, transparent ${100 - a}%)`; }).join(', ');
+export const fade = (wide, right = wide) => ['to right', 'to bottom'].map((way, i) => { const side = (w) => (i ? [0, 8] : w ? [10, 24] : [0, 3]), [a, b] = side(wide), [c, d] = side(right); return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - d}%, transparent ${100 - c}%)`; }).join(', ');
 /** Put the canvas in its place, again only when that place changes. */
 function place(c, over, all) {
   const at = `${over.toFixed(4)} ${all.toFixed(4)}`;
   if (c.dataset.over === at) return;
   c.dataset.over = at;
   for (const n of [c, marks]) if (n) Object.assign(n.style, { left: `${-over * 100}%`, width: `${all * 100}%` });
-  c.style.maskImage = fade(over > 0);
+  c.style.maskImage = fade(over > 0, all - 1 - over > 0.15); // at the page's own edge there is nothing beside him to fade into
 }
 /** The page on either side of his place. The other arm is the same picture the other way round, so there the sides change places too. */
 function besides(host, { left, right }, mirrored) {
@@ -175,6 +175,14 @@ function breathe(host, to, by) {
 }
 /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
 export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.js), if he can be drawn right now and the lift has them. @param {string} ex @param {object} [o] roundsOf */
+export const roundsNow = (ex, o) => (has(ex) ? live.rounds(ex, o) : null);
+/** Where the light of the slow rounds goes (../lifter3d/live.js light()), with every point where it is on the window, px; null while there is none, or no 3D. */
+export function lightNow() {
+  const l = canvas?.isConnected ? live?.light() : null; if (!l) return null;
+  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
+  return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
+}
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

@@ -236,11 +236,14 @@ function named(name) {
 const NAME_LETTERS = 15;
 /** Long for one line there: a size smaller (strength-set.css). */
 const isLong = (name) => String(name.length > NAME_LETTERS);
+/** How many letters it has, without its note: on a laptop's rest it gets as large as they allow (lift-rest.css). */
+const letters = (host, name) => host.setAttribute?.('style', `--n: ${name.replace(/ \(.*/, '').length}`);
 
 /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
 export function drawName(host, name) {
   show(host, name, () => named(name));
   host.dataset.long = isLong(name);
+  letters(host, name);
 }
 
 /** A lift's short name (buddy-words.js shortName), on one line. */
@@ -248,6 +251,7 @@ function nameKid(tag, className, step) {
   const name = shortName(step);
   const kid = el(tag, className, ...named(name));
   kid.dataset.long = isLong(name);
+  letters(kid, name);
   return kid;
 }
 
@@ -273,16 +277,16 @@ export function drawTank(host, step) {
   })]);
 }
 
-/** The rest left, as a line that gets shorter. */
-export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
+/** The rest left, as a line that gets shorter. part: seconds at its end that are for the technique (rounds-film.js): a tint of their own, lit once they have begun (lift-rest.css). */
+export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
 
-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] */
-export function drawSteps(host, says, on = -1, list = false) {
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
+export function drawSteps(host, says, on = -1, list = false, done = 0) {
   host.hidden = !says.length;
   host.dataset.list = String(list);
   host.dataset.wait = 'false';
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
-  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
 }
 
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
