@@ -11,7 +11,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 /** Page code: the places on screen now, px. */
 const PLACES = `(() => { const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
   const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
-  return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, lift: document.getElementById('exercise').textContent,
+  return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), lift: document.getElementById('exercise').textContent,
     number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: (() => { const n = b('#exercise'); return n && { ...n, y: (n.y + n.b) / 2 }; })(), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
 
 export const liftFrameScenario = {
@@ -37,7 +37,8 @@ export const liftFrameScenario = {
           for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME && Math.abs(v[k].y - first[k].y) <= SAME * 2, `${width}: the ${k} moved in ${v.lift} (${v.count}): ${JSON.stringify(v[k])}, first ${JSON.stringify(first[k])}`);
           for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(v.him[k] - first.him[k]) <= SAME, `${width}: his box moved in ${v.lift}`);
           must(v.name.r <= v.wide, `${v.lift} runs off the screen`);
-          if (['finished', 'own', ''].includes(v.count)) { await say('done'); await run(2500); } else await run(3000);
+          if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { // a set of as many as they can has no last rep
+            await say('done'); await run(2500); } else await run(3000);
         } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
       }
       must(end, `${width}: the workout never ended`);
