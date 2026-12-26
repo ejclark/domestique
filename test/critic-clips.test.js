@@ -88,11 +88,12 @@ test('the setup question holds our words and drawing against the maker, for ever
   const list = await setups(new URL('../src/strength/moves', import.meta.url).pathname);
   assert.ok(list.length > 30);
   const curl = list.find((l) => l.id === 'leg-curl');
-  assert.match(curl.words, /Pads/);
+  assert.match(curl.words, /pad/i);
   assert.ok(curl.bench);
+  assert.deepEqual(curl.drawn, ['incline 15', 'seat -15'], 'the slope it is drawn on');
   const text = setupPrompt(list, 'The maker says: decline 15 degrees.', '/tmp/x.json');
   assert.match(text, /decline 15 degrees/);
-  assert.match(text, /- leg-curl: "Pads/);
+  assert.match(text, /- leg-curl: "Back pad/);
 });
 
 test('the working muscle shows from the first half second, and grows with the load', () => {

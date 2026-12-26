@@ -9,6 +9,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { SLOPE } from '../../src/strength/leg-bench.js';
 
 const OUT = join(process.env.CLIP_WORK ?? '/tmp/domestique-clips', 'setup');
 
@@ -21,7 +22,8 @@ export async function setups(folder) {
     const code = readFileSync(join(folder, f), 'utf8');
     const drawn = [...new Set([...code.matchAll(/\b(incline|seat): ?(-?\d+)/g)].map((m) => `${m[1]} ${m[2]}`))];
     const says = [...new Set([...code.matchAll(/\bsay: '((?:[^'\\]|\\.)+)'/g)].map((m) => m[1].replaceAll("\\'", "'")))];
-    list.push({ id: move.id, words: typeof move.setup === 'string' ? move.setup : '', bench: /\bbench\w*\(|BENCH/.test(code), drawn, says });
+    if (/leg-bench\.js/.test(code)) drawn.push(`incline ${SLOPE}`, `seat -${SLOPE}`); // the two leg lifts share one bench, on a slope
+    list.push({ id: move.id, words: typeof move.setup === 'string' ? move.setup : '', bench: /\bbench\w*\(|BENCH|legBench/.test(code), drawn, says });
   }
   return list;
 }

@@ -1,49 +1,98 @@
-/* Energy after a workout (src/strength/energy-ui.js) and Your progress (src/strength/progress-ui.js), in the lifting page's language: strength.css. */
-.st-lift .st-energy h2 { margin: 4px 0 8px; color: var(--strong); }
-.st-energy { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--rule); }
-.st-energy-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.st-lift .st-energy-row button { min-height: 62px; font: 700 28px var(--font-num); padding: 0; background: var(--track); border-color: transparent; }
-.st-lift .st-energy-row button[aria-pressed="true"] { background: transparent; border: 3px solid var(--strong); }
-.st-energy-ends { display: flex; justify-content: space-between; margin: 4px 2px 0; color: var(--text); font: 600 14px var(--font-text); }
-.st-lift .st-energy .st-sub { margin: 4px 2px 0; }
+/* Your progress (src/strength/progress-ui.js), in the lifting page's language: strength.css. */
 
 /* Your progress. Lime = on target, amber = not, cyan = the plan still to come, light = said without a judgment. */
-.st-pg-verdict { border-left: 4px solid var(--muted); padding: 2px 0 2px 14px; margin: 10px 0 0; }
-.st-pg-verdict p { margin: 2px 0; font: 600 17px/1.35 var(--font-text); color: var(--text); }
-.st-pg-verdict .st-pg-title { font: 700 30px/1.15 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
-.st-pg-verdict[data-tone="yes"] { border-color: var(--ok); }
+.st-pg .st-sub { font-size: 14px; margin: 4px 0; }
+.st-lift .st-pg h2 { margin: 22px 0 4px; }
+.st-pg-verdict { display: grid; gap: 4px 24px; margin: 4px 0 0; }
+.st-pg-verdict p { margin: 0; font: 600 17px/1.35 var(--font-text); color: var(--text); }
+.st-pg-verdict .st-pg-title { justify-self: start; font: 700 38px/1.1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.st-pg-title::after { content: ''; display: block; height: 11px; background: var(--mood-strength); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-pg-verdict[data-tone="yes"] .st-pg-title { color: var(--ok); }
-.st-pg-verdict[data-tone="no"] { border-color: var(--warn); }
 .st-pg-verdict[data-tone="no"] .st-pg-title { color: var(--warn); }
-.st-pg-count { margin: 0; font: 600 18px/1.2 var(--font-num); color: var(--text); }
-.st-pg-count b { font: 700 34px/1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
-.st-pg-weeks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 10px 0 4px; }
-.st-pg-week { display: flex; flex-direction: column-reverse; gap: 4px; padding-bottom: 6px; border-bottom: 2px solid transparent; }
-.st-pg-week[data-now="true"] { border-color: var(--strong); }
-.st-pg-week i { height: 12px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid var(--mark-cyan); }
+.st-pg-count { margin: 0; font: 600 17px/1.2 var(--font-num); color: var(--text); }
+.st-pg-count b { font: 700 38px/1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+
+/* A column a week, numbered; this week's number is lit */
+.st-pg-weeks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 8px 0 6px; }
+.st-pg-week { display: flex; flex-direction: column-reverse; gap: 4px; }
+.st-pg-week b { margin-top: 2px; font: 700 14px/20px var(--font-num); text-align: center; color: var(--muted); border-radius: 6px; }
+.st-pg-week[data-now="true"] b { background: var(--strong); color: var(--bg); }
+.st-pg-week i { height: 13px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid var(--mark-cyan); }
 .st-pg-week i[data-is="done"] { background: var(--ok); border-color: var(--ok); }
 .st-pg-week i[data-is="missed"] { border: 1.5px dashed var(--warn); }
-.st-pg-list { list-style: none; margin: 0; padding: 0; }
-.st-pg-list li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
-.st-pg-name { font: 700 17px/1.25 var(--font-num); color: var(--strong); }
-.st-pg-state { font: 700 15px var(--font-text); color: var(--text); text-align: right; }
-.st-pg-from { grid-column: 1 / -1; font: 600 15px/1.35 var(--font-num); color: var(--text); }
-.st-pg-list li[data-state="up"] .st-pg-state { color: var(--ok); }
-.st-pg-list li[data-state="stuck"] .st-pg-state { color: var(--warn); }
+.st-pg-week i[data-is="before"] { border-color: transparent; background: var(--track); }
+.st-pg .st-pg-plan { margin: 6px 0; font: 600 15px/1.35 var(--font-text); color: var(--warn); }
+
+/* A lift or a tape spot on one line: its name, how it went, where it is now */
+.st-pg-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.st-pg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; min-height: 40px; border-top: 1px solid var(--rule); }
+.st-pg-name { font: 700 16px/1.2 var(--font-num); color: var(--strong); }
+.st-pg-when { font: 600 13px/1.2 var(--font-text); color: var(--muted); }
+.st-pg-now { min-width: 98px; text-align: right; font: 600 14px/1.2 var(--font-num); color: var(--text); font-variant-numeric: tabular-nums; }
+.st-pg-now b { font: 700 18px/1.2 var(--font-num); color: var(--strong); white-space: nowrap; }
+.st-pg-rise { display: block; width: 56px; height: 22px; }
+.st-pg-rise svg { display: block; }
+.st-pg-rise path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.st-pg-rise circle { fill: var(--strong); }
+.st-pg-list li[data-state="up"] :is(.st-pg-now b) { color: var(--ok); }
+.st-pg-list li[data-state="up"] .st-pg-rise :is(path, circle) { stroke: var(--ok); }
+.st-pg-list li[data-state="up"] .st-pg-rise circle { fill: var(--ok); }
+.st-pg-list li[data-state="stuck"] .st-pg-now b { color: var(--warn); }
+.st-pg-list li[data-state="stuck"] .st-pg-rise :is(path, circle) { stroke: var(--warn); }
+.st-pg-list li[data-state="stuck"] .st-pg-rise circle { fill: var(--warn); }
+
 .st-pg-energy { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 10px 0 4px; border-bottom: 1px solid var(--rule); }
 .st-pg-energy i { flex: 0 1 14px; border-radius: 3px 3px 0 0; background: var(--strong); height: 20%; }
 .st-pg-energy i[data-n="2"] { height: 40%; }
 .st-pg-energy i[data-n="3"] { height: 60%; }
 .st-pg-energy i[data-n="4"] { height: 80%; }
 .st-pg-energy i[data-n="5"] { height: 100%; }
+.st-pg-energy[data-of="10"] i { height: calc(10% * var(--n)); }
 .st-pg-sets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); font: 600 15px var(--font-text); color: var(--text); }
 .st-pg-sets li { text-transform: capitalize; }
 .st-pg-sets b { display: block; font: 700 30px/1.1 var(--font-num); color: var(--strong); }
-.st-pg-form { display: grid; gap: 8px; margin: 8px 0 0; }
-.st-pg-form label { display: flex; justify-content: space-between; align-items: center; font: 600 16px var(--font-text); color: var(--text); min-height: 48px; }
-.st-lift .st-pg-form input { box-sizing: border-box; min-height: 48px; font: 600 18px var(--font-num); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--muted); background: var(--bg); color: var(--strong); }
-.st-lift .st-pg-form input[type="number"] { width: 6em; }
 .st-lift .st-pg-sets .st-pg-short { display: block; font: 600 14px var(--font-text); color: var(--muted); text-transform: none; }
+#progress-how { margin-top: 18px; }
 
-/* Left out until the owner says yes to it: delete this rule and both ways in are back. The screen still opens at #progress. */
-#progress-row, #sum-progress { display: none; }
+/* Measuring: two spots, each its picture, where the tape goes, the box, and the last reading beside it */
+.st-pg-form:not([hidden]) { display: grid; gap: 10px; margin-top: 8px; }
+.st-pg #tape-said[data-fault="true"] { color: var(--warn); font-size: 16px; font-weight: 700; }
+.st-pg-spot { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 2px 14px; align-content: start; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.st-pg-pic { grid-row: 1 / 5; align-self: start; aspect-ratio: 124 / 89; border-radius: 10px; overflow: hidden; }
+.st-lift .st-pg .st-pg-spot h2 { margin: 0; font: 700 20px/1.2 var(--font-num); letter-spacing: 0; text-transform: none; color: var(--strong); }
+.st-pg-spot p, .st-pg-rule { margin: 0; font: 600 15px/1.35 var(--font-text); color: var(--text); }
+.st-pg-form label { font: 600 17px var(--font-num); color: var(--text); }
+.st-lift .st-pg-form input { box-sizing: border-box; min-height: 50px; font: 600 18px var(--font-num); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--muted); background: var(--bg); color: var(--strong); }
+.st-lift .st-pg-form input[type="number"] { width: 5em; margin-top: 6px; font-size: 24px; }
+.st-pg-spot .st-pg-last { color: var(--muted); }
+.st-pg-day { display: flex; align-items: center; gap: 12px; }
+.st-bm-tape path { fill: none; stroke: var(--mark-cyan); stroke-width: 5; }
+.st-bm-tape .st-bm-ticks { stroke: var(--bg); stroke-width: 2.4; stroke-dasharray: 0.8 2.6; transform: translateY(-1.2px); }
+
+/* On a laptop the answer runs across the top; workouts and tape stand on the left, the lifts on the right, the rest under */
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift #progress-sheet:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto) minmax(0, 1fr) auto auto; column-gap: 36px; align-items: start; }
+  .st-lift #progress-sheet > * { grid-column: 1 / -1; min-width: 0; }
+  .st-lift #progress-sheet > :is(#progress-work, #tape-box) { grid-column: 1; }
+  .st-lift #progress-sheet > #progress-lifts { grid-area: 3 / 2 / 6 / 3; }
+  .st-pg-verdict { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; }
+  .st-pg .st-pg-verdict .st-sub { margin: 0; }
+  .st-lift .st-pg h2 { margin-top: 12px; }
+  .st-pg-list { margin-top: 2px; }
+  .st-pg-list li { min-height: 30px; }
+  .st-pg-name { font-size: 15px; }
+  /* The heading and its one line, or its button, share a row, so all ten lifts and the tape are on the first screen */
+  .st-lift #progress-sheet > :is(#progress-lifts, #tape-box) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 14px; }
+  #progress-lifts > ul, #progress-tape, #tape-kept { flex: 0 0 100%; }
+  #progress-tape, #tape-kept { order: 1; }
+  .st-lift #progress-work > button { min-height: 36px; padding: 4px 14px; font-size: 14px; }
+  .st-lift #tape-open { min-height: 34px; padding: 2px 14px; font-size: 14px; }
+  #progress-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 36px; }
+  .st-pg-form:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 36px; }
+  .st-pg-spot { grid-template-columns: 196px minmax(0, 1fr); }
+  .st-pg-form > .st-pg-rule { grid-column: 1 / -1; }
+  .st-pg-form > #tape-said { grid-column: 2; margin: 0; }
+}
+
+/* The way in after a workout is left out until the owner says yes to it: delete this rule and it is back. The start screen has its row. */
+#sum-progress { display: none; }

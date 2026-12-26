@@ -10,7 +10,7 @@ const sentences = (s) => s.split(/(?<=[.!?])\s+/).filter(Boolean).length;
 const own = (lift) => [...Object.values(lift.cues), ...(lift.also?.say ? [lift.also] : [])];
 const everyLine = [
   ...Object.entries(EVERY.gear).map(([k, l]) => [k, l]),
-  ...EVERY.lines.map((l) => ['every lift', l]),
+  ...[...EVERY.lines, ...Object.values(EVERY.breath)].map((l) => ['every lift', l]),
   ...Object.entries(FAMILIES).flatMap(([k, f]) => [...Object.values(f.cues), ...(f.also ? [f.also] : [])].map((c) => [k, c])),
   ...Object.entries(LIFTS).flatMap(([k, l]) => own(l).map((c) => [k, c])),
 ];
@@ -77,6 +77,21 @@ for (const id of Object.keys(LIFTS)) {
   });
 }
 
+test('three short steps a lift, the breath one of them, in the order of the rep; no safety cue gives way to it', () => {
+  for (const id of Object.keys(LIFTS)) {
+    const t = teachingFor(id);
+    assert.equal(t.taught.length, 3, id);
+    assert.equal(t.taught.filter((s) => /breathe/i.test(s.say)).length, 1, `${id}: the breath, once`);
+    assert.ok(t.taught.some((s) => s.role === t.first.role), `${id}: its most important cue stays`);
+    for (const c of t.cues.filter((x) => x.safety)) assert.ok(t.taught.some((s) => s.role === c.role), `${id}: "${c.say}" stays`);
+    const hard = moveFor(id).starts === 'bottom' ? 'out' : 'back';
+    assert.equal(t.breath.hold.way, hard, `${id}: out on the hard half`);
+  }
+  const say = (id) => teachingFor(id).breath.say.split(' ').at(-1);
+  assert.deepEqual(['db-bench', 'row', 'curl', 'lateral-raise', 'bodyweight-squat', 'rdl', 'reverse-lunge', 'ez-hip-thrust'].map(say), ['push', 'pull', 'curl', 'lift', 'stand', 'stand', 'stand', 'push']);
+  assert.deepEqual(teachingFor('db-bench').taught.map((s) => s.say), ['Shoulder blades back and down', 'Breathe out as you push', 'Finish over your shoulders']);
+});
+
 test('a line sits in the highest layer where it is true', () => {
   const inFamily = (f) => Object.values(LIFTS).filter((l) => l.family === f);
   for (const [key, fam] of Object.entries(FAMILIES)) {
@@ -89,7 +104,7 @@ test('a line sits in the highest layer where it is true', () => {
       assert.ok(!Object.values(fam.cues).some((c) => c.say === say), `"${say}" repeats the ${key} family's`);
     }
   }
-  const top = new Set(EVERY.lines.map((l) => l.say));
+  const top = new Set([...EVERY.lines, ...Object.values(EVERY.breath)].map((l) => l.say));
   for (const [who, l] of everyLine) if (who !== 'every lift') assert.ok(!top.has(l.say), `${who} repeats "${l.say}"`);
 });
 

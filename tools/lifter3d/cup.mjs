@@ -1,7 +1,8 @@
 /**
- * Finds the goblet hold for the dialed dumbbell (src/lifter3d/dial-cup.js): node tools/lifter3d/cup.mjs [seed 1-3], 45 seconds.
+ * Finds the goblet hold for the dialed dumbbell (src/lifter3d/dial-cup.js): node tools/lifter3d/cup.mjs [seed 1-3], 45 seconds. FROM='[..]' starts from numbers it printed before.
+ * The thumbs come after, in cup-thumb.mjs.
  * Tries hands, fingers, elbows and dumbbell at random, keeps what is better. Better: nothing in the metal, palms near the underside of the
- * top plate, fingertips up round its edge, the plate on his breastbone, wrists bent under 58 degrees, elbows beside him, the top under his chin.
+ * top plate, fingertips hooked over its edge, the plate on his breastbone, wrists bent under 58 degrees, elbows beside him, the top under his chin.
  * Prints the numbers for CUP, in order: bell ahead and up, lean, turn, side, along, under, three bends, thumb, elbow (3), tilt, flat.
  */
 const im=(p)=>import('../../'+p);
@@ -22,6 +23,7 @@ export function build(v){
   return {s,at,ax,fwd,left,p,wrist,pose};
 }
 const FLOOR=[0,15,30,0][+(process.argv[2]??0)%4];
+const tips=[];
 const into=(p,at,ax)=>{const q=sub(p,at),z=dot(q,ax),rho=len(sub(q,mul(ax,z)));let m=0;for(const k of solids){if(z>k.a&&z<k.b&&rho<k.r){m=Math.max(m,Math.min(k.r-rho,z-k.a,k.b-z));}}return [m,z,rho];};
 export function cost(v,say=false){
   const {s,at,ax,p}=build(v); let c=0,wrap=0,worst=0,palmGap=0,nP=0,tipGap=[9,9,9,9],armIn=0;
@@ -32,16 +34,17 @@ export function cost(v,say=false){
   const j=s.joints.L, fore=unit(sub(j.wrist,j.elbow)), bend=deg(Math.acos(clamp(dot(fore,p),-1,1)));
   c+=Math.max(0,bend-58)**2*.02+Math.max(0,near-.002)**2*2e3-palmGap*.02-Math.min(wrap,60)*.01+tipGap.reduce((a,g)=>a+Math.min(g,.05),0)*20;
   c+=Math.max(0,.19-j.elbow[2])**2*600+Math.max(0,j.elbow[2]-.29)**2*300+Math.max(0,j.elbow[0]+.02)**2*600+(v[2]-6)**2*.002+Math.max(0,.0-v[10])*10+Math.max(0,v[10]-1)*10+[7,8,9].reduce((a,i)=>a+Math.max(0,-5-v[i])**2*.05+Math.max(0,v[i]-90)**2*.05,0)+Math.max(0,Math.abs(v[14])-15)**2*.05+Math.max(0,Math.abs(v[15]-40)-50)**2*.05+Math.max(0,Math.abs(v[16])-40)**2*.05;
-  for(const n of [2,3,4,5]){const b=s.bones[body.rig.at[`finger${n}-3.L`]],R=body.rig.bones[body.rig.at[`finger${n}-3.L`]],q=add(b.p,turn(b.q,sub(R.tail,R.head))),[,z,rho]=into(q,at,ax); c+=Math.max(0,Z0+.03-z)**2*250+Math.max(0,rho-r0-.022)**2*250;}
+  tips.length=0; for(const n of [2,3,4,5]){const b=s.bones[body.rig.at[`finger${n}-3.L`]],R=body.rig.bones[body.rig.at[`finger${n}-3.L`]],q=add(b.p,turn(b.q,sub(R.tail,R.head))),[,z,rho]=into(q,at,ax); tips.push([rho-r0,z-Z0]); // hooked over the edge: the tip lies on the plate's top, a finger's half above it
+    c+=(Math.max(0,rho-r0+.012)**2+Math.max(0,r0-.034-rho)**2+Math.max(0,Math.abs(z-Z0-plates[0].thick-.009)-.003)**2)*(n===5?500:1500);}
   {const b=s.bones[body.rig.at['finger1-3.L']],R=body.rig.bones[body.rig.at['finger1-3.L']],q=add(b.p,turn(b.q,sub(R.tail,R.head))),[,z,rho]=into(q,at,ax); c+=Math.max(0,rho-r0-.02)**2*100;}
-  c+=Math.max(0,v[9]-40)**2*.002+Math.max(0,v[7]+v[8]+v[9]-125)**2*.001; c+=Math.max(0,FLOOR-v[3])**2*.01; if(palmGap<30)c+=(30-palmGap)*.02;
+  c+=Math.max(0,v[9]-60)**2*.002+Math.max(0,v[8]-95)**2*.01+Math.max(0,v[7]+v[8]+v[9]-190)**2*.001; c+=Math.max(0,FLOOR-v[3])**2*.01; if(palmGap<30)c+=(30-palmGap)*.02;
   const chin=s.joints.crown[1]-.235, top=add(at,mul(ax,.21))[1]; c+=Math.max(0,top-chin)**2*500;
-  if(say) console.log({c:+c.toFixed(3),handIn:worst,armIn,trunkIn:tin,chestGap:near,palmClose:palmGap,wrap,tipGap:tipGap.map(x=>+x.toFixed(4)),wristBend:+bend.toFixed(1),elbow:j.elbow.map(x=>+x.toFixed(3)),wrist:j.wrist.map(x=>+x.toFixed(3)),bell:at.map(x=>+x.toFixed(3)),top:+top.toFixed(3),chin:+chin.toFixed(3)});
+  if(say) console.log({c:+c.toFixed(3),handIn:worst,armIn,trunkIn:tin,chestGap:near,palmClose:palmGap,wrap,tipGap:tipGap.map(x=>+x.toFixed(4)),tips:tips.map(t=>t.map(x=>+(x*1000).toFixed(1)).join('/')),wristBend:+bend.toFixed(1),elbow:j.elbow.map(x=>+x.toFixed(3)),wrist:j.wrist.map(x=>+x.toFixed(3)),bell:at.map(x=>+x.toFixed(3)),top:+top.toFixed(3),chin:+chin.toFixed(3)});
   return c;
 }
 if(process.argv[1].endsWith('cup.mjs')){
   let rnd=+(process.argv[2]??1); const rand=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647;}, gs=()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(6.283*rand());
-  let x=[.24,-.09,6,[30,55,75,10][rnd%4],.06,-.06,.03,10,60,25,.4,.8,-.8,.1,0,30,0], sd=[.02,.02,2,10,.008,.015,.006,10,15,10,.2,.3,.3,.3,4,15,15], best=cost(x), t0=Date.now(), step=1, hit=0, n=0;
+  let x=process.env.FROM?JSON.parse(process.env.FROM):[.24,-.09,6,[30,55,75,10][rnd%4],.06,-.06,.03,10,60,25,.4,.8,-.8,.1,0,30,0], sd=[.02,.02,2,10,.008,.015,.006,10,15,10,.2,.3,.3,.3,4,15,15], best=cost(x), t0=Date.now(), step=1, hit=0, n=0;
   while(Date.now()-t0<45000){ const y=x.map((a,i)=>rand()<.4?a+gs()*sd[i]*step:a), c=cost(y); n++; if(c<best){best=c;x=y;hit++;} if(n%40===0){step=clamp(step*(hit>6?1.3:.8),.03,1.5);hit=0;} }
   console.log(n,JSON.stringify(Object.fromEntries(NAMES.map((k,i)=>[k,+x[i].toFixed(4)])))); cost(x,true); console.log(JSON.stringify(x));
 }

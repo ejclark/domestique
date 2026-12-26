@@ -58,7 +58,7 @@ export async function deployShots({ before, after, out, chrome = findChrome(), c
   after = git('rev-parse', after);
   mkdirSync(out, { recursive: true });
   const paths = git('diff', '--name-only', before, after).split('\n').filter(Boolean);
-  const subjects = git('log', '--format=%s', '--reverse', `${before}..${after}`).split('\n').filter(Boolean);
+  const subjects = git('log', '--no-merges', '--format=%s', '--reverse', `${before}..${after}`).split('\n').filter(Boolean);
   const kinds = classify(paths);
   if (control) Object.assign(kinds, { visual: true, voice: true }); // a self-check: the same commit both sides must keep nothing
   const styled = paths.filter((p) => /\.(css|html)$/.test(p) || p === 'src/theme.js');

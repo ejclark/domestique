@@ -2,6 +2,7 @@
 export const families = {
   // Standing or lying back, the upper arm hangs free: it has to be told to stay put.
   curl: {
+    breath: 'curl',
     cues: {
       in: { at: 'start', say: 'Arms hang straight down', src: ['ace-seated-curl', 'ace-hammer-curl', 'nsca-lifts'] },
       feel: { at: 'far', say: 'Stop near your shoulders', src: ['ace-hammer-curl', 'ace-barbell-curl', 'arm-load-study'] },
@@ -9,8 +10,8 @@ export const families = {
     },
   },
   // The pad holds the upper arm still, so swinging can't happen; the bottom is what needs care.
-  'pad-curl': { cues: {} },
-  'triceps-extension': { cues: {} },
+  'pad-curl': { breath: 'curl', cues: {} },
+  'triceps-extension': { breath: 'push', cues: {} },
 };
 
 export const lifts = {

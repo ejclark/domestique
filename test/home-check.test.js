@@ -437,6 +437,7 @@ test('"Which ones are only on my phone?" The door gives the number, the page the
   assert.deepEqual(at({ only: 2 }), { state: 'waits', title: 'You', note: '2 only on this phone' });
   assert.equal(at({ only: 1 }, { did: 'later', at: T + 500 }).note, '1 only on this phone');
   assert.equal(at({ only: 0 }).state, 'copied');
+  assert.equal(at({ only: 0 }, { did: 'later', at: T }).state, 'waits', 'a round’s bad end in the same millisecond as its look');
   assert.equal(at({ only: 0 }, { did: 'part', at: T + 500 }).state, 'waits', 'another device’s ride couldn’t be read: no tick');
   assert.equal(at({ only: 1 }, { did: 'kept', at: T + 500 }).note, 'Syncing…', 'a ride saved a second ago is on its way');
   const only = [{ kind: 'lift', id: T, name: 'Legs <b>', why: 413 }, { kind: 'ride', id: T, moving: '45:00' }];

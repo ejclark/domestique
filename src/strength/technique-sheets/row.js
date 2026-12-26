@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'in' },
   checks: [
+    { at: 1, measure: 'travel', min: -34, max: -18, aim: -27, side: 'near', guards: 'muscle', part: 'back',
+      fault: 'the dumbbell goes straight up, or is dragged past the hip', why: 'Under the shoulder at the start, beside the lowest ribs or the waist at the top: that is how far the hand has to go. No measured path found, so the distance is ours.',
+      backing: 'ours', src: ['lifetime-row', 'gentilcore-row'] },
     { at: [0, 1], measure: 'torsoLean', min: 60, max: 92, aim: 72, guards: 'both', part: 'lower back',
       fault: 'the chest is propped up too high, or the head hangs lower than the hips', why: 'With the back near level the weight pulls straight across it, so the back does the work. Shoulders a little higher than hips is what a straight support arm gives you.',
       backing: 'coaching', src: ['nfpt-row', 'cleveland-row', 'ace-one-arm-row'] },

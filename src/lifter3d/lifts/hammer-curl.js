@@ -1,14 +1,16 @@
 /** Hammer curl, standing: palms face each other all the way, thumbs on top at the shoulders. */
 import { hinged, standing, reachAhead, curlWork, PALM, mix, clamp, SIDES } from './family-arms.js';
+import { smooth } from '../maths.js';
 
 export default {
   id: 'hammer-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
   beat: { down: 2.1, turn: 0.2, up: 1.2, top: 0.3 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
-  pose(k, { push }) {
-    const bend = mix(10, 135, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
-    const ahead = mix(1, 7, k ** 1.8);
+  wrong: 'His elbows swing forward as the weight comes up.',
+  pose(k, { push, wrong = 0 }) {
+    const bend = mix(10, 135, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, ...(wrong && { lean: mix(1.2, 18, wrong * smooth(0, 0.22, k)) }) });
+    const ahead = mix(1, 7, k ** 1.8) + 42 * wrong * k;
     // thumbs turn a hair to the outside at the top, as the forearm likes to
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(11, 5, k), out: mix(1, 0, k) }, bend, PALM.in - 6 * clamp(k * 1.4), { cock: 6, even: 0 });
     return { ...body, arms };

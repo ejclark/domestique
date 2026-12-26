@@ -20,23 +20,23 @@ test('Q: And once it is done?', () => {
   assert.equal(told(view({ sessions }))[0], 'Sat* Easy done');
 });
 
-test('Q: In a week that is under way, an open day shows the bonus I picked, and a planned day keeps its plan', () => {
+test('Q: In a week that is under way, an open day shows the bonus I picked, and a planned day the easy day I picked instead', () => {
   const o = { startAt: at(1), planAt: at(2), now: at(7), sessions: [['u4a', 2], ['l4a', 3], ['u4b', 5], ['l4b', 6]].map(([dayId, d]) => ({ dayId, name: dayId, at: at(d), coached: true, setsDone: 12, minutes: 40, lifts: [] })) };
   assert.equal(told(view({ ...o, pick: BONUS, pickAt: at(7) }))[5], 'Sat* Bonus plan');
   const monday = told(view({ ...o, sessions: [], now: at(2), pick: EASY, pickAt: at(2) }));
-  assert.match(monday[0], /^Mon\* Upper plan/);
+  assert.match(monday[0], /^Mon\* Easy plan/, 'what Start starts (Q19 in strength.test.js)');
   assert.equal(monday.length, 7);
 });
 
-test('Q: Is the page dark on a laptop or a TV, whatever the computer is set to?', () => {
-  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /prefers-color-scheme: light\) and \(max-width: 999px\)/);
+test('Q: Is the page dark on a phone, a laptop and a TV, whatever the computer is set to?', () => {
+  assert.doesNotMatch(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /prefers-color-scheme|dataset\.theme|data-theme/);
 });
 
 test('Q: It is Saturday, my plan starts Monday and I have never lifted. What does the page open on?', () => {
   const v = view({});
   assert.equal(v.today.id, EASY);
   assert.equal(v.today.header.replace(/\d+/, 'n'), 'Today, Saturday · Easy day · about n min');
-  assert.deepEqual([v.start, v.today.none, v.easy.offer, v.bonus.offer], ['Start Easy day', '', false, false], 'one Start, nothing beside it');
+  assert.deepEqual([v.start, v.today.rest, v.easy.offer, v.bonus.offer], ['Start Easy day', null, false, false], 'one Start, nothing beside it');
   assert.equal(told(v)[0], 'Sat* Easy plan', 'the week says the same');
 });
 

@@ -26,12 +26,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Know why a source leads; answers differ: settle the key first [68, 89]
+- Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
+- Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
@@ -41,14 +41,14 @@ and the page audit (`npm run audit`) are our fast loop.
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149]
+- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160]
+- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
@@ -64,10 +64,10 @@ and the page audit (`npm run audit`) are our fast loop.
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
+- Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders run after first paint [66, 74]
 
 ## Numbers and sources
@@ -731,3 +731,38 @@ check that the walk can show what changed; if it can't, photograph the running a
 All 48 lifts met every measured rule (joints, balance, contact, no weight through anything) and waited, unseen, while the app showed the flat figure for 43.
 Fresh readers who weren't told the lift named 12 in two minutes: open hands, an EZ bar inside the thighs (the ruler checks dumbbells only), a shoulder that caves
 in overhead, a camera that hid the back foot or the band. Rule: a drawn thing that passes its numbers goes to a fresh reader the same day; the numbers say it isn't broken, not that it reads.
+
+## 174. A test that read our own history broke the day the history changed (Dec 25, the first merged pull request)
+The close-out test ran on "the newest commit that touches push.mjs". The first change to come in by pull request made that a merge of a whole release,
+which close-out rightly held, so the test failed in every full clone and the push tool stopped every job. GitHub was green: with one commit checked out
+the test skipped itself. Rule: a test builds the history it needs (two commits in a temp folder, `GIT_DIR` pointed at it), and a skip on GitHub means nobody is checking.
+
+## 175. A guideline placed by rule landed on the bench (Dec 25, the words beside the ring)
+The words of a guideline were set clear of the lifter's body, looked right on the squat, and lay over the bench on every press. All 135 of them drawn on
+one sheet showed it in a glance, and three lifts whose words named no part of the body.
+Rule: when code places something on every lift's picture, draw every lift on one sheet and look, before looking at the one screen.
+
+## 176. "Options shows no options" (Dec 25, a reader of the rest screen's pictures)
+With the microphone on, a touch in a rest brought three things to one place: the last set, a question about it, and the options, drawn over each other;
+with two weights to pick from, the options landed on the clock. Each had been photographed alone, by touch or by voice, never a touch while the voice was on.
+Rule: parts that share a place are photographed in pairs, each with each, in both ways of using the screen (walk `rest-touched`).
+
+## 177. Three good drafts, joined: the lesson never began (Dec 25, the lifting screens)
+Each draft passed its own tests. Joined, one gave the line under the lifter to how to hold the weight, the other waited for that line before it
+moved, so a new lift's lesson stood still for the whole rest. Later the same line said "Weights end over your face", the mistake, with nothing
+to tell it from an instruction. Rule: after a join, live each side's own walk on the joined page, and look at every place two sides now share.
+
+## 178. The better-looking picture was the worse teacher (Dec 25, the 3D lifter as still pictures)
+Swapping the drawings on the how-to sheet for pictures of the 3D lifter dropped some 30 cues written inside the drawings, and every arrow; it looked right to its builder.
+Three fresh readers in a row would rather copy from the old drawings (6, 6 and 5 of 7 against 5, 5 and 4), also after the words and arrows were back: the working muscle hardly shows.
+Rule: before replacing a picture that teaches, list what the old one says (words, arrows, marks, color) and have a test hold the new one to it; then ask a fresh reader to copy from each.
+
+## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
+The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
+mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. At 6 PM the short night was gone (Dec 26, the ride page's readiness)
+"Which day is it" was asked of `toISOString()`, the day in Greenwich, so from 6 PM in Iowa last night's sleep was yesterday's and "Moderate session" became
+"Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
+windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
+Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.

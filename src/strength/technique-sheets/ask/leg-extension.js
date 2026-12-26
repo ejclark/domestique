@@ -1,10 +1,14 @@
 /** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.js. */
 export default {
   ask: [
-    { ask: 'What if I lean the back pad back?', change: 'bench angle',
+    { ask: 'What if I lean back more?', change: 'lean',
       gains: ['quads'], loses: [], strain: {  }, job: 'better', sure: 'growth', did: 'check:hipBend', show: true,
-      answer: 'Good idea. With the pad about half way back, one of the front thigh muscles grew clearly more over ten weeks, and the outer one grew the same.',
+      answer: 'A little is good. In one trial a far lean back grew one of the front thigh muscles clearly more, but against a backrest. Here nothing is behind you, so lean only as far as your hands can hold you still.',
       src: ['leg-extension-hip-angle'] },
+    { ask: 'What if I put the back pad up behind me?', change: 'bench angle',
+      gains: [], loses: [], strain: {  }, job: 'worse', sure: 'coaching', did: 'words', show: true,
+      answer: 'It can\'t go up: the leg attachment holds that end of the bench. Set the back pad one notch up and the seat one notch down, so the bench is one slope, and sit on the high end.',
+      src: ['leg-attachment-bench'] },
     { ask: 'What if I start with my knees only a little bent?', change: 'range',
       gains: [], loses: ['quads'], strain: {  }, job: 'worse', sure: 'growth', did: 'check:kneeBend', show: true,
       answer: 'You lose the best part. Training only the top part grew the least, so bend the knees at least to a right angle every rep.',

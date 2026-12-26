@@ -6,12 +6,14 @@
 
 /** How long buttons stay after a touch, and the list after "options", ms. Our own numbers. */
 export const NEAR_MS = 6000;
+/** With the options open they are reading, so longer. */
+export const READ_MS = 20000;
 export const LIST_MS = 9000;
 
-/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number}} o @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
-export function handsFree({ phase, hears, touchedAt, now }) {
+/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
+export function handsFree({ phase, hears, touchedAt, now, open = false }) {
   const free = hears && (phase === 'set' || phase === 'rest');
-  return { free, buttons: !free || (touchedAt !== null && now - touchedAt < NEAR_MS) };
+  return { free, buttons: !free || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
 }
 
 /** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */

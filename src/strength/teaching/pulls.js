@@ -2,12 +2,14 @@
 export const families = {
   // the elbow travels back beside the body
   row: {
+    breath: 'pull',
     cues: {
       feel: { at: 'far', say: 'Elbows back past your ribs', src: ['ptq-rows', 'ace-machine-row'] },
     },
   },
   // long arms go up and out from the thighs
   'side-raise': {
+    breath: 'lift',
     cues: {
       feel: { at: 'far', say: 'Stop at shoulder height', src: ['ace-lateral-raise', 'hk-band-raise', 'scj-shoulder-mods'] },
       avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['hk-band-raise', 'ace-lateral-raise'] },
@@ -15,6 +17,7 @@ export const families = {
   },
   // the upper arms open out level with the chest
   'rear-delt': {
+    breath: 'pull',
     cues: {
       avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['nasm-face-pull'] },
     },
@@ -78,6 +81,7 @@ export const lifts = {
 
   'rear-delt-fly': {
     family: 'rear-delt',
+    breath: 'lift',
     grip: 'A light dumbbell in each hand. Palms face each other.',
     cues: {
       in: { at: 'start', say: 'Bend your elbows a little', src: ['ace-incline-fly', 'reverse-fly-study'] },

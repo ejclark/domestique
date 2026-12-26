@@ -10,17 +10,21 @@ import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
+import { WRAP_LINE } from './buddy-words.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
 
 /** On the start screen: is it on, and what is missing. @param {{on: boolean, key: boolean, ears: boolean}} o */
 export function pickLine({ on, key, ears }) {
-  if (!ears) return { title: "Gym buddy can't listen here", sub: 'This browser has no speech recognition. Chrome on your phone does.', tone: 'off' };
-  if (!on) return { title: 'Gym buddy off', sub: 'Buttons only. Tap to turn the buddy on.', tone: 'off' };
-  if (!key) return { title: 'Gym buddy on, but it can\'t chat', sub: "No Claude key on this phone. It still runs your sets and keeps your feedback. Add the key on the ride page: Preflight, Coach's voice.", tone: 'warn' };
-  return { title: 'Gym buddy on', sub: 'Mic on when you start. It talks between sets, you can talk over it. Tap to turn off.', tone: 'on' };
+  if (!ears) return { title: "Gym buddy can't listen here", sub: 'This browser cannot turn speech into words. Chrome can. The buttons work.', tone: 'off' };
+  if (!on) return { title: 'Gym buddy off', sub: 'Buttons only. Tap to turn on.', tone: 'off' };
+  if (!key) return { title: "Gym buddy can't chat", sub: "Add the Claude key: ride page, Preflight, Coach's voice.", tone: 'warn' };
+  return { title: 'Gym buddy on', sub: 'Runs your sets by voice. Tap to turn off.', tone: 'on' };
 }
+
+/** After the workout the coach asks what should change: the button that says nothing should. */
+const WRAP_NO = 'Nothing';
 
 /** What is wrong with the microphone, in the two short lines beside it (46 letters at most): the buttons are up by then, so no word about them where they work. */
 export const TROUBLE = {
@@ -35,7 +39,9 @@ export const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  const learn = v.first && v.state === 'listening' ? `${v.named ? 'Say “coach”, then what any button says' : 'Just talk, or say what any button says'}. Not your day? “Go easy”` : '';
+  if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: `Say a number, like “${v.named ? 'coach, ' : ''}seven”` };
+  if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: `Say it, like “${v.named ? 'coach, ' : ''}the rests are too long”` }; // the summary says the rest: this is the one thing it asks
+  const learn = v.first && v.state === 'listening' ? `Bad day? Say “${v.named ? 'coach, ' : ''}go easy”` : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
@@ -116,13 +122,13 @@ export function setupBuddy({ storage, voice, wanted }) {
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
     const wrap = buddy.mode === 'wrap'; // after the workout it ends the talk, in a word
-    b.textContent = wrap ? 'Stop' : '';
+    b.textContent = wrap ? WRAP_NO : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
     const m = micSwitch(buddy.view(), now);
     b.dataset.state = m.state;
     b.dataset.sign = m.sign;
     b.title = wrap ? '' : m.label;
-    b.setAttribute('aria-label', wrap ? 'Stop' : m.label);
+    b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
     const { heardAt } = buddy.view();
     if (heardAt !== pulsed) b.classList.toggle('ping', heardAt !== null && Date.now() - heardAt < 1000); // got that
     if (heardAt !== null && Date.now() - heardAt >= 1000) pulsed = heardAt;
@@ -219,13 +225,24 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The question about what hurts, tapped along: its next line, and then the first lift. */
     ownWords: (line) => buddy?.ownWords(line),
     hurtDone: (go) => buddy?.hurtDone(go),
+    /** What they usually lift, by tap: the line they could have said ("bench press 40, row 35"), so both ways end the same. @param {string} line */
+    usual(line) {
+      if (voice.active()) buddy?.cutOff();
+      return buddy?.checked(line, true) ?? false;
+    },
     tell: (line) => buddy?.tell(line),
+    /** A line of a lesson, in step with its picture (lesson/live.js). @param {string} line @param {boolean} [own] never written down @param {boolean} [first] before what else is waiting */
+    teach: (line, own = false, first = false) => buddy?.queue[first ? 'unshift' : 'push']({ line: () => line, kind: 'cue', own, ok: () => true }),
+    /** A question that is heard and drawn the way the one about what hurts is. */
+    asks: (q) => { if (buddy) { buddy.hurt = q; buddy.ownWords(q.line()); } },
+    /** Nothing being said, about to be said, or heard? */
+    free: () => !buddy || buddy.idle(Date.now()),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is over and its summary is showing. @param {string} line */
-    finished: (line) => { buddy?.finished(line); drawBar(); },
+    finished: (line, how) => { buddy?.finished(line, how); drawBar(); },
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),

@@ -7,10 +7,11 @@ export default {
   bench: null, kg: 5, gear: [{ kind: 'bell', hand: 'L', lb: 10, r: 0.048 }, { kind: 'bell', hand: 'R', lb: 10, r: 0.048 }], muscles: ['shoulders'],
   /** How far out from the shoulder the hand is: the weight's own lever. */
   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.shoulder[0], j.wrist[2] - j.shoulder[2]) / 0.5); },
-  pose(k, { push }) {
-    const up = mix(16, 87, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.25 * out, push, knee: 10 });
+  wrong: 'His arms go up past his shoulders, and they shrug.',
+  pose(k, { push, wrong = 0 }) {
+    const up = mix(16, 87 + 33 * wrong, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.25 * out, push, knee: 10 });
     // the shoulder blade starts to turn up once the arm is a third of the way, and never hikes
-    const blade = { back: mix(4, 2, k), up: mix(-6, 3, clamp((up - 30) / 57) ** 1.2) };
+    const blade = { back: mix(4, 2, k), up: mix(-6, 3, clamp((up - 30) / 57) ** 1.2) + 16 * wrong * k };
     for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(24, 17, k), bend: 14, droop: mix(20, 42, k) + 8 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
     return { ...body, arms };
   },

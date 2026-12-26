@@ -55,8 +55,9 @@ test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time
   assert.equal(easy.items.length, 5);
   const e = estimates(easy, kit);
   assert.ok(e.superset === e.straight && e.straight >= 30 && e.straight <= 60, `${e.straight} min`);
-  assert.match(vm.today.header, /^Today · Easy day · about \d+ min$/);
-  assert.match(vm.today.meta, /13 sets · one lift at a time$/);
+  assert.match(vm.today.header, /^Today, \w+day · Easy day · about \d+ min$/);
+  assert.match(vm.today.meta, /13 sets$/);
+  assert.match(vm.today.how, /^5 lifts, one at a time\. Rest 45 to 90 s between sets\.$/);
   assert.equal(easy.items[0].ex, 'bodyweight-squat');
   assert.ok(buildSteps(easy, { kit, superset: true }).every((s) => !s.pair), 'no pairs even with supersets on');
   assert.ok(easy.items.every((it) => EXERCISES[it.ex].load !== 'ez' && !EXERCISES[it.ex].kit.includes('legext')), 'no bar, no attachment');
@@ -310,5 +311,5 @@ test('Q: "Does it fill my laptop and the TV without zooming?" the window decides
   assert.doesNotMatch(css, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'a tall window gets the wide layout too');
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
   assert.match(css, /@media \(orientation: landscape\), \(min-width: 600px\) \{/);
-  assert.match(main, /matchMedia\?\.\('\(orientation: landscape\), \(min-width: 600px\)'\)/, 'the page and its sheet agree on what wide means');
+  assert.doesNotMatch(main, /orientation: landscape/, 'the sheet alone knows what wide means: the page draws the same parts either way');
 });

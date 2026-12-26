@@ -52,7 +52,7 @@ test('told by voice, and the day fits: lighter arms, nothing asked again', async
   const { g, hurt, storage } = await told();
   assert.deepEqual([hurt.open, hurt.hurts], [false, { arms: 'load' }], g.all());
   assert.deepEqual(readBody(storage).hurt, [{ at: 1_000_000, where: { arms: 'load' } }]);
-  assert.match(g.all(), /Does it hurt to move your arms\?/);
+  assert.match(g.all(), /When do your arms hurt\?/);
   assert.match(g.all(), /First up, bench press/);
   assert.equal(g.session.steps.find((s) => s.ex === 'hammer-curl').weight, 10);
   await g.say('make it 15');

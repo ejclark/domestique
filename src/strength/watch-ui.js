@@ -24,7 +24,7 @@ const WORDS = {
   'no-sets': 'The watch recorded this workout but counted no sets. Next time pick Strength on the watch.',
   key: 'intervals.icu turned the key down. Check it on the ride page, in Settings.',
   offline: "Couldn't reach intervals.icu. It looks again by itself.",
-  'no-key': 'This phone has no intervals.icu key, so the reps can’t come in by themselves. Add it on the ride page, in Settings.',
+  'no-key': 'This device has no intervals.icu key, so the reps can’t come in by themselves. Add it on the ride page, in Settings.',
   'bad-file': "Couldn't read lifting sets in that file.",
 };
 

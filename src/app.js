@@ -13,6 +13,7 @@ import { platformHealth } from './platform-note.js';
 import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
+import { mayForget } from './home/sync.js';
 import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, clock } from './metrics.js';
 import { freeStartLine, closingLine } from './bookends.js';
@@ -799,7 +800,7 @@ async function pickUp() {
     showOpen({ ride, data, here: false });
   }
   if (!pastRides) return;
-  pastRides.purge(Date.now()).catch((err) => note('history-error', { error: String(err) }));
+  if (mayForget(phone)) pastRides.purge(Date.now()).catch((err) => note('history-error', { error: String(err) }));
   const filed = await fileLeftovers({ storage: phone, history: pastRides, rider: riderNow(), note, report: talk?.report });
   if (filed.length) await renderHistory();
 }

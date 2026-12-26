@@ -40,7 +40,7 @@ const betweenKnees = (s, gear) => {
   return { holds: SIDES.map((d) => { const k = s.joints[d].knee, v = unit(sub(low, k)); return [add(k, mul(v, 0.075)), sub(low, mul(v, 0.08))]; }), dots: SIDES.map((d) => s.joints[d].knee), label: SIDES.map((d) => s.joints[d].knee) };
 };
 /** Under the top end of the weight, where the palms push up. */
-const palmsUnder = (s, gear) => {
+export const palmsUnder = (s, gear) => {
   const up = unit(gear.bell.axis), under = add(gear.bell.at, mul(up, 0.06));
   return { lines: [], arrows: SIDES.map((d) => { const p = add(under, [0, 0, sign(d) * 0.06]); return [sub(p, mul(up, 0.11)), sub(p, mul(up, 0.02))]; }), dots: [], label: add(under, [0, -0.06, 0.07]) };
 };
@@ -48,7 +48,7 @@ const palmsUnder = (s, gear) => {
 const stacked = (s) => ({ holds: SIDES.map((d) => [s.joints[d].elbow, add(s.joints[d].wrist, [0, 0.03, 0])]), dots: SIDES.map((d) => s.joints[d].elbow), label: SIDES.map((d) => s.joints[d].elbow), words: [0.04, 0.1] });
 
 /** The angle between his ribs and each upper arm, as a slice of light. */
-const elbowAngle = (s) => {
+export const elbowAngle = (s) => {
   const ribs = sub(s.joints.hips, s.joints.neck), two = SIDES.map((d) => angle(s.joints[d].shoulder, ribs, sub(s.joints[d].elbow, s.joints[d].shoulder)));
   return { slices: two.map((x) => x.slice), holds: two.flatMap((x) => x.holds), label: SIDES.map((d) => s.joints[d].elbow) };
 };
@@ -89,7 +89,7 @@ const armsWide = (s) => ({ holds: [[s.joints.R.wrist, s.joints.L.wrist]], dots: 
 /** Each elbow in line with its own shoulder. */
 const elbowsIn = (s) => ({ holds: SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]), dots: SIDES.map((d) => s.joints[d].elbow), label: SIDES.map((d) => s.joints[d].elbow) });
 /** Straight down the shin through the ankle, on the foot he stands on. */
-const straightAnkle = (s) => { const d = s.joints.L.ankle[1] < s.joints.R.ankle[1] ? 'L' : 'R', j = s.joints[d]; return { holds: [[add(j.ankle, mul(sub(j.knee, j.ankle), 0.55)), [j.ankle[0], j.ankle[1] - 0.1, j.ankle[2]]]], dots: [j.ankle], label: j.ankle }; };
+export const straightAnkle = (s) => { const d = s.joints.L.ankle[1] < s.joints.R.ankle[1] ? 'L' : 'R', j = s.joints[d]; return { holds: [[add(j.ankle, mul(sub(j.knee, j.ankle), 0.55)), [j.ankle[0], j.ankle[1] - 0.1, j.ankle[2]]]], dots: [j.ankle], label: j.ankle }; };
 const standing = (s) => (s.joints.L.ankle[1] < s.joints.R.ankle[1] ? s.joints.L : s.joints.R);
 
 const HEAD_END = { round: -90, up: 87 };

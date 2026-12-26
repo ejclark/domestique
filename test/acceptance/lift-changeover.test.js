@@ -9,7 +9,7 @@ import { Session } from '../../src/strength/session.js';
 import { RepCount, getInSec, switchSec } from '../../src/strength/count.js';
 import { Pace, planSec } from '../../src/strength/pace.js';
 import { liveView } from '../../src/strength/render.js';
-import { countLabel, countCell } from '../../src/strength/live-ui.js';
+import { captionFor, countCell, countWords } from '../../src/strength/live-ui.js';
 import { restLine } from '../../src/strength/buddy-words.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { sayAfter } from '../../src/strength/out-of-sight.js';
@@ -29,7 +29,8 @@ test('Q: My last rep is up and I’m on my back with a weight in each hand. How 
     const v = new RepCount({ ex, reps: 2 }, { now: 0 }).view(400e3);
     const say = sayAfter(v, { state: 'follow', n: 2 }, step({ ex }));
     assert.deepEqual(say, ['Weights to your chest.', 'Knees up, sit up.'], `${ex}: one plain step at a time`);
-    assert.deepEqual([0, 1, 2, 9].map((s) => countLabel(v, step({ ex, reps: 2 }), s)), ['Weights to your chest', 'Weights to your chest', 'Knees up, sit up', 'Knees up, sit up'], 'and on the screen, the one the figure is doing');
+    assert.deepEqual([0, 1, 2, 9].map((s) => /that's 2 · (.*)/.exec(countWords(v, step({ ex, reps: 2 }), s).join(''))[1]), ['Weights to your chest', 'Weights to your chest', 'Knees up, sit up', 'Knees up, sit up'], 'and for a screen reader, the one the figure is doing');
+    assert.deepEqual([0, 1, 2, 4.9].map((overSec) => captionFor(v, step({ ex, reps: 2 }), { overSec })), ['Weights to your chest', 'Weights to your chest', 'Knees up, sit up', 'Knees up, sit up'], 'and under the floor');
   }
   assert.deepEqual(sayAfter({ state: 'finished', n: 10 }, { state: 'follow', n: 10 }, step({ ex: 'curl' })), [], 'standing up there is nothing to say');
   assert.deepEqual(sayAfter({ state: 'finished', n: 10 }, { state: 'finished', n: 10 }, step()), [], 'said once a set');

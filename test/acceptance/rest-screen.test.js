@@ -6,9 +6,10 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, html } from '../strength/page-dom.js';
+import { mainLesson } from '../../src/strength/lesson/index.js';
+import { stepsOf } from '../../src/strength/teach.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.js';
-import { stepsOf } from '../../src/strength/teach.js';
 
 let current = null;
 globalThis.speechSynthesis = {
@@ -39,6 +40,7 @@ const say = async (words) => {
   }
 };
 const NEXT = 'Dumbbell bench press';
+const SHORT = 'Bench press'; // on the rest screen, on one line
 
 test('Q: "What do I do now?" Before a new lift the screen has that lift, its weight and its pictures; what was said in the set just done is gone', async () => {
   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
@@ -54,19 +56,16 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
     await advance(1000);
     if (set < 3) { $('skip').click(); await advance(1000); }
   }
-  assert.match(text('next'), new RegExp(`^New lift: ${NEXT}`));
+  assert.match(text('next'), new RegExp(`^New lift: ${SHORT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
-  assert.equal($('steps').hidden, false);
+  const { right, why } = mainLesson('db-bench'); // the figure stands still in this page: a mistake is never shown as a still
   const listed = () => [...$('steps').children].map((li) => li.textContent);
-  assert.deepEqual(listed(), stepsOf('db-bench'), 'its three short steps, a line each');
-  assert.equal(listed().length, 3);
-  const lit = () => [...$('steps').children].find((li) => li.dataset.on === 'true')?.textContent;
   const seen = [];
-  for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { if (lit() && seen.at(-1) !== lit()) seen.push(lit()); await advance(1000); }
-  assert.deepEqual(seen, stepsOf('db-bench'), 'its lesson: one point lit at a time, while the one figure shows it, in order, once');
-  assert.equal(lit(), undefined, 'then clean reps, and none of them is lit');
-  assert.deepEqual(listed(), stepsOf('db-bench'), 'but still there to read, to the end of the rest');
+  for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
+  assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
+  assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+  assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });
@@ -78,8 +77,13 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal($('ask').hidden, false);
   assert.equal(text('question'), 'How many more could you have done?');
   assert.equal($('fix-weight').hidden, true);
-  assert.match(html, /id="log-reps"[^>]*><\/b><span class="st-u">reps done</);
+  assert.match(html, /Last set<\/b> <span class="st-you">you did<[^]*id="log-reps"[^>]*><\/b><span class="st-u">reps</);
   assert.equal($('set-was').hidden, true, 'once');
+  assert.equal(text('options'), 'Done', 'what is put right is kept: nothing to throw away');
+  await say('done');
+  assert.deepEqual([$('ask').hidden, $('set-was').hidden, text('options')], [true, false, 'Options'], 'and the button can be said');
+  assert.match(text('set-was'), /^Last setSquat13 reps/, 'the bench press comes next, so it says whose numbers these are');
+  await say('fix last set');
 });
 
 test('Q: "Did it freeze?" While it waits for them there is no number, one thing to say, and the finished set is out of the way', async () => {
@@ -115,6 +119,6 @@ test('Q: "How do I say that?" What a workout\'s button says is what you can say'
   const live = html.slice(html.indexOf('id="live"')).split('</section>')[0];
   const written = [...live.matchAll(/<button (?![^>]*(?:data-adj|class="st-said"))[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]);
   assert.ok(written.length >= 8, String(written));
-  const drawn = ["I'm ready", 'Undo skip', 'Close', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
+  const drawn = ["I'm ready", 'Undo skip', 'Close', 'Done', 'Tell me more', 'Start now', 'Count my reps', 'Shorter rests', 'Keep going'];
   for (const label of [...written, ...drawn]) assert.ok(parseHeard(label), `nothing happens on "${label}"`);
 });

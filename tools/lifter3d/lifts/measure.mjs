@@ -75,6 +75,8 @@ export const MEASURES = {
   handDownTorso: (S, k, first, lift, t) => { const g = (lift.gear ?? []).find((x) => x.lies), v = g ? sub(whereIs(g, S.s, t).at, S.s.joints.neck) : S[k].hand, way = g ? [v[0] * S.face, v[1], 0] : v; return -dot(way, S.torso) / len(S.torso) ** 2; },
   handFromChest: (S, k) => dot(S[k].hand, frontOf(S.torso)) / (len(S[k].upper) + len(S[k].fore)),
   handAhead: (S, k) => S[k].hand[0] / UNIT,
+  // how far the hand has gone since the rep began, level with the floor, as the sheets mean it (test/strength/technique-measure.js)
+  travel: (S, k, first) => ((S.s.joints[S.names[k]].wrist[0] - first.s.joints[first.names[k]].wrist[0]) * S.face) / UNIT,
   elbowBehind: (S, k) => -dot(S[k].upper, frontOf(S.torso)) / UNIT,
   torsoLean: (S) => between(S.torso, UP) * (S.torso[0] + Math.abs(S.torso[2]) < 0 ? -1 : 1),
   backBend: (S) => between(S.low, S.high),

@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'down', press: 'feet' },
   checks: [
+    { at: 1, measure: 'travel', min: 4, max: 16, aim: 12, guards: 'joint', part: 'shoulder',
+      fault: 'the weights drift out over the belly, or drop straight down', why: 'No one has measured this path on an incline that we found. We hold it inside what was measured on a flat bench.',
+      backing: 'ours', src: [] },
     { at: 1, measure: 'armToTorso', min: 45, max: 70, aim: 52, guards: 'joint', part: 'shoulder',
       fault: 'elbows jammed against the ribs, or straight out in a T', why: 'A middle angle asks less of the shoulder than a T and leaves more for the chest than tucked elbows.',
       backing: 'coaching', src: ['nasm-incline', 'nasm-bench-elbow', 'floor-press-clinic', 'peloton-incline', 'bench-shoulder-load'] },

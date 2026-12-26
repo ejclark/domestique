@@ -283,7 +283,7 @@ test('Q: I was called away in the middle of a set. What does it say when I look 
   assert.ok(v.elapsedSec - at < 60, `the clock stopped: ${v.elapsedSec - at} s more`);
   assert.equal(v.setsDone, 1, 'what was done is kept');
   assert.equal(g.since(0).filter((s) => /^Paused/.test(s)).length, 1, 'said once, to the room');
-  assert.deepEqual(stillWords(v), { title: 'Paused', sub: 'Nothing moved for a while, so the clock stopped. Your set is kept.', go: 'Carry on: this set again', done: 'I did this set' });
+  assert.deepEqual(stillWords(v), { title: 'Paused', sub: 'Nothing moved, so the clock stopped.', go: ['Carry on', 'This set again'], done: ['I did this set', `All ${v.step.reps} reps`], end: ['End workout', 'Your set is kept'] });
   await g.call('carry on');
   assert.deepEqual([g.session.phase, g.session.view(g.now()).still, g.session.view(g.now()).setsDone], ['set', false, 1]);
   await did(g);

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
+import { sayName } from '../../src/strength/buddy-name.js';
 import { areaIn, dayWith } from '../../src/strength/hurt.js';
 import { readBody, saveHurt } from '../../src/strength/body-log.js';
 import { resolveDay } from '../../src/strength/program.js';
@@ -20,7 +21,8 @@ test('No is one tap: the day is as planned, and the no is kept so it breaks a ru
   const storage = memoryStorage();
   let over = null;
   const h = ask({ storage, onClose: (o) => { over = o; } });
-  assert.deepEqual(h.view().options, [['no', 'No'], ['yes', 'Yes']]);
+  assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'no, and every part: both are on the screen');
+  assert.equal(sayName(h.line()), 'Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.', 'out loud, the words the screen shows');
   assert.equal(h.tap('no'), '');
   assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
   assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);
@@ -32,13 +34,16 @@ test('it hurts to move: the lifts that use it go, the ones it helps get lighter,
   h.tap('yes');
   assert.equal(h.view().title, 'Where does it hurt?');
   h.tap('arms');
-  assert.equal(h.view().title, 'Does it hurt to move your arms?');
+  assert.equal(h.view().title, 'When do your arms hurt?');
   const line = h.tap('yes');
   assert.match(line, /^Close-grip press and hammer curl: out today\. Lighter: .*bench press.*\. Anywhere else\?$/);
   assert.deepEqual(names(got), ['db-bench', 'row', 'lateral-raise']);
   assert.deepEqual([lb(got, 'db-bench'), lb(got, 'row'), lb(got, 'lateral-raise')], [17.5, 17.5, 5]);
   assert.ok(got.items[0].asIs && !got.items[2].asIs);
-  assert.equal(h.view().options[0][1], "Let's go");
+  const { title, options, news } = h.view();
+  assert.deepEqual([title, options.map((o) => o[1])], ['Anywhere else?', ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs']], 'the question that was asked');
+  assert.equal(news.title, 'Easier on your arms today');
+  assert.deepEqual(news.lifts.filter((l) => l.out).map((l) => l.name), ['Close-grip press', 'Hammer curl']);
 });
 
 test('only with weight: the same lifts, a step lighter', () => {
@@ -47,6 +52,36 @@ test('only with weight: the same lifts, a step lighter', () => {
   assert.deepEqual(names(h.workout), names(day('u4a')));
   assert.deepEqual(['close-press', 'hammer-curl', 'row'].map((ex) => lb(h.workout, ex)), [10, 10, 20], 'a lift it only helps keeps its weight and stays there');
   assert.ok(h.workout.items.filter((it) => it.asIs).length === 4);
+});
+
+test('what an answer did, lift by lift: from one weight to another, and which ones stay because it only helps with them', () => {
+  const told = { ...day('u4a'), items: day('u4a').items.map((it) => ({ ...it, guess: it.ex === 'hammer-curl' })) };
+  const h = ask({ workout: told });
+  h.tap('arms');
+  assert.equal(h.tap('no'), 'Lighter for your arms: close-grip press and hammer curl. Anywhere else?');
+  assert.equal(h.view().news.title, 'Only the close-grip press and hammer curl get lighter', 'the presses and rows stay as they were');
+  const [press, curl] = h.view().news.lifts;
+  assert.deepEqual([press, curl], [{ name: 'Bench press', same: true }, { name: 'One-arm row', same: true }]);
+  const lighter = h.view().news.lifts.filter((l) => l.to);
+  assert.deepEqual(lighter, [{ name: 'Close-grip press', from: '12.5', to: '10 lb each' }, { name: 'Hammer curl', from: '12.5', to: '10 lb each' }], 'a guess too: it is what they will pick up');
+});
+
+test('a part named on the first screen skips a step, and one that was misheard can be taken back', () => {
+  const h = ask();
+  h.tap('legs');
+  assert.deepEqual([h.step, h.view().back], ['move', ['where', 'Not my legs']]);
+  assert.equal(h.tap('where'), 'Where does it hurt?');
+  h.tap('arms');
+  assert.deepEqual([h.area, h.hurts], ['arms', {}], 'nothing was kept of the wrong one');
+});
+
+test('every example the screen gives is one the coach understands', () => {
+  const at = { ask: [], where: ['yes'], move: ['my elbow'], more: ['my elbow', 'yes'] };
+  for (const [step, lines] of Object.entries(at)) {
+    const now = () => { const h = ask(); lines.forEach((l) => h.hear(l)); return h; };
+    assert.equal(now().step, step);
+    for (const line of now().view().say) { const h = now(); h.hear(line); assert.equal(h.asked, 0, `${step}: "${line}"`); assert.notEqual(h.step, step === 'more' ? 'more' : step, `${step}: "${line}"`); }
+  }
 });
 
 test('a second place adds to the first', () => {
@@ -67,7 +102,7 @@ test('two workouts running: that part rests without another question, and it say
   saveHurt(storage, T - 72 * HOUR, { arms: 'load' });
   const sessions = [{ at: T - 72 * HOUR + 60000 }];
   const h = ask({ storage, sessions });
-  assert.match(h.view().sub, /^Monday you said: arms\. Kept on this phone only\.$/);
+  assert.match(h.view().sub, /^Monday you said: arms\. Your answers stay on this device\.$/);
   h.tap('yes');
   const line = h.tap('arms');
   assert.match(line, /^Your arms hurt two workouts running, so they rest today\. Get them looked at\./);
@@ -127,7 +162,7 @@ test('by voice, in one breath or in three, and "ready" is a no', () => {
   const h = ask({ onClose: (o) => { go = o.go; } });
   h.hear("I'm ready");
   assert.deepEqual([h.open, go], [false, true]);
-  assert.match(say('what is my first lift').last, /^Say no, or say where/);
+  assert.match(say('what is my first lift').last, /^Say “no” or “my shoulder”: legs/);
   assert.equal(say('blah', 'blah blah').last, 'Tap it on the screen.');
   for (const [t, a] of [['rotator cuff', 'shoulders'], ['lower back', 'back'], ['wrist', 'arms'], ['hamstring', 'legs'], ['nothing', null]]) assert.equal(areaIn(t), a, t);
 });
@@ -158,6 +193,14 @@ test('nothing here claims to prevent an injury or names a condition', () => {
   assert.doesNotMatch(lines.join('\n'), /injur|prevent|tend[io]n|strain|sprain|itis|safe\b|undefined|null/i);
 });
 
+test('when it hurts, in their own words: "it doesn\'t hurt to move" is no all clear', () => {
+  for (const [line, hurts] of [['any time', 'move'], ['any time I move it', 'move'], ['always', 'move'], ['when I lift my arm', undefined], ["even when I don't move it", 'move'], ['only with weight', 'load'], ["it doesn't hurt to move", 'load'], ['not when I move it', 'load'], ['when I lift', 'load'], ['under load', 'load']]) {
+    const h = ask();
+    h.hear('my elbow'); h.hear(line);
+    assert.deepEqual([h.hurts.arms, h.step], [hurts, hurts ? 'more' : 'move'], line);
+  }
+});
+
 test('in a great mood nothing hurts: a part of the body named with joy is not pain, and "no" is a no', () => {
   const hear = (...lines) => { let go; const h = ask({ onClose: (o) => { go = o.go; } }); lines.forEach((l) => h.hear(l)); return { open: h.open, step: h.step, hurts: h.hurts, go }; };
   for (const [line, go] of [["arms day, let's go", true], ["I'm great, let's go", true], ['ready to rock', true], ['haha no I slept like a rock', false], ['on my side no problems', false], ['my back is great', false], ['nothing hurts', false], ['no pain at all', false], ['not bad', false]]) {
@@ -168,7 +211,7 @@ test('in a great mood nothing hurts: a part of the body named with joy is not pa
   for (const no of ["it doesn't hurt", "no they're great"]) assert.deepEqual(hear('my elbow', no), { open: false, step: null, hurts: {}, go: false }, no);
   const h = ask();
   h.tap('yes'); h.tap('arms');
-  assert.deepEqual(h.view().options.map((o) => o[1]), ['Yes', 'Only with weight', "It doesn't hurt"], 'a wrong tap has a way out');
+  assert.deepEqual(h.view().options.map((o) => o[1]), ['Any time I move them', 'Only with weight', "They don't hurt"], 'a wrong tap has a way out');
   h.tap('not');
   assert.deepEqual([h.open, h.hurts], [false, {}]);
 });

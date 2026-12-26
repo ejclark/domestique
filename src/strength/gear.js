@@ -39,30 +39,31 @@ export const GEAR = [
     // r7: the light lifts name "the fixed 5 lb dumbbells"; a card shows which ones those are
     id: 'light-dumbbells', title: 'Fixed dumbbells', kit: 'the fixed 3, 5 and 8 lb dumbbells', draw: lightCard,
     parts: [],
-    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair the start line names.'],
+    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair shown on the lift.'],
   },
   {
     id: 'bench', floor: true, title: 'Bench notches', kit: 'the bench (back pad and seat)', draw: benchCard,
     parts: [
       { word: 'back pad', at: [126, 160], to: BENCH.back },
-      { word: 'seat', at: [52, 160], to: BENCH.seat },
+      { word: 'seat', at: [74, 172], to: BENCH.seat },
     ],
     lines: ['Back pad: count up from flat (0°); the 2nd notch up is 30°.', 'Seat: one notch up is 10°.'],
   },
   {
     id: 'leg-attachment', floor: true, title: 'Leg attachment', kit: 'the bench\'s leg extension and leg curl attachment', draw: legCard,
     parts: [
-      { word: 'pegs: plates\ngo here', name: 'pegs (plates go here)', at: [128, 52], to: LEGS.peg },
-      { word: 'pivot', at: [154, 100], to: LEGS.pivot },
-      { word: 'roller', at: [150, 146], to: LEGS.roller },
-      { word: 'handle', at: [44, 56], to: LEGS.handle },
+      { word: 'pegs: plates\ngo here', name: 'pegs (plates go here)', at: [118, 172], to: LEGS.peg },
+      { word: 'pivot', at: [92, 52], to: LEGS.pivot },
+      { word: 'lower\nroller', at: [42, 172], to: LEGS.roller },
+      { word: 'upper\nroller', at: [140, 52], to: LEGS.upper },
+      { word: 'handle', at: [44, 78], to: LEGS.handle },
     ],
-    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Roller: just above ankles or heels.'],
+    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Lower roller: extensions. Upper roller: curls.'],
   },
   {
     id: 'leg-positions', title: 'Extension or curl', kit: 'the leg attachment, its two ways', draw: positionsCard,
     parts: [],
-    lines: ['Same lever, two ways: sit for extensions, face down for curls.', 'Both: knees in line with the pivot.'],
+    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back pad up a notch, seat down a notch.'],
   },
   {
     id: 'ez-bar', title: 'EZ bar', kit: 'the EZ bar, plates and spring clips', draw: ezCard,
@@ -159,7 +160,7 @@ export function gearSvg(g) {
 export const GEAR_ROW = 'New to this gear? 30-second look';
 export const GEAR_ROW_SUB = 'dials, notches, pegs, clips, bands';
 export const GEAR_LATER = 'Your gear: what the cards call each part';
-export const GEAR_META = `${GEAR.length} cards, one a piece of your kit, naming the parts the lift cards talk about. Swipe left to right.`;
+export const GEAR_META = `What each part is called, on ${GEAR.length} cards.`;
 
 /** The gear sheet as a view model (the page draws it; toText reads it for blind lifters). */
 export function gearView() {

@@ -50,6 +50,7 @@ export function memoryRows() {
     put: async (row) => void rows.set(row.id, structuredClone(row)),
     get: async (id) => (rows.has(id) ? structuredClone(rows.get(id)) : null),
     all: async () => [...rows.values()].map((r) => structuredClone(r)),
+    ids: async () => [...rows.keys()],
     remove: async (id) => void rows.delete(id),
   };
 }
@@ -80,6 +81,7 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     put: (row) => run('readwrite', (s) => s.put(row)).then(() => undefined),
     get: (id) => run('readonly', (s) => s.get(id)).then((r) => r ?? null),
     all: () => run('readonly', (s) => s.getAll()),
+    ids: () => run('readonly', (s) => s.getAllKeys()),
     remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   };
 }
@@ -99,10 +101,35 @@ export function records(kind, { rows, now = Date.now } = {}) {
   }
   if (!kept) return null;
   const up = (row) => bringUp(row, at.steps);
+  const get = async (id) => up(await kept.get(id));
+  const all = async () => (await kept.all()).map(up);
   return {
     remove: kept.remove,
-    get: async (id) => up(await kept.get(id)),
-    all: async () => (await kept.all()).map(up),
+    /** Which there are, also where one of them can't be read. @returns {Promise<number[]>} */
+    ids: kept.ids,
+    get,
+    all,
+    /**
+     * Every row that can be read. The browser fails the whole list for one that can't: then each is read by itself. Whoever writes a row
+     * because it isn't in here must look at `unread` first. @returns {Promise<{rows: object[], unread: number}>} unread: how many are there and can't be read
+     */
+    async readable() {
+      try {
+        return { rows: await all(), unread: 0 };
+      } catch {
+        const got = [];
+        let unread = 0;
+        for (const id of await kept.ids()) {
+          try {
+            const row = await get(id);
+            if (row) got.push(row);
+          } catch {
+            unread += 1;
+          }
+        }
+        return { rows: got, unread };
+      }
+    },
     /** @param {{id: number}} row @param {{changed?: number, came?: boolean}} [o] changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns {Promise<object>} the row as kept */
     async put(row, { changed, came = false } = {}) {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };

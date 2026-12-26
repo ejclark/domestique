@@ -9,8 +9,7 @@
       "also": ["tools/local"],
       "unwalked": {
         "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
-        "gear": "a settings sheet; the page audit reads it",
-        "progress-sheet": "no button leads there: kept out of sight until the owner says yes to it (progress.css, its last rule; test/critic.test.js). The day a button shows, the walk goes there and this line goes"
+        "gear": "a settings sheet; the page audit reads it"
       },
       "note": "One easy day by voice: about four of the lifts, ended early on purpose. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
     },

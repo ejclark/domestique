@@ -57,3 +57,9 @@ before saying what this is: two of two simulated visitors left after the demo an
 - With no signal, the ride page opens only on a phone that has opened `ride.html` once since the move.
 - Open branches that edit `index.html` need that edit moved to `ride.html`.
 - Reversal: `git mv ride.html index.html` and the list back to `apps.html`; keep `ride.html` answering, since it is bookmarked.
+
+## Change, Dec 25: the mark is the way home
+"All apps" with an arrow, to the right of the app's name, read as a breadcrumb the wrong way round. Every app now has the mark as a home
+button at the top left, its name beside it, said and shown on hover as "Home, all apps" (`src/apps/from.js`). The tour keeps "The example day" at the
+right. Five simulated readers were asked how to reach the cycling app: all five pressed the mark, none surely (2 to 3 out of 7) because it didn't look
+pressable, so it got a button's edge and fill after that. Not read again since. Reversal: `barHtml('apps')` in `from.js` and the label back in `BACK`.

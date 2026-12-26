@@ -27,7 +27,7 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const PRACTICE_PORT = 8766;
 /** Never another by itself: what the browser saves belongs to the address, port and all. */
 export const PORT = 8765;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.woff2': 'font/woff2' };
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
 const HOLD_MS = 25_000;
 

@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'cup' },
   checks: [
+    { at: [0, 1], measure: 'travel', min: -5, max: 5, aim: 1, guards: 'both', part: 'lower back',
+      fault: 'the dumbbell swings out or in as you go down', why: 'Held close over the middle of the feet, it goes straight down and up. The distance is ours.',
+      backing: 'ours', src: ['nasm-goblet'] },
     { at: [0, 1], measure: 'balance', min: 0.2, max: 0.6, aim: 0.36, guards: 'both', part: 'whole body',
       fault: 'the weight hangs over the heels, so a real person would tip backward', why: 'You can only hold a squat with your weight over the middle of the foot. The dumbbell in front helps, but only by a few inches.',
       backing: 'motion', src: ['cop-natural', 'com-squat'], one: 'It protects from a fall, not one joint. The bodyweight squat asks 0.25 at least. The ruler leaves the dumbbell out, and one of a tenth to a third of body weight at the chest adds about 0.06 to 0.18 (our sum), so 0.2 here is the same demand.' },
