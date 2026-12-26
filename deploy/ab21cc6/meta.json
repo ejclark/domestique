@@ -1,0 +1,24 @@
+{
+  "before": "822d4824f53bfbf6fc4cba98ef3670ce02e79f33",
+  "after": "ab21cc69925e8df463dacae5845da3d7f4495998",
+  "paths": 4,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/adr/0048-pull-requests-merge-on-the-gate.md",
+      "docs/adr/README.md",
+      "test/kit/kit.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
