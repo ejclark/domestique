@@ -240,6 +240,11 @@ if (practice) {
   document.body.append(tag);
   document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(:is(#live, #summary):not([hidden])) > #practice { display: none } #sum-title::before { content: "Practice: nothing is saved"; display: block; font: 600 15px/1.6 var(--font-text); letter-spacing: 0; color: var(--muted) }' })); // it would sit on a button there, and on the coach's words at the end
 }
+if (meta.dataset.behind !== undefined) { // on the start screen only: nobody can walk to the laptop in a workout
+  const n = Object.assign(document.createElement('p'), { id: 'local-behind', textContent: 'This update needs a fresh start: in the Terminal window, press Control and C, then start it again.' });
+  n.style.cssText = 'position:sticky;top:0;z-index:98;margin:0;padding:10px 16px;font-size:18px;background:var(--panel-solid);color:var(--text)';
+  $('pick').prepend(n);
+}
 follow();
 try {
   saved = await import('/src/saved.js');

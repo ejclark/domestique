@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -363,4 +364,46 @@ test('Q: Is the mic on? One icon says so, and there are words only when somethin
   assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
   assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
   assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Bad day? Say “coach, go easy”');
+});
+
+test('Q: The update that comes in as I start it is an update of this very program. Do I get the new one, or the old one with half the pictures?', { timeout: 60_000 }, async () => {
+  const at = folder();
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  const [one, two, origin] = ['one', 'two', 'origin.git'].map((d) => join(at, d));
+  const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  mkdirSync(one);
+  for (const d of ['src', 'tools/local', 'strength.html', 'package.json']) cpSync(join(repo, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
+  git(one, 'init', '-q', '-b', 'gym');
+  git(one, 'add', '-A');
+  git(one, 'commit', '-qm', 'the old one');
+  execFileSync('git', ['clone', '-q', '--bare', one, origin]);
+  execFileSync('git', ['clone', '-q', origin, two], { stdio: 'ignore' });
+  const file = join(one, 'tools/local/serve.mjs');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('Leave this window open.', 'The new one. Leave this window open.'));
+  git(one, 'commit', '-qam', 'the new one');
+  git(one, 'push', '-q', origin, 'gym');
+  const port = 20000 + Math.floor(Math.random() * 10000);
+  const run = spawn(process.execPath, ['tools/local/serve.mjs', '--follow', '--no-claude', '--practice', '--port', String(port)], { cwd: two, env: { ...process.env, HOME: at }, detached: true });
+  let out = '';
+  try {
+    await new Promise((ok, no) => {
+      for (const s of [run.stdout, run.stderr]) s.on('data', (d) => { out += d; if (/Leave this window open/.test(out)) ok(); });
+      run.on('exit', () => no(new Error(`it stopped: ${out}`)));
+    });
+    assert.match(out, /The new one\. Leave this window open/, out);
+    assert.equal(out.match(/Leave this window open/g).length, 1, 'started once, as far as he can see');
+    const page = await (await fetch(`http://localhost:${port}/strength.html`)).text();
+    assert.doesNotMatch(page, /data-behind/);
+  } finally { try { process.kill(-run.pid, 'SIGKILL'); } catch { /* it is gone */ } }
+});
+
+test('Q: It has been running since before the update. Does the page tell me to start it again?', async () => {
+  let old = false;
+  const s = await serve({ behind: () => old });
+  const now = (await s.send('GET', '/strength.html')).text;
+  old = true;
+  const then = (await s.send('GET', '/strength.html')).text;
+  s.stop();
+  assert.doesNotMatch(now, /data-behind/);
+  assert.match(then, /data-version="1" data-behind>/);
 });

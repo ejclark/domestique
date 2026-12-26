@@ -11,7 +11,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { watch } from 'node:fs';
+import { readFileSync, watch } from 'node:fs';
 import { readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
@@ -43,6 +43,11 @@ export function appPath(url) {
   return parts.join('/');
 }
 
+/** This program as it is on the disk now. A running one keeps the code it began with, so after an update the two can differ. */
+const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
+const ownCode = () => OWN.map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
+const BEGAN = ownCode();
+
 const text = (v, max) => typeof v === 'string' && v.length <= max;
 /** A turn, and only a turn: the page sends words, never a prompt, a model or a setting. @returns {import('../../src/strength/mind.js').Turn|null} */
 export function readTurn(j) {
@@ -57,9 +62,10 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  * @param {{root?: string, port?: number, ask: ((turn: object) => Promise<object>)|null, keeper: {save: (o: object) => Promise<object>}, mark?: string, practice?: boolean, say?: (s: string) => void}} o
  *   practice: an address of its own that starts empty each time the server does, and no files
  *
+ *   behind: an update changed this program since it was started, and the page says so (page.js)
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
-export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, say = () => {} }) {
+export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, say = () => {}, behind = () => ownCode() !== BEGAN }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
   const waiting = new Set();
@@ -118,7 +124,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
       const fresh = practice ? `<script>if (localStorage.getItem('practice') !== '${mark}') { localStorage.clear(); sessionStorage.clear(); indexedDB.deleteDatabase('domestique-lifts'); localStorage.setItem('practice', '${mark}'); }</script><meta name="local-practice" content="yes">` : '';
-      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"><script>globalThis.domestiqueHome = { home: null }; addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // no home: Google signs people in on the public site only. And first in line, so page.js can load the page again with no "Leave site?" on the screen
+      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"${behind() ? ' data-behind' : ''}><script>globalThis.domestiqueHome = { home: null }; addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // no home: Google signs people in on the public site only. And first in line, so page.js can load the page again with no "Leave site?" on the screen
       data = data.toString('utf8').replace('</head>', () => add);
     }
     res.writeHead(200, { 'content-type': TYPES[extname(path)], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-frame-options': 'DENY' });
@@ -241,6 +247,15 @@ async function main(argv) {
     begin();
   });
   const branch = has('--follow') ? await follow(ROOT, () => Date.now() - seen < 60_000) : null;
+  if (branch && ownCode() !== BEGAN && !process.env.GYM_AGAIN) { // the update that just came in changed this program: start over on it, before the page opens
+    claude?.close();
+    claude = null;
+    local.server.closeAllConnections();
+    await new Promise((ok) => { local.server.close(ok); });
+    const again = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GYM_AGAIN: '1' } });
+    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => again.kill(sig));
+    return void again.on('exit', (code) => process.exit(code ?? 0));
+  }
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
   const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
