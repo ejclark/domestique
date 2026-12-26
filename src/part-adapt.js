@@ -10,12 +10,10 @@
  *   setCheckHtml  the rest screen's "how did that set land" gauge, or ''
  *   mountReady    the start screen's readiness panel: three gauges and the why
  */
-import { hrvState, readinessView, dayCall } from './readiness.js';
+import { hrvState, readinessView, dayCall, sleepLastNight, within } from './readiness.js';
 import { draw, CATALOG } from './part-catalog.js';
 import { load as loadPicks } from './part-picks.js';
 
-const DAY = 86400000;
-const at = (day) => Date.parse(`${day}T00:00:00Z`);
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
 /**
@@ -25,13 +23,12 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  */
 export function recoveryData(days, now) {
   const h = hrvState(days, now);
-  const today = new Date(now).toISOString().slice(0, 10);
-  const week = days.filter((d) => now - at(d.day) <= 7 * DAY && Number.isFinite(d.rhr));
-  const slept = days.find((d) => d.day === today && Number.isFinite(d.sleepSecs));
+  const week = within(days, 'rhr', 7, now);
+  const slept = sleepLastNight(days, now);
   const c = dayCall(days, now); // HRV and last night's sleep (readiness.js, P-115)
   const verdict = c ? { state: c.state, words: c.words } : null;
   const rhr = mean(week.map((d) => d.rhr));
-  const base = days.filter((d) => now - at(d.day) <= 60 * DAY && Number.isFinite(d.rhr));
+  const base = within(days, 'rhr', 60, now);
   const usual = base.length >= 14 ? Math.round(mean(base.map((d) => d.rhr))) : null; // readiness.js's 60-day mean and 14-reading floor
   return {
     recovery: {
@@ -40,7 +37,7 @@ export function recoveryData(days, now) {
       restingHr: rhr == null ? null : Math.round(rhr),
       restingNormal: null, // readiness.js keeps a mean, not a band (docs/parts-inventory.md)
       restingUsual: usual,
-      sleep: slept ? slept.sleepSecs / 3600 : null, // unrounded: the gauge shows h:mm, and must match the summary's "7 h 25 min"
+      sleep: slept ? slept.secs / 3600 : null, // unrounded: the gauge shows h:mm, and must match the summary's "7 h 25 min"
       sleepNeed: [7, 9],
       source: days.length ? 'Garmin' : null,
       verdict,

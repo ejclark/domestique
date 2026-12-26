@@ -15,6 +15,7 @@
  * Pure: numbers in, words and dates out.
  */
 
+import { localDay } from './day.js';
 import { K } from './saved.js';
 
 const DAY = 86400000;
@@ -93,6 +94,6 @@ export function comebackState(cb, now) {
   const due = now >= cb.at + RETEST_DAYS * DAY;
   const how = 'an FTP test (Peloton has one), or a few hard rides so intervals.icu updates its estimate';
   return due
-    ? { due, text: `You've ridden by ${cb.to} W since ${words(cb.at)}. Retest now: ${how}.` }
-    : { due, text: `Eased from ${cb.from} W after your break: intervals.icu estimated ${cb.to} W from your last ride with power. Retest around ${words(cb.at + RETEST_DAYS * DAY)}: ${how}.` };
+    ? { due, text: `You've ridden by ${cb.to} W since ${words(noon(localDay(cb.at)))}. Retest now: ${how}.` }
+    : { due, text: `Eased from ${cb.from} W after your break: intervals.icu estimated ${cb.to} W from your last ride with power. Retest around ${words(noon(localDay(cb.at + RETEST_DAYS * DAY)))}: ${how}.` };
 }
