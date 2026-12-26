@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/curl.mp4",
+  "/tools/lifter3d/swing.html?lift=curl&bells=fixed&lb=8&words=0",
+  "(async()=>{const S=await import('/src/lifter3d/swing.js');const c=S.camera({...home,tall:home.tall/1.7,at:[home.at[0],home.at[1]+0.4,home.at[2]]});stage.draw(lift.solved(T),c,{load:lift.load(T),breath:lift.breath(T),held:lift.held});const k=document.querySelector('#c');k.getContext('2d').drawImage(stage.renderer.domElement,0,0,k.width,k.height);return true})()",
+  "0",
+  "5.674",
+  "24",
+  "960",
+  "1080"
+ ],
+ "code": 1,
+ "seconds": 111
+}

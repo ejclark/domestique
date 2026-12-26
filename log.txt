@@ -1,0 +1,51 @@
+(node:2619) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/child_process:1120
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync ffmpeg ENOENT
+    at Object.spawnSync (node:internal/child_process:1120:20)
+    at spawnSync (node:child_process:902:24)
+    at execFileSync (node:child_process:945:15)
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:89:7 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync ffmpeg',
+  path: 'ffmpeg',
+  spawnargs: [
+    '-v',
+    'error',
+    '-y',
+    '-r',
+    '24',
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    '/tmp/frames-UKI0ji/list.txt',
+    '-r',
+    '24',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-crf',
+    '19',
+    '-preset',
+    'medium',
+    '-movflags',
+    '+faststart',
+    '/home/runner/work/domestique/domestique/out/curl.mp4'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+
+Node.js v22.24.0
