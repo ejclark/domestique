@@ -137,8 +137,8 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
   #live .st-foot > b + span { margin: 0; }
   #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
-  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; }
-  .st-lift .st-steps-3[data-list="true"] li { height: 18px; font-size: 15.5px; line-height: 18px; }
+  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; padding-bottom: 3px; } /* the letters' own box reaches 2 px under the last line, and the page ends there */
+  .st-lift .st-steps-3[data-list="true"] li { height: 17px; font-size: 15.5px; line-height: 17px; }
   .st-lift .st-steps-3[data-list="true"] li::before { line-height: 0; } /* three lines in the 54 px there are: the number's own font made each a little taller */
 }
 /* In a rest: the clock, what is next, and that lift moving */
