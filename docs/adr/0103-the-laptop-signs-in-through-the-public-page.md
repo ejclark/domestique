@@ -1,0 +1,34 @@
+# 0103 The owner's laptop signs in through the public page, and its lifts reach the phone
+
+- Status: proposed (a draft pull request; the owner asked on Dec 26, 2026, for his real lifts on his phone)
+- Date: 2026-12-26
+- Structural: who may hand out a sign-in, and the laptop's own server passing rows on to the home online
+- Extends: ADR 0067 (a home online), 0075 (the laptop), 0085 (copied means seen there). Changes 0075's "no home on the laptop"
+
+## Context
+Lifting on the laptop runs at `http://localhost:8765`, so its coach can think on the owner's own Claude plan. Its lifts stayed there. Google signs
+people in at the public address only, and the home online answers browsers from that address only. His first real workout sets the numbers everything builds on.
+
+## Decision
+- **One sign-in, through a small window of the public page** (`devices.html#laptop`, `src/home/laptop.js`). It swaps Google's card for a sign-in as ever, hands it by
+  `postMessage` to `http://localhost:8765` and to no other address, and keeps nothing. No answer from there within 5 s: the sign-in is given back.
+  The laptop has a sign-in of its own, so signing out there leaves the phone alone.
+- **Then the copying we have, unchanged** (`sync.js`), by way of the laptop's own server: `/local/home/` passes on the list, one lift and signing out. Never a ride, a new
+  sign-in, feedback or deleting the account. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
+- **Lifts only** (`kinds`). Rides have nothing to do on the laptop.
+- **Every page the laptop serves gets the same answer** about the home. They share one saved sign-in. A practice, or any other port, has none.
+- **Before the first copy each lift there can be left out** (`src/strength/leave-out.js`): off the list, its row marked thrown away and kept, and the weights it had set go
+  back, unless a later lift or a hand changed them since. Until now no lift could be taken out at all.
+- **A lift thrown away on one device leaves the list on the others.** `liftCame` used to keep it.
+- **The list and the rows are settled after every round** (`settleLifts`): a lift that came to a full phone, or as the page closed, joins the list and sets the weights at the next.
+
+## Options weighed
+- Let Google and the home answer localhost: a change to his Google settings and to the server for everybody.
+- Pick the saved files on the public page, or one tap to hand lifts over after each workout: something to remember every time, and a forgotten one isn't on the phone.
+- Lift on the public page on the laptop (a critic's advice): works today, but the coach there needs a paid API key.
+
+## Consequences
+- The public page goes live first; the laptop's half comes with its branch. Until both are there, nothing changes for anyone.
+- Something else listening on that port of his laptop could be handed a sign-in, if he signs in for it in that window. The window says what it is for.
+- Copying needs the laptop's page and Terminal open for a few seconds after a workout; otherwise it goes at the next open, and the start screen says so.
+- Not tried: the real Google in that window. The stand-in can't show it.
