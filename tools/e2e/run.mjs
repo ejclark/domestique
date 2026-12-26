@@ -6,6 +6,7 @@
  *   npm run e2e                                  # local static server + headless Chrome
  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+ *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
@@ -47,6 +48,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
+import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
@@ -1018,7 +1020,7 @@ const LIVE_REST_MS = 60000;
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
-export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
+export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -1028,7 +1030,8 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
   const cdp = await Cdp.open(browser.ws);
   try {
     const asked = scenarios.filter((s) => !only || s.name.includes(only));
-    const picked = url ? asked.filter(liveToo) : asked;
+    const all = url ? asked.filter(liveToo) : asked;
+    const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
@@ -1058,7 +1061,7 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
-    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !picked.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
+    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
     await browser.stop();
@@ -1069,7 +1072,7 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
+  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
     process.exit(args.includes('--require') ? 1 : 0);

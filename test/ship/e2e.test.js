@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { partOf, shares } from '../../tools/e2e/parts.mjs';
 import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
@@ -29,6 +30,23 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   }
   assert.match(jobs.test, /needs: \[unit, e2e\]/, 'the one check a pull request has to pass waits for both');
   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
+});
+
+test('the gate runs every scenario: its parts together are the whole list, each path once (ADR 0105)', () => {
+  const { e2e: job } = shipJobs();
+  const parts = job.match(/part: \[(.*)\]/)[1].split(', ');
+  assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
+  assert.match(job, /--require --part \$\{\{ matrix\.part \}\}/);
+  assert.match(job, /fail-fast: false/, 'a part that fails lets the others say what they found');
+  const names = (list) => list.map((s) => s.name).sort();
+  const got = shares(SCENARIOS, parts.length);
+  assert.deepEqual(names(got.flat()), names(SCENARIOS));
+  assert.deepEqual(shares(SCENARIOS, parts.length), got, 'every machine works out the same shares');
+  assert.ok(got.every((g) => g.length >= 5), 'none is nearly empty');
+  assert.equal(new Set(got.map((g) => g.findIndex((s) => /every lifting screen/.test(s.name)) >= 0)).size > 1 || got.length <= 2, true, 'the two longest are apart');
+  assert.deepEqual(shares([{ name: 'a' }, { name: 'b' }, { name: 'new' }], 2, { a: 50, b: 30 }).map((g) => g.map((s) => s.name)), [['a'], ['b', 'new']]);
+  assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
+  for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
 });
 
 /** The jobs of deploy.yml by name, as text. */
