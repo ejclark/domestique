@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/full.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&even&bells=dial&lb=20&words=0&before=3",
+  "plain(0,[0.41,0.25,0.1,0.1])",
+  "0",
+  "0",
+  "1",
+  "1920",
+  "1080"
+ ],
+ "code": 0,
+ "seconds": 19
+}
