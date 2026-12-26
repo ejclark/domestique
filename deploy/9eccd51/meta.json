@@ -1,0 +1,733 @@
+{
+  "before": "ab21cc69925e8df463dacae5845da3d7f4495998",
+  "after": "9eccd517ea1f15672ecd68e4054a581e15c2e5dc",
+  "paths": 307,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/critic/SKILL.md",
+      "LESSONS.md",
+      "docs/adr/0052-an-open-workout-survives-a-closed-page.md",
+      "docs/adr/0057-one-front-door-from-one-list.md",
+      "docs/adr/0076-progress-lives-in-past-lifts-and-stays-on-the-phone.md",
+      "docs/adr/0077-the-screen-counts-with-the-lifter.md",
+      "docs/adr/0087-a-drawing-is-held-to-a-technique-sheet.md",
+      "docs/adr/0089-a-new-lift-is-taught-in-the-rest-before-it.md",
+      "docs/adr/0096-the-lifter-is-one-3d-body.md",
+      "docs/adr/0099-the-finish-is-your-own-climb.md",
+      "docs/adr/README.md",
+      "docs/best-apps.md",
+      "docs/strength.md",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-29.json",
+      "metrics/critic/K-29.txt",
+      "metrics/critic/K-30.json",
+      "metrics/critic/K-30.txt",
+      "metrics/critic/K-31.json",
+      "metrics/critic/K-31.txt",
+      "metrics/critic/K-32.json",
+      "metrics/critic/K-32.txt",
+      "metrics/critic/K-33.json",
+      "metrics/critic/K-33.txt",
+      "metrics/critic/K-34.json",
+      "metrics/critic/K-34.txt",
+      "metrics/critic/K-35.json",
+      "metrics/critic/K-35.txt",
+      "test/acceptance/apps.test.js",
+      "test/acceptance/body-map.test.js",
+      "test/acceptance/first-weeks.test.js",
+      "test/acceptance/four-days.test.js",
+      "test/acceptance/lift-changeover.test.js",
+      "test/acceptance/lift-clock.test.js",
+      "test/acceptance/lift-hunt.test.js",
+      "test/acceptance/lift-mic-blocked.test.js",
+      "test/acceptance/lift-out-of-sight.test.js",
+      "test/acceptance/lift-rehearsal.test.js",
+      "test/acceptance/lift-start-today.test.js",
+      "test/acceptance/look-up.test.js",
+      "test/acceptance/pilot.test.js",
+      "test/acceptance/rest-screen.test.js",
+      "test/acceptance/set-screen.test.js",
+      "test/acceptance/strength.test.js",
+      "test/critic-clips.test.js",
+      "test/critic.test.js",
+      "test/local/laptop.test.js",
+      "test/parts/tokens.test.js",
+      "test/strength/asks.test.js",
+      "test/strength/body-page.test.js",
+      "test/strength/buddy-page.test.js",
+      "test/strength/copy/copy.js",
+      "test/strength/copy/readings.json",
+      "test/strength/cue-tag.test.js",
+      "test/strength/day-map.test.js",
+      "test/strength/energy-page.test.js",
+      "test/strength/film.test.js",
+      "test/strength/finish-line.test.js",
+      "test/strength/finish/climb.test.js",
+      "test/strength/finish/hard.test.js",
+      "test/strength/finish/page.test.js",
+      "test/strength/finish/voice.test.js",
+      "test/strength/four-days-page.test.js",
+      "test/strength/full-phone.test.js",
+      "test/strength/gear.test.js",
+      "test/strength/hurt-private.test.js",
+      "test/strength/hurt.test.js",
+      "test/strength/in3d.test.js",
+      "test/strength/last-time.test.js",
+      "test/strength/lesson-buttons.test.js",
+      "test/strength/lesson-felt.test.js",
+      "test/strength/lesson-page.test.js",
+      "test/strength/lesson.test.js",
+      "test/strength/lesson/readers.json",
+      "test/strength/lesson/walk.js",
+      "test/strength/lifter3d-lifts.test.js",
+      "test/strength/limits-page.test.js",
+      "test/strength/live-ui.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-pulls.test.js",
+      "test/strength/open-lift.test.js",
+      "test/strength/page-dom.js",
+      "test/strength/page.test.js",
+      "test/strength/progress-page.test.js",
+      "test/strength/stills.test.js",
+      "test/strength/summary.test.js",
+      "test/strength/teaching.test.js",
+      "test/strength/technique-debt.json",
+      "test/strength/technique-measure.js",
+      "test/strength/technique-right.js",
+      "test/strength/technique-truth.js",
+      "test/strength/technique-truth.test.js",
+      "test/strength/week-view.test.js",
+      "tools/critic/film.mjs",
+      "tools/critic/screens.json",
+      "tools/critic/scripts.mjs",
+      "tools/critic/setup.mjs",
+      "tools/critic/states.mjs",
+      "tools/critic/walk.mjs",
+      "tools/e2e/apps.mjs",
+      "tools/e2e/laptop.mjs",
+      "tools/e2e/lift-motion.mjs",
+      "tools/e2e/lift-screens.mjs",
+      "tools/e2e/run.mjs",
+      "tools/finish/pretend.mjs",
+      "tools/finish/seed.mjs",
+      "tools/finish/shoot.mjs",
+      "tools/lesson/strips.mjs",
+      "tools/lifter3d/cup-thumb.mjs",
+      "tools/lifter3d/cup.mjs",
+      "tools/lifter3d/lifts/measure.mjs",
+      "tools/lifter3d/still-page.js",
+      "tools/lifter3d/stills.mjs",
+      "tools/local/serve.mjs",
+      "tools/rehearse/gym-lifters.js",
+      "tools/rehearse/lesson.mjs",
+      "tools/rehearse/limits.mjs",
+      "tools/rehearse/new-week.mjs",
+      "tools/rehearse/old-saves.mjs"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 119479,
+    "total": 120096
+  },
+  "skipped": [
+    "lift-today (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-today (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-body (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-body (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-ready (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-ready (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-set (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-set (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-rest (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-rest (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-feedback (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-feedback (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-next (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-next (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-bar (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-bar (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-last (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-last (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-done (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-done (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-watch (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-watch (night): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
+    "lift-taps (day): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)",
+    "lift-taps (night): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)",
+    "lift-taps-rest (day): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)",
+    "lift-taps-rest (night): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)"
+  ],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": true,
+      "changed": 24641,
+      "strong": 12299,
+      "dh": 0,
+      "box": {
+        "x0": 52,
+        "y0": 79,
+        "x1": 901,
+        "y1": 139
+      }
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": true,
+      "changed": 30988,
+      "strong": 12850,
+      "dh": 0,
+      "box": {
+        "x0": 37,
+        "y0": 53,
+        "x1": 900,
+        "y1": 167
+      }
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": true,
+      "changed": 24641,
+      "strong": 12299,
+      "dh": 0,
+      "box": {
+        "x0": 52,
+        "y0": 79,
+        "x1": 901,
+        "y1": 139
+      }
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": true,
+      "changed": 30988,
+      "strong": 12850,
+      "dh": 0,
+      "box": {
+        "x0": 37,
+        "y0": 53,
+        "x1": 900,
+        "y1": 167
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 2598963,
+      "strong": 2415639,
+      "dh": 0,
+      "box": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 1081,
+        "y1": 2401
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": true,
+      "changed": 866592,
+      "strong": 650956,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 21,
+        "x1": 1038,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 31,
+      "strong": 1,
+      "dh": 0,
+      "box": {
+        "x0": 373,
+        "y0": 1574,
+        "x1": 373,
+        "y1": 1574
+      }
+    },
+    {
+      "screen": "apps",
+      "theme": "night",
+      "kept": false,
+      "changed": 30,
+      "strong": 1,
+      "dh": 0,
+      "box": {
+        "x0": 373,
+        "y0": 1574,
+        "x1": 373,
+        "y1": 1574
+      }
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": true,
+      "changed": 19272,
+      "strong": 7686,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 36,
+        "x1": 1037,
+        "y1": 90
+      }
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "night",
+      "kept": true,
+      "changed": 19272,
+      "strong": 8312,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 0,
+        "x1": 1037,
+        "y1": 2401
+      }
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": true,
+      "changed": 19272,
+      "strong": 7686,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 36,
+        "x1": 1037,
+        "y1": 90
+      }
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "night",
+      "kept": true,
+      "changed": 19272,
+      "strong": 8312,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 0,
+        "x1": 1037,
+        "y1": 2401
+      }
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": true,
+      "changed": 19272,
+      "strong": 7686,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 36,
+        "x1": 1037,
+        "y1": 90
+      }
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "night",
+      "kept": true,
+      "changed": 19272,
+      "strong": 8312,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 0,
+        "x1": 1037,
+        "y1": 2401
+      }
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": true,
+      "changed": 19272,
+      "strong": 7686,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 36,
+        "x1": 1037,
+        "y1": 90
+      }
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "night",
+      "kept": true,
+      "changed": 19272,
+      "strong": 8312,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 0,
+        "x1": 1037,
+        "y1": 2401
+      }
+    }
+  ],
+  "kept": [
+    "start-day:changed",
+    "start-night:changed",
+    "start-strap-day:changed",
+    "start-strap-night:changed",
+    "strength-day:changed",
+    "strength-night:changed",
+    "dinner-start-day:changed",
+    "dinner-start-night:changed",
+    "dinner-play-day:changed",
+    "dinner-play-night:changed",
+    "dinner-match-day:changed",
+    "dinner-match-night:changed",
+    "dinner-out-day:changed",
+    "dinner-out-night:changed"
+  ]
+}

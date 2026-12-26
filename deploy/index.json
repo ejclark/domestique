@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9eccd51",
+    "at": "2026-12-26T04:58:06.886Z",
+    "run": "51899539844",
+    "note": "Put the rebuilt lifting screens on the page; Read the week, the settings and the ride page before they ship; Put the 3D lifter in the lift cards, and close his hands; +1 more. Look at screens: start, start (night), start-strap, start-strap (night), strength, strength (night), dinner-start, dinner-start (night), dinner-play, dinner-play (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
+  },
+  {
     "sha": "ab21cc6",
     "at": "2026-12-26T04:33:53.193Z",
     "run": "51897260002",
@@ -112,11 +118,5 @@
     "at": "2026-12-24T03:09:39.418Z",
     "run": "51497669688",
     "note": "Name a job's likeliest past misses in its brief. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "63ed7d6",
-    "at": "2026-12-23T20:46:08.178Z",
-    "run": "51433964564",
-    "note": "Say account where the account is deleted, and never send a discarded ride; Keep a ride whole when its discard crosses another device's fetch; Log the review of the account page; +3 more. Look at screens: start."
   }
 ]
