@@ -16,7 +16,7 @@ export const SOURCES = {
 
 const LIMB = '(arms?|forearms?|elbows?|wrists?|hands?|palms?|fingers?|pinky|pinkies|thumbs?|legs?|foot|feet|toes?|calf|calves)';
 const MUSCLE = '(chest|pecs?|biceps?|triceps?|delts?|lats?|traps?|quads?|hamstrings?|glutes?|groin|thighs?|muscles?|tendons?)';
-const JOINT = '(shoulders?|shoulder blades?|collarbone|armpit|neck|(upper |lower )?back|ribs?|sides?|spine|hips?|knees?|shins?|ankles?|achilles|abs|stomach|rotator cuff)';
+const JOINT = '(shoulders?|shoulder blades?|collarbone|armpit|neck|(upper |lower )?back|ribs?|sides?|spine|hips?|knees?|kneecaps?|shins?|ankles?|heels?|achilles|abs|stomach|rotator cuff)';
 const PART = `(${LIMB}|${MUSCLE}|${JOINT})`;
 const any = (...parts) => new RegExp(parts.map((p) => `\\b(${p})\\b`).join('|'));
 
@@ -42,10 +42,19 @@ const TORE = any(
   '(something|somethings|thing) ((just|has|really|definitely|like) )*(popped|snapped|tore|torn|ripped|gave way|gave out|went pop)( (in|near|by|behind|at|on)| (i|and)|$)',
   '(popped|tore|ripped|snapped|ruptured|torn) (something|a (muscle|tendon|ligament))',
   '(tore|torn|ruptured|snapped|popped) my ((left|right) )?(biceps?|triceps?|pecs?|chest|shoulder|rotator cuff|elbow|knee|achilles|hamstring|quad|calf|groin|lats?)',
-  `(my|the|left|right) (${PART}|chest muscle|chest muscles) ((just|has|like|really|totally|also|is|s) )*(snapped|tore|torn|ripped|gave way|went (pop|snap|crack)|popped out( of (place|the socket|its socket))?|made a ((loud|weird|big|bad) )*${NOISE})(?! (up|open))`,
+  `(my|the|left|right) (${PART}|chest muscle|chest muscles) ((just|has|like|really|totally|also|is|s) )*(snapped|tore|torn|ripped|went (pop|snap|crack)|popped out( of (place|the socket|its socket))?|made a ((loud|weird|big|bad) )*${NOISE})(?! (up|open))`,
 );
-/** One that gives way under a weight: tired, or not. That is asked, as pain is (buddy-safety.js); both arms at once are only tired. */
-export const GAVE = /\bmy ((left|right) )?(arm|leg|elbow|knee|shoulder|wrist|ankle|hip) ((just|really|kind of) )*(gave (out|way)|buckled|went out)\b/;
+/**
+ * Not surely one of these, and more than an ache: a limb that gives way under a weight, a muscle that grabs, a pain with its place told.
+ * That is asked, as pain is (buddy-safety.js, hurt.js). Both arms at once are only tired, and a cramp is a cramp.
+ */
+export const ASKED = any(
+  'my ((left|right|front|back) )?(arm|leg|elbow|knee|shoulder|wrist|ankle|hip) ((just|really|kind of) )*(gave (out|way)|buckled|went out)',
+  '(my|the) ((left|right|front|back|inner|lower) )*(hamstring|hammy|calf|quad|groin|thigh|glute|back|biceps?|triceps?|pec|lat|achilles) ((just|really|kind of|like|has) )*(grabbed|seized( up)?|pinged|twanged|went)(?! (a|the|it|to|up|down|through|back|well|great|good|fine|easy))',
+  `(pain|pains|hurts?|hurting) ((right|just|deep|a little|a bit|real|really) )*(in|under|underneath|behind|below|above|around|beside|inside|near|at|on|on top of|across|between) ((the|my) (front|back|side|top|bottom|inside|outside|bottom) of )?my ((left|right|front|back|upper|lower|inner|outer) )*(${PART}|kneecaps?|heels?|sit bones?|tailbone|shoulder joint)`,
+);
+/** A torn calf, as people tell it: nobody was there. */
+const KICKED = /\b(like|as if|thought|swear|swore) (\w+ ){0,4}(kicked|hit|shot|whacked|whipped|smacked)( me)? (\w+ ){0,5}(calf|leg|heel|thigh|hamstring|achilles)\b/;
 /** "My chest popped". Backs, necks, hips and ankles do that harmlessly every day: for those it asks, as it always did. "In that photo" is a compliment. */
 const PLAIN_POP = any('my ((left|right|upper) )?(arm|elbow|shoulder|chest|pecs?|biceps?|triceps?|forearm|wrist|thumb|knee|hamstring|calf|quad|lats?|groin|achilles|ribs?|tendon|muscle) ((just|like|really|kind of|has) )*popped(?! (in|for|on) (that|this|the|every|my) (mirror|photo|picture|pic|shirt|light|video|camera))');
 const SKIN = /\b(tore|torn|ripped)\b.*\b(hands?|palms?|fingers?|callus(es)?|shirt|pants|gloves?|skin)\b|\b(hands?|palms?|fingers?|callus(es)?|shirt|pants|gloves?|skin)\b.*\b(tore|torn|ripped|ripping|tearing)\b/;
@@ -83,6 +92,7 @@ export function torn(text) {
   const part = new RegExp(`\\b${PART}s?\\b`).test(t); // "my foot's" has lost its apostrophe
   if ((NUMB.test(t) && (part || /\bface\b/.test(t)) || ASLEEP.test(t) || NO_FEELING.test(t)) && !EVERYDAY_TINGLE.test(t)) return NOW.test(t) ? 'now' : 'numb';
   if (WENT_WEAK.test(t) || (AT_ONCE.test(t) && WEAK_WORD.test(t))) return NOW.test(t) ? 'now' : 'numb';
+  if (KICKED.test(t)) return 'pop';
   if (!SKIN.test(t) && (TORE.test(t) || PLAIN_POP.test(t) || (HEARD_IT.test(t) && (INSIDE.test(t) || !THING.test(t))))) return 'pop';
   return BRUISE.test(t) && !KNOCKED.test(t) ? 'pop' : null;
 }

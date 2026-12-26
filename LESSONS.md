@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, speakers, strangers' words; heard = to its end [101, 103, 115, 128, 181]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
@@ -766,3 +766,6 @@ mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is meas
 "Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
 windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
 Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.
+
+## 181. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.

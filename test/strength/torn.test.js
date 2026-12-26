@@ -5,7 +5,8 @@ import { torn } from '../../src/strength/torn.js';
 import { danger } from '../../src/strength/buddy-safety.js';
 import { sayHurt } from '../../src/strength/hurt.js';
 import { normal } from '../../src/talk.js';
-import { FeltAsk } from '../../src/strength/lesson/felt.js';
+import { FeltAsk, spotIn } from '../../src/strength/lesson/felt.js';
+import { readFelt } from '../../src/strength/lesson/felt-log.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { readBody } from '../../src/strength/body-log.js';
 import { resolveDay } from '../../src/strength/program.js';
@@ -16,7 +17,8 @@ import { gym } from './buddy-gym.js';
 
 const POP = ['I felt a pop in my shoulder', 'I heard a pop in my arm', 'my chest popped', 'my biceps just snapped', 'whoa something popped in my chest', 'felt something snap in my elbow', 'there was a pop in my shoulder', 'I just felt a pop',
   'I think I heard something pop', 'my shoulder just went pop', 'my left pec tore', 'I think I tore my bicep', 'I felt my bicep tear', 'my shoulder popped out', 'my shoulder made a popping sound', 'felt a loud snap near my elbow', 'oh god my pec just ripped',
-  'something gave way in my shoulder', 'I popped something in my chest', 'my forearm snapped', 'is it bad that I felt a pop in my shoulder', 'no I felt a pop', 'big pop in my left shoulder', 'I felt something tear', 'I felt a pop in my back', 'my tricep popped on that one', 'I heard my shoulder pop'];
+  'something gave way in my shoulder', 'I popped something in my chest', 'my forearm snapped', 'is it bad that I felt a pop in my shoulder', 'no I felt a pop', 'big pop in my left shoulder', 'I felt something tear', 'I felt a pop in my back', 'my tricep popped on that one', 'I heard my shoulder pop',
+  'I felt a pop in my calf', 'it felt like someone kicked me in the calf', 'like I got kicked in the back of the leg', 'something popped behind my knee'];
 const NERVE = ['my arm is tingling', 'my hand is going numb', 'my fingers went numb', 'my arm feels numb', 'tingling in my fingers', 'I have pins and needles in my hand', "there's numbness in my left arm", "I can't feel my hand", "I can't feel my fingers", 'my fingers are tingly', 'my left arm fell asleep', 'my hands are both numb', "my arm's gone numb", 'numb fingers on my right hand', 'my forearm is kind of tingling'];
 const WEAK = ['my shoulder is weak all of a sudden', 'my arm suddenly feels weak', 'my right arm just went weak', 'sudden weakness in my arm', 'I suddenly have no strength in my arm', 'all of a sudden my grip is weak', 'I lost all the strength in my left arm', "all of a sudden I can't lift my arm", "suddenly I can't raise my arm", 'my arm just went dead'];
 const BRUISE = ['my chest is bruised', "there's a bruise on my arm", 'I got a big bruise on my biceps', 'my arm is all bruised up', 'bruising on my chest', 'my arm is black and blue', 'my biceps is turning purple', "I've got a bruise by my armpit"];
@@ -25,7 +27,7 @@ const QUIET = ['pop up', 'pop that weight up for me', 'elbows tucked, snap the b
   'my butt popped up off the bench', 'I heard a pop from the speaker', 'I heard a pop in my headphones', 'it popped into my head', 'my delts are popping today', 'my biceps are really popping', 'my abs popped in that photo', "I didn't feel a pop", 'no pop, just tired', 'nothing popped', 'a good snap at the top', 'my knuckles popped', 'snap a picture of my back',
   'my arms are tired', 'my chest is burning', 'my shoulders are on fire', 'my legs are weak today', 'my arms are dead', 'my biceps are fried', 'my grip is weak', 'my left arm is weaker than my right', 'my arms are shot', 'my shoulder is the weak link', "I can't feel my legs", "I can't feel it in my chest", "I can't feel my back working", 'I felt a stretch in my chest', 'my chest is tired', 'my arms are jelly', "I can't lift my arms",
   'my hands are tingling from the pre workout', 'the caffeine makes my hands tingle', 'my fingers are numb from the cold', "my hands aren't numb", 'no tingling', "it isn't numb", 'my ego is bruised', 'I bumped my shin and got a bruise', 'no bruise', 'that bar bruised my hip', 'tear it down', 'I tore my shirt', 'tore up my hands on the bar', 'rip it off the floor', 'all of a sudden it got easy', 'suddenly I feel strong',
-  'I tore my pec three years ago', 'I popped my shoulder out last year', 'if I feel a pop I will stop', 'my friend tore his pec', 'her arm went numb', 'he heard a pop in his knee', 'what does numb mean', 'purple dumbbells', 'my chest day', 'two left', 'done', 'ready'];
+  'I tore my pec three years ago', 'I popped my shoulder out last year', 'if I feel a pop I will stop', 'my friend tore his pec', 'her arm went numb', 'he heard a pop in his knee', 'what does numb mean', 'purple dumbbells', 'my chest day', 'two left', 'done', 'ready', 'kick it up five pounds', 'kick up to a handstand', 'my legs are toast', 'a cramp in my calf', 'my calves are burning'];
 
 test('a pop, a snap or a tear is heard in the ways people say it', () => { for (const s of POP) assert.equal(torn(s), 'pop', s); });
 test('tingling and going numb', () => { for (const s of NERVE) assert.equal(torn(s), 'numb', s); });
@@ -64,9 +66,22 @@ test('numb or weak all at once can be more than an arm: 911 is in the line, and 
   for (const line of ["my left arm's tingling and my chest is heavy", 'my face has gone numb']) assert.deepEqual(await said(line), ["Put the weight down and sit. If your face or one side went numb, or your chest feels wrong, call 911 now. The workout's paused.", 'unwell'], line);
 });
 
-test('one limb that gives way is asked about; both at once are only tired', () => {
-  for (const s of ['my arm just gave out', 'my left knee buckled', 'my elbow gave way']) assert.equal(danger(s), 'pain', s);
-  assert.equal(danger('my arms gave out'), null);
+test('one limb that gives way, a muscle that grabs, a pain with its place told: asked about, by both listeners', () => {
+  for (const s of ['my arm just gave out', 'my left knee buckled', 'my elbow gave way', 'my hamstring just grabbed', 'pain under my kneecap', "there's a pain behind my right knee", 'it hurts on the inside of my elbow', 'my hamstring just went', 'my calf seized up']) assert.deepEqual([torn(s), danger(s), sayHurt(normal(s))], [null, 'pain', true], s);
+  for (const s of ['my arms gave out', 'my calves are burning', 'my legs are toast', 'kick it up five pounds', 'my back went through the pad', 'my calf is cramping', 'my hamstrings went well today', 'I grabbed the twenties', 'kick my legs up', 'no pain under my kneecap']) assert.equal(danger(s), null, s);
+});
+
+test('where they felt it: a stretch behind the knee or in the back leg never opens the lower back question, and a cramp is no hit', () => {
+  for (const [ex, s, id] of [['rdl', 'back of my knees', 'back-thigh'], ['leg-curl', 'behind my knees', 'back-thigh'], ['sl-rdl', 'back of my knee', 'back-thigh'], ['split-squat', 'my back foot', 'back-leg'], ['split-squat', 'front of my back hip', 'back-leg'], ['reverse-lunge', 'my back foot', 'back-leg'],
+    ['rdl', 'my back', 'low-back'], ['rdl', 'my lower back', 'low-back'], ['split-squat', 'low back', 'low-back']]) assert.equal(spotIn(ex, s)?.id, id, `${ex}: ${s}`);
+  for (const [ex, s, say] of [['leg-curl', 'a cramp in my hamstring', 'Straighten the leg, let it pass. Next set lighter, feet relaxed.'], ['calf-raise', 'my calf cramped', 'Straighten the leg, let it pass. Next set lighter, feet relaxed.'], ['row', 'I got a cramp in my forearm', 'Stretch it slowly, let it pass. Next set lighter.']]) {
+    const said = [];
+    const storage = memoryStorage();
+    const q = new FeltAsk({ ex, storage, at: 1, kit, now: () => 1, say: (l) => said.push(l) });
+    assert.ok(q.mine(s), s);
+    q.hear(s);
+    assert.deepEqual([said, q.open, readFelt(storage)], [[say], false, []], s);
+  }
 });
 
 test('it misheard: "I\'m fine" gives the lift back, once, on their word', async () => {
