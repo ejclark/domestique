@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 180]
+- Test the shortest real case, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 181]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177]
@@ -47,8 +47,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or number once for every reader [31, 44, 51, 182]
-- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 181]
+- Compute a judgment or number once for every reader [31, 44, 51, 183]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 182]
 - Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
+- Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders after first paint [66, 74]
 
 ## Numbers and sources
@@ -761,16 +761,22 @@ Rule: before replacing a picture that teaches, list what the old one says (words
 The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
 mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
 
-## 180. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+## 180. At 6 PM the short night was gone (Dec 26, the ride page's readiness)
+"Which day is it" was asked of `toISOString()`, the day in Greenwich, so from 6 PM in Iowa last night's sleep was yesterday's and "Moderate session" became
+"Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
+windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
+Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.
+
+## 181. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
 A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
 holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
 alone, before it goes on the ladder; what isn't named safe is refused.
 
-## 181. A third button hid the tip (Dec 26, the four-day plan)
+## 182. A third button hid the tip (Dec 26, the four-day plan)
 "Swap this lift" joined a row of two on the get-ready screen, wrapped to a second row, and the shorter figure pushed the squat's one tip off the
 phone. Every test passed: each piece was right alone. A walk of the live page and the new one side by side (`tools/critic/walk.mjs --root`) showed
 it as one line, "GONE". Rule: after adding anything to a screen, walk old and new, and read what is gone, not only what is new.
 
-## 182. The bench number nobody held to the bench (Dec 26, the leg lifts)
+## 183. The bench number nobody held to the bench (Dec 26, the leg lifts)
 The words and the small drawing said back pad 85 for the leg extension and flat for the leg curl; the how-to, the big drawing and the 3D man all had one 15 degree slope. Four of
 the five agreed because a test read them against one table; the fifth had a table of its own. Rule: a fact shown in several places is read from one table, and the test walks every place.
