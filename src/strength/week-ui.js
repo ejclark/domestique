@@ -94,7 +94,7 @@ export function drawWeek(w, onPick) {
   $('week-change').textContent = w.change;
 }
 
-/** The week at a glance on the start screen: seven cells, today outlined, a missed day struck through (week-plan.js). A press opens the week. */
+/** Seven days from today on the start screen, today outlined (week-plan.js nextSeven); a missed day has its own note. A press opens the week. */
 export function drawStrip(strip) {
   $('strip').hidden = !strip.length;
   $('strip').replaceChildren(...strip.map((c) => {
@@ -103,5 +103,5 @@ export function drawStrip(strip) {
     if (c.today) n.dataset.today = 'true';
     return n;
   }));
-  $('strip').setAttribute('aria-label', `See the week. ${strip.map((c) => `${c.day}${c.today ? ', today' : ''}: ${{ open: 'nothing planned', done: `${c.name} done`, missed: `${c.name} missed`, plan: c.name }[c.state]}`).join(', ')}`);
+  $('strip').setAttribute('aria-label', `See the week. ${strip.map((c) => `${c.day}: ${{ open: 'nothing planned', done: `${c.name} done`, plan: c.name }[c.state]}`).join(', ')}`);
 }

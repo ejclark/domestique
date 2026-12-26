@@ -186,7 +186,7 @@
       <!-- The count's own two, with a set's options -->
       <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
-      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="drop" type="button">Skip this lift</button><button id="undo" type="button">Back to set</button></div>
+      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="swap" type="button">Swap this lift</button><button id="drop" type="button">Skip this lift</button><button id="undo" type="button">Back to set</button></div>
       <div id="ask" class="st-ask" hidden>
         <p class="st-past-row"><b class="st-past">Last set</b> <span class="st-you">you did</span><span id="ask-did" class="st-ask-did"></span></p>
         <p id="question" class="st-q"></p>
@@ -314,6 +314,7 @@
       <h1 id="sum-title"></h1>
       <p id="sum-still" class="st-still-do"></p>
       <div id="sum-climb" class="st-climb" hidden></div><!-- his own climb since day one (src/strength/finish/) -->
+      <div id="sum-open" class="st-open" hidden></div><!-- a set that ended too soon and never got its count: "10?" -->
       <div id="hard" class="st-hard" hidden></div><!-- one tap, one word, or none; the workout is saved before this shows -->
       <p id="sum-next" class="st-on-next"></p>
       <button id="again" class="st-primary st-huge" type="button">Done</button>
@@ -325,6 +326,7 @@
           <div id="sum-body" class="st-did-body" aria-hidden="true"></div>
           <p id="sum-facts" class="st-did-facts"></p>
         </div>
+        <p id="sum-time" class="st-sub"></p>
         <div class="st-sum-lifts">
           <p id="sum-up" class="st-up"></p>
           <ul id="sum-lifts" class="st-lifts"></ul>

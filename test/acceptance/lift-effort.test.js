@@ -190,7 +190,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
     assert.match(g.since(0).join(' '), /This weight's a guess\. Go until 1 or 2 are left, then tell me your count\./);
     await g.wait(60);
     await g.say(how ?? 'coach done');
-    await g.wait(14);
+    await g.wait(26);
     if (!how) {
       assert.equal(g.session.next.weight, 20, 'nothing said, nothing known');
       assert.match(g.all(), /How many did you get\?/);

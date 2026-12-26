@@ -117,7 +117,7 @@ test('Q: I stopped at 7 of 10, or it lost count, and I never answered. Is 10 kep
     if (end) { await g.say("coach, I'm done for the day"); await g.wait(3); await g.say('yes'); }
     await g.wait(30);
     if (late) { await g.say(late); await g.wait(4); }
-    return { row: g.session.log[0], told: /I'll keep 10 reps for that set\./.test(g.all()), all: g.all() };
+    return { row: g.session.log[0], all: g.all() };
   };
   for (const got of [7, 5, 0]) {
     const { row, told, all } = await kept(got);
@@ -125,10 +125,11 @@ test('Q: I stopped at 7 of 10, or it lost count, and I never answered. Is 10 kep
     assert.doesNotMatch(all, /How many more could you|How many were left|How hard was that/, 'and no second question about that set on top of it');
   }
   const yes = await kept(7, { line: 'yes' });
-  assert.deepEqual([yes.row.reps, Boolean(yes.row.byCount), yes.told], [10, false, false], 'answered: nothing to add');
-  assert.equal((await kept(7, { late: 'coach, I got 8' })).row.reps, 8, 'and it can still be put right');
+  assert.deepEqual([yes.row.reps, yes.row.unsure], [10, undefined], 'answered: nothing left to ask');
+  const late = await kept(7, { late: 'coach, I got 8' });
+  assert.deepEqual([late.row.reps, late.row.unsure], [8, undefined], 'and it can still be put right');
   const ended = await kept(7, { end: true });
-  assert.deepEqual([ended.row.reps, ended.row.byCount, ended.told], [10, true, true], `ending the workout before the answer hides nothing: ${ended.all.slice(-300)}`);
+  assert.deepEqual([ended.row.reps, ended.row.unsure], [10, true], `ending the workout before the answer hides nothing: ${ended.all.slice(-300)}`);
 });
 
 test('Q: It asks how many I got. Is my number written down, or does the next lift talk over it?', async () => {

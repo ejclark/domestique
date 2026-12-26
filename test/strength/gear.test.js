@@ -61,7 +61,7 @@ test('the bench card draws every notch with its angle, flat and all the way up, 
   assert.match(named(gearFor('bench')), /2nd notch up is 30°/);
   assert.match(named(gearFor('bench')), /one notch up is 10°/);
   // the leg attachment holds the back pad's end up, so the bench is one slope, never flat or upright
-  assert.match(named(gearFor('leg-positions')), /back pad up a notch, seat down a notch/i);
+  assert.match(named(gearFor('leg-positions')), /back to 15°, seat down 15°/i);
   assert.equal(BACK_NOTCHES[1], -SEAT_NOTCHES[SEAT_NOTCHES.indexOf(0) - 1]);
 });
 

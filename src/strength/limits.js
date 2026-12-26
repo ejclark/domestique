@@ -50,7 +50,7 @@ export const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles
  * @param {{ex: string, reps: number, rir: number|null, weight: number}|null} row @param {number} to @param {number} low
  */
 export function earned(row, to, low, kit) {
-  if (!row || row.rir == null || row.rir < (row.aim?.[0] ?? 2)) return false; // it stopped closer to the end than the plan does
+  if (!row || row.unsure || row.rir == null || row.rir < (row.aim?.[0] ?? 2)) return false; // it stopped closer to the end than the plan does
   if (row.rir >= 4 && row.reps >= low && to <= nextWeight(EXERCISES[row.ex], kit, row.weight)) return true;
   return (repsAt(row, to) ?? 0) >= low;
 }

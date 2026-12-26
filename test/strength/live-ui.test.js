@@ -109,7 +109,7 @@ test('Q: "What is it telling me now?" a rest has one line of text: what matters 
   assert.deepEqual(at({ setup, soon: true }), { say: '', hint: '' }, 'the last ten seconds are quiet');
   assert.equal(at({ ms: 0, setup, soon: true, gate: true }).say, 'Bench flat.', 'but not where the set waits for them: there is no last second');
   assert.deepEqual([at({ ms: 0, setup }).say, at({ ms: 7000, setup }).say, at({ ms: 13000, setup }).say], ['Bench flat.', 'Palms face your feet.', 'Bench flat.']);
-  assert.equal(at({ back: 'Back in Upper 2, where you left it.', step: 'x' }).say, 'Back in Upper 2, where you left it.');
+  assert.equal(at({ back: 'Back in Incline and curls, where you left it.', step: 'x' }).say, 'Back in Incline and curls, where you left it.');
   assert.equal(at({ answer: 'Take a minute.', answerMs: 2000, step: 'x' }).say, 'Take a minute.', 'what they asked for, first');
   assert.equal(at({ answer: 'Take a minute.', answerMs: 60000, step: 'x' }).say, 'x');
   assert.equal(at({ answer: 'Take a minute.', answerMs: 60000 }).say, 'Take a minute.', 'and it stays while nothing else is due');

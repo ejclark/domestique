@@ -88,13 +88,13 @@ function side(j, { tone = 'body', ...told } = {}) {
   }
   const m = told.motion ?? { sec: 0, at: () => j };
   const band = headband(m.at, m.sec, told);
-  const stroke = told.motion && !told.band && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
-  const held = told.load?.near?.some((p) => p[GEAR]?.cup); // hugged to the chest, drawn after the trunk: its stroke goes under it, or it shows through the weight like a fault
+  const held = told.load?.near?.some((p) => p[GEAR]?.cup); // hugged to the chest it only moves with him: a stroke there reads as a smudge on the plate
+  const stroke = told.motion && !told.band && !held && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
   return {
     farArm: armInk(j, 'far', 'far', told),
     farLeg: [...legInk(j, 'far', 'far'), ...band.behind],
-    trunk: [...torso(j), ...band.over, ...(held ? stroke : [])],
-    nearLeg: [...legInk(j, 'near', 'body'), ...(held ? [] : stroke)],
+    trunk: [...torso(j), ...band.over],
+    nearLeg: [...legInk(j, 'near', 'body'), ...stroke],
     nearArm: armInk(j, 'near', 'body', told),
   };
 }

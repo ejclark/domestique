@@ -86,7 +86,7 @@ export default {
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
   // the same slope as the leg curl: technique-sheets/benches.js
-  setup: 'Back pad up a notch, seat down a notch: one 15° slope, high end at the pivot. That end is where you sit.',
+  setup: 'Back pad to 15°, seat down 15°: one slope, high end at the pivot. That end is where you sit.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',

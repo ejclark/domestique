@@ -14,6 +14,13 @@ long to scroll and wordy, at the moment it is needed most.
 - **One finish time** (`pace.js`), worked out from the figure's pace, the rests and the changes, then from this lifter's own.
   Well behind, it says so once and offers shorter rests, dropping the last lift, or neither. It never shortens a rest itself.
   The minutes on the start screen come from the same sum, so a day reads longer than it did; which lifts are in it is unchanged.
+- **A rest begins with a landing** (Dec 26, `land.js`): 20 seconds after a hard set and 10 after a warm-up the coach says only what to put down. What it
+  said then comes after, in the same order; in a rest too short for that, the lift is named as the figure gets in. Safety, what hurts, answers and
+  "Did you get them all?" after a set that ended too soon never wait. On a made-up first bench day the words in the first 15 seconds of the rests fell
+  from 271 to 100, 65 of them that one question. The seconds are ours, not a study's. With buttons only, the short "Rest 60" is as it was.
+- **The plan learns between workouts** (Dec 25, `ownPace`). A finished workout keeps `spent`: its planned minutes, the middle set, rest and change of
+  lift past the plan, and the long stops. The last screen shows planned beside real and says where the rest went. Once two workouts are kept, the
+  last three set the pace of the next plan. Long stops are told, never planned for. One workout alone changes nothing: it can be odd.
 - **One countdown before a set they only have to repeat** (Dec 25, `session.js` getInRest): the last seconds of the rest are the get-in, so "Rest 90" ends on
   the first rep. A new weight or another lift keeps the whole rest, for the dials and the bench. The other way, a second countdown after 0:00, had a
   rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
