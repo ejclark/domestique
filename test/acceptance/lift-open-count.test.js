@@ -74,6 +74,22 @@ test('Q: I only said how many I had left. Did that make it ten?', async () => {
   assert.deepEqual([last(g).rir, last(g).unsure], [2, true], 'they stopped with two left, and nobody knows at how many');
 });
 
+test('Q: And if I press "10? reps" after that? The question is back, big, with its answers', async () => {
+  const g = await done(4);
+  await g.wait(45);
+  await g.say('two left');
+  await g.wait(5);
+  assert.ok(g.buddy.askAgain());
+  assert.deepEqual(g.buddy.view().ask.buttons.map(([id]) => id), ['yes', 'no']);
+  assert.ok(g.buddy.tapped('no'));
+  await g.wait(3);
+  assert.equal(g.buddy.view().ask.id, 'count');
+  assert.ok(g.buddy.tapped('n7'));
+  await g.wait(2);
+  assert.deepEqual([last(g).reps, last(g).unsure, g.buddy.view().ask?.id], [7, undefined, undefined]);
+  assert.equal(g.buddy.askAgain(), false);
+});
+
 test('Q: I was quick before and said yes. Does silence now count as yes?', async () => {
   const g = await done(5);
   await g.wait(9);

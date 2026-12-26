@@ -226,6 +226,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     ownWords: (line) => buddy?.ownWords(line),
     /** An answer to the coach's open question, by tap (buddy-asks.js). @returns {boolean} taken */
     tapped: (id) => buddy?.tapped(id) ?? false,
+    askAgain: () => buddy?.askAgain() ?? false,
     /** "End here?" is up by tap: a spoken yes or no counts for it too. */
     askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },
     hurtDone: (go) => buddy?.hurtDone(go),

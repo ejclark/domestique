@@ -40,11 +40,19 @@ export const asks = {
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
     if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
-    if (this.hurried && this.askedAll) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
+    const back = this.again === s.i && this.openRow() === row; // they pressed "10? reps"
+    if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (back || (this.hurried && this.askedAll)) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const [k] = this.tankOf();
     if (k == null) return null;
     const both = this.tank.rows.length > 1;
     return { id: 'tank', free: true, line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [both ? 'two and one' : 'two left'], buttons: [0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)]) };
+  },
+
+  /** The question about the last set once more, big: its line was pressed. @returns {boolean} false: it has its answer */
+  askAgain() {
+    this.again = this.session.i;
+    return Boolean(this.openRow());
   },
 
   /** A set the coach thinks is over, or over too soon: its question, or ''. "Done" answers it, by word or by tap. */
