@@ -171,6 +171,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   .st-bench { grid-template-columns: max-content max-content; align-items: center; gap: 10px; margin: 4px 0 0; } /* one low row: the lifter's head is right under it */
   .st-bench-pic { width: auto; height: 30px; }
   .st-bench b { font-size: 15px; white-space: nowrap; }
+  .st-hold { margin-top: 3px; font-size: 14px; } /* the same here: the lifter keeps the room */
 }
 
 .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
