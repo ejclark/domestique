@@ -1,19 +1,33 @@
 diff --git a/docs/adr/0077-the-screen-counts-with-the-lifter.md b/docs/adr/0077-the-screen-counts-with-the-lifter.md
-index 5235a46a..a890fb2e 100644
+index 5235a46a..857fffa0 100644
 --- a/docs/adr/0077-the-screen-counts-with-the-lifter.md
 +++ b/docs/adr/0077-the-screen-counts-with-the-lifter.md
-@@ -42,7 +42,8 @@ long to scroll and wordy, at the moment it is needed most.
+@@ -42,7 +42,9 @@ long to scroll and wordy, at the moment it is needed most.
    bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
    when it has to move, with "flat" or its angle on it (`bench-set.js`).
  - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
 -  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
 +  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
-+  a new lift's three short steps stand there together, in one row, whenever nothing more pressing does; how to hold it stands under its weight:
++  the three short steps of a lift still being learnt left it: at the foot of a TV they took a while to find, so they stand left of the lifter
++  who shows them (upright on a phone, together on that line); how to hold it stands under its weight:
    a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
    figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
    may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+diff --git a/docs/brand-rubric.md b/docs/brand-rubric.md
+index 44de27dd..05a74f87 100644
+--- a/docs/brand-rubric.md
++++ b/docs/brand-rubric.md
+@@ -27,6 +27,8 @@ Score each 0 to 3: 0 missing, 1 present but inconsistent, 2 solid, 3 a strength
+ | R8 | **Flexibility** | Does it hold up in day and night, at icon size, on a lock screen, and as voice only? | Wheeler: flexibility [B2] |
+ | R9 | **Durability** | Are core assets frozen and evolved, not replaced each round? | Romaniuk: evolve, don't replace [B1] |
+ 
++**Words left, picture right** (Eric, Dec 26, on the rest screen: he reads the step, then "I look to the right where the picture's at"). Words that explain or teach a picture stand left of it, close by, and the part they speak of is marked in the same moment. A name or a number for something else (the next weight) isn't bound by it. Where a phone has no width, words go right under or over the picture.
++
+ Quick check for a new idea: which criterion does it raise, which could it lower, and does it add an asset (sprawl) or strengthen one already in the core?
+ 
+ ## Domestique today (scored harshly)
 diff --git a/docs/strength.md b/docs/strength.md
-index 90c8277b..6732fbdd 100644
+index 90c8277b..5783419b 100644
 --- a/docs/strength.md
 +++ b/docs/strength.md
 @@ -114,9 +114,9 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
@@ -24,7 +38,7 @@ index 90c8277b..6732fbdd 100644
 -- **Then at most three short steps**, one at a time, in the one line under the floor, each with a ring on the body where it is meant (`cue-tag.js`) and the figure standing still at that moment.
 -  One is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
 +- **The weight and the bench first**, on the right from the start, with how to hold it under the weight; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
-+- **Then three short steps**, all up at once and numbered, under the floor for the whole rest (`teach.js threeOf`, `test/acceptance/lift-came-back.test.js`); the one meant lights up, with a ring on the body (`cue-tag.js`) and the figure standing still at that moment. A question borrows the place and gives it back. How to hold the weight stands under the weight.
++- **Then three short steps**, all up at once and numbered, left of the lifter who shows them for the whole rest (upright phone: under the floor; a phone on its side: one at a time there) (`teach.js threeOf`, `test/acceptance/lift-came-back.test.js`); the one meant lights up, with a ring on the body (`cue-tag.js`) and the figure standing still at that moment. A question borrows the place and gives it back. How to hold the weight stands under the weight.
 +  Where the camera has a lesson of its own its two steps are on the list, and the third is the one that matters most of those it leaves out. Elsewhere one is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
    its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
  - **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
@@ -1929,6 +1943,30 @@ index fb6c20c6..4b4d8aad 100644
      draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
    };
    const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
+diff --git a/src/lifter3d/views.js b/src/lifter3d/views.js
+index c59738a8..9d08b176 100644
+--- a/src/lifter3d/views.js
++++ b/src/lifter3d/views.js
+@@ -4,6 +4,7 @@ import * as T from './vendor/three.js';
+ /**
+  * Bring a camera nearer or farther along its own line, and slide it, until these points just fill the picture.
+  * room: what to leave free, as shares of the picture [left, right, bottom, top].
++ * Where the width decides there is height to spare: it is over him, so his feet stay by the line he stands on (strength-set.css).
+  */
+ export function fit(cam, points, aspect, room = [0.05, 0.05, 0.06, 0.06]) {
+   const c = new T.PerspectiveCamera(cam.fov, aspect, 0.05, 40), from = new T.Vector3(...cam.from), to = new T.Vector3(...cam.to), v = new T.Vector3(), side = new T.Vector3(), up = new T.Vector3(), way = new T.Vector3();
+@@ -11,9 +12,9 @@ export function fit(cam, points, aspect, room = [0.05, 0.05, 0.06, 0.06]) {
+   for (let n = 0; n < 24; n++) {
+     c.position.copy(from); c.lookAt(to); c.updateMatrixWorld(); c.updateProjectionMatrix();
+     const b = { x: [9, -9], y: [9, -9] }; for (const p of points) { v.set(...p).project(c); for (const a of ['x', 'y']) { b[a][0] = Math.min(b[a][0], v[a]); b[a][1] = Math.max(b[a][1], v[a]); } }
+-    const k = Math.max((b.x[1] - b.x[0]) / (want.x[1] - want.x[0]), (b.y[1] - b.y[0]) / (want.y[1] - want.y[0])), far = from.distanceTo(to), half = Math.tan((cam.fov * Math.PI) / 360) * far;
++    const across = (b.x[1] - b.x[0]) / (want.x[1] - want.x[0]), tall = (b.y[1] - b.y[0]) / (want.y[1] - want.y[0]), k = Math.max(across, tall), low = across > tall, far = from.distanceTo(to), half = Math.tan((cam.fov * Math.PI) / 360) * far;
+     side.setFromMatrixColumn(c.matrixWorld, 0); up.setFromMatrixColumn(c.matrixWorld, 1); way.subVectors(from, to).normalize();
+-    const dx = ((b.x[0] + b.x[1]) / 2 - (want.x[0] + want.x[1]) / 2) * half * aspect, dy = ((b.y[0] + b.y[1]) / 2 - (want.y[0] + want.y[1]) / 2) * half;
++    const dx = ((b.x[0] + b.x[1]) / 2 - (want.x[0] + want.x[1]) / 2) * half * aspect, dy = (low ? b.y[0] - want.y[0] : (b.y[0] + b.y[1]) / 2 - (want.y[0] + want.y[1]) / 2) * half;
+     for (const p of [from, to]) p.addScaledVector(side, dx * 0.8).addScaledVector(up, dy * 0.8);
+     from.addScaledVector(way, far * (k - 1) * 0.8);
+   }
 diff --git a/src/strength/in3d.js b/src/strength/in3d.js
 index 24999d72..321d3182 100644
 --- a/src/strength/in3d.js
@@ -2084,7 +2122,7 @@ index 45d7ab81..ef052c22 100644
    host.dataset.cue = String(cue);
    host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
 diff --git a/src/strength/main.js b/src/strength/main.js
-index da3590eb..fe4a2c63 100644
+index da3590eb..6dcadd09 100644
 --- a/src/strength/main.js
 +++ b/src/strength/main.js
 @@ -30,7 +30,7 @@ import { Lessons } from './lesson/live.js';
@@ -2096,26 +2134,27 @@ index da3590eb..fe4a2c63 100644
  import { moveFor } from './technique.js';
  import { holdLine } from './hold-line.js';
  import { summarize, sessionLifts, plannedLifts } from './summary.js';
-@@ -868,9 +868,12 @@ function draw() {
+@@ -868,9 +868,13 @@ function draw() {
    $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
    const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
    const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
-+  const list = v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
++  const beside = v.phase === 'rest' && Boolean(before || film?.steps?.length); // the rest of a lift still being learnt, first set or not: what to do stands left of who shows it, all rest long (strength-wide.css)
++  const list = beside && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
    $('steps').dataset.tone = one?.tone ?? '';
    if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
 -  drawSteps($('steps'), steps, one ? 0 : film && lesson ? litNow(lift.ex) : -1); // a lesson's line is up from its first word
 +  const lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
-+  $('live').dataset.beside = String(Boolean(v.phase === 'rest' && before)); // what to do stands left of who shows it, for the whole rest (strength-wide.css)
++  $('live').dataset.beside = String(beside);
 +  if (!list.length) drawSteps($('steps'), steps, lit); // the list waits for what the foot line has to say (footNow)
    const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
    $('shown').textContent = counted ? `Rep ${counted}` : '';
    $('shown').hidden = !counted;
-@@ -976,15 +979,17 @@ function draw() {
+@@ -976,15 +980,17 @@ function draw() {
      if (held) $('label').textContent = ''; // the word in the clock's place says it
      drawRest($('rest-line'), v);
      $('why-rest').textContent = ask ? '' : vm.why;
 -    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
-+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: before ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
++    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
      $('wait').textContent = b ? waitLine(b) : '';
      $('wait').hidden = !$('wait').textContent;
      const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
@@ -2124,14 +2163,14 @@ index da3590eb..fe4a2c63 100644
      $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
 -    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
 -    says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
-+    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: Boolean(before), step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
++    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: beside, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
 +    says.tone = one && [says.say, says.aside].includes(one.text) ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
 +    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), true);
 +    $('steps').dataset.wait = String(!says.list || Boolean(into)); // upright they share the foot line's place, and what presses goes first
      if (into) drawCount(into, false, { say: says.say || says.hint });
      drawFoot($('foot'), into ? { say: '', hint: '' } : says);
      asks = Boolean(says.asks);
-@@ -1040,7 +1045,7 @@ const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
+@@ -1040,7 +1046,7 @@ const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
  /** They stopped a press halfway, and it is still being said how the weights come down. */
  const comingDown = (now) => Boolean(run.down) && now - run.down.at < DOWN_MS;
  
@@ -2140,7 +2179,7 @@ index da3590eb..fe4a2c63 100644
    if (said !== run.said?.text) run.said = { text: said, at: now };
    const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
    if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
-@@ -1049,7 +1054,7 @@ function footNow(v, { b, ask, said, now, step }) {
+@@ -1049,7 +1055,7 @@ function footNow(v, { b, ask, said, now, step }) {
      ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
      wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
      asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
@@ -2459,7 +2498,7 @@ index 6d68acb3..c10c2311 100644
  #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
  .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
 diff --git a/strength-wide.css b/strength-wide.css
-index 074e079e..3a8da01e 100644
+index 074e079e..2a41d4a0 100644
 --- a/strength-wide.css
 +++ b/strength-wide.css
 @@ -101,6 +101,21 @@
@@ -2469,7 +2508,7 @@ index 074e079e..3a8da01e 100644
 +/* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him (Eric, Dec 26: at the foot "it took me a while to find"; "left to right").
 +   All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */
 +@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
-+  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 146px minmax(0, 1fr) 200px;
++  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 151px minmax(0, 1fr) 200px;
 +    grid-template-areas: "bar bar bar bar" "label steps stage next" "clock steps stage next" "line steps stage next" "said steps stage next" "act steps stage pick" "act foot foot pick"; }
 +  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3:not([hidden]) { grid-area: steps; position: static; width: auto; height: auto; overflow: visible; clip-path: none; align-self: center; margin: 0; }
 +  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] { flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; white-space: normal; }
@@ -2495,7 +2534,7 @@ index 074e079e..3a8da01e 100644
    #live[data-screen="rest"] > .st-label { margin-top: 0; }
    #live[data-screen="rest"] .st-next { margin-top: 4px; }
 diff --git a/strength.css b/strength.css
-index c74c1f7d..3cec280c 100644
+index c74c1f7d..81130d3a 100644
 --- a/strength.css
 +++ b/strength.css
 @@ -83,11 +83,18 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
@@ -2511,7 +2550,7 @@ index c74c1f7d..3cec280c 100644
 +/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
 +   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
 +.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
-+.st-foot[data-aside="true"] { display: none; }
++#live > .st-foot[data-aside="true"] { display: none; }
 +.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
 +.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
 +.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
@@ -2563,7 +2602,7 @@ index c74c1f7d..3cec280c 100644
  .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
 diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
 new file mode 100644
-index 00000000..d5bb58b7
+index 00000000..03e83e47
 --- /dev/null
 +++ b/test/acceptance/lift-came-back.test.js
 @@ -0,0 +1,81 @@
@@ -2613,14 +2652,14 @@ index 00000000..d5bb58b7
 +  const wide = css('strength-wide');
 +  assert.match(wide, /\[data-beside="true"\]:not\(\[hidden\]\) \{[^}]*grid-template-areas: "bar bar bar bar" "label steps stage next"/, 'words, then the picture they speak of, then the weight');
 +  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
-+  assert.match(main, /dataset\.beside = String\(Boolean\(v\.phase === 'rest' && before\)\)/, 'from the first second, not when the words come');
++  assert.match(main, /const beside = v\.phase === 'rest' && Boolean\(before \|\| film\?\.steps\?\.length\)/, 'from the first second, not when the words come');
 +  assert.match(css('strength'), /\[data-list="true"\]\[data-wait="true"\] \{ display: none; \}/, 'upright they give the one line up to a question');
 +});
 +test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
 +  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
 +  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
 +  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
-+  assert.match(css('strength'), /\.st-foot\[data-aside="true"\] \{ display: none; \}/);
++  assert.match(css('strength'), /#live > \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
 +  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
 +  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
 +  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
@@ -2672,7 +2711,7 @@ index ff4cc940..d18d25fc 100644
    assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
  });
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
-index dfdaa9a5..a385494f 100644
+index dfdaa9a5..11fb7ee4 100644
 --- a/tools/e2e/lift-screens.mjs
 +++ b/tools/e2e/lift-screens.mjs
 @@ -5,9 +5,9 @@
@@ -2696,7 +2735,14 @@ index dfdaa9a5..a385494f 100644
    /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
    const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
    const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
-@@ -39,7 +39,7 @@ export const LOOK = `(() => {
+@@ -35,11 +35,14 @@ export const LOOK = `(() => {
+   const across = boxes.filter(([, , e]) => !e.closest('#demo-fig')).map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
+   /** Something else lies over it: a word nobody can read. */
+   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
++  /** Two lines of words in one place: neither can be read. Letters may touch where a line's own air overlaps. */
++  const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
++  const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.min(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
+   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
    const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
    /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
    const lesson = Boolean(document.querySelector('#steps').dataset.tone);
@@ -2705,3 +2751,20 @@ index dfdaa9a5..a385494f 100644
    const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
    /** Letters over the figure. Its box is a square; the ink in it is what counts. */
    const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
+@@ -48,7 +51,7 @@ export const LOOK = `(() => {
+   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
+   /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
+   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+-  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
++  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+ })()`;
+ 
+ const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
+@@ -65,6 +68,7 @@ export const faults = (v) => [
+   ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
+   ...(v.onto.length ? [`over the lifter: ${v.onto.join(', ')}`] : []),
+   ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
++  ...(v.twice?.length ? [`on top of each other: ${v.twice.slice(0, 3).join('; ')}`] : []),
+   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
+   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
+   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
