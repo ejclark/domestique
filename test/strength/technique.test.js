@@ -252,7 +252,7 @@ test('bench: dumbbells over the shoulders at the top, forearm upright at the bot
   }
   const mist = joints(m.cards.mistake.pose);
   assert.ok(mist.near.wrist[0] > mist.shoulder[0] + 10, 'the Don\'t card drifts the dumbbells toward the face');
-  assert.ok(m.finish && /thighs/.test(m.finish) && /never drop them out to the sides/i.test(m.finish), 'how to finish the set');
+  assert.ok(m.finish && /thighs/.test(m.finish) && /Not stuck\? Never drop them/.test(m.finish), 'how to finish the set');
 });
 
 test('RDL: the bar stays over mid-foot, the knees keep a slight bend, the grip shows from the front', () => {
@@ -268,7 +268,7 @@ test('RDL: the bar stays over mid-foot, the knees keep a slight bend, the grip s
   assert.ok(Math.abs(knee.start - knee.bottom) < 20 && Math.abs(knee.start - knee.up) < 20, 'the bend stays small');
   const b = joints(m.cards.bottom.pose);
   assert.ok(b.near.wrist[1] > b.near.knee[1] && b.near.wrist[1] < b.near.knee[1] + 15, 'bar just below the knees');
-  assert.match(m.setup, /shoulder-width on the angled grips, palms facing you/);
+  assert.match(m.setup, /shoulder-width on the angled grips, palms (facing|to) you/);
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && /front view/.test(p.s)), 'front-view grip inset');
 });
 

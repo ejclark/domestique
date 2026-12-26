@@ -328,7 +328,7 @@ test('Q: I am stuck under the dumbbells. The way out comes first, then a lighter
   await g.say('ready');
   await g.wait(20);
   await g.say("I'm stuck");
-  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
+  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. Can't\? Let go, one out to each side\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
   await g.wait(12);
   await g.say('six');
   assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir, g.session.next.weight], [6, 0, 25]);

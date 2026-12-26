@@ -62,6 +62,10 @@ export const STRENGTH_SOURCES = {
     url: 'https://repfitness.com/products/leg-extension-leg-curl-bench-attachment',
     note: 'REP leg extension and leg curl bench attachment: leg extensions, prone leg curls, decline sit-ups; plate-loaded horns with a 2 inch diameter, band pegs; 250 lb total capacity; fits REP Nighthawk benches.',
   },
+  'fail-press': {
+    url: 'https://repfitness.com/blogs/training/how-to-fail-heavy-lifts',
+    note: 'REP, who make the bench: if you fail on a dumbbell bench press, drop the weights to the floor on either side; holding on while one falls outward can tear the shoulder. It suggests dumbbells over a bar for pressing alone. Coaching advice, not a study.',
+  },
   'ez-bar-weight': {
     url: 'https://powerliftingtechnique.com/ez-bar-weight/',
     note: 'An Olympic EZ bar (2 inch sleeves, for plates like 45 and 25 lb) weighs about 16 to 35 lb; a standard one about 10 to 15 lb. We start at 20 lb as an estimate: weigh yours.',
@@ -89,6 +93,7 @@ export const STRENGTH_CUES = {
   variation: 'exercise-variation',
   'lean-phase': 'recomposition',
   'short-day': 'time-efficient',
+  'let-go': 'fail-press',
   'kit-dumbbell-steps': 'dumbbell-steps',
   'kit-leg-attachment': 'leg-attachment',
   'kit-ez-bar': 'ez-bar-weight',

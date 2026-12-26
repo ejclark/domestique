@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
+- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170, 182]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177, 181]
@@ -771,3 +771,8 @@ Same day, same kind: Overview chose its drawing by one sum of the slot's height 
 The pictures of a workout, taken after every release, had stopped working when the new screens and the question about usual weights came in; the note
 said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
 rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).
+
+## 182. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
+holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
+alone, before it goes on the ladder; what isn't named safe is refused.
