@@ -33,8 +33,9 @@ test('the start screen has the row with the count, and it opens the screen alone
   await settle();
   assert.equal($('progress-sheet').hidden, false);
   assert.equal($('pick').hidden, true);
-  assert.match(text('progress-body'), /^On track1 workout missed/);
-  assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
+  assert.match(text('progress-lead'), /^You beat last time, Jan 14\d+ lb × \d+Overhead dumbbell triceps extension last time \d+ lb × \d+/, 'what he beat comes first');
+  assert.match(text('progress-body'), /^On track so farWorkouts are on plan\. Too early to judge the lifts/);
+  assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 12 so far, 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
   assert.match(text('progress-lifts'), /Dumbbell bench press[^]*20 → 22\.5 lb/, 'from the saved rows');
   assert.equal($('tape-day').value, '2027-01-17', 'today is filled in');
 });

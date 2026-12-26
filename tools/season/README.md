@@ -9,6 +9,7 @@ node tools/season/run.mjs --at <branch>         # another commit's rules
 node tools/season/run.mjs --try twice       # a change from tries.js beside the rules as they are
 node tools/season/run.mjs --one 17              # one lifter, set by set   (--as grinder: one with a name)
 node tools/season/run.mjs --shake               # is a finding only as good as one guess about the body?
+node tools/season/fair.mjs                      # is Your progress fair? 500 kept seasons, a second   (--at <commit>: as it was)
 node tools/season/picture.mjs out.svg           # a good, an average and a messy season
 ```
 
@@ -18,6 +19,7 @@ node tools/season/picture.mjs out.svg           # a good, an average and a messy
 | `lifter.js`, `people.js` | the body (strength, tiredness, soreness, learning), the habits, and lifters with one habit each |
 | `season.js` | every day from the first Monday: open the app, read its start screen, lift or miss, save |
 | `checks.js` | what counts as a fault. `app: true` needs only what the app was told; the rest lean on the made-up body, and the output says so |
+| `fair.mjs`, `kept-seasons.json.gz` | what the progress page tells people whose truth is known, both mistakes; `npm test` fails when the shares climb (`test/season/fair.test.js`, ADR 0100). `--write` after a change of the plan |
 | `tries.js` | small changes of rules to try on a whole season. A try is a question, not a decision |
 
 Why it is built this way: ADR 0086.

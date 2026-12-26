@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-24
+- Changed by: 0100 (when a lift is up or stalled, the arm, and what decides the one line)
 - Structural: a new saved name that never leaves the phone, a new address, and when the app may say on track or not
 
 ## Context

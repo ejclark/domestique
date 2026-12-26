@@ -99,6 +99,8 @@ export const CHECKS = [
     find: (s) => s.progress.flatMap((p, i) => p.lifts.lifts.filter((l) => l.state === 'stuck' && l.slot && s.truth[i].strength[l.slot] >= s.truth[0].strength[l.slot] * 1.08).map((l) => ({ ex: l.slot, week: i }))) },
   { id: 'called-off-track', says: 'the progress screen said "Not on track" with every workout done and every main lift at least 5% stronger',
     find: (s) => s.progress.flatMap((p, i) => (p.verdict.title === 'Not on track' && p.workouts.state !== 'no' && s.main.every((ex) => s.truth[i].strength[ex] >= s.truth[0].strength[ex] * 1.05) ? [{ week: i, text: p.verdict.text }] : [])) },
+  { id: 'praised-idle', app: true, says: 'the progress screen said on track with fewer than four workouts in two weeks',
+    find: (s) => s.progress.flatMap((p, i) => (i && p.verdict.tone === 'yes' && new Set(s.workouts.filter((w) => w.dayId !== 'bonus' && w.day > p.day - 14 && w.day <= p.day).map((w) => w.day)).size < DAYS_A_WEEK ? [{ week: i, text: p.verdict.text }] : [])) },
   { id: 'called-up', says: 'the progress screen called a main lift up that had not got stronger',
     find: (s) => s.after.lifts.lifts.filter((l) => l.state === 'up' && last(s.truth).strength[l.slot] <= s.truth[0].strength[l.slot] * 1.005).map((l) => ({ ex: l.slot })) },
   { id: 'wrong-count', app: true, says: 'the progress screen counted another number of workouts than were done, or put one in the wrong week',

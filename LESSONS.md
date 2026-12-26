@@ -23,9 +23,9 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
-- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- Quote what a source says a number means, in scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 181]
+- A default says it's a guess, how to fix it; who set a value is kept; records need an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
@@ -60,7 +60,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
-- Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
+- Sim riders stay in real limits (heart vs threshold HR), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
@@ -766,3 +766,8 @@ mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is meas
 "Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
 windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
 Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.
+
+## 181. A verdict nobody had counted (Dec 26, Your progress)
+The page's rules read well and every test passed: more weight is up, four times without a gain is a stall, one stall is "not on track". On made-up seasons it told 62 in 100
+who got stronger that they had stalled. Ten lifts judged every week for nine weeks is 90 chances to be wrong. Rule: before a screen judges somebody, run the rule over people
+whose truth is known and count both mistakes, the harsh one and the kind one; keep the count in the tests.

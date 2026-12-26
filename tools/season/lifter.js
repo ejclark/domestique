@@ -34,7 +34,7 @@ export function draw(seed, set = {}, change = {}) {
     does: c.one([['asked', 0.5], ['tank', 0.3], ['grind', 0.2]], 'does'), // the reps on screen; as many as leave two; as many as there are
     tells: c.one([['honest', 0.55], ['two', 0.3], ['nothing', 0.15]], 'tells'),
     taps: c.of('taps') < 0.5, // takes the heavier weight when the page offers it
-    misses: c.one([['few', 0.6], ['one a week', 0.4]], 'misses'),
+    misses: c.one([['few', 0.6], ['one a week', 0.4]], 'misses'), // and 'half' or 'none', for a lifter with a name
     away: c.one([[0, 0.65], [7, 0.25], [15, 0.1]], 'away'), // days in a row with no lift and the phone in a pocket
     awayFrom: 10 + Math.floor(c.of('awayFrom') * 32), // counted from the first Monday
     badNights: c.one([[0.1, 0.75], [0.45, 0.25]], 'nights'),
@@ -46,6 +46,7 @@ export function draw(seed, set = {}, change = {}) {
     leaves: c.of('leaves') < 0.1 ? 35 : null, // has to stop after this many minutes
     early: c.of('early') < 0.15, // does Monday's workout on the Sunday before, now and then
     openedBefore: Math.floor(c.of('opened') * 15), // days before the first Monday the app was first opened
+    stops: null, // the day they stop getting stronger, though they go on lifting; null: never
     noise: true,
     ...set,
   };
@@ -161,7 +162,7 @@ export class Body {
     const rate = 1 - (1 - 1 / n.gainRoom) ** (1 / 9); // nine full sessions come to `gain`
     for (const [ex, dose] of Object.entries(gains)) {
       const g = this.gained[ex] ?? 0;
-      this.gained[ex] = room > 0 ? g + rate * dose * (room - g) : 0;
+      this.gained[ex] = room > 0 && !(who.stops != null && day >= who.stops) ? g + rate * dose * (room - g) : 0;
     }
   }
 

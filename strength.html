@@ -273,15 +273,16 @@
 
     <section id="progress-sheet" class="st-sheet st-pg" role="dialog" aria-labelledby="progress-title" hidden>
       <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button">Close</button></div>
-      <div id="progress-body"></div>
+      <div id="progress-lead"></div>
       <div id="progress-work"></div>
+      <div id="progress-body"></div>
       <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" role="status"></p></div>
       <div id="progress-lifts"></div>
       <div id="progress-more"></div>
       <details id="progress-how"><summary>How this is worked out</summary><ul id="progress-why" class="st-rules"></ul></details>
       <!-- Measuring has the sheet to itself: where the tape goes, then the box to write it in, with the last reading beside it -->
       <form id="tape-form" class="st-pg-form" hidden>
-        <div class="st-pg-spot"><div id="tape-arm-pic" class="st-pg-pic"></div><h2>Right arm</h2><p>Halfway from shoulder to elbow. Let the arm hang.</p>
+        <div class="st-pg-spot"><div id="tape-arm-pic" class="st-pg-pic"></div><h2>Right arm</h2><p>Before you lift: a worked arm is bigger for a while. Halfway from shoulder to elbow, arm hanging.</p>
           <label><input id="tape-arm" type="number" inputmode="decimal" step="0.05" aria-label="Right arm, inches"> in</label><p id="tape-arm-last" class="st-pg-last"></p></div>
         <div class="st-pg-spot"><div id="tape-chest-pic" class="st-pg-pic"></div><h2>Chest</h2><p>Under the arms, across the nipples, level all round. Arms down.</p>
           <label><input id="tape-chest" type="number" inputmode="decimal" step="0.05" aria-label="Chest, inches"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>

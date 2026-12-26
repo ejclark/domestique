@@ -2,6 +2,7 @@
 
 - Status: accepted, in draft
 - Date: 2026-12-24
+- Changed by: 0100 (one share from kept seasons is a gate: what Your progress tells people)
 
 ## Context
 Every lifting rule had tests, and every test looked at one workout. What goes wrong in this plan goes wrong over weeks: a
