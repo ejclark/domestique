@@ -30,7 +30,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 187]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
-- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
+- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52, 188]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
@@ -799,3 +799,8 @@ the five agreed because a test read them against one table; the fifth had a tabl
 A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
 holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
 alone, before it goes on the ladder; what isn't named safe is refused.
+
+## 188. The close-up nobody could open (Dec 26, the coach's questions and the goblet hold)
+A close-up of the goblet grip was drawn, tested and called done, on a card the app never shows; the moving figure still had a fist round the handle. Two of the coach's
+questions were only heard. All of it passed, because the tests read the parts and not the screen. Rule: a picture or a question is done when a walk through the running app
+has it on the screen, from the way a person gets there; a test goes through a whole workout and fails on any question that is only heard.
