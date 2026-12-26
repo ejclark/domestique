@@ -38,7 +38,7 @@ const [STRONGER, ALL_STRONGER] = [1.08, 1.05];
 /** This many workouts or fewer in two weeks of eight planned, and "on track" is wrong. */
 const IDLE = 4;
 
-const day0 = (line) => { const [y, m, d] = line.from.split('-').map(Number); return (n, h) => new Date(y, m - 1, d + n, h).getTime(); };
+export const day0 = (line) => { const [y, m, d] = line.from.split('-').map(Number); return (n, h) => new Date(y, m - 1, d + n, h).getTime(); };
 const short = (v) => Math.round(v * 1000) / 1000;
 
 /** What the page needs of a season, and what was true: small enough to keep. Times go as days and hours, so any time zone reads the same season. */
@@ -50,8 +50,8 @@ export function keep(s, group) {
     rows: s.rows.map((r) => [...when(r.at), r.dayId, r.setsDone, r.setsPlanned, r.items.filter((it) => s.main.includes(it.slot ?? it.ex) && r.log).map((it) => [it.ex, it.slot ?? it.ex, it.low, it.high, Number(Boolean(it.light)), Number(Boolean(it.tempo)),
       r.log.filter((l) => l.kind === 'work' && l.ex === it.ex).map((l) => [l.weight, l.reps, l.rir])])]) };
 }
-/** Back to rows as the page reads them. */
-function rowsOf(k, at) {
+/** Back to rows as the page reads them. @param {object} k a kept season @param {(day: number, hour: number) => number} at */
+export function rowsOf(k, at) {
   return k.rows.map(([day, hour, dayId, setsDone, setsPlanned, items]) => ({ at: at(day, hour), dayId, setsDone, setsPlanned, coached: true,
     items: items.map(([ex, slot, low, high, light, tempo]) => ({ ex, slot, low, high, ...(light && { light: true }), ...(tempo && { tempo: true }) })),
     log: items.flatMap(([ex, , , , , , sets]) => sets.map(([weight, reps, rir], n) => ({ kind: 'work', ex, set: n + 1, weight, reps, rir }))) }));
@@ -100,6 +100,7 @@ const SAYS = {
   flatCaught: '(good when high) never got stronger and hears "Not on track" in week 9',
 };
 
+/** @returns {object[]} the kept seasons */
 export const kept = () => JSON.parse(gunzipSync(readFileSync(FILE)));
 const odd = (seed) => { const c = chance(`odd-${seed}`); return Object.fromEntries(Object.entries(NUMBERS).map(([k, { low, high }]) => [k, low + (high - low) * c.of(k)])); };
 const list = (many, from, strange) => Object.entries(GROUPS).flatMap(([group, { share: part }]) => Array.from({ length: Math.round(many * part) }, (_, i) => ({ group, seed: from + i + 1, strange })));

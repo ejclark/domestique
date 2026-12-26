@@ -9,13 +9,16 @@
  * Leaves <size>/<state>.png, <state>.long.png where the page is longer than the window, and states.json: for each picture the
  * moment in a person's words, the words on the screen, how much room each part takes, and any fault plain code can see.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
+import { day0, rowsOf } from '../season/fair.mjs';
+import { LINE } from '../../src/strength/finish-line.js';
+import { DAYS } from '../../src/strength/program.js';
 import { looker } from './look.js';
 import { laptop } from './walk.mjs';
 
@@ -45,6 +48,18 @@ function beforeSaved(now) {
   const last = madeUpRow('u4a', now - 7 * 86400000, (it) => did[it.ex] ?? { weight: it.weight, reps: it.low });
   const kept = lifterSaved(now);
   return { ...kept, [KEY]: { ...kept[KEY], buddy: true, superset: false, ease: false, sessions: [{ ...last, lifts: last.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }], lifts: { 'db-bench': { weight: 20, reps: 11, guess: false }, row: { weight: 25, reps: 9, guess: false } } } };
+}
+
+/** A made-up lifter whose weeks go up and down as people's do (progress-people.json), and the evening Your progress is opened. */
+function seasoned(who) {
+  const k = JSON.parse(readFileSync(new URL('./progress-people.json', import.meta.url), 'utf8'))[who];
+  const at = day0(LINE);
+  const now = at(k.day, 21);
+  const kept = lifterSaved(now);
+  const rows = rowsOf(k, at).map((r) => ({ ...r, id: r.at, name: DAYS[r.dayId]?.name ?? 'Bonus', minutes: 36, reps: 0, end: r.at + 36 * 60000,
+    items: r.items.map((it) => ({ ...it, name: it.ex, sets: r.log.filter((l) => l.ex === it.ex).length })) }));
+  const hard = rows.map((r, n) => ({ at: r.at, n: 6 + ((n * 5) % 3) }));
+  return { now, saved: { ...kept, [KEY]: { ...kept[KEY], sessions: rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) })) }, body: { ...kept.body, hard } } };
 }
 
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
@@ -425,6 +440,8 @@ export const WALKS = [
     await h.tap('gear-later'); await h.run(1);
     await snap('gear', 'You want to know what your equipment is called.');
   } },
+  ...Object.entries({ 'getting-stronger': 'You did every workout for four weeks and got stronger, though not every time. You open Your progress.', 'stopped-gaining': 'For four weeks you have come and nothing has gone up. You open Your progress.', away: 'You were away for more than a week and open Your progress.' })
+    .map(([who, moment]) => ({ name: `progress-${who}`, ...seasoned(who), path: 'strength.html#progress', async go(h, snap) { await h.run(1); await snap(`progress-${who}`, moment); } })),
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
     await h.tap('week-row'); await h.run(1);
