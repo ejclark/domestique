@@ -84,7 +84,7 @@ jobs:
   e2e:
     if: ${{ !inputs.sha }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12 # over the 600 s below, which only stops a run that hangs: a good one takes 250 to 320 s
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -94,7 +94,7 @@ jobs:
       # because only the nightly ran it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
-          e=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          e=0; timeout 600 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
 
