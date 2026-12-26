@@ -104,7 +104,7 @@
 /* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him (Eric, Dec 26: at the foot "it took me a while to find"; "left to right").
    All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
-  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 146px minmax(0, 1fr) 200px;
+  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 151px minmax(0, 1fr) 200px;
     grid-template-areas: "bar bar bar bar" "label steps stage next" "clock steps stage next" "line steps stage next" "said steps stage next" "act steps stage pick" "act foot foot pick"; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3:not([hidden]) { grid-area: steps; position: static; width: auto; height: auto; overflow: visible; clip-path: none; align-self: center; margin: 0; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] { flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; white-space: normal; }

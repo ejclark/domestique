@@ -91,7 +91,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 /* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
    line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
 .st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
-.st-foot[data-aside="true"] { display: none; }
+#live > .st-foot[data-aside="true"] { display: none; }
 .st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
 .st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
 .st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }

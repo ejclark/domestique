@@ -44,14 +44,14 @@ test('Q: "Where do I look?" The steps stand left of the lifter, and the eye goes
   const wide = css('strength-wide');
   assert.match(wide, /\[data-beside="true"\]:not\(\[hidden\]\) \{[^}]*grid-template-areas: "bar bar bar bar" "label steps stage next"/, 'words, then the picture they speak of, then the weight');
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
-  assert.match(main, /dataset\.beside = String\(Boolean\(v\.phase === 'rest' && before\)\)/, 'from the first second, not when the words come');
+  assert.match(main, /const beside = v\.phase === 'rest' && Boolean\(before \|\| film\?\.steps\?\.length\)/, 'from the first second, not when the words come');
   assert.match(css('strength'), /\[data-list="true"\]\[data-wait="true"\] \{ display: none; \}/, 'upright they give the one line up to a question');
 });
 test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
   const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
   assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
   assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
-  assert.match(css('strength'), /\.st-foot\[data-aside="true"\] \{ display: none; \}/);
+  assert.match(css('strength'), /#live > \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
   const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
   assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
   assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
