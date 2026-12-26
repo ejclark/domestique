@@ -4,10 +4,11 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage, html } from './page-dom.js';
+import { byId, startWell, storage, html } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
+import { readBody } from '../../src/strength/body-log.js';
 
 const said = [];
 let current = null;
@@ -30,6 +31,7 @@ globalThis.fetch = async (url, o) => {
   return { ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 40 }, content: [{ type: 'text', text: JSON.stringify({ say: 'Two left is the plan.', sets: [{ n: 3, reps: null, left: 2 }], weight: 'same', act: 'none', feedback: false }) }] }) };
 };
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
+storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} } })); // asked before: they didn't know
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');
 
@@ -57,38 +59,42 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 });
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
-  $('start').click();
+  startWell(mock);
   await advance(16000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Say ready/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Mic on: just talk');
+  assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
+  assert.equal($('buddy-mic').dataset.state, 'on');
+  assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('done'), "I'm ready");
   await say('ready');
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
-  assert.equal(text('done'), 'Done');
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
+  assert.equal(text('done'), 'Set done');
 });
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
+  /** A heavier warm-up waits for "I'm ready"; with rest left that only says the weights are set, and the button then skips the rest. */
+  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Skip rest') { await advance(750); $('skip').click(); } };
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 1
+  await on(); // warm-up 1
   await advance(9000);
-  $('done').click(); await advance(750); $('skip').click(); // warm-up 2
-  await advance(12000);
+  await on(); // warm-up 2
+  await advance(20000);
   await say('done');
   await advance(40000);
-  assert.equal(text('wait'), 'Waiting for you. Say “ready” when you are set up.');
+  assert.deepEqual([text('clock'), text('wait')], ['Say “ready”', '']);
   assert.equal(text('skip'), "I'm ready");
   await say('two left');
-  assert.equal($('ask').hidden, true, 'the reps-left card is answered by voice');
+  assert.equal($('ask').hidden, true, 'nothing on the screen waits for an answer');
   await say('okay ready');
   assert.equal(text('exercise'), 'One-arm dumbbell row');
 });
 
 test('between sets it asks Claude with the saved key, only at Anthropic, and never puts the key in the words', async () => {
-  await advance(12000);
+  await advance(20000);
   await say('done');
   await advance(9000);
   await say('that felt heavier than it should have');
@@ -109,8 +115,13 @@ test('feedback is written down whole on screen, then in the report under the sum
   $('finish').click(); $('finish').click();
   assert.equal($('summary').hidden, false);
   assert.equal($('buddy-bar').hidden, false, 'the mic is still on, and says so');
-  assert.equal(text('buddy-mic'), 'Stop');
+  assert.equal(text('buddy-mic'), 'Nothing', 'the answer to its question, by tap');
   await advance(15000);
+  assert.match(said.at(-1), /How hard was it, 1 to 10\?$/);
+  await say('about a seven');
+  assert.deepEqual(readBody(globalThis.localStorage).hard.map((e) => e.n), [7], 'said, kept, and lit on the screen');
+  assert.ok($('hard').all().some((e) => e.ariaLabel === '7 of 10' && e.attrs['aria-pressed'] === 'true'));
+  await advance(6000);
   await say('and I want music under it');
   $('buddy-mic').click(); // stops in the middle of it
   assert.equal($('buddy-bar').hidden, true);
@@ -119,17 +130,17 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
   assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
   assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
-  assert.ok(html.indexOf('id="buddy-report"') < html.indexOf('id="sum-lifts"'), 'above the long list of lifts');
+  assert.ok(html.indexOf('id="again"') < html.indexOf('id="buddy-report"') && html.indexOf('id="buddy-report"') < html.indexOf('id="sum-more"'), 'under the way out, never folded away');
 });
 
 test('switched off, Start behaves as before: no microphone, no waiting', async () => {
   $('again').click();
   $('buddy-row').click();
-  $('start').click();
+  startWell(mock);
   await advance(2000);
   assert.equal(recs.length, 1);
   assert.equal($('buddy-bar').hidden, true);
-  assert.equal(text('label'), 'Go · Warm-up 1 of 2');
+  assert.match(text('label'), /^Warm-up 1 of 2 · start in \d+$/);
   $('finish').click(); $('finish').click();
 });
 

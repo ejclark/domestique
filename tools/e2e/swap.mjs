@@ -112,11 +112,17 @@ export async function stage(p, serve, first = repo) {
     /**
      * Say it while the microphone is open, in one go with looking: it closes after 8 quiet seconds and opens again half a second later,
      * and a word in between is lost. Looking first and saying it in a second call lost it on a slow machine: the page then never left.
+     * And only once the coach has been quiet for a while: over its own "say update", and for 0.9 s after (talk-ui.js TAIL_MS), the
+     * word counts as its echo. A fixed wait from the button ended just as that line did, so a slow machine spoke over it.
      */
     say: (word) => p.evaluate(`(async () => {
       for (let i = 0; i < 200 && rehearsal.ear.open; i++) await rehearsal.run(50);
-      for (let i = 0; i < 200 && !rehearsal.ear.open; i++) await rehearsal.run(50);
-      if (!rehearsal.ear.open) return false;
+      let quiet = 0;
+      for (let i = 0; i < 600 && (!rehearsal.ear.open || quiet < 1500); i++) {
+        await rehearsal.run(50);
+        quiet = speechSynthesis.speaking ? 0 : quiet + 50;
+      }
+      if (!rehearsal.ear.open || quiet < 1500) return false;
       window.old = true;
       rehearsal.ear.say('${word}');
       rehearsal.run(3000); // not waited for: the page goes while it runs

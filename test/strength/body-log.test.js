@@ -60,7 +60,11 @@ test('nothing of it goes online: the name may not travel, and a whole copy round
   saveTape(s, { day: '2030-01-01', arm: 11.125, chest: 33.625 });
   await keepLift(store, rows, lift);
   const sent = [];
-  const ask = async (path, o) => { if (o?.body) sent.push(await unpack(o.body)); return { json: async () => [] }; };
+  const holds = []; // it lists what it was given: a round that sent something looks whether it is there
+  const ask = async (path, o) => {
+    if (o?.body) holds.push({ kind: 'lift', id: path.split('/').at(-1), changed: Number(o.headers['x-changed']), seq: sent.push(await unpack(o.body)) });
+    return { json: async () => holds.filter((r) => r.seq > Number(path.split('/').at(-1))) };
+  };
   const r = await sync({ ask, storage: s, person: 1, rows: { ride: null, lift: rows }, busy: () => false });
   assert.deepEqual([r.did, r.sent], ['all', 1], 'the lift itself went');
   assert.doesNotMatch(JSON.stringify(sent), /energy|tape|arm|chest|11\.125|33\.625/);

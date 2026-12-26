@@ -13,7 +13,8 @@ const PARTS = {
     back: ['M97 60 L97 68 L66 72 Q82 66 88 56z'],
     chest: ['M97 74 L97 104 Q80 114 65 101 Q61 92 74 77z'],
     legs: ['M69 167 Q84 182 97 189 Q98 224 88 254 L72 254 Q60 210 69 167z'],
-    rest: ['M97 109 L97 160 L84 160 Q79 138 80 114 Q90 114 97 109z', 'M76 114 Q75 138 80 160 L73 158 Q67 134 66 107z', 'M97 165 L97 184 Q84 178 71 164z'],
+    core: ['M97 109 L97 160 L84 160 Q79 138 80 114 Q90 114 97 109z', 'M76 114 Q75 138 80 160 L73 158 Q67 134 66 107z'],
+    rest: ['M97 165 L97 184 Q84 178 71 164z'],
   },
   behind: {
     back: ['M97 52 L97 104 L72 75 Q88 68 90 54z', 'M69 80 L97 109 L97 143 L82 135 Q68 112 66 88z', 'M97 148 L97 164 L75 160 Q80 148 82 140z'],
@@ -27,8 +28,8 @@ const PARTS = {
   },
 };
 
-/** The side that shows an area: the back only from behind, the chest only from the front, the rest from either. */
-export const sideFor = (area, now = 'front') => (area === 'back' ? 'behind' : area === 'chest' ? 'front' : now);
+/** The side that shows an area: the back only from behind, the chest and the core only from the front, the rest from either. */
+export const sideFor = (area, now = 'front') => (area === 'back' ? 'behind' : ['chest', 'core'].includes(area) ? 'front' : now);
 
 /** The area under a point on the figure, in its own units. Never nothing. */
 export function areaAt(x, y, side) {
@@ -56,8 +57,44 @@ export function workoutSvg(sets) {
   return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}</svg>`;
 }
 
-/** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. */
-export function bodySvg(view, { side = 'front', picked = null } = {}) {
+/** Where each of the library's muscles is on the drawing: which side, whose part, and which of that part's shapes. */
+const MUSCLES = {
+  chest: [['front', 'chest', 0]], core: [['front', 'core', 0], ['front', 'core', 1]], back: [['behind', 'back', 1]], glutes: [['behind', 'legs', 0]], hamstrings: [['behind', 'legs', 1]],
+  quads: [['front', 'legs', 0]], calves: [['behind', 'legs', 2]], shoulders: [['front', 'shoulders', 0]], 'rear-delts': [['behind', 'shoulders', 0]], biceps: [['front', 'arms', 0]], triceps: [['behind', 'arms', 0]],
+};
+/** What a lift works, the main one first: at most two, the names a lifter uses. @param {{muscles: string[], also?: string[]}} ex library.js */
+export const worksOf = ({ muscles, also = [] }) => [...muscles, ...also].slice(0, 2);
+
+/** Muscles on the body, front and back side by side, each in its tone (body.css), the rest plain. @param {Record<string, string>} tones by muscle */
+const musclesSvg = (tones) => ['front', 'behind'].map((side) => {
+  const lit = Object.fromEntries(Object.entries(tones).flatMap(([m, tone]) => (MUSCLES[m] ?? []).filter(([s]) => s === side).map(([, a, k]) => [`${a}${k}`, tone])));
+  const shapes = { ...PARTS.both, ...PARTS[side], legs: [...PARTS[side].legs, ...PARTS.both.legs], rest: [...(PARTS[side].rest ?? []), ...PARTS.both.rest] };
+  const parts = Object.entries(shapes).map(([a, ds]) => ds.map((d, k) => `<g data-tone="${lit[`${a}${k}`] ?? 'none'}">${twice(d)}</g>`).join('')).join('');
+  return `<svg class="st-bm" viewBox="24 4 152 358" aria-hidden="true">${HEAD}${parts}</svg>`;
+}).join('');
+
+/** One lift's muscles, in the figure's muscle color. @param {string[]} muscles */
+export const worksSvg = (muscles) => musclesSvg(Object.fromEntries(muscles.map((m) => [m, 'works'])));
+/** What a workout trained: the muscles its lifts are for, bright, and those that only helped, dim. @param {Record<string, 'main'|'helped'>} worked summary.js */
+export const workedSvg = (worked) => musclesSvg(Object.fromEntries(Object.entries(worked).map(([m, how]) => [m, how === 'main' ? 'full' : 'some'])));
+
+/** The six names' heights beside the figure (body.css stands them there), and the spot each one's line runs to on the sides that show it. */
+const NAMES = {
+  shoulders: { from: [10, 62], to: { front: [52, 88], behind: [52, 88] } },
+  arms: { from: [10, 130], to: { front: [47, 122], behind: [47, 122] } },
+  core: { from: [10, 200], to: { front: [86, 142] } },
+  chest: { from: [190, 62], to: { front: [122, 92] } },
+  back: { from: [190, 130], to: { behind: [120, 116] } },
+  legs: { from: [190, 215], to: { front: [122, 220], behind: [122, 220] } },
+};
+/** Can this side of the body show the area? */
+export const showsOn = (area, side) => Boolean(NAMES[area].to[side]);
+/** A line from each name to its part, a dot at the part. */
+const leads = (side, picked) => Object.entries(NAMES).filter(([a]) => showsOn(a, side)).map(([a, { from, to }]) =>
+  `<g class="st-bm-lead"${a === picked ? ' data-on="true"' : ''}><path d="M${from.join(' ')}L${to[side].join(' ')}"/><circle cx="${to[side][0]}" cy="${to[side][1]}" r="2.6"/></g>`).join('');
+
+/** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. named: a line from each name beside it to its part. */
+export function bodySvg(view, { side = 'front', picked = null, named = false } = {}) {
   const lit = picked ?? view.nudge;
   const tone = (a) => (a === lit ? 'aim' : a === 'rest' || !view.areas[a].done ? 'none' : view.areas[a].share >= 0.67 ? 'full' : 'some');
   let parts = '';
@@ -68,5 +105,17 @@ export function bodySvg(view, { side = 'front', picked = null } = {}) {
     if (a === picked) ring += shapes;
   }
   const words = `Your body ${side === 'behind' ? 'from behind' : 'from the front'}. ${lit && AREAS[lit] ? `Lit: ${AREAS[lit].name.toLowerCase()}. ` : ''}${Object.keys(AREAS).map((a) => `${AREAS[a].name} ${Math.round(view.areas[a].share * 100)}% of its week`).join(', ')}.`;
-  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}</svg>`;
+  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}${named ? leads(side, picked) : ''}</svg>`;
+}
+
+/** Where the tape goes, on the same mannequin: close up on the part, a cyan band round it, its end hanging. The lifter's right is on the left, as in a mirror turned round. */
+const TAPES = {
+  arm: { box: '18 66 100 72', lit: 'arms', band: 'M38 118 Q48 125 58.5 119', end: 'M56 121 L62 131' },
+  chest: { box: '38 58 124 89', lit: 'chest', band: 'M62 95 Q100 108 138 95', end: 'M118 101 L124 113' },
+};
+/** @param {'arm'|'chest'} part */
+export function tapeSvg(part) {
+  const t = TAPES[part];
+  const parts = [PARTS.front, PARTS.both].flatMap((set) => Object.entries(set)).map(([a, ds]) => `<g data-tone="${a === t.lit ? 'some' : 'none'}">${ds.map(twice).join('')}</g>`).join('');
+  return `<svg class="st-bm" viewBox="${t.box}" role="img" aria-label="${part === 'arm' ? 'The tape round the right upper arm, halfway down, the arm hanging' : 'The tape level round the chest, under the arms'}">${HEAD}${parts}<g class="st-bm-tape"><path d="${t.end}"/><path d="${t.band}"/><path class="st-bm-ticks" d="${t.band}"/></g></svg>`;
 }

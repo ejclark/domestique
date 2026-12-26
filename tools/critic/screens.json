@@ -9,10 +9,9 @@
       "also": ["tools/local"],
       "unwalked": {
         "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
-        "gear": "a settings sheet; the page audit reads it",
-        "summary": "a whole workout is an hour; the walk stops after 14 minutes. Nobody reads this screen as a person would yet"
+        "gear": "a settings sheet; the page audit reads it"
       },
-      "note": "One easy day by voice: about four of the lifts. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
+      "note": "One easy day by voice: about four of the lifts, ended early on purpose. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
     },
     "ride.html": {
       "judged": "every push",

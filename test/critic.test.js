@@ -1,7 +1,7 @@
 /** The critics' gate (tools/critic, ADR 0083): a judged page can't ship unless a critic looked at exactly this version. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -221,4 +221,11 @@ test('the gate says which page to run, so the lifting page is not judged by mist
   const s = site({ rows: [judged], files: { 'ride.html': '<p>ride</p>' }, pages: { 'ride.html': { judged: 'every push', walk: 'ride' } } });
   assert.match(reasons(s.root)[0], /no critic has looked at this version of ride\.html.*critic\.mjs --page ride\.html/);
   s.done();
+});
+
+test('the progress screen is on the walk now that the start page leads to it', () => {
+  const pages = JSON.parse(readFileSync(join(ROOT, 'tools/critic/screens.json'), 'utf8')).pages;
+  assert.equal(pages['strength.html'].unwalked['progress-sheet'], undefined);
+  assert.match(readFileSync(join(ROOT, 'tools/critic/scripts.mjs'), 'utf8'), /tap\('progress-row'\)/);
+  assert.doesNotMatch(readFileSync(join(ROOT, 'progress.css'), 'utf8'), /#progress-row[^{]*\{ display: none/);
 });

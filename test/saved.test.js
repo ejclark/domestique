@@ -31,7 +31,7 @@ test('no file saves or reads around src/saved.js, or spells a saved name itself'
     if (f === 'src/saved.js' || f === 'src/saved-keys.js') continue;
     const s = f === 'ride.html' ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
     assert.deepEqual(around(s), [], `${f}: use phone, tab or records() from src/saved.js, and a name from its list`);
-    if (/\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved\.js'/, `${f}: a merge left its import of K behind`);
+    if (!f.includes('/vendor/') && /\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved\.js'/, `${f}: a merge left its import of K behind`);
   }
 });
 

@@ -6,7 +6,7 @@
  * out of the cradles and onto the floor beside your feet, then squat down,
  * back flat, to pick them up (fix list r7; figure-g4.js) and stand tall;
  * the rep starts at the bottom,
- * arms straight, and stops with the forearms nearly upright, the elbows at
+ * arms straight, and stops with the weights near the shoulders, the elbows at
  * the sides (r4: the words now say what the top drawing shows); the Finish
  * card sets them down the same way. Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
@@ -15,8 +15,8 @@
 import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbFlat } from '../figure-arms.js';
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
-const bottom = standSide(curlHand(84, { upperDeg: 0 }));
-const top = standSide(curlHand(-62, { upperDeg: 0 }), { farOff: [1, -1] }); // r9: inside the elbow's 155°; // upper arm upright, forearm nearly upright: plainly not the Don't card's drift
+const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
+const top = standSide(curlHand(-50, { upperDeg: 0 }), { farOff: [-1, 0] }); // elbow bent 140°, about as far as it folds; upper arm upright: plainly not the Don't card's drift
 const pick = dbFloorPick(); // r7: off the floor, squatting, as its own step
 const onFloor = (card) => card === 'setup' || card === 'finish';
 const lime = (j) => biceps(j);
@@ -28,8 +28,8 @@ export default {
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
   setup: 'SelectTech pair. Knees bent, back flat on the way down; palms in.',
-  depth: 'curl until your forearms are nearly upright, elbows at your sides, palms still facing each other',
-  up: 'curl both arms together until your forearms are nearly upright, palms in. Elbows at your sides.',
+  depth: 'curl until the weights are near your shoulders, elbows at your sides, palms still facing each other',
+  up: 'curl both arms together until the weights are near your shoulders, palms in. Elbows at your sides.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
@@ -82,7 +82,7 @@ export default {
       extra: (j) => [...lime(j), ...hammerInset(6, 34)],
     },
     down: {
-      pose: standSide(curlHand(22, { upperDeg: 0 })),
+      pose: standSide(curlHand(22, { upperDeg: 0 }), { farOff: [-2, 0] }),
       ghost: 'top',
       cues: [
         { word: 'Arms straight,\nno bounce', part: 'hands', at: [104, 150] },

@@ -4,7 +4,8 @@ The owner rates every deploy Better / Worse / Neutral / Mixed. Text alone
 gives him nothing to judge, so each deploy gets a folder of before/after
 artifacts that fit the change.
 
-**After you push and it deploys**, fetch the folder and put its path in your
+**After your pull request merges and it deploys**, fetch the folder (its name
+is the merge commit's short sha on main, not your branch's) and put its path in your
 deploy report:
 
 ```sh

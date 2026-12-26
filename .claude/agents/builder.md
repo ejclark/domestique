@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Builds one Domestique workstream round (or one fan-out variant) inside its owned files, test-first, and pushes green to main by the push rule. Give it the stream's issue number, or a variant brief with its branch name.
+description: Builds one Domestique workstream round (or one fan-out variant) inside its owned files, test-first, and pushes its branch green by the push rule. Give it the stream's issue number, or a variant brief with its branch name.
 tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -20,7 +20,9 @@ don't own.
   sides of every edge (59.9 s and 60 s), both coaching modes.
 - After a logic change `node tools/mutate/run.mjs src/<file>.js`; after a screen
   change `node tools/ux-eval/evidence.mjs` must not lose an answer.
-- Push only with `node tools/ci/push.mjs`; never red or forced. A fan-out
+- Push only with `node tools/ci/push.mjs` (your branch; the
+  orchestrator opens the pull request);
+  never red or forced. A fan-out
   variant never pushes: commit on its local branch and report.
 - Before each push: `node tools/loop/reviewers.mjs --show`, walk the lenses
   it names and log them (skill `review`); a lens marked independent needs a

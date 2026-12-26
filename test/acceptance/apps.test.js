@@ -9,7 +9,7 @@ import { APPS } from '../../src/apps/list.js';
 import { appsText, drawApps, drawOpen, isApp } from '../../src/apps/draw.js';
 import { gaugeSvg, MOMENTS } from '../../src/apps/gauge.js';
 import { exampleDay, exampleHtml, tourSystems } from '../../src/apps/example.js';
-import { barHtml, endHtml, maySpeak, readFrom, see, seen } from '../../src/apps/from.js';
+import { barHtml, endHtml, maySpeak, readFrom, see, seen, nameHtml } from '../../src/apps/from.js';
 import { leftOpen, movedTo, RIDE_PAGES } from '../../src/apps/door.js';
 import { PAGES } from '../../src/start-pages.js';
 import { RideLog } from '../../src/ride-log.js';
@@ -152,11 +152,12 @@ test('the example never touches the visitor’s own phone', async () => {
   assert.deepEqual(seen(session), []);
 });
 
-test('how do I get back: every app says "All apps", which is the base address; the tour leads back to its day', () => {
+test('how do I get back: the mark at the top left of every app is the home button; the tour leads back to its day', () => {
   assert.deepEqual(readFrom('?play=ride'), { from: 'apps', play: true });
   for (const s of ['', '?day=a', '?from=elsewhere', '?from=constructor']) assert.deepEqual(readFrom(s), { from: 'apps', play: false }, s);
   assert.equal(readFrom('?from=tour').from, 'tour');
-  assert.match(barHtml('apps'), /href="\.\/".*All apps/);
+  assert.match(nameHtml('Domestique · Lifting'), /^<span class="fr-name"><a class="fr-home" href="\.\/" aria-label="Home, all apps" title="Home, all apps"><svg.*<\/a>Lifting<\/span>$/);
+  assert.match(barHtml('tour'), /href="today\.html\?from=tour".*The example day/);
   assert.match(endHtml('tour'), /href="today\.html\?from=tour"/);
   assert.equal(endHtml('apps').match(/fr-go/g).length, 1, 'one filled button');
   for (const page of ['ride.html', 'strength.html', 'today.html', 'dinner.html']) assert.match(read(page), /src="src\/apps\/from\.js"/, page);

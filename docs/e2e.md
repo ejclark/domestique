@@ -56,6 +56,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | paused, every view | `tools/e2e/paused.mjs`: the sign stands on the bar and counts from the tap, the time on the bar waits, no view says on target, push or ease with the legs still turning; whatever a finger reached while riding it still reaches in the same place, the ± still moves the target, a new version and waiting feedback stand above the sign on the screen; pedaling ends the pause and counts |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
 | front door | The base address is the list of apps, for a new phone and a known one; every app leads back to it ("All apps"); the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
+| the big screen | the page left open on the TV, on the laptop's own server: a card by hand is up at once, a round that comes by itself waits, held means held, a made-up reaction keeps its words and what was on over a reload, a mock-up follows, and an address from outside is refused |
 | dinner game | `dinner.html` played whole by two on one phone: every picture fits the phone, a never-food is gone from the recipe and the list, the hand-over survives a closed page, "Find it near me" is a map search with no place in it, and a test round leaves the real picks alone |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
 | a new version mid-ride, by voice / that fails / no sensors / in a practice ride, by tap | a newer version taken over a pause (ADR 0061, `tools/e2e/swap.mjs`): the ride is back in the same second with its laps, target, hush and mic; a file missing, no signal at the tap, an old page and a version that doesn't start all keep the ride |
@@ -136,3 +137,9 @@ pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach 
 at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0058; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
 `getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
 microphone restarts and a sensor's range are still the phone's to show.
+
+## The first lift
+`node tools/rehearse/first-lift.mjs --out <dir>` (not in the gate): the whole easy day on a TV-sized window from the laptop's own server, lived by
+thirteen made-up lifters (`gym-lifters.js`), nobody touching anything after Start. What each really did is set beside what was saved, so a wrong rep or a lost
+note is found by arithmetic; `report.txt` has them worst first, with where the minutes went. Under four minutes with pictures; `--as plain,notes --words` is 35 s. Whether a screen is
+clear is for a fresh reader who gets one lifter's folder and lives it in time order: with the TV, by ear alone, or only for hands and gear. The three found ten different things.

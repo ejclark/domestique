@@ -24,9 +24,9 @@ Finish used up the day.
   count and stay counted.
 - **Next set's weight by tap** goes through the same rule as by voice (`buddy-plan.js`): down always, up only where the program allows.
   The reps beside it are an estimate (reps-at-weight), and say "about".
-- **The push is direct and upbeat, and stops when something hurts.** Safety lines stay plain. Skipping a lift is never argued with.
+- **The push is direct and upbeat, and stops when something hurts.** (Dropped Dec 24, 2026, in the first dry run: "it's just extra, and it gets in the way". A line is now a fact or an instruction, or silence.) Safety lines stay plain. Skipping a lift is never argued with.
 
 ## Consequences
-- The coach's lines are ours, in one file (`drill.js`), so the tone can be turned down in one place.
+- The coach's lines are ours, in one file (was `drill.js`, now `buddy-words.js`), so the tone can be turned down in one place.
 - Rest lengths are still the plan's. Learning them from the lifter's own sets waits for a few saved lifts.
 - How loud the GO is from a bench, and whether three calls nag, only a real workout can say.

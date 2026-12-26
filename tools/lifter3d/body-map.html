@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>body map</title><style>html,body{margin:0;height:100%;background:#050b16;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// The day's muscles on the lifter: turned(degrees) for a still with a clear background. ?play turns him slowly, front, back, front. ?hue=9a6cff
+import { loadBody } from '/src/lifter3d/body.js';
+import { makeBodyMap, dayLevels } from '/src/lifter3d/body-map.js';
+import { LEVELS } from '/tools/lifter3d/body-map-day.js';
+const q = new URLSearchParams(location.search), spec = window.mapSpec ?? {}, W = innerWidth, H = innerHeight, body = await loadBody();
+const map = makeBodyMap(document.querySelector('#c'), body, { width: W, height: H, levels: spec.levels ?? LEVELS, hue: parseInt(q.get('hue') ?? spec.hue ?? '9a6cff', 16), ratio: q.has('play') || spec.play ? Math.min(devicePixelRatio, 1.5) : 1, bend: q.get('bend') ?? 'own' });
+window.turned = (a) => { map.draw(a); return true; }; window.map = map; window.dayLevels = dayLevels; map.draw(0);
+// front for a while, round to the back, a while there, and on round to the front again: never a step
+const STAY = 3.2, GO = 3.4, soft = (u) => u * u * u * (u * (u * 6 - 15) + 10); window.at = (sec) => { const t = sec % (2 * (STAY + GO)), half = Math.floor(t / (STAY + GO)), u = Math.max(0, (t - half * (STAY + GO) - STAY) / GO); return 180 * (half + soft(u)); };
+if (q.has('play') || spec.play) { const t0 = performance.now(), go = (now) => { map.draw(at((now - t0) / 1000)); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+window.ready = true;
+</script>

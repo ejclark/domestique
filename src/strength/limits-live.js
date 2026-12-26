@@ -1,0 +1,242 @@
+/**
+ * The limits in a workout under way: asks limits.js about every raise, holds the question while it is open, and does what
+ * the lifter answers, by voice or by tap in the same words. Nothing changes until they answer; no answer keeps the weight.
+ * The offer of two easy sets at the end is the only way this app ever adds a set. It comes once, after the weight is
+ * settled: tied to every question about a weight, the lifter in a great mood stopped hearing it by the second.
+ */
+import { EXERCISES, nextWeight } from './library.js';
+import { AREAS } from './areas.js';
+import { buildSteps } from './planner.js';
+import { followSet, takeLoad } from './next-load.js';
+import { mayGoUp } from './buddy-plan.js';
+import { numbersIn, parseHeard } from './heard.js';
+import { liftName, loadSay } from './buddy-words.js';
+import { longDay } from './week-plan.js';
+import { normal } from '../talk.js';
+import { NO_HISTORY, THEIR_CALL, areasOf, cameFrom, extraFor, hardAreas, shownBy, tooMuch } from './limits.js';
+
+const area = (a) => AREAS[a].name.toLowerCase();
+const has = (a) => (/s$/.test(area(a)) ? 'have' : 'has');
+
+/** What the step is, as a fact. */
+const FACT = {
+  jump: (o) => (o.creep ? `${o.toSay} would be another step up today.` : `${o.toSay} is a big jump from ${o.fromSay}.`),
+  hard: (o) => `Two all-out sets for your ${area(o.area)}.`,
+  again: (o) => `Your ${area(o.area)} went up on ${o.day}.`,
+  big: (o) => `That's the most your ${area(o.area)} ${has(o.area)} done in a month.`,
+  day: (o) => `One ${area(o.area).replace(/s$/, '')} lift goes up a day, and the ${o.by} already did.`,
+  plan: () => "This one goes up next time, if today's sets hit the top.",
+};
+/** Two easy sets at the end, offered once a workout: when they keep a weight, or after two hard sets. */
+const MORE = 'Got more in you?';
+const offer = (word, ears) => (ears ? `${MORE} Say ${word} for two sets at the end.` : MORE);
+const lowerFirst = (t) => t[0].toLowerCase() + t.slice(1);
+const upper = (t) => t[0].toUpperCase() + t.slice(1);
+
+/** The weight we suggest: a step up, back from a set that was heavier, or the same again. */
+const wayOf = (o) => (o.back && o.safe <= o.from ? 'back' : o.safe > o.now ? 'up' : 'stay');
+
+/** The whole line, the same on the screen as out loud. @param {object} o the open question @param {boolean} [ears] someone listens; with buttons only, what to say is left out */
+export function limitLine(o, theirCall = THEIR_CALL, ears = true) {
+  const more = o.extra ? offer(o.extra.word, ears) : '';
+  if (o.why === 'more') return more;
+  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more].filter(Boolean).join(' ');
+  const keep = `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}`;
+  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), `${keep}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`].filter(Boolean).join(' ');
+}
+
+/** The answers as buttons: the first is ours. */
+export function limitButtons(o, theirCall = THEIR_CALL) {
+  if (o.to == null) return o.extra ? [['safe', `Add 2 sets of ${o.extra.word}`], ['no', 'No thanks']] : [['no', 'Okay']];
+  const keep = `${{ up: '', back: 'Back to ', stay: 'Stay at ' }[wayOf(o)]}${o.safeSay}`;
+  return [['safe', keep], ...(theirCall ? [['anyway', `${o.toSay} anyway`]] : [])];
+}
+
+/** What a heard line answers, or null when it is about something else. @returns {'safe'|'anyway'|'no'|null} */
+export function limitAnswer(text, o) {
+  const t = normal(text);
+  const put = parseHeard(text); // "no, make it fifteen": another weight, so not an answer to this one
+  if (put?.fix && ['weight', 'used', 'log'].includes(put.type) && ![o.to, o.safe, o.now].includes(put.weight)) return null;
+  const no = /^(no|nah|nope|never ?mind|leave it|im good|skip it)\b/.test(t);
+  if (/\b(what|why|how|which)\b/.test(t)) return null; // "core? what core?"
+  if (o.extra && !no && /\b(calves|calfs?|calf raises|core|crunch(es)?|abs)\b/.test(t)) return 'safe';
+  if (t.split(' ').length > 9) return null;
+  const nums = numbersIn(text);
+  if (o.to != null) {
+    if (/\b(anyway|anyways|regardless)\b/.test(t) || nums.includes(o.to)) return 'anyway';
+    if (nums.includes(o.safe)) return 'safe';
+  }
+  if ((o.now != null && nums.includes(o.now)) || no || /^(ok |okay |fine )*(stay|staying|keep it|hold it|same)\b/.test(t)) return 'no';
+  return /^(yes|yeah|yep|yup|sure|ok|okay|fine|please|do it|sounds good|good idea|go ahead)( please)?$/.test(t) ? 'safe' : null;
+}
+
+/** An answer in its shortest form. Our own line never comes back as just that: the microphone hears "say 40 anyway" of it, or more. */
+export const plainAnswer = (text, o) => normal(text).split(' ').length <= 3 && !/^(or|say|take|stay|go|for)\b/.test(normal(text)) && ['anyway', 'safe'].includes(limitAnswer(text, o));
+
+export class Limits {
+  /**
+   * @param {{session: import('./session.js').Session, kit: object, workout: object, history?: object, sore?: string[], onAdd?: (item: object) => void, theirCall?: boolean, ears?: boolean}} o
+   *   workout: the day as planned; sore: areas that hurt today; onAdd: the page's copy of the workout gets the added lift too; ears: is a microphone listening
+   */
+  constructor({ session, kit, workout, history = NO_HISTORY, sore = [], onAdd = () => {}, theirCall = THEIR_CALL, ears = true }) {
+    Object.assign(this, { session, kit, history, sore, onAdd, theirCall, ears });
+    this.open = null; // the question on screen
+    this.knew = {}; // the heaviest a lift was done at today, as last put in
+    this.said = []; // every one asked while this page is open
+    this.plan(workout);
+  }
+
+  /** The day's own weights, and again when the day changes before it starts. */
+  plan(workout) {
+    this.planned = Object.fromEntries(workout.items.map((it) => [it.ex, it.weight]));
+  }
+
+  ahead(ex) {
+    const { session: s } = this;
+    return s.steps.slice(s.phase === 'ready' || s.phase === 'set' ? s.i : s.i + 1).find((x) => x.ex === ex && x.kind === 'work') ?? null;
+  }
+
+  /** What a jump of this lift is measured from: what they have lifted or said, null while there is only our guess. */
+  base(ex, step, but = null) {
+    const from = cameFrom(step);
+    const shown = shownBy(ex, this.session.log.filter((r) => r !== but));
+    if (from === 'guess') return shown;
+    if (from === 'said') return Math.max(step.weight, shown ?? 0, this.history.best[ex] ?? 0);
+    const passed = this.session.limits.filter((x) => x.ex === ex && x.took === 'anyway').map((x) => x.to);
+    return Math.max(this.history.best[ex] ?? 0, this.planned[ex] ?? 0, ...passed);
+  }
+
+  /** @returns {ReturnType<typeof tooMuch>} */
+  check(ex, to, row, code = null) {
+    const { session: s, kit, history } = this;
+    const step = this.ahead(ex);
+    if (!step || EXERCISES[ex].load === 'body') return null;
+    return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: cameFrom(step) === 'guess', up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
+  }
+
+  /**
+   * Before a raise. @param {{ex: string, to: number, row?: object|null, no?: {code?: string, by?: string}|null, apply: (lb: number) => string|void}} o
+   *   no: the program's own refusal; apply: makes the change, and says it
+   * @returns {string|null} the question, now open; null: nothing to say, go ahead
+   */
+  ask({ ex, to, row = null, no = null, apply }) {
+    const v = this.check(ex, to, row, no?.code ?? null);
+    if (!v) return null;
+    const step = this.ahead(ex);
+    const one = nextWeight(EXERCISES[ex], this.kit, step.weight);
+    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
+    const back = row?.weight > step.weight;
+    const safe = back && !step.guess ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
+    const { session: s } = this;
+    const before = s.log.filter((r) => r.ex === ex && r.kind === 'work' && r !== row).map((r) => r.weight);
+    const from = cameFrom(step) === 'guess' ? this.base(ex, step) : Math.max(step.weight, this.knew[ex] ?? 0, ...before); // what they know, not a weight the coach has just lowered
+    const creep = to === nextWeight(EXERCISES[ex], this.kit, step.weight) || (from > (this.planned[ex] ?? 0) && to <= 1.25 * from);
+    const here = ['ready', 'set'].includes(s.phase) ? s.step : s.next;
+    const lift = here && here.ex !== ex ? liftName(step) : ''; // in a pair the screen shows the other lift
+    return this.put({ ...v, ex, to, now: step.weight, from, creep, lift, back, safe, by: no?.by ? liftName({ ex: no.by }).toLowerCase() : '', apply });
+  }
+
+  put(q) {
+    const say = (w) => (w == null ? '' : EXERCISES[q.ex].load === 'band' ? loadSay({ load: 'band', weight: w }, this.kit) : String(w));
+    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', extra: q.to == null ? this.extra() : null };
+    o.line = limitLine(o, this.theirCall, this.ears);
+    o.buttons = limitButtons(o, this.theirCall);
+    o.at = this.session.i;
+    this.open = o;
+    this.note = { why: o.why, ex: o.ex, area: o.area, to: o.to, ...(o.extra && { offer: o.extra.word }), took: null };
+    this.session.limits.push(this.note);
+    this.said.push(o);
+    return o.line;
+  }
+
+  /** Offered once a workout, taken or not, and not with the last set down. */
+  extra() {
+    const { session: s } = this;
+    if (s.phase === 'checkin' || s.phase === 'done' || !s.next || s.limits.some((x) => x.offer)) return null;
+    return extraFor(s.steps, this.history, this.sore);
+  }
+
+  /** The reps left of a set were just answered, by tap or voice: the sets to come follow it (next-load.js), unless its weight was a jump. @returns {string|null} what to say */
+  follow(row) {
+    if (!row || row.kind !== 'work' || row.rir == null) return null;
+    const line = this.followed(row);
+    this.knew[row.ex] = Math.max(this.knew[row.ex] ?? 0, row.weight);
+    return line;
+  }
+
+  followed(row) {
+    const step = this.ahead(row.ex);
+    if (step && row.weight > step.weight && this.session.chosen !== row.ex) {
+      const line = this.ask({ ex: row.ex, to: row.weight, row, apply: (lb) => {
+        this.session.raised.add(row.ex);
+        if (lb === row.weight) followSet(this.session, row, this.kit);
+        else this.session.setWeight(row.ex, lb);
+      } });
+      if (line) return line;
+    }
+    followSet(this.session, row, this.kit);
+    return this.hard(row);
+  }
+
+  /** A second set pushed to the end for the same part of the body, with more of it to come. Said once a workout: by the third part it is a nag. */
+  hard(row) {
+    const { session: s } = this;
+    if (this.open) return null;
+    const a = hardAreas(s.log).find((x) => areasOf(row.ex).includes(x));
+    if (!a || s.limits.some((x) => x.why === 'hard')) return null;
+    if (!s.steps.slice(s.i + 1).some((x) => x.kind === 'work' && areasOf(x.ex).includes(a))) return null;
+    return this.put({ why: 'hard', area: a, ex: row.ex, to: null, now: null, safe: null });
+  }
+
+  /** One of the weights offered after a set was tapped. @returns {string|null} the question it opens */
+  pick(row, weight) {
+    const take = (lb) => { takeLoad(this.session, row, lb); this.session.chosen = row.ex; };
+    const up = weight > row.weight ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
+    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? up : null, apply: take });
+    if (!line) take(weight);
+    return line || null;
+  }
+
+  /**
+   * They answered. @param {'safe'|'anyway'|'no'} answer
+   * @returns {string} what to say back, '' with nothing open
+   */
+  take(answer) {
+    const o = this.open;
+    if (!o) return '';
+    this.open = null;
+    const took = answer === 'anyway' && (!this.theirCall || o.to == null) ? 'no' : answer;
+    this.note.took = took;
+    if (took === 'anyway') {
+      const said = o.apply(o.to);
+      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 1 or 2 left.`;
+    }
+    if (o.to == null) return (took === 'safe' && o.extra && this.add(o.extra)) || 'Okay.';
+    const up = took === 'safe' && wayOf(o) === 'up';
+    if (took === 'safe' && o.safe > o.now) o.apply(o.safe);
+    const held = `${o.lift ? `${o.lift}: ` : ''}${up ? `${o.safeSay} next` : took === 'safe' && wayOf(o) === 'back' ? `back to ${o.safeSay}` : `staying at ${o.nowSay}`}.`;
+    // the weight is settled, so now, and not before, somewhere for what is left
+    const more = this.extra() ? this.put({ why: 'more', area: null, ex: o.ex, to: null, now: null, safe: null }) : '';
+    return [upper(held), more].filter(Boolean).join(' ');
+  }
+
+  add(extra) {
+    const steps = buildSteps({ items: [extra.item], straight: true }, { kit: this.kit });
+    if (!this.session.addSets(steps)) return '';
+    this.onAdd(extra.item);
+    const word = extra.word;
+    return `${word[0].toUpperCase()}${word.slice(1)} added: two sets at the end.`;
+  }
+
+  /** The lift asked about has begun its next set, or the sets are over: no answer, so the weight stays. */
+  tick() {
+    const { session: s, open: o } = this;
+    if (o && (s.phase === 'checkin' || s.phase === 'done' || (s.phase === 'set' && s.i !== o.at && (o.why === 'more' || (o.to == null ? areasOf(s.step.ex).includes(o.area) : s.step.ex === o.ex))))) this.open = null;
+  }
+
+  /** For the screen: the open question, not over a set that began after it. */
+  view() {
+    const { session: s, open: o } = this;
+    return o && (s.phase !== 'set' || s.i === o.at) ? { line: o.line, buttons: o.buttons } : null;
+  }
+}

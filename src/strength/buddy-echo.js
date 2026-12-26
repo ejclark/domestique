@@ -41,6 +41,17 @@ export class Echo {
   }
 
   /**
+   * How far into the line being spoken now these words first come, 0 to 1; null: it doesn't say them. Heard well before
+   * that moment, they can't be its echo. @param {string} text
+   */
+  firstAt(text) {
+    const l = this.lines.at(-1)?.words ?? [];
+    const w = normal(text).split(' ').filter(Boolean);
+    const i = w.length ? l.findIndex((_, k) => w.every((x, n) => l[k + n] === x)) : -1;
+    return i < 0 ? null : i / l.length;
+  }
+
+  /**
    * What is left of a heard line once the buddy's own words are taken out.
    * @param {string} text @param {{over?: boolean}} [o] over: the buddy was speaking during it, so a short line made only of its words is an echo too
    * @returns {string} the lifter's words, as heard; '' when it was all echo

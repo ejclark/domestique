@@ -7,14 +7,17 @@
  * behind the standing heel, on the floor, on every card; three numbered
  * Set up steps (out of the cradle to beside the feet, knees bent to pick it
  * up, stand on one foot); switching sides is "both feet down, then pass it
- * to the other hand"; the standing knee keeps the same small bend; the
+ * to the other hand"; the body is the dumbbell RDL's (HINGE in
+ * rdl.js), its small knee bend on the standing leg; the
  * Bottom card's back check is plain words and a phone on a stand (the old
  * phone-with-a-lens icon read as "film"). The Bottom card still shows the
  * hips level from above. Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results.
  */
 import { leg, arm, add, lerp2, joints } from '../figure.js';
-import { dbEnd, onLegs, hingeHip, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, fromCradle } from '../figure-pulls.js';
+import { dbEnd, onLegs, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, fromCradle } from '../figure-pulls.js';
+import { tween } from '../tween.js';
+import { HINGE } from './rdl.js';
 
 // the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
 // (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
@@ -24,14 +27,12 @@ const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 // the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
 // so it can't look like it holds something
-const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: legs(),
-  arms: { near: arm(lerp2(hip, STAND_KNEE, 0.14 + 0.3 * (lean / 72)), 1), far: arm(wrist ?? onLegs({ hip, lean, legs: legs() }), 1) } });
-const STAND_KNEE = joints({ hip: hingeHip(13.5), lean: 2, legs: legs(), arms: { near: arm([98, 140], 1), far: arm([98, 140], 1) } }).near.knee;
+const pose = (hip, lean, wrist, more = {}) => { const j = joints({ hip, lean, legs: legs(), arms: { near: arm(hip, 1), far: arm(hip, 1) } });
+  return { hip, lean, head: more.head ?? 0, ...more, legs: legs(), arms: { near: arm(lerp2(hip, j.near.knee, 0.14 + 0.3 * (lean / 72)), 1), far: arm(wrist ?? onLegs({ hip, lean, legs: legs() }), 1) } }; };
 
-// the standing knee keeps the same small bend (as the dumbbell RDL): it sits about a hand's width
-// forward of the ankle and stays there on Start, Bottom and Up; the hips go back round it
-const start = pose(hingeHip(13.5), 2);
-const bottom = pose(hingeHip(46), 72, null, { head: -2 }); // neck long, eyes on the floor ahead
+const start = pose(HINGE.tall.hip, HINGE.tall.lean);
+const bottom = pose(HINGE.back.hip, HINGE.back.lean, null, { head: HINGE.back.head });
+const mid = tween(start, bottom, 0.45);
 /** Set up 1: both feet down, hands empty, the dumbbell just set beside the feet. */
 const twoFeet = { ...start, legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) } };
 /** Off the floor and back: both feet down, knees bent, back flat, the dumbbell beside the feet. */
@@ -45,9 +46,9 @@ export default {
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
   // r8: these words now lead Get in 1 (before the cradle), so they preview where the reps start
-  setup: 'The reps start on your right foot, dumbbell in the left hand. Back toes touch the floor by your standing heel, for balance only.',
+  setup: 'The reps start on your right foot, dumbbell in the left hand. Back toes by your standing heel, as a kickstand only.',
   // the hard stop first, the dumbbell RDL's words (fix list r7)
-  depth: 'stop when you feel a strong stretch behind your standing knee, or your hand is just below it, whichever is first',
+  depth: 'stop at a strong stretch behind your standing thigh, or your hand is just below the knee, whichever is first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
   perSide: 'All reps standing on your right foot. Then put both feet down, pass it to your right hand and stand on your left foot.',
   finish: 'Both feet down, pass it to the other hand. After the last side, bend your knees to set it down. Never drop it: it breaks the dials.',
@@ -90,7 +91,7 @@ export default {
       extra: (j) => [...hipsFromAbove(140, 100), ...flatEdge(j), ...planWords([6, 41], PHONE_WORDS)],
     },
     up: {
-      pose: pose(hingeHip(30), 32, null, { head: -6 }),
+      pose: pose(mid.hip, mid.lean, null, { head: mid.head }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglute', part: 'glutes', at: [8, 120] }, { word: 'Stand tall', part: 'shoulder', at: [8, 52] }],
       arrows: [

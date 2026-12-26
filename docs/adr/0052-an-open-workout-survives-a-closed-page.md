@@ -26,6 +26,8 @@ itself when memory runs short, broke both:
   a tap, and gives known ones back only behind a flag, so Resume can't do it alone.
 - **Both whole sessions run in the gate** (`tools/e2e/pilot.mjs`), in a made-up world with a clock turned by hand
   (`tools/rehearse/`), the page killed midway without warning. They take about 20 s beside the other scenarios.
+- **Later (Dec 25), the lifting page's own words:** Carry on, End workout and Delete it, the same as on Paused, each saying what becomes
+  of the sets; deleting asks over the whole screen, with keeping as the button to press (`still-ui.js`).
 
 ## Options weighed
 - Work the step out from the riding time: wrong once a step was stretched or cut short.

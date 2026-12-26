@@ -1,0 +1,515 @@
+#!/usr/bin/env node
+/**
+ * Every screen a lifting workout passes through, photographed at the moment a person meets it, on the laptop's window, a phone
+ * upright and a phone on its side. The walk (walk.mjs) lives through 14 minutes in order; this opens the doors it never does:
+ * the week, the finish, what hurts, behind, paused, a workout left open, progress and the tape. No tokens, about a minute.
+ *
+ *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--walk name,name] [--only words]
+ *
+ * Leaves <size>/<state>.png, <state>.long.png where the page is longer than the window, and states.json: for each picture the
+ * moment in a person's words, the words on the screen, how much room each part takes, and any fault plain code can see.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
+import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
+import { worldSource } from '../rehearse/world.js';
+import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
+import { looker } from './look.js';
+import { laptop } from './walk.mjs';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const KEY = 'domestique:strength:v2';
+const phone = (width, height) => ({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, width, height, deviceScaleFactor: 2 } });
+const desk = (width, height) => ({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
+export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), phone: phone(412, PAGE_HEIGHT), side: phone(780, 328) };
+
+/** Made-up days: somebody's first Monday, and a Thursday five weeks in. */
+const FIRST = Date.UTC(2027, 0, 4, 15);
+const LATER = Date.UTC(2027, 1, 4, 6);
+
+/** Somebody five weeks in, as the page keeps them. */
+function lifterSaved(now, o = {}) {
+  const { rows, body } = madeUpLifter(now, o);
+  const start = Date.UTC(2026, 11, 26);
+  return {
+    [KEY]: { days: 4, planAt: Date.UTC(2026, 11, 28), startAt: start, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, sessions: rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) })), lifts: { 'db-bench': { weight: 30, reps: 10, guess: false }, row: { weight: 35, reps: 10, guess: false } } },
+    body,
+  };
+}
+
+/** Somebody who did today's workout once before, a week ago: the bench at today's weight for two reps fewer, the row 5 lb lighter. */
+function beforeSaved(now) {
+  const did = { 'db-bench': { weight: 20, reps: 9 }, row: { weight: 20, reps: 10 } };
+  const last = madeUpRow('u4a', now - 7 * 86400000, (it) => did[it.ex] ?? { weight: it.weight, reps: it.low });
+  const kept = lifterSaved(now);
+  return { ...kept, [KEY]: { ...kept[KEY], buddy: true, superset: false, ease: false, sessions: [{ ...last, lifts: last.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }], lifts: { 'db-bench': { weight: 20, reps: 11, guess: false }, row: { weight: 25, reps: 9, guess: false } } } };
+}
+
+const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
+const screen = `document.getElementById('live').dataset.screen`;
+
+const counts = (state) => `document.getElementById('live').dataset.count === '${state}'`;
+
+/** Faults plain code can see: a word cut off, two words over each other, a small button on a phone, a page that runs off sideways. */
+function plain(mobile) {
+  const W = document.documentElement.clientWidth;
+  const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const top = document.querySelector('[role="dialog"]:not([hidden])');
+  const root = top?.getClientRects().length ? top : document.querySelector('main');
+  const out = [];
+  const k = Number(getComputedStyle(document.body).zoom) || 1;
+  for (const e of root.querySelectorAll('button,p,h1,h2,h3,li,label,summary,b,span')) {
+    if (!seen(e) || e.closest('svg') || getComputedStyle(e).clipPath === 'inset(50%)' || e.closest('.st-off')) continue;
+    const r = e.getBoundingClientRect();
+    const words = e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!words || !r.width) continue;
+    if (r.right > W + 2 || r.left < -2) { if (!e.closest('#tech-cards, #gear-cards')) out.push(`"${words}" runs off the side`); }
+    if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).overflowX !== 'visible') out.push(`"${words}" is cut off`);
+    if (mobile && e.tagName === 'BUTTON' && r.height < 44) out.push(`button "${words}" is ${Math.round(r.height)} px high`);
+    if (!mobile && !e.children.length && parseFloat(getComputedStyle(e).fontSize) * k < 18 && r.top < innerHeight) out.push(`"${words}" is ${Math.round(parseFloat(getComputedStyle(e).fontSize) * k)} px`);
+  }
+  return [...new Set(out)];
+}
+
+/** The page open at a moment, with what was saved before. */
+export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark' }) {
+  const p = await cdp.page(device);
+  await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
+  const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${now}'); ${seed} }${worldSource()};${deaf ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition;' : ''}` });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${looker})()` });
+  await p.go(`${base}${path}`);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 90000);
+  await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
+  return p;
+}
+
+/** What a walk does with its hands. */
+export function hands(p, laptopCoach) {
+  const run = (sec) => p.evaluate(`rehearsal.run(${sec * 1000})`);
+  const tap = async (id) => { await p.evaluate(`document.getElementById('${id}').click()`, { userGesture: true }); await run(1); };
+  const press = async (sel) => { const hit = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e?.click(); return Boolean(e); })()`, { userGesture: true }); await run(1); return hit; };
+  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(laptopCoach ? `coach, ${line}` : line)})`); await run(3); };
+  const up = (id) => p.evaluate(shown(id));
+  const until = async (expr, most = 240) => { for (let s = 0; s < most; s += 1) { if (await p.evaluate(expr)) return true; await run(1); } return false; };
+  /** Through a set and to its rest, by the button. */
+  const oneSet = async () => { await until(`${screen} === 'set' && ${shown('done')}`); await run(20); await tap('done'); };
+  /** On to the set of a lift, by voice, with everything before it done or skipped. */
+  const toLift = async (name) => {
+    for (let n = 0; n < 40; n += 1) {
+      const at = await p.evaluate(`(() => { const l = document.getElementById('live').dataset; return { screen: l.screen, held: l.held, lift: document.getElementById('exercise').textContent }; })()`);
+      if (at.screen === 'set' && name.test(at.lift)) return;
+      if (at.screen === 'set') { await run(10); await say('done'); } else if (at.held === 'true' || at.screen === 'ready') await say('ready');
+      else if (await up('ask')) await say('two left');
+      else { await tap('skip'); await run(3); }
+    }
+    throw new Error(`never got to ${name}`);
+  };
+  return { run, tap, press, say, up, is: (expr) => p.evaluate(expr), until, oneSet, toLift };
+}
+
+/** Each walk: { name, now, saved, path, deaf, go(h, snap) }. snap(state, moment): the moment in the person's own words, for whoever judges the picture. */
+export const WALKS = [
+  { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+    await snap('start-first', 'You have never used this. You just opened it and want to start lifting.');
+    await h.tap('start');
+    await h.run(3);
+    await snap('hurt-ask', 'You just pressed Start.');
+    await h.say('yes');
+    await snap('hurt-where', 'You said something hurts.');
+    await h.press('#ask-box .st-ask-part:nth-of-type(4)'); // arms
+    await snap('hurt-move', 'You said which part.');
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(2)');
+    await h.run(2);
+    await snap('hurt-done', 'You said it only hurts with weight.');
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(8);
+    await snap('usual-voice', 'You answered what hurts. The coach just asked out loud what you usually lift.');
+    await h.say('start light');
+    await h.until('!speechSynthesis.speaking', 30);
+    await snap('ready-first', 'Your very first lift is about to begin. You stand 3 metres from the screen.');
+    for (let n = 0; n < 4 && !(await h.is(`${screen} === 'set'`)); n += 1) await h.say('ready'); // a phone may still be talking over the first one
+    await h.run(3);
+    await snap('set-getting-in', 'The first set starts in a few seconds.');
+    await h.until(counts('lead'), 30);
+    await snap('set-last-seconds', 'You are in place. The first rep starts any moment.');
+    await h.until(counts('follow'), 30);
+    await snap('set-go', 'You were waiting for the first rep.');
+    await h.run(20);
+    await snap('set-lifting', 'You are in the middle of the set.');
+    await p.evaluate("dispatchEvent(new Event('pointerdown'))");
+    await snap('set-touched', 'You are in the middle of the set, the microphone works, and you touched the screen.');
+    await h.until(counts('finished'), 60);
+    await h.run(1);
+    await snap('set-reached', 'You just did the last rep of the set and look up.');
+    await h.say('done');
+    await h.run(3);
+    await snap('rest-same', 'You just finished a set. The same lift comes again.');
+    await h.tap('options');
+    await snap('options', 'You are resting and pressed Options.');
+    await h.tap('options');
+    await h.tap('how');
+    await h.run(1);
+    await snap('how-stills', 'You are resting and asked how the lift is done.');
+    await h.tap('how');
+    await h.run(1);
+    if (await h.up('tech')) { await snap('how-sheet', 'You asked to be told more about how the lift is done.'); await h.tap('tech-done'); }
+    await h.oneSet();
+    await h.oneSet();
+    await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.same === 'false'`, 30);
+    await h.run(4);
+    await snap('rest-change', 'You finished the last set of one lift. A different lift comes next.');
+    await h.until(`document.getElementById('live').dataset.held === 'true'`, 180);
+    await h.run(2);
+    await snap('rest-waiting', 'The rest is over and the app waits for you to be set up at the bench.');
+  } },
+  { name: 'later-sets', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/bench press/i);
+    await h.run(3);
+    await snap('bench-getting-in', 'You said ready and are getting onto the bench with the dumbbells.');
+    await h.until(counts('lead'), 30);
+    await snap('bench-last-seconds', 'You lie on the bench and look over at the screen.');
+    await h.until(counts('follow'), 30);
+    await h.run(14);
+    await snap('bench-lifting', 'You lie on the bench in the middle of the set and look over.');
+    await h.until(counts('finished'), 90);
+    await h.run(1);
+    await snap('bench-reached', 'You lie on the bench and just pressed the last rep.');
+    await h.toLift(/row/i);
+    await h.until(counts('follow'), 30);
+    await h.run(18);
+    await snap('side-lifting', 'You are in a set that is done one arm at a time.');
+    await h.until(counts('switch'), 90);
+    await h.run(3);
+    await snap('side-switch', 'You just did the last rep with your first arm.');
+    await h.until(counts('follow'), 30);
+    await h.run(10);
+    await snap('side-other', 'You are lifting with your second arm.');
+  } },
+  { name: 'later-rests', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/squat/i);
+    /** A whole set, as planned: nothing about it needs asking. */
+    const whole = async () => { await h.until(counts('finished'), 120); await h.run(1); await h.say('done'); };
+    await whole();
+    const live = `document.getElementById('live').dataset`;
+    const left = (sec) => `(() => { const m = /(\\d+):(\\d\\d)/.exec(document.getElementById('clock').textContent); return m ? 60 * m[1] + 1 * m[2] <= ${sec} : ${live}.held === 'true'; })()`;
+    await h.run(5);
+    await snap('again-early', 'You just finished a set. The same lift comes again.');
+    await h.until(`${live}.soon === 'true'`, 200);
+    await h.run(3);
+    await snap('again-soon', 'You have been resting; the same lift comes again.');
+    await h.until(`${screen} === 'set'`, 30);
+    await h.until(counts('follow'), 30); await h.run(20); await h.say('done'); // half of it: that doesn't add up
+    await h.until(`/did you get/i.test(document.getElementById('foot').textContent)`, 12);
+    await snap('asked-reps', 'You stopped a set early and said "done". Now you rest.');
+    await h.say('I got 8');
+    await h.run(9);
+    await snap('put-right', 'You told the coach how many you got.');
+    const rests = async (name, lift) => {
+      for (let n = 0; n < 30; n += 1) { // to the rest before it
+        if (await h.is(`${screen} === 'rest' && ${live}.same === 'false' && ${lift}.test(document.getElementById('next').textContent)`)) break;
+        if (await h.is(`${screen} === 'set'`)) { await whole(); } else if (await h.is(`${live}.held === 'true'`)) await h.say('ready'); else if (await h.up('ask')) await h.say('two left'); else { await h.tap('skip'); await h.run(2); }
+      }
+      await h.run(4);
+      await snap(`${name}-early`, 'You just finished the last set of one lift and are breathing hard. Another lift comes next.');
+      let was = '';
+      for (let n = 1; n <= 3; n += 1) { // its short steps, one at a time
+        const cue = `(document.querySelector('#foot[data-cue="true"]:not([hidden])')?.textContent ?? '')`;
+        if (!(await h.until(`!['', ${JSON.stringify(was)}].includes(${cue}) || ${live}.soon === 'true' || ${live}.held === 'true'`, 40)) || !(await h.is(cue))) break;
+        was = await h.is(cue);
+        await h.run(0.7);
+        await snap(`${name}-cue-${n}`, 'You are resting. Another lift comes next.');
+      }
+      await h.run(9);
+      await snap(`${name}-middle`, 'You are resting. Another lift comes next.');
+      await h.until(`${live}.held === 'true' || ${screen} !== 'rest'`, 200);
+      await h.run(3);
+      await snap(`${name}-over`, 'Your rest is over.');
+    };
+    await rests('to-bench', '/bench press/i');
+    await rests('to-row', '/row/i');
+    await rests('to-incline', '/incline/i');
+    await rests('to-curl', '/curl/i');
+  } },
+  { name: 'first-voice-told', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(6);
+    const line = 'bench press, 40';
+    await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)}), rehearsal.run(1200)`);
+    await snap('usual-hearing', 'The coach asked what you usually lift. You just said your bench press.');
+    await h.until(`document.querySelector('.st-ask-tile')?.dataset.on === 'true' && /another lift/.test(document.querySelector('.st-ask-say').textContent)`, 8);
+    await snap('usual-told', 'You told the coach your bench press, 40 pounds.');
+    await h.until(`document.getElementById('ask-box').hidden`, 20); // nothing more said: it goes on by itself
+    await h.until('!speechSynthesis.speaking', 30);
+    await p.evaluate(`rehearsal.ear.say('ready'), rehearsal.run(1500)`);
+    await snap('ready-again', 'You said "ready", without the word "coach" before it.');
+  } },
+  { name: 'set-moments', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+    const rep = (n) => `document.querySelector('#target .st-n').textContent === '${n}'`;
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.until('!speechSynthesis.speaking', 30);
+    await h.say('ready');
+    await h.until(counts('lead'), 60); await h.run(1);
+    await snap('moment-last-seconds', 'The first set of the workout is about to begin. You are in place and look up.');
+    await h.until(counts('follow'), 10);
+    await snap('moment-go', 'The first set, the moment it begins.');
+    await h.until(rep(11), 90);
+    await snap('moment-nearly', 'You are two reps from the end of your first set and wonder how to stop it.');
+    await h.until(counts('finished'), 60); await h.run(1);
+    await snap('moment-reached', 'You just did the last rep of the set.');
+    await h.run(6);
+    await snap('moment-still-there', 'You did the last rep a while ago and the set is still on the screen.');
+    await h.tap('options');
+    await snap('moment-options', 'You are in a set, the microphone works, and you pressed Options.');
+    await h.tap('options'); await h.run(8);
+    await h.toLift(/bench press/i);
+    await h.until(counts('watch'), 20);
+    await h.until(`Number(document.querySelector('#count-in b')?.textContent) <= 6`, 30);
+    await snap('moment-lying-down', 'You are lying down on the bench with the weights and look at the screen from there.');
+    await h.until(`${counts('follow')} && ${rep(3)}`, 60);
+    await snap('moment-warm-up', 'You lie on the bench and press a lighter weight first.');
+    await h.toLift(/row/i);
+    await h.run(3);
+    await snap('moment-one-side', 'A lift that is done one arm at a time is about to begin.');
+    await h.until(counts('switch'), 120); await h.run(3);
+    await snap('moment-switch', 'You finished one arm. The other one is still to do.');
+  } },
+  { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
+    const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
+    await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done');
+    await h.run(6); await touch();
+    await snap('touched-asked', 'You rest after the first set with a weight that was a guess, and touched the screen.');
+    await h.tap('options');
+    await snap('touched-options', 'You are resting and pressed Options.');
+    await h.tap('options'); await h.say('fix last set'); await touch();
+    await snap('touched-fix', 'You are resting and want to put the number of the last set right.');
+    await h.tap('options'); await h.say('two left'); await touch();
+    await snap('touched-weights', 'You said two were left, and touched the screen. The set you did felt heavy.');
+    await h.tap('options');
+    await snap('touched-weights-options', 'You are resting and pressed Options.');
+  } },
+  { name: 'with-history', voice: true, now: LATER, path: 'strength.html?day=u4a', saved: beforeSaved(LATER), async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(8);
+    await snap('ready-last-time', 'You are back for a lift you did a week ago. It is about to begin.');
+    await h.toLift(/bench press/i);
+    const reps = "Number(document.querySelector('#target .st-n').textContent)";
+    const work = `/^Set/.test(document.getElementById('label').textContent)`;
+    for (let n = 0; n < 5 && !(await h.is(work)); n += 1) { await h.until(counts('finished'), 90); await h.say('done'); await h.until(`${screen} === 'set' || document.getElementById('live').dataset.held === 'true'`, 200); if (!(await h.is(`${screen} === 'set'`))) { await h.say('ready'); await h.until(`${screen} === 'set'`, 30); } }
+    await h.until(`${counts('follow')} && ${reps} >= 5`, 90);
+    await snap('set-to-beat', 'You did this lift a week ago. You are in the middle of the set now.');
+    await h.until(`${reps} >= 10`, 90);
+    await snap('set-beaten', 'You did this lift a week ago. You are near the end of the set now.');
+    await h.until(counts('finished'), 60); await h.run(1); await h.say('done');
+    await h.run(5);
+    await snap('rest-last-time', 'You just did a set of a lift you did a week ago, and rest.');
+    await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.soon === 'true'`, 200);
+    await snap('rest-last-time-soon', 'Your rest is nearly over.');
+  } },
+ { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
+    await snap('start-first-deaf', 'You have never used this. You just opened it, in a browser that cannot listen.');
+    await h.tap('start');
+    await snap('usual-touch', 'You just pressed Start for the first time.');
+    await h.tap('usual-light');
+    await h.run(2);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.until(counts('follow'), 40);
+    await h.run(14);
+    await snap('set-touch', 'You are in the middle of a set, in a browser that cannot listen.');
+    await h.tap('options');
+    await snap('set-touch-options', 'You are in a set and pressed Options.');
+    await h.tap('options');
+    await h.until(counts('finished'), 90);
+    await snap('set-touch-reached', 'You just did the last rep, in a browser that cannot listen.');
+    for (let n = 0; n < 8; n += 1) { await h.oneSet(); await h.run(3); if (await h.up('ask')) break; }
+    await snap('checkin-guess', 'You just finished your first set with a weight that was a guess.');
+    await h.press('#rir-row button:nth-of-type(3)');
+    await h.oneSet();
+    await h.run(2);
+    if (await h.up('options')) await h.tap('options');
+    if (await h.up('set-was')) await h.tap('set-was');
+    await snap('fix-set', 'You are resting and want to put the number of the last set right: you did two fewer.');
+    for (let n = 0; n < 9 && !(await h.up('load-pick')); n += 1) { // slow sets and long looks at the phone
+      await h.until(`${screen} === 'set'`, 200); await h.run(200); await h.tap('done'); await h.run(2);
+      if (await h.up('ask')) await h.press('#rir-row button:nth-of-type(3)');
+      await h.run(2);
+    }
+    await snap('choose-weight', 'You are resting after a set of rows.');
+    await h.tap('skip');
+    await h.until(`${screen} === 'set'`, 700);
+    await h.run(1500);
+    await snap('paused', 'You walked off in the middle of a set and come back 25 minutes later.');
+  } },
+  { name: 'finish', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(6); await h.run(8); await h.say('start light');
+    for (let n = 0; n < 6 && !(await h.until(`${screen} === 'set'`, 1)); n += 1) { await h.run(10); await h.say('ready'); }
+    for (let n = 0; n < 60; n += 1) {
+      const at = await h.until(`['set','checkin'].includes(${screen}) || ${shown('summary')} || document.getElementById('live').dataset.held === 'true'`, 200);
+      if (!at || await h.up('summary')) break;
+      if (await h.up('skip')) { await h.tap('skip'); continue; }
+      if (await h.is(`document.getElementById('live').dataset.held === 'true'`)) { await h.say('ready'); continue; } // a phone hides the button while the microphone hears
+      const last = !(await h.up('done'));
+      if (last) { await h.run(3); await snap('last-question', 'You just did the very last set of the workout.'); await h.say('two left'); await h.run(5); if (!(await h.up('summary'))) { await h.press('#rir-row button:nth-of-type(3)'); } break; }
+      await h.run(14); await h.tap('done');
+    }
+    await h.until(shown('summary'), 30);
+    await h.run(3);
+    await snap('finish', 'The workout is over. You are out of breath and look up.');
+    await h.press('.st-hard-row button:nth-of-type(7)');
+    await h.until(`!${shown('buddy-bar')}`, 90);
+    await snap('finish-later', 'You tapped how hard it was. A minute later you look again before you leave.');
+    await h.tap('sum-progress');
+    await h.run(2);
+    await snap('progress-first', 'You did one workout and want to see your progress.');
+    await h.tap('progress-close');
+    await new Promise((r) => setTimeout(r, 300)); // the browser's own Back
+    await h.run(1);
+    await snap('start-after', 'You just did a workout and are back on the first screen.');
+  } },
+  { name: 'ended-early', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
+    await h.tap('start'); await h.run(2);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    for (let n = 0; n < 5; n += 1) await h.oneSet();
+    await h.run(3);
+    await h.tap('finish');
+    await snap('end-sure', 'You have to stop early and pressed End workout.');
+    await h.tap('sure-go'); await h.run(2);
+    await snap('finish-early', 'You stopped after a few sets.');
+  } },
+  { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
+    await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
+    const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
+    await h.tap('week-row'); await h.run(1);
+    await snap('week', 'You want to see this week and maybe pick another day.');
+    await h.tap('week-close');
+    await back();
+    await h.tap('settings-row'); await h.run(1);
+    await snap('settings', 'You want to change how the plan is set up.');
+    await h.tap('usual-row');
+    await snap('usual-later', 'You want to change what you usually lift.');
+    await h.tap('usual-close');
+    await h.tap('settings-close');
+    await back();
+    await h.tap('progress-row'); await h.run(1);
+    await snap('progress', 'You have trained for five weeks and want to know if it is working.');
+    await h.tap('tape-open');
+    await new Promise((r) => setTimeout(r, 300)); // the address changes
+    await h.run(1);
+    await snap('measuring', 'You hold a tape measure and want to write down your arm and chest.');
+    for (let n = 0; n < 2; n += 1) { await h.tap('progress-close'); await new Promise((r) => setTimeout(r, 300)); } // Back, then Close
+    await h.tap('body-row'); await h.run(1);
+    await snap('body', 'You want to train one part of the body only.');
+    await h.tap('body-chest');
+    await snap('body-picked', 'You picked your chest.');
+    await h.tap('body-close');
+    await h.tap('gear-later'); await h.run(1);
+    await snap('gear', 'You want to know what your equipment is called.');
+  } },
+  { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
+    await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
+    await h.tap('week-row'); await h.run(1);
+    await snap('week-missed', 'You missed one day this week and want to see what became of it.');
+  } },
+  { name: 'left-open', now: LATER, saved: lifterSaved(LATER), async go(h, snap, p) {
+    await h.tap('start'); await h.run(2);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    for (let n = 0; n < 5; n += 1) await h.oneSet();
+    await h.run(8);
+    await p.again(3 * 3600);
+    await snap('left-open', 'The page closed in the middle of a workout three hours ago. You open it again.');
+    await h.tap('open-drop');
+    await snap('left-open-delete', 'You pressed Delete it.');
+    await h.tap('sure-stay');
+    await h.tap('open-go'); await h.run(3);
+    await snap('resumed', 'You pressed Carry on.');
+  } },
+];
+
+/** One walk at one size. */
+async function shoot(cdp, bases, walk, sizeName, out, only) {
+  const device = SIZES[sizeName];
+  const onLaptop = Boolean(walk.voice) && !device.metrics.mobile;
+  const base = onLaptop ? bases.laptop : bases.site;
+  const p = await open(cdp, base, { ...walk, device });
+  /** The page was closed, and is opened again this many seconds later with what it had kept. */
+  p.again = async (later) => {
+    const [kept, now] = await p.evaluate('[{ ...localStorage }, rehearsal.now()]');
+    const was = p.close;
+    Object.assign(p, await open(cdp, base, { ...walk, device, now: now + later * 1000, saved: Object.fromEntries(Object.entries(kept).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } })) }));
+    await was();
+  };
+  const rows = [];
+  const snap = async (state, moment, { at } = {}) => {
+    if (only && !state.includes(only)) return;
+    await p.evaluate('looker.loaded()');
+    if (at) await p.evaluate(`document.querySelector('${at}').scrollIntoView({ block: 'start' }), scrollBy(0, -80)`);
+    const name = `${sizeName}/${state}`;
+    const save = async (file, params) => writeFileSync(join(out, file), Buffer.from((await p.shot({ format: 'png', ...params })).data, 'base64'));
+    await save(`${name}.png`, {});
+    const { width, height } = device.metrics;
+    const tall = await p.evaluate(`Math.max(document.documentElement.scrollHeight, 0)`);
+    const long = tall > height * 1.05;
+    if (long) await save(`${name}.long.png`, { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(tall, height * 6), scale: device.metrics.mobile ? 0.6 : 0.75 } });
+    rows.push({ state, size: sizeName, moment, picture: `${name}.png`, ...(long && { long: `${name}.long.png`, screens: Math.round((10 * tall) / height) / 10 }), words: await p.evaluate('looker.lines()'), sizes: await p.evaluate('looker.sizes()'), plain: await p.evaluate(`(${plain})(${device.metrics.mobile})`), said: await p.evaluate('rehearsal.says.slice(-2).map((s) => s.text)') });
+  };
+  const h = hands(p, onLaptop);
+  let why = null;
+  try { await walk.go(h, snap, p); } catch (e) { why = `${walk.name} at ${sizeName}: ${e.message}`; }
+  const errors = [...p.errors, ...(await p.evaluate('rehearsal.errors').catch(() => []))];
+  await p.close();
+  return { rows, trouble: [why, ...errors.map((e) => `${walk.name} at ${sizeName}, page error: ${e}`)].filter(Boolean) };
+}
+
+/** @param {{root?: string, out: string, sizes?: string[], only?: string}} o */
+export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'side'], only = '', walks = WALKS, chrome = findChrome() }) {
+  if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
+  for (const s of sizes) mkdirSync(join(out, s), { recursive: true });
+  const site = await serve(root);
+  const lap = await laptop(root, { practice: false }); // a real workout: nothing on it says "nothing is saved"
+  const queue = sizes.flatMap((s) => walks.map((w) => [w, s])).sort((a, b) => (b[0].name === 'finish') - (a[0].name === 'finish'));
+  const got = [];
+  const worker = async () => { // a Chrome each: one renders for one walk at a time
+    const browser = await launch(chrome);
+    const cdp = await Cdp.open(browser.ws);
+    try { for (let job = queue.shift(); job; job = queue.shift()) got.push(await shoot(cdp, { site: site.url, laptop: lap.url }, job[0], job[1], out, only)); } finally { await browser.stop(); }
+  };
+  const ends = await Promise.allSettled(Array.from({ length: Math.min(4, queue.length) }, worker)); // one that fails lets the others put their Chrome away
+  site.close();
+  lap.close();
+  const failed = ends.find((e) => e.status === 'rejected');
+  if (failed) throw failed.reason;
+  const rows = got.flatMap((g) => g.rows).sort((a, b) => a.size.localeCompare(b.size) || a.state.localeCompare(b.state));
+  const trouble = got.flatMap((g) => g.trouble);
+  writeFileSync(join(out, 'states.json'), JSON.stringify({ rows, trouble }, null, 1));
+  return { pictures: rows.length, trouble };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const a = process.argv.slice(2);
+  const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+  if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
+  const from = Date.now();
+  const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: opt('--walk') ? WALKS.filter((w) => opt('--walk').split(',').some((n) => w.name.includes(n))) : WALKS });
+  console.log(JSON.stringify({ ...r, seconds: Math.round((Date.now() - from) / 1000) }, null, 1));
+  process.exit(r.trouble.length ? 1 : 0);
+}
