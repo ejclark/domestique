@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop,tv",
+  "--walk",
+  "progress-behind,progress-getting-stronger,progress-stopped-gaining,progress-away,weeks-in"
+ ],
+ "code": 0,
+ "seconds": 25
+}
