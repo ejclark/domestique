@@ -1,5 +1,5 @@
 /**
- * New numbers on the dials, then the weight goes over somebody's body: the critics' reading asked who says to look at the plates (K-40).
+ * New numbers on the dials, then the weight goes over somebody's body: the critics' reading asked who says to look at the plates (K-43).
  * Once for each change of weight, and never for a fixed pair, which has nothing to lock. Numbers are made up.
  */
 import test from 'node:test';
