@@ -1,0 +1,1775 @@
+diff --git a/docs/adr/0077-the-screen-counts-with-the-lifter.md b/docs/adr/0077-the-screen-counts-with-the-lifter.md
+index 5235a46a..857fffa0 100644
+--- a/docs/adr/0077-the-screen-counts-with-the-lifter.md
++++ b/docs/adr/0077-the-screen-counts-with-the-lifter.md
+@@ -42,7 +42,9 @@ long to scroll and wordy, at the moment it is needed most.
+   bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
+   when it has to move, with "flat" or its angle on it (`bench-set.js`).
+ - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
+-  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
++  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
++  the three short steps of a lift still being learnt left it: at the foot of a TV they took a while to find, so they stand left of the lifter
++  who shows them (upright on a phone, together on that line); how to hold it stands under its weight:
+   a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
+   figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
+   may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+diff --git a/docs/brand-rubric.md b/docs/brand-rubric.md
+index 44de27dd..05a74f87 100644
+--- a/docs/brand-rubric.md
++++ b/docs/brand-rubric.md
+@@ -27,6 +27,8 @@ Score each 0 to 3: 0 missing, 1 present but inconsistent, 2 solid, 3 a strength
+ | R8 | **Flexibility** | Does it hold up in day and night, at icon size, on a lock screen, and as voice only? | Wheeler: flexibility [B2] |
+ | R9 | **Durability** | Are core assets frozen and evolved, not replaced each round? | Romaniuk: evolve, don't replace [B1] |
+ 
++**Words left, picture right** (Eric, Dec 26, on the rest screen: he reads the step, then "I look to the right where the picture's at"). Words that explain or teach a picture stand left of it, close by, and the part they speak of is marked in the same moment. A name or a number for something else (the next weight) isn't bound by it. Where a phone has no width, words go right under or over the picture.
++
+ Quick check for a new idea: which criterion does it raise, which could it lower, and does it add an asset (sprawl) or strengthen one already in the core?
+ 
+ ## Domestique today (scored harshly)
+diff --git a/docs/strength.md b/docs/strength.md
+index bc86f261..748e7f29 100644
+--- a/docs/strength.md
++++ b/docs/strength.md
+@@ -119,9 +119,9 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
+   or lighter on purpose, says nothing. The finish screen can use `againstLast`.
+ 
+ ### The rest, moment by moment
+-- **The weight and the bench first**, on the right from the start, with how to hold it under the floor; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
+-- **Then at most three short steps**, one at a time, in the one line under the floor, each with a ring on the body where it is meant (`cue-tag.js`) and the figure standing still at that moment.
+-  One is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
++- **The weight and the bench first**, on the right from the start, with how to hold it under the weight; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
++- **Then three short steps**, all up at once and numbered, left of the lifter who shows them for the whole rest (upright phone: under the floor; a phone on its side: one at a time there) (`teach.js threeOf`, `test/acceptance/lift-came-back.test.js`); the one meant lights up, with a ring on the body (`cue-tag.js`) and the figure standing still at that moment. A question borrows the place and gives it back. How to hold the weight stands under the weight.
++  Where the camera has a lesson of its own its two steps are on the list, and the third is the one that matters most of those it leaves out. Elsewhere one is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
+   its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
+ - **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
+ - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
+diff --git a/lift-rest.css b/lift-rest.css
+new file mode 100644
+index 00000000..ed0e1ead
+--- /dev/null
++++ b/lift-rest.css
+@@ -0,0 +1,82 @@
++/* A rest, and what stands before the first set, on a laptop or a TV (strength.html #live). One layout for all of it (Eric, Dec 26: "a lot of the content remains static
++   throughout the emphasis"): nothing comes, goes, moves or changes size; only what is lit moves on, and only one thing is lit. Left to right: how long, then what is next,
++   both on one line; under them what to do, then the lifter who does it. The rest is one bar. Its last part is for the technique: a quiet tint until it comes, then lit, and out of
++   its lit end runs the light that goes under a step's words to the joint they name (src/strength/rest-wire.js). What they are asked, or opened, stands in the steps' place.
++   Sizes are the 864 by 491 drawing's (strength-wide.css). Not on a phone: upright and on its side it has its own (strength.css, strength-wide.css). */
++.st-wire { display: none; }
++@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
++  #live { --one-layout: 1; }
++  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]):not([hidden], [data-screen="ready"]:has(> .st-ask-box:not([hidden]))) { --him: 100px; display: grid; position: relative; column-gap: 0;
++    grid-template-columns: 32px 164px 152px 17px minmax(0, 1fr); grid-template-rows: var(--head) 26px 64px 38px minmax(0, 1fr) 40px;
++    grid-template-areas: "bar bar bar bar bar" ". label line . next" ". clock line . next" ". kept kept kept next" ". said said said stage" ". act act act stage"; }
++  #live[data-wired="true"] > .st-wire { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
++
++  /* The lifter, to the page's foot and its right edge. He steps back until the steps begin */
++  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: 5 / 5 / -1 / -1; margin: 0 0 0 var(--him); visibility: visible; transition: opacity 0.8s; }
++  #live#live[data-screen="rest"][data-idle="true"] > .st-stage { opacity: 0.6; }
++  #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage::after { display: none; } /* the floor line: the camera goes over and round him here */
++
++  /* How long */
++  #live#live[data-screen="rest"] > .st-label, #live#live[data-screen="rest"] .st-next-set, #live#live[data-screen="rest"] .st-next-set::before { margin: 0; padding: 0; background: none; color: var(--muted); font: 600 18px/26px var(--font-text); letter-spacing: 0; text-transform: none; }
++  .st-lift #live#live[data-screen="rest"] .st-clock { margin: 0; color: var(--strong); font: 700 68px/64px var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
++  .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 34px; letter-spacing: -0.02em; color: var(--mark-cyan); }
++  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--wire) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
++  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--wire); }
++  #live#live[data-screen="rest"] .st-rest-line::before { border-radius: 4.5px; background: linear-gradient(to right, var(--track) var(--now), var(--free) var(--now) calc(100% - var(--part, 0%)), var(--tint) calc(100% - var(--part, 0%))); transition: none; }
++  #live#live[data-screen="rest"] .st-rest-line::after { inset: -4px auto -4px var(--now); width: 3px; margin-left: -1.5px; border-radius: 1.5px; clip-path: none; transition: none; }
++  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
++  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
++  #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
++  #live#live[data-screen="rest"] > .st-kept b::before { content: "did "; }
++  #live#live[data-screen="rest"] > .st-kept > .st-kept-lift { order: 1; }
++  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word) { display: none; }
++
++  /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
++  #live#live[data-screen="rest"] .st-next { grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
++  #live#live[data-screen="rest"] .st-next-set { grid-area: 1 / 1 / 2 / -1; }
++  #live#live[data-screen="rest"] .st-next-set::before { color: var(--strong); font-weight: 700; margin-right: 6px; }
++  .st-lift #live#live .st-next-name, .st-lift #live#live[data-screen="ready"] > .st-exercise { grid-area: 2 / 1 / 3 / -1; margin: 0 0 0 -2px; font: 700 min(68px, calc(460px / (var(--n, 8) * 0.53)))/64px var(--font-num); letter-spacing: -0.03em; white-space: nowrap; color: color-mix(in srgb, var(--strong), var(--text) var(--left, 0%)); }
++  #live#live :is(.st-next-name, .st-exercise)::before { content: "\200b"; font-size: 68px; } /* a long name is smaller, on the same line as the clock */
++  #live#live[data-screen="rest"] .st-next-target, #live#live[data-screen="ready"] > .st-target { grid-area: 3 / 1; display: flex; align-items: baseline; gap: 24px; margin: 0; }
++  #live#live :is(.st-next-target, .st-target) > .st-cell { position: static; order: 1; display: inline; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; border: 0; white-space: nowrap; }
++  #live#live :is(.st-next-target, .st-target) > .st-by ~ .st-cell { order: 0; }
++  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
++  #live#live :is(.st-next-target, .st-target) :is(.st-u, .st-per)::before { content: " "; white-space: pre; }
++  #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
++  #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }
++  #live#live :is(.st-next-target, .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
++  #live#live .st-bench { display: none; } /* the words say it: "Back to 30, seat to 10" */
++  #live#live .st-bench-box { display: block; order: 3; }
++  #live#live .st-bench-box > .st-off, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
++  #live#live[data-screen="rest"] .st-last { color: var(--muted); }
++  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
++
++  /* What to do: three steps, up from the first second to the last */
++  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 22px; width: auto; height: auto; margin: 44px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; max-width: 330px; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::after { content: " ✓"; }
++  #live#live[data-busy="true"] > .st-steps-3 { visibility: hidden; }
++  /* A flat lesson's one line, and the one step before the first lift where he can't do them one by one */
++  .st-lift #live#live[data-screen="rest"] > .st-steps-3:not([hidden], [data-list="true"]) { grid-area: said; align-self: start; margin: 44px 0 0; }
++
++  /* In their place, when there is something to ask or to choose */
++  #live#live[data-screen="rest"] > :is(.st-ask, .st-load-pick, .st-ask-box, .st-can-say):not([hidden]) { grid-area: said; align-self: start; width: auto; max-width: 320px; margin: 24px 0 0; background: none; }
++  #live#live[data-screen="rest"] > .st-lift-ctl { grid-area: said; align-self: end; margin: 0 0 6px; }
++  #live#live[data-screen="rest"] > .st-can-say { position: static; }
++  .st-lift #live#live[data-screen="rest"] > #rest-ctl:not([hidden]) { position: static; grid-area: act; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; }
++  .st-lift #live#live[data-screen="rest"] > #rest-ctl button { min-height: 36px; }
++  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 5; z-index: 1; margin: 0 0 0 var(--him); text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
++
++  /* Before the first set there is no clock yet: what to say has its place */
++  .st-lift #live#live[data-screen="ready"] > .st-label { grid-area: 2 / 2 / 4 / 4; align-self: end; margin: 0; font-size: 34px; line-height: 64px; white-space: nowrap; }
++  .st-lift #live#live[data-screen="ready"] > .st-exercise { grid-area: 3 / 5; }
++  #live#live[data-screen="ready"] > .st-target { grid-area: 4 / 5; }
++  .st-lift #live#live[data-screen="ready"] > .st-lift-ctl { grid-area: kept; grid-template-columns: 1fr 1fr; align-self: center; margin: 0 16px 0 0; }
++  .st-lift #live#live[data-screen="ready"] > .st-lift-ctl button { min-height: 34px; }
++  .st-lift #live#live[data-screen="ready"] > .st-done { grid-area: act; align-self: end; min-height: 40px; margin: 0 16px 0 0; }
++  .st-lift #live#live[data-screen="ready"] > .st-steps-3:not([data-list="true"]) { grid-area: 6 / 5; margin: 0 0 0 var(--him); }
++}
++@media (prefers-reduced-motion: reduce) { #live > .st-stage { transition: none !important; } }
+diff --git a/src/lifter3d/drift.js b/src/lifter3d/drift.js
+index 431848a9..13dba9b9 100644
+--- a/src/lifter3d/drift.js
++++ b/src/lifter3d/drift.js
+@@ -12,8 +12,8 @@ export const FINE = { min: 45, max: 70 }, WIDE = 90;
+ /** The two arms of a lift's press apart from the angle: how far behind the back, how the palms turn, how the trunk leans. good, wide: what the arm is asked for an angle a little inside the fine range, and a right angle (the drawn arm lands within a degree). */
+ export const ELBOWS = { 'incline-press': { dip: 7, turn: 12, lean: 60, good: 46, wide: 90 }, 'db-bench': { dip: 18, turn: 10, apart: 0.022, good: 45, wide: 90 } };
+ 
+-/** A lift that can drift: { lift, set(0..1) }. pressing: family-presses.js, given in so that nothing here loads the lifts. */
++/** A lift that can drift: { lift, set(0..1, blades) }, blades: how his shoulder blades stand, when that is what is shown (rounds.js). pressing: family-presses.js, given in so that nothing here loads the lifts. */
+ export function drifting(id, lift, pressing) {
+-  const how = ELBOWS[id]; if (!how || !lift) return null; let out = 0;
+-  return { set: (d) => { out = d; }, lift: { ...lift, pose: (k, now) => ({ ...lift.pose(k, now), arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, { ...how, open: mix(how.good, how.wide, out) })])) }) } };
++  const how = ELBOWS[id]; if (!how || !lift) return null; let out = 0, blades = null;
++  return { set: (d, b = null) => { out = d; blades = b; }, lift: { ...lift, pose: (k, now) => ({ ...lift.pose(k, now), ...(blades && { blades }), arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, { ...how, open: mix(how.good, how.wide, out) })])) }) } };
+ }
+diff --git a/src/lifter3d/lift.js b/src/lifter3d/lift.js
+index 7b486590..e29539cc 100644
+--- a/src/lifter3d/lift.js
++++ b/src/lifter3d/lift.js
+@@ -21,20 +21,20 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
+ /**
+  * kind: which dumbbells he holds, so the whole of them stays in the picture. Answers { rep, beat, starts, clock(sec): how far the rep is, 0..1, when, solved(sec), load(sec), .. };
+  * even: a rep the running workout can count: one way out, one way back, so without the half rise of a rep and a half, as the flat figure has it.
+- * solved(sec, out): out 0..1 is how far he has drifted into the lift's one mistake.
++ * solved(sec, out, blades): out 0..1 is how far he has drifted into the lift's one mistake; blades: how a press has his shoulder blades just then, { back, up } degrees (rounds.js).
+  * use(on): puts this lift's own gear, bench and working muscles out, or away again, when several lifts share one stage. It is out to begin with.
+  */
+ export async function liftFor(id, body, stage, kind = 'round', { even = false } = {}) {
+   const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
+   if (id === 'db-bench') {
+-    const low = undersides(body), clock = repClock(), solved = (sec, drift = 0) => settle(body.rig, lying(clock.at(sec), { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
++    const low = undersides(body), clock = repClock(), solved = (sec, drift = 0, blades = undefined) => settle(body.rig, lying(clock.at(sec), { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
+     const use = (on = true) => { if (!on) return; stage.set({ bench: {} }); stage.lifter.work('chest'); stage.lifter.tense({}); }; use();
+     return { use, clock: clock.at, breath: (t) => breathOf(clock.beat, t), beat: clock.beat, starts: 'top', weight: stage.words([{ kind: 'bell' }, { kind: 'bell' }]), rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
+   }
+   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }, { pressing }] = await Promise.all(['index', 'move', 'gear', 'where', 'family-presses'].map((f) => import(`./lifts/${f}.js`)));
+   const own = onLegPiece((await loadLifts([id]))[id]), as = even && own.beat?.half ? { ...own, beat: { ...own.beat, half: null } } : own, plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
+   const use = (on = true) => { for (const { m } of gear.list) m.g.visible = on; if (!on) return; stage.set({ bench: lift.bench ?? false }); gear.works(); };
+-  const at = (sec, out) => show.at(sec % show.total, out), solved = (sec, out = 0) => { drift?.set(out); const m = drift ? at(sec) : at(sec, out); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
++  const at = (sec, out) => show.at(sec % show.total, out), solved = (sec, out = 0, blades = null) => { drift?.set(out, blades); const m = drift ? at(sec) : at(sec, out); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
+   const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
+   return { use, clock: (t) => show.clock.at(t).k, breath: (t) => show.clock.at(t).breath, beat: show.clock.beat, starts: lift.starts ?? 'top', weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
+ }
+diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
+index fb6c20c6..b4343f1f 100644
+--- a/src/lifter3d/live.js
++++ b/src/lifter3d/live.js
+@@ -7,6 +7,7 @@
+  *   live.draw({ ex, lb, sec, tempo } | { ex, lb, k, back }, { width, height, room, by, mirrored })
+  *     sec: seconds into the rep at the app's own tempo { down, up, hold }; or k: how far the rep is, 0..1, and back: true on the way home
+  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
++ *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }
+  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
+  */
+ import { loadBody } from './body.js';
+@@ -15,8 +16,9 @@ import { liftFor } from './lift.js';
+ import { camera, seatOf, between } from './swing.js';
+ import { SPOTS, PLAIN } from './spots.js';
+ import { TOURS, tourOf } from './tour.js';
++import { ROUNDS, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
+ import { along, drawStop, TURNS } from './tour-marks.js';
+-import { clamp } from './maths.js';
++import { clamp, mix } from './maths.js';
+ 
+ /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
+ export const FADE = { out: 220, back: 320 };
+@@ -56,8 +58,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
+   const seat = (id, place, { width: w, height: h, room }) => {
+     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
+-    const tour = TOURS[id], stop = tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
+-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
++    const tour = TOURS[id], step = place[0] === 'r' ? ROUNDS[id][+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
++    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
+   };
+   /** The lift's second at an end of its rep. */
+   const endOf = (l, k) => (k ? l.own[0] : 0);
+@@ -70,6 +72,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     const sec = endOf(l, stop.at), good = goodAt(l, stop), all = l.outline(good, sec); if (stop.wrong) { const bad = badAt(l, stop); all.push(...l.outline(bad, sec), ...stop.cross(bad).flatMap((p) => [p, [p[0], p[1] + 0.12, p[2]]])); }
+     return [...(stop.near ? stop.near(good, all) : [...all, ...l.keep()]), ...(stop.mark(good, good, l.gear(good, sec)).holds ?? []).flat()];
+   };
++  /** Him at a place in the rep, his blades loose or set, worked out once. */
++  const held = (l, k, b) => { l.poses ??= new Map(); const key = `${k}|${b}`; if (!l.poses.has(key)) l.poses.set(key, l.solved(secondAt(k, false, l.clock, l.own), 0, bladesOf(l, b))); return l.poses.get(key); };
++  const bladesOf = (l, b) => (l.sets && b != null ? { back: mix(LOOSE.back, SET.back, b), up: mix(LOOSE.up, SET.up, b) } : undefined);
++  /** What must be in the picture of a step of the rounds: him wherever he goes while the camera has that place. */
++  const pointsOf = (l, step, id) => [0, 0.5, 1].flatMap((k) => { const s = held(l, k, 1), all = [...l.outline(s, secondAt(k, false, l.clock, l.own)), ...(ROUNDS[id].some((x) => x.near) && !step.near ? l.keep() : [])]; return step.near ? step.near(s, all) : all; });
++  /** Everything the rounds of a lift need, worked out before they begin: nothing may stand still once he moves. */
++  const readyFor = (id, l, at) => { const key = [at.width, at.height, ...at.room].join(); if (l.ready === key) return; l.ready = key; l.sets = ROUNDS[id].some((s) => s.blades); for (const p of ['set', ...ROUNDS[id].map((_, n) => `r${seatOfStep(id, n)}`)]) seat(id, p, at); held(l, 0, 0); l.path ??= Array.from({ length: 13 }, (_, i) => held(l, i / 12, 1)); };
+   const turnTo = (ex, lb, fixed) => {
+     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
+     if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
+@@ -79,10 +88,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+   const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
+   const show = (want, { width, height, room }) => {
+     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
+-    const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
+-    const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
++    const at = { width, height, room }, m = want.look, r = want.round ?? null, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
++    const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
++    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
+     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
+-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
++    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
+     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+   };
+   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
+@@ -101,6 +111,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     if (new_ || on === null) turnTo(want.ex, lb, fixed); else fade = Math.min(1, fade + by / FADE.back);
+     shown(fade); stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
+   };
++  /**
++   * Where the light goes in the picture that is up now: the joint the lit step names and what is drawn there (rounds.js mark), in shares of the picture, or null
++   * between two steps. @returns {{at: number[], guide: number[][][], line: number[][][], fan: number[][]|null, label: {at: number[], text: string}|null, grow: string}|null}
++   */
++  const light = () => {
++    const r = last?.round, step = r && r.step >= 0 ? ROUNDS[last.ex][r.step] : null; if (!step || fade < 1) return null;
++    const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
++    return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
++  };
+   /** The last picture once more. */
+   const again = () => was && show(was, frame);
+   /**
+@@ -117,5 +136,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+   const away = () => { on = null; draws(1, 1, null); was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
+   /** The lesson for a lift, as a clock (tour.js). */
+   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
+-  return { draw, lesson, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
++  /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
++  const rounds = (ex, o) => (lifts[ex] ? roundsOf(ex, o) : null);
++  return { draw, lesson, rounds, light, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+ }
+diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
+new file mode 100644
+index 00000000..d3a92a5d
+--- /dev/null
++++ b/src/lifter3d/rounds.js
+@@ -0,0 +1,140 @@
++/**
++ * The rest before a lift, its last part: he does the lift's three short steps slowly, one after the other, the way the list beside him has them (Eric,
++ * Dec 26). A step on the list is a step he does; it is lit only while his body is where that step can be seen, and there he waits. A line of light runs
++ * from the clock's bar under the lit words to the very joint they name (../strength/rest-wire.js), so the camera brings that joint to the line's side.
++ * Two slow rounds, then one plain rep at the lift's own speed in the set's own view, without a word. Then he stands ready until they go.
++ *
++ * Data only here, and a clock: nothing draws, nothing loads three.js. live.js poses him and says where the joints are in the picture.
++ *
++ * A step: { say: the words, as the list has them (a test holds them to it), view: { round, up } (swing.js), at: where in the rep he waits, move: seconds to
++ *   get there, hold: seconds he waits, home: seconds to go back to the start after it, still lit (0: he stays), near(good, all): the points that fill the picture, when it isn't all of him,
++ *   blades: he draws his shoulder blades back in it, spot(s): the joint or place it names, mark(o): what the light draws there: { guide, line, fan, label }, each a list of lines of points
++ *   in the room; guide is there as soon as the light lands, line comes with grow. o: { s: him now, good: him where he waits, loose: him before his blades are set, path: him all the way through the rep },
++ *   grow: 'move' the line comes as he moves, 'hold' once he is there }
++ */
++import { SIDES, sign } from './rig.js';
++import { add, sub, mul, dot, mix, unit, rad, clamp } from './maths.js';
++import { levelAt } from './hold.js';
++import { facingOf } from './spots.js';
++
++/** Seconds: the camera from one step's place to the next. */
++export const PACE = { swing: 1.45 };
++/** How his shoulder blades stand before the first step of a press, and after it, degrees. */
++export const LOOSE = { back: -6, up: 16 }, SET = { back: 16, up: -8 };
++
++const mid = (a, b) => mul(add(a, b), 0.5);
++const j = (s, d, name) => s.joints[d][name];
++/** Him from his knees up, with room for his arms straight up. */
++const fromKnees = (good, all) => all.filter((p) => p[0] > j(good, 'L', 'knee')[0] - 0.02).concat(SIDES.flatMap((d) => { const [x, y, z] = j(good, d, 'shoulder'), o = sign(d); return [[x - 0.02, y + 0.72, z + o * 0.16], [x - 0.02, y + 0.72, z - o * 0.1]]; }));
++
++/** From where each shoulder was to where it goes, a little past it. */
++const blades = ({ good, loose }) => ({ guide: [], line: SIDES.map((d) => { const a = j(loose, d, 'shoulder'), b = j(good, d, 'shoulder'); return [a, add(b, mul(unit(sub(b, a)), 0.05))]; }) });
++/** The angle between his ribs and each upper arm, opening as the elbows come down: 45 degrees and no more. */
++const elbows = ({ s, good, share }) => {
++  const S = j(s, 'R', 'shoulder'), ribs = unit(sub(s.joints.hips, s.joints.neck)), arm = unit(sub(j(good, 'R', 'elbow'), j(good, 'R', 'shoulder'))), out = unit(sub(arm, mul(ribs, dot(arm, ribs))));
++  const at = (a, r) => add(S, add(mul(ribs, Math.cos(rad(a)) * r), mul(out, Math.sin(rad(a)) * r))), open = 45 * share;
++  return { guide: [], line: [[S, at(0, 0.36)], [S, at(open, 0.42)]], fan: [S, ...Array.from({ length: 19 }, (_, i) => at((open * i) / 18, 0.3))], label: { at: at(21, 0.47), text: '45°' } };
++};
++/** Straight up from the shoulder: where the weight ends. */
++const over = ({ good }) => { const [x, y, z] = j(good, 'R', 'shoulder'), up = [[x, y, z], [x, y + 0.74, z]]; return { guide: [up], line: [up] }; };
++/** Level through hip and knee. */
++const thighs = ({ good }) => { const { hip, knee } = good.joints.L; return { guide: levelAt(mid(hip, knee), 0, 0.42).holds, line: [[knee, hip]] }; };
++/** From each knee down to the toes under it. */
++const knees = ({ s, good }) => ({ guide: [], line: SIDES.map((d) => { const a = j(good, d, 'ankle'), toes = add(a, mul(facingOf(good).ahead, 0.16)); return [j(s, d, 'knee'), [toes[0], 0.02, toes[2]]]; }) });
++/** On the floor under the shoe, from the heel to the toes. */
++const heel = (s) => { const a = j(s, 'R', 'ankle'); return add(add(a, mul(facingOf(s).ahead, -0.055)), [0, -0.045, sign('R') * 0.035]); };
++const shoe = ({ good }) => { const a = j(good, 'R', 'ankle'), { ahead } = facingOf(good), on = (u) => { const p = add(a, mul(ahead, u)); return [p[0], 0.006, p[2] + sign('R') * 0.05]; }; return { guide: [], line: [[on(-0.1), on(0.22)]] }; };
++/** The line his back keeps, on it, from his seat to his neck. */
++const back = ({ good }) => { const { hips, neck } = good.joints, up = [0, 0.13, 0]; return { guide: [], line: [[add(neck, up), add(hips, up)]] }; };
++/** Level across both shoulders. */
++const square = ({ good }) => ({ guide: [], line: [[j(good, 'R', 'shoulder'), j(good, 'L', 'shoulder')]] });
++/** The way a joint goes from the start of the rep to where it is now. */
++const way = (d, name) => ({ s, path, share }) => ({ guide: [path.map((p) => j(p, d, name))], line: [[...path.slice(0, Math.max(1, Math.ceil(share * (path.length - 1)))).map((p) => j(p, d, name)), j(s, d, name)]] });
++/** Straight down from the shoulder: where the arm hangs. */
++const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(good, 'L', n)); return { guide: [], line: [[s, w]] }; };
++/** The room that is left between the hand and the shoulder. */
++const gap = ({ s }) => ({ guide: [], line: [[j(s, 'L', 'wrist'), j(s, 'L', 'shoulder')]] });
++
++const HEAD_UP = (up) => ({ round: 90, up });
++/** A press on his back: from high over his feet for the shoulders and elbows, then round to his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. */
++const press = (up) => [
++  { say: 'Shoulder blades back and down', view: HEAD_UP(up), near: fromKnees, at: 0, move: 1.7, hold: 2.6, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
++  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
++  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
++];
++const CURL = { round: 14, up: 4 };
++export const ROUNDS = {
++  'db-bench': press(68),
++  'incline-press': press(50),
++  'bodyweight-squat': [
++    { say: 'Thighs level with the floor', view: { round: 4, up: 2 }, at: 1, move: 2.6, hold: 2.8, spot: (s) => j(s, 'L', 'knee'), mark: thighs, grow: 'hold' },
++    { say: 'Knees over your toes', view: { round: 82, up: 6 }, at: 1, move: 0, hold: 3.6, spot: (s) => j(s, 'R', 'knee'), mark: knees, grow: 'hold' },
++    { say: 'Heels stay on the floor', view: { round: 150, up: 4 }, at: 0, move: 2.6, hold: 1.8, spot: heel, mark: shoe, grow: 'move' },
++  ],
++  row: [
++    { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.neck, [0, 0.1, 0]), mark: back, grow: 'hold' },
++    { say: 'Chest faces the floor', view: { round: -38, up: 9 }, at: 0, move: 0, hold: 3.8, spot: (s) => j(s, 'R', 'shoulder'), mark: square, grow: 'hold' },
++    { say: 'Elbow to your back pocket', view: { round: -38, up: 9 }, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
++  ],
++  curl: [
++    { say: 'Arms hang straight down', view: CURL, at: 0, move: 0, hold: 4, spot: (s) => j(s, 'L', 'elbow'), mark: hangs, grow: 'hold' },
++    { say: 'Only your forearms move', view: CURL, at: 1, move: 3, hold: 1, spot: (s) => j(s, 'L', 'elbow'), mark: way('L', 'wrist'), grow: 'move' },
++    { say: 'Stop near your shoulders', view: CURL, at: 1, move: 0, hold: 3.4, home: 1.8, spot: (s) => j(s, 'L', 'wrist'), mark: gap, grow: 'hold' },
++  ],
++};
++/** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.js). */
++const MOST = { 'db-bench': 1, 'incline-press': 1, 'bodyweight-squat': 1, row: 1, curl: 1 };
++
++const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
++const sameView = (a, b) => a.view.round === b.view.round && a.view.up === b.view.up;
++/** Which steps share a place to look from: the first of them is its name. */
++export const seatOfStep = (ex, n) => ROUNDS[ex].findIndex((s) => sameView(s, ROUNDS[ex][n]));
++
++function beatsOf(ex, rounds, only) {
++  const all = ROUNDS[ex], list = Array.from({ length: rounds }, () => (only ? [MOST[ex]] : all.map((_, n) => n))).flat(), beats = [];
++  let t = 0, k = 0;
++  const push = (sec, b) => { if (sec > 0) beats.push({ from: t, to: t + sec, k0: k, k1: k, step: -1, go: 1, ...b }); t += sec; };
++  list.forEach((n, i) => {
++    const s = all[n], here = seatOfStep(ex, n), next = list[i + 1], sec = s.move + s.hold + (s.home ?? 0);
++    const alone = only && s.at === 1 && !s.home ? (s.move || 2.4) : 0; // on its own it has to get there and back by itself
++    if (alone && !s.move) { push(alone, { k1: s.at, cam: [here, here], step: n, u0: 0, whole: alone + sec }); k = s.at; push(sec, { cam: [here, here], step: n, u0: alone, whole: alone + sec, moved: alone }); } else {
++      push(sec, { k1: s.at, cam: [here, here], step: n, u0: 0, whole: sec, moved: s.move, home: s.home ?? 0 }); k = s.home ? 0 : s.at;
++    }
++    if (alone && k) { push(alone, { k1: 0, cam: [here, here] }); k = 0; }
++    const to = next === undefined ? 'set' : seatOfStep(ex, next);
++    if (to !== here) push(PACE.swing, { cam: [here, to] });
++  });
++  return { beats, sec: t, first: seatOfStep(ex, list[0]) };
++}
++
++/** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean}} o one: only that step */
++export function roundsOf(ex, { room = Infinity, one = false } = {}) {
++  if (!ROUNDS[ex]) return null;
++  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const b = beatsOf(ex, rounds, only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
++  return null;
++}
++
++/**
++ * at(t): t seconds since the first step was lit; before 0 he waits in the set's own view, and just before it the camera goes to the first step's place; after sec he is in the set's own view and does a plain rep.
++ * @returns {{k: number, back: boolean, sec?: number, blades: number, cam: [number|'set', number|'set'], go: number, step: number, u: number, whole: number, share: number, there: number}}
++ *   sec: seconds into a plain rep; blades: 0 loose .. 1 set; go: the camera's way; step: the one that is lit, -1 none; u: seconds it has been, whole: of how many; done: how many steps of this round are behind him;
++ *   share: how far he has moved in it, there: seconds he has been where he waits
++ */
++function clockOf(ex, { beats, sec, first }, { rounds, only }) {
++  const all = ROUNDS[ex], starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
++  const bladesAt = (t) => { if (!starts.length) return 1; const s = starts.filter((x) => x - PACE.swing <= t).at(-1); if (s === undefined) return 1; const u = t - s; return u < 0.5 ? 1 - ease((u + (s ? PACE.swing : 0)) / (s ? PACE.swing : 0.5)) : ease((u - 0.8) / 1.1); };
++  const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0 };
++  const behind = (t) => { const last = beats.filter((x) => x.step >= 0 && x.to <= t).at(-1); return only || !last ? 0 : last.step + 1; };
++  return {
++    ex, sec, rounds, only, steps: all.map((s) => s.say),
++    at(t) {
++      if (t < 0) return { ...still, blades: 1, cam: ['set', first], go: clamp((t + PACE.swing) / PACE.swing) };
++      if (t >= sec) return { ...still, blades: 1, cam: ['set', 'set'], sec: t - sec };
++      const b = beats.find((x) => t < x.to), s = t - b.from;
++      if (b.step < 0) { const u = s / (b.to - b.from); return { ...still, k: mix(b.k0, b.k1, ease(u)), back: b.k1 < b.k0, blades: bladesAt(t), cam: b.cam, go: b.cam[0] === b.cam[1] ? 1 : u, done: behind(t) }; }
++      const u = b.u0 + s, len = b.to - b.from, moves = b.k1 !== b.k0, move = b.moved ?? len, home = b.home ?? 0, gone = home ? ease((s - (len - home)) / home) : 0;
++      const out = moves ? ease(s / (all[b.step].move || len)) : 1, own = all[b.step].blades ? ease((u - 0.8) / 1.1) : out;
++      return { k: moves ? mix(mix(b.k0, b.k1, out), 0, gone) : mix(b.k0, 0, gone), back: (moves && b.k1 < b.k0) || gone > 0, blades: bladesAt(t), cam: b.cam, go: 1, step: b.step, done: only ? 0 : b.step, u, whole: b.whole, share: moves || all[b.step].blades ? own * (1 - gone) : 1 - gone, there: b.u0 ? s : Math.max(0, s - move) };
++    },
++  };
++}
+diff --git a/src/lifter3d/views.js b/src/lifter3d/views.js
+index c59738a8..9d08b176 100644
+--- a/src/lifter3d/views.js
++++ b/src/lifter3d/views.js
+@@ -4,6 +4,7 @@ import * as T from './vendor/three.js';
+ /**
+  * Bring a camera nearer or farther along its own line, and slide it, until these points just fill the picture.
+  * room: what to leave free, as shares of the picture [left, right, bottom, top].
++ * Where the width decides there is height to spare: it is over him, so his feet stay by the line he stands on (strength-set.css).
+  */
+ export function fit(cam, points, aspect, room = [0.05, 0.05, 0.06, 0.06]) {
+   const c = new T.PerspectiveCamera(cam.fov, aspect, 0.05, 40), from = new T.Vector3(...cam.from), to = new T.Vector3(...cam.to), v = new T.Vector3(), side = new T.Vector3(), up = new T.Vector3(), way = new T.Vector3();
+@@ -11,9 +12,9 @@ export function fit(cam, points, aspect, room = [0.05, 0.05, 0.06, 0.06]) {
+   for (let n = 0; n < 24; n++) {
+     c.position.copy(from); c.lookAt(to); c.updateMatrixWorld(); c.updateProjectionMatrix();
+     const b = { x: [9, -9], y: [9, -9] }; for (const p of points) { v.set(...p).project(c); for (const a of ['x', 'y']) { b[a][0] = Math.min(b[a][0], v[a]); b[a][1] = Math.max(b[a][1], v[a]); } }
+-    const k = Math.max((b.x[1] - b.x[0]) / (want.x[1] - want.x[0]), (b.y[1] - b.y[0]) / (want.y[1] - want.y[0])), far = from.distanceTo(to), half = Math.tan((cam.fov * Math.PI) / 360) * far;
++    const across = (b.x[1] - b.x[0]) / (want.x[1] - want.x[0]), tall = (b.y[1] - b.y[0]) / (want.y[1] - want.y[0]), k = Math.max(across, tall), low = across > tall, far = from.distanceTo(to), half = Math.tan((cam.fov * Math.PI) / 360) * far;
+     side.setFromMatrixColumn(c.matrixWorld, 0); up.setFromMatrixColumn(c.matrixWorld, 1); way.subVectors(from, to).normalize();
+-    const dx = ((b.x[0] + b.x[1]) / 2 - (want.x[0] + want.x[1]) / 2) * half * aspect, dy = ((b.y[0] + b.y[1]) / 2 - (want.y[0] + want.y[1]) / 2) * half;
++    const dx = ((b.x[0] + b.x[1]) / 2 - (want.x[0] + want.x[1]) / 2) * half * aspect, dy = (low ? b.y[0] - want.y[0] : (b.y[0] + b.y[1]) / 2 - (want.y[0] + want.y[1]) / 2) * half;
+     for (const p of [from, to]) p.addScaledVector(side, dx * 0.8).addScaledVector(up, dy * 0.8);
+     from.addScaledVector(way, far * (k - 1) * 0.8);
+   }
+diff --git a/src/strength/in3d.js b/src/strength/in3d.js
+index 24999d72..feb9373e 100644
+--- a/src/strength/in3d.js
++++ b/src/strength/in3d.js
+@@ -77,14 +77,14 @@ export function roomIn(w, h, beside = [0, 0]) {
+   return { over, all: 1 + 2 * over, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
+ }
+ /** The picture's edges: its room fades out into the page's own dark. On an upright phone he fills it from side to side, so there it fades only in the room that is left free: a knee or the end of the bench must not go with it. */
+-export const fade = (wide) => ['to right', 'to bottom'].map((way, i) => { const [a, b] = i ? [0, 8] : wide ? [10, 24] : [0, 3]; return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - b}%, transparent ${100 - a}%)`; }).join(', ');
++export const fade = (wide, right = wide) => ['to right', 'to bottom'].map((way, i) => { const side = (w) => (i ? [0, 8] : w ? [10, 24] : [0, 3]), [a, b] = side(wide), [c, d] = side(right); return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - d}%, transparent ${100 - c}%)`; }).join(', ');
+ /** Put the canvas in its place, again only when that place changes. */
+ function place(c, over, all) {
+   const at = `${over.toFixed(4)} ${all.toFixed(4)}`;
+   if (c.dataset.over === at) return;
+   c.dataset.over = at;
+   for (const n of [c, marks]) if (n) Object.assign(n.style, { left: `${-over * 100}%`, width: `${all * 100}%` });
+-  c.style.maskImage = fade(over > 0);
++  c.style.maskImage = fade(over > 0, all - 1 - over > 0.15); // at the page's own edge there is nothing beside him to fade into
+ }
+ /** The page on either side of his place. The other arm is the same picture the other way round, so there the sides change places too. */
+ function besides(host, { left, right }, mirrored) {
+@@ -156,14 +156,33 @@ export function paint(host, want, by, { mirrored = false } = {}) {
+     place(canvas, over, all);
+     shot = { width: Math.round(w * all), height: Math.round(h), room };
+     live.draw(want, { ...shot, by, mirrored });
++    breathe(host, live.at()?.breath, by);
+     return true;
+   } catch (e) {
+     stop(e);
+     return false;
+   }
+ }
++/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
++const FOLLOW = 0.35;
++let air = 1, told = '';
++/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
++function breathe(host, to, by) {
++  if (to == null) return;
++  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
++  const now = air.toFixed(2);
++  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
++}
+ /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
+ export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
++/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.js), if he can be drawn right now and the lift has them. @param {string} ex @param {object} [o] roundsOf */
++export const roundsNow = (ex, o) => (has(ex) ? live.rounds(ex, o) : null);
++/** Where the light of the slow rounds goes (../lifter3d/live.js light()), with every point where it is on the window, px; null while there is none, or no 3D. */
++export function lightNow() {
++  const l = canvas?.isConnected ? live?.light() : null; if (!l) return null;
++  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
++  return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
++}
+ /** Can this lift be drawn right now? */
+ export const has = (ex) => Boolean(live && ids.has(ex));
+ export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
+diff --git a/src/strength/lesson3d.js b/src/strength/lesson3d.js
+index 520ae51a..2a3ae5d4 100644
+--- a/src/strength/lesson3d.js
++++ b/src/strength/lesson3d.js
+@@ -3,7 +3,7 @@
+  * While he is there the camera goes round to each step (../lifter3d/tour.js, handed over by in3d.js, so a page without 3D loads none of it). If he goes in
+  * the middle of it, svg(t) is the flat figure at the same moment of the rep.
+  *
+- *   film3d(ex, o) -> a film with steps: the words of each step, solid(t): what in3d.js paint draws; or null: use film.js
++ *   film3d(ex, o) -> a film with steps: the words of each step it shows, all: of each it could, solid(t): what in3d.js paint draws; or null: use film.js
+  */
+ import { lessonOf } from './in3d.js';
+ import { repSec } from './count.js';
+@@ -23,17 +23,18 @@ export function film3d(ex, { level = 1, hidden = false, room = Infinity, from =
+   if (hidden || level > (same ? 1 : 2)) return null;
+   const left = room - (from ? OVER_SEC : 0);
+   const tour = ask(ex, { room: left - REPS_AFTER_SEC, brief: same ? 0 : left, one: same || level === 2 });
+-  return tour && filmed(ex, tour, from ? OVER_SEC : 0);
++  const all = tour && ask(ex, {})?.steps; // a short rest shows the one that matters most; the list beside him has them all
++  return tour && filmed(ex, tour, from ? OVER_SEC : 0, all ?? tour.steps);
+ }
+ 
+-function filmed(ex, tour, over) {
++function filmed(ex, tour, over, all) {
+   const move = moveFor(ex), sec = over + tour.sec;
+   const at = (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : tour.at(Math.max(0, t - over)).k);
+   return {
+-    ex, sec, rep: repSec(ex), steps: tour.steps, at,
++    ex, sec, rep: repSec(ex), steps: tour.steps, all, at,
+     ...(over && { over: (t) => t < over }),
+     step: (t) => (t < over || t >= sec ? -1 : tour.at(t - over).step),
+-    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over),
++    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over, all),
+     solid: (t) => { if (t >= sec) return { sec: t - sec }; const m = tour.at(Math.max(0, t - over)); return { k: m.k, back: m.back, look: m }; },
+     svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
+   };
+diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
+index 64d7b124..daf19aca 100644
+--- a/src/strength/live-ui.js
++++ b/src/strength/live-ui.js
+@@ -236,11 +236,14 @@ function named(name) {
+ const NAME_LETTERS = 15;
+ /** Long for one line there: a size smaller (strength-set.css). */
+ const isLong = (name) => String(name.length > NAME_LETTERS);
++/** How many letters it has, without its note: on a laptop's rest it gets as large as they allow (lift-rest.css). */
++const letters = (host, name) => host.setAttribute?.('style', `--n: ${name.replace(/ \(.*/, '').length}`);
+ 
+ /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
+ export function drawName(host, name) {
+   show(host, name, () => named(name));
+   host.dataset.long = isLong(name);
++  letters(host, name);
+ }
+ 
+ /** A lift's short name (buddy-words.js shortName), on one line. */
+@@ -248,6 +251,7 @@ function nameKid(tag, className, step) {
+   const name = shortName(step);
+   const kid = el(tag, className, ...named(name));
+   kid.dataset.long = isLong(name);
++  letters(kid, name);
+   return kid;
+ }
+ 
+@@ -273,14 +277,16 @@ export function drawTank(host, step) {
+   })]);
+ }
+ 
+-/** The rest left, as a line that gets shorter. */
+-export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
++/** The rest left, as a line that gets shorter. part: seconds at its end that are for the technique (rounds-film.js): a tint of their own, lit once they have begun (lift-rest.css). */
++export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
+ 
+-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
+-export function drawSteps(host, says, on = -1) {
++/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
++export function drawSteps(host, says, on = -1, list = false, done = 0) {
+   host.hidden = !says.length;
++  host.dataset.list = String(list);
++  host.dataset.wait = 'false';
+   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+-  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
++  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
+ }
+ 
+ /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
+@@ -321,13 +327,13 @@ function handled(pic, step, kit, from) {
+   return pic;
+ }
+ 
+-/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. How to hold it is the foot line's (restFoot). */
+-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '' }) {
++/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
++export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
+   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
+   const change = liftChange(from, step);
+   const gear = gearStep(from, step, kit);
+   const { reps, load, tempo } = targetParts(step);
+-  show(words, `${over}|${last}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
++  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+     const none = step.load === 'body';
+     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
+     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
+@@ -335,7 +341,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
+       ...was,
+       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
+       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+-      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
++      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+     ];
+   });
+ }
+@@ -363,12 +369,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
+ /**
+  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
+  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
+- *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
++ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string, list?: boolean}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
+  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
+- *   the guideline the figure has come to; more: the lift's step that says how far to go, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout
+- * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
++ *   the guideline the figure has come to; more: the lift's step that says how far to go, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
++ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean, aside?: string}} aside: where the list doesn't fit (a phone on its side), the line that stands there in its place; hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+  */
+-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', more = [], gate = false, question = '', setup = [], down = '' }) {
++export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', more = [], gate = false, question = '', setup = [], down = '', list = false }) {
+   const c = named ? 'coach, ' : '';
+   if (down) return { say: down.replace(/\.$/, ''), hint: '' };
+   if (wait) return { say: wait, hint: '' };
+@@ -378,11 +384,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
+   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
+   if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
+   if (back) return { say: back, hint: '' };
+-  if (step) return { say: step, hint: '', cue: true };
++  if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
+   if (soon && !gate) return { say: '', hint: '' };
+   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+-  const turns = [...setup, ...more];
+-  if (turns.length) return { say: turns[Math.floor(ms / TURN_MS) % turns.length], hint: '' };
++  const turns = [...setup, ...(list ? [] : more)], now = turns[Math.floor(ms / TURN_MS) % turns.length] ?? '';
++  if (list) return { say: '', hint: '', list: true, aside: now };
++  if (now) return { say: now, hint: '' };
+   if (theirs) return theirs;
+   if (answer) return { say: answer, hint: '' };
+   return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+@@ -426,8 +433,11 @@ export function drawWorks(host, ex) {
+   });
+ }
+ 
+-/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
+-export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
++/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color; aside: a line only a phone on its side shows, where the list of steps has no room (strength-wide.css) */
++export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }) {
++  host.dataset.aside = String(Boolean(aside));
++  host.setAttribute('aria-hidden', String(Boolean(aside)));
++  if (aside) say = aside;
+   host.hidden = !say && !hint;
+   host.dataset.cue = String(cue);
+   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
+diff --git a/src/strength/main.js b/src/strength/main.js
+index 99d17c3b..4ee55b61 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -29,8 +29,11 @@ import { prepare as prepare3d, has as in3d } from './in3d.js';
+ import { Lessons } from './lesson/live.js';
+ import { speechMs } from '../director.js';
+ import { film3d } from './lesson3d.js';
++import { filmRounds } from './rounds-film.js';
++import { restWire } from './rest-wire.js';
++import { lightNow } from './in3d.js';
+ import { handsFree, canSay, LIST_MS } from './hands-free.js';
+-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
++import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, farStep, cueFor, stillsOf, figureNow } from './teach.js';
+ import { moveFor } from './technique.js';
+ import { holdLine } from './hold-line.js';
+ import { summarize, sessionLifts, plannedLifts } from './summary.js';
+@@ -777,6 +780,7 @@ const litNow = (ex) => { const k = run.film.film.step(run.film.t); return run.fi
+ 
+ /** The film moves on by so many seconds. It waits at a guideline while something else is said, and stands still first for what would leave its last rep unfinished at the end of the rest. */
+ function filmOn(sec) {
++  if (run.film.film.rounds) return roundsOn(sec);
+   if (run.film.held) return;
+   const { line } = run.film;
+   const held = Math.min(line?.wait ?? 0, sec);
+@@ -784,6 +788,28 @@ function filmOn(sec) {
+   run.film.t = run.lessons.move(run.film, sec - held);
+ }
+ 
++/** Seconds of the rest left before the next set comes on, to the millisecond. A clock they stopped stands still. */
++const leftNow = ({ session: s } = run) => s.toGo(s.asked ? s.stillFrom : Date.now());
++/**
++ * The slow rounds go by what is left of the rest, so they end when it does (rounds-film.js): more rest, and they wait for it. Before the first lift, and once they
++ * are over while the clock stands and waits for a word, there is nothing to go by but their own time.
++ */
++function roundsOn(sec) {
++  const { film, t } = run.film, by = run.session.phase === 'rest' ? film.tOf(leftNow()) : t + sec;
++  run.film.t = t >= film.sec && by >= film.sec - 1 ? t + sec : by;
++  run.lessons.move({ film, t }, run.film.t - t); // seen to its end: it counts as a lesson
++}
++/** Does the sheet have the rest in its one layout now (lift-rest.css): the clock counts to the end in its own place, and nothing comes or goes? */
++const oneLayout = () => globalThis.getComputedStyle?.($('live')).getPropertyValue?.('--one-layout').trim() === '1';
++let wire = null;
++/** The light from the bar to the joint, after the figure is drawn: only where the sheet has a place for it. */
++function drawWireNow(v, seen) {
++  const { film, t } = run?.film ?? {}; wire ??= restWire($('wire'));
++  if (!film?.rounds || !seen || $('live').dataset.wired !== 'true') return wire.clear();
++  const rest = v.phase === 'rest', left = rest ? leftNow() + run.session.leadSec : 0, all = run.session.restSec;
++  wire.draw({ moment: film.moment(t), tec: rest ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
++}
++
+ /** The lift this rest walks away from: over for today, in a rest where things can move. */
+ const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
+ 
+@@ -796,10 +822,10 @@ function filmNow(lift, before, v, now) {
+   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
+   if (run.film?.key !== key) {
+     const room = v.phase === 'rest' ? v.toGoSec - (run.down ? downMs(run.down.ex) / 1000 : 0) : Infinity;
+-    const from = before ? leaving(v) : null;
++    const from = before && !oneLayout() ? leaving(v) : null; // in the one layout what is next is there from the first second
+     const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
+     // where he is drawn in 3D the camera goes round to the technique, right and wrong on one picture; any other lift has its lesson on the flat figure
+-    const solid = standsStill() ? null : film3d(lift.ex, run.look ? {} : { level, hidden, room, from, same: !before });
++    const solid = standsStill() ? null : (run.look ? null : filmRounds(lift.ex, { level, hidden, room: v.phase === 'rest' ? room : undefined, same: !before })) ?? film3d(lift.ex, run.look ? {} : { level, hidden, room, from, same: !before });
+     run.film = { key, t: 0, hidden, film: solid ?? run.lessons.film({ ex: lift.ex, look: Boolean(run.look), before: Boolean(before), hidden, room, from, down }) ?? (run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from, down })) };
+   }
+   const { film, t } = run.film;
+@@ -807,7 +833,7 @@ function filmNow(lift, before, v, now) {
+   run.film.now = now;
+   if (run.lessons.need(run.film)) run.session.hold(now, run.lessons.need(run.film)); // no set begins over a lesson
+   if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
+-  if (v.phase === 'rest' && film && !run.film.line && t >= film.sec) run.film.line = countdown(film, lift.reps, v.toGoSec);
++  if (v.phase === 'rest' && film && !film.rounds && !run.film.line && t >= film.sec) run.film.line = countdown(film, lift.reps, v.toGoSec);
+   if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
+   return run.film?.film ?? null;
+ }
+@@ -869,13 +895,19 @@ function draw() {
+   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
+   if (run.lit?.key !== run.film?.key) run.lit = { key: run.film?.key, k: -1 };
+   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
++  const single = oneLayout();
++  const beside = v.phase === 'rest' && Boolean(before || film?.steps?.length) || Boolean(single && setUp && film?.rounds); // the rest of a lift still being learnt, first set or not: what to do stands left of who shows it, all rest long (strength-wide.css)
++  const list = beside && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
+   $('steps').dataset.tone = one?.tone ?? '';
+   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
+   let lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
+-  if (setUp && film && !run.look && !one) { // nothing hurries them here: no line leaves before the next is there, and how far to go, which nobody says aloud, stays
++  if (setUp && film && !film.rounds && !run.look && !one) { // nothing hurries them here: no line leaves before the next is there, and how far to go, which nobody says aloud, stays
+     if (lit >= 0) run.lit.k = lit; else lit = lesson ? run.lit.k : farStep(lift.ex, steps);
+   }
+-  drawSteps($('steps'), steps, lit);
++  $('live').dataset.beside = String(beside);
++  const slow = film?.rounds && !run.look ? film.moment(run.film.t) : null;
++  $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0));
++  if (!list.length || setUp) drawSteps($('steps'), list.length ? list : steps, list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit, Boolean(list.length), slow?.done ?? 0); // the list waits for what the foot line has to say (footNow)
+   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
+   $('shown').textContent = counted ? `Rep ${counted}` : '';
+   $('shown').hidden = !counted;
+@@ -900,7 +932,7 @@ function draw() {
+       showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, svg: putDown(ex, sec).svg, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
+     } else if (id && film) {
+       const was = v.step; // the lift this rest walks away from
+-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
++      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
+     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
+       const now = run?.count?.view(at);
+       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+@@ -922,6 +954,7 @@ function draw() {
+     $('note').textContent = run.watch ? START_NOTE : '';
+     for (const id of ['tank', 'rest', 'ask', 'rest-ctl']) $(id).hidden = true;
+     $('done').hidden = false;
++    wired(slow, false);
+     figure(v.step.ex);
+     return;
+   }
+@@ -934,7 +967,7 @@ function draw() {
+     for (const id of ['progress', 'left']) $(id).textContent = '';
+     return;
+   }
+-  if (v.phase === 'done') return;
++  if (v.phase === 'done') return void wired(null, false);
+   const vm = liveView(v);
+   if (run.demo || v.phase === 'checkin') {
+     $('left').textContent = vm.left;
+@@ -955,7 +988,7 @@ function draw() {
+   if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0));
+   else $('label').textContent = vm.label ?? '';
+   drawName($('exercise'), isSet ? vm.exercise : '');
+-  const into = v.phase === 'rest' && $('live').dataset.soon === 'true' && counting() && !v.next.own && !question ? aboutToCount(v.next, v.restLeftSec) : null; // the last seconds run on into the count: its place is there, empty
++  const into = v.phase === 'rest' && !single && $('live').dataset.soon === 'true' && counting() && !v.next.own && !question ? aboutToCount(v.next, v.restLeftSec) : null; // the last seconds run on into the count: its place is there, empty
+   $('live').dataset.into = String(Boolean(into));
+   drawTarget($('target'), $('plates'), isSet ? v.step : into ? v.next : null, run.kit, into ? countCell(into, v.next) : countCell(c, v.step));
+   drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
+@@ -979,17 +1012,21 @@ function draw() {
+     $('live').dataset.held = String(Boolean(held));
+     $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
+     if (held) $('label').textContent = ''; // the word in the clock's place says it
+-    drawRest($('rest-line'), v);
++    drawRest($('next'), v); // its name comes up as the rest runs out (lift-rest.css)
++    drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
++    $('rest-line').dataset.lit = String(Boolean(slow && run.film.t >= 0));
+     $('why-rest').textContent = ask ? '' : vm.why;
+-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
++    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
+     $('wait').textContent = b ? waitLine(b) : '';
+     $('wait').hidden = !$('wait').textContent;
+     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
+     $('talk').hidden = !said;
+     $('talk-said').textContent = said;
+     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
+-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? ''), more: before && !lesson && !run.look && b?.gate && b.waiting ? [steps[farStep(lift.ex, steps)] ?? ''].filter(Boolean) : [] });
+-    says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
++    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: beside, step: one?.text ?? (at < 0 ? '' : steps[at] ?? ''), more: before && !lesson && !run.look && b?.gate && b.waiting ? [steps[farStep(lift.ex, steps)] ?? ''].filter(Boolean) : [] });
++    says.tone = one && [says.say, says.aside].includes(one.text) ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
++    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), true, slow?.done ?? 0);
++    $('steps').dataset.wait = String(!says.list || Boolean(into)); // upright they share the foot line's place, and what presses goes first
+     if (into) drawCount(into, false, { say: says.say || says.hint });
+     drawFoot($('foot'), into ? { say: '', hint: '' } : says);
+     asks = Boolean(says.asks);
+@@ -1037,6 +1074,14 @@ function draw() {
+     }
+   } else drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
+   $('answered').textContent = loads.length || offer || question ? '' : vm.answered ?? '';
++  wired(slow, Boolean(question) || [$('ask'), $('load-pick')].some((n) => !n.hidden));
++}
++/** Is the light on (rest-wire.js)? What they are asked, and what they opened, stands in the steps' place, and the light goes with them. */
++function wired(slow, asked) {
++  const busy = asked || optionsAt !== null || !$('can-say').hidden;
++  $('live').dataset.busy = String(busy);
++  $('live').dataset.wired = String(Boolean(slow) && !busy && oneLayout());
++  if ($('live').dataset.wired !== 'true') wire?.clear();
+ }
+ 
+ /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
+@@ -1045,7 +1090,7 @@ const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
+ /** They stopped a press halfway, and it is still being said how the weights come down. */
+ const comingDown = (now) => Boolean(run.down) && now - run.down.at < DOWN_MS;
+ 
+-function footNow(v, { b, ask, said, now, step, more }) {
++function footNow(v, { b, ask, said, now, step, list, more }) {
+   if (said !== run.said?.text) run.said = { text: said, at: now };
+   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
+   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
+@@ -1054,7 +1099,7 @@ function footNow(v, { b, ask, said, now, step, more }) {
+     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, more, gate: Boolean(b?.gate),
+     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
+     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
+-    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
++    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
+   });
+ }
+ /** How long the question about a guessed weight has a rest to itself, ms. */
+diff --git a/src/strength/moves/band-pull-apart.js b/src/strength/moves/band-pull-apart.js
+index fa13a51a..8d038d16 100644
+--- a/src/strength/moves/band-pull-apart.js
++++ b/src/strength/moves/band-pull-apart.js
+@@ -54,7 +54,7 @@ export default {
+   setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width. Arms almost straight, elbows soft.',
+   depth: 'arms out in a T, the band touching your chest',
+   up: 'until the band comes to your chest, arms almost straight, elbows soft; squeeze your back.',
+-  down: 'let your arms come back in front, slowly, the band still a little tight.',
++  down: 'let your arms come back in front, slowly, the band still a little tight. Stand tall, ribs down.',
+   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
+   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
+   tooHeavy: 'the shoulders shrug or the elbows bend more than a little: hands wider on the tube.',
+diff --git a/src/strength/moves/close-press.js b/src/strength/moves/close-press.js
+index 98f787b0..4f5799fb 100644
+--- a/src/strength/moves/close-press.js
++++ b/src/strength/moves/close-press.js
+@@ -56,7 +56,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s to your lower chest, elbows close to your ribs.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
+       extra: lime(triceps),
+diff --git a/src/strength/moves/curl.js b/src/strength/moves/curl.js
+index 209d6cd2..0c3bab30 100644
+--- a/src/strength/moves/curl.js
++++ b/src/strength/moves/curl.js
+@@ -28,7 +28,7 @@ export default {
+   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
+   setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
+   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
+-  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
++  up: 'curl both arms until the dumbbells are near your shoulders. Elbows at your sides, wrists straight, body still.',
+   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
+   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
+   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
+diff --git a/src/strength/moves/db-hip-thrust.js b/src/strength/moves/db-hip-thrust.js
+index f73ead9e..569cb984 100644
+--- a/src/strength/moves/db-hip-thrust.js
++++ b/src/strength/moves/db-hip-thrust.js
+@@ -50,7 +50,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Hands on the plates at each end, not the dials.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',
+diff --git a/src/strength/moves/ez-floor-press.js b/src/strength/moves/ez-floor-press.js
+index 3cd82a44..8ef19447 100644
+--- a/src/strength/moves/ez-floor-press.js
++++ b/src/strength/moves/ez-floor-press.js
+@@ -55,7 +55,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
++      say: 'Arms straight, bar over your shoulders, feet flat. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [94, 44] }, { word: 'Feet\nflat', part: 'foot', at: [6, 106] }],
+       behind: () => grip(),
+       arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],
+diff --git a/src/strength/moves/ez-hip-thrust.js b/src/strength/moves/ez-hip-thrust.js
+index 3866e2fe..6778ee00 100644
+--- a/src/strength/moves/ez-hip-thrust.js
++++ b/src/strength/moves/ez-hip-thrust.js
+@@ -89,7 +89,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'After dumbbell hip thrusts feel easy. Rest the bar\'s middle on a thick hip pad.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Shins upright, chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, bar onto your thighs, then to the floor beside you.',
+diff --git a/src/strength/moves/ez-row.js b/src/strength/moves/ez-row.js
+index b7c99b47..648e69c3 100644
+--- a/src/strength/moves/ez-row.js
++++ b/src/strength/moves/ez-row.js
+@@ -31,7 +31,7 @@ export default {
+   setup: 'Later lift: chest-supported row first. Load on the floor. Clips on. Outer bends, palms down. Bend your knees to lift it.',
+   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
+   up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
+-  down: 'arms get long again, bar at the knees, back still flat.',
++  down: 'arms get long again, bar close, at the knees, back still flat.',
+   finish: 'At the bench end, bend your knees and set the bar on the pad. Plates off on the floor. Back tired? Do the chest-supported row.',
+   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, or one pair lighter', parts: ['hips'] },
+   tooHeavy: 'the torso swings up to lift it: take off the 5s, 40 lb total.',
+diff --git a/src/strength/moves/face-pull.js b/src/strength/moves/face-pull.js
+index 46f953e9..54bdf38f 100644
+--- a/src/strength/moves/face-pull.js
++++ b/src/strength/moves/face-pull.js
+@@ -35,7 +35,7 @@ export default {
+   setup: 'Needs a door anchor strap (not in your kit yet). For now: band round a sturdy post about face height, never a door handle.',
+   depth: 'hands beside your ears, above your elbows',
+   up: 'pull toward your face and apart; turn your thumbs back as you pull. Hands end beside your ears, above your elbows.',
+-  down: 'let your arms go straight toward the post, slowly, band still a little tight.',
++  down: 'let your arms go straight toward the post, slowly, standing tall, no arching back, band still a little tight.',
+   // r7: one claim: with no anchor the plan swaps in the rear-delt fly (library alt), so the card says the same
+   finish: 'After the last rep, step toward the post until the band goes slack, then lift it off. No post? Do the rear-delt fly.',
+   mistake: { fault: 'Elbows drop into a row', fix: 'elbows high, hands up by your ears', parts: ['elbow'] },
+diff --git a/src/strength/moves/floor-press.js b/src/strength/moves/floor-press.js
+index 2ea8a35e..d7d8579d 100644
+--- a/src/strength/moves/floor-press.js
++++ b/src/strength/moves/floor-press.js
+@@ -60,7 +60,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s, elbows about 45° from your body.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
+       arrows: [{ a: [152, 100], b: [152, 146], label: 'down\n2 s', at: [160, 116] }],
+     },
+diff --git a/src/strength/moves/goblet-squat.js b/src/strength/moves/goblet-squat.js
+index 52b7b932..b4432e08 100644
+--- a/src/strength/moves/goblet-squat.js
++++ b/src/strength/moves/goblet-squat.js
+@@ -49,7 +49,7 @@ export default {
+       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
+       frames: [
+         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
+-        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
++        { pose: start, say: 'Squat down to pick it up by the handle, stand tall. Big breath, brace', behind: () => ghostPose(floorPick) },
+       ],
+     },
+     start: {
+diff --git a/src/strength/moves/ohp.js b/src/strength/moves/ohp.js
+index 6bc59167..5e83663c 100644
+--- a/src/strength/moves/ohp.js
++++ b/src/strength/moves/ohp.js
+@@ -35,7 +35,7 @@ export default {
+   depth: 'arms straight, the dumbbells over your shoulders',
+   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
+   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
+-  finish: 'Lower the dumbbells to your shoulders, then down to your sides. Never drop them from overhead.',
++  finish: 'Lower the dumbbells to your shoulders, then to your sides, knees soft. Never drop them from overhead.',
+   mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
+   supports: [],
+   sources: [],
+diff --git a/src/strength/moves/rear-delt-fly.js b/src/strength/moves/rear-delt-fly.js
+index 4982fcb3..a9fd8c04 100644
+--- a/src/strength/moves/rear-delt-fly.js
++++ b/src/strength/moves/rear-delt-fly.js
+@@ -51,7 +51,7 @@ export default {
+   muscles: ['rear-delts'],
+   tempo: { down: 2, up: 1 },
+   // r7: name the dumbbell (riders didn't know which)
+-  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down; lift one, then the other.',
++  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down, head clear; lift one, then the other.',
+   depth: 'arms out wide, hands about level with your back',
+   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
+   down: 'lower slowly until the dumbbells hang under your shoulders again.',
+diff --git a/src/strength/moves/row.js b/src/strength/moves/row.js
+index 16c09537..e71b76d9 100644
+--- a/src/strength/moves/row.js
++++ b/src/strength/moves/row.js
+@@ -55,7 +55,7 @@ export default {
+   bench: 'Bench flat.',
+   sides: ['right arm', 'left arm'],
+   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
+-  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs',
++  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs, shoulder away from your ear',
+   up: 'pull your elbow to your back pocket, close to your side; the dumbbell ends beside your lowest ribs.',
+   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
+   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
+diff --git a/src/strength/moves/split-squat.js b/src/strength/moves/split-squat.js
+index c6ef310a..f6bc62ff 100644
+--- a/src/strength/moves/split-squat.js
++++ b/src/strength/moves/split-squat.js
+@@ -49,9 +49,9 @@ export default {
+   muscles: ['quads', 'glutes'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Right foot stays back, heel up, a dumbbell hanging at each side. Feet hip-width, like two tracks.',
+-  depth: 'back knee just above the floor',
++  depth: 'back knee just above the floor. Front knee can go forward, heel down',
+   up: 'push the floor away through the front heel. Your feet stay where they are.',
+-  perSide: 'Right foot back for all reps, then switch: left foot back.',
++  perSide: 'Right foot back for all reps, then switch: left foot back. Then feet together, knees bent, back flat: dumbbells down.',
+   finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together.',
+   tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
+   mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
+diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
+new file mode 100644
+index 00000000..b8c504ff
+--- /dev/null
++++ b/src/strength/rest-wire.js
+@@ -0,0 +1,84 @@
++/**
++ * The light that ties a rest together (Eric, Dec 26: "a hard connection"): out of the lit end of the clock's bar, down the left side, under the step's words, to the
++ * very joint they name, where it opens into the line or angle to keep. One light at a time; between two steps there is none. It knows where the parts of the
++ * page are by asking them, and where the joints are from the 3D lifter (in3d.js lightNow); with the flat figure it ends under the words.
++ *
++ *   restWire(canvas) -> { draw({ moment, tec, now }), clear() }
++ *     moment: rounds-film.js moment(t), null for the quiet part of a rest; tec, now: where on the bar the technique begins and where the rest is, 0..1; tec null: no bar (before the first lift)
++ */
++import { route, drawRail, drawWire, drawLanding, glow } from '../wire.js';
++
++const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
++/** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
++export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
++/** Where the page's parts are asked for again, ms: a window that is dragged, a question that came. */
++const LOOK_MS = 400;
++
++/** "rgb(255, 79, 190)" or "#ff4fbe" as numbers. */
++export const rgbOf = (c) => { const h = /^#(\w{6})$/.exec(c.trim()); return h ? [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)) : (c.match(/[\d.]+/g) ?? [255, 255, 255]).slice(0, 3).map(Number); };
++
++/**
++ * The way for a step: from the bar's lit end, down, along the left, under the words, to the spot; no spot: it ends under the words.
++ * @param {{bar: {x: number, y: number}|null, left: number, gutter: number, base: number, end: number, spot: number[]|null, unit: number}} o unit: px of one px of the 864 by 491 drawing
++ */
++export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
++  const from = bar ? [[bar.x, bar.y], [bar.x, gutter], [left, gutter], [left, base]] : [[left, base]];
++  if (!spot) return route([...from, [end, base]], 8 * unit);
++  const bend = Math.min(Math.max(end + 14 * unit, spot[0] - Math.abs(spot[1] - base) * 0.8), spot[0] - 10 * unit);
++  return route([...from, [end, base], [Math.max(bend, end + 1), base], spot], 8 * unit);
++}
++
++export function restWire(canvas) {
++  const live = canvas.parentNode, x = canvas.getContext?.('2d'), $ = (id) => document.getElementById(id);
++  let page = null, looked = 0, was = '', color = [255, 255, 255], quiet = color, ink = color, night = color, lit = -1;
++  /** Where the parts of the page are, px from the canvas's own corner. */
++  const look = (now) => {
++    if (page && now - looked < LOOK_MS) return page;
++    looked = now;
++    const box = canvas.getBoundingClientRect(); if (box.width < 2) return (page = null);
++    const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top }; };
++    const steps = [...$('steps').children].map((li) => { const words = document.createRange(); words.selectNodeContents(li); return { ...rect(li), r: rect(words).r }; }), unit = box.width / live.offsetWidth || 1, css = getComputedStyle(live);
++    [color, quiet, ink, night] = ['--wire', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
++    return (page = { box, steps, unit, bar: rect($('rest-line')) });
++  };
++  const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
++
++  function draw({ moment = null, tec = null, now = 0, light = null }) {
++    const p = x && look(performance.now()); if (!p || !p.steps.length) return clear();
++    const { box, steps, unit, bar } = p, dots = Math.min(globalThis.devicePixelRatio || 1, 1.5), [W, H] = [box.width, box.height], step = moment && moment.step >= 0 ? moment.step : -1;
++    if (step !== lit) { lit = step; looked = 0; }
++    const left = steps[0].l - 9 * unit, gutter = steps[0].t - 24 * unit, y = (bar.t + bar.b) / 2, xOf = (u) => bar.l + (bar.r - bar.l) * u, base = (n) => steps[n].b + 3 * unit;
++    const key = step < 0 ? `asleep|${[W, H, left, gutter, base(steps.length - 1), tec === null ? '' : Math.round(xOf(Math.max(tec, now)))].join()}` : ''; if (key && key === was) return;
++    was = key || 'lit';
++    if (canvas.width !== Math.round(W * dots) || canvas.height !== Math.round(H * dots)) { canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots); }
++    x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);
++    const from = tec === null ? null : { x: xOf(Math.max(tec, now)), y }, ends = steps.map((_, n) => base(n));
++    // asleep: the way it can go, from the bar along the three steps
++    const rail = route([...(from ? [[from.x, y + 2 * unit], [from.x, gutter], [left, gutter]] : [[left, steps[0].t]]), [left, ends.at(-1)]], 8 * unit);
++    drawRail(x, rail, { color: quiet, power: step < 0 ? 0.5 : 0.6, width: 2.7 * unit });
++    x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
++    x.globalAlpha = 1;
++    if (step < 0 || !steps[step]) return;
++    const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
++    const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
++    const shine = { color, power, width: 2.3 * unit };
++    if (light && land > 0.01) draws(light, { on, unit, power, land, o: ease((u - TIMES.draw) / 0.9) * (light.grow === 'hold' ? ease((there - 0.05) / 0.7) : 1), shine });
++    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: 1 - ease((u - 0.95) / 0.4) });
++    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit });
++  }
++  /** What the light draws once it is there. */
++  function draws({ guide, line, fan, label }, { on, unit, power, land, o, shine }) {
++    x.save(); x.lineCap = x.lineJoin = 'round'; const [r, g, b] = color;
++    x.globalAlpha = land * power * 0.75; x.strokeStyle = `rgb(${color.map((c) => c + (255 - c) * 0.42)})`; x.lineWidth = 2.2 * unit; x.setLineDash([1.4 * unit, 6 * unit]);
++    for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
++    x.setLineDash([]); x.globalAlpha = 1;
++    if (o > 0.01) {
++      if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
++      for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawWire(x, w, { ...shine, width: 3.2 * unit, to: w.length * o }); }
++      if (line.length && o > 0.6 && !fan) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
++      if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
++    }
++    x.restore();
++  }
++  return { draw, clear };
++}
+diff --git a/src/strength/rounds-film.js b/src/strength/rounds-film.js
+new file mode 100644
+index 00000000..2d72b81b
+--- /dev/null
++++ b/src/strength/rounds-film.js
+@@ -0,0 +1,47 @@
++/**
++ * The last part of a rest as a film (film.js), for the lifts the lifter can do step by step (../lifter3d/rounds.js): two slow rounds of the three steps, then one
++ * plain rep. Unlike a film that plays from the rest's first second, this one is told how much of the rest is left, so it ends when the rest does: more rest, and it
++ * waits longer; the clock stands still, and so does he. Before it begins he stands quietly in the set's own view.
++ *
++ *   filmRounds(ex, o) -> a film with rounds: true, or null: the lift, or the rest, has none
++ *   film.at(t), step(t), solid(t), svg(t)   as every film; t is 0 when the first step lights up, less before it
++ *   film.tOf(left)      where it is with this much rest left, seconds
++ *   film.part           seconds at the end of the rest that are the technique's
++ * With no 3D the flat films stay: they have the lessons that are spoken. If he goes in the middle of a rest, the flat figure does the same steps.
++ */
++import { roundsNow } from './in3d.js';
++import { moveFor } from './technique.js';
++import { cardSvg, repBox, repPhase } from './card.js';
++import { repSec } from './count.js';
++
++/** With no rest to end with (before the first lift, or a rest that waits for their word) he does a plain rep, stands this long, and does another, seconds: longer than a rest that goes on by itself has left. */
++export const STANDS = 8.5;
++/** The rounds are over when the rest has this left, seconds: from here on it may stand still and wait for their "ready" (buddy.js HOLD_SEC). A plain rep fits in it. */
++export const ENDS = 12.5;
++/** The least there is before them, seconds: he has just put something down. */
++export const FIRST = 2;
++
++/** @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, same?: boolean}} [o] level: how much is still taught (teach.js); room: seconds of rest; same: a rest between two sets of one lift */
++export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, same = false } = {}, ask = roundsNow) {
++  if (hidden || level > (same ? 1 : 2)) return null;
++  const free = Number.isFinite(room), clock = ask(ex, { room: room - (free ? ENDS + FIRST : 0), one: same });
++  return clock && filmed(ex, clock, free ? clock.sec + ENDS : 0);
++}
++
++function filmed(ex, clock, part) {
++  const move = moveFor(ex), rep = repSec(ex), { sec } = clock;
++  /** Seconds into a plain rep, or null where he stands ready: the first one a moment after the camera has come, the next ones only while nobody says go. */
++  const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep ? s : null; };
++  const at = (t) => { const s = plain(t); return s === null ? clock.at(Math.min(t, sec)).k : repPhase(move.tempo, s, move.starts); };
++  return {
++    ex, sec, rep, rounds: true, steps: clock.steps, all: clock.steps, at,
++    /** Seconds of the rest, counted from its end, that are for the technique. */
++    part,
++    tOf: (left) => sec + ENDS - left,
++    step: (t) => (t < 0 || t >= sec ? -1 : clock.at(t).step),
++    moment: (t) => clock.at(t),
++    without: () => filmed(ex, { ...clock, sec: 0, at: () => clock.at(sec) }, 0),
++    solid: (t) => { const m = clock.at(t), s = plain(t); return s === null ? { k: m.k, back: m.back, round: m } : { sec: s, round: m }; },
++    svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: Math.max(0, t), phase: at, box: repBox(move) }),
++  };
++}
+diff --git a/src/strength/teach.js b/src/strength/teach.js
+index 371f90a9..db7b3666 100644
+--- a/src/strength/teach.js
++++ b/src/strength/teach.js
+@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
+ import { teachingFor } from './teaching/index.js';
+ import { figureAt } from './count.js';
+ import { EXERCISES } from './library.js';
++import { isSetup } from './card.js';
+ import { moveFor } from './technique.js';
+ 
+ const DAY_MS = 86400000;
+@@ -54,6 +55,21 @@ export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
+ /** Which of these steps says how far the rep goes, the one the coach doesn't say while they set up: it stays up once the lesson has played and the lift waits for them. The first, where none does; -1: no steps. */
+ export const farStep = (ex, steps) => (steps.length ? Math.max(0, steps.indexOf(taughtIn(ex).find((s) => s.at === 'far')?.say)) : -1);
+ 
++/**
++ * The three short steps as a list to read before a lift, all of them at once. Where the camera has a lesson of its own (../lifter3d/tour.js) its
++ * steps are the ones shown on him, so they are on the list in its words; it has two at most, and the third is the one that matters most of those
++ * it leaves out, the breath only when nothing else is left. Set up first, the rest after.
++ * @param {string} ex @param {string[]|null} [shown] every step the camera's lesson can show @returns {string[]}
++ */
++export function threeOf(ex, shown = null) {
++  if (!shown) return stepsOf(ex);
++  const t = teachingFor(ex);
++  const left = (t?.taught ?? []).filter((s) => !shown.includes(s.say));
++  const third = left.find((s) => s.say === t.first.say) ?? left.find((s) => s.role !== 'breath') ?? left[0];
++  if (!third || shown.length >= 3) return shown.slice(0, 3);
++  return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
++}
++
+ /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
+ function daysOf(ex, sessions) {
+   const days = new Map();
+diff --git a/src/strength/teaching/arms.js b/src/strength/teaching/arms.js
+index 488a015d..81e46303 100644
+--- a/src/strength/teaching/arms.js
++++ b/src/strength/teaching/arms.js
+@@ -108,7 +108,7 @@ export const lifts = {
+     },
+     also: { at: 'setup', say: 'Press up past your face', src: ['common'] },
+     first: 'avoid',
+-    more: 'If your back arches off the pad, go lighter or lower it less.',
++    more: 'Keep the dumbbell behind your head, clear of your neck. If your back arches off the pad, go lighter or lower it less.',
+     moreSrc: ['hk-triceps', 'common'],
+     differ: 'ACE stops at about a right angle at the elbow; Wong lowers until the weight nearly touches the base of the head. We stop at the right angle, which keeps it clear of the neck.',
+   },
+diff --git a/src/strength/teaching/hinges.js b/src/strength/teaching/hinges.js
+index a02b8f77..daa85121 100644
+--- a/src/strength/teaching/hinges.js
++++ b/src/strength/teaching/hinges.js
+@@ -46,7 +46,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Weights slide up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights somewhere between your knees and the middle of your shins. If you can\'t tell whether your back stays flat, film one set from the side.',
++    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights between your knees and mid-shin. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['ace-rdl', 'nasm-db-rdl', 'common'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM hangs the dumbbells at the sides; we follow ACE and slide them down the thighs, close to the body.',
+   },
+@@ -57,7 +57,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Bar slides up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, as the bar passes your knees.',
++    more: 'Take the bar off the bench with your knees bent, and put it back the same way. Feet hip-width; to see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-rdl', 'nasm-bar-rdl'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM stops just short of standing tall; we stand tall, as ACE does.',
+   },
+@@ -69,7 +69,7 @@ export const lifts = {
+       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
+     },
+     first: 'avoid',
+-    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
++    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
+     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
+   },
+diff --git a/src/strength/teaching/presses.js b/src/strength/teaching/presses.js
+index 9eb42faf..3ca003ac 100644
+--- a/src/strength/teaching/presses.js
++++ b/src/strength/teaching/presses.js
+@@ -37,7 +37,7 @@ export const lifts = {
+     },
+     also: { at: 'setup-2' },
+     first: 'avoid',
+-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
++    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
+     moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
+     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
+   },
+diff --git a/src/strength/technique-ui.js b/src/strength/technique-ui.js
+index d3a979eb..b11627ba 100644
+--- a/src/strength/technique-ui.js
++++ b/src/strength/technique-ui.js
+@@ -229,6 +229,7 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
+  * with reduced motion, or where frames can't run). id null hides it.
+  * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
+  * ring: parts to circle }, or { svg } already drawn (film.js), and t, how far along it is in seconds; without it the rep loops at its own pace.
++ * after(in3d): asked for once the picture is drawn, for what is drawn over it (rest-wire.js).
+  * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
+  */
+ export function showDemo(id, where = null, solid = {}) {
+@@ -259,6 +260,7 @@ export function showDemo(id, where = null, solid = {}) {
+       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
+       host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+       const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
++      w.after?.(in3d);
+       every = in3d ? FPS_3D_MS : FPS_MS;
+       if (in3d) { was = ''; mine.raf = raf(frame); return; }
+       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
+diff --git a/src/strength/week-view.js b/src/strength/week-view.js
+index 70cfcfe8..3a050e5e 100644
+--- a/src/strength/week-view.js
++++ b/src/strength/week-view.js
+@@ -77,7 +77,7 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
+     calendar: cal,
+     outside: 'Extras, not in the plan',
+     extras: extras.map((x) => ({ kind: 'extra', id: x.id, on: x.on, when: about[x.id][0], name: DAYS[x.id].name, line: about[x.id][1], ex: DAYS[x.id].items[x.id === EASY ? 1 : 0].ex, minutes: `${x.minutes} min`, act: actOf(x) })),
+-    rule: cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`,
++    rule: `${cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`} Hard rides on the days between.`,
+     change: `${swapIn === 1 ? 'Next week' : `In ${swapIn} weeks`} a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.`,
+   };
+ }
+diff --git a/src/tokens.js b/src/tokens.js
+index dd98b1d5..bfbd0963 100644
+--- a/src/tokens.js
++++ b/src/tokens.js
+@@ -106,6 +106,8 @@ export const TOKENS = {
+   cadence: { kind: 'metric', job: 'Cadence: the rpm number and line, in the text grey so it stays quiet.', on: PAGE },
+   'mark-lime': { kind: 'mark', job: 'The lead rider in the echelon logo on the start screen; brand only, never an on-target signal.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
+   'mark-cyan': { kind: 'mark', job: 'Bright brand cyan: the echelon logo riders and the Strength page guide accents (how-to tags, reps in reserve); never a ride target band.', on: PAGE },
++  wire: { kind: 'mark', job: 'The technique in a rest from lifting: its part of the clock\'s bar and the one line of light that runs from there to the joint a step names. Never right or wrong form, never load.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
++  'wire-lit': { kind: 'mark', job: 'The words of the step that line has come to, a lighter shade of it so they read from the bench.', on: [{ on: 'bg', need: 4.5, as: 'text' }] },
+   'icon-heart': { kind: 'mark', job: 'The heart over the number on a heart rate gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
+   'icon-bolt': { kind: 'mark', job: 'The bolt over the number on a power gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
+   shadow: { kind: 'effect', job: 'The box shadow under panels and buttons.' },
+diff --git a/src/wire.js b/src/wire.js
+new file mode 100644
+index 00000000..9f920840
+--- /dev/null
++++ b/src/wire.js
+@@ -0,0 +1,67 @@
++/**
++ * The wire: one live line from where something is known to what it is about. It knows nothing of lifts or rests: points in, light out.
++ *   route(points, r)  a line through the points, its corners rounded by r. @returns {{at(s), length, pts}}
++ *   drawRail(x, route, o)  the way it can go, asleep
++ *   drawWire(x, route, { from, to, color, power, width })  the live stretch, from and to in px along it
++ *   drawLanding(x, [px, py], { color, power, ring })  where it arrives: the light it throws and the ring that closes on the spot
++ */
++export function route(points, r = 16) {
++  const pts = [];
++  const push = (p) => { const l = pts.at(-1); if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.4) pts.push(p); };
++  points.forEach((p, i) => {
++    const a = points[i - 1], b = points[i + 1];
++    if (!a || !b) return push(p);
++    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), k = Math.min(r, la / 2, lb / 2);
++    const s = [p[0] + ((a[0] - p[0]) / (la || 1)) * k, p[1] + ((a[1] - p[1]) / (la || 1)) * k], e = [p[0] + ((b[0] - p[0]) / (lb || 1)) * k, p[1] + ((b[1] - p[1]) / (lb || 1)) * k];
++    for (let n = 0; n <= 10; n++) { const u = n / 10, v = 1 - u; push([v * v * s[0] + 2 * u * v * p[0] + u * u * e[0], v * v * s[1] + 2 * u * v * p[1] + u * u * e[1]]); }
++  });
++  const far = [0]; for (let i = 1; i < pts.length; i++) far.push(far[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
++  const length = far.at(-1);
++  const at = (s) => { const v = Math.max(0, Math.min(length, s)); let i = 1; while (i < far.length - 1 && far[i] < v) i++; const u = (v - far[i - 1]) / (far[i] - far[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; };
++  const cut = (a, b) => [at(a), ...pts.filter((_, i) => far[i] > a && far[i] < b), at(b)];
++  return { pts, length, at, cut };
++}
++const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a))})`;
++const line = (x, pts, style, w) => { x.strokeStyle = style; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
++
++export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 } = {}) {
++  x.save(); x.lineCap = x.lineJoin = 'round';
++  line(x, way.pts, `rgba(0,0,0,${0.55 * power})`, width + 5);
++  line(x, way.pts, rgba(color, 0.55 * power), width);
++  line(x, way.pts, `rgba(4,8,20,${0.75 * power})`, width - 3);
++  x.restore();
++}
++/** Light that falls off like light: a wide faint one, a near one, the body, the hot core. The head runs a little ahead, brighter. */
++export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0 } = {}) {
++  if (to - from < 1 || power < 0.01) return;
++  const pts = way.cut(from, to), hot = color.map((c) => c + (255 - c) * 0.72);
++  x.save(); x.lineCap = x.lineJoin = 'round';
++  x.globalCompositeOperation = 'lighter';
++  for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, pts, rgba(color, a * power), w);
++  x.globalCompositeOperation = 'source-over';
++  line(x, pts, rgba(color.map((c) => c * 0.86), power), width);
++  line(x, pts, rgba(hot, 0.85 * power), width * 0.36);
++  if (head > 0.01) {
++    const n = 14, tail = 170;
++    x.globalCompositeOperation = 'lighter';
++    for (let i = 0; i < n; i++) { const b = to - (tail * i) / n, a = Math.max(from, b - tail / n); if (b <= from) break; line(x, way.cut(a, b), rgba(hot, head * power * 0.5 * (1 - i / n) ** 2), width * 0.9); }
++    const p = way.at(to); glow(x, p, 46, hot, 0.5 * head * power);
++  }
++  x.restore();
++}
++export function glow(x, [px, py], r, color, a) {
++  const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba(color, a)); g.addColorStop(0.35, rgba(color, a * 0.42)); g.addColorStop(1, rgba(color, 0));
++  x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
++}
++/** ring: 1 wide open and unseen .. 0 closed on the spot. */
++export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13 } = {}) {
++  if (power < 0.01) return;
++  const hot = color.map((c) => c + (255 - c) * 0.8);
++  x.save(); x.globalCompositeOperation = 'lighter'; glow(x, p, 120, color, 0.3 * power);
++  if (ring > 0.01) { x.strokeStyle = rgba(color, 0.9 * (1 - ring) * power); x.lineWidth = 3; x.beginPath(); x.arc(...p, r + 46 * ring, 0, 7); x.stroke(); }
++  x.globalCompositeOperation = 'source-over';
++  x.fillStyle = `rgba(4,8,20,${0.9 * power})`; x.beginPath(); x.arc(...p, r + 3, 0, 7); x.fill();
++  x.fillStyle = rgba(color, power); x.beginPath(); x.arc(...p, r, 0, 7); x.fill();
++  x.fillStyle = rgba(hot, power); x.beginPath(); x.arc(...p, r * 0.45, 0, 7); x.fill();
++  x.restore();
++}
+diff --git a/strength-set.css b/strength-set.css
+index 6d68acb3..c10c2311 100644
+--- a/strength-set.css
++++ b/strength-set.css
+@@ -50,6 +50,15 @@
+ #live[data-screen="set"][data-side="2"] .st-demo-fig { scale: -1 1; }
+ #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; } /* over: the figure steps back */
+ 
++/* The floor in 3D is a room that fades out, so the line the flat figure stands on is drawn here: lifter over it, words under it, and nothing between them. It draws in as he breathes out
++   and widens as he breathes in (in3d.js --breath); a picture that stands still has it whole */
++.st-stage:has(> .st-demo-fig > .st-3d)::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--floor, 100%); height: 2px; background: linear-gradient(to right, transparent, var(--muted) 16%, var(--muted) 84%, transparent); translate: -50% 0; scale: calc(0.72 + 0.28 * var(--breath, 1)) 1; transition: width 0.35s; pointer-events: none; }
++@media (orientation: landscape), (min-width: 600px) {
++  .st-stage:has(> .st-demo-fig > .st-3d)::after { bottom: 14px; } /* clear of the big seconds and the word under it, and still under his feet: he keeps a twentieth of the height free */
++  #live[data-screen="set"]:not([data-buttons="true"], [data-options="true"]) > .st-stage { --floor: 126%; } /* nothing stands beside it in a set */
++}
++@media (prefers-reduced-motion: reduce) { .st-stage::after { scale: none !important; } }
++
+ /* The buttons of a set: two, and the one that ends it is lit once the reps are done. The rest is folded behind Options */
+ #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
+ .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
+diff --git a/strength-wide.css b/strength-wide.css
+index 074e079e..279152cb 100644
+--- a/strength-wide.css
++++ b/strength-wide.css
+@@ -101,6 +101,21 @@
+   .st-lift .st-sheet-foot { position: static; }
+   .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
+ }
++/* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him (Eric, Dec 26: at the foot "it took me a while to find"; "left to right").
++   All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */
++@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
++  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 151px minmax(0, 1fr) 200px;
++    grid-template-areas: "bar bar bar bar" "label steps stage next" "clock steps stage next" "line steps stage next" "said steps stage next" "act steps stage pick" "act foot foot pick"; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3:not([hidden]) { grid-area: steps; position: static; width: auto; height: auto; overflow: visible; clip-path: none; align-self: center; margin: 0; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] { flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; white-space: normal; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li { position: relative; padding-left: 19px; font-size: 17px; line-height: 1.2; text-wrap: balance; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; line-height: inherit; margin: 0; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone]:not([data-tone=""], [data-list="true"]) li { font-size: 20px; text-align: left; }
++  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone="wrong"] li::before { color: var(--warn); }
++  #live[data-screen="rest"][data-beside="true"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2 / 4; }
++  .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-steps-3 { visibility: hidden; }
++  .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-ask-box { grid-area: 7 / 1 / -1 / 4; }
++}
+ /* Chrome with every bar out leaves the least */
+ /* A phone on its side: the same places, with less height to put them in */
+ @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+@@ -110,6 +125,9 @@
+   #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
+   .st-can-say .st-key { grid-column: 1 / -1; }
+   .st-steps-3 li { font-size: 19px; }
++  /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
++  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
++  #live[data-screen="rest"] .st-foot[data-aside="true"]:not([hidden]) { display: block; }
+   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
+   #live[data-screen="rest"] > .st-label { margin-top: 0; }
+   #live[data-screen="rest"] .st-next { margin-top: 4px; }
+diff --git a/strength.css b/strength.css
+index c74c1f7d..03e850f6 100644
+--- a/strength.css
++++ b/strength.css
+@@ -83,11 +83,18 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
+ .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
+ .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
+-/* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
++/* The lift's three short points. Before the first lift only the one the figure is showing is on screen (film.js step); in the rest before a lift all three are, at its foot */
+ .st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
+ .st-steps-3[hidden], .st-shown[hidden] { display: none; }
+ .st-steps-3 li { grid-area: 1 / 1; color: var(--mark-cyan); font: 700 23px/1.15 var(--font-text); text-wrap: balance; transition: opacity 0.3s 0.15s; }
+ .st-steps-3 li:not([data-on="true"]) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; } /* gone before the next one comes: never two lines in one place */
++/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
++   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
++.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
++#live .st-foot[data-aside="true"] { display: none; }
++.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
++.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
++.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
+ .st-shown { grid-area: said; align-self: end; margin: 0; color: var(--muted); font: 600 22px/1.2 var(--font-num); font-variant-numeric: tabular-nums; } /* the figure's reps, not theirs: small and quiet, away from the clock */
+ .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+ .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
+@@ -120,7 +127,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   /* the microphone works: the buttons a touch brings lie over the line, under the lifter, and move nothing. What is asked or picked has room of its own, and the lifter stands above it, whole */
+   .st-lift #live[data-screen="rest"][data-hands="free"]:not([data-options="true"], :has(.st-offer), :has(> :is(#load-pick, .st-ask):not([hidden]))) > #rest-ctl { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0; background: var(--bg); }
+   #live[data-screen="rest"][data-buttons="false"] > :is(#rest-ctl, .st-lift-ctl, #load-pick:not(:has(.st-offer))), #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
+-  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
++  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) > :is(.st-foot, .st-steps-3), #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
+   #live[data-screen="rest"] .st-next-target > .st-cell ~ .st-cell { align-self: flex-end; }
+   .st-lift #live[data-screen="rest"] .st-load:only-child { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-height: 52px; }
+   #live[data-screen="rest"] .st-load:only-child .st-aim { margin: 0 5px; }
+@@ -131,6 +138,11 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
+   #live .st-foot > b + span { margin: 0; }
+   #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
++  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; padding-bottom: 3px; } /* the letters' own box reaches 2 px under the last line, and the page ends there */
++  .st-lift #live > .st-steps-3[data-list="true"][data-wait="true"] { display: none; }
++  #live:not(:has(> .st-steps-3[data-list="true"])) .st-foot[data-aside="true"]:not([hidden]) { display: grid; } /* a lesson's one line */
++  .st-lift .st-steps-3[data-list="true"] li { height: 17px; font-size: 15.5px; line-height: 17px; }
++  .st-lift .st-steps-3[data-list="true"] li::before { line-height: 0; } /* three lines in the 54 px there are: the number's own font made each a little taller */
+ }
+ /* In a rest: the clock, what is next, and that lift moving */
+ #live[data-screen="rest"] > .st-label { grid-area: label; }
+@@ -162,11 +174,12 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   .st-bench { grid-template-columns: max-content max-content; align-items: center; gap: 10px; margin: 4px 0 0; } /* one low row: the lifter's head is right under it */
+   .st-bench-pic { width: auto; height: 30px; }
+   .st-bench b { font-size: 15px; white-space: nowrap; }
++  #live .st-hold { margin-top: 3px; font-size: 14px; } /* the same here: the lifter keeps the room */
+ }
+ 
+ .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
+ /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */
+-#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3, #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3:not([data-list="true"]), #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ #live[data-options="false"] > .st-lift-ctl, #live[data-screen="rest"][data-options="true"] > #load-pick:not(:has(.st-offer)) { display: none; } /* what is unfolded needs the room */
+ /* The microphone works: no buttons, and the figure has their room. Touched, they come back over it; nothing moves (hands-free.js) */
+ #live :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish, #load-pick) { transition: opacity 0.25s; }
+@@ -190,6 +203,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ .st-target .st-word { grid-column: 1 / -1; font-size: 26px; line-height: 1.1; }
+ .st-target .st-none { font-size: clamp(34px, 10vw, 44px); line-height: 0.98; }
+ .st-grip { margin: 6px 0 0; color: var(--strong); font: 700 17px/1.3 var(--font-text); }
++.st-hold { display: block; margin: 8px 0 0; color: var(--text); font: 600 16px/1.25 var(--font-text); text-wrap: balance; } /* how to hold what is next, under its weight */
+ .st-grip:empty { display: none; }
+ .st-grip .st-line { display: block; }
+ .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
+diff --git a/strength.html b/strength.html
+index 138b5ae1..31010c42 100644
+--- a/strength.html
++++ b/strength.html
+@@ -30,6 +30,7 @@
+   <link rel="stylesheet" href="from.css">
+   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
+   <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
++  <link rel="stylesheet" href="lift-rest.css"><!-- a rest, and what stands before the first set, on a laptop or a TV: one layout, and one thing lit -->
+   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
+   <script type="module" src="src/strength/main.js"></script>
+   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
+@@ -208,6 +209,8 @@
+       <div id="can-say" class="st-can-say" role="status" hidden></div>
+       <button id="done" class="st-primary st-done" type="button">Set done</button>
+       <p id="voice-note" class="st-sub" hidden></p>
++      <!-- The light from the clock's bar to the joint a step names (rest-wire.js): over everything, touched by nothing -->
++      <canvas id="wire" class="st-wire" aria-hidden="true"></canvas>
+     </section>
+ 
+     <!-- The week, a card a day (week-ui.js): also at strength.html#week. A tap on one puts it behind Start -->
+diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
+new file mode 100644
+index 00000000..e7d7875c
+--- /dev/null
++++ b/test/acceptance/lift-came-back.test.js
+@@ -0,0 +1,82 @@
++/**
++ * What went missing when the lifting screens were joined (Dec 25) and nobody said so: brought back, and held here so that the next join can't drop it
++ * without a red test. The three short steps before a lift went twice in one day; a comment beside them did not save them.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { EXERCISES } from '../../src/strength/library.js';
++import { stepsOf, threeOf } from '../../src/strength/teach.js';
++import { teachingFor } from '../../src/strength/teaching/index.js';
++import { restFoot } from '../../src/strength/live-ui.js';
++import { techView } from '../../src/strength/render.js';
++import { weekScreen } from '../../src/strength/week-view.js';
++import { DAYS, SPLITS } from '../../src/strength/program.js';
++import { TOURS } from '../../src/lifter3d/tour.js';
++
++const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
++
++test('Q: "What are the three things to do on this lift?" Three short steps, all up at once, on every lift, with the camera\'s own among them', () => {
++  for (const ex of Object.keys(EXERCISES)) {
++    const shown = TOURS[ex]?.stops.map((s) => s.step) ?? null;
++    const three = threeOf(ex, shown);
++    assert.equal(new Set(three).size, 3, `${ex}: ${three.join(' / ')}`);
++    if (shown) assert.deepEqual(shown.filter((s) => !three.includes(s)), [], `${ex}: a step the camera shows is on the list, so it can light up`);
++    else assert.deepEqual(three, stepsOf(ex));
++  }
++  assert.deepEqual(threeOf('triceps', TOURS.triceps.stops.map((s) => s.step)).at(-1), 'Weight stays off your head', 'the safety step is never the one left out');
++  assert.deepEqual(threeOf('db-bench', TOURS['db-bench'].stops.map((s) => s.step)), ['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders'], 'in the order they are done');
++});
++
++test('Q: "Do they stay there?" From the lesson to the last ten seconds of the rest; a question about the last set borrows the place, and gives it back', () => {
++  const rest = (o) => restFoot({ ms: 30000, voice: true, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.equal(rest({}).list, true);
++  assert.equal(rest({ step: 'Elbows halfway out' }).list, true, 'the one the figure shows is lit on the list, not said beside it');
++  assert.equal(rest({ ms: 3000, question: 'How many were left?' }).list, undefined);
++  assert.equal(rest({ ms: 13000, question: 'How many were left?' }).list, true);
++  assert.equal(restFoot({ ms: 30000, setup: ['Palms face your feet.'] }).say, 'Palms face your feet.', 'no list: the line says how to hold it, as before');
++  const all = css('strength');
++  assert.match(all, /\.st-steps-3\[data-list="true"\] li \{[^}]*opacity: 1; visibility: visible/, 'none of the three is hidden');
++  assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
++});
++
++test('Q: "Where do I look?" The steps stand left of the lifter, and the eye goes on from the words to him; he keeps his place all rest long', () => {
++  const wide = css('strength-wide');
++  assert.match(wide, /\[data-beside="true"\]:not\(\[hidden\]\) \{[^}]*grid-template-areas: "bar bar bar bar" "label steps stage next"/, 'words, then the picture they speak of, then the weight');
++  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
++  assert.match(main, /const beside = v\.phase === 'rest' && Boolean\(before \|\| film\?\.steps\?\.length\)/, 'from the first second, not when the words come');
++  assert.match(css('strength'), /\[data-list="true"\]\[data-wait="true"\] \{ display: none; \}/, 'upright they give the one line up to a question');
++});
++test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
++  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
++  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
++  assert.match(css('strength'), /#live \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
++  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /id="rest"[\s\S]*id="foot"/, 'the line stands inside the rest, not right under #live');
++  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
++  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
++  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
++});
++test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
++  assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);
++});
++
++test('Q: "Where do my hard rides go?" The week screen says so, with a calendar and without one', () => {
++  const o = { sessions: [], now: Date.UTC(2026, 11, 26), planned: null, swapIn: 3, extras: [], workoutOf: (id) => DAYS[id], minutesOf: () => 30 };
++  const week = SPLITS[4].days.map((id, k) => ({ id, name: DAYS[id].name, today: k === 0, done: false }));
++  assert.match(weekScreen({ ...o, week, cells: [] }).rule, /Hard rides on the days between\.$/);
++});
++
++/** Said on the drawings until Dec 25 and nowhere else; read one by one, and the ones about safety or form put back in words. */
++const NOTES = {
++  triceps: /behind your head, clear of your neck/,
++  rdl: /back stays flat, film one set from the side, phone at hip height/, 'ez-rdl': /back stays flat, film one set from the side, phone at hip height/, 'sl-rdl': /back stays flat, film one set from the side, phone at hip height/,
++  'db-bench': /Head and hips stay on the bench/, 'floor-press': /feet flat/, 'ez-floor-press': /feet flat/, 'close-press': /feet flat/,
++  'db-hip-thrust': /Chin tucked, eyes forward/, 'ez-hip-thrust': /Shins upright, chin tucked, eyes forward/,
++  'goblet-squat': /Big breath, brace/, 'split-squat': /Front knee can go forward, heel down[^]*knees bent, back flat: dumbbells down/,
++  'ez-row': /bar close/, row: /shoulder away from your ear/, 'face-pull': /no arching back/, 'band-pull-apart': /ribs down/, 'rear-delt-fly': /head clear/,
++  curl: /wrists straight/, ohp: /knees soft/,
++};
++test('Q: "How do I keep this one safe?" The notes that were only on the drawings are in the words now', () => {
++  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
++});
+diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
+index ff4cc940..d18d25fc 100644
+--- a/test/acceptance/rest-screen.test.js
++++ b/test/acceptance/rest-screen.test.js
+@@ -59,13 +59,18 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
+   assert.match(text('next'), new RegExp(`^New lift: ${SHORT}`));
+   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
+   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
++  const under = () => text('next'), first = under();
+   const { right, why } = mainLesson('db-bench'); // the figure stands still in this page: a mistake is never shown as a still
+   const listed = () => [...$('steps').children].map((li) => li.textContent);
+   const seen = [];
+   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
+   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
++  assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
+   assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
++  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
++  assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
++  assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
+   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
+   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
+ });
+diff --git a/theme.css b/theme.css
+index f1c0bedb..fc2c54c9 100644
+--- a/theme.css
++++ b/theme.css
+@@ -53,6 +53,8 @@
+   --cadence: #c8d3e6;
+   --mark-lime: #c6ff3d;
+   --mark-cyan: #22d3ee;
++  --wire: #ff4fbe; /* the technique's light in a rest (lift-rest.css, src/strength/rest-wire.js) */
++  --wire-lit: #ff99d9;
+   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
+   --icon-bolt: #ffe680;
+   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+@@ -105,6 +107,8 @@
+   --cadence: #3e4a63;
+   --mark-lime: #3a6e00;
+   --mark-cyan: #006f84;
++  --wire: #b8147f;
++  --wire-lit: #9a0f6a;
+   --icon-heart: #d11a3a;
+   --icon-bolt: #7d6a00;
+   --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
+diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
+new file mode 100644
+index 00000000..b4a7d89c
+--- /dev/null
++++ b/tools/critic/rest.mjs
+@@ -0,0 +1,53 @@
++#!/usr/bin/env node
++/**
++ * Every rest of a workout from end to end, photographed by how much of it is left: does the bar say what the clock says, is each step lit while he does it, and does
++ * the light end on the joint? (docs/critics.md; src/strength/rest-wire.js.) The clock is turned by hand, so a slow machine makes the same pictures.
++ *
++ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--flat] [--css "rules to try"]
++ *
++ * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
++ */
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { Cdp, findChrome, launch } from '../e2e/run.mjs';
++import { deviceOf } from '../look/shots.mjs';
++import { hands, open } from './states.mjs';
++import { laptop } from './walk.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), out = resolve(opt('--out', 'out')), list = (f, d) => opt(f, d).split(',').map(Number);
++const left = list('--left', '80,46,43,41,38,35,32,30,27,24,20,15,10,3'), only = a.includes('--rests') ? list('--rests', '') : null;
++mkdirSync(out, { recursive: true });
++
++/** Page code: what a rest shows now. */
++const NOW = `(() => { const l = document.getElementById('live').dataset, t = (id) => document.getElementById(id).textContent.trim(), c = /^(\\d+):(\\d\\d)$/.exec(t('clock'));
++  return { screen: l.screen, held: l.held, wired: l.wired, busy: l.busy, clock: t('clock'), left: c ? +c[1] * 60 + +c[2] : null, next: document.querySelector('.st-next-name')?.textContent ?? '', bar: document.getElementById('rest-line').getAttribute('style'), lit: document.querySelector('#steps li[data-on="true"]')?.textContent ?? '', steps: [...document.querySelectorAll('#steps li')].map((e) => e.textContent), foot: t('foot'), kept: t('set-was') }; })()`;
++
++const site = await laptop(resolve(opt('--root', ROOT)), { practice: false });
++const browser = await launch(findChrome());
++const cdp = await Cdp.open(browser.ws), rows = [];
++try {
++  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
++  const h = hands(p, true), snap = async (name) => { await p.evaluate('rehearsal.run(60)'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };
++  if (opt('--css')) await p.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(opt('--css', ''))} }))`);
++  await h.tap('start'); await h.run(3);
++  await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
++  await h.run(14); await h.say('start light'); await h.run(6);
++  if (!only || only.includes(-1)) for (const s of [0, 4, 4, 5, 5, 25]) { await h.run(s); await snap(`ready-${rows.length}`); }
++  let rest = -1, was = '';
++  for (let n = 0; n < 600; n += 1) {
++    const now = await p.evaluate(NOW);
++    if (!['ready', 'set', 'rest'].includes(now.screen)) break;
++    if (now.screen === 'rest') {
++      if (was !== 'rest') { rest += 1; h.want = only && !only.includes(rest) ? [] : [...left]; h.name = `${String(rest).padStart(2, '0')}-${now.next.toLowerCase().replace(/\W+/g, '-')}`; if (only && rest > Math.max(...only)) break; await h.run(1); }
++      was = 'rest';
++      if (now.held === 'true') { if (h.want.length) { await h.run(2); await snap(`${h.name}-held`); } await h.say('ready'); continue; }
++      while (h.want.length && now.left !== null && now.left <= h.want[0]) { const at = h.want.shift(); if (now.left === at) await snap(`${h.name}-${String(at).padStart(2, '0')}`); }
++      await h.run(h.want.length ? 0.5 : 2);
++    } else { was = now.screen; if (now.screen === 'ready') await h.say('ready'); else { await h.until(`document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`, 100); await h.run(1); await h.say('done'); } }
++  }
++  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
++  console.log(`${rows.length} pictures, ${rest + 1} rests`);
++} finally { await browser.stop(); site.close(); }
++process.exit(0);
+diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
+index dfdaa9a5..b916f5ea 100644
+--- a/tools/e2e/lift-screens.mjs
++++ b/tools/e2e/lift-screens.mjs
+@@ -5,9 +5,9 @@
+  */
+ import { worldSource } from '../rehearse/world.js';
+ 
+-/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), and the one line at the foot of a rest. */
++/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
+ export const MOST_WORDS = 13;
+-/** A set is just the lift: which set it is, its number, last time's on the bar and one line under the floor (live-ui.js captionFor), this long at most. In a rest only: the next lift in at most three points, one at a time, each this short. */
++/** A set is just the lift: which set it is, its number, last time's on the bar and one line under the floor (live-ui.js captionFor), this long at most. In a rest only: the next lift in at most three points, all at once before a new lift, each this short. */
+ export const STEP_WORDS = 5;
+ /** A lesson's line (src/strength/lesson/) takes the steps' place the first time a lift is done: one at a time, no longer than its own test allows (test/strength/lesson.test.js). */
+ export const LESSON_WORDS = 10;
+@@ -25,7 +25,7 @@ export const LOOK = `(() => {
+   const seen = (e) => e.getClientRects().length > 0 && !off(e);
+   const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
+-  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
++  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
+   /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
+   const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
+   const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
+@@ -35,11 +35,17 @@ export const LOOK = `(() => {
+   const across = boxes.filter(([, , e]) => !e.closest('#demo-fig')).map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
+   /** Something else lies over it: a word nobody can read. */
+   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
++  /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
++  const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
++  const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
+   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
++  /** The step at the foot and on the list at once: the same words twice. */
++  const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
++  for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
+   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
+   /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
+   const lesson = Boolean(document.querySelector('#steps').dataset.tone);
+-  const most = lesson ? 4 : 1;
++  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : 1; // left of the lifter they have a column
+   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
+   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
+   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
+@@ -48,7 +54,7 @@ export const LOOK = `(() => {
+   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
+   /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
+   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+-  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
++  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+ })()`;
+ 
+ const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
+@@ -65,6 +71,7 @@ export const faults = (v) => [
+   ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
+   ...(v.onto.length ? [`over the lifter: ${v.onto.join(', ')}`] : []),
+   ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
++  ...(v.twice?.length ? [`on top of each other: ${v.twice.slice(0, 3).join('; ')}`] : []),
+   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
+   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
+   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
