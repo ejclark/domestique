@@ -1,0 +1,49 @@
+seed1: 34.6 min (lift 12.2, rest 15.2, questions 1.1, setUp 0.0, countIn 3.5, putDown 1.8, end 0.8), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. began 1
+seed2: 35.7 min (lift 11.7, rest 15.1, questions 0.7, setUp 0.3, countIn 4.7, putDown 2.1, end 1.0), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. twice 1, gap 1, warm 1
+seed3: 35.4 min (lift 12.1, rest 15.6, questions 0.8, setUp 1.1, countIn 3.5, putDown 1.6, end 0.8), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. gap 1
+seed4: 34.9 min (lift 11.1, rest 15.1, questions 0.9, setUp 0.9, countIn 3.2, putDown 2.8, end 0.8), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. gap 2
+seed5: 33.9 min (lift 11.8, rest 15.5, questions 1.2, setUp 0.2, countIn 3.5, putDown 1.2, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. kept 1, gap 1, warm 1
+seed6: 11.6 min (lift 3.4, rest 4.5, questions 1.6, setUp 0.1, countIn 1.4, putDown 0.6, end 0.0), 6 sets, 6 kept, 0 walks to the laptop, ended at the summary. deaf 1, gap 1, warm 1
+seed7: 35 min (lift 12.2, rest 15.4, questions 0.8, setUp 0.0, countIn 3.5, putDown 2.6, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. began 1, twice 1, warm 2
+seed8: 33.7 min (lift 12.4, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.2, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. gap 1, warm 2
+seed9: 39.6 min (lift 11.1, rest 16.2, questions 1.6, setUp 4.4, countIn 3.6, putDown 1.8, end 0.8), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. down 1, began 1, twice 1, warm 1
+seed10: 13.9 min (lift 3.5, rest 6.5, questions 0.8, setUp 0.0, countIn 2.1, putDown 0.9, end 0.0), 7 sets, 7 kept, 0 walks to the laptop, ended at the summary. kept 1, down 1, deaf 1
+seed11: 35 min (lift 12.4, rest 15.2, questions 0.9, setUp 0.0, countIn 3.5, putDown 2.5, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. down 1, deaf 1, gap 1
+seed12: 75 min (lift 3.1, rest 3.4, questions 1.4, setUp 63.8, countIn 0.8, putDown 0.6, end 0.0), 4 sets, 0 kept, 0 walks to the laptop, ended at after 75 minutes it was still going. lost 1, stuck 1
+
+LOST   seed12     73:05  no lift was saved
+KEPT   seed5       9:38  Dumbbell bench press, set 1: 12 reps done, 10 kept
+KEPT   seed10     12:33  Dumbbell bench press, set 3: 4 reps done, 8 kept
+DOWN   seed9      33:28  Incline dumbbell press: the last rep is up, and nothing says how to get the weights down
+DOWN   seed10     11:16  Dumbbell bench press: the last rep is up, and nothing says how to get the weights down
+DOWN   seed11     26:55  Incline dumbbell press: the last rep is up, and nothing says how to get the weights down
+STUCK  seed12     73:05  the workout never ended
+BEGAN  seed1      19:46  a set began and I was not ready
+BEGAN  seed7      12:04  a set began and I was not ready
+BEGAN  seed9      32:31  a set began and I was not ready
+DEAF   seed6       0:18  said again: “no”
+DEAF   seed10      0:47  said again: “coach, ready”
+DEAF   seed11      0:18  said again: “no”
+TWICE  seed2      14:48  Dumbbell bench press: “rest 90” ran out, then 20 s more of counting in
+TWICE  seed7       2:45  Bodyweight squat: “rest 45” ran out, then 11 s more of counting in
+TWICE  seed9      32:31  Incline dumbbell press: “rest 90” ran out, then 17 s more of counting in
+GAP    seed2       0:42  said again: “coach, ready”
+GAP    seed3       2:04  said again: “coach, done”
+GAP    seed4      16:23  said again: “coach, ready”
+GAP    seed4      31:34  said again: “coach, done, got 11”
+GAP    seed5      23:51  said again: “coach, done”
+GAP    seed6       4:24  said again: “coach, done”
+GAP    seed8      30:37  said again: “coach, done”
+GAP    seed11     22:10  said again: “coach, done”
+WARM   seed2       7:15  Dumbbell bench press, warm-up 1: 13 reps done, 10 kept
+WARM   seed5       8:37  Dumbbell bench press, warm-up 2: 2 reps done, 5 kept
+WARM   seed6       7:20  Dumbbell bench press, warm-up 1: 5 reps done, 8 kept
+WARM   seed7       7:06  Dumbbell bench press, warm-up 1: 11 reps done, 8 kept
+WARM   seed7       8:39  Dumbbell bench press, warm-up 2: 1 reps done, 5 kept
+WARM   seed8       6:29  Dumbbell bench press, warm-up 1: 11 reps done, 8 kept
+WARM   seed8       7:57  Dumbbell bench press, warm-up 2: 8 reps done, 5 kept
+WARM   seed9       7:33  Dumbbell bench press, warm-up 1: 4 reps done, 8 kept
+
+275 s
+(node:2644) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

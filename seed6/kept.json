@@ -1,0 +1,224 @@
+{
+ "name": "seed6",
+ "who": "anyone, seed 6",
+ "minutes": 11.6,
+ "end": "the summary",
+ "stuck": false,
+ "taps": 0,
+ "sets": [
+  {
+   "k": 1,
+   "lift": "Bodyweight squat",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 11,
+   "lb": 0,
+   "left": 1,
+   "told": true
+  },
+  {
+   "k": 2,
+   "lift": "Bodyweight squat",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 1
+  },
+  {
+   "k": 3,
+   "lift": "Bodyweight squat",
+   "set": "set 3",
+   "asked": 13,
+   "sides": 1,
+   "did": 7,
+   "lb": 0,
+   "left": 1,
+   "told": true
+  },
+  {
+   "k": 4,
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 1",
+   "asked": 8,
+   "sides": 1,
+   "did": 5,
+   "lb": 17.5,
+   "left": 1,
+   "told": true
+  },
+  {
+   "k": 5,
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 2",
+   "asked": 5,
+   "sides": 1,
+   "did": 5,
+   "lb": 25,
+   "left": 1
+  },
+  {
+   "k": 6,
+   "lift": "Dumbbell bench press",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 1
+  }
+ ],
+ "notes": [],
+ "pauses": 0,
+ "wrote": [
+  {
+   "id": 1,
+   "ms": 664750,
+   "where": "after Dumbbell bench press, set 1 of 3",
+   "text": "take a note three was too loud"
+  }
+ ],
+ "heard": [
+  "(what hurts: kept out of the report)",
+  "bench thirty five and rows forty",
+  "coach, ready",
+  "coach, done, got 11",
+  null,
+  "coach, done",
+  null,
+  "coach, done, got 7",
+  null,
+  "coach, ready",
+  "coach, done, got 5",
+  "coach, ready",
+  "coach, done",
+  "coach, ready",
+  "coach, done",
+  "coach, take a note three was too loud",
+  "coach, I'm done for the day",
+  "yes"
+ ],
+ "time": {
+  "lift": 201,
+  "rest": 271,
+  "questions": 97,
+  "setUp": 7,
+  "countIn": 82,
+  "putDown": 35,
+  "end": 0
+ },
+ "saved": [
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 1,
+   "of": 3,
+   "reps": 11,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798322135766,
+   "by": "count",
+   "go": 1798322077606,
+   "toldReps": true,
+   "told": true
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 2,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798322245356,
+   "by": "count",
+   "go": 1798322170876
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 3,
+   "of": 3,
+   "reps": 7,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798322323266,
+   "by": "count",
+   "go": 1798322280376,
+   "toldReps": true,
+   "told": true
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 2,
+   "reps": 8,
+   "weight": 17.5,
+   "rir": null,
+   "t": 1798322459516,
+   "by": "count",
+   "wait": 1798322323266,
+   "ready": 1798322420356,
+   "go": 1798322420356
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 2,
+   "of": 2,
+   "reps": 5,
+   "weight": 25,
+   "rir": null,
+   "t": 1798322534856,
+   "by": "count",
+   "ready": 1798322493606,
+   "go": 1798322493606
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798322630106,
+   "by": "count",
+   "ready": 1798322568856,
+   "go": 1798322568856
+  }
+ ],
+ "files": 1,
+ "errors": []
+}
