@@ -10,6 +10,7 @@
  * Pure: given answers and a clock, returns numbers and words.
  */
 import { viaStrava } from './icu.js';
+import { localDay } from './day.js';
 
 const LENGTHS = [60, 600, 1200, 3600]; // the lengths the history shows: short, threshold-ish and long
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -19,17 +20,17 @@ const lastDay = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 
 /**
  * The last four calendar quarters, oldest first, the newest cut at today.
- * @param {number} now @returns {{id: string, label: string, from: string, to: string}[]}
+ * @param {number} now today is the rider's own day @returns {{id: string, label: string, from: string, to: string}[]}
  */
 export function quarters(now) {
   const d = new Date(now);
-  let y = d.getUTCFullYear();
-  let q = Math.floor(d.getUTCMonth() / 3);
+  let y = d.getFullYear();
+  let q = Math.floor(d.getMonth() / 3);
   const out = [];
   for (let i = 0; i < 4; i++) {
     const m0 = q * 3;
     const from = iso(y, m0, 1);
-    const to = i === 0 ? d.toISOString().slice(0, 10) : iso(y, m0 + 2, lastDay(y, m0 + 2));
+    const to = i === 0 ? localDay(now) : iso(y, m0 + 2, lastDay(y, m0 + 2));
     out.unshift({ id: `r.${from}.${to}`, label: `${MONTHS[m0]}–${MONTHS[m0 + 2]}${i === 3 || q === 0 ? ` ${y}` : ''}`, from, to });
     q -= 1;
     if (q < 0) { q = 3; y -= 1; }

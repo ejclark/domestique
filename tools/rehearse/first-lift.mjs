@@ -26,6 +26,9 @@ import { worldSource } from './world.js';
 import { LIFTERS, anyone, live } from './gym-lifters.js';
 import { faults, faultsText, minutes } from './first-lift-faults.mjs';
 
+/** A lift's file once it is whole: keep.mjs writes it as `.part` first, and a check that took that one read half a lift. */
+const LIFT = /^lift .*\.json$/;
+
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -126,8 +129,8 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     await shoot(state.at, state.why);
     const g = await p.evaluate(`({ log: gym.log, sets: gym.sets, taps: gym.taps, notes: gym.notes, pauses: gym.pauses, report: JSON.parse(localStorage.getItem('domestique:strength:buddy') ?? '[]').at(-1) ?? null, errors: rehearsal.errors, stored: (() => { try { return Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)?.length])); } catch { return {}; } })() })`);
     await p.evaluate('rehearsal.held = false'); // he leaves it on the summary: the copy to the disk comes by itself
-    for (let i = 0; i < 60 && !readdirSync(kept).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));
-    const files = readdirSync(kept).filter((f) => f.startsWith('lift ')).sort((a, b) => a.length - b.length || a.localeCompare(b));
+    for (let i = 0; i < 60 && !readdirSync(kept).some((f) => LIFT.test(f)); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+    const files = readdirSync(kept).filter((f) => LIFT.test(f)).sort((a, b) => a.length - b.length || a.localeCompare(b));
     const row = files.length ? JSON.parse(readFileSync(join(kept, files.at(-1)), 'utf8')) : null;
     log = [...g.log, ...pics].sort((a, b) => a.s - b.s);
     const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: g.report?.feedback ?? [], heard: g.report?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };

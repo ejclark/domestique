@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { createKeeper } from '../local/keep.mjs';
 import { createLocal } from '../local/serve.mjs';
 
+/** A lift's file once it is whole: keep.mjs writes it as `.part` first, and a check that took that one read half a lift. */
+const LIFT = /^lift .*\.json$/;
 const text = (id) => `document.getElementById('${id}').textContent`;
 const screen = (is) => `!document.getElementById('live').hidden && document.getElementById('live').dataset.screen === '${is}'`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -65,8 +67,8 @@ export const laptopScenario = {
       must(await p.evaluate(`globalThis.before === true && !document.querySelector('link[href*="strength.css?v="]')`), 'a new version came into a real lift');
       await p.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
       await p.waitFor(`!document.getElementById('summary').hidden`, 'the summary');
-      for (let i = 0; i < 40 && !readdirSync(dir).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));
-      const file = readdirSync(dir).find((f) => f.startsWith('lift '));
+      for (let i = 0; i < 40 && !readdirSync(dir).some((f) => LIFT.test(f)); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+      const file = readdirSync(dir).find((f) => LIFT.test(f));
       must(file && JSON.parse(readFileSync(join(dir, file), 'utf8')).log.length === 1, 'the lift is not on the disk, whole');
       const back = await p.evaluate(text('sum-title'));
       await p.evaluate(`document.getElementById('again').click()`);
