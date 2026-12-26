@@ -3,7 +3,7 @@
  * at http://localhost:8765 (tools/local/serve.mjs). So it opens a small window of the public page You, which swaps Google's card
  * for a sign-in, hands it to that one address and keeps nothing. From then on the laptop copies like any other device.
  */
-import { giveBack, keepSignIn, swapCard } from './signin.js';
+import { cardEmail, giveBack, keepSignIn, swapCard } from './signin.js';
 
 const SIGN_IN = 'sign-in';
 const ANSWER = 'sign-in-answer';
@@ -29,15 +29,18 @@ export async function handOver(credential, { home, laptop, opener, get, win = gl
     const hear = (e) => { if (e.origin === laptop && e.source === opener && e.data?.domestique === ANSWER) end(String(e.data.said ?? '')); };
     win.addEventListener('message', hear);
     timer = setTimeout(() => end(null), waitMs);
-    opener.postMessage({ domestique: SIGN_IN, ...got }, laptop);
+    opener.postMessage({ domestique: SIGN_IN, ...got, email: cardEmail(credential) }, laptop);
   });
   if (said !== null) return said;
   await giveBack(got.token, { home, get });
   return 'Lifting on your laptop didn’t answer. Close this window and press Sign in there again.';
 }
 
+/** The lifts here went to another account before: it isn't mixed, and there is a way over. */
+const THEIRS = 'The lifts on this laptop are in another account. Sign in with that one, then press “Use another account”.';
+
 /** Is this what the window hands over? */
-const isSignIn = (d) => d?.domestique === SIGN_IN && /^\w{20,200}$/.test(typeof d.token === 'string' ? d.token : '') && Number.isSafeInteger(d.person) && typeof d.who === 'string';
+const isSignIn = (d) => d?.domestique === SIGN_IN && /^\w{20,200}$/.test(typeof d.token === 'string' ? d.token : '') && Number.isSafeInteger(d.person) && typeof d.who === 'string' && (d.email === undefined || (typeof d.email === 'string' && d.email.length <= 320));
 
 /**
  * On the laptop's page: open that window and keep what it hands over. Call it in the tap itself, or the browser blocks the window.
@@ -59,8 +62,8 @@ export function signInByWindow({ where, storage, win = globalThis, get, every = 
       if (e.origin !== from || e.source !== small || !isSignIn(e.data)) return;
       clearInterval(timer);
       win.removeEventListener('message', hear);
-      const { token, person, who } = e.data;
-      const said = await keepSignIn({ token, person, who }, { home: where.home, storage, get }).catch(async () => {
+      const { token, person, who, email } = e.data;
+      const said = await keepSignIn({ token, person, who, email }, { home: where.home, storage, get, theirs: THEIRS }).catch(async () => {
         await giveBack(token, { home: where.home, get });
         return 'There was no room to keep the sign-in on this laptop.';
       });

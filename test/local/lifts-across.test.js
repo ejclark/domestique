@@ -13,6 +13,8 @@ import { homeWay } from '../../src/home/follow.js';
 import { pageHtml, takeCard } from '../../src/home/page.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
 import { WHERE } from '../../src/home/where.js';
+import { tagged, useAnother } from '../../src/home/another.js';
+import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
@@ -57,7 +59,7 @@ async function laptop(h, o = {}) {
 function device({ at, get, kinds = ['ride', 'lift'] }) {
   const storage = memoryStorage();
   const rows = { lift: records('lift', { rows: memoryRows() }), ride: records('ride', { rows: memoryRows() }) };
-  const used = Object.fromEntries(kinds.map((k) => [k, rows[k]]));
+  const used = (person) => Object.fromEntries(kinds.map((k) => [k, kinds.length === 1 ? tagged(rows[k], person) : rows[k]])); // the laptop notes which came from elsewhere
   const store = () => new StrengthStore(storage);
   return {
     storage, rows, store,
@@ -65,7 +67,7 @@ function device({ at, get, kinds = ['ride', 'lift'] }) {
     async go() {
       const me = signedIn(storage);
       const here = new Map((await rows.lift.all()).map((r) => [r.id, r]));
-      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used, busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
+      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used(me.person), busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
       settleLifts(storage, await rows.lift.all());
       return r;
     },
@@ -387,4 +389,135 @@ test('The laptop’s page You: which lifts go, one way in, and no way to delete 
   assert.doesNotMatch(mine, /Delete my account|this phone|rides/);
   assert.match(mine, /href="strength.html"/);
   assert.equal(homeWay(LAPTOP, null, {}).note, 'See lifts on your phone');
+});
+
+/** The laptop signed in by its card, as that made-up person; the page's own words for it come back. */
+const signsIn = (h, d, email) => takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch });
+/** A wrong pick: the laptop with two lifts of his went to the partner's account, whose phone has a lift of its own. */
+async function wrongPick() {
+  const h = home();
+  const l = await laptop(h);
+  const [mine, theirs] = [device({ at: HOME, get: h.fetch }), device({ at: HOME, get: h.fetch })];
+  const lap = device({ at: l.at, get: l.get, kinds: ['lift'] });
+  assert.equal(await signsIn(h, mine, 'rider@example.com'), '');
+  assert.equal(await signsIn(h, theirs, 'partner@example.com'), '');
+  await theirs.lifted(lift(T - 5 * DAY, { name: 'Theirs', weights: { 'db-bench': { weight: 10 }, curl: { weight: 7 } } }));
+  await theirs.go();
+  await lap.lifted(lift(T - DAY)); await lap.lifted(lift(T, { weights: { 'db-bench': { weight: 35 } }, talk: ['ready'] }));
+  assert.equal(await signsIn(h, lap, 'partner@example.com'), '');
+  assert.deepEqual(await lap.go(), { did: 'all', sent: 2, got: 1 });
+  await theirs.go();
+  assert.deepEqual(theirs.listed(), [T, T - DAY, T - 5 * DAY], 'it did go wrong');
+  assert.deepEqual(lap.listed(), [T, T - DAY, T - 5 * DAY]);
+  const another = (o = {}) => useAnother({ ask: asker(l.at, signedIn(lap.storage).token, l.get), storage: lap.storage, rows: lap.rows.lift, ...o });
+  return { h, l, mine, theirs, lap, another };
+}
+
+test('"I picked the wrong account." Use another: every lift of mine is on my phone, none is left with the other person, and theirs isn’t mixed in', async () => {
+  const { h, mine, theirs, lap, another } = await wrongPick();
+  assert.deepEqual(await another(), { said: '', lifts: 2 });
+  assert.equal(signedIn(lap.storage), null);
+  assert.deepEqual(lap.listed(), [T, T - DAY], 'mine stay, theirs left');
+  assert.deepEqual((await lap.rows.lift.all()).map((r) => r.id).sort(), [T - DAY, T]);
+  assert.deepEqual((await lap.rows.lift.get(T)).talk, ['ready'], 'whole, with what only this laptop has');
+  assert.deepEqual(lap.store().lifts, { 'db-bench': { weight: 35 } }, 'no weight of theirs is left');
+  assert.equal(await signsIn(h, lap, 'rider@example.com'), '', 'the right account is let in');
+  assert.deepEqual(await lap.go(), { did: 'all', sent: 2, got: 0 });
+  await mine.go(); await theirs.go();
+  assert.deepEqual(mine.listed(), [T, T - DAY]);
+  assert.equal(mine.store().lifts['db-bench'].weight, 35);
+  assert.deepEqual(theirs.listed(), [T - 5 * DAY]);
+  assert.deepEqual(theirs.store().lifts, { 'db-bench': { weight: 10 }, curl: { weight: 7 } }, 'and their weights are as they were');
+  for (const d of [lap, mine, theirs, lap]) assert.deepEqual(await d.go(), { did: 'all', sent: 0, got: 0 }, 'and it stays so');
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM rows WHERE person = 2 AND gone IS NULL').get().n, 1, 'their account holds their own lift only');
+});
+
+test('It was the right account after all, and I pressed it by mistake. Signing in there again brings everything back', async () => {
+  const { h, theirs, lap, another } = await wrongPick();
+  await another();
+  await theirs.go(); // their phone has already heard that they are gone
+  assert.equal(await signsIn(h, lap, 'partner@example.com'), '');
+  assert.deepEqual(await lap.go(), { did: 'all', sent: 2, got: 1 });
+  await theirs.go();
+  for (const d of [lap, theirs]) {
+    assert.deepEqual(d.listed(), [T, T - DAY, T - 5 * DAY]);
+    assert.equal(d.store().lifts['db-bench'].weight, 35);
+  }
+});
+
+test('The internet drops halfway through that. No lift is lost, wherever it stopped, and pressing it again finishes', async () => {
+  for (let at = 0; at < 6; at += 1) {
+    const { h, l, mine, lap, another } = await wrongPick();
+    const { token } = signedIn(lap.storage);
+    let n = 0;
+    const r = await another({ ask: asker(l.at, token, (...a) => { if ((n += 1) > at) throw new TypeError('fetch failed'); return l.get(...a); }) });
+    assert.ok(lap.listed().includes(T) && lap.listed().includes(T - DAY), `after ${at}`);
+    for (const id of [T, T - DAY]) assert.ok(!(await lap.rows.lift.get(id)).discarded);
+    if (r.said) {
+      assert.ok(signedIn(lap.storage), 'still signed in, so it can be tried again');
+      await lap.go(); // the page may copy in between
+      assert.deepEqual(lap.listed(), [T, T - DAY, T - 5 * DAY], `a round after ${at} takes nothing away`);
+      assert.equal((await another()).said, '');
+    }
+    assert.equal(await signsIn(h, lap, 'rider@example.com'), '');
+    await lap.go(); await mine.go();
+    assert.deepEqual(mine.listed(), [T, T - DAY], `after ${at}`);
+  }
+});
+
+test('Another account is not for now while a lift is open, one can’t be read, or a newer version waits there: said, and nothing changed', async () => {
+  const { theirs, lap, another } = await wrongPick();
+  const as = async () => [lap.listed(), lap.store().lifts, await lap.rows.lift.all(), signedIn(lap.storage)];
+  const was = await as();
+  lap.storage.setItem(K.liftOpen, '1');
+  assert.match((await another()).said, /still open/);
+  lap.storage.removeItem(K.liftOpen);
+  assert.match((await another({ rows: { ...lap.rows.lift, readable: async () => ({ rows: [], unread: 1 }) } })).said, /can’t be read/);
+  await theirs.rows.lift.put({ ...(await theirs.rows.lift.get(T)), reps: 99 }); await theirs.go();
+  assert.match((await another()).said, /newer/);
+  assert.deepEqual(await as(), was);
+});
+
+test('A lift that came from the account and was put right there since is still theirs, one of mine put right there is still mine', async () => {
+  const { h, theirs, mine, lap, another } = await wrongPick();
+  for (const id of [T, T - 5 * DAY]) await theirs.rows.lift.put({ ...(await theirs.rows.lift.get(id)), reps: 99 });
+  await theirs.go(); await lap.go();
+  assert.deepEqual(await another(), { said: '', lifts: 2 });
+  assert.deepEqual(lap.listed(), [T, T - DAY]);
+  await signsIn(h, lap, 'rider@example.com'); await lap.go(); await mine.go();
+  assert.equal((await mine.rows.lift.get(T)).reps, 99);
+});
+
+test('"Which account is that?" The window asks before anything is copied, and the laptop’s page keeps saying it', async () => {
+  const h = home();
+  assert.equal(cardEmail(h.card('rider@example.com')), 'rider@example.com');
+  assert.equal(cardEmail(h.card('zoë@example.com')), 'zoë@example.com');
+  for (const x of ['', 'a.b.c', null, h.card(7)]) assert.equal(cardEmail(x), '');
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM people').get().n, 0, 'reading it asks nobody');
+  const { main, small } = windows('http://localhost:8765');
+  const storage = memoryStorage();
+  const waits = signInByWindow({ where: LAPTOP, storage, win: main, get: h.fetch });
+  await handOver(h.card('rider@example.com'), { home: HOME, laptop: 'http://localhost:8765', opener: main.face, get: h.fetch, win: small });
+  await waits;
+  const me = signedIn(storage);
+  assert.equal(me.email, 'rider@example.com');
+  const s = { where: LAPTOP, me, mark: { at: Date.now() }, counts: { ride: 0, lift: 2 }, said: '', at: '' };
+  assert.match(pageHtml(s), /Your lifts go to <b>rider@example\.com<\/b>/);
+  assert.match(pageHtml({ ...s, me: { ...me, email: '<img>@x' } }), /&lt;img&gt;@x/);
+  assert.match(pageHtml(s), /data-do="other"/);
+  const ask = pageHtml({ ...s, at: 'other' });
+  assert.match(ask, /stays? on this laptop/);
+  assert.match(ask, /data-do="another"/);
+  assert.match(ask, /data-do="keep"/);
+});
+
+test('One I did since and never copied, and one I threw away here: the first goes to my phone, the second to nobody', async () => {
+  const { h, mine, theirs, lap, another } = await wrongPick();
+  await lap.lifted(lift(T + DAY, { weights: {} }));
+  await leaveOut(lap.storage, lap.rows.lift, T - DAY);
+  assert.deepEqual(await another(), { said: '', lifts: 2 });
+  await signsIn(h, lap, 'rider@example.com');
+  await lap.go(); await mine.go(); await theirs.go();
+  assert.deepEqual(mine.listed(), [T + DAY, T]);
+  assert.deepEqual(theirs.listed(), [T - 5 * DAY]);
 });

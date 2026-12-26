@@ -15,6 +15,11 @@ people in at the public address only, and the home online answers browsers from 
   The laptop has a sign-in of its own, so signing out there leaves the phone alone.
 - **Then the copying we have, unchanged** (`sync.js`), by way of the laptop's own server: `/local/home/` passes on the list, one lift and signing out. Never a ride, a new
   sign-in, feedback or deleting the account. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
+- **It asks which account before it copies.** The window reads the address off Google's card and asks "Is that the account on your phone?". Until he says yes the home is asked nothing,
+  and another can be picked right there. The laptop's page keeps saying where its lifts go.
+- **A wrong pick can be taken back** (`src/home/another.js`): lifts done on the laptop are marked gone in that account and stay on the laptop; lifts that came from it leave the laptop and stay there
+  (each says so in its row, `cameFrom`, which never travels). Each lift here first gets a newer time than the word that it is gone, so wherever it stops, and also after signing in there again, a
+  round brings the lift back and never takes it. The home does nothing new for this.
 - **Lifts only** (`kinds`). Rides have nothing to do on the laptop.
 - **Every page the laptop serves gets the same answer** about the home. They share one saved sign-in. A practice, or any other port, has none.
 - **Before the first copy each lift there can be left out** (`src/strength/leave-out.js`): off the list, its row marked thrown away and kept, and the weights it had set go
@@ -34,4 +39,5 @@ people in at the public address only, and the home online answers browsers from 
 - Something else listening on that port of his laptop could be handed a sign-in, if he signs in for it in that window. The window says what it is for.
 - Copying needs the laptop's page and Terminal open for a few seconds after a workout; otherwise it goes at the next open, and the start screen says so.
 - A second reader went over it before it was put up: no lift lost or doubled, six slips in the list and the next weights. Each has its test.
+- Out of a wrong account he has to be signed in to it. One taken off the invite list meanwhile can't be, and the laptop's lifts then stay with it.
 - Not tried: the real Google in that window. The stand-in can't show it.

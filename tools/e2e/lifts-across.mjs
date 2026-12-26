@@ -1,6 +1,6 @@
 /**
  * Lifts from the laptop, on the phone (ADR 0104), as he would walk it: Sign in at the foot of the laptop's start screen, untick a try,
- * Google in the small window, back to Lifting; then the phone, signed in as ever, has the lift and not the try. The real pages, the
+ * Google in the small window, first with the wrong account and out of it again, back to Lifting; then the phone, signed in as ever, has the lift and not the try. The real pages, the
  * laptop's real server and the real home, with a made-up Google. SHOTS=<folder> keeps pictures.
  */
 import { createServer } from 'node:http';
@@ -10,6 +10,7 @@ import { createLocal } from '../local/serve.mjs';
 import { before } from './home.mjs';
 import { findChrome, launch, Cdp } from './run.mjs';
 import { MAC_LAPTOP } from './devices.mjs';
+import { TAP_MS } from '../../src/home/page.js';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -102,15 +103,43 @@ export const liftsAcrossScenario = {
       await lap.waitFor(`document.querySelectorAll('[data-lift]:checked').length === 1`, 'the try, left out');
       await shot(lap, '2-laptop-sign-in');
       await lap.tap('[data-do="window"]');
-      const small = await smallWindow(cdp, lap.context);
-      for (let i = 0; i < 50 && !(await small.evaluate(`Boolean(document.getElementById('google'))`)); i += 1) await sleep(100);
-      await shot(small, '3-small-window');
-      await small.evaluate(`document.getElementById('google').click()`);
-      await lap.waitFor(`document.getElementById('dv-said')?.textContent === 'Done: 1 copied online.'`, 'the lift to be copied');
-      for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
-      must(!(await small.open()), 'the small window stayed open');
+      const people = () => h.db.prepare('SELECT count(*) AS n FROM people').get().n;
+      const online = (who = 'rider') => h.db.prepare('SELECT kind, rows.id, gone FROM rows JOIN people ON people.id = person WHERE email = ? ORDER BY rows.id').all(`${who}@example.com`).map((r) => `${r.kind} ${r.id}${r.gone ? ' gone' : ''}`);
+      /** Google in the small window, which says whose account it is before anything is copied. */
+      const pick = async (who, name) => {
+        const small = await smallWindow(cdp, lap.context);
+        const sees = async (what, why) => { for (let i = 0; i < 50; i += 1) { if (await small.evaluate(what)) return; await sleep(100); } throw new Error(`the small window: ${why}`); };
+        const asks = (whose) => sees(`!document.getElementById('dv-sure').hidden && document.getElementById('dv-sure').innerText.startsWith('Lifts will go to ${whose}@example.com')`, `asks whether ${whose} is the one`);
+        const [n, other] = [people(), who === 'rider' ? 'partner' : 'rider'];
+        await sees(`Boolean(document.getElementById('google'))`, 'Google’s button');
+        await small.evaluate(`gotCard({ credential: ${JSON.stringify(h.card(`${other}@example.com`))} })`);
+        await asks(other);
+        await small.evaluate(`document.querySelector('[data-do="pick"]').click()`);
+        await sees(`document.getElementById('dv-sure').hidden && !document.getElementById('dv-google').hidden`, 'another can be picked');
+        await small.evaluate(`gotCard({ credential: ${JSON.stringify(h.card(`${who}@example.com`))} })`);
+        await asks(who);
+        must(people() === n, 'the home was asked before he said yes');
+        await shot(small, name);
+        await small.evaluate(`document.querySelector('[data-do="yes"]').click()`);
+        await lap.waitFor(`document.getElementById('dv-said')?.textContent === 'Done: 1 copied online.'`, 'the lift to be copied');
+        for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
+        must(!(await small.open()), 'the small window stayed open');
+        must(await lap.evaluate(`document.getElementById('devices').innerText.includes('Your lifts go to ${who}@example.com')`), 'the laptop doesn’t say where its lifts go');
+      };
+      await pick('partner', '3-small-window-wrong');
+      must(online('partner').join() === `lift ${monday}`, 'the wrong pick copied something else');
+      await shot(lap, '3-laptop-wrong-account');
+      await lap.tap('[data-do="other"]');
+      await lap.waitFor(`document.querySelector('[data-do="another"]')`, 'what another account means');
+      await shot(lap, '3-laptop-another');
+      await sleep(TAP_MS + 100);
+      await lap.tap('[data-do="another"]');
+      await lap.waitFor(`/^1 lift is here, and no longer in that account/.test(document.getElementById('dv-said')?.textContent)`, 'the way out of the wrong account');
+      must(online('partner').join() === `lift ${monday} gone`, 'the wrong account still has it');
+      must((await lap.evaluate(LISTED)).join() === String(monday), 'the laptop lost its lift');
+      await lap.tap('[data-do="window"]');
+      await pick('rider', '3-small-window');
       await shot(lap, '4-laptop-signed-in');
-      const online = () => h.db.prepare('SELECT kind, id, gone FROM rows ORDER BY id').all().map((r) => `${r.kind} ${r.id}${r.gone ? ' gone' : ''}`);
       must(online().join() === `lift ${monday}`, `online is not the one lift: ${online()}`);
 
       // the phone, signed in as ever

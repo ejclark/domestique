@@ -77,6 +77,9 @@ export async function protect(store = globalThis.navigator?.storage) {
 /** What another tab may change about being signed in. */
 export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
 
+/** Not while another tab of this browser copies. @param {() => Promise<any>} run */
+export const alone = (run) => (navigator.locks ? navigator.locks.request('domestique-home', run) : run());
+
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
 export function copyNow({ doc = document, storage = phone, where = WHERE } = {}) {
@@ -86,6 +89,7 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
     const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).map((k) => [k, records(k)]));
     const [{ rideCame }, { settleLift, settleLifts }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js')]);
+    if (where.door) rows.lift &&= (await import('./another.js')).tagged(rows.lift, me.person);
     const run = async () => {
       let some = false;
       const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
@@ -111,7 +115,7 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
       if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
     };
-    return navigator.locks ? navigator.locks.request('domestique-home', run) : run();
+    return alone(run);
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
   return going;
 }
