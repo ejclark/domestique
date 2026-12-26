@@ -1,0 +1,151 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 34.1,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 913,
+   "questions": 53,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 92,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   }
+  ]
+ },
+ {
+  "name": "beginner",
+  "who": "a beginner who reads nothing: goes only by the picture, the big number and the voice, and never says a word it did not teach",
+  "minutes": 34.5,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 733,
+   "rest": 916,
+   "questions": 81,
+   "setUp": 0,
+   "countIn": 193,
+   "putDown": 84,
+   "end": 59
+  },
+  "files": 1,
+  "errors": [],
+  "faults": []
+ },
+ {
+  "name": "floor",
+  "who": "cannot see the TV while lying down or bent over: hears only",
+  "minutes": 32,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 562,
+   "rest": 931,
+   "questions": 53,
+   "setUp": 38,
+   "countIn": 210,
+   "putDown": 92,
+   "end": 32
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   }
+  ]
+ },
+ {
+  "name": "slow",
+  "who": "takes too long over everything",
+  "minutes": 48.7,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 940,
+   "rest": 978,
+   "questions": 151,
+   "setUp": 246,
+   "countIn": 375,
+   "putDown": 195,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "began",
+    "s": 289.3,
+    "what": "a set began and I was not ready"
+   },
+   {
+    "kind": "began",
+    "s": 427.3,
+    "what": "a set began and I was not ready"
+   },
+   {
+    "kind": "began",
+    "s": 1077.3,
+    "what": "a set began and I was not ready"
+   }
+  ]
+ },
+ {
+  "name": "misspeaks",
+  "who": "says a wrong number and puts it right",
+  "minutes": 34.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 917,
+   "questions": 53,
+   "setUp": 0,
+   "countIn": 210,
+   "putDown": 92,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   }
+  ]
+ }
+]

@@ -1,0 +1,12 @@
+plain: 34.1 min (lift 12.4, rest 15.2, questions 0.9, setUp 0.0, countIn 3.5, putDown 1.5, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 1
+beginner: 34.5 min (lift 12.2, rest 15.3, questions 1.4, setUp 0.0, countIn 3.2, putDown 1.4, end 1.0), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. clean
+floor: 32 min (lift 9.4, rest 15.5, questions 0.9, setUp 0.6, countIn 3.5, putDown 1.5, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 1
+slow: 48.7 min (lift 15.7, rest 16.3, questions 2.5, setUp 4.1, countIn 6.3, putDown 3.3, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. began 3
+misspeaks: 34.2 min (lift 12.4, rest 15.3, questions 0.9, setUp 0.0, countIn 3.5, putDown 1.5, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 1
+
+BEGAN  slow        4:49  a set began and I was not ready
+BEGAN  slow        7:07  a set began and I was not ready
+BEGAN  slow       17:57  a set began and I was not ready
+DEAF   plain       0:18  said again: “no”
+DEAF   floor       0:18  said again: “no”
+DEAF   misspeaks   0:18  said again: “no”
