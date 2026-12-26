@@ -1,0 +1,2664 @@
+diff --git a/docs/adr/0077-the-screen-counts-with-the-lifter.md b/docs/adr/0077-the-screen-counts-with-the-lifter.md
+index 5235a46a..a890fb2e 100644
+--- a/docs/adr/0077-the-screen-counts-with-the-lifter.md
++++ b/docs/adr/0077-the-screen-counts-with-the-lifter.md
+@@ -42,7 +42,8 @@ long to scroll and wordy, at the moment it is needed most.
+   bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
+   when it has to move, with "flat" or its angle on it (`bench-set.js`).
+ - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
+-  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
++  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
++  a new lift's three short steps stand there together, in one row, whenever nothing more pressing does; how to hold it stands under its weight:
+   a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
+   figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
+   may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+diff --git a/docs/strength.md b/docs/strength.md
+index 90c8277b..6732fbdd 100644
+--- a/docs/strength.md
++++ b/docs/strength.md
+@@ -114,9 +114,9 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
+   or lighter on purpose, says nothing. The finish screen can use `againstLast`.
+ 
+ ### The rest, moment by moment
+-- **The weight and the bench first**, on the right from the start, with how to hold it under the floor; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
+-- **Then at most three short steps**, one at a time, in the one line under the floor, each with a ring on the body where it is meant (`cue-tag.js`) and the figure standing still at that moment.
+-  One is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
++- **The weight and the bench first**, on the right from the start, with how to hold it under the weight; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
++- **Then three short steps**, all up at once and numbered, under the floor for the whole rest (`teach.js threeOf`, `test/acceptance/lift-came-back.test.js`); the one meant lights up, with a ring on the body (`cue-tag.js`) and the figure standing still at that moment. A question borrows the place and gives it back. How to hold the weight stands under the weight.
++  Where the camera has a lesson of its own its two steps are on the list, and the third is the one that matters most of those it leaves out. Elsewhere one is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
+   its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
+ - **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
+ - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
+diff --git a/metrics/critic.jsonl b/metrics/critic.jsonl
+index b2b93605..d7935617 100644
+--- a/metrics/critic.jsonl
++++ b/metrics/critic.jsonl
+@@ -165,3 +165,14 @@
+ {"id":"K-49","page":"strength.html","at":"2026-12-26","kind":"full","fingerprint":"a4e1e7ae84cd06c1","walk":"a341508f416556b0","looks":"ba285294e0f446c8","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["looks","glance"],"found":{"stops":2,"slows":39,"small":17,"worse":0},"stops":[{"n":1,"by":"looks","moment":"AROUND, 11:21, after bench set 1 (28.png)","what":"The coach had counted aloud only to 5 when the person said done, yet the set is written down as 10 reps, and the question about it gives no hint that the count stopped at 5."},{"n":2,"by":"glance","moment":"32.png","what":"With the set about to start, the screen gives no weight for the dumbbells drawn on the floor."}]}
+ {"id":"K-49","stop":1,"answer":"Not from this change: it has asked this way since the voice took over the set. Nothing is lost: the rest asks whether all 10 were done, out loud and in writing, and says how to give another number. Asking with the counted number in the question is a better line, kept as the next small fix.","at":"2026-12-26"}
+ {"id":"K-49","stop":2,"answer":"The rest before it shows the weight big, 20 lb each hand, for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. This change doesn't touch it.","at":"2026-12-26"}
++{"id":"K-50","page":"strength.html","at":"2026-12-26","kind":"recheck","of":"K-45","fingerprint":"4e7027c26d3b5064","walk":"40c9d944f2336774","looks":"db1d1b0089986c5f","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["recheck"],"found":{"stops":2,"slows":16,"small":5,"worse":1},"stops":[{"n":1,"by":"looks","moment":"DO, 9:01 to 9:09, pictures 24 and 25","what":"It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.","was":1},{"n":2,"by":"glance","moment":"10.png, 32.png","what":"Seconds before the set starts, the screen does not name the exercise.","was":2},{"n":3,"by":"recheck","moment":"8:09 to 9:06, 24.png, getting ready for the first bench press","what":"The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge."}]}
++{"id":"K-50","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
++{"id":"K-50","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
++{"id":"K-50","stop":3,"answer":"On purpose. One step at a time in bigger letters meant two of the three could not be read while getting ready, and the last went after some 15 seconds; the owner picked three short steps up at once. Their letters are as big, for the window, as in the picture he picked, and as big as the last set and how to hold the weight beside them. A little bigger still is noted for the next version.","at":"2026-12-26"}
++{"id":"K-51","page":"strength.html","at":"2026-12-26","kind":"recheck","of":"K-50","fingerprint":"cd79e5f513c7e83a","walk":"4ed1587b2cdce5e3","looks":"18f54ab507e015ac","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"],"readers":["recheck"],"found":{"stops":3,"slows":18,"small":6,"worse":0},"stops":[{"n":1,"by":"looks","moment":"DO, 9:01 to 9:09, pictures 24 and 25","what":"It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.","was":1},{"n":2,"by":"glance","moment":"10.png, 32.png","what":"Seconds before the set starts, the screen does not name the exercise.","was":2},{"n":3,"by":"recheck","moment":"8:09 to 9:06, 24.png, getting ready for the first bench press","what":"The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge.","was":3}]}
++{"id":"K-51","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
++{"id":"K-51","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
++{"id":"K-51","stop":3,"answer":"On purpose. One step at a time in bigger letters meant two of the three could not be read while getting ready, and the last went after some 15 seconds; the owner picked three short steps up at once. Their letters are as big, for the window, as in the picture he picked, and as big as the last set and how to hold the weight beside them. A little bigger still is noted for the next version.","at":"2026-12-26"}
++{"id":"K-51","stop":1,"answer":"The live page says the same today and this change doesn't touch it. Either way works: a count of 10 to 15 seconds follows the word, long enough to lie down with the weights. Reported as the next thing to say better.","at":"2026-12-26"}
++{"id":"K-51","stop":2,"answer":"The rest before it names the lift for its whole length and the coach says it; the owner cut the set screen down to the count, the bar and the lifter. A touch or options brings it back.","at":"2026-12-26"}
++{"id":"K-51","stop":3,"answer":"On purpose. One step at a time in bigger letters meant two of the three could not be read while getting ready, and the last went after some 15 seconds; the owner picked three short steps up at once. Their letters are as big, for the window, as in the picture he picked, and as big as the last set and how to hold the weight beside them. A little bigger still is noted for the next version.","at":"2026-12-26"}
+diff --git a/metrics/critic/K-50.json b/metrics/critic/K-50.json
+new file mode 100644
+index 00000000..13053d53
+--- /dev/null
++++ b/metrics/critic/K-50.json
+@@ -0,0 +1,199 @@
++{
++ "id": "K-50",
++ "page": "strength.html",
++ "at": "2026-12-26",
++ "findings": [
++  {
++   "by": "looks",
++   "moment": "DO, 9:01 to 9:09, pictures 24 and 25",
++   "what": "It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.",
++   "hurts": "stops",
++   "seen": "still there since K-45",
++   "was": 1
++  },
++  {
++   "by": "glance",
++   "moment": "10.png, 32.png",
++   "what": "Seconds before the set starts, the screen does not name the exercise.",
++   "hurts": "stops",
++   "seen": "still there since K-45",
++   "was": 2
++  },
++  {
++   "by": "recheck",
++   "moment": "8:09 to 9:06, 24.png, getting ready for the first bench press",
++   "what": "The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge.",
++   "costs": "harder to read from 3 metres, and it is never spoken",
++   "seen": "changed.txt: gone \"7.8% Shoulder blades back and down, letters 42 px\", new \"1.1% Shoulder blades back and down, letters 28 px\"",
++   "hurts": "worse"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 15:02 to 15:10, ending the workout",
++   "what": "Two seconds after asking whether to end the workout, the coach goes on with \"I'll count you in\" as if the set were starting.",
++   "costs": "the person doesn't know whether it heard them or whether to lift",
++   "hurts": "slows",
++   "seen": "\"End the workout here?\" at 15:03, then \"I'll count you in.\" at 15:05, before the answer at 15:10"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 11:27 to 12:08, 28.png and 29.png",
++   "what": "The question whether all 10 reps were done is replaced by a second question before it was answered, so a later \"yes\" has no clear question to belong to.",
++   "costs": "the person can't tell which answer counted",
++   "hurts": "slows",
++   "seen": "\"Did you get them all?\" at 11:27, \"How many more could you have done?\" at 11:51, \"coach, yes\" at 12:08"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 7:41, the change from squat to bench press",
++   "what": "Seven things to know or do are spoken in one go, from the rest time to how the knees lift the weights.",
++   "costs": "the later ones are lost while the person still fetches the weights",
++   "hurts": "slows",
++   "seen": "\"Rest 90. Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other.\""
++  },
++  {
++   "by": "recheck",
++   "moment": "DO, 1:28 and 10:35, the start of a first set",
++   "what": "It asks for a fixed number of reps and also to stop with 2 or 3 left, without saying which wins or that \"left\" means reps you could still do.",
++   "costs": "a newcomer may stop at 10 or 11 of 13",
++   "hurts": "slows",
++   "seen": "\"Set 1 of 3, 13 reps. Stop with 2 or 3 left.\""
++  },
++  {
++   "by": "recheck",
++   "moment": "DO, 9:45 to 10:35, 26.png and 27.png",
++   "what": "The person must dial the dumbbells to 20 and check the locks, but neither is shown: the drawing shows someone lying on the bench.",
++   "costs": "they guess how to set the weight and what locked looks like",
++   "hurts": "slows",
++   "seen": "\"Dial both dumbbells to 20 pounds. Check the plates are locked.\" above it a figure on its back with one knee up"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 16.png and 29.png, during the rest",
++   "what": "While the clock says rest, the figure keeps lifting and a \"Rep 1, Rep 2\" count runs, which can be read as reps to do now.",
++   "costs": "the person wonders whether to rest or lift",
++   "hurts": "slows",
++   "seen": "\"REST 0:44\" and \"Rep 2\" on one screen, with the figure pressing"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 23.png, getting onto the bench",
++   "what": "\"Palms face your feet\" is shown under a figure that sits with the weights upright on its knees, where the palms do not face the feet.",
++   "costs": "they turn their hands at the wrong moment or puzzle over it",
++   "hurts": "slows",
++   "seen": "\"Palms face your feet.\" under the seated figure"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 33.png, the end",
++   "what": "The button \"Nothing\" beside \"How hard, 1 to 10?\" can mean no effort at all, no answer, or nothing to say.",
++   "costs": "they hesitate to press it",
++   "hurts": "small",
++   "seen": "\"How hard, 1 to 10? Say a number, like “coach, seven”\" [Nothing]"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 09.png, the weights question",
++   "what": "It asks for the usual weight in split squat and Romanian deadlift, which are not in today's workout.",
++   "costs": "extra thinking before the first lift",
++   "hurts": "small",
++   "seen": "\"Split squat lb each hand\", \"Romanian deadlift lb each hand\"; today's list has squat, bench press, row, incline press and curl"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 16.png and 20.png, the rest",
++   "what": "\"Coach, options\" never says what the options are.",
++   "costs": "it gets ignored, or tried just to find out",
++   "hurts": "small",
++   "seen": "Say “coach, ready” to go now, or “coach, options”"
++  },
++  {
++   "by": "recheck",
++   "moment": "ROOM, 33.png, the end",
++   "what": "The same question stands on the screen twice, once with bars to tap and once in a strip below with its own button.",
++   "costs": "they look for a difference that isn't there",
++   "hurts": "small",
++   "seen": "\"How hard was it?\" with 1 to 10, and \"How hard, 1 to 10?\" beneath it"
++  },
++  {
++   "by": "recheck",
++   "moment": "ROOM, 01.png and 34.png, the start page",
++   "what": "The \"Practice: nothing is saved\" label lies over the lower half of the \"Plan and settings\" button.",
++   "costs": "the only way to the plan is hard to read and hit",
++   "hurts": "small",
++   "seen": "\"Plan and settings\" cut through by the label"
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 13.png, 15.png and 16.png, the microphone sign",
++   "what": "The microphone changes between bright blue and grey with no word on what that means, and it is grey just when a spoken answer is asked for.",
++   "costs": "from 3 metres they can't tell whether it is listening",
++   "hurts": "slows",
++   "seen": "a grey microphone above \"“Coach, yes” or “coach, I got 8”\""
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 01.png to 08.png, before and just after Start",
++   "what": "Nothing says to check that the coach can be heard from the TV and can hear you from the bench before you walk away from the laptop.",
++   "costs": "with the sound or microphone wrong, they talk to a screen that doesn't react",
++   "hurts": "slows",
++   "seen": "from [Start] straight to \"Anything hurting, not just tired?\""
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 01.png against 15:11, saving",
++   "what": "The app says that nothing is saved, and after the workout that it is saved.",
++   "costs": "they don't know whether their workout was kept",
++   "hurts": "slows",
++   "seen": "\"Practice: nothing is saved\" and \"Saved on this device.\""
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 33.png against 35.png, after the workout",
++   "what": "The end screen celebrates day one with a filled block, while the progress page counts 0 workouts.",
++   "costs": "they think their workout was lost",
++   "hurts": "slows",
++   "seen": "\"Day one is in\" against \"0 of 30 to reach\" and \"A workout counts once half its sets are done.\""
++  },
++  {
++   "by": "recheck",
++   "moment": "LEARN, 1:07 to 1:56, the first squat",
++   "what": "The coach never says how to stand or move, only empty hands and arms out: feet, heels and back are taught only on a card one must open before starting.",
++   "costs": "a newcomer who goes straight to Start does 39 squats without the basics",
++   "hurts": "slows",
++   "seen": "\"First up, squat. Empty hands. Arms straight out in front.\" against 05.png \"Feet about shoulder width apart, toes turned out a little\""
++  },
++  {
++   "by": "recheck",
++   "moment": "LEARN, 1:35 to 1:46, 14.png, after \"show me\"",
++   "what": "Asking to be shown brings no spoken word, and the countdown disappears while the figure squats beside 0 / 13.",
++   "costs": "they can't tell a demonstration from the set having begun",
++   "hurts": "slows",
++   "seen": "only \"Thighs level with the floor\" is added, and \"Starts in\" is missing in 14.png"
++  },
++  {
++   "by": "recheck",
++   "moment": "BEST, 1:56 to 6:02, the squat sets",
++   "what": "A trainer would say go and count along, as this coach does on the bench press, but in all three squat sets go and the count are only on the screen.",
++   "costs": "they must keep their eyes on the TV to know when to start and where they are",
++   "hurts": "slows",
++   "seen": "\"Go\" and \"1 / 13\" only as ON SCREEN, while the bench press has IT SAYS \"Go.\" \"1.\" \"2.\""
++  },
++  {
++   "by": "recheck",
++   "moment": "BEST, 34.png, back at the start page",
++   "what": "Right after someone stopped an easy first workout early, the app offers a full 51-minute workout for the same day as its main button, where a trainer would send them to rest.",
++   "costs": "they overdo it, or think they still have to do it",
++   "hurts": "slows",
++   "seen": "\"Today, Monday Day A about 51 min\" [Start] above \"Tue off\", against \"with a day off after each\" in the week plan"
++  },
++  {
++   "by": "recheck",
++   "moment": "BEST, 10:35 to 13:33, the first bench press with 20s",
++   "what": "A trainer would say what to do if a weight won't go up while you lie under it, and this is never said.",
++   "costs": "alone on the bench, they have no plan when stuck",
++   "hurts": "slows",
++   "seen": "only \"Stop with 2 or 3 left\" before the set and \"Weights to your chest\" after it"
++  }
++ ]
++}
+diff --git a/metrics/critic/K-50.txt b/metrics/critic/K-50.txt
+new file mode 100644
+index 00000000..eccedd2b
+--- /dev/null
++++ b/metrics/critic/K-50.txt
+@@ -0,0 +1,711 @@
++(The window is 1512 by 860.)
++0:10  ON SCREEN NOW: Lifting | Today, Monday Easy day about 34 min | [Start] | [Plan and settings] | Squat no weight legs 3 × 10-15 | Bench press 20 lb chest 3 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++0:12  PICTURE 01.png: the page as it opens
++0:12  I TAP: Plan and settings
++0:12  ON SCREEN NOW (new): Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen)
++0:14  PICTURE 02.png: the plan and the settings
++0:14  I TAP: This week ›0 of 3 done · Easy day today, then Day A
++0:14  ON SCREEN NOW: This week | 0 of 3 done. Next: Day A. | [Close] | [Workout 1 next up Day A Split squat One-arm row Bench press Romanian deadlift Leg extension EZ curl Lateral raise Pull-apart 51 min Do it today ›] | [Workout 2 Day B Hip thrust Chest-supported row Incline press Leg curl Goblet squat Seated press Kickback Rear-delt fly 47 min Do it today ›] | [Workout 3 Day C Reverse lunge One-arm row Bench press Single-leg RDL Leg extension Hammer curl Lateral raise Overhead triceps 55 min Do it today ›] | Extras, not in the plan | [Any day Easy day Light. For a first lift, or after a break. 34 min Go to Start ›] | [Spare day Bonus Core, shoulders, calves. No bench needed. 19 min Do it today ›] | Do them in this order, with a day off after each: Mon, Wed, Fri works well. Hard rides on the days between. | In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.
++0:16  PICTURE 03.png: the week ahead
++0:19  I TAP: Close
++0:19  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:20  I TAP: Plan settings ›3 days · Build · supersets
++0:20  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:22  PICTURE 04.png: how the plan is set up
++0:25  I TAP: Close
++0:25  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:26  ON SCREEN NOW: Bodyweight squat | [Close] | Down 2 s, up 1 s. Tap ▶ to see it move. | 1 Set up | Feet about shoulder width apart, toes turned out a little. Reach your arms out in front for balance. | Weight: bodyweight · 3 × 10-15 | [2 Start ▶ Rep] | [Big breath, brace your belly, then sit down over 2 s, whole foot on the floor, chest up.] | [3 Bottom ▶ Rep] | [As deep as you can with heels down and back flat (aim for thighs level), knees following your toes.] | [4 Up ▶ Rep] | [Up in 1 s: push through your whole foot and stand tall.] | ✕ Don't: heels come up | Fix: weight mid-foot; heels lift? go shallower. | Standard coaching cues, not results from a study. Drawings are our own.
++0:27  I TAP: 1Bodyweight squat: 3 × 10-15 (aim 13) · bodyweight3 × 13no w
++0:29  PICTURE 05.png: how to do the first lift
++0:33  I TAP: Close
++0:33  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:34  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:35  ON SCREEN NOW: What do you usually lift? | [Back] | The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now. | Dumbbell bench press lb in each hand | Incline dumbbell press lb in each hand | One-arm dumbbell row lb, one dumbbell | Dumbbell curl lb in each hand | Split squat lb in each hand | Romanian deadlift lb in each hand | When you stop a set, how many more could you do? It tells the coach how hard you train. | [Keep these]
++0:36  I TAP: What you usually lift ›Nothing filled in: new lifts start li
++0:38  PICTURE 06.png: the weights it asks about
++0:42  I TAP: Back
++0:42  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:43  I TAP: Close
++0:43  I TAP: Back to today
++0:43  ON SCREEN NOW: Lifting | Today, Monday Easy day about 34 min | [Start] | [Plan and settings] | Squat no weight legs 3 × 10-15 | Bench press 20 lb chest 3 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++0:44  I TAP: Start Easy day
++0:44  ON SCREEN NOW: [End workout] | Anything hurting, not just tired? | Tap your answer | [No] | [Back upper, lower] | [Shoulders neck] | [Chest ribs] | [Arms elbow, wrist] | [Core stomach, side] | [Legs hip, knee, ankle]
++0:44  IT SAYS: Easy day.
++0:44  ON SCREEN NOW (new): Say “coach, no” or “coach, my shoulder”
++0:44  GONE AGAIN: "Tap your answer" after 0.3 s
++0:45  IT SAYS: Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.
++0:47  PICTURE 07.png: after Start
++0:47  PICTURE 08.png: the coach asks something
++0:51  I SAY: coach, no
++0:52  ON SCREEN NOW (new): “no”
++0:52  GONE AGAIN: "Say “coach, no” or “coach, my shoulder”" after 7.5 s
++0:52  ON SCREEN NOW (new): What do you usually lift for 10 reps, in each hand? | Say “coach, bench press 40” or “coach, not sure” | Bench press lb each hand | Incline press lb each hand | Row lb one hand | Curl lb each hand | Split squat lb each hand | Romanian deadlift lb each hand | [Not sure, start light]
++0:52  IT SAYS: If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say “coach, not sure”.
++0:53  PICTURE 09.png: the coach asks something
++1:05  I SAY: coach, start light
++1:05  ON SCREEN NOW (new): “start”
++1:06  ON SCREEN NOW (new): “start light”
++1:06  GONE AGAIN: "“start”" after 0.3 s
++1:06  ON SCREEN NOW (new): Done by 3:35 | Say “coach, ready” | Squat | Thighs level with the floor | 13 reps No weight | [How to do it] | [Skip this lift] | [I'm ready]
++1:07  ON SCREEN NOW (new): [Tell me more]
++1:07  GONE AGAIN: "[How to do it]" after 0.3 s
++1:07  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.
++1:17  ON SCREEN NOW (new): [How to do it]
++1:17  ON SCREEN NOW (new): Bad day? Say “coach, go easy”
++1:18  GONE: Thighs level with the floor
++1:27  I SAY: coach, ready
++1:27  GONE: Bad day? Say “coach, go easy”
++1:28  ON SCREEN NOW: Set 1 of 3 | 0 / 13 | Starts in 10
++1:28  IT SAYS: Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say “coach, done”.
++1:29  ON SCREEN NOW (new): Starts in 9
++1:29  GONE AGAIN: "Starts in 10" after 1 s
++1:30  ON SCREEN NOW (new): Starts in 8
++1:30  GONE AGAIN: "Starts in 9" after 1 s
++1:31  PICTURE 10.png: the set, moving, 1 of 4, a second apart
++1:32  PICTURE 11.png: the set, moving, 2 of 4, a second apart
++1:33  PICTURE 12.png: the set, moving, 3 of 4, a second apart
++1:34  PICTURE 13.png: the set, moving, 4 of 4, a second apart
++1:35  I SAY: coach, show me
++1:36  ON SCREEN NOW (new): Thighs level with the floor
++1:36  GONE AGAIN: "Starts in 8" after 6.5 s
++1:39  PICTURE 14.png: after asking how
++1:46  ON SCREEN NOW (new): Starts in 2
++1:56  ON SCREEN NOW (new): Go
++2:00  ON SCREEN NOW (new): 1 / 13
++2:00  GONE AGAIN: "Go" after 3.5 s
++2:04  ON SCREEN NOW (new): 2 / 13
++2:04  GONE AGAIN: "1 / 13" after 4 s
++2:34  I SAY: coach, done
++2:35  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 2 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
++2:35  IT SAYS: Rest 45.
++2:36  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
++2:37  ON SCREEN NOW (new): Last set: did you get all 13? “Coach, yes” or “coach, I got 8” | [Last set 13 reps]
++2:37  GONE AGAIN: "Say “coach, ready” to go now, or “coach, options”" after 0.5 s, "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
++2:37  IT SAYS: Did you get them all?
++2:39  PICTURE 15.png: the coach asks something
++2:40  I SAY: coach, yes
++2:41  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options” | [Last set 13 reps Fix: “coach, I got 8”]
++2:41  GONE AGAIN: "Last set: did you get all 13? “Coach, yes” or “coach, I got 8”" after 4.8 s, "[Last set 13 reps]" after 4.8 s
++2:43  ON SCREEN NOW (new): Rep 1
++2:45  PICTURE 16.png: the rest
++2:47  ON SCREEN NOW (new): Rep 2
++2:47  GONE AGAIN: "Rep 1" after 4 s
++2:51  ON SCREEN NOW (new): Rep 3
++2:51  GONE AGAIN: "Rep 2" after 4 s
++3:00  ON SCREEN NOW (new): Get set | 0 / 13 | Starts in 20
++3:01  IT SAYS: Same again. 13 reps.
++3:10  ON SCREEN NOW (new): Set 2 of 3
++3:14  I SAY: coach, what's next and why
++3:18  IT SAYS: Here I answer you in my own words.
++3:19  PICTURE 17.png: just after the coach's answer
++3:25  ON SCREEN NOW (new): Go
++3:25  PICTURE 18.png: six seconds later
++3:28  GONE AGAIN: "Go" after 3.5 s
++3:38  PICTURE 19.png: the set
++4:08  ON SCREEN NOW (new): At 13, say “coach, done”
++4:17  ON SCREEN NOW (new): That’s it
++4:22  ON SCREEN NOW (new): Say “coach, done”
++4:22  GONE AGAIN: "That’s it" after 5 s
++4:24  I SAY: coach, done
++4:25  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 3 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
++4:25  GONE AGAIN: "Say “coach, done”" after 3.3 s
++4:25  IT SAYS: Rest 45.
++4:28  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
++4:32  PICTURE 20.png: the rest
++4:32  ON SCREEN NOW (new): Rep 1
++4:50  ON SCREEN NOW (new): Get set | 0 / 13 | Starts in 20
++4:50  IT SAYS: Same again. 13 reps. Last set.
++5:00  ON SCREEN NOW (new): Set 3 of 3
++5:10  ON SCREEN NOW (new): Go
++5:10  PICTURE 21.png: the set
++5:13  GONE AGAIN: "Go" after 3.5 s
++6:02  ON SCREEN NOW (new): That’s it
++6:07  ON SCREEN NOW (new): Say “coach, done”
++6:07  GONE AGAIN: "That’s it" after 5 s
++6:22  IT SAYS: That's 13. Through?
++7:40  PICTURE 22.png: still in the set: I finished a while ago and forgot to say so
++7:40  I SAY: coach, done
++7:41  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Squat | [Last set Squat 13 reps Fix: “coach, I got 8”] | Chest, triceps
++7:41  IT SAYS: Rest 90. Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other.
++7:41  ON SCREEN NOW (new): Palms face your feet.
++7:43  ON SCREEN NOW (new): Bench press Warm-up 10 reps 8 lb Bench
++7:43  GONE AGAIN: "Squat" after 1.8 s
++7:48  PICTURE 23.png: the rest
++7:54  ON SCREEN NOW (new): Weights end over your face
++7:54  IT SAYS: Not this: weights end over your face.
++7:58  ON SCREEN NOW (new): Palms face your feet.
++7:58  GONE AGAIN: "Weights end over your face" after 3.5 s
++7:59  ON SCREEN NOW (new): Press up over your shoulders
++7:59  GONE AGAIN: "Palms face your feet." after 1 s
++7:59  IT SAYS: Like this: press up over your shoulders.
++8:02  ON SCREEN NOW (new): There your bones help hold the weight up.
++8:02  GONE AGAIN: "Press up over your shoulders" after 3.5 s
++8:02  IT SAYS: There your bones help hold the weight up.
++8:08  ON SCREEN NOW (new): Bench press Warm-up 10 reps 8 lb Bench Palms face your feet.
++8:08  GONE AGAIN: "There your bones help hold the weight up." after 5.3 s
++8:09  ON SCREEN NOW (new): Shoulder blades back and down | Breathe out as you push | Finish over your shoulders
++8:36  ON SCREEN NOW (new): Rep 1
++8:59  ON SCREEN NOW (new): Say “coach, ready”
++9:01  GONE: Rep 1
++9:01  IT SAYS: Bench press. 10 reps. Say “coach, ready”.
++9:05  PICTURE 24.png: ready to start
++9:06  I SAY: coach, ready
++9:07  ON SCREEN NOW: Warm-up | 0 / 10 | Starts in 15
++9:07  IT SAYS: Follow my count.
++9:09  PICTURE 25.png: the set
++9:22  ON SCREEN NOW (new): Go
++9:22  IT SAYS: Go.
++9:25  GONE AGAIN: "Go" after 3.5 s
++9:25  IT SAYS: 1.
++9:29  IT SAYS: 2.
++9:33  IT SAYS: 3.
++9:37  IT SAYS: 4.
++9:41  IT SAYS: 5.
++9:44  I SAY: coach, done
++9:45  ON SCREEN NOW: Done by 3:37 | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb
++9:45  IT SAYS: Weights to your chest, then knees up, sit up. Rest 60. Put the 8s down. Dial both dumbbells to 20 pounds. Check the plates are locked.
++9:46  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
++9:51  ON SCREEN NOW (new): Check the plates are locked.
++9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s
++9:52  PICTURE 26.png: the rest
++10:09  ON SCREEN NOW (new): Rep 1
++10:33  ON SCREEN NOW (new): Say “coach, ready”
++10:35  GONE: Rep 1
++10:35  IT SAYS: First real set. 10 reps. Stop with 2 or 3 left. Say “coach, ready”.
++10:39  PICTURE 27.png: ready to start
++10:42  I SAY: coach, ready
++10:43  ON SCREEN NOW: Set 1 of 3 | 0 / 10 | Starts in 15
++10:43  IT SAYS: I'll count you in.
++10:58  ON SCREEN NOW (new): Go
++10:58  IT SAYS: Go.
++11:01  GONE AGAIN: "Go" after 3.5 s
++11:01  IT SAYS: 1.
++11:05  IT SAYS: 2.
++11:09  IT SAYS: 3.
++11:13  IT SAYS: 4.
++11:17  IT SAYS: 5.
++11:20  I SAY: coach, done
++11:21  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Bench press set 2 of 3 10 reps 20 lb | [Last set 10 reps · 20 lb Fix: “coach, I got 8”]
++11:21  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
++11:21  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
++11:27  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8” | [Last set 10 reps · 20 lb]
++11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.5 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
++11:27  IT SAYS: Did you get them all?
++11:28  PICTURE 28.png: the rest
++11:51  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
++11:51  IT SAYS: How many more could you have done?
++11:53  I SAY: coach, two left
++11:54  GONE AGAIN: "Last set: how many more could you have done? “Coach, two left”, or say nothing" after 3.5 s
++11:55  IT SAYS: Here I answer you in my own words.
++11:57  ON SCREEN NOW (new): Here I answer you in my own words.
++12:00  ON SCREEN NOW (new): Rep 1
++12:07  PICTURE 29.png: the coach asks something
++12:08  I SAY: coach, yes
++12:10  IT SAYS: Here I answer you in my own words.
++12:26  ON SCREEN NOW (new): Get set | 0 / 10 | Starts in 25
++12:26  IT SAYS: Same again. 10 reps.
++12:33  PICTURE 30.png: the rest
++12:36  ON SCREEN NOW (new): Set 2 of 3
++12:36  IT SAYS: I'll count you in.
++12:51  ON SCREEN NOW (new): Go
++12:51  IT SAYS: Go.
++12:54  GONE AGAIN: "Go" after 3.5 s
++12:54  IT SAYS: 1.
++12:58  IT SAYS: 2.
++13:02  IT SAYS: 3.
++13:06  IT SAYS: 4.
++13:10  IT SAYS: 5.
++13:14  IT SAYS: 6.
++13:18  IT SAYS: 7.
++13:22  IT SAYS: 8.
++13:26  IT SAYS: 9.
++13:30  IT SAYS: 10.
++13:31  ON SCREEN NOW (new): Weights to your chest
++13:31  IT SAYS: Weights to your chest.
++13:32  ON SCREEN NOW (new): Knees up, sit up
++13:32  GONE AGAIN: "Weights to your chest" after 1.5 s
++13:33  IT SAYS: Knees up, sit up.
++13:36  ON SCREEN NOW (new): Say “coach, done”
++13:36  GONE AGAIN: "Knees up, sit up" after 3.5 s
++13:46  I SAY: coach, done
++13:47  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Bench press set 3 of 3 10 reps 20 lb | [Last set 10 reps · 20 lb Fix: “coach, I got 8”]
++13:47  IT SAYS: Rest 90.
++13:54  PICTURE 31.png: the rest
++14:26  ON SCREEN NOW (new): Rep 1
++14:52  ON SCREEN NOW (new): Get set | 0 / 10 | Starts in 25
++14:52  IT SAYS: Same again. 10 reps. Last set.
++15:02  ON SCREEN NOW (new): Set 3 of 3
++15:02  PICTURE 32.png: where I stopped
++15:02  I SAY: coach, end workout
++15:03  IT SAYS: End the workout here?
++15:05  IT SAYS: I'll count you in.
++15:10  I SAY: coach, yes
++15:11  ON SCREEN NOW: How hard, 1 to 10? Say a number, like “coach, seven” | [Nothing] | Easy day, ended early | How hard was it? | [1] | [2] | [3] | [4] | [5] | [6] | [7] | [8] | [9] | [10] | Next Split squat, bench | [Done] | Saved on this device. | Report for the chat | No feedback in your last workout, but everything said is here. | [Copy report] | [Delete report] | It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. | [Read it first]
++15:11  IT SAYS: 5 sets in 14 minutes. Same weights next time. How hard was it, 1 to 10?
++15:12  ON SCREEN NOW (new): day one still to come Mar 4 Day one is in your climb starts here Where you start Bench press 20 lb | Saved on this device. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen)
++15:12  GONE AGAIN: "Saved on this device." after 1 s, "[Copy report]" after 1 s, "[Delete report]" after 1 s, "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it." after 1 s, "[Read it first]" after 1 s
++15:15  PICTURE 33.png: the workout is over
++15:25  I TAP: Done
++15:25  ON SCREEN NOW: Lifting | Today, Monday Day A about 51 min | Done today: 5 sets of Easy day, ended early. | [Start] | [Plan and settings] | [Back after a break? Start easy ›] | Split squat 10 lb legs 3 × 8-12 each side each hand | One-arm row 20 lb back 3 × 8-12 each side | Bench press 20 lb chest 3 × 8-12 each hand | Romanian deadlift 15 lb legs 3 × 8-12 each hand | Leg extension 10 lb legs 3 × 12-15 of plates | EZ curl 30 lb arms 3 × 10-12 with the EZ bar | Lateral raise 5 lb shoulders 2 × 12-20 each hand | Pull-apart medium band shoulders 2 × 15-20 | Today Day A | Tue off | Wed Day B | Thu off | Fri Day C | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++15:27  PICTURE 34.png: back at the start page, one workout done
++15:27  I TAP: Plan and settings
++15:27  ON SCREEN NOW (new): Today, Monday Day A | Split squat, bench, row · 22 sets | About 51 min. Start now, done by 4:06. | Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, light dumbbells (5 lb), band. | [Start Day A] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [Back after a break? Start easy › Easy day: full body, light, about 35 min] (below the screen) | [New to this gear? 30-second look ›] (below the screen) | 8 lifts, in pairs: do A, then B, then rest 75 s. Change a guessed weight after set 1. Tap a lift to see how. | [1A Split squat 3 × 10 each side 10 lb each a guess] | [1B One-arm dumbbell row 3 × 10 each side 20 lb a guess] | [2A Dumbbell bench press 3 × 11 20 lb each] | [2B Dumbbell Romanian deadlift 3 × 10 15 lb each a guess] | [3A Leg extension 3 × 14 5 5 10 lb a guess] | [3B EZ-bar curl 3 × 11 5 5 30 lb a guess] | [4A Lateral raise 2 × 16 5 lb each a guess] | [4B Band pull-apart 2 × 18 medium] | [Your progress › 0 of 30 workouts · lifts, tape] (below the screen) | [This week › 0 of 3 done · Day A today] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Next to fill in: back] (below the screen) | [How heavy, how hard] (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | Report for the chat (below the screen) | No feedback in your last workout, but everything said is here. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [I did Day A without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Watch a 1-minute made-up workout] (below the screen) | Last: Easy day, Jan 1, 5 sets in 14 min. (below the screen) | [Ride coach] (below the screen)
++15:28  I TAP: Your progress ›0 of 30 workouts · lifts, tape
++15:28  ON SCREEN NOW: Your progress | [Close] | Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | Tape | No reading yet. The first one is your start. | [Add a reading] | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [How this is worked out] (below the screen)
++15:31  PICTURE 35.png: my progress after one workout
++15:35  I TAP: Close
++
++ROOM ON THE SCREEN
++01.png (the page as it opens): 66% of the window is empty.
++   5.1%  Today, Monday · Easy day · about 34 min, letters 59 px
++   3.6%  Squat no weight legs 3 × 10-15, letters 25 px
++   3.6%  Bench press 20lb chest 3 × 8-12 each hand, letters 25 px
++   3.6%  One-arm row 15lb back 2 × 8-12 each side, letters 25 px
++   3.6%  Incline press 15lb chest 3 × 8-12 each hand, letters 25 px
++   3.6%  Curl 8lb arms 2 × 10-15 each hand, letters 25 px
++   3.2%  button Start, letters 44 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Plan and settings, letters 24 px
++   0.9%  One-arm row, letters 33 px
++   0.9%  Incline press, letters 33 px
++   0.9%  Tue off, letters 28 px
++   0.9%  Wed Day A, letters 28 px
++   0.9%  Thu off, letters 28 px
++
++02.png (the plan and the settings): 35% of the window is empty.
++   6.9%  Lift 1 · rest 45 s between sets 1Bodyweight squat : 3 × 10-1, letters 28 px
++   6.9%  button 1Bodyweight squat : 3 × 10-15 (aim 13) · bodyweight 3 × 13 n, letters 28 px
++   6.9%  Lift 2 · rest 90 s between sets 2Dumbbell bench press : 3 × , letters 28 px
++   6.9%  button 2Dumbbell bench press : 3 × 8-12 (aim 10) · 20 lb each hand , letters 28 px
++   6.9%  Lift 3 · rest 90 s between sets 3One-arm dumbbell row : 2 × , letters 28 px
++   6.9%  button 3One-arm dumbbell row : 2 × 8-12 each side (aim 10) · 15 lb , letters 28 px
++   6.9%  Lift 4 · rest 90 s between sets 4Incline dumbbell press : 3 , letters 28 px
++   6.9%  button 4Incline dumbbell press : 3 × 8-12 (aim 10) · 15 lb each han, letters 28 px
++   6.1%  Lift 5 · rest 90 s between sets 5Dumbbell curl : 2 × 10-15 (, letters 28 px
++   6.1%  button 5Dumbbell curl : 2 × 10-15 (aim 13) · 8 lb each hand 2 × 13 , letters 28 px
++   5.6%  TODAY, MONDAY · Easy day ·, letters 60 px
++   4.4%  5 lifts, one at a time. Rest 45 to 90 s between sets. The we, letters 23 px
++   4.3%  button Start Easy day, letters 46 px
++   3.5%  button Gym buddy on Runs your sets by voice. Tap to turn off., letters 25 px
++
++03.png (the week ahead): 22% of the window is empty.
++  16.2%  button Workout 1 next up Day A Split squat One-arm row Bench press , letters 30 px
++  16.2%  button Workout 2 Day B Hip thrust Chest-supported row Incline press, letters 30 px
++  16.2%  button Workout 3 Day C Reverse lunge One-arm row Bench press Single, letters 30 px
++   7.5%  button Any day Easy day Light. For a first lift, or after a break. , letters 30 px
++   7.5%  button Spare day Bonus Core, shoulders, calves. No bench needed. 19, letters 30 px
++   3.3%  Do them in this order, with a day off after each: Mon, Wed, , letters 23 px
++   3.3%  In 5 weeks a few of the smaller lifts change for variety. Yo, letters 23 px
++   2.9%  0 of 3 done. Next: Day A., letters 30 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Close, letters 29 px
++   0.9%  This week, letters 49 px
++
++04.png (how the plan is set up): 56% of the window is empty.
++     8%  YOUR NEXT WORKOUT Easy day, today, about 34 min, 13 sets Cha, letters 28 px
++   5.9%  To Google: the sound, to turn it into words. To Claude: what, letters 23 px
++   3.7%  button What you usually lift › Nothing filled in: new lifts start l, letters 28 px
++     3%  Easy day, today, about 34 min, 13 sets, letters 37 px
++   2.6%  Build: the weight goes up each time you get all the reps., letters 24 px
++   1.9%  button Build gain muscle, letters 26 px
++   1.9%  button Lean out lose fat, letters 26 px
++   1.4%  button 2 days full body 59 min, letters 26 px
++   1.4%  button 3 days full body 51 min, letters 26 px
++   1.4%  button 4 days upper, lower 41 min, letters 26 px
++   1.2%  Plan settings, letters 49 px
++   1.2%  Practice: nothing is saved, letters 24 px
++   1.1%  DAYS A WEEK, letters 22 px
++   1.1%  GOAL, letters 22 px
++
++05.png (how to do the first lift): 17% of the window is empty.
++  14.2%  button 2 Start ▶ Rep Big breath, brace your belly, then sit down ov, letters 30 px
++  14.2%  button 3 Bottom ▶ Rep As deep as you can with heels down and back f, letters 30 px
++  14.2%  button 4 Up ▶ Rep Up in 1 s: push through your whole foot and stand, letters 30 px
++   8.9%  the drawing
++   8.6%  the drawing, CUT OFF at the side
++     4%  Bodyweight squat, letters 37 px
++   3.7%  Feet about shoulder width apart, toes turned out a little. R, letters 27 px
++   3.1%  Down 2 s, up 1 s. Tap ▶ to see it move., letters 19 px
++   3.1%  Standard coaching cues, not results from a study. Drawings a, letters 19 px
++   2.2%  Fix: weight mid-foot; heels lift? go shallower., letters 27 px
++   1.5%  Weight: bodyweight · 3 × 10-15, letters 27 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Close, letters 29 px
++   0.3%  Weight:, letters 27 px
++
++06.png (the weights it asks about): 62% of the window is empty.
++  10.4%  button Keep these, letters 32 px
++   8.6%  The pounds in each hand you can lift 10 times, with 1 or 2 m, letters 28 px
++   2.9%  the drawing
++   2.8%  the drawing
++   2.6%  the drawing
++   2.5%  the drawing
++   2.5%  the drawing
++   2.4%  What do you usually lift?, letters 49 px
++   2.4%  the drawing
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Back, letters 29 px
++
++07.png (after Start): 48% of the window is empty.
++  11.7%  the drawing
++  11.7%  the drawing
++   7.7%  Anything hurting, not just tired?, letters 63 px
++   6.5%  button No, letters 31 px
++   2.3%  Say “coach, no” or “coach, my shoulder”, letters 30 px
++   2.1%  button Back upper, lower, letters 31 px
++   2.1%  button Shoulders neck, letters 31 px
++   2.1%  button Chest ribs, letters 31 px
++   2.1%  button Arms elbow, wrist, letters 31 px
++   2.1%  button Core stomach, side, letters 31 px
++   2.1%  button Legs hip, knee, ankle, letters 31 px
++     1%  button End workout, letters 24 px
++
++08.png (the coach asks something): 48% of the window is empty.
++  11.7%  the drawing
++  11.7%  the drawing
++   7.7%  Anything hurting, not just tired?, letters 63 px
++   6.5%  button No, letters 31 px
++   2.3%  Say “coach, no” or “coach, my shoulder”, letters 30 px
++   2.1%  button Back upper, lower, letters 31 px
++   2.1%  button Shoulders neck, letters 31 px
++   2.1%  button Chest ribs, letters 31 px
++   2.1%  button Arms elbow, wrist, letters 31 px
++   2.1%  button Core stomach, side, letters 31 px
++   2.1%  button Legs hip, knee, ankle, letters 31 px
++     1%  button End workout, letters 24 px
++
++09.png (the coach asks something): 54% of the window is empty.
++     9%  button Not sure, start light, letters 32 px
++   6.6%  What do you usually lift for 10 reps, in each hand?, letters 55 px
++   5.1%  the drawing
++   4.8%  the drawing
++   4.8%  the drawing
++   4.3%  Say “coach, bench press 40” or “coach, not sure”, letters 30 px
++   4.1%  the drawing
++     4%  the drawing
++   3.3%  the drawing
++     1%  button End workout, letters 24 px
++
++10.png (the set, moving, 1 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 7, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 7, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  7, letters 102 px
++   0.1%  No weight, letters 77 px
++
++11.png (the set, moving, 2 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 6, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 6, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  6, letters 102 px
++   0.1%  No weight, letters 77 px
++
++12.png (the set, moving, 3 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 5, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 5, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  5, letters 102 px
++   0.1%  No weight, letters 77 px
++
++13.png (the set, moving, 4 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 4, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 4, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  4, letters 102 px
++   0.1%  No weight, letters 77 px
++
++14.png (after asking how): 50% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   2.5%  Thighs level with the floor, letters 40 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 2, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++15.png (the coach asks something): 39% of the window is empty.
++  42.4%  the drawing
++   7.8%  Last set: did you get all 13?“Coach, yes” or “coach, I got 8, letters 42 px
++   6.8%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
++   2.5%  Last set: did you get all 13?, letters 42 px
++   1.5%  Done by 3:35 1 of 13 sets · 1:12, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Squat, letters 40 px
++   0.9%  button LAST SET 13 reps, letters 30 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++16.png (the rest): 37% of the window is empty.
++  42.4%  the drawing
++   7.8%  Say “coach, ready” to go now, or “coach, options”, letters 42 px
++   6.8%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
++   2.2%  button LAST SET 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:35 1 of 13 sets · 1:18, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Rep 1, letters 39 px
++   1.2%  Squat, letters 40 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++17.png (just after the coach's answer): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 4, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · start in 4, letters 33 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.4%  4, letters 102 px
++   0.1%  No weight, letters 77 px
++
++18.png (six seconds later): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · count with me, letters 33 px
++   0.9%  Go, letters 42 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++19.png (the set): 52% of the window is empty.
++  42.4%  the drawing
++   3.2%  3 / 13 reps × No weight, letters 28 px
++   1.7%  3, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · count with me, letters 33 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++20.png (the rest): 37% of the window is empty.
++  42.4%  the drawing
++   7.8%  Say “coach, ready” to go now, or “coach, options”, letters 42 px
++   6.8%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 28 px
++   2.2%  button LAST SET 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:35 2 of 13 sets · 3:04, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Squat, letters 40 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++21.png (the set): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 3 of 3 · count with me, letters 33 px
++   0.9%  Go, letters 42 px
++   0.5%  Set 3 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++22.png (still in the set: I finished a while ago and forgot to say so): 50% of the window is empty.
++  42.4%  the drawing
++   4.9%  13 / 13 reps × No weight, letters 28 px
++   3.4%  13, letters 202 px
++     2%  Say “coach, done”, letters 42 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Set 3 of 3 · that's 13, letters 33 px
++   0.5%  Set 3 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++23.png (the rest): 22% of the window is empty.
++  48.3%  the drawing
++  13.4%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 28 px
++   7.8%  Palms face your feet., letters 42 px
++   5.1%  Chest, triceps, letters 30 px
++   3.3%  the drawing
++     3%  button LAST SET Squat 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:37 3 of 13 sets · 6:20, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  the drawing
++   1.3%  the drawing
++   1.2%  Bench press, letters 40 px
++   0.9%  the drawing
++   0.8%  10, letters 105 px
++   0.4%  8, letters 105 px
++
++24.png (ready to start): 26% of the window is empty.
++  52.3%  the drawing
++  14.7%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 28 px
++     6%  Chest, triceps, letters 30 px
++   3.3%  the drawing
++   1.9%  the drawing
++   1.9%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 7:37, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   1.1%  Shoulder blades back and down, letters 28 px
++     1%  Finish over your shoulders, letters 28 px
++   0.9%  Breathe out as you push, letters 28 px
++   0.9%  the drawing
++   0.8%  10, letters 105 px
++
++25.png (the set): 49% of the window is empty.
++  43.1%  the drawing
++   3.3%  0 / 10 reps × 8 lb each hand, letters 28 px
++   2.3%  Starts in 13, letters 42 px
++   1.7%  0, letters 202 px
++   1.7%  8, letters 202 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Warm-up 1 of 1 · start in 13, letters 33 px
++   0.8%  13, letters 102 px
++   0.5%  Warm-up, letters 33 px
++
++26.png (the rest): 49% of the window is empty.
++  33.6%  the drawing
++   9.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Check the plates are locked., letters 42 px
++   2.8%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 8:24, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++27.png (ready to start): 31% of the window is empty.
++  52.3%  the drawing
++   9.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Check the plates are locked., letters 42 px
++   2.8%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 9:11, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++
++28.png (the rest): 48% of the window is empty.
++  33.6%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Last set: did you get all 10?“Coach, yes” or “coach, I got 8, letters 42 px
++   2.8%  the drawing
++   2.5%  Last set: did you get all 10?, letters 42 px
++   1.5%  Done by 3:37 4 of 13 sets · 10:00, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  button LAST SET 10 reps · 20 lb, letters 30 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++29.png (the coach asks something): 27% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Here I answer you in my own words., letters 42 px
++   2.8%  the drawing
++   2.8%  Here I answer you in my own words., letters 28 px
++   1.5%  Done by 3:37 4 of 13 sets · 10:39, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  button LAST SET 10 reps · 20 lb, letters 30 px
++   1.2%  Rep 2, letters 39 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++30.png (the rest): 32% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   3.4%  20, letters 202 px
++   3.3%  0 / 10 reps × 20 lb each hand, letters 28 px
++   3.1%  Here I answer you in my own words., letters 28 px
++   2.8%  the drawing
++   2.3%  Starts in 18, letters 42 px
++   1.7%  0, letters 202 px
++   1.5%  Done by 3:37 4 of 13 sets · 11:05, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  18, letters 102 px
++   0.8%  10, letters 105 px
++
++31.png (the rest): 36% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h, letters 28 px
++   2.8%  the drawing
++   2.2%  button LAST SET 10 reps · 20 lb Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:37 5 of 13 sets · 12:26, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++32.png (where I stopped): 49% of the window is empty.
++  42.8%  the drawing
++   3.4%  20, letters 202 px
++   3.3%  0 / 10 reps × 20 lb each hand, letters 28 px
++   2.3%  Starts in 15, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Set 3 of 3 · start in 15, letters 33 px
++   0.8%  15, letters 102 px
++   0.5%  Set 3 of 3, letters 33 px
++
++33.png (the workout is over): 31% of the window is empty.
++  47.1%  the drawing
++   6.6%  How hard, 1 to 10? Say a number, like “coach, seven”, letters 28 px
++   3.4%  REPORT FOR THE CHAT, letters 22 px
++   3.1%  How hard, 1 to 10?, letters 26 px
++   3.1%  No feedback in your last workout, but everything said is her, letters 26 px
++   1.9%  Easy day, ended early, letters 30 px
++   1.6%  Next Split squat, bench, letters 28 px
++   1.4%  How hard was it?, letters 44 px
++   1.3%  button Done, letters 35 px
++   0.9%  button Nothing, letters 25 px
++   0.9%  Split squat, bench, letters 32 px
++   0.4%  button 1, letters 25 px
++   0.4%  button 2, letters 25 px
++   0.4%  button 3, letters 25 px
++
++34.png (back at the start page, one workout done): 61% of the window is empty.
++   5.1%  Today, Monday · Day A · about 51 min, letters 59 px
++   3.2%  button Start, letters 44 px
++   2.5%  One-arm row 20lb back 3 × 8-12 each side, letters 23 px
++   2.5%  Bench press 20lb chest 3 × 8-12 each hand, letters 23 px
++   2.5%  Romanian deadlift 15lb legs 3 × 8-12 each hand, letters 23 px
++   2.5%  Leg extension 10lb legs 3 × 12-15 of plates, letters 23 px
++   2.5%  EZ curl 30lb arms 3 × 10-12 with the EZ bar, letters 23 px
++   2.5%  Lateral raise 5lb shoulders 2 × 12-20 each hand, letters 23 px
++   2.5%  Pull-apart medium band shoulders 2 × 15-20, letters 23 px
++   2.4%  Split squat 10lb legs 3 × 8-12 each side each hand, letters 23 px
++   2.1%  button Back after a break? Start easy ›, letters 25 px
++     2%  Done today: 5 sets of Easy day, ended early., letters 28 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Plan and settings, letters 24 px
++
++35.png (my progress after one workout): 55% of the window is empty.
++   9.4%  Still to come: Split squat, One-arm dumbbell row, Dumbbell R, letters 25 px
++   8.3%  1 2 3 4 5 6 7 8 9, letters 28 px
++   3.5%  0 of 30 to reach, letters 30 px
++   3.4%  Too soon to tell, letters 66 px
++   2.8%  Dumbbell bench press start, 20 lb, letters 28 px
++   2.1%  A workout counts once half its sets are done., letters 30 px
++   1.9%  9 weeks left, to Mar 4, letters 25 px
++   1.9%  At 3 days a week you end on 27. 30 takes 4 days., letters 27 px
++   1.9%  No reading yet. The first one is your start., letters 25 px
++   1.9%  Not rated yet. It asks once after each workout., letters 25 px
++   1.8%  The first weights are in. The second time shows a change., letters 25 px
++   1.6%  WORKOUTS, WEEK 1 OF 9, letters 22 px
++   1.6%  HOW HARD IT WAS, letters 22 px
++   1.6%  HARD SETS, LAST 7 DAYS, letters 22 px
+diff --git a/metrics/critic/K-51.json b/metrics/critic/K-51.json
+new file mode 100644
+index 00000000..dbc379b1
+--- /dev/null
++++ b/metrics/critic/K-51.json
+@@ -0,0 +1,223 @@
++{
++ "id": "K-51",
++ "page": "strength.html",
++ "at": "2026-12-26",
++ "findings": [
++  {
++   "by": "looks",
++   "moment": "DO, 9:01 to 9:09, pictures 24 and 25",
++   "what": "It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.",
++   "hurts": "stops",
++   "seen": "still there since K-50",
++   "was": 1
++  },
++  {
++   "by": "glance",
++   "moment": "10.png, 32.png",
++   "what": "Seconds before the set starts, the screen does not name the exercise.",
++   "hurts": "stops",
++   "seen": "still there since K-50",
++   "was": 2
++  },
++  {
++   "by": "recheck",
++   "moment": "8:09 to 9:06, 24.png, getting ready for the first bench press",
++   "what": "The cue \"Shoulder blades back and down\" shrank from 42 px to 28 px letters and is now one of three in a thin row at the bottom edge.",
++   "hurts": "stops",
++   "seen": "still there since K-50",
++   "was": 3
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 1:28 and 10:35, the line before a first set",
++   "what": "'Stop with 2 or 3 left' right after a rep number can be heard as stopping 2 or 3 reps short of that number, instead of stopping when only 2 or 3 more would be possible.",
++   "costs": "a newcomer may stop at 10 or 11 of 13",
++   "hurts": "slows",
++   "seen": "IT SAYS: Set 1 of 3, 13 reps. Stop with 2 or 3 left."
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 11:17 to 11:28, picture 28",
++   "what": "The coach has counted only to 5 when the person says done, yet the set is written down as 10 reps and stays so unless the person corrects it.",
++   "costs": "a wrong record if the question is missed",
++   "hurts": "slows",
++   "seen": "IT SAYS: 5. / I SAY: coach, done / LAST SET 10 reps · 20 lb"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 15:02 to 15:11, asking to end the workout",
++   "what": "The coach asks whether to end, but the set's countdown keeps going and two seconds later it says it will count the person in; the question never appears on the screen.",
++   "costs": "unsure whether the request was understood",
++   "hurts": "slows",
++   "seen": "IT SAYS: End the workout here? / 15:05 IT SAYS: I'll count you in."
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 10:43 to 10:58 and 12:36 to 12:51, bench press",
++   "what": "The coach promises to count the person in, then says nothing for 15 seconds until 'Go'; the numbers are only on the TV, which is hard to watch lying on the bench.",
++   "costs": "holds the weights without knowing when it starts",
++   "hurts": "slows",
++   "seen": "IT SAYS: I'll count you in. / 10:58 IT SAYS: Go."
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 1:56, 3:25 and 5:10, start of the squat sets",
++   "what": "'Go' is only shown for the squats and never spoken, although it is spoken for the bench press.",
++   "costs": "starts late unless watching the screen",
++   "hurts": "slows",
++   "seen": "ON SCREEN NOW (new): Go, with no IT SAYS line beside it"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 3:14 to 3:25, picture 17",
++   "what": "A question asked during the countdown is answered with 7 seconds to go, the countdown doesn't wait, and the answer isn't shown on the screen.",
++   "costs": "a longer answer runs into the set or is missed",
++   "hurts": "slows",
++   "seen": "3:18 IT SAYS: Here I answer you in my own words. / Starts in 4 / 3:25 Go"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 4:32 and 4:50, picture 20",
++   "what": "'Last set' means the previous set on the screen, but the final set when the coach says it, within the same rest.",
++   "costs": "mixes up what was done with what is to come",
++   "hurts": "slows",
++   "seen": "LAST SET 13 reps, beside NEXT set 3 of 3 / IT SAYS: Same again. 13 reps. Last set."
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, rests, pictures 16 and 29",
++   "what": "During the rest a counter 'Rep 1', 'Rep 2' runs beside a moving figure, with nothing saying that it is only a demonstration.",
++   "costs": "may think the next set has begun",
++   "hurts": "slows",
++   "seen": "REST 0:35 and, below it, Rep 1"
++  },
++  {
++   "by": "recheck",
++   "moment": "LEARN, 1:07 to 1:56, the first squat",
++   "what": "Before the first squat set the voice teaches only the arms; feet, depth, heels and speed are not said, and the one depth cue leaves the screen before the set and returns only when asked for.",
++   "costs": "first squats done by guesswork unless the how-to page was opened",
++   "hurts": "slows",
++   "seen": "IT SAYS: First up, squat. Empty hands. Arms straight out in front. / 1:18 GONE: Thighs level with the floor"
++  },
++  {
++   "by": "recheck",
++   "moment": "LEARN, 9:45 to 10:33, picture 26",
++   "what": "The person is told to dial the dumbbells to 20 and check that the plates are locked, but the screen shows someone lying on the bench, not how to dial or what locked looks like.",
++   "costs": "a newcomer fumbles with the weights or lifts them unsure",
++   "hurts": "slows",
++   "seen": "IT SAYS: Dial both dumbbells to 20 pounds. Check the plates are locked."
++  },
++  {
++   "by": "recheck",
++   "moment": "LEARN, 1:56 to 2:34, the first counted set",
++   "what": "Nothing says that the number on the screen runs at its own pace and doesn't see the person's reps; 'Follow my count' comes only at the second lift.",
++   "costs": "trusts a count that isn't theirs",
++   "hurts": "slows",
++   "seen": "1 / 13 at 2:00, 2 / 13 at 2:04; IT SAYS: Follow my count. only at 9:07"
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, 0:44 onward, the round microphone sign",
++   "what": "The microphone sign switches between cyan and grey with no word for what either means, so the person can't tell when they are being heard.",
++   "costs": "repeats commands or talks to a coach that isn't listening",
++   "hurts": "slows",
++   "seen": "cyan in 10.png, grey in 13.png"
++  },
++  {
++   "by": "recheck",
++   "moment": "AROUND, before Start, pictures 01 and 02",
++   "what": "Nothing checks or mentions that the coach can be heard and can hear from where the person will stand, although the whole workout runs by voice.",
++   "costs": "finds out mid-workout that sound or microphone fails",
++   "hurts": "slows",
++   "seen": "Gym buddy on. Runs your sets by voice. Tap to turn off."
++  },
++  {
++   "by": "recheck",
++   "moment": "DO, pictures 10 to 32, during sets and rests",
++   "what": "Once the first lift is under way no picture shows a way to pause or end the workout; 'End workout' was only on the opening questions.",
++   "costs": "has to guess the words when wanting to stop",
++   "hurts": "slows",
++   "seen": "End workout in 07.png to 09.png, absent from 10.png to 32.png"
++  },
++  {
++   "by": "recheck",
++   "moment": "DO, 15:25, picture 34",
++   "what": "Right after stopping an easy day early, the page offers a full 51-minute Day A for today with a big Start, although the plan says to take a day off after each workout.",
++   "costs": "unsure whether today is finished or another workout is due",
++   "hurts": "slows",
++   "seen": "Today, Monday Day A about 51 min / Done today: 5 sets of Easy day, ended early. / Start"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 15:15 and 15:31, pictures 33 and 35",
++   "what": "The end screen says day one is in and fills the first block, then the progress page says 0 of 30 because the workout was too short to count.",
++   "costs": "feels credited, then finds it didn't count",
++   "hurts": "slows",
++   "seen": "Day one is in / 0 of 30 to reach. A workout counts once half its sets are done."
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 15:15, picture 33",
++   "what": "The button 'Nothing' beside 'How hard, 1 to 10?' could mean no effort, no answer or nothing more to say.",
++   "costs": "hesitates, or records something unintended",
++   "hurts": "slows",
++   "seen": "How hard, 1 to 10? Say a number, like “coach, seven” [Nothing]"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 0:53, picture 09",
++   "what": "The question about usual weights also asks for split squat and Romanian deadlift, which are not in today's workout.",
++   "costs": "more to read and answer before starting",
++   "hurts": "small",
++   "seen": "Split squat lb each hand, Romanian deadlift lb each hand"
++  },
++  {
++   "by": "recheck",
++   "moment": "ROOM, 15:15, picture 33",
++   "what": "The effort question stands twice, once with bars and once in a strip below, while 'Easy day, ended early' is squeezed against the big heading.",
++   "costs": "unclear where to answer",
++   "hurts": "small",
++   "seen": "How hard was it? 1 to 10, and below it How hard, 1 to 10?"
++  },
++  {
++   "by": "recheck",
++   "moment": "ROOM, pictures 01, 03, 05, 34 and 35",
++   "what": "The tag 'Practice: nothing is saved' lies over the 'Plan and settings' button and over lines of text.",
++   "costs": "a button and sentences are partly unreadable",
++   "hurts": "small",
++   "seen": "the lower half of Plan and settings hidden in 01.png"
++  },
++  {
++   "by": "recheck",
++   "moment": "ROOM, 9:05, picture 24",
++   "what": "The two small body maps with 'Chest, triceps' take 6% of the screen just when the person should be getting into position, more than any of the instructions at the bottom.",
++   "costs": "draws the eye from what to do now",
++   "hurts": "small",
++   "seen": "Chest, triceps 6%, against about 1% for each numbered cue"
++  },
++  {
++   "by": "recheck",
++   "moment": "TIME, 6:22 to 7:40, picture 22",
++   "what": "After asking once 'That's 13. Through?' the coach stays silent for more than a minute while the person waits.",
++   "costs": "loses time without noticing",
++   "hurts": "small",
++   "seen": "IT SAYS: That's 13. Through? and nothing more until 7:40"
++  },
++  {
++   "by": "recheck",
++   "moment": "BEST, 3:25 to 4:24, the second squat set",
++   "what": "A trainer would count along and give a word on depth or a push near the end; here the coach says nothing during the whole set.",
++   "costs": "feels alone and must keep looking at the screen",
++   "hurts": "slows",
++   "seen": "no IT SAYS line between Go at 3:25 and I SAY: coach, done at 4:24"
++  },
++  {
++   "by": "recheck",
++   "moment": "EACH, 15:31, picture 35",
++   "what": "On day one the progress page warns in amber that the chosen 3 days a week will miss a target of 30 that the person was not shown setting.",
++   "costs": "starts off feeling behind",
++   "hurts": "small",
++   "seen": "At 3 days a week you end on 27. 30 takes 4 days."
++  }
++ ]
++}
+diff --git a/metrics/critic/K-51.txt b/metrics/critic/K-51.txt
+new file mode 100644
+index 00000000..077ded99
+--- /dev/null
++++ b/metrics/critic/K-51.txt
+@@ -0,0 +1,711 @@
++(The window is 1512 by 860.)
++0:10  ON SCREEN NOW: Lifting | Today, Monday Easy day about 34 min | [Start] | [Plan and settings] | Squat no weight legs 3 × 10-15 | Bench press 20 lb chest 3 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++0:12  PICTURE 01.png: the page as it opens
++0:12  I TAP: Plan and settings
++0:12  ON SCREEN NOW (new): Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen)
++0:14  PICTURE 02.png: the plan and the settings
++0:14  I TAP: This week ›0 of 3 done · Easy day today, then Day A
++0:14  ON SCREEN NOW: This week | 0 of 3 done. Next: Day A. | [Close] | [Workout 1 next up Day A Split squat One-arm row Bench press Romanian deadlift Leg extension EZ curl Lateral raise Pull-apart 51 min Do it today ›] | [Workout 2 Day B Hip thrust Chest-supported row Incline press Leg curl Goblet squat Seated press Kickback Rear-delt fly 47 min Do it today ›] | [Workout 3 Day C Reverse lunge One-arm row Bench press Single-leg RDL Leg extension Hammer curl Lateral raise Overhead triceps 55 min Do it today ›] | Extras, not in the plan | [Any day Easy day Light. For a first lift, or after a break. 34 min Go to Start ›] | [Spare day Bonus Core, shoulders, calves. No bench needed. 19 min Do it today ›] | Do them in this order, with a day off after each: Mon, Wed, Fri works well. Hard rides on the days between. | In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.
++0:16  PICTURE 03.png: the week ahead
++0:19  I TAP: Close
++0:19  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:20  I TAP: Plan settings ›3 days · Build · supersets
++0:20  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:22  PICTURE 04.png: how the plan is set up
++0:25  I TAP: Close
++0:25  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:26  ON SCREEN NOW: Bodyweight squat | [Close] | Down 2 s, up 1 s. Tap ▶ to see it move. | 1 Set up | Feet about shoulder width apart, toes turned out a little. Reach your arms out in front for balance. | Weight: bodyweight · 3 × 10-15 | [2 Start ▶ Rep] | [Big breath, brace your belly, then sit down over 2 s, whole foot on the floor, chest up.] | [3 Bottom ▶ Rep] | [As deep as you can with heels down and back flat (aim for thighs level), knees following your toes.] | [4 Up ▶ Rep] | [Up in 1 s: push through your whole foot and stand tall.] | ✕ Don't: heels come up | Fix: weight mid-foot; heels lift? go shallower. | Standard coaching cues, not results from a study. Drawings are our own.
++0:27  I TAP: 1Bodyweight squat: 3 × 10-15 (aim 13) · bodyweight3 × 13no w
++0:29  PICTURE 05.png: how to do the first lift
++0:33  I TAP: Close
++0:33  ON SCREEN NOW: Lifting | Today, Monday Easy day | Full body, mostly chest and arms · 13 sets | About 34 min. Start now, done by 3:34. | Get out: bench, adjustable dumbbells, light dumbbells (8 lb). | [Start Easy day] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] | [Watch a 1-minute made-up workout ›] | 5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: change them after set 1. Tap a lift to see how. | [1 Bodyweight squat 3 × 13 no weight] | [2 Dumbbell bench press 3 × 10 20 lb each] | [3 One-arm dumbbell row 2 × 10 each side 15 lb] | [4 Incline dumbbell press 3 × 10 15 lb each] | [5 Dumbbell curl 2 × 13 8 lb each] | [This week › 0 of 3 done · Easy day today, then Day A] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | Build dev (below the screen) | Practice: nothing is saved
++0:34  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:35  ON SCREEN NOW: What do you usually lift? | [Back] | The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now. | Dumbbell bench press lb in each hand | Incline dumbbell press lb in each hand | One-arm dumbbell row lb, one dumbbell | Dumbbell curl lb in each hand | Split squat lb in each hand | Romanian deadlift lb in each hand | When you stop a set, how many more could you do? It tells the coach how hard you train. | [Keep these]
++0:36  I TAP: What you usually lift ›Nothing filled in: new lifts start li
++0:38  PICTURE 06.png: the weights it asks about
++0:42  I TAP: Back
++0:42  ON SCREEN NOW: Plan settings | Your next workout Easy day, today, about 34 min, 13 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 59 min] | [3 days full body 51 min] | [4 days upper, lower 41 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 34 min. | Supersets Two lifts take turns, so one muscle rests while the other works. | During a workout | Count my reps The figure on the screen lifts with you and keeps the count. | Gym buddy Runs your sets by voice and talks with you between them. | To Google: the sound, to turn it into words. To Claude: what you tell the coach, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. | Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]
++0:43  I TAP: Close
++0:43  I TAP: Back to today
++0:43  ON SCREEN NOW: Lifting | Today, Monday Easy day about 34 min | [Start] | [Plan and settings] | Squat no weight legs 3 × 10-15 | Bench press 20 lb chest 3 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++0:44  I TAP: Start Easy day
++0:44  ON SCREEN NOW: [End workout] | Anything hurting, not just tired? | Tap your answer | [No] | [Back upper, lower] | [Shoulders neck] | [Chest ribs] | [Arms elbow, wrist] | [Core stomach, side] | [Legs hip, knee, ankle]
++0:44  IT SAYS: Easy day.
++0:44  ON SCREEN NOW (new): Say “coach, no” or “coach, my shoulder”
++0:44  GONE AGAIN: "Tap your answer" after 0.3 s
++0:45  IT SAYS: Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.
++0:47  PICTURE 07.png: after Start
++0:47  PICTURE 08.png: the coach asks something
++0:51  I SAY: coach, no
++0:52  ON SCREEN NOW (new): “no”
++0:52  GONE AGAIN: "Say “coach, no” or “coach, my shoulder”" after 7.5 s
++0:52  ON SCREEN NOW (new): What do you usually lift for 10 reps, in each hand? | Say “coach, bench press 40” or “coach, not sure” | Bench press lb each hand | Incline press lb each hand | Row lb one hand | Curl lb each hand | Split squat lb each hand | Romanian deadlift lb each hand | [Not sure, start light]
++0:52  IT SAYS: If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say “coach, not sure”.
++0:53  PICTURE 09.png: the coach asks something
++1:05  I SAY: coach, start light
++1:05  ON SCREEN NOW (new): “start”
++1:06  ON SCREEN NOW (new): “start light”
++1:06  GONE AGAIN: "“start”" after 0.3 s
++1:06  ON SCREEN NOW (new): Done by 3:35 | Say “coach, ready” | Squat | Thighs level with the floor | 13 reps No weight | [How to do it] | [Skip this lift] | [I'm ready]
++1:07  ON SCREEN NOW (new): [Tell me more]
++1:07  GONE AGAIN: "[How to do it]" after 0.3 s
++1:07  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.
++1:17  ON SCREEN NOW (new): [How to do it]
++1:17  ON SCREEN NOW (new): Bad day? Say “coach, go easy”
++1:18  GONE: Thighs level with the floor
++1:27  I SAY: coach, ready
++1:27  GONE: Bad day? Say “coach, go easy”
++1:28  ON SCREEN NOW: Set 1 of 3 | 0 / 13 | Starts in 10
++1:28  IT SAYS: Set 1 of 3, 13 reps. Stop with 2 or 3 left. Say “coach, done”.
++1:29  ON SCREEN NOW (new): Starts in 9
++1:29  GONE AGAIN: "Starts in 10" after 1 s
++1:30  ON SCREEN NOW (new): Starts in 8
++1:30  GONE AGAIN: "Starts in 9" after 1 s
++1:31  PICTURE 10.png: the set, moving, 1 of 4, a second apart
++1:32  PICTURE 11.png: the set, moving, 2 of 4, a second apart
++1:33  PICTURE 12.png: the set, moving, 3 of 4, a second apart
++1:34  PICTURE 13.png: the set, moving, 4 of 4, a second apart
++1:35  I SAY: coach, show me
++1:36  ON SCREEN NOW (new): Thighs level with the floor
++1:36  GONE AGAIN: "Starts in 8" after 6.5 s
++1:39  PICTURE 14.png: after asking how
++1:46  ON SCREEN NOW (new): Starts in 2
++1:56  ON SCREEN NOW (new): Go
++2:00  ON SCREEN NOW (new): 1 / 13
++2:00  GONE AGAIN: "Go" after 3.5 s
++2:04  ON SCREEN NOW (new): 2 / 13
++2:04  GONE AGAIN: "1 / 13" after 4 s
++2:34  I SAY: coach, done
++2:35  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 2 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
++2:35  IT SAYS: Rest 45.
++2:36  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
++2:37  ON SCREEN NOW (new): Last set: did you get all 13? “Coach, yes” or “coach, I got 8” | [Last set 13 reps]
++2:37  GONE AGAIN: "Say “coach, ready” to go now, or “coach, options”" after 0.3 s, "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
++2:37  IT SAYS: Did you get them all?
++2:39  PICTURE 15.png: the coach asks something
++2:40  I SAY: coach, yes
++2:41  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options” | [Last set 13 reps Fix: “coach, I got 8”]
++2:41  GONE AGAIN: "Last set: did you get all 13? “Coach, yes” or “coach, I got 8”" after 4.8 s, "[Last set 13 reps]" after 4.8 s
++2:43  ON SCREEN NOW (new): Rep 1
++2:45  PICTURE 16.png: the rest
++2:47  ON SCREEN NOW (new): Rep 2
++2:47  GONE AGAIN: "Rep 1" after 4 s
++2:51  ON SCREEN NOW (new): Rep 3
++2:51  GONE AGAIN: "Rep 2" after 4 s
++3:00  ON SCREEN NOW (new): Get set | 0 / 13 | Starts in 20
++3:01  IT SAYS: Same again. 13 reps.
++3:10  ON SCREEN NOW (new): Set 2 of 3
++3:14  I SAY: coach, what's next and why
++3:18  IT SAYS: Here I answer you in my own words.
++3:19  PICTURE 17.png: just after the coach's answer
++3:25  ON SCREEN NOW (new): Go
++3:25  PICTURE 18.png: six seconds later
++3:28  GONE AGAIN: "Go" after 3.5 s
++3:38  PICTURE 19.png: the set
++4:08  ON SCREEN NOW (new): At 13, say “coach, done”
++4:17  ON SCREEN NOW (new): That’s it
++4:22  ON SCREEN NOW (new): Say “coach, done”
++4:22  GONE AGAIN: "That’s it" after 5 s
++4:24  I SAY: coach, done
++4:25  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 3 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
++4:25  GONE AGAIN: "Say “coach, done”" after 3.3 s
++4:25  IT SAYS: Rest 45.
++4:27  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
++4:32  PICTURE 20.png: the rest
++4:32  ON SCREEN NOW (new): Rep 1
++4:50  ON SCREEN NOW (new): Get set | 0 / 13 | Starts in 20
++4:50  IT SAYS: Same again. 13 reps. Last set.
++5:00  ON SCREEN NOW (new): Set 3 of 3
++5:10  ON SCREEN NOW (new): Go
++5:10  PICTURE 21.png: the set
++5:13  GONE AGAIN: "Go" after 3.5 s
++6:02  ON SCREEN NOW (new): That’s it
++6:07  ON SCREEN NOW (new): Say “coach, done”
++6:07  GONE AGAIN: "That’s it" after 5 s
++6:22  IT SAYS: That's 13. Through?
++7:40  PICTURE 22.png: still in the set: I finished a while ago and forgot to say so
++7:40  I SAY: coach, done
++7:41  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Squat | [Last set Squat 13 reps Fix: “coach, I got 8”] | Chest, triceps
++7:41  IT SAYS: Rest 90. Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other.
++7:41  ON SCREEN NOW (new): Palms face your feet.
++7:43  ON SCREEN NOW (new): Bench press Warm-up 10 reps 8 lb Bench
++7:43  GONE AGAIN: "Squat" after 1.8 s
++7:48  PICTURE 23.png: the rest
++7:54  ON SCREEN NOW (new): Weights end over your face
++7:54  IT SAYS: Not this: weights end over your face.
++7:58  ON SCREEN NOW (new): Palms face your feet.
++7:58  GONE AGAIN: "Weights end over your face" after 3.5 s
++7:59  ON SCREEN NOW (new): Press up over your shoulders
++7:59  GONE AGAIN: "Palms face your feet." after 1 s
++7:59  IT SAYS: Like this: press up over your shoulders.
++8:02  ON SCREEN NOW (new): There your bones help hold the weight up.
++8:02  GONE AGAIN: "Press up over your shoulders" after 3.5 s
++8:02  IT SAYS: There your bones help hold the weight up.
++8:08  ON SCREEN NOW (new): Bench press Warm-up 10 reps 8 lb Bench Palms face your feet.
++8:08  GONE AGAIN: "There your bones help hold the weight up." after 5.3 s
++8:08  ON SCREEN NOW (new): Shoulder blades back and down | Breathe out as you push | Finish over your shoulders
++8:36  ON SCREEN NOW (new): Rep 1
++8:59  ON SCREEN NOW (new): Say “coach, ready”
++9:01  GONE: Rep 1
++9:01  IT SAYS: Bench press. 10 reps. Say “coach, ready”.
++9:05  PICTURE 24.png: ready to start
++9:06  I SAY: coach, ready
++9:07  ON SCREEN NOW: Warm-up | 0 / 10 | Starts in 15
++9:07  IT SAYS: Follow my count.
++9:09  PICTURE 25.png: the set
++9:22  ON SCREEN NOW (new): Go
++9:22  IT SAYS: Go.
++9:25  GONE AGAIN: "Go" after 3.5 s
++9:25  IT SAYS: 1.
++9:29  IT SAYS: 2.
++9:33  IT SAYS: 3.
++9:37  IT SAYS: 4.
++9:41  IT SAYS: 5.
++9:44  I SAY: coach, done
++9:45  ON SCREEN NOW: Done by 3:37 | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb
++9:45  IT SAYS: Weights to your chest, then knees up, sit up. Rest 60. Put the 8s down. Dial both dumbbells to 20 pounds. Check the plates are locked.
++9:45  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
++9:51  ON SCREEN NOW (new): Check the plates are locked.
++9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.8 s
++9:52  PICTURE 26.png: the rest
++10:09  ON SCREEN NOW (new): Rep 1
++10:33  ON SCREEN NOW (new): Say “coach, ready”
++10:35  GONE: Rep 1
++10:35  IT SAYS: First real set. 10 reps. Stop with 2 or 3 left. Say “coach, ready”.
++10:39  PICTURE 27.png: ready to start
++10:42  I SAY: coach, ready
++10:43  ON SCREEN NOW: Set 1 of 3 | 0 / 10 | Starts in 15
++10:43  IT SAYS: I'll count you in.
++10:58  ON SCREEN NOW (new): Go
++10:58  IT SAYS: Go.
++11:01  GONE AGAIN: "Go" after 3.5 s
++11:01  IT SAYS: 1.
++11:05  IT SAYS: 2.
++11:09  IT SAYS: 3.
++11:13  IT SAYS: 4.
++11:17  IT SAYS: 5.
++11:20  I SAY: coach, done
++11:21  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Bench press set 2 of 3 10 reps 20 lb | [Last set 10 reps · 20 lb Fix: “coach, I got 8”]
++11:21  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
++11:22  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
++11:27  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8” | [Last set 10 reps · 20 lb]
++11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
++11:27  IT SAYS: Did you get them all?
++11:28  PICTURE 28.png: the rest
++11:51  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
++11:51  IT SAYS: How many more could you have done?
++11:53  I SAY: coach, two left
++11:54  GONE AGAIN: "Last set: how many more could you have done? “Coach, two left”, or say nothing" after 3.5 s
++11:55  IT SAYS: Here I answer you in my own words.
++11:56  ON SCREEN NOW (new): Here I answer you in my own words.
++12:00  ON SCREEN NOW (new): Rep 1
++12:07  PICTURE 29.png: the coach asks something
++12:08  I SAY: coach, yes
++12:10  IT SAYS: Here I answer you in my own words.
++12:26  ON SCREEN NOW (new): Get set | 0 / 10 | Starts in 25
++12:26  IT SAYS: Same again. 10 reps.
++12:33  PICTURE 30.png: the rest
++12:36  ON SCREEN NOW (new): Set 2 of 3
++12:36  IT SAYS: I'll count you in.
++12:51  ON SCREEN NOW (new): Go
++12:51  IT SAYS: Go.
++12:54  GONE AGAIN: "Go" after 3.5 s
++12:54  IT SAYS: 1.
++12:58  IT SAYS: 2.
++13:02  IT SAYS: 3.
++13:06  IT SAYS: 4.
++13:10  IT SAYS: 5.
++13:14  IT SAYS: 6.
++13:18  IT SAYS: 7.
++13:22  IT SAYS: 8.
++13:26  IT SAYS: 9.
++13:30  IT SAYS: 10.
++13:31  ON SCREEN NOW (new): Weights to your chest
++13:31  IT SAYS: Weights to your chest.
++13:32  ON SCREEN NOW (new): Knees up, sit up
++13:32  GONE AGAIN: "Weights to your chest" after 1.5 s
++13:33  IT SAYS: Knees up, sit up.
++13:36  ON SCREEN NOW (new): Say “coach, done”
++13:36  GONE AGAIN: "Knees up, sit up" after 3.5 s
++13:46  I SAY: coach, done
++13:47  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Bench press set 3 of 3 10 reps 20 lb | [Last set 10 reps · 20 lb Fix: “coach, I got 8”]
++13:47  IT SAYS: Rest 90.
++13:54  PICTURE 31.png: the rest
++14:26  ON SCREEN NOW (new): Rep 1
++14:52  ON SCREEN NOW (new): Get set | 0 / 10 | Starts in 25
++14:52  IT SAYS: Same again. 10 reps. Last set.
++15:02  ON SCREEN NOW (new): Set 3 of 3
++15:02  PICTURE 32.png: where I stopped
++15:02  I SAY: coach, end workout
++15:03  IT SAYS: End the workout here?
++15:05  IT SAYS: I'll count you in.
++15:10  I SAY: coach, yes
++15:11  ON SCREEN NOW: How hard, 1 to 10? Say a number, like “coach, seven” | [Nothing] | Easy day, ended early | How hard was it? | [1] | [2] | [3] | [4] | [5] | [6] | [7] | [8] | [9] | [10] | Next Split squat, bench | [Done] | Saved on this device. | Report for the chat | No feedback in your last workout, but everything said is here. | [Copy report] | [Delete report] | It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. | [Read it first]
++15:11  IT SAYS: 5 sets in 14 minutes. Same weights next time. How hard was it, 1 to 10?
++15:12  ON SCREEN NOW (new): day one still to come Mar 4 Day one is in your climb starts here Where you start Bench press 20 lb | Saved on this device. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen)
++15:12  GONE AGAIN: "Saved on this device." after 1 s, "[Copy report]" after 1 s, "[Delete report]" after 1 s, "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it." after 1 s, "[Read it first]" after 1 s
++15:15  PICTURE 33.png: the workout is over
++15:25  I TAP: Done
++15:25  ON SCREEN NOW: Lifting | Today, Monday Day A about 51 min | Done today: 5 sets of Easy day, ended early. | [Start] | [Plan and settings] | [Back after a break? Start easy ›] | Split squat 10 lb legs 3 × 8-12 each side each hand | One-arm row 20 lb back 3 × 8-12 each side | Bench press 20 lb chest 3 × 8-12 each hand | Romanian deadlift 15 lb legs 3 × 8-12 each hand | Leg extension 10 lb legs 3 × 12-15 of plates | EZ curl 30 lb arms 3 × 10-12 with the EZ bar | Lateral raise 5 lb shoulders 2 × 12-20 each hand | Pull-apart medium band shoulders 2 × 15-20 | Today Day A | Tue off | Wed Day B | Thu off | Fri Day C | Sat off | Sun off | Build dev (below the screen) | Practice: nothing is saved
++15:27  PICTURE 34.png: back at the start page, one workout done
++15:27  I TAP: Plan and settings
++15:27  ON SCREEN NOW (new): Today, Monday Day A | Split squat, bench, row · 22 sets | About 51 min. Start now, done by 4:06. | Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, light dumbbells (5 lb), band. | [Start Day A] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [Back after a break? Start easy › Easy day: full body, light, about 35 min] (below the screen) | [New to this gear? 30-second look ›] (below the screen) | 8 lifts, in pairs: do A, then B, then rest 75 s. Change a guessed weight after set 1. Tap a lift to see how. | [1A Split squat 3 × 10 each side 10 lb each a guess] | [1B One-arm dumbbell row 3 × 10 each side 20 lb a guess] | [2A Dumbbell bench press 3 × 11 20 lb each] | [2B Dumbbell Romanian deadlift 3 × 10 15 lb each a guess] | [3A Leg extension 3 × 14 5 5 10 lb a guess] | [3B EZ-bar curl 3 × 11 5 5 30 lb a guess] | [4A Lateral raise 2 × 16 5 lb each a guess] | [4B Band pull-apart 2 × 18 medium] | [Your progress › 0 of 30 workouts · lifts, tape] (below the screen) | [This week › 0 of 3 done · Day A today] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Next to fill in: back] (below the screen) | [How heavy, how hard] (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | Report for the chat (below the screen) | No feedback in your last workout, but everything said is here. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [I did Day A without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Watch a 1-minute made-up workout] (below the screen) | Last: Easy day, Jan 1, 5 sets in 14 min. (below the screen) | [Ride coach] (below the screen)
++15:28  I TAP: Your progress ›0 of 30 workouts · lifts, tape
++15:28  ON SCREEN NOW: Your progress | [Close] | Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | Tape | No reading yet. The first one is your start. | [Add a reading] | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [How this is worked out] (below the screen)
++15:31  PICTURE 35.png: my progress after one workout
++15:35  I TAP: Close
++
++ROOM ON THE SCREEN
++01.png (the page as it opens): 66% of the window is empty.
++   5.1%  Today, Monday · Easy day · about 34 min, letters 59 px
++   3.6%  Squat no weight legs 3 × 10-15, letters 25 px
++   3.6%  Bench press 20lb chest 3 × 8-12 each hand, letters 25 px
++   3.6%  One-arm row 15lb back 2 × 8-12 each side, letters 25 px
++   3.6%  Incline press 15lb chest 3 × 8-12 each hand, letters 25 px
++   3.6%  Curl 8lb arms 2 × 10-15 each hand, letters 25 px
++   3.2%  button Start, letters 44 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Plan and settings, letters 24 px
++   0.9%  One-arm row, letters 33 px
++   0.9%  Incline press, letters 33 px
++   0.9%  Tue off, letters 28 px
++   0.9%  Wed Day A, letters 28 px
++   0.9%  Thu off, letters 28 px
++
++02.png (the plan and the settings): 35% of the window is empty.
++   6.9%  Lift 1 · rest 45 s between sets 1Bodyweight squat : 3 × 10-1, letters 28 px
++   6.9%  button 1Bodyweight squat : 3 × 10-15 (aim 13) · bodyweight 3 × 13 n, letters 28 px
++   6.9%  Lift 2 · rest 90 s between sets 2Dumbbell bench press : 3 × , letters 28 px
++   6.9%  button 2Dumbbell bench press : 3 × 8-12 (aim 10) · 20 lb each hand , letters 28 px
++   6.9%  Lift 3 · rest 90 s between sets 3One-arm dumbbell row : 2 × , letters 28 px
++   6.9%  button 3One-arm dumbbell row : 2 × 8-12 each side (aim 10) · 15 lb , letters 28 px
++   6.9%  Lift 4 · rest 90 s between sets 4Incline dumbbell press : 3 , letters 28 px
++   6.9%  button 4Incline dumbbell press : 3 × 8-12 (aim 10) · 15 lb each han, letters 28 px
++   6.1%  Lift 5 · rest 90 s between sets 5Dumbbell curl : 2 × 10-15 (, letters 28 px
++   6.1%  button 5Dumbbell curl : 2 × 10-15 (aim 13) · 8 lb each hand 2 × 13 , letters 28 px
++   5.6%  TODAY, MONDAY · Easy day ·, letters 60 px
++   4.4%  5 lifts, one at a time. Rest 45 to 90 s between sets. The we, letters 23 px
++   4.3%  button Start Easy day, letters 46 px
++   3.5%  button Gym buddy on Runs your sets by voice. Tap to turn off., letters 25 px
++
++03.png (the week ahead): 22% of the window is empty.
++  16.2%  button Workout 1 next up Day A Split squat One-arm row Bench press , letters 30 px
++  16.2%  button Workout 2 Day B Hip thrust Chest-supported row Incline press, letters 30 px
++  16.2%  button Workout 3 Day C Reverse lunge One-arm row Bench press Single, letters 30 px
++   7.5%  button Any day Easy day Light. For a first lift, or after a break. , letters 30 px
++   7.5%  button Spare day Bonus Core, shoulders, calves. No bench needed. 19, letters 30 px
++   3.3%  Do them in this order, with a day off after each: Mon, Wed, , letters 23 px
++   3.3%  In 5 weeks a few of the smaller lifts change for variety. Yo, letters 23 px
++   2.9%  0 of 3 done. Next: Day A., letters 30 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Close, letters 29 px
++   0.9%  This week, letters 49 px
++
++04.png (how the plan is set up): 56% of the window is empty.
++     8%  YOUR NEXT WORKOUT Easy day, today, about 34 min, 13 sets Cha, letters 28 px
++   5.9%  To Google: the sound, to turn it into words. To Claude: what, letters 23 px
++   3.7%  button What you usually lift › Nothing filled in: new lifts start l, letters 28 px
++     3%  Easy day, today, about 34 min, 13 sets, letters 37 px
++   2.6%  Build: the weight goes up each time you get all the reps., letters 24 px
++   1.9%  button Build gain muscle, letters 26 px
++   1.9%  button Lean out lose fat, letters 26 px
++   1.4%  button 2 days full body 59 min, letters 26 px
++   1.4%  button 3 days full body 51 min, letters 26 px
++   1.4%  button 4 days upper, lower 41 min, letters 26 px
++   1.2%  Plan settings, letters 49 px
++   1.2%  Practice: nothing is saved, letters 24 px
++   1.1%  DAYS A WEEK, letters 22 px
++   1.1%  GOAL, letters 22 px
++
++05.png (how to do the first lift): 17% of the window is empty.
++  14.2%  button 2 Start ▶ Rep Big breath, brace your belly, then sit down ov, letters 30 px
++  14.2%  button 3 Bottom ▶ Rep As deep as you can with heels down and back f, letters 30 px
++  14.2%  button 4 Up ▶ Rep Up in 1 s: push through your whole foot and stand, letters 30 px
++   8.9%  the drawing
++   8.6%  the drawing, CUT OFF at the side
++     4%  Bodyweight squat, letters 37 px
++   3.7%  Feet about shoulder width apart, toes turned out a little. R, letters 27 px
++   3.1%  Down 2 s, up 1 s. Tap ▶ to see it move., letters 19 px
++   3.1%  Standard coaching cues, not results from a study. Drawings a, letters 19 px
++   2.2%  Fix: weight mid-foot; heels lift? go shallower., letters 27 px
++   1.5%  Weight: bodyweight · 3 × 10-15, letters 27 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Close, letters 29 px
++   0.3%  Weight:, letters 27 px
++
++06.png (the weights it asks about): 62% of the window is empty.
++  10.4%  button Keep these, letters 32 px
++   8.6%  The pounds in each hand you can lift 10 times, with 1 or 2 m, letters 28 px
++   2.9%  the drawing
++   2.8%  the drawing
++   2.6%  the drawing
++   2.5%  the drawing
++   2.5%  the drawing
++   2.4%  What do you usually lift?, letters 49 px
++   2.4%  the drawing
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Back, letters 29 px
++
++07.png (after Start): 48% of the window is empty.
++  11.7%  the drawing
++  11.7%  the drawing
++   7.7%  Anything hurting, not just tired?, letters 63 px
++   6.5%  button No, letters 31 px
++   2.3%  Say “coach, no” or “coach, my shoulder”, letters 30 px
++   2.1%  button Back upper, lower, letters 31 px
++   2.1%  button Shoulders neck, letters 31 px
++   2.1%  button Chest ribs, letters 31 px
++   2.1%  button Arms elbow, wrist, letters 31 px
++   2.1%  button Core stomach, side, letters 31 px
++   2.1%  button Legs hip, knee, ankle, letters 31 px
++     1%  button End workout, letters 24 px
++
++08.png (the coach asks something): 48% of the window is empty.
++  11.7%  the drawing
++  11.7%  the drawing
++   7.7%  Anything hurting, not just tired?, letters 63 px
++   6.5%  button No, letters 31 px
++   2.3%  Say “coach, no” or “coach, my shoulder”, letters 30 px
++   2.1%  button Back upper, lower, letters 31 px
++   2.1%  button Shoulders neck, letters 31 px
++   2.1%  button Chest ribs, letters 31 px
++   2.1%  button Arms elbow, wrist, letters 31 px
++   2.1%  button Core stomach, side, letters 31 px
++   2.1%  button Legs hip, knee, ankle, letters 31 px
++     1%  button End workout, letters 24 px
++
++09.png (the coach asks something): 54% of the window is empty.
++     9%  button Not sure, start light, letters 32 px
++   6.6%  What do you usually lift for 10 reps, in each hand?, letters 55 px
++   5.1%  the drawing
++   4.8%  the drawing
++   4.8%  the drawing
++   4.3%  Say “coach, bench press 40” or “coach, not sure”, letters 30 px
++   4.1%  the drawing
++     4%  the drawing
++   3.3%  the drawing
++     1%  button End workout, letters 24 px
++
++10.png (the set, moving, 1 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 7, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 7, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  7, letters 102 px
++   0.1%  No weight, letters 77 px
++
++11.png (the set, moving, 2 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 6, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 6, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  6, letters 102 px
++   0.1%  No weight, letters 77 px
++
++12.png (the set, moving, 3 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 5, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 5, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  5, letters 102 px
++   0.1%  No weight, letters 77 px
++
++13.png (the set, moving, 4 of 4, a second apart): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 4, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 4, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.4%  4, letters 102 px
++   0.1%  No weight, letters 77 px
++
++14.png (after asking how): 50% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   2.5%  Thighs level with the floor, letters 40 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 1 of 3 · start in 2, letters 33 px
++   0.5%  Set 1 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++15.png (the coach asks something): 39% of the window is empty.
++  42.4%  the drawing
++   7.8%  Last set: did you get all 13?“Coach, yes” or “coach, I got 8, letters 42 px
++   6.8%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
++   2.5%  Last set: did you get all 13?, letters 42 px
++   1.5%  Done by 3:35 1 of 13 sets · 1:12, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Squat, letters 40 px
++   0.9%  button LAST SET 13 reps, letters 30 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++16.png (the rest): 37% of the window is empty.
++  42.4%  the drawing
++   7.8%  Say “coach, ready” to go now, or “coach, options”, letters 42 px
++   6.8%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
++   2.2%  button LAST SET 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:35 1 of 13 sets · 1:18, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Rep 1, letters 39 px
++   1.2%  Squat, letters 40 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++17.png (just after the coach's answer): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.9%  Starts in 4, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · start in 4, letters 33 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.4%  4, letters 102 px
++   0.1%  No weight, letters 77 px
++
++18.png (six seconds later): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · count with me, letters 33 px
++   0.9%  Go, letters 42 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++19.png (the set): 52% of the window is empty.
++  42.4%  the drawing
++   3.2%  3 / 13 reps × No weight, letters 28 px
++   1.7%  3, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 2 of 3 · count with me, letters 33 px
++   0.5%  Set 2 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++20.png (the rest): 37% of the window is empty.
++  42.4%  the drawing
++   7.8%  Say “coach, ready” to go now, or “coach, options”, letters 42 px
++   6.8%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 28 px
++   2.2%  button LAST SET 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:35 2 of 13 sets · 3:04, letters 28 px
++   1.5%  Done by 3:35, letters 43 px
++   1.2%  Squat, letters 40 px
++   0.7%  13, letters 105 px
++   0.5%  No weight, letters 35 px
++   0.3%  REST, letters 22 px
++
++21.png (the set): 51% of the window is empty.
++  42.4%  the drawing
++   3.2%  0 / 13 reps × No weight, letters 28 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:35, letters 42 px
++     1%  Set 3 of 3 · count with me, letters 33 px
++   0.9%  Go, letters 42 px
++   0.5%  Set 3 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++22.png (still in the set: I finished a while ago and forgot to say so): 50% of the window is empty.
++  42.4%  the drawing
++   4.9%  13 / 13 reps × No weight, letters 28 px
++   3.4%  13, letters 202 px
++     2%  Say “coach, done”, letters 42 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Set 3 of 3 · that's 13, letters 33 px
++   0.5%  Set 3 of 3, letters 33 px
++   0.1%  No weight, letters 77 px
++
++23.png (the rest): 22% of the window is empty.
++  48.3%  the drawing
++  13.4%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 28 px
++   7.8%  Palms face your feet., letters 42 px
++   5.1%  Chest, triceps, letters 30 px
++   3.3%  the drawing
++     3%  button LAST SET Squat 13 reps Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:37 3 of 13 sets · 6:20, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  the drawing
++   1.3%  the drawing
++   1.2%  Bench press, letters 40 px
++   0.9%  the drawing
++   0.8%  10, letters 105 px
++   0.4%  8, letters 105 px
++
++24.png (ready to start): 26% of the window is empty.
++  52.3%  the drawing
++  14.7%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 28 px
++     6%  Chest, triceps, letters 30 px
++   3.3%  the drawing
++   1.9%  the drawing
++   1.9%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 7:37, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   1.1%  Shoulder blades back and down, letters 28 px
++     1%  Finish over your shoulders, letters 28 px
++   0.9%  Breathe out as you push, letters 28 px
++   0.9%  the drawing
++   0.8%  10, letters 105 px
++
++25.png (the set): 49% of the window is empty.
++  43.1%  the drawing
++   3.3%  0 / 10 reps × 8 lb each hand, letters 28 px
++   2.3%  Starts in 13, letters 42 px
++   1.7%  0, letters 202 px
++   1.7%  8, letters 202 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Warm-up 1 of 1 · start in 13, letters 33 px
++   0.8%  13, letters 102 px
++   0.5%  Warm-up, letters 33 px
++
++26.png (the rest): 49% of the window is empty.
++  33.6%  the drawing
++   9.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Check the plates are locked., letters 42 px
++   2.8%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 8:24, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++27.png (ready to start): 31% of the window is empty.
++  52.3%  the drawing
++   9.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Check the plates are locked., letters 42 px
++   2.8%  the drawing
++   1.5%  Done by 3:37 3 of 13 sets · 9:11, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++
++28.png (the rest): 48% of the window is empty.
++  33.6%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Last set: did you get all 10?“Coach, yes” or “coach, I got 8, letters 42 px
++   2.8%  the drawing
++   2.5%  Last set: did you get all 10?, letters 42 px
++   1.5%  Done by 3:37 4 of 13 sets · 10:00, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  button LAST SET 10 reps · 20 lb, letters 30 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++29.png (the coach asks something): 27% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   7.8%  Here I answer you in my own words., letters 42 px
++   2.8%  the drawing
++   2.8%  Here I answer you in my own words., letters 28 px
++   1.5%  Done by 3:37 4 of 13 sets · 10:39, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.3%  button LAST SET 10 reps · 20 lb, letters 30 px
++   1.2%  Rep 2, letters 39 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++30.png (the rest): 32% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
++   3.4%  20, letters 202 px
++   3.3%  0 / 10 reps × 20 lb each hand, letters 28 px
++   3.1%  Here I answer you in my own words., letters 28 px
++   2.8%  the drawing
++   2.3%  Starts in 18, letters 42 px
++   1.7%  0, letters 202 px
++   1.5%  Done by 3:37 4 of 13 sets · 11:05, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  18, letters 102 px
++   0.8%  10, letters 105 px
++
++31.png (the rest): 36% of the window is empty.
++  52.3%  the drawing
++   8.7%  SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h, letters 28 px
++   2.8%  the drawing
++   2.2%  button LAST SET 10 reps · 20 lb Fix: “coach, I got 8”, letters 30 px
++   1.5%  Done by 3:37 5 of 13 sets · 12:26, letters 28 px
++   1.5%  Done by 3:37, letters 43 px
++   1.2%  Bench press, letters 40 px
++   0.9%  20, letters 105 px
++   0.8%  10, letters 105 px
++   0.3%  REST, letters 22 px
++
++32.png (where I stopped): 49% of the window is empty.
++  42.8%  the drawing
++   3.4%  20, letters 202 px
++   3.3%  0 / 10 reps × 20 lb each hand, letters 28 px
++   2.3%  Starts in 15, letters 42 px
++   1.7%  0, letters 202 px
++   1.1%  Done by 3:37, letters 42 px
++     1%  Set 3 of 3 · start in 15, letters 33 px
++   0.8%  15, letters 102 px
++   0.5%  Set 3 of 3, letters 33 px
++
++33.png (the workout is over): 31% of the window is empty.
++  47.1%  the drawing
++   6.6%  How hard, 1 to 10? Say a number, like “coach, seven”, letters 28 px
++   3.4%  REPORT FOR THE CHAT, letters 22 px
++   3.1%  How hard, 1 to 10?, letters 26 px
++   3.1%  No feedback in your last workout, but everything said is her, letters 26 px
++   1.9%  Easy day, ended early, letters 30 px
++   1.6%  Next Split squat, bench, letters 28 px
++   1.4%  How hard was it?, letters 44 px
++   1.3%  button Done, letters 35 px
++   0.9%  button Nothing, letters 25 px
++   0.9%  Split squat, bench, letters 32 px
++   0.4%  button 1, letters 25 px
++   0.4%  button 2, letters 25 px
++   0.4%  button 3, letters 25 px
++
++34.png (back at the start page, one workout done): 61% of the window is empty.
++   5.1%  Today, Monday · Day A · about 51 min, letters 59 px
++   3.2%  button Start, letters 44 px
++   2.5%  One-arm row 20lb back 3 × 8-12 each side, letters 23 px
++   2.5%  Bench press 20lb chest 3 × 8-12 each hand, letters 23 px
++   2.5%  Romanian deadlift 15lb legs 3 × 8-12 each hand, letters 23 px
++   2.5%  Leg extension 10lb legs 3 × 12-15 of plates, letters 23 px
++   2.5%  EZ curl 30lb arms 3 × 10-12 with the EZ bar, letters 23 px
++   2.5%  Lateral raise 5lb shoulders 2 × 12-20 each hand, letters 23 px
++   2.5%  Pull-apart medium band shoulders 2 × 15-20, letters 23 px
++   2.4%  Split squat 10lb legs 3 × 8-12 each side each hand, letters 23 px
++   2.1%  button Back after a break? Start easy ›, letters 25 px
++     2%  Done today: 5 sets of Easy day, ended early., letters 28 px
++   1.2%  Practice: nothing is saved, letters 24 px
++     1%  button Plan and settings, letters 24 px
++
++35.png (my progress after one workout): 55% of the window is empty.
++   9.4%  Still to come: Split squat, One-arm dumbbell row, Dumbbell R, letters 25 px
++   8.3%  1 2 3 4 5 6 7 8 9, letters 28 px
++   3.5%  0 of 30 to reach, letters 30 px
++   3.4%  Too soon to tell, letters 66 px
++   2.8%  Dumbbell bench press start, 20 lb, letters 28 px
++   2.1%  A workout counts once half its sets are done., letters 30 px
++   1.9%  9 weeks left, to Mar 4, letters 25 px
++   1.9%  At 3 days a week you end on 27. 30 takes 4 days., letters 27 px
++   1.9%  No reading yet. The first one is your start., letters 25 px
++   1.9%  Not rated yet. It asks once after each workout., letters 25 px
++   1.8%  The first weights are in. The second time shows a change., letters 25 px
++   1.6%  WORKOUTS, WEEK 1 OF 9, letters 22 px
++   1.6%  HOW HARD IT WAS, letters 22 px
++   1.6%  HARD SETS, LAST 7 DAYS, letters 22 px
+diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
+index fb6c20c6..4b4d8aad 100644
+--- a/src/lifter3d/live.js
++++ b/src/lifter3d/live.js
+@@ -82,7 +82,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
+     const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
+     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
+-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
++    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }) };
+     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+   };
+   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
+diff --git a/src/strength/in3d.js b/src/strength/in3d.js
+index 24999d72..321d3182 100644
+--- a/src/strength/in3d.js
++++ b/src/strength/in3d.js
+@@ -156,12 +156,23 @@ export function paint(host, want, by, { mirrored = false } = {}) {
+     place(canvas, over, all);
+     shot = { width: Math.round(w * all), height: Math.round(h), room };
+     live.draw(want, { ...shot, by, mirrored });
++    breathe(host, live.at()?.breath, by);
+     return true;
+   } catch (e) {
+     stop(e);
+     return false;
+   }
+ }
++/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
++const FOLLOW = 0.35;
++let air = 1, told = '';
++/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
++function breathe(host, to, by) {
++  if (to == null) return;
++  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
++  const now = air.toFixed(2);
++  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
++}
+ /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
+ export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+ /** Can this lift be drawn right now? */
+diff --git a/src/strength/lesson3d.js b/src/strength/lesson3d.js
+index 520ae51a..2a3ae5d4 100644
+--- a/src/strength/lesson3d.js
++++ b/src/strength/lesson3d.js
+@@ -3,7 +3,7 @@
+  * While he is there the camera goes round to each step (../lifter3d/tour.js, handed over by in3d.js, so a page without 3D loads none of it). If he goes in
+  * the middle of it, svg(t) is the flat figure at the same moment of the rep.
+  *
+- *   film3d(ex, o) -> a film with steps: the words of each step, solid(t): what in3d.js paint draws; or null: use film.js
++ *   film3d(ex, o) -> a film with steps: the words of each step it shows, all: of each it could, solid(t): what in3d.js paint draws; or null: use film.js
+  */
+ import { lessonOf } from './in3d.js';
+ import { repSec } from './count.js';
+@@ -23,17 +23,18 @@ export function film3d(ex, { level = 1, hidden = false, room = Infinity, from =
+   if (hidden || level > (same ? 1 : 2)) return null;
+   const left = room - (from ? OVER_SEC : 0);
+   const tour = ask(ex, { room: left - REPS_AFTER_SEC, brief: same ? 0 : left, one: same || level === 2 });
+-  return tour && filmed(ex, tour, from ? OVER_SEC : 0);
++  const all = tour && ask(ex, {})?.steps; // a short rest shows the one that matters most; the list beside him has them all
++  return tour && filmed(ex, tour, from ? OVER_SEC : 0, all ?? tour.steps);
+ }
+ 
+-function filmed(ex, tour, over) {
++function filmed(ex, tour, over, all) {
+   const move = moveFor(ex), sec = over + tour.sec;
+   const at = (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : tour.at(Math.max(0, t - over)).k);
+   return {
+-    ex, sec, rep: repSec(ex), steps: tour.steps, at,
++    ex, sec, rep: repSec(ex), steps: tour.steps, all, at,
+     ...(over && { over: (t) => t < over }),
+     step: (t) => (t < over || t >= sec ? -1 : tour.at(t - over).step),
+-    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over),
++    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over, all),
+     solid: (t) => { if (t >= sec) return { sec: t - sec }; const m = tour.at(Math.max(0, t - over)); return { k: m.k, back: m.back, look: m }; },
+     svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
+   };
+diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
+index 45d7ab81..cb06435e 100644
+--- a/src/strength/live-ui.js
++++ b/src/strength/live-ui.js
+@@ -276,9 +276,10 @@ export function drawTank(host, step) {
+ /** The rest left, as a line that gets shorter. */
+ export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
+ 
+-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
+-export function drawSteps(host, says, on = -1) {
++/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] */
++export function drawSteps(host, says, on = -1, list = false) {
+   host.hidden = !says.length;
++  host.dataset.list = String(list);
+   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+ }
+@@ -321,13 +322,13 @@ function handled(pic, step, kit, from) {
+   return pic;
+ }
+ 
+-/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. How to hold it is the foot line's (restFoot). */
+-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '' }) {
++/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
++export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
+   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
+   const change = liftChange(from, step);
+   const gear = gearStep(from, step, kit);
+   const { reps, load, tempo } = targetParts(step);
+-  show(words, `${over}|${last}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
++  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+     const none = step.load === 'body';
+     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
+     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
+@@ -335,7 +336,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
+       ...was,
+       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
+       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+-      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
++      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+     ];
+   });
+ }
+@@ -363,12 +364,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
+ /**
+  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
+  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
+- *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
++ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string, list?: boolean}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
+  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
+- *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
+- * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
++ *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
++ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean, aside?: string}} aside: where the list doesn't fit (a phone on its side), the line that stands there in its place; hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+  */
+-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '' }) {
++export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '', list = false }) {
+   const c = named ? 'coach, ' : '';
+   if (down) return { say: down.replace(/\.$/, ''), hint: '' };
+   if (wait) return { say: wait, hint: '' };
+@@ -378,10 +379,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
+   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
+   if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
+   if (back) return { say: back, hint: '' };
+-  if (step) return { say: step, hint: '', cue: true };
++  if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
+   if (soon && !gate) return { say: '', hint: '' };
+   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+-  if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
++  const hold = setup.length ? setup[Math.floor(ms / TURN_MS) % setup.length] : '';
++  if (list) return { say: '', hint: '', list: true, aside: hold };
++  if (hold) return { say: hold, hint: '' };
+   if (theirs) return theirs;
+   if (answer) return { say: answer, hint: '' };
+   return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+@@ -425,8 +428,11 @@ export function drawWorks(host, ex) {
+   });
+ }
+ 
+-/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
+-export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
++/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color; aside: a line only a phone on its side shows, where the list of steps has no room (strength-wide.css) */
++export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }) {
++  host.dataset.aside = String(Boolean(aside));
++  host.setAttribute('aria-hidden', String(Boolean(aside)));
++  if (aside) say = aside;
+   host.hidden = !say && !hint;
+   host.dataset.cue = String(cue);
+   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
+diff --git a/src/strength/main.js b/src/strength/main.js
+index da3590eb..8bfcd3f0 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -30,7 +30,7 @@ import { Lessons } from './lesson/live.js';
+ import { speechMs } from '../director.js';
+ import { film3d } from './lesson3d.js';
+ import { handsFree, canSay, LIST_MS } from './hands-free.js';
+-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
++import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, cueFor, stillsOf, figureNow } from './teach.js';
+ import { moveFor } from './technique.js';
+ import { holdLine } from './hold-line.js';
+ import { summarize, sessionLifts, plannedLifts } from './summary.js';
+@@ -868,9 +868,11 @@ function draw() {
+   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
+   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
+   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
++  const list = v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
+   $('steps').dataset.tone = one?.tone ?? '';
+   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
+-  drawSteps($('steps'), steps, one ? 0 : film && lesson ? litNow(lift.ex) : -1); // a lesson's line is up from its first word
++  const lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
++  if (!list.length) drawSteps($('steps'), steps, lit); // the list waits for what the foot line has to say (footNow)
+   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
+   $('shown').textContent = counted ? `Rep ${counted}` : '';
+   $('shown').hidden = !counted;
+@@ -976,15 +978,16 @@ function draw() {
+     if (held) $('label').textContent = ''; // the word in the clock's place says it
+     drawRest($('rest-line'), v);
+     $('why-rest').textContent = ask ? '' : vm.why;
+-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
++    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: list.length ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
+     $('wait').textContent = b ? waitLine(b) : '';
+     $('wait').hidden = !$('wait').textContent;
+     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
+     $('talk').hidden = !said;
+     $('talk-said').textContent = said;
+     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
+-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
++    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: list.length > 0, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
+     says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
++    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), Boolean(says.list && !into));
+     if (into) drawCount(into, false, { say: says.say || says.hint });
+     drawFoot($('foot'), into ? { say: '', hint: '' } : says);
+     asks = Boolean(says.asks);
+@@ -1040,7 +1043,7 @@ const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
+ /** They stopped a press halfway, and it is still being said how the weights come down. */
+ const comingDown = (now) => Boolean(run.down) && now - run.down.at < DOWN_MS;
+ 
+-function footNow(v, { b, ask, said, now, step }) {
++function footNow(v, { b, ask, said, now, step, list }) {
+   if (said !== run.said?.text) run.said = { text: said, at: now };
+   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
+   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
+@@ -1049,7 +1052,7 @@ function footNow(v, { b, ask, said, now, step }) {
+     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
+     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
+     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
+-    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
++    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
+   });
+ }
+ /** How long the question about a guessed weight has a rest to itself, ms. */
+diff --git a/src/strength/moves/band-pull-apart.js b/src/strength/moves/band-pull-apart.js
+index fa13a51a..8d038d16 100644
+--- a/src/strength/moves/band-pull-apart.js
++++ b/src/strength/moves/band-pull-apart.js
+@@ -54,7 +54,7 @@ export default {
+   setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width. Arms almost straight, elbows soft.',
+   depth: 'arms out in a T, the band touching your chest',
+   up: 'until the band comes to your chest, arms almost straight, elbows soft; squeeze your back.',
+-  down: 'let your arms come back in front, slowly, the band still a little tight.',
++  down: 'let your arms come back in front, slowly, the band still a little tight. Stand tall, ribs down.',
+   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
+   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
+   tooHeavy: 'the shoulders shrug or the elbows bend more than a little: hands wider on the tube.',
+diff --git a/src/strength/moves/close-press.js b/src/strength/moves/close-press.js
+index b2808e27..1a0a2f3a 100644
+--- a/src/strength/moves/close-press.js
++++ b/src/strength/moves/close-press.js
+@@ -56,7 +56,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s to your lower chest, elbows close to your ribs.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
+       extra: lime(triceps),
+diff --git a/src/strength/moves/curl.js b/src/strength/moves/curl.js
+index 209d6cd2..0c3bab30 100644
+--- a/src/strength/moves/curl.js
++++ b/src/strength/moves/curl.js
+@@ -28,7 +28,7 @@ export default {
+   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
+   setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
+   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
+-  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
++  up: 'curl both arms until the dumbbells are near your shoulders. Elbows at your sides, wrists straight, body still.',
+   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
+   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
+   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
+diff --git a/src/strength/moves/db-hip-thrust.js b/src/strength/moves/db-hip-thrust.js
+index f73ead9e..569cb984 100644
+--- a/src/strength/moves/db-hip-thrust.js
++++ b/src/strength/moves/db-hip-thrust.js
+@@ -50,7 +50,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Hands on the plates at each end, not the dials.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',
+diff --git a/src/strength/moves/ez-floor-press.js b/src/strength/moves/ez-floor-press.js
+index 7aabf756..65c5a639 100644
+--- a/src/strength/moves/ez-floor-press.js
++++ b/src/strength/moves/ez-floor-press.js
+@@ -55,7 +55,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
++      say: 'Arms straight, bar over your shoulders, feet flat. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [94, 44] }, { word: 'Feet\nflat', part: 'foot', at: [6, 106] }],
+       behind: () => grip(),
+       arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],
+diff --git a/src/strength/moves/ez-hip-thrust.js b/src/strength/moves/ez-hip-thrust.js
+index 3866e2fe..6778ee00 100644
+--- a/src/strength/moves/ez-hip-thrust.js
++++ b/src/strength/moves/ez-hip-thrust.js
+@@ -89,7 +89,7 @@ export default {
+   muscles: ['glutes', 'hamstrings'],
+   tempo: { down: 2, up: 1 },
+   setup: 'After dumbbell hip thrusts feel easy. Rest the bar\'s middle on a thick hip pad.',
+-  depth: 'knees, hips and shoulders in one line, no higher',
++  depth: 'knees, hips and shoulders in one line, no higher. Shins upright, chin tucked, eyes forward',
+   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
+   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, bar onto your thighs, then to the floor beside you.',
+diff --git a/src/strength/moves/ez-row.js b/src/strength/moves/ez-row.js
+index 20c06961..b5a7c668 100644
+--- a/src/strength/moves/ez-row.js
++++ b/src/strength/moves/ez-row.js
+@@ -31,7 +31,7 @@ export default {
+   setup: 'Later lift: start with the chest-supported row instead. Clips on. Outer bends, palms down. Bend your knees to lift it.',
+   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
+   up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
+-  down: 'arms get long again, bar at the knees, back still flat.',
++  down: 'arms get long again, bar close, at the knees, back still flat.',
+   finish: 'Stand tall, step to the bench end, bend your knees and set the bar on the pad. Back tired? Do the chest-supported row.',
+   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, or one pair lighter', parts: ['hips'] },
+   tooHeavy: 'the torso swings up to lift it: take off the 5s, 40 lb total.',
+diff --git a/src/strength/moves/face-pull.js b/src/strength/moves/face-pull.js
+index 46f953e9..54bdf38f 100644
+--- a/src/strength/moves/face-pull.js
++++ b/src/strength/moves/face-pull.js
+@@ -35,7 +35,7 @@ export default {
+   setup: 'Needs a door anchor strap (not in your kit yet). For now: band round a sturdy post about face height, never a door handle.',
+   depth: 'hands beside your ears, above your elbows',
+   up: 'pull toward your face and apart; turn your thumbs back as you pull. Hands end beside your ears, above your elbows.',
+-  down: 'let your arms go straight toward the post, slowly, band still a little tight.',
++  down: 'let your arms go straight toward the post, slowly, standing tall, no arching back, band still a little tight.',
+   // r7: one claim: with no anchor the plan swaps in the rear-delt fly (library alt), so the card says the same
+   finish: 'After the last rep, step toward the post until the band goes slack, then lift it off. No post? Do the rear-delt fly.',
+   mistake: { fault: 'Elbows drop into a row', fix: 'elbows high, hands up by your ears', parts: ['elbow'] },
+diff --git a/src/strength/moves/floor-press.js b/src/strength/moves/floor-press.js
+index 4427eee2..ace33fe0 100644
+--- a/src/strength/moves/floor-press.js
++++ b/src/strength/moves/floor-press.js
+@@ -60,7 +60,7 @@ export default {
+     },
+     start: {
+       pose: start,
+-      say: 'Arms straight over your shoulders. Lower over 2 s, elbows about 45° from your body.',
++      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s, elbows about 45° from your body.',
+       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
+       arrows: [{ a: [152, 100], b: [152, 146], label: 'down\n2 s', at: [160, 116] }],
+     },
+diff --git a/src/strength/moves/goblet-squat.js b/src/strength/moves/goblet-squat.js
+index 52b7b932..b4432e08 100644
+--- a/src/strength/moves/goblet-squat.js
++++ b/src/strength/moves/goblet-squat.js
+@@ -49,7 +49,7 @@ export default {
+       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
+       frames: [
+         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
+-        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
++        { pose: start, say: 'Squat down to pick it up by the handle, stand tall. Big breath, brace', behind: () => ghostPose(floorPick) },
+       ],
+     },
+     start: {
+diff --git a/src/strength/moves/ohp.js b/src/strength/moves/ohp.js
+index 6bc59167..5e83663c 100644
+--- a/src/strength/moves/ohp.js
++++ b/src/strength/moves/ohp.js
+@@ -35,7 +35,7 @@ export default {
+   depth: 'arms straight, the dumbbells over your shoulders',
+   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
+   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
+-  finish: 'Lower the dumbbells to your shoulders, then down to your sides. Never drop them from overhead.',
++  finish: 'Lower the dumbbells to your shoulders, then to your sides, knees soft. Never drop them from overhead.',
+   mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
+   supports: [],
+   sources: [],
+diff --git a/src/strength/moves/rear-delt-fly.js b/src/strength/moves/rear-delt-fly.js
+index 4982fcb3..a9fd8c04 100644
+--- a/src/strength/moves/rear-delt-fly.js
++++ b/src/strength/moves/rear-delt-fly.js
+@@ -51,7 +51,7 @@ export default {
+   muscles: ['rear-delts'],
+   tempo: { down: 2, up: 1 },
+   // r7: name the dumbbell (riders didn't know which)
+-  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down; lift one, then the other.',
++  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down, head clear; lift one, then the other.',
+   depth: 'arms out wide, hands about level with your back',
+   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
+   down: 'lower slowly until the dumbbells hang under your shoulders again.',
+diff --git a/src/strength/moves/row.js b/src/strength/moves/row.js
+index 16c09537..e71b76d9 100644
+--- a/src/strength/moves/row.js
++++ b/src/strength/moves/row.js
+@@ -55,7 +55,7 @@ export default {
+   bench: 'Bench flat.',
+   sides: ['right arm', 'left arm'],
+   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
+-  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs',
++  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs, shoulder away from your ear',
+   up: 'pull your elbow to your back pocket, close to your side; the dumbbell ends beside your lowest ribs.',
+   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
+   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
+diff --git a/src/strength/moves/split-squat.js b/src/strength/moves/split-squat.js
+index c6ef310a..f6bc62ff 100644
+--- a/src/strength/moves/split-squat.js
++++ b/src/strength/moves/split-squat.js
+@@ -49,9 +49,9 @@ export default {
+   muscles: ['quads', 'glutes'],
+   tempo: { down: 2, up: 1 },
+   setup: 'Right foot stays back, heel up, a dumbbell hanging at each side. Feet hip-width, like two tracks.',
+-  depth: 'back knee just above the floor',
++  depth: 'back knee just above the floor. Front knee can go forward, heel down',
+   up: 'push the floor away through the front heel. Your feet stay where they are.',
+-  perSide: 'Right foot back for all reps, then switch: left foot back.',
++  perSide: 'Right foot back for all reps, then switch: left foot back. Then feet together, knees bent, back flat: dumbbells down.',
+   finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together.',
+   tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
+   mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
+diff --git a/src/strength/teach.js b/src/strength/teach.js
+index fdd26923..6d6bf312 100644
+--- a/src/strength/teach.js
++++ b/src/strength/teach.js
+@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
+ import { teachingFor } from './teaching/index.js';
+ import { figureAt } from './count.js';
+ import { EXERCISES } from './library.js';
++import { isSetup } from './card.js';
+ import { moveFor } from './technique.js';
+ 
+ const DAY_MS = 86400000;
+@@ -52,6 +53,21 @@ export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
+ /** Which of those is being shown, for the film's step (film.js); -1: none of them. */
+ export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
+ 
++/**
++ * The three short steps as a list to read before a lift, all of them at once. Where the camera has a lesson of its own (../lifter3d/tour.js) its
++ * steps are the ones shown on him, so they are on the list in its words; it has two at most, and the third is the one that matters most of those
++ * it leaves out, the breath only when nothing else is left. Set up first, the rest after.
++ * @param {string} ex @param {string[]|null} [shown] every step the camera's lesson can show @returns {string[]}
++ */
++export function threeOf(ex, shown = null) {
++  if (!shown) return stepsOf(ex);
++  const t = teachingFor(ex);
++  const left = (t?.taught ?? []).filter((s) => !shown.includes(s.say));
++  const third = left.find((s) => s.say === t.first.say) ?? left.find((s) => s.role !== 'breath') ?? left[0];
++  if (!third || shown.length >= 3) return shown.slice(0, 3);
++  return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
++}
++
+ /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
+ function daysOf(ex, sessions) {
+   const days = new Map();
+diff --git a/src/strength/teaching/arms.js b/src/strength/teaching/arms.js
+index 488a015d..81e46303 100644
+--- a/src/strength/teaching/arms.js
++++ b/src/strength/teaching/arms.js
+@@ -108,7 +108,7 @@ export const lifts = {
+     },
+     also: { at: 'setup', say: 'Press up past your face', src: ['common'] },
+     first: 'avoid',
+-    more: 'If your back arches off the pad, go lighter or lower it less.',
++    more: 'Keep the dumbbell behind your head, clear of your neck. If your back arches off the pad, go lighter or lower it less.',
+     moreSrc: ['hk-triceps', 'common'],
+     differ: 'ACE stops at about a right angle at the elbow; Wong lowers until the weight nearly touches the base of the head. We stop at the right angle, which keeps it clear of the neck.',
+   },
+diff --git a/src/strength/teaching/hinges.js b/src/strength/teaching/hinges.js
+index a02b8f77..daa85121 100644
+--- a/src/strength/teaching/hinges.js
++++ b/src/strength/teaching/hinges.js
+@@ -46,7 +46,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Weights slide up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights somewhere between your knees and the middle of your shins. If you can\'t tell whether your back stays flat, film one set from the side.',
++    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights between your knees and mid-shin. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['ace-rdl', 'nasm-db-rdl', 'common'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM hangs the dumbbells at the sides; we follow ACE and slide them down the thighs, close to the body.',
+   },
+@@ -57,7 +57,7 @@ export const lifts = {
+     cues: {},
+     also: { at: 'back', say: 'Bar slides up your legs', src: ['ace-rdl'] },
+     first: 'avoid',
+-    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, as the bar passes your knees.',
++    more: 'Take the bar off the bench with your knees bent, and put it back the same way. Feet hip-width; to see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-rdl', 'nasm-bar-rdl'],
+     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM stops just short of standing tall; we stand tall, as ACE does.',
+   },
+@@ -69,7 +69,7 @@ export const lifts = {
+       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
+     },
+     first: 'avoid',
+-    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
++    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. To see whether your back stays flat, film one set from the side, phone at hip height.',
+     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
+     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
+   },
+diff --git a/src/strength/teaching/presses.js b/src/strength/teaching/presses.js
+index 9eb42faf..3ca003ac 100644
+--- a/src/strength/teaching/presses.js
++++ b/src/strength/teaching/presses.js
+@@ -37,7 +37,7 @@ export const lifts = {
+     },
+     also: { at: 'setup-2' },
+     first: 'avoid',
+-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
++    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
+     moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
+     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
+   },
+diff --git a/src/strength/week-view.js b/src/strength/week-view.js
+index 70cfcfe8..3a050e5e 100644
+--- a/src/strength/week-view.js
++++ b/src/strength/week-view.js
+@@ -77,7 +77,7 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
+     calendar: cal,
+     outside: 'Extras, not in the plan',
+     extras: extras.map((x) => ({ kind: 'extra', id: x.id, on: x.on, when: about[x.id][0], name: DAYS[x.id].name, line: about[x.id][1], ex: DAYS[x.id].items[x.id === EASY ? 1 : 0].ex, minutes: `${x.minutes} min`, act: actOf(x) })),
+-    rule: cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`,
++    rule: `${cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`} Hard rides on the days between.`,
+     change: `${swapIn === 1 ? 'Next week' : `In ${swapIn} weeks`} a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.`,
+   };
+ }
+diff --git a/strength-set.css b/strength-set.css
+index 6d68acb3..c10c2311 100644
+--- a/strength-set.css
++++ b/strength-set.css
+@@ -50,6 +50,15 @@
+ #live[data-screen="set"][data-side="2"] .st-demo-fig { scale: -1 1; }
+ #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; } /* over: the figure steps back */
+ 
++/* The floor in 3D is a room that fades out, so the line the flat figure stands on is drawn here: lifter over it, words under it, and nothing between them. It draws in as he breathes out
++   and widens as he breathes in (in3d.js --breath); a picture that stands still has it whole */
++.st-stage:has(> .st-demo-fig > .st-3d)::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--floor, 100%); height: 2px; background: linear-gradient(to right, transparent, var(--muted) 16%, var(--muted) 84%, transparent); translate: -50% 0; scale: calc(0.72 + 0.28 * var(--breath, 1)) 1; transition: width 0.35s; pointer-events: none; }
++@media (orientation: landscape), (min-width: 600px) {
++  .st-stage:has(> .st-demo-fig > .st-3d)::after { bottom: 14px; } /* clear of the big seconds and the word under it, and still under his feet: he keeps a twentieth of the height free */
++  #live[data-screen="set"]:not([data-buttons="true"], [data-options="true"]) > .st-stage { --floor: 126%; } /* nothing stands beside it in a set */
++}
++@media (prefers-reduced-motion: reduce) { .st-stage::after { scale: none !important; } }
++
+ /* The buttons of a set: two, and the one that ends it is lit once the reps are done. The rest is folded behind Options */
+ #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
+ .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
+diff --git a/strength-wide.css b/strength-wide.css
+index 074e079e..8c502747 100644
+--- a/strength-wide.css
++++ b/strength-wide.css
+@@ -49,6 +49,9 @@
+   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
+   #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
+   #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
++  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"] { grid-column: 1 / -1; }
++  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] { grid-column: 2; flex-direction: column; align-items: flex-start; gap: 0; justify-self: center; } /* the buttons stand on both sides of it */
++  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] li { font-size: 12.5px; line-height: 13.3px; }
+   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
+   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+   #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
+@@ -110,6 +113,9 @@
+   #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
+   .st-can-say .st-key { grid-column: 1 / -1; }
+   .st-steps-3 li { font-size: 19px; }
++  /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
++  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
++  #live[data-screen="rest"] > .st-foot[data-aside="true"]:not([hidden]) { display: block; }
+   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
+   #live[data-screen="rest"] > .st-label { margin-top: 0; }
+   #live[data-screen="rest"] .st-next { margin-top: 4px; }
+diff --git a/strength.css b/strength.css
+index c74c1f7d..f5459167 100644
+--- a/strength.css
++++ b/strength.css
+@@ -83,11 +83,18 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
+ .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
+ .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
+-/* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
++/* The lift's three short points. Before the first lift only the one the figure is showing is on screen (film.js step); in the rest before a lift all three are, at its foot */
+ .st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
+ .st-steps-3[hidden], .st-shown[hidden] { display: none; }
+ .st-steps-3 li { grid-area: 1 / 1; color: var(--mark-cyan); font: 700 23px/1.15 var(--font-text); text-wrap: balance; transition: opacity 0.3s 0.15s; }
+ .st-steps-3 li:not([data-on="true"]) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; } /* gone before the next one comes: never two lines in one place */
++/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
++   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
++.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
++.st-foot[data-aside="true"] { display: none; }
++.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
++.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
++.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
+ .st-shown { grid-area: said; align-self: end; margin: 0; color: var(--muted); font: 600 22px/1.2 var(--font-num); font-variant-numeric: tabular-nums; } /* the figure's reps, not theirs: small and quiet, away from the clock */
+ .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+ .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
+@@ -120,7 +127,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   /* the microphone works: the buttons a touch brings lie over the line, under the lifter, and move nothing. What is asked or picked has room of its own, and the lifter stands above it, whole */
+   .st-lift #live[data-screen="rest"][data-hands="free"]:not([data-options="true"], :has(.st-offer), :has(> :is(#load-pick, .st-ask):not([hidden]))) > #rest-ctl { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0; background: var(--bg); }
+   #live[data-screen="rest"][data-buttons="false"] > :is(#rest-ctl, .st-lift-ctl, #load-pick:not(:has(.st-offer))), #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
+-  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
++  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) > :is(.st-foot, .st-steps-3), #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; }
+   #live[data-screen="rest"] .st-next-target > .st-cell ~ .st-cell { align-self: flex-end; }
+   .st-lift #live[data-screen="rest"] .st-load:only-child { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-height: 52px; }
+   #live[data-screen="rest"] .st-load:only-child .st-aim { margin: 0 5px; }
+@@ -131,6 +138,9 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
+   #live .st-foot > b + span { margin: 0; }
+   #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
++  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; padding-bottom: 3px; } /* the letters' own box reaches 2 px under the last line, and the page ends there */
++  .st-lift .st-steps-3[data-list="true"] li { height: 17px; font-size: 15.5px; line-height: 17px; }
++  .st-lift .st-steps-3[data-list="true"] li::before { line-height: 0; } /* three lines in the 54 px there are: the number's own font made each a little taller */
+ }
+ /* In a rest: the clock, what is next, and that lift moving */
+ #live[data-screen="rest"] > .st-label { grid-area: label; }
+@@ -162,11 +172,12 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+   .st-bench { grid-template-columns: max-content max-content; align-items: center; gap: 10px; margin: 4px 0 0; } /* one low row: the lifter's head is right under it */
+   .st-bench-pic { width: auto; height: 30px; }
+   .st-bench b { font-size: 15px; white-space: nowrap; }
++  #live .st-hold { margin-top: 3px; font-size: 14px; } /* the same here: the lifter keeps the room */
+ }
+ 
+ .st-load-pic { display: block; height: var(--tall, 44px); width: auto; max-width: 100%; font-family: var(--font-num); }
+ /* Said by the coach, or shown by the picture: kept for a screen reader, off the screen */
+-#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3, #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++#live > :is(.st-grip, .st-plates, .st-rir, .st-tank, .st-note), #live[data-screen="rest"] > .st-steps-3:not([data-list="true"]), #live :is(.st-why-rest, .st-wait, .st-talk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ #live[data-options="false"] > .st-lift-ctl, #live[data-screen="rest"][data-options="true"] > #load-pick:not(:has(.st-offer)) { display: none; } /* what is unfolded needs the room */
+ /* The microphone works: no buttons, and the figure has their room. Touched, they come back over it; nothing moves (hands-free.js) */
+ #live :is(.st-done, #rest-ctl, .st-lift-ctl, .st-count-ctl, #finish, #load-pick) { transition: opacity 0.25s; }
+@@ -190,6 +201,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ .st-target .st-word { grid-column: 1 / -1; font-size: 26px; line-height: 1.1; }
+ .st-target .st-none { font-size: clamp(34px, 10vw, 44px); line-height: 0.98; }
+ .st-grip { margin: 6px 0 0; color: var(--strong); font: 700 17px/1.3 var(--font-text); }
++.st-hold { display: block; margin: 8px 0 0; color: var(--text); font: 600 16px/1.25 var(--font-text); text-wrap: balance; } /* how to hold what is next, under its weight */
+ .st-grip:empty { display: none; }
+ .st-grip .st-line { display: block; }
+ .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
+diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
+new file mode 100644
+index 00000000..9cb1d8cc
+--- /dev/null
++++ b/test/acceptance/lift-came-back.test.js
+@@ -0,0 +1,74 @@
++/**
++ * What went missing when the lifting screens were joined (Dec 25) and nobody said so: brought back, and held here so that the next join can't drop it
++ * without a red test. The three short steps before a lift went twice in one day; a comment beside them did not save them.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { EXERCISES } from '../../src/strength/library.js';
++import { stepsOf, threeOf } from '../../src/strength/teach.js';
++import { teachingFor } from '../../src/strength/teaching/index.js';
++import { restFoot } from '../../src/strength/live-ui.js';
++import { techView } from '../../src/strength/render.js';
++import { weekScreen } from '../../src/strength/week-view.js';
++import { DAYS, SPLITS } from '../../src/strength/program.js';
++import { TOURS } from '../../src/lifter3d/tour.js';
++
++const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
++
++test('Q: "What are the three things to do on this lift?" Three short steps, all up at once, on every lift, with the camera\'s own among them', () => {
++  for (const ex of Object.keys(EXERCISES)) {
++    const shown = TOURS[ex]?.stops.map((s) => s.step) ?? null;
++    const three = threeOf(ex, shown);
++    assert.equal(new Set(three).size, 3, `${ex}: ${three.join(' / ')}`);
++    if (shown) assert.deepEqual(shown.filter((s) => !three.includes(s)), [], `${ex}: a step the camera shows is on the list, so it can light up`);
++    else assert.deepEqual(three, stepsOf(ex));
++  }
++  assert.deepEqual(threeOf('triceps', TOURS.triceps.stops.map((s) => s.step)).at(-1), 'Weight stays off your head', 'the safety step is never the one left out');
++  assert.deepEqual(threeOf('db-bench', TOURS['db-bench'].stops.map((s) => s.step)), ['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders'], 'in the order they are done');
++});
++
++test('Q: "Do they stay there?" From the lesson to the last ten seconds of the rest; a question about the last set borrows the place, and gives it back', () => {
++  const rest = (o) => restFoot({ ms: 30000, voice: true, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.equal(rest({}).list, true);
++  assert.equal(rest({ step: 'Elbows halfway out' }).list, true, 'the one the figure shows is lit on the list, not said beside it');
++  assert.equal(rest({ ms: 3000, question: 'How many were left?' }).list, undefined);
++  assert.equal(rest({ ms: 13000, question: 'How many were left?' }).list, true);
++  assert.equal(restFoot({ ms: 30000, setup: ['Palms face your feet.'] }).say, 'Palms face your feet.', 'no list: the line says how to hold it, as before');
++  const all = css('strength');
++  assert.match(all, /\.st-steps-3\[data-list="true"\] li \{[^}]*opacity: 1; visibility: visible/, 'none of the three is hidden');
++  assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
++});
++
++test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
++  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
++  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
++  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
++  assert.match(css('strength'), /\.st-foot\[data-aside="true"\] \{ display: none; \}/);
++  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
++  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
++  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
++});
++test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
++  assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);
++});
++
++test('Q: "Where do my hard rides go?" The week screen says so, with a calendar and without one', () => {
++  const o = { sessions: [], now: Date.UTC(2026, 11, 26), planned: null, swapIn: 3, extras: [], workoutOf: (id) => DAYS[id], minutesOf: () => 30 };
++  const week = SPLITS[4].days.map((id, k) => ({ id, name: DAYS[id].name, today: k === 0, done: false }));
++  assert.match(weekScreen({ ...o, week, cells: [] }).rule, /Hard rides on the days between\.$/);
++});
++
++/** Said on the drawings until Dec 25 and nowhere else; read one by one, and the ones about safety or form put back in words. */
++const NOTES = {
++  triceps: /behind your head, clear of your neck/,
++  rdl: /back stays flat, film one set from the side, phone at hip height/, 'ez-rdl': /back stays flat, film one set from the side, phone at hip height/, 'sl-rdl': /back stays flat, film one set from the side, phone at hip height/,
++  'db-bench': /Head and hips stay on the bench/, 'floor-press': /feet flat/, 'ez-floor-press': /feet flat/, 'close-press': /feet flat/,
++  'db-hip-thrust': /Chin tucked, eyes forward/, 'ez-hip-thrust': /Shins upright, chin tucked, eyes forward/,
++  'goblet-squat': /Big breath, brace/, 'split-squat': /Front knee can go forward, heel down[^]*knees bent, back flat: dumbbells down/,
++  'ez-row': /bar close/, row: /shoulder away from your ear/, 'face-pull': /no arching back/, 'band-pull-apart': /ribs down/, 'rear-delt-fly': /head clear/,
++  curl: /wrists straight/, ohp: /knees soft/,
++};
++test('Q: "How do I keep this one safe?" The notes that were only on the drawings are in the words now', () => {
++  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
++});
+diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
+index ff4cc940..7686963b 100644
+--- a/test/acceptance/rest-screen.test.js
++++ b/test/acceptance/rest-screen.test.js
+@@ -66,6 +66,9 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
+   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
+   assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
++  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
++  assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
++  assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
+   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
+   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
+ });
+diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
+index dfdaa9a5..b9a189bd 100644
+--- a/tools/e2e/lift-screens.mjs
++++ b/tools/e2e/lift-screens.mjs
+@@ -5,9 +5,9 @@
+  */
+ import { worldSource } from '../rehearse/world.js';
+ 
+-/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), and the one line at the foot of a rest. */
++/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
+ export const MOST_WORDS = 13;
+-/** A set is just the lift: which set it is, its number, last time's on the bar and one line under the floor (live-ui.js captionFor), this long at most. In a rest only: the next lift in at most three points, one at a time, each this short. */
++/** A set is just the lift: which set it is, its number, last time's on the bar and one line under the floor (live-ui.js captionFor), this long at most. In a rest only: the next lift in at most three points, all at once before a new lift, each this short. */
+ export const STEP_WORDS = 5;
+ /** A lesson's line (src/strength/lesson/) takes the steps' place the first time a lift is done: one at a time, no longer than its own test allows (test/strength/lesson.test.js). */
+ export const LESSON_WORDS = 10;
+@@ -25,7 +25,7 @@ export const LOOK = `(() => {
+   const seen = (e) => e.getClientRects().length > 0 && !off(e);
+   const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
+-  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
++  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
+   /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
+   const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
+   const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);

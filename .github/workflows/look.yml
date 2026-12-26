@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [critic, e2e, midway1, midway2]
+        what: [critic, e2e, pictures, midway1, stuck]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,7 @@ jobs:
             pictures) node look/pictures.mjs /tmp/out 2>&1 | tee /tmp/out/said.txt ;;
             before) git -C /tmp/changed reset -q --hard origin/main; mkdir -p look; cp "$GITHUB_WORKSPACE"/look/*.mjs look/; node look/pictures.mjs /tmp/out before 2>&1 | tee /tmp/out/said.txt ;;
             light) git -C /tmp/changed reset -q --hard origin/main; git apply "$GITHUB_WORKSPACE/look/light.patch"; mkdir -p look; cp "$GITHUB_WORKSPACE"/look/*.mjs look/; sudo apt-get install -y -q ffmpeg > /dev/null 2>&1; node look/light.mjs /tmp/out 2>&1 | tee /tmp/out/said.txt; for w in rises plain; do node tools/lifter3d/film.mjs /tmp/out/$w.mp4 "/tools/lifter3d/swing.html?lift=db-bench&bells=fixed&lb=8&even&quality=laptop&$w" "plain(T,[0.2,0.2,0.05,0.05])" 0 8 30 1280 720 2>&1 | tail -3; done ;;
+            stuck) git -C /tmp/changed reset -q --hard 8d4ba546; git apply "$GITHUB_WORKSPACE/look/stuck.patch"; sed -i 's/timed out: ${two.timedOut})`/timed out: ${two.timedOut}) ${await p.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k]) => k.includes(\\"buddy\\")).map(([k, v]) => k + v.slice(-5000)))")}`/' tools/e2e/pilot.mjs; grep -n "slice(-5000)" tools/e2e/pilot.mjs; for i in 1 2; do timeout 400 npm run -s e2e -- --require --only "a whole lift, closed midway" 2>&1 | grep -E "^(pass|FAIL)" | cut -c1-14000; done ;;
             midway*) [ "${{ matrix.what }}" = midway-main ] && git checkout -q -- . && git clean -fdq -e look; sed -i 's/timed out: ${two.timedOut})`/timed out: ${two.timedOut}) ${two.log.slice(-45).map((l) => l.join(" ")).join(" \/ ")}`/' tools/e2e/pilot.mjs; grep -c "log.slice(-45)" tools/e2e/pilot.mjs; bad=0; for i in 1 2 3 4; do timeout 400 npm run -s e2e -- --require --only "a whole lift, closed midway" 2>&1 | grep -E "^(pass|FAIL)" | cut -c1-9000 | tee /tmp/one.txt; grep -q ^FAIL /tmp/one.txt && bad=1; done; exit $bad ;;
             phone) timeout 900 npm run -s e2e -- --require --only "the release's workout pictures" 2>&1 | cut -c1-900 ; exit 0 ;;
             real) cd "$GITHUB_WORKSPACE" && node tools/gone/run.mjs --before ab21cc69 --after 9eccd517 --out /tmp/out/gone 2>&1 | tee /tmp/out/said.txt; find /tmp/out/gone -name '*.png' -delete ;;
