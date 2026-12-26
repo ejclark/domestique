@@ -165,6 +165,7 @@ if (root) {
   let turn = 0;
   let html = '';
   let tried = false;
+  let saved = false; // something was saved or discarded here since the last round began
   const rowsOf = async (kind, unread) => {
     const all = await records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
     if (all?.unread) unread();
@@ -196,7 +197,9 @@ if (root) {
   const copy = async () => {
     [s.at, s.round, s.copied, s.said] = ['', null, null, 'Copying…'];
     await draw();
+    saved = false;
     const r = await copyNow();
+    if (saved && r.did === 'all') return copy(); // saved after this round had looked at what is here, and only follow.js's own rounds look again by themselves
     s.round = { did: r.did, at: Date.now() };
     if (r.did === 'signed-out') s.at = 'elsewhere';
     [s.said, s.copied] = ['', r.did === 'all' ? r : null];
@@ -232,6 +235,7 @@ if (root) {
     phone.removeItem(K.homeOff);
     copy();
   });
+  addEventListener('domestique:kept', (e) => { if (!e.detail?.came) saved = true; });
   addEventListener('domestique:round', ({ detail }) => {
     s.round = detail;
     if (detail.did === 'signed-out' && (!s.at || s.at === 'sure')) s.at = 'elsewhere'; // a question about an account this phone is no longer in
