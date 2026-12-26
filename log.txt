@@ -1,0 +1,132 @@
+# Page audit: 109 of 117 pass
+
+## Open findings, worst first
+
+- sev 1 · peloton · tr-scale power (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-target power (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-lname power (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-scale hr (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-target hr (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-lname hr (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-scale rpm (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+- sev 1 · peloton · tr-lname rpm (label): 5.6′ (11 px), needs 7′ (13 px) (VO2 interval, under target)
+
+| Persona | Check | Measured | Needs | |
+|---|---|---|---|---|
+| peloton | tr-name power (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| glance | tr-zone power (reference) | 10.7′ (16 px) | 10′ (15 px) | pass |
+| peloton | tr-mean power (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| peloton | tr-num power (primary) | 23.2′ (45 px) | 16′ (31 px) | pass |
+| peloton | tr-unit power (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| glance | tr-state power (reference) | 10.7′ (16 px) | 10′ (15 px) | pass |
+| peloton | tr-name hr (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| glance | tr-zone hr (reference) | 10.7′ (16 px) | 10′ (15 px) | pass |
+| peloton | tr-mean hr (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| peloton | tr-num hr (primary) | 20.2′ (39 px) | 16′ (31 px) | pass |
+| peloton | tr-unit hr (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| glance | tr-state hr (reference) | 10.7′ (16 px) | 10′ (15 px) | pass |
+| peloton | tr-name rpm (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| peloton | tr-num rpm (primary) | 18.2′ (35 px) | 16′ (31 px) | pass |
+| peloton | tr-unit rpm (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| peloton | tr-scale power (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-target power (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-lname power (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-scale hr (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-target hr (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-lname hr (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-scale rpm (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-lname rpm (label) | 5.6′ (11 px) | 7′ (13 px) | **fail, sev 1** |
+| peloton | tr-time (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| fit | text inside the 412 px frame | all inside | all inside | pass |
+| fit | header text clear of each other | none touch | none touch | pass |
+| fit | zone scale stays a thin bar beside the lane | thin | ≤ 6 units | pass |
+| night | every big number has its own colour | all coloured | all coloured | pass |
+| repeats | each live number shown once | once each | once each | pass |
+| glance | one instruction: the lines that say act agree | up: go up▲ 14 W more | one way | pass |
+| bars glance | tr-state power (reference) | 22.7′ (35 px) | 10′ (15 px) | pass |
+| bars peloton | tr-num power (primary) | 17.2′ (33 px) | 16′ (31 px) | pass |
+| bars peloton | tr-unit power (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| bars peloton | tr-name power (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| bars glance | tr-dir power (reference) | 10.1′ (16 px) | 10′ (15 px) | pass |
+| bars peloton | tr-mean power (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| bars peloton | zb-key (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| bars peloton | tr-name hr (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| bars peloton | tr-num hr (primary) | 25.2′ (49 px) | 16′ (31 px) | pass |
+| bars peloton | tr-unit hr (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| bars peloton | tr-mean hr (label) | 8.6′ (16 px) | 7′ (13 px) | pass |
+| bars glance | tr-state hr (reference) | 10.7′ (16 px) | 10′ (15 px) | pass |
+| bars peloton | tr-name rpm (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| bars peloton | tr-num rpm (primary) | 17.2′ (33 px) | 16′ (31 px) | pass |
+| bars peloton | tr-unit rpm (label) | 7.6′ (15 px) | 7′ (13 px) | pass |
+| bars peloton | tr-num speed (primary) | 17.2′ (33 px) | 16′ (31 px) | pass |
+| bars peloton | tr-unit speed (label) | 7.3′ (14 px) | 7′ (13 px) | pass |
+| bars fit | text inside the 412 px frame | all inside | all inside | pass |
+| bars fit | header text clear of each other | none touch | none touch | pass |
+| bars fit | zone scale stays a thin bar beside the lane | thin | ≤ 6 units | pass |
+| bars night | every big number has its own colour | all coloured | all coloured | pass |
+| bars repeats | each live number shown once | once each | once each | pass |
+| bars glance | one instruction: the lines that say act agree | up: ▲ 14 W more | one way | pass |
+| bars peloton | tr-count power (primary) | 28.3′ (54 px) | 16′ (31 px) | pass |
+| bars glance | tr-next power (reference) | 12.6′ (19 px) | 10′ (15 px) | pass |
+| bars glance | tr-dir hr (reference) | 10.1′ (16 px) | 10′ (15 px) | pass |
+| bars peloton | tr-mean rpm (label) | 8.6′ (16 px) | 7′ (13 px) | pass |
+| night | zone words, worst zone (Z6) | 6.09 | 4.5 | pass |
+| day | zone words, worst zone (Z1) | 6.90 | 4.5 | pass |
+| color:protan | zones 2↔3 stay apart | 20 | 10 | pass |
+| color:deutan | zones 5↔6 stay apart | 20 | 10 | pass |
+| color:tritan | zones 3↔4 stay apart | 16 | 10 | pass |
+| night | zone and metric colours stay off the status colours | 31 (Z1↔accent) | 20 | pass |
+| day | zone and metric colours stay off the status colours | 34 (Z1↔accent) | 20 | pass |
+| night | line moods stay off the status, zone and metric colours | 22.8 (strength↔hr) | 20 | pass |
+| night | line moods stay apart from each other | 53.3 (recovery↔fuel) | 15 | pass |
+| color:protan | night line moods stay apart from colour jobs and each other | 15.3 (recovery↔power) | 15 | pass |
+| color:deutan | night line moods stay apart from colour jobs and each other | 15.5 (recovery↔strength) | 15 | pass |
+| color:tritan | night line moods stay apart from colour jobs and each other | 15.3 (recovery↔accent) | 15 | pass |
+| night | line mood titles read on their panel and page | 5.26 (strength on panel) | 4.5 | pass |
+| day | line moods stay off the status, zone and metric colours | 22.6 (recovery↔accent) | 20 | pass |
+| day | line moods stay apart from each other | 49.1 (strength↔fuel) | 15 | pass |
+| color:protan | day line moods stay apart from colour jobs and each other | 15.9 (recovery↔strength) | 15 | pass |
+| color:deutan | day line moods stay apart from colour jobs and each other | 16.5 (strength↔power) | 15 | pass |
+| color:tritan | day line moods stay apart from colour jobs and each other | 16.2 (recovery↔ok) | 15 | pass |
+| day | line mood titles read on their panel and page | 6.94 (strength on page) | 4.5 | pass |
+| sweaty hand | tap target: #day-night | 56 px (button) | 48 px | pass |
+| sweaty hand | tap target: Previous view | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Overview | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Heart rate | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Power | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Stamina | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Dial | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Riders | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Loop | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Workout | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Data | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Experiments being tried | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Next view | 48 px (body[data-riding="true"] .views button) | 48 px | pass |
+| sweaty hand | tap target: Ask the coach: how am I doing, and what next? | 48 px (.coach-me) | 48 px | pass |
+| sweaty hand | tap target: This step 1 percent easier | 64 px (.effort-bar .effort-btn) | 48 px | pass |
+| sweaty hand | tap target: Open Adjust | 64 px (.effort-open) | 48 px | pass |
+| sweaty hand | tap target: This step 1 percent harder | 64 px (.effort-bar .effort-btn) | 48 px | pass |
+| sweaty hand | tap target: #pivot-a | 48 px (body[data-riding="true"] .pivot button) | 48 px | pass |
+| sweaty hand | tap target: #pivot-b | 48 px (body[data-riding="true"] .pivot button) | 48 px | pass |
+| sweaty hand | tap target: Tap to answer | 64 px (.talk-bar button) | 48 px | pass |
+| sweaty hand | tap target: Pause | 76 px (body[data-riding="true"] .controls > button) | 48 px | pass |
+| sweaty hand | tap target: Start ride | 76 px (body[data-riding="true"] .controls > button) | 48 px | pass |
+| sweaty hand | tap target: Try a 4-minute demo workout | 76 px (body[data-riding="true"] .controls > button) | 48 px | pass |
+| sweaty hand | tap target: Done | 48 px (body[data-riding="true"] .sheet-done) | 48 px | pass |
+| sweaty hand | tap target: Easier by 1 percent | 96 px (.effort-btn) | 48 px | pass |
+| sweaty hand | tap target: Harder by 1 percent | 96 px (.effort-btn) | 48 px | pass |
+| sweaty hand | tap target: Steady | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Tempo | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Sweet spot | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: 3 × 8 min | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: 5 × 3 min | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Ride level. Tap to go back to the plan as written | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Narrower band | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Wider band | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Off | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: 1 min | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: 2 min | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: 5 min | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Mark lap 1 | 48 px (.seg button) | 48 px | pass |
+| sweaty hand | tap target: Undo lap | 48 px (.seg button) | 48 px | pass |
+| any hand | every other button at least the WCAG 2.5.8 floor | smallest 44 px | 24 px | pass |
