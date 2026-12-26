@@ -1,6 +1,7 @@
 /** Last night, from Garmin through intervals.icu: how long, and the day's call (readiness.js). No reading, no item. */
 import { hrvState, sleepLastNight, dayCall } from '../readiness.js';
-import { daysAgo, hoursMinutes } from '../format.js';
+import { daysAgo } from '../day.js';
+import { hoursMinutes } from '../format.js';
 import { barsSvg } from './bars.js';
 
 const NIGHTS = 14;

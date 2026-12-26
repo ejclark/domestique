@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAgo, localDay } from '../../src/format.js';
+import { daysAgo, localDay } from '../../src/day.js';
 import { dayCall, hrvState, readinessView, sleepLastNight, within } from '../../src/readiness.js';
 import { recoveryData } from '../../src/part-adapt.js';
 import { quarters } from '../../src/icu-history.js';

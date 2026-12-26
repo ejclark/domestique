@@ -16,7 +16,8 @@
  * The 14-reading floor for a 60-day baseline is our own, and says so.
  * Pure: wellness days in, numbers and words out.
  */
-import { daysAgo, hoursMinutes, isoDayLabel } from './format.js';
+import { daysAgo } from './day.js';
+import { hoursMinutes, isoDayLabel } from './format.js';
 
 const MIN_BASELINE = 14; // our own floor: fewer readings than this and there is no "normal" yet
 const MIN_WEEK = 3; // AIS: at least 3 readings in the 7 days

@@ -763,6 +763,6 @@ mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is meas
 
 ## 180. At 6 PM the short night was gone (Dec 26, the ride page's readiness)
 "Which day is it" was asked of `toISOString()`, the day in Greenwich, so from 6 PM in Iowa last night's sleep was yesterday's and "Moderate session" became
-"Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (format.js),
+"Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
 windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
 Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.

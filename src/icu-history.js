@@ -10,7 +10,7 @@
  * Pure: given answers and a clock, returns numbers and words.
  */
 import { viaStrava } from './icu.js';
-import { localDay } from './format.js';
+import { localDay } from './day.js';
 
 const LENGTHS = [60, 600, 1200, 3600]; // the lengths the history shows: short, threshold-ish and long
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
