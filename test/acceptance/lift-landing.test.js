@@ -69,3 +69,20 @@ test('Q: It hurts, or I ask something, in those seconds. Does it wait with the a
     assert.ok(g.spoken.slice(from).some((s) => re.test(s.text)), words);
   }
 });
+
+test('Q: My set has just begun and I ask to end. Does the coach wait for my answer, or talk on about the set?', async () => {
+  const g = gym({ workout: day, superset: true, warmup: true, key: null });
+  Object.assign(g.session, { getIn: () => 11 }); // the set's line is still to come when they ask
+  await g.wait(14);
+  for (let k = 0; k < 300 && !(g.session.phase === 'set' && g.session.i === 4); k += 1) {
+    if (g.session.phase === 'set') { await g.wait(50); await g.say('done'); } else { await g.say('ready'); await g.wait(1); }
+  }
+  assert.equal(g.session.phase, 'set');
+  const at = g.now();
+  await g.say('end workout');
+  await g.wait(6);
+  assert.deepEqual(between(g, at, g.now()), ['End the workout here?']);
+  await g.say('yes');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'done');
+});

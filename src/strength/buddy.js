@@ -981,7 +981,7 @@ export class Buddy {
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
-      const [q] = this.queue.splice(this.queue.findIndex((x) => !(x.from?.() > t) && !(this.owes(t) && x.kind === 'cue')) >>> 0, 1); // from: not before then
+      const [q] = this.queue.splice(this.queue.findIndex((x) => !(x.from?.() > t) && !((this.owes(t) || (this.ending && t - this.ending < ANSWER_MS)) && x.kind === 'cue')) >>> 0, 1); // from: not before then
       if (q?.all) { // asked later, so the time to answer it runs from now, and the next question waits for it
         this.quickBy = Math.max(this.quickBy, t + 2 * BREATH_MS);
         if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.quickBy);

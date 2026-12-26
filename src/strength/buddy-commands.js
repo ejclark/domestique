@@ -229,6 +229,7 @@ export const commands = {
         };
         this.ending = t;
         this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
+        if (this.session.phase === 'set') this.queue = this.queue.filter((q) => q.kind !== 'cue'); // the set's own lines would talk over the question, and come too late after it
         this.reply('End the workout here?');
         return true;
       case 'quiet':
