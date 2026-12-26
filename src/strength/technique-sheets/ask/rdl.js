@@ -43,7 +43,7 @@ export default {
       src: ['rdl-back-strength'] },
   ],
   map: {
-    main: ['hamstrings', 'glutes'], helpers: [], steady: ['lower-back', 'back', 'core', 'forearms'], src: ['bourne-hip-extension', 'kassiano-hip-thrust'],
+    main: ['hamstrings', 'glutes'], helpers: ['adductors'], steady: ['lower-back', 'back', 'core', 'forearms'], src: ['bourne-hip-extension', 'kassiano-hip-thrust', 'adductor-hip'],
     load: [
       { part: 'lower back', when: 'bottom', how: 'It holds the back flat against the weight. The load is greatest with the chest near level, and grows if the weight drifts away.', src: ['ace-rdl', 'deadlift-back-review', 'kingma-lift-2006', 'powerlifter-injuries'] },
       { part: 'hamstring tendon at the sit bone', when: 'bottom', how: 'A deep hip bend presses it against the bone. Fine when healthy. If it is already sore, stop higher and see a professional.', src: ['hamstring-tendon-physio'] },
