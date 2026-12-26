@@ -8,7 +8,9 @@ import { SIZES, WALKS, open } from '../critic/states.mjs';
 
 /** How far from the opening page it goes, and how many doors one visitor opens at most: what stays shut is named (shut). */
 const DEEP = 4;
-const MOST = 80;
+const MOST = 100;
+/** Of a row of doors that look alike (seven days, a list of lifts) it opens this many; the others are named too. */
+const ALIKE = 2;
 
 /** Who comes in: somebody new, and somebody five weeks in, on a phone and at a laptop. */
 const saved = (name) => { const w = WALKS.find((x) => x.name === name); return { now: w.now, saved: w.saved, path: w.path }; };
@@ -30,7 +32,7 @@ function here() {
   const pics = [...over.querySelectorAll('svg,img,canvas,[role="img"]')].filter((e) => seen(e) && !e.parentElement?.closest('svg,[role="img"]'));
   return {
     words: window.looker.lines().map((l) => l.replace(/ \((below the screen|off to the side)\)$/, '')),
-    press: press.map((e) => ({ kind: kind(e), name: name(e), away: e.tagName === 'A' && !(e.getAttribute('href') ?? '').startsWith('#') })),
+    press: press.map((e) => ({ kind: kind(e), name: name(e), like: `${e.tagName}.${e.className} in ${e.parentElement?.closest('[id]')?.id ?? ''}`, away: e.tagName === 'A' && !(e.getAttribute('href') ?? '').startsWith('#') })),
     pictures: pics.map((e) => flat(e.getAttribute('aria-label') || e.alt || e.querySelector?.('title')?.textContent) || `(no name) in ${e.closest('[id]')?.id ?? '?'}`),
     says: window.rehearsal.says.map((s) => s.text),
   };
@@ -44,6 +46,7 @@ async function visit(cdp, base, v, log) {
   const met = new Set();
   const places = [];
   const shut = new Set();
+  const alike = new Map();
   const queue = [[]];
   while (queue.length) {
     const way = queue.shift();
@@ -63,7 +66,7 @@ async function visit(cdp, base, v, log) {
       }
       if (lost) { shut.add(way.map((w) => w.name.slice(0, 50)).join(' > ')); continue; }
       places.push({ way: way.map((w) => w.name), ...got });
-      if (way.length < DEEP) for (const d of got.press) { const key = doorKey(d); if (!met.has(key) && !d.away && d.kind !== 'field') { met.add(key); queue.push([...way, { key, name: d.name }]); } }
+      if (way.length < DEEP) for (const d of got.press) { const key = doorKey(d); if (!met.has(key) && !d.away && d.kind !== 'field') { met.add(key); const n = (alike.get(d.like) ?? 0) + 1; alike.set(d.like, n); if (n > ALIKE) shut.add(`like one that was opened: ${d.name.slice(0, 60)}`); else queue.push([...way, { key, name: d.name }]); } }
     } catch (e) { shut.add(`${way.map((w) => w.name).join(' > ')}: ${e.message}`); } finally { await p.close(); }
   }
   log?.(`${v.who}: ${places.length} places`);
