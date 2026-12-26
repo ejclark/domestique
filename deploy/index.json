@@ -1,5 +1,11 @@
 [
   {
+    "sha": "affd8c3",
+    "at": "2026-12-26T20:46:40.406Z",
+    "run": "52006272148",
+    "note": "Check that a lit muscle sits where a real one does; Keep the muscle reader's bad answer from blocking a file; Renumber sparks that clashed with main: P-459 → P-463; +1 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "84fc587",
     "at": "2026-12-26T20:19:54.589Z",
     "run": "52002923509",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T02:19:25.415Z",
     "run": "51708073886",
     "note": "Shorten the rest between warming squats, say when to raise the bench; Take \"that's 12\" as the reps, never the weight. Look at screens: strength, lift-today."
-  },
-  {
-    "sha": "f372be6",
-    "at": "2026-12-25T02:02:46.059Z",
-    "run": "51705877433",
-    "note": "Give the workout a wide layout for a phone on its side; Make the lift animations move like a real body and gear; Let \"Go\" lead a set, and give the TV the coach's words; +4 more. Look at screens: lift-today, lift-today (night), lift-body, lift-body (night), lift-set, lift-set (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night), lift-done, lift-done (night), lift-watch, lift-watch (night), apps, apps (night)."
   }
 ]
