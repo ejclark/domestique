@@ -1,0 +1,4 @@
+FAIL  one frame for a whole workout: nothing changes places from set to set to the end  1949 ms  1512: the number moved in Bodyweight squat (finished): {"x":84,"y":235,"r":220.015625,"b":346.375}, first {"x":84,"y":233.34375,"r":152.015625,"b":344.71875}; 1 did not load, first 404 http://127.0.0.1:34489/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":8616,"results":[{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":false,"ms":1949,"why":"1512: the number moved in Bodyweight squat (finished): {\"x\":84,\"y\":235,\"r\":220.015625,\"b\":346.375}, first {\"x\":84,\"y\":233.34375,\"r\":152.015625,\"b\":344.71875}; 1 did not load, first 404 http://127.0.0.1:34489/favicon.ico","errors":[]}]}
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
