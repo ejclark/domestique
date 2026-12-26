@@ -30,7 +30,7 @@ import { Lessons } from './lesson/live.js';
 import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, stepInTurn, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -756,7 +756,7 @@ function flashGo(now) {
 const goOff = () => { $('go').hidden = true; };
 
 /** Silence means the set went to plan (ADR 0077): in a rest the question is up only for a weight that is still a guess, or when they open it. */
-const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.open === run.session.i || checksGuess(v.step)));
+const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.open === run.session.i || (!v.asking.byCount && checksGuess(v.step))));
 /** Every lift of a rest stands on one floor, however high its picture is. */
 const FLOOR = '<svg preserveAspectRatio="xMidYMax" ';
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
@@ -867,10 +867,15 @@ function draw() {
   $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
+  if (run.lit?.key !== run.film?.key) run.lit = { key: run.film?.key, k: -1 };
   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
   $('steps').dataset.tone = one?.tone ?? '';
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps, one ? 0 : film && lesson ? litNow(lift.ex) : setUp && film && !run.look ? stepInTurn(steps.length, run.film.t - film.sec) : -1); // a lesson's line is up from its first word; whoever takes longer to get ready still finds them all
+  let lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
+  if (setUp && film && !run.look && !one) { // nothing hurries them here: no line leaves before the next is there, and how far to go, which nobody says aloud, stays
+    if (lit >= 0) run.lit.k = lit; else lit = lesson ? run.lit.k : farStep(lift.ex, steps);
+  }
+  drawSteps($('steps'), steps, lit);
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
   $('shown').textContent = counted ? `Rep ${counted}` : '';
   $('shown').hidden = !counted;
@@ -983,7 +988,7 @@ function draw() {
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? ''), more: before && !lesson && !run.look && b?.gate && b.waiting ? steps : [] });
+    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? ''), more: before && !lesson && !run.look && b?.gate && b.waiting ? [steps[farStep(lift.ex, steps)] ?? ''].filter(Boolean) : [] });
     says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
     if (into) drawCount(into, false, { say: says.say || says.hint });
     drawFoot($('foot'), into ? { say: '', hint: '' } : says);

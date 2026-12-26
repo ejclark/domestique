@@ -120,8 +120,9 @@ test('Q: I stopped at 7 of 10, or it lost count, and I never answered. Is 10 kep
     return { row: g.session.log[0], told: /I'll keep 10 reps for that set\./.test(g.all()), all: g.all() };
   };
   for (const got of [7, 5, 0]) {
-    const { row, told } = await kept(got);
+    const { row, told, all } = await kept(got);
     assert.deepEqual([row.reps, row.byCount, told], [10, true, true], `the count saw ${got}: 10 stands, it says so, and the row says nobody told it`);
+    assert.doesNotMatch(all, /How many more could you|How many were left|How hard was that/, 'and no second question about that set on top of it');
   }
   const yes = await kept(7, { line: 'yes' });
   assert.deepEqual([yes.row.reps, Boolean(yes.row.byCount), yes.told], [10, false, false], 'answered: nothing to add');

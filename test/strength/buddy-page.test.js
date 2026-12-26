@@ -175,12 +175,11 @@ test('a set done early, and End workout pressed before "did you get them all?" i
 test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {
   $('again').click();
   startWell(mock);
-  await advance(19000);
-  await advance(80000); // its lesson has played long ago
   const lit = () => $('steps').children.filter((li) => li.dataset.on === 'true').map((li) => li.textContent);
-  const seen = [];
-  for (let n = 0; n < 30; n += 1) { await advance(1000); assert.equal(lit().length, 1, 'one line at a time, never none'); if (seen.at(-1) !== lit()[0]) seen.push(lit()[0]); }
+  for (let n = 0; n < 40 && !lit().length; n += 1) await advance(500);
+  for (let n = 0; n < 80; n += 1) { await advance(1000); assert.equal(lit().length, 1, `second ${n}: one line at a time, never none`); }
+  assert.ok(stepsOf('split-squat').includes(lit()[0]));
+  for (let n = 0; n < 30; n += 1) { await advance(1000); assert.deepEqual(lit(), ['Knee just above the floor']); }
   assert.equal(text('done'), "I'm ready");
-  for (const say of stepsOf('split-squat')) assert.ok(seen.includes(say), `${say}: ${seen}`);
   $('finish').click(); $('finish').click();
 });

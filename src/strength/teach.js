@@ -51,9 +51,8 @@ export const taughtIn = (ex) => (teachingFor(ex)?.taught ?? []).map(({ at, say, 
 export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
 /** Which of those is being shown, for the film's step (film.js); -1: none of them. */
 export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
-/** Once the lesson has played and the lift waits for them, its steps go on taking turns, so none is gone for whoever takes longer. @param {number} n steps @param {number} sec since the lesson ended; -1: no steps */
-export const TURN_SEC = 8;
-export const stepInTurn = (n, sec) => (n ? Math.floor(Math.max(0, sec) / TURN_SEC) % n : -1);
+/** Which of these steps says how far the rep goes, the one the coach doesn't say while they set up: it stays up once the lesson has played and the lift waits for them. The first, where none does; -1: no steps. */
+export const farStep = (ex, steps) => (steps.length ? Math.max(0, steps.indexOf(taughtIn(ex).find((s) => s.at === 'far')?.say)) : -1);
 
 /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {

@@ -365,7 +365,7 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
  *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
- *   the guideline the figure has come to; more: the lift's steps, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout
+ *   the guideline the figure has come to; more: the lift's step that says how far to go, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout
  * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
  */
 export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', more = [], gate = false, question = '', setup = [], down = '' }) {
