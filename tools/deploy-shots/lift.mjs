@@ -19,7 +19,7 @@ import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up wat
 export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
-export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: {} }, startAt: Date.UTC(2026, 11, 14, 14) }) });
+export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: { bench: 20 } }, startAt: Date.UTC(2026, 11, 14, 14) }) });
 
 /** A microphone that hears what __hear() is given, a Claude that has nothing to add, and an intervals.icu that has the watch's file once __watch is set. */
 const STAND_INS = `(() => {
@@ -39,11 +39,10 @@ const TO = (until, each = '') => `(async () => {
     if (${until}) return true;
     ${each}
     if (seen('ask') && !seen('rest')) $('rir-row').children[2]?.click();
-    else if (seen('rest-ctl')) $('skip').click();
-    else if (seen('done')) $('done').click();
+    else $($('live').dataset.screen === 'rest' ? 'skip' : 'done').click(); // by the screen's name: with the buddy listening the buttons aren't there to see
     await __px.advance(800);
   }
-  throw new Error('never reached: ' + ${JSON.stringify(until)});
+  throw new Error('never reached: ' + ${JSON.stringify(until)} + '; it stood at ' + ['label', 'exercise', 'ask-box', 'next', 'wait'].map((id) => $(id)?.textContent.trim().slice(0, 60)).filter(Boolean).join(' / '));
 })()`;
 const LABEL = "$('label').textContent";
 /** The second lift of day A's first pair. */

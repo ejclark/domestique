@@ -41,7 +41,7 @@ test('the screen says what the drop meant in the HRV-guided study, sleep last ni
     'Not yet compared with how your rides went: that needs 10 rides with power (a minimum we set), and there are 2 in the last 90 days.',
   ]);
   const ok = readinessView(parseWellness(days((a) => ({ hrv: 48 + ((a % 5) - 2) }))), NOW, 12);
-  assert.equal(ok.head, 'Suggested today: a hard session is fine.');
+  assert.match(ok.head, /^Suggested today: a hard session is fine by your HRV\./); // no sleep in these days (rider-day.test.js)
   assert.match(ok.lines[0], /, in your normal range of .* a hard session was on\.$/);
   assert.equal(ok.lines.at(-1), 'Compared with how your rides went: coming next, with 12 rides with power to learn from.');
   assert.match(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).head, /^No suggestion yet: Domestique needs 14 HRV readings in 60 days .* and has 5\.$/);
@@ -114,8 +114,8 @@ test('the start-screen glance: verdict, HRV and last night\'s sleep closed; deta
   assert.deepEqual(low.glance.lines, low.lines.slice(0, 3));
   assert.ok(!low.glance.lines.some((l) => /rides with power/.test(l)));
   const ok = readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 1 ? 27000 : null }))), NOW);
-  assert.equal(ok.glance.summary, 'Hard session is fine · HRV normal'); // sleep from two nights ago is not "slept"
-  assert.equal(readinessView(parseWellness(days((a) => ({ hrv: a < 7 ? 60 : 48 + ((a % 5) - 2) }))), NOW).glance.summary, 'Hard session is fine · HRV high');
+  assert.equal(ok.glance.summary, "Hard session is fine · HRV normal, last night's sleep not in yet"); // sleep from two nights ago is not "slept"
+  assert.equal(readinessView(parseWellness(days((a) => ({ hrv: a < 7 ? 60 : 48 + ((a % 5) - 2) }))), NOW).glance.summary, "Hard session is fine · HRV high, last night's sleep not in yet");
   assert.equal(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).glance, null);
 });
 

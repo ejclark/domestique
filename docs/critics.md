@@ -135,6 +135,8 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
     they 2 in part. 7 of its 9 first guesses were things he never said. The same questions **with** an anatomy drawing (Gray 1918, plates 409 and 411, public domain) found the same two, so the
     drawing stays out. One person, one run each, and the questions were written after we knew where the judge was weak: only his next remarks can prove it. So it is told, and stops nothing.
     As `clip.mjs` hands it over, one file at a time with our own enlargements, it is close to what was scored but not the same.
+  - **First test locked before he looked** (Dec 26): one new picture of the arm, three guesses each. He had one remark and wasn't sure of it. The body reader had it in part, on one reading of his words; today's judge
+    missed it. Each also objected to the part he likes, which would have spoiled it. So the reader isn't shown to be better, and it stays on trial.
 - **What no picture shows:** a drawing can be right in itself and wrong for the gear. `tools/critic/setup.mjs` holds our setup words and the drawn bench of every lift against what the
   maker says, text only, 93,000 tokens for all of them at once. Given the maker's page alone it put first what the owner had caught: a leg curl taught flat on a bench that declines 15 degrees.
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
