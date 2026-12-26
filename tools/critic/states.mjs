@@ -308,11 +308,13 @@ export const WALKS = [
     await snap('asked-count', 'You pressed No. The coach has just asked "How many did you get?".');
     await pick('6'); await h.run(2);
     await h.toLift(/row/i);
-    await h.until(counts('finished'), 200); await h.run(3); await h.say('done');
-    if (await asks('/how many more/i')) await snap('asked-left', 'You finished a set with a weight that was a guess. The coach has just asked how many more you could have done.');
+    await h.until(counts('finished'), 200); await h.run(3); for (let n = 0; n < 5 && await h.is(`${screen} === 'set'`); n += 1) await h.say('done'); // a phone may still be talking over the first one
+    await must('how many more', asks('/how many more/i'));
+    await snap('asked-left', 'You finished a set with a weight that was a guess. The coach has just asked how many more you could have done.');
     await h.say('two left'); await h.run(8);
     await h.say('seventeen');
-    if (await asks('/pounds or reps/')) await snap('asked-unit', 'You said "seventeen" and the coach has just asked "Pounds or reps?".');
+    await must('pounds or reps', asks('/pounds or reps/'));
+    await snap('asked-unit', 'You said "seventeen" and the coach has just asked "Pounds or reps?".');
     await h.say('reps');
     await h.say('end workout');
     await must('End here?', h.up('sure'));

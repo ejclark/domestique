@@ -36,15 +36,20 @@
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: 1 / -1; min-height: 44px; font: 600 17px/1 var(--font-text); }
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
+  .st-lift #live[data-screen="set"][data-long="true"] > .st-set-say { font-size: var(--say); } /* the way out of a set that waits is read from the mat, buttons or not */
+  .st-lift #live[data-long="true"] > .st-done { outline-offset: -6px; } /* it stands in the corner: a ring round the outside was cut off */
+  /* The question stands at the foot and the lifter in what is left above it: they are still being shown how to get up */
+  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box[data-kind="coach"] { grid-area: 6 / 1 / -1 / 3; }
+  .st-lift #live[data-screen="rest"][data-felt="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > .st-stage { visibility: visible; grid-row: 2 / 6; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] { padding-right: 24px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, calc(3.4 * var(--vw)), 58px); }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(16px, calc(1.6 * var(--vw)), 26px); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, calc(2.4 * var(--vw)), 40px); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 72px; font-size: 28px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { min-height: 48px; font-size: 20px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: 22px; }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: 15px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin-bottom: 6px; font-size: 17px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 48px; font-size: 20px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; font-size: 16px; min-height: 48px; }

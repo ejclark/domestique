@@ -261,6 +261,7 @@ const scenarios = [
     const next = `document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next').textContent : 'a set'`;
     for (let n = 1; n < 9 && !/Dumbbell squat/.test(await l.p.evaluate(next)); n += 1) await l.p.evaluate(`(${lifter})({ maxMin: 70, stopAt: ${n} }).then(() => rehearsal.run(5000))`); // "done" has to land
     check(/Dumbbell squat/.test(await l.p.evaluate(next)), `before the squat the next is ${await l.p.evaluate(next)}`);
+    await l.p.evaluate(`(async () => { for (let n = 0; n < 5 && document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'); n += 1) { await rehearsal.run(1500); document.querySelector('#ask-box button').click(); await rehearsal.run(1500); } })()`); // the coach's question comes first, and one tap ends it
     const swap = `(() => { const b = document.getElementById('swap'); if (!b.checkVisibility()) document.getElementById('options').click(); return b.checkVisibility() && (b.click(), true); })()`;
     check(await l.p.evaluate(swap), 'no button swaps it');
     check(/Goblet squat/.test(await l.p.evaluate(next)), `a tap gave ${await l.p.evaluate(next)}`);

@@ -40,7 +40,7 @@ export const asks = {
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
     if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
-    if (this.hurried && this.askedAll) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'no'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
+    if (this.hurried && this.askedAll) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const [k] = this.tankOf();
     if (k == null) return null;
     const both = this.tank.rows.length > 1;
