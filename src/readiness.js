@@ -16,18 +16,16 @@
  * The 14-reading floor for a 60-day baseline is our own, and says so.
  * Pure: wellness days in, numbers and words out.
  */
-import { hoursMinutes, isoDayLabel } from './format.js';
+import { daysAgo, hoursMinutes, isoDayLabel } from './format.js';
 
-const DAY = 86400000;
 const MIN_BASELINE = 14; // our own floor: fewer readings than this and there is no "normal" yet
 const MIN_WEEK = 3; // AIS: at least 3 readings in the 7 days
 const PAIR_FLOOR = 10; // our own floor before readiness is compared with how rides went
 
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, a.length - 1)); };
-const dayOf = (iso) => Date.parse(`${iso}T12:00:00Z`);
-/** Days in the last n (today included, future rows ignored) that carry this field. */
-const within = (days, field, n, now) => days.filter((d) => d[field] && dayOf(d.day) > now - n * DAY && dayOf(d.day) <= now);
+/** The rider's last n calendar days (today included, future rows ignored) that carry this field. */
+export const within = (days, field, n, now) => days.filter((d) => { const ago = daysAgo(d.day, now); return d[field] && ago >= 0 && ago < n; });
 
 /**
  * Wellness rows as intervals.icu sends them (field names confirmed by the live check, Dec 19).
@@ -43,7 +41,7 @@ export function parseWellness(json) {
 
 /**
  * Where this week's HRV sits against your normal range.
- * @param {ReturnType<typeof parseWellness>} days @param {number} now
+ * @param {ReturnType<typeof parseWellness>} days @param {number} now the moment itself; its day is the rider's own
  * @returns {{state: 'below'|'normal'|'above'|'thin', week: number|null, usual: number|null, low: number|null, high: number|null, readings: number}}
  */
 export function hrvState(days, now) {
@@ -70,10 +68,9 @@ const SHORT_REL = 3600; // our own: an hour under your usual counts as short too
  * @returns {{secs: number, score: number|null, usual: number|null, short: boolean}|null} null without a reading last night
  */
 export function sleepLastNight(days, now) {
-  const today = new Date(now).toISOString().slice(0, 10);
-  const last = days.find((d) => d.day === today && d.sleepSecs);
+  const [last] = within(days, 'sleepSecs', 1, now);
   if (!last) return null;
-  const prior = within(days, 'sleepSecs', 30, now).filter((d) => d.day !== today).map((d) => d.sleepSecs).sort((a, b) => a - b);
+  const prior = within(days, 'sleepSecs', 30, now).filter((d) => d !== last).map((d) => d.sleepSecs).sort((a, b) => a - b);
   const usual = prior.length >= MIN_BASELINE ? prior[Math.floor(prior.length / 2)] : null;
   const short = last.sleepSecs < SHORT_ABS || (usual !== null && last.sleepSecs <= usual - SHORT_REL);
   return { secs: last.sleepSecs, score: last.sleepScore, usual, short };
@@ -114,14 +111,15 @@ export function readinessView(days, now, ridesWithPower = 0) {
   } else {
     // Blind round Dec 19 (A moderate vs B "hard but short"; 4 riders, all right): "hard is fine" beside
     // 5 h 40 min read as a contradiction, and "a hard session was on" under a moderate headline did too.
-    head = call.call === 'moderate' ? `Suggested today: a moderate session (steady, no hard intervals), since you slept ${hm(sl.secs)}.` : 'Suggested today: a hard session is fine.';
+    head = call.call === 'moderate' ? `Suggested today: a moderate session (steady, no hard intervals), since you slept ${hm(sl.secs)}.`
+      : sl ? 'Suggested today: a hard session is fine.' : "Suggested today: a hard session is fine by your HRV. Last night's sleep hasn't come in yet, so it isn't counted.";
     hrvLine.push(call.call === 'moderate'
       ? `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. On its own that would allow a hard session; last night's short sleep is why today is moderate.`
       : `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
   }
   const lines = [...hrvLine];
-  const last = [...days].reverse().find((d) => d.sleepSecs);
-  if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${isoDayLabel(last.day)}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl && sl.usual && last.day === new Date(now).toISOString().slice(0, 10) ? `; your usual is ${hm(sl.usual)}` : ''}.`);
+  const last = [...days].reverse().find((d) => d.sleepSecs && daysAgo(d.day, now) >= 0);
+  if (last) lines.push(`Sleep ${sl ? 'last night' : `on ${isoDayLabel(last.day)}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl?.usual ? `; your usual is ${hm(sl.usual)}` : ''}.${sl || call?.call === 'hard' ? '' : " Last night's hasn't come in yet."}`); // a hard day's headline has said so
   const rhrWeek = within(days, 'rhr', 7, now).map((d) => d.rhr);
   const rhrBase = within(days, 'rhr', 60, now).map((d) => d.rhr);
   if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: this week's average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
@@ -132,10 +130,8 @@ export function readinessView(days, now, ridesWithPower = 0) {
   // the HRV, sleep and resting HR lines one tap away. No line when there is no normal range yet: that isn't a daily answer.
   let glance = null;
   if (h.state !== 'thin') {
-    const today = new Date(now).toISOString().slice(0, 10);
-    const slept = last?.day === today ? `, slept ${hm(last.sleepSecs)}` : '';
-    const slept2 = call.call === 'moderate' ? `, short sleep ${hm(sl.secs)}` : slept;
-    glance = { summary: `${call.words} · HRV ${{ below: 'low', normal: 'normal', above: 'high' }[h.state]}${slept2}`, lines: lines.filter((l) => !/rides with power/.test(l)) };
+    const slept = !sl ? "last night's sleep not in yet" : call.call === 'moderate' ? `short sleep ${hm(sl.secs)}` : `slept ${hm(sl.secs)}`;
+    glance = { summary: `${call.words} · HRV ${{ below: 'low', normal: 'normal', above: 'high' }[h.state]}, ${slept}`, lines: lines.filter((l) => !/rides with power/.test(l)) };
   }
   return { head, lines, state: h.state, glance };
 }

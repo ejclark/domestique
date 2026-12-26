@@ -47,7 +47,7 @@ body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance)
    real button stands on that spot, which cluster-views.js finds */
 body[data-riding='true'][data-paused='true'] :is(.ov-pm, .ov-pmt) { opacity: 0; }
 body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap { clip-path: none; pointer-events: auto; top: var(--y); left: var(--x); right: auto; margin: -24px 0 0 -24px; }
-body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap::before { box-sizing: border-box; width: 30px; height: 21px; border-radius: 7px; font-size: 15px; line-height: 17px; }
+body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap::before { box-sizing: border-box; width: calc(30px * var(--k, 1)); height: calc(21px * var(--k, 1)); border-radius: 7px; font-size: calc(15px * var(--k, 1)); line-height: calc(17px * var(--k, 1)); }
 /* Too short for that, Overview has the step row on top, and both small buttons stand under it, as on Power and Heart rate */
 body[data-riding='true'][data-paused='true'][data-lens='overview']:has(#cluster-view .cl-step) .ride > :is(.effort-tap, .coach-me) { top: 58px; }
 /* The target he just asked for lies over a newer version's offer and his waiting feedback for its few seconds: behind them the
