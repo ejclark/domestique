@@ -5,6 +5,7 @@
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
 import { isJustTired, stuckLine, painLine, UNWELL_LINE } from './buddy-safety.js';
+import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -42,7 +43,7 @@ export const hurt = {
       else if (this.paused) this.urgent("Leave it there, then. Say carry on when you're ready, or finish up.");
       else {
         this.paused = { why: 'pain', ex: step?.ex };
-        this.urgent(painLine(W.liftName(step).toLowerCase()));
+        this.urgent(painLine(W.liftName(step).toLowerCase(), lifting && putsDown(step?.ex)));
       }
     } else {
       if (row && !lifting) s.fix(s.log.lastIndexOf(row), { rir: 0 });

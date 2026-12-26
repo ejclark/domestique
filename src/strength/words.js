@@ -121,6 +121,26 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
   return `${down} ${how ? `Load ${how}.` : ''}`.trim();
 }
 
+/** After new numbers on the dials, before anything is lifted. What the plates do when a dial isn't home is in the owner's manual (sources.js dumbbell-steps). */
+export const LOCK_LINE = 'Check the plates are locked.';
+/**
+ * Have the adjustable dumbbells new numbers on them for this set? Read from what was lifted: a fixed pair, a bar or a band in between
+ * leaves them as they stood, and before the first lift nobody knows how that is.
+ * @param {{load: string, weight: number}[]} log the sets done @param {object|null} next
+ * @returns {string} which change it is, so it is said once for each; '' when nothing was turned, and always for a fixed pair
+ */
+export function turned(log, next, kit = DEFAULT_KIT) {
+  if (!inHands(next) || fixed(next, kit)) return '';
+  let at = null; // what the dials say, and whether both of them say it
+  let both = false;
+  for (const r of log) {
+    if (!inHands(r) || fixed(r, kit)) continue;
+    both = r.load === 'each' || (both && r.weight === at);
+    at = r.weight;
+  }
+  return at === next.weight && (both || next.load === 'one') ? '' : `${log.length} ${next.load} ${next.weight}`;
+}
+
 /** Is the next set the same lift, one half of a pair they go back and forth between, or something new to set up? */
 export const liftChange = (from, next) => (from?.ex === next.ex ? 'Same lift' : next.set > 1 ? 'Switch lift' : 'New lift');
 

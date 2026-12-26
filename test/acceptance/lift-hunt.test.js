@@ -241,7 +241,7 @@ test('Q: Is the weight said once, and how to hold it once?', async () => {
   const g = await started();
   for (let n = 0; n < 3; n++) { if (g.session.phase === 'rest') await g.wait(95); await did(g); }
   await g.wait(8);
-  assert.match(g.all(), /Rest 90\. One-arm row next\. Dial one to 15\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
+  assert.match(g.all(), /Rest 90\. One-arm row next\. Dial one to 15\. Check the plates are locked\. 10 right arm, then 10 left arm, then Done\. Palm faces the bench\./);
 });
 
 test('Q: No microphone, and I tapped Done by mistake. Can the screen ask me too, and take my answer?', () => {

@@ -14,8 +14,17 @@ export const putsDown = (ex) => PRESSES.has(ex);
 
 /** Said once the last number has been, one plain step at a time: they do it while they hear it. */
 export const DOWN_STEPS = ['Weights to your chest', 'Knees up, sit up'];
+/** The same in one breath: for a press that stops before its count is through, where nothing has said it yet. */
+export const DOWN_SAY = 'Weights to your chest, then knees up, sit up.';
 /** Before a set that goes on until they stop: nobody can see when that is. */
-export const DOWN_FIRST = 'When you stop: weights to your chest, then knees up, sit up.';
+export const DOWN_FIRST = `When you stop: ${DOWN_SAY[0].toLowerCase()}${DOWN_SAY.slice(1)}`;
+/** How long the rest's one line says it, ms. */
+export const DOWN_MS = 6000;
+/**
+ * The set is over: are the weights still up over them, with nobody having said how they come down? Counted through it was said, and
+ * before the first rep they aren't up. @param {string} ex @param {{state: string}|null} count where the count stood, null: nothing counted
+ */
+export const handsFull = (ex, count) => putsDown(ex) && !['finished', 'lead'].includes(count?.state);
 /** The step to show so many seconds after the last rep: the one the figure is doing. */
 export const downStep = (sec) => DOWN_STEPS[sec < STEP_S ? 0 : 1];
 
@@ -34,6 +43,11 @@ export function putDown(ex, sec) {
   const way = Math.max(0, n - i - (i < n ? ease(s - i) : 0));
   return { way, down: n - way, t: sec, svg: waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }) };
 }
+
+/** How long that takes, ms: a rest that begins with it has that much less for its film. */
+export const downMs = (ex) => (putsDown(ex) ? ((wayIn(moveFor(ex))?.length ?? 1) - 1) * STEP_S * 1000 : 0);
+/** The same for the 3D lifter, who can't sit up yet: 0 arms straight up, 1 the weights at his chest. */
+export const downPress = (sec) => ease(sec / STEP_S);
 
 /** The picture's edges on the way: the rep's own close view opens to the whole lifter, so nothing jumps in size. @param {object} move @param {number} sec */
 export function outBox(move, sec) {

@@ -18,7 +18,7 @@
 
 /* The seconds and the word, under the floor; what must be known by then stands beside them */
 .st-count-in { grid-area: say; place-self: center; translate: 0 -6px; display: flex; align-items: center; gap: 0.7em; margin: 0; white-space: nowrap; color: var(--strong); font: 700 var(--say)/1.2 var(--font-text); }
-.st-count-in > b { color: var(--mark-cyan); font: 700 var(--sec)/0.9 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.st-count-in > b { overflow: clip; color: var(--mark-cyan); font: 700 var(--sec)/0.9 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .st-count-in[data-go="true"] > b { color: var(--ok); }
 /* Past last time's reps: the mark is gone, and the number itself swells once */
 @keyframes st-past-it { 40% { scale: 1.1; } }
@@ -83,6 +83,7 @@
   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; }
   /* the microphone works: they lie over the line of words for as long as a touch brings them back, under the floor, and move nothing */
   .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > :is(#rest-ctl, .st-done) { grid-row: say; min-height: 50px; margin: 0; align-self: center; }
+  .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > #rest-ctl button { min-height: 50px; } /* the row's own height: at 64 px "Options" made the page 5 px too tall */
   .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > .st-done { height: 50px; padding: 0; }
   .st-lift #live[data-screen="set"][data-hands="free"][data-buttons="false"] > :is(#rest-ctl, .st-done, .st-lift-ctl, .st-count-ctl) { grid-row: say; }
   .st-lift #live[data-screen="set"][data-hands="free"][data-buttons="true"]:not([data-options="true"]) > :is(.st-set-say, .st-count-in) { visibility: hidden; }

@@ -60,7 +60,7 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
   startWell(mock);
-  await advance(16000);
+  await advance(19000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
   assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);

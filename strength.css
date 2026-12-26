@@ -81,7 +81,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-marks:has([data-at="now"], [data-at="next"]) .st-mark { opacity: 1; border-color: var(--strong); }
 .st-mark[data-at="done"] { opacity: 1; background: var(--strong); border-color: transparent; }
 /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
-.st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1.15; border: 2px solid var(--mark-cyan); }
+.st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
 .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
 /* The lift's three short points, one at a time: only the one the figure is showing is on screen (film.js step) */
 .st-steps-3 { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -108,6 +108,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
   #live[data-screen="rest"] .st-rest-line { align-self: start; }
   #live[data-screen="rest"] .st-next-target { display: flex; align-items: flex-start; gap: 14px; }
   #live[data-screen="rest"] .st-next-target > .st-cell { flex: none; }
+  #live[data-screen="rest"] .st-next-target:has(.st-none) { gap: 5px; } /* "No weight" is wider than a number */
   #live[data-screen="rest"] .st-next-target > .st-load-mark { flex: 0 1 132px; width: auto; margin-top: 3px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 46px; }
   #live[data-screen="rest"] .st-next-target .st-u { font-size: 17px; }
