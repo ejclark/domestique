@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [critic, pictures, before, e2e]
+        what: [critic, pictures, before, light, e2e]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,9 +29,10 @@ jobs:
           cd /tmp/changed && git apply "$GITHUB_WORKSPACE/look/change.patch"
           mkdir -p /tmp/out look && cp "$GITHUB_WORKSPACE"/look/*.mjs look/
           case "${{ matrix.what }}" in
-            critic) node tools/critic/critic.mjs | tee /tmp/out/said.txt; cp -r /tmp/domestique-critic /tmp/out/ ;;
+            critic) node tools/critic/critic.mjs | tee /tmp/out/said.txt; mkdir -p /tmp/out/metrics; cp metrics/critic.jsonl /tmp/out/metrics/ ;;
             pictures) node look/pictures.mjs /tmp/out 2>&1 | tee /tmp/out/said.txt ;;
             before) git -C /tmp/changed reset -q --hard origin/main; mkdir -p look; cp "$GITHUB_WORKSPACE"/look/*.mjs look/; node look/pictures.mjs /tmp/out before 2>&1 | tee /tmp/out/said.txt ;;
+            light) git -C /tmp/changed reset -q --hard origin/main; git apply "$GITHUB_WORKSPACE/look/light.patch"; mkdir -p look; cp "$GITHUB_WORKSPACE"/look/*.mjs look/; sudo apt-get install -y -q ffmpeg > /dev/null 2>&1; node look/light.mjs /tmp/out 2>&1 | tee /tmp/out/said.txt; for w in rises plain; do node tools/lifter3d/film.mjs /tmp/out/$w.mp4 "/tools/lifter3d/swing.html?lift=db-bench&bells=fixed&lb=8&even&quality=laptop&$w" "plain(T,[0.2,0.2,0.05,0.05])" 0 8 30 1280 720 2>&1 | tail -3; done ;;
             e2e) timeout 900 npm run -s e2e -- --require 2>&1 | cut -c1-900 ; exit 0 ;;
           esac
           tar -C /tmp/out -czf /tmp/out.tgz . && ls -la /tmp/out.tgz && echo BEGIN64 && base64 -w 1000 /tmp/out.tgz | sed 's/^/@@/' && echo END64
