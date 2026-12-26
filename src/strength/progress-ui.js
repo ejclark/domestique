@@ -71,8 +71,6 @@ const setWords = (load, s) => (load === 'body' ? `${s.reps} reps` : `${pounds(lo
 /** One lift he beat: what he did, and what it was. The same weight is said once. */
 const beatRow = (b) => el('li', {}, el('b', { textContent: setWords(b.load, b.did) }),
   el('span', {}, el('span', { className: 'st-pg-name', textContent: EXERCISES[b.ex].name.replace(/ \(.*\)$/, '') }), ` last time ${b.did.weight === b.last.weight ? b.last.reps : setWords(b.load, b.last)}`));
-/** Nothing to show there yet, or nothing beaten: why, in a line. */
-const noBeat = (v) => (v.tried ? `Nothing in your last ${v.workouts === 1 ? 'workout' : `${v.workouts} workouts`}.` : 'The second time you do a lift is the first one you can beat.');
 
 /** One lift on one line: its name, its line, and where it went. */
 function liftRow(l) {
@@ -138,15 +136,18 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
     drawSave();
+    $('progress-sheet').dataset.drawn = 'true';
   }
 
-  /** The soonest true thing first: the lifts he beat in his latest workout that beat any. */
+  /** The soonest true thing first: the lifts he beat in his latest workout that beat any. With none to show there is no empty place for them: the answer stands first. */
   function drawLead(b) {
-    $('progress-lead').hidden = !b;
-    if (!b) return $('progress-lead').replaceChildren();
+    const none = !b?.at;
+    $('progress-lead').hidden = none || measuring();
+    $(none ? 'progress-lead' : 'progress-work').after($('progress-body'));
+    if (none) return $('progress-lead').replaceChildren();
     const more = b.beats.length - SHOW;
-    $('progress-lead').replaceChildren(h2(b.at ? `You beat last time, ${dayWords(dayOf(b.at))}` : 'Lifts you beat'),
-      b.at ? el('ul', { className: 'st-pg-beats' }, ...b.beats.slice(0, SHOW).map(beatRow)) : sub(noBeat(b)),
+    $('progress-lead').replaceChildren(h2(`You beat last time, ${dayWords(dayOf(b.at))}`),
+      el('ul', { className: 'st-pg-beats' }, ...b.beats.slice(0, SHOW).map(beatRow)),
       ...(more > 0 ? [sub(`And ${more} more.`)] : []));
   }
 
@@ -212,7 +213,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     if (measuring() === measure) return;
     $('tape-form').hidden = !measure;
     for (const id of ['progress-lead', 'progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-how']) $(id).hidden = measure;
-    if (!measure && !$('progress-lead').firstChild) $('progress-lead').hidden = true; // a browser that keeps no sets
+    if (!measure && !$('progress-lead').firstChild) $('progress-lead').hidden = true; // nothing beaten to show
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {

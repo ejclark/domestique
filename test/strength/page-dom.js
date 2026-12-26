@@ -27,6 +27,7 @@ export class El {
   get textContent() { return this._text + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join(''); }
   append(...k) { this.children.push(...k); }
   replaceChildren(...k) { this.children = k; this._text = ''; }
+  after() {} // where it stands isn't kept: the pictures show that
   get childElementCount() { return this.children.filter((c) => typeof c !== 'string').length; }
   setAttribute(k, v) { this.attrs[k] = v; }
   addEventListener(t, fn) { (this.listeners[t] ??= []).push(fn); }

@@ -38,6 +38,7 @@ test('the start screen has the row with the count, and it opens the screen alone
   assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 12 so far, 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
   assert.match(text('progress-lifts'), /Dumbbell bench press[^]*20 → 22\.5 lb/, 'from the saved rows');
   assert.equal($('tape-day').value, '2027-01-17', 'today is filled in');
+  assert.equal($('progress-sheet').dataset.drawn, 'true', 'until then nothing stands there half');
 });
 
 test('a reading typed in is kept for its day, a slip is caught in words, and what was typed stays to be put right', async () => {
@@ -99,4 +100,12 @@ test('Close goes back to the start screen; the button after a workout opens it t
   $('sum-progress').click();
   await settle();
   assert.deepEqual([$('progress-sheet').hidden, $('summary').hidden, $('pick').hidden], [false, true, true]);
+});
+
+test('with no lift beaten there is no empty place for one: the answer stands first', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/strength/progress-ui.js', import.meta.url), 'utf8');
+  assert.match(src, /lead'\)\.hidden = none/);
+  assert.match(src, /\$\(none \? 'progress-lead' : 'progress-work'\)\.after\(\$\('progress-body'\)\)/);
+  assert.doesNotMatch(src, /The second time you do a lift/, 'the lifts say that already');
 });
