@@ -56,7 +56,7 @@ export const STRENGTH_SOURCES = {
   },
   'dumbbell-steps': {
     url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
-    note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values).',
+    note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values). It says to look the dumbbells over before each use, and to test that the handle locks once it is lifted off its base.',
   },
   'leg-attachment': {
     url: 'https://repfitness.com/products/leg-extension-leg-curl-bench-attachment',
