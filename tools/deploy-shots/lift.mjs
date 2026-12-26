@@ -139,6 +139,7 @@ export async function liftTapsJob(t, base) {
   const days = ['Easy day', 'Day A', 'Day B', 'Day C', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'];
   for (const [day, side] of [...days.map((d) => [d]), ...['Easy day', 'Day A', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'].map((d) => [d, SIDEWAYS])]) {
     await open(t, base, side);
+    await t.evaluate("(document.getElementById('open-lift')?.hidden === false && (document.getElementById('open-drop').click(), document.getElementById('sure-go').click()), true)"); // the one photographed before it was left open: Start is only for somebody with none
     if (/^(Upper|Lower) /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days button')].find((b) => b.textContent.startsWith('4'))?.click(), !!document.getElementById('strip'))"))) continue; // a checkout from before the four short days
     if (!(await t.evaluate(`[...document.querySelectorAll('#week button')].some((b) => b.textContent.includes('${day}'))`))) continue;
     await t.evaluate(`(async () => {
