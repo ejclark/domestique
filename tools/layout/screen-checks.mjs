@@ -15,6 +15,7 @@
  *   node tools/layout/screen-checks.mjs            # today's screens, three at a time
  *   node tools/layout/screen-checks.mjs --json     # {pass, seconds, results: [{id, findings}]}
  *   node tools/layout/screen-checks.mjs --shots <folder>    # and a picture of each
+ *   node tools/layout/screen-checks.mjs --planted  # Pause on Overview as it is, then with each fault of PLANTED: only those may fail
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,6 +38,8 @@ export const LIMITS = {
   covered: 3,
   /** How soon after a tap or a word to look for the first sign of it, ms: under this it feels like an answer; a sign may be gone a second later. */
   answer: 300,
+  /** What the Paused sign takes from the foot of the drawing: 72 and the 8 over it (paused.css), the picture Eric said yes to on Dec 25. */
+  sign: 80,
 };
 
 /** In-page: window.__screen() returns the snapshot; it also remembers the control last tapped. */
@@ -181,6 +184,22 @@ export function sameScreen(a, b) {
 const shift = (a, b, dy) => { const xs = [b.l - a.l, b.r - a.r, (b.l + b.r - a.l - a.r) / 2]; const ys = [b.t - a.t, b.b - a.b].map((v) => v + (a.pinned ? 0 : dy)); const least = (v) => v.reduce((p, q) => (Math.abs(q) < Math.abs(p) ? q : p)); return { x: least(xs), y: least(ys) }; };
 
 /**
+ * The one move that Pause is meant to make: Overview's last group of numbers (the heart, or the watts on a ride coached by heart
+ * rate) goes up by the sign's own height, all of it together. The group is every word from the lower of the two labels down to the
+ * bar. One of them left behind, or any other distance, and none of it is excused. @returns {Set<number>} the parts it excuses
+ */
+export function raisedBySign(a, b) {
+  const sign = (s) => s.texts.some((t) => t.on && !t.svg && t.say === 'Paused');
+  const label = a.texts.filter((t) => t.on && t.svg && /^(heart|power)\b/i.test(t.say)).sort((p, q) => q.t - p.t)[0];
+  const bar = a.controls.find((c) => c.on && /^pause\b/i.test(c.name));
+  if (sign(a) || !sign(b) || !label || !bar || a.y !== b.y) return new Set();
+  const last = a.texts.filter((t) => t.on && t.svg && steady(t) && t.t >= label.t - 1 && t.b <= bar.t);
+  const now = new Map(b.texts.filter((t) => t.on).map((t) => [t.uid, t]));
+  const rose = (p) => { const q = now.get(p.uid); return !q || q.say !== p.say || Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
+  return new Set(last.every(rose) ? last.map((p) => p.uid) : []);
+}
+
+/**
  * moves: a part on screen before and after the change has shifted, or lies under what appeared. `drift` is a snapshot
  * taken a moment before `a` with nothing done: what moves by itself (a rider's dot and its number) is left out.
  */
@@ -194,12 +213,13 @@ export function judgeMoves(a, b, drift = a, limit = LIMITS.moved) {
   const buttons = pairs(a.controls.filter((c) => c.on), b.controls.filter((c) => c.on), (c) => plain(c.name)).filter(([p]) => !jumpy.has(p.uid)).map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.name })).filter((x) => x.m);
   // a tap that unfolds something in place pushes what is below it down; before and after a ride that is how a list opens
   const tap = b.tapped && b.controls.find((c) => c.uid === b.tapped.uid); const unfolds = (x) => tap && !riding(a) && x.p.t >= tap.b - 1 && x.m.y > 0 && Math.abs(x.m.x) <= limit;
+  const meant = raisedBySign(a, b);
   const byFeel = /\b(pause|stop|resume|lap)\b/i;
   say('button', buttons.filter((x) => !unfolds(x) && (same || byFeel.test(x.name))));
   if (!same) say('on another view, button', buttons.filter((x) => !byFeel.test(x.name)), 'low');
   const texts = pairs(a.texts.filter((t) => t.on && !t.ctl && (t.head || steady(t))), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p]) => !jumpy.has(p.uid) && same);
   const inside = pairs(a.texts.filter((t) => t.on && t.ctl && steady(t)), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p, q]) => p.uid === q.uid && p.say === q.say && !buttons.some((x) => x.p.uid === p.ctl));
-  say('heading or label', [...texts, ...inside].map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.say })).filter((x) => x.m && !unfolds(x)));
+  say('heading or label', [...texts, ...inside].map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.say })).filter((x) => x.m && !unfolds(x) && !meant.has(x.p.uid)));
   const was = new Set([...a.texts, ...a.controls].filter((x) => x.under?.hits >= LIMITS.covered).map((x) => x.uid));
   const hidden = [...b.texts, ...b.controls].filter((x) => x.on && x.under?.hits >= LIMITS.covered && x.under.share < 0.5 && !was.has(x.uid) && [...a.texts, ...a.controls].some((y) => y.uid === x.uid || (y.say && y.say === x.say)) && !(b.tall > b.h + 1 && x.under.pinned));
   if (hidden.length && !b.dialogs.length) out.push({ check: 'covers', sure: 'high', what: `${quote(hidden[0].under.by)} lies over ${hidden.slice(0, 4).map((x) => quote(x.say ?? x.name)).join(', ')}`, where: at(hidden[0]), value: hidden.length });
@@ -318,6 +338,21 @@ export const KNOWN = [
   { id: 'lifting page', check: 'first', what: /"Start Day A"/ },
   { id: 'lifting, first set', check: 'moves', what: /"reps"/ },
 ];
+/** Faults put into Pause on Overview, to show that what is excused there (raisedBySign) excuses nothing else. */
+export const PLANTED = {
+  'the sign 20 px taller': 'body[data-paused="true"] { --sign: 92px !important; }',
+  "the last group's label left behind": 'body[data-paused="true"] #cluster-view svg > .ov-k { transform: translateY(80px); }',
+  'the first group raised as well': 'body[data-paused="true"] #cluster-view [data-effort] .ov-k { transform: translateY(-80px); }',
+  'Pause raised as well': 'body[data-paused="true"] #pause { transform: translateY(-80px); }',
+  'the button back in its old corner': 'body[data-paused="false"] #effort-tap { top: 0 !important; left: auto !important; right: 0 !important; margin: 0 !important; }',
+};
+/** Pause on Overview, coached by power and by heart rate, as it is and with each planted fault. */
+export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
+  { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
+  { id: `${ride}: ${what}`, go: '#pause', change: true }] })));
+/** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
+export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
+
 /** The findings that are faults and not on the known list. */
 export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === 'high' && !known.some((k) => k.id === r.id && k.check === f.check && k.what.test(f.what)));
 
@@ -371,12 +406,15 @@ export const elsewhere = (s) => ({ ...s, texts: s.texts.map((t) => ({ ...t, uid:
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const at = process.argv.indexOf('--shots'); const shots = at > 0 ? process.argv[at + 1] : null; if (shots) mkdirSync(shots, { recursive: true });
-  const r = await screens({ shots });
+  const planted = process.argv.includes('--planted');
+  const r = await screens({ shots, ...(planted ? { walks: PLANTED_WALKS } : {}) });
   if (r.skipped) console.log(`screen checks skipped: ${r.skipped}`);
   else if (process.argv.includes('--json')) console.log(JSON.stringify(r));
   else {
     for (const x of r.results) console.log(`${fresh(x).length ? 'NEW ' : x.findings.length ? 'look' : 'ok  '} ${x.id}${x.findings.map((f) => `\n     ${f.check} (${f.sure}): ${f.what}, ${f.where}`).join('')}`);
     console.log(`${r.results.length} screens in ${r.seconds} s`);
-    process.exitCode = r.pass ? 0 : 1;
+    const missed = planted ? plantedMisses(r.results) : [];
+    if (planted) console.log(missed.length ? `wrong: ${missed.join('; ')}` : 'every planted fault was seen, and Pause as it is passes');
+    process.exitCode = (planted ? !missed.length : r.pass) ? 0 : 1;
   }
 }

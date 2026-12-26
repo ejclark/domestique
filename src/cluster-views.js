@@ -163,7 +163,7 @@ const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
 
 /**
  * Overview draws the place of two buttons: the coach's, in the step it is about, and the ±, beside the number it changes (there the
- * drawing is the button, and the real one stands on it only while paused, when the drawing goes grey: paused.css). Elsewhere
+ * drawing is the button; the real one stands on it unseen, and shows while paused, when the drawing goes grey: paused.css). Elsewhere
  * both have places of their own (effort-pop.css).
  */
 function placeButtons(el) {
