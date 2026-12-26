@@ -4,7 +4,7 @@
  * server, a TV-sized window, no hand on anything after Start. Every lifter has a browser, a server and a folder of saved lifts of their own.
  *
  *   node tools/rehearse/first-lift.mjs --out <dir>                     every lifter, four at a time; about two minutes
- *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone
+ *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone   --looks   new style sheets all the time
  *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
  *   ... --days 4         the week he has set up
  *   ... --settle 900   each picture once its fades are over (milliseconds), to show someone
@@ -46,7 +46,7 @@ const room = () => {
 };
 
 /** @param {{name: string, root?: string, out: string, day?: string, size?: string, echo?: boolean, chrome?: string|null}} o */
-export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, pictures = true, settle = 60, days = 4, chrome = findChrome() }) {
+export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, looks = false, pictures = true, settle = 60, days = 4, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const lifter = LIFTERS[name] ?? (/^seed\d+$/.test(name) ? anyone(Number(name.slice(4))) : null);
   if (!lifter) throw new Error(`no lifter called ${name}: ${Object.keys(LIFTERS).join(', ')}`);
@@ -94,6 +94,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     let carry = await p.evaluate(`({ from: rehearsal.now(), minute: rehearsal.now() + 60000, log: [], sets: [], k: 0, broke: {}, taps: 0, notes: [], pauses: 0 })`);
     carry.log.push({ s: 0, who: 'TAPS', what: 'Start, on the laptop; from here on nobody touches it' });
     await p.tap('#start');
+    const fresh = looks && setInterval(() => local.touch(['strength.css', 'strength-set.css']), 400); // new looks all through a real workout: they may only come in at a rest, and nothing may be lost
     for (let n = 0; n < 900; n += 1) {
       const step = await p.evaluate(`(${live})(${JSON.stringify({ lifter: { ...rest, repsFor }, carry })})`);
       if (step.picture) await shoot(step.at, step.picture);
@@ -129,6 +130,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
       if (offline && await p.evaluate('!window.gymOffline')) offline = false;
       if (step.over) { state = step; break; }
     }
+    clearInterval(fresh);
     if (!state) throw new Error('the workout never ended');
     await shoot(state.at, state.why);
     const g = await p.evaluate(`({ log: gym.log, sets: gym.sets, taps: gym.taps, notes: gym.notes, pauses: gym.pauses, report: JSON.parse(localStorage.getItem('domestique:strength:buddy') ?? '[]').at(-1) ?? null, errors: rehearsal.errors, stored: (() => { try { return Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)?.length])); } catch { return {}; } })() })`);
@@ -170,7 +172,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const queue = [...names];
   await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
-      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), pictures: !a.includes('--words') })); }
+      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), looks: a.includes('--looks'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), pictures: !a.includes('--words') })); }
       catch (e) { results.push({ name, failed: e.message, faults: [] }); }
     }
   }));

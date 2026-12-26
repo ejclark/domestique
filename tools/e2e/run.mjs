@@ -53,7 +53,7 @@ import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
-import { laptopScenario } from './laptop.mjs';
+import { laptopScenario, looksScenario } from './laptop.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
@@ -963,6 +963,7 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  looksScenario,
   bigScreenScenario,
   liftMotionScenario,
   liftHandsScenario,

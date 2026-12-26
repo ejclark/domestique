@@ -39,5 +39,7 @@ Pain or feeling faint needs no name. The **M** key turns the microphone off and 
 ## Good to know
 - It needs Git and Node 18 or newer. Nothing is installed.
 - A change pushed to this branch comes in by itself, on the start screen: a workout ends on the version it began with. In a practice run it comes in at your next rest.
+- A change to the looks alone comes in at a rest of a real workout too. **Old look back**, or the **O** key, undoes it; if it hides the clock or a button, it undoes itself.
+- Pictures of the lifts missing after an update? The Terminal window is still on the old version: Control and C, then start it again.
 - Your lifts are in that browser at `http://localhost:8765`, and each is also a file in **Domestique lifts** in your home folder. They don't reach your phone yet.
 - If it says something is already running there, use the window that is open.
