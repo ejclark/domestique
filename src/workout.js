@@ -88,6 +88,8 @@ export function goLine(step, mode, lo, hi, room = false, lost = null) {
 
 /** An interval with this many seconds of silent strap has no peak to go by. */
 const DEAF_REP_S = 10;
+/** An interval with more than this share of it unread has no average to grade. A design choice, not a sourced number. */
+const BLIND_REP = 0.25;
 
 /**
  * The heads-up's "then ..." for the next step: what to do, not only the numbers.
@@ -363,6 +365,7 @@ export class Workout {
     this.repW = []; // this interval's power, one a second (arc.js fading)
     this.repHrMax = 0;
     this.repDeaf = 0; // its seconds with no heart rate read
+    this.repBlind = 0; // and with no power read
     this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
@@ -503,6 +506,7 @@ export class Workout {
     }
     if (!moving) this.repW = []; // seconds from before a stop say nothing about fading after it
     if (moving && step?.kind === 'work' && !Number.isFinite(live.hr)) this.repDeaf += 1;
+    if (moving && step?.kind === 'work' && !Number.isFinite(live.watts)) this.repBlind += 1;
     if (moving && step?.kind === 'work' && Number.isFinite(live.hr)) {
       this.repHrMax = Math.max(this.repHrMax, live.hr);
       this.hrPeak = Math.max(this.hrPeak, live.hr);
@@ -575,6 +579,8 @@ export class Workout {
   finishStep(step) {
     if (step?.kind !== 'work') return;
     this.creditVo2(step);
+    if (this.coach.mode !== 'hr' && this.repBlind > (this.repN + this.repBlind) * BLIND_REP) this.repN = 0; // ridden by feel: nobody knows how it went, so it moves no target and gets no verdict
+    if (!this.repN && this.coach.mode !== 'hr') this.gained = '';
     if (!this.repN || this.coach.mode === 'hr') return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;

@@ -197,7 +197,7 @@ export async function drive({ ride, truth: T }) {
       void total;
       /* RULE target-wrong: the target on the screen is the one last said */
       const aimed = text('.ss-aim')?.match(/\d+/g)?.map(Number);
-      const lastSaid = heard().findLast((s) => /\d+ to \d+ watts|under \d+ watts|by feel|by heart rate/.test(s.text) && !/ in \d+ seconds|Next:/.test(s.text));
+      const lastSaid = heard().findLast((s) => /\d+ to \d+ watts|under \d+ watts|by feel|by heart rate/.test(s.text) && !/ in \d+ seconds|Next:|stayed under/.test(s.text)); // the last is about the interval just ridden
       const line = lastSaid && lastSaid.at > (T.aimAt ?? 0) && w.now() - lastSaid.at > 3000 && w.now() - lastSaid.at < 8000 && T.sec - T.stepAt > 3 ? lastSaid.text.match(/(\d+) to (\d+) watts|under (\d+) watts/) : null;
       if (line && aimed && ride.mode === 'power') {
         const spoken = line[3] ? [Number(line[3])] : [Number(line[1]), Number(line[2])];
@@ -277,7 +277,7 @@ export async function drive({ ride, truth: T }) {
       const strip = text('#talk-said');
       const seenIt = strip && strip !== q.strip && $('talk-bar')?.dataset.strip !== 'quiet' ? strip : '';
       const asked = c.net.asked.filter((a) => a.n > q.n);
-      const hit = (l) => /^No (power|heart rate) reading/.test(l) || (q.want === 'ANSWER' ? /^(Answer \d|Couldn|Claude|The key|This key|The answer)|Ease off|easing/i.test(l) : new RegExp(`${q.want}|^Answer`, 'i').test(l));
+      const hit = (l) => /^No (power|heart rate) reading/.test(l) || (q.want === 'ANSWER' ? /^(Answer \d|Couldn|Claude|The key|This key|The answer)|Ease off|easing|near your max/i.test(l) : new RegExp(`${q.want}|^Answer`, 'i').test(l));
       if (lines.some(hit) || (seenIt && hit(seenIt)) || (seenIt && /hear|signal|reach|busy|again/i.test(seenIt))) return false;
       if ($('gear-mic')?.dataset.sign === 'missed') return false;
       if (q.want === 'lap' && Number(document.getElementById('lap')?.textContent.match(/\d+/)?.[0] ?? 0) > q.lap) return false; // marked, though not said

@@ -14,7 +14,7 @@ installFakeDom();
 const ANCHORS = { power: 200, hr: 185 };
 
 /** A whole workout with the coached sensor gone or not. @returns {{said: string[], screens: string[], workout: Workout}} */
-function ridden({ mode, plan = 'threshold', gone = () => true, powerOk = false, sec = 3000 }) {
+function ridden({ mode, plan = 'threshold', gone = () => true, powerOk = false, sec = 3000, watts = () => (powerOk ? 150 : null) }) {
   const said = [];
   const coach = new Coach({ mode, low: 100, high: 140 });
   coach.anchors = ANCHORS;
@@ -24,7 +24,7 @@ function ridden({ mode, plan = 'threshold', gone = () => true, powerOk = false, 
   workout.start(coach, 0, false, plan);
   const screens = [];
   for (; t < sec; t++) {
-    workout.tick({ now: t * 1000, live: { watts: powerOk ? 150 : null, hr: null, rpm: 88 }, phase: 'riding' });
+    workout.tick({ now: t * 1000, live: { watts: watts(t), hr: null, rpm: 88 }, phase: 'riding' });
     const step = workout.plan.current();
     if (step && !workout.plan.done) screens.push(standIn(lost(step)));
   }
@@ -58,6 +58,16 @@ test('Q3 my power is back mid-interval: what am I riding to now?', () => {
   assert.equal(ridden({ mode: 'power', gone: () => false, sec: 1100 }).workout.target(), '', 'and in it there is nothing to aim at');
   assert.equal(line('hr', { target: workout.target() }).say, 'Heart rate back.', 'the other sensor changed nothing');
   assert.equal(line('power', { planned: false, target: '' }).say, 'Power back.');
+});
+
+test('Q5 my power dropped out for most of an interval: am I marked down for it?', () => {
+  // the first of ten 30-second efforts read for its first eight seconds, on the way up; then nothing
+  const start = 600;
+  const some = (from) => ridden({ mode: 'power', plan: 'anaerobic', sec: start + 35, gone: (t) => t > start + from, watts: (t) => (t > start + from ? null : t > start ? 211 : 120) });
+  const blind = some(8).said.at(-1);
+  assert.equal(blind, 'Rest. Spin easy.', 'no average, no eased targets, nothing about how much VO2 work it was');
+  const read = some(26);
+  assert.match(read.said.at(-1), /averaged 208 watts/, 'read nearly to its end, it is told as before');
 });
 
 test('Q4 nothing is wrong: do I hear what I always heard?', () => {
