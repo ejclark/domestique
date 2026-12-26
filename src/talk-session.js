@@ -69,6 +69,8 @@ const HURRIED = 3;
 const WRONG_CUTS = 2;
 /** A question that is only shown is read in this long, then its answers come up. */
 const READ_MS = 4000;
+/** An answer that is only on the screen stays there this long before the coach's own next question may take its place. A design choice. */
+const TO_READ_MS = 8000;
 /** The coach's last words can reach the microphone this long after they were said. */
 const OFFER_TAIL_MS = 900;
 /** An answer that has only just begun came in a pause for thought when the rider goes on: one word stops it. */
@@ -255,7 +257,7 @@ export class Talk {
       if (busy || (this.midLine(UNREAD_MS) && this.now() - since < REPAY_MS)) return void this.setTimer(look, LOOK_MS);
       const again = this.reply.again();
       const text = () => hotLine(this.facts()) || line?.() || owed.text; // worked out again where it can be: a cue may have changed the step
-      if (!again) return void this.show(text(), 'answer', { mute: true }); // too late to say, not too late to read
+      if (!again) return void this.toRead(text()); // too late to say, not too late to read
       this.cut = null;
       this.firm = text(); // to its end this time, unless he says stop
       this.say(text, { again: true, by: again.by });
@@ -789,7 +791,7 @@ export class Talk {
    */
   tick({ talking = false } = {}) {
     const facts = this.live ? this.facts() : null;
-    if (!facts || this.reply.owed || this.quiz.open || this.filing?.open || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
+    if (!facts || this.now() < this.readUntil || this.reply.owed || this.quiz.open || this.filing?.open || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
     const q = this.quiz.next(facts, this.now(), { quietMs: this.now() - this.starter.talkedAt, hushed: Boolean(this.director.hushed) });
     if (q?.id === 'try') return void (!talking && this.offer(q, facts));
     if (q) return void ((!talking || this.now() - (this.quizDue ??= this.now()) > 10000) && this.askQuiz(q, facts));
@@ -990,7 +992,7 @@ export class Talk {
         this.unsaid('the coach was speaking for too long');
         if (!reply) return;
         this.reply.none('no answer');
-        this.show(text, state, { mute: true }); // nobody will say it now, so it is there to read
+        this.toRead(text, state); // nobody will say it now, so it is there to read
       }
     };
     attempt();
@@ -1012,6 +1014,12 @@ export class Talk {
     this.told(false);
   }
 
+  /** What he asked is on the screen and not said, so nothing of the coach's own takes its place while he reads. @param {string} text @param {string} [state] */
+  toRead(text, state = 'answer') {
+    this.readUntil = this.now() + TO_READ_MS;
+    this.show(text, state, { mute: true });
+  }
+
   /** The phone's voice never got this out. An answer he asked for is then on the screen to read, and not owed as well. @param {string} text */
   voiceless(text) {
     const { reply, gave } = this;
@@ -1021,7 +1029,7 @@ export class Talk {
     reply.giving = reply.owed = null;
     reply.over({ at: this.now() });
     this.trace('unspoken', { text, why: 'the voice failed, so it is shown' });
-    this.show(gave.line(), 'answer', { mute: true }); // as it is now: a time left has moved on
+    this.toRead(gave.line()); // as it is now: a time left has moved on
   }
 
   /** A cue of the coach's own may cut in on an answer. Cut off before he got anything out of it, he hears it after the cue (repay). @param {() => string} line how to work it out */
@@ -1034,7 +1042,7 @@ export class Talk {
       if (said?.cut || director.line !== said) {
         if (director.hushed || this.facts()?.hot) return;
         if (reply.cut(giving.text)) this.repay(this.now(), line);
-        else if (giving.again && giving.cut) this.show(line(), 'answer', { mute: true }); // cut off twice: not said a third time, but there to read
+        else if (giving.again && giving.cut) this.toRead(line()); // cut off twice: not said a third time, but there to read
         return;
       }
       if (this.now() < director.until || this.playing()) this.setTimer(look, LOOK_MS);
