@@ -67,7 +67,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
   assert.equal($('steps').dataset.list, 'true', 'all three up at once');
-  assert.equal(text('foot'), '', 'and they have the foot of the screen to themselves');
+  assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
   assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
