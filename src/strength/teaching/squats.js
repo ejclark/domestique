@@ -40,7 +40,7 @@ export const lifts = {
   },
   'goblet-squat': {
     family: 'squat',
-    grip: 'One dumbbell upright, hugged to your chest. Palms under the top plate.',
+    grip: 'One dumbbell upright, hugged to your chest. Palms half under its top.',
     cues: {
       avoid: { at: 'back', say: 'Weight stays on your chest', src: ['nasm-goblet', 'hk-goblet', 'ace-goblet'], safety: true },
     },
