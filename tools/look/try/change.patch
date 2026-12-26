@@ -45,10 +45,10 @@ index bc86f261..748e7f29 100644
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/lift-rest.css b/lift-rest.css
 new file mode 100644
-index 00000000..ed0e1ead
+index 00000000..6e5cff1c
 --- /dev/null
 +++ b/lift-rest.css
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,81 @@
 +/* A rest, and what stands before the first set, on a laptop or a TV (strength.html #live). One layout for all of it (Eric, Dec 26: "a lot of the content remains static
 +   throughout the emphasis"): nothing comes, goes, moves or changes size; only what is lit moves on, and only one thing is lit. Left to right: how long, then what is next,
 +   both on one line; under them what to do, then the lifter who does it. The rest is one bar. Its last part is for the technique: a quiet tint until it comes, then lit, and out of
@@ -78,8 +78,7 @@ index 00000000..ed0e1ead
 +  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
 +  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
 +  #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
-+  #live#live[data-screen="rest"] > .st-kept b::before { content: "did "; }
-+  #live#live[data-screen="rest"] > .st-kept > .st-kept-lift { order: 1; }
++  #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
 +  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word) { display: none; }
 +
 +  /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
@@ -91,7 +90,7 @@ index 00000000..ed0e1ead
 +  #live#live[data-screen="rest"] .st-next-target, #live#live[data-screen="ready"] > .st-target { grid-area: 3 / 1; display: flex; align-items: baseline; gap: 24px; margin: 0; }
 +  #live#live :is(.st-next-target, .st-target) > .st-cell { position: static; order: 1; display: inline; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; border: 0; white-space: nowrap; }
 +  #live#live :is(.st-next-target, .st-target) > .st-by ~ .st-cell { order: 0; }
-+  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
++  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { margin: 0; color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
 +  #live#live :is(.st-next-target, .st-target) :is(.st-u, .st-per)::before { content: " "; white-space: pre; }
 +  #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
 +  #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }
@@ -1655,10 +1654,10 @@ index f1c0bedb..fc2c54c9 100644
    --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
 new file mode 100644
-index 00000000..b4a7d89c
+index 00000000..88276cbf
 --- /dev/null
 +++ b/tools/critic/rest.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,56 @@
 +#!/usr/bin/env node
 +/**
 + * Every rest of a workout from end to end, photographed by how much of it is left: does the bar say what the clock says, is each step lit while he does it, and does
@@ -1668,7 +1667,8 @@ index 00000000..b4a7d89c
 + *
 + * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
 + */
-+import { mkdirSync, writeFileSync } from 'node:fs';
++import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
 +import { join, resolve } from 'node:path';
 +import { fileURLToPath } from 'node:url';
 +import { Cdp, findChrome, launch } from '../e2e/run.mjs';
@@ -1686,7 +1686,9 @@ index 00000000..b4a7d89c
 +  return { screen: l.screen, held: l.held, wired: l.wired, busy: l.busy, clock: t('clock'), left: c ? +c[1] * 60 + +c[2] : null, next: document.querySelector('.st-next-name')?.textContent ?? '', bar: document.getElementById('rest-line').getAttribute('style'), lit: document.querySelector('#steps li[data-on="true"]')?.textContent ?? '', steps: [...document.querySelectorAll('#steps li')].map((e) => e.textContent), foot: t('foot'), kept: t('set-was') }; })()`;
 +
 +const site = await laptop(resolve(opt('--root', ROOT)), { practice: false });
-+const browser = await launch(findChrome());
++const chrome = join(mkdtempSync(join(tmpdir(), 'rest-')), 'chrome'); // no graphics card here: the processor draws him, as in clip.mjs
++writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${findChrome()}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
++const browser = await launch(chrome);
 +const cdp = await Cdp.open(browser.ws), rows = [];
 +try {
 +  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
