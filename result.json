@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/s92.png",
+  "/tools/lifter3d/swing.html?lift=curl&bells=fixed&lb=8&words=0",
+  "(async()=>{const S=await import('/src/lifter3d/swing.js');const c=S.camera({...home,tall:home.tall/1.7,at:[home.at[0],home.at[1]+0.4,home.at[2]]}),k=[];for(let i=0;i<46;i++){const n=T+i;if(n>=136)break;const t=n/136*lift.rep;stage.draw(lift.solved(t),c,{load:lift.load(t),breath:lift.breath(t),held:lift.held});const q=document.createElement('canvas');q.width=720;q.height=810;q.getContext('2d').drawImage(stage.renderer.domElement,0,0,720,810);k.push(q)}const o=document.querySelector('#c');o.width=5760;o.height=4860;const x=o.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%8)*720,(i/8|0)*810));return true})()",
+  "92"
+ ],
+ "code": 0,
+ "seconds": 41
+}
