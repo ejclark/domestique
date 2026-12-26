@@ -40,7 +40,7 @@ function weekBoxes({ rows, cells }, now) {
     el('b', { className: 'st-pg-corner', textContent: 'Week' }),
     ...weeks.map((i) => marked(el('b', { className: 'st-pg-head' }, el('span', { textContent: 'Week ' }), String(i + 1)), { now: String(i === now) })),
     ...rows.flatMap((r, k) => [el('b', { className: 'st-pg-day-name' }, r.day, el('span', { textContent: `${r.day ? ' ' : ''}${r.name}` })), ...cells[k].map(box)]));
-  node.setAttribute('style', `--weeks: ${weeks.length}`);
+  node.setAttribute('style', `--weeks: ${weeks.length}; --rows: ${rows.length}`);
   return node;
 }
 
@@ -171,7 +171,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
   function drawLifts(v) {
     const order = ['stuck', 'up', 'level', 'soon', 'first', 'light'];
     const seen = v.lifts.lifts.filter((l) => l.state !== 'none').toSorted((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
-    $('progress-lifts').replaceChildren(h2('Main lifts'), sub(v.lifts.text), seen.some((l) => l.state === 'up') ? sub('Your best set, weight × reps: the first time → lately. The line goes workout by workout.') : '', el('ul', { className: 'st-pg-list' }, ...seen.map(liftRow)), (seen.length ? sub(waitingLine(v.lifts.lifts.filter((l) => l.state === 'none'))) : null) ?? '');
+    $('progress-lifts').replaceChildren(h2('Main lifts'), sub(v.lifts.text), seen.some((l) => l.state === 'up') ? sub('Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout.') : '', el('ul', { className: 'st-pg-list' }, ...seen.map(liftRow)), (seen.length ? sub(waitingLine(v.lifts.lifts.filter((l) => l.state === 'none'))) : null) ?? '');
     $('progress-tape').replaceChildren(...[el('ul', { className: 'st-pg-list' }, ...[tapeRow('Right arm', v.tape.arm), tapeRow('Chest', v.tape.chest)].filter(Boolean)), sub([v.tape.again, v.tape.text].filter(Boolean).join(' '))].filter(Boolean));
     $('tape-open').textContent = v.tape.again ? 'Measure again' : 'Add a reading';
   }

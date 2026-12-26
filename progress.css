@@ -5,7 +5,7 @@
 .st-lift .st-pg h2 { margin: 22px 0 4px; }
 
 /* The first screen by itself: how it is going, a box for every workout, what to do next. The next heading shows at the foot, so it is plain there is more. */
-#progress-now:not([hidden]) { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: calc(100 * var(--dvh, 1dvh) - 108px); }
+#progress-now:not([hidden]) { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: calc(100 * var(--dvh, 1dvh) - 126px); margin-bottom: 22px; }
 .st-pg-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 24px; }
 .st-pg-verdict p { margin: 0; }
 .st-pg-title { font: 700 clamp(40px, 13vw, 52px)/1.1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
@@ -23,7 +23,7 @@
 .st-pg-head { text-align: center; border-radius: 6px; }
 .st-pg-head span { display: none; }
 .st-lift .st-pg-grid .st-pg-head[data-now="true"] { background: var(--strong); color: var(--bg); font-weight: 800; }
-.st-pg-grid i { display: grid; place-items: center; height: 46px; box-sizing: border-box; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--lit) 55%, transparent); font: 700 14px/1 var(--font-text); }
+.st-pg-grid i { display: grid; place-items: center; height: clamp(44px, calc((100 * var(--dvh, 1dvh) - 500px) / var(--rows)), 76px); box-sizing: border-box; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--lit) 55%, transparent); font: 700 14px/1 var(--font-text); }
 .st-pg-grid i[data-is="done"] { background: var(--ok); border-color: var(--ok); color: var(--bg); font-size: 18px; }
 .st-pg-grid i[data-is="missed"] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .st-pg-grid i[data-is="missed"]::before { content: '✕'; font-size: 16px; }
@@ -45,7 +45,6 @@
 .st-pg-do { margin: 2px 0 0; font: 700 21px/1.25 var(--font-num); color: var(--strong); text-wrap: balance; }
 
 /* Then the lifts he beat: what he did, large, and what it was beside it */
-.st-lift #progress-lead > h2 { margin-top: 4px; }
 .st-pg-beats { list-style: none; margin: 0; padding: 0; }
 .st-pg-beats li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: baseline; padding: 5px 0; font: 600 15px/1.25 var(--font-text); color: var(--text); }
 .st-pg-beats li + li { border-top: 1px solid var(--rule); }
@@ -109,11 +108,11 @@
   .st-lift #progress-sheet > #progress-lead { grid-area: 3 / 1; }
   .st-lift #progress-sheet > #tape-box { grid-area: 4 / 1; }
   .st-lift #progress-sheet > #progress-lifts { grid-area: 3 / 2 / 5 / 3; }
-  #progress-now { gap: 8px; min-height: calc(100 * var(--dvh, 1dvh) - 88px); }
+  #progress-now { gap: 8px; min-height: calc(100 * var(--dvh, 1dvh) - 104px); margin-bottom: 8px; }
   .st-pg-title { font-size: 60px; line-height: 1; }
   .st-pg-far { font-size: 25px; }
   .st-pg-grid { gap: 5px; }
-  .st-pg-grid i { height: 36px; }
+  .st-pg-grid i { height: calc(156px / var(--rows) - 3px); }
   .st-pg-grid i:is([data-is="missed"], [data-is="today"], [data-is="next"])::before { content: none; }
   .st-pg-grid i:not([data-is="done"]) span { display: inline; }
   .st-pg-head span { display: inline; }

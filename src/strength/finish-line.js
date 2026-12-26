@@ -248,7 +248,7 @@ export function setsView(rows, now) {
 
 /** How far off track, in a sentence, or nothing. It names the pace and never the misses still to spare: "you can miss 2 more" beside "Not on track" read as two answers (six of six viewers, Dec 26). */
 function behind(workouts, lifts) {
-  const still = lifts.state === 'no' ? `Your lifts together haven’t gone up in their last ${STALL} times.` : '';
+  const still = lifts.state === 'no' ? `Your lifts haven’t gone up in ${STALL} times.` : '';
   if (workouts.state !== 'no') return still;
   const short = shortBy(workouts);
   return [workouts.most < workouts.goal ? `${workouts.most} workouts at most, the goal is ${workouts.goal}.` : `${short} workout${short > 1 ? 's' : ''} short at this pace.`, still].filter(Boolean).join(' ');
