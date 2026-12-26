@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/tour-14.8.mp4",
+  "/tools/lifter3d/tour.html?lift=db-bench&lb=8",
+  "(()=>{const [g,m]=['#c','#m'].map((s)=>document.querySelector(s));window.z??=(()=>{const z=document.createElement('canvas');z.width=innerWidth;z.height=innerHeight;z.style.zIndex=-1;document.body.prepend(z);return z})();shot(T);const x=z.getContext('2d');x.fillStyle='#04070e';x.fillRect(0,0,z.width,z.height);x.drawImage(g,0,0,z.width,z.height);x.drawImage(m,0,0,z.width,z.height);return true})()",
+  "14.8",
+  "22.2",
+  "15",
+  "900",
+  "760"
+ ],
+ "code": 1,
+ "seconds": 107
+}
