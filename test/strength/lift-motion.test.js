@@ -34,11 +34,30 @@ function watched(random, each, late, clock) {
   }
   return seen;
 }
-// Past 200 ms a picture the figure's clock can count one picture twice, once by the timer, and keeps the pace a picture early: that is its own matter.
 test('the figure and its watcher read the time a few ms apart: no right step is called a jump, up to 190 ms a picture', () => {
   let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
   for (const each of [60, 100, 125, 135, 150, 170, 190]) for (let run = 0; run < 200; run += 1) {
     assert.deepEqual(jumps(watched(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
+  }
+});
+/** The same with the page kept busy 700 ms now and then: its timers run late, one of them right after, in the middle of a picture. */
+function busy(random, each, late, clock) {
+  const seen = [];
+  let timer = 250 * random(), next = 2000;
+  for (let at = 0, t = 0; at < 30000;) {
+    let gap = Math.max(16, each + (random() - 0.5) * 60), stuck = 0;
+    if (at > next) { next += 2000; stuck = 700; gap += stuck; if (timer <= at + stuck) { clock.check(at + stuck); timer = at + stuck + 250; } }
+    for (; timer < at + gap; timer += 250) if (timer > at + stuck) clock.check(timer);
+    at += gap;
+    t += clock.frame(at);
+    seen.push([at + random() * late, 'row', t / 1000]);
+  }
+  return seen;
+}
+test('a picture looked at twice while it is waited for is still one slow picture: the pace never comes back one early', () => {
+  let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (const each of [90, 110, 125, 135, 150, 170, 190]) for (let run = 0; run < 100; run += 1) {
+    assert.deepEqual(jumps(busy(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
   }
 });
 test('close to the limit a real jump is still one', () => {
