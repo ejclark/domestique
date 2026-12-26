@@ -1,6 +1,7 @@
 /** Your progress on the page itself: found from the start screen and after a workout, read from the saved rows, tape typed in, Close and Back. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { byId, startWell, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { K } from '../../src/saved.js';
@@ -33,10 +34,12 @@ test('the start screen has the row with the count, and it opens the screen alone
   await settle();
   assert.equal($('progress-sheet').hidden, false);
   assert.equal($('pick').hidden, true);
-  assert.match(text('progress-lead'), /^You beat last time, Jan 14\d+ lb × \d+Overhead dumbbell triceps extension last time \d+ lb × \d+/, 'what he beat comes first');
-  assert.match(text('progress-body'), /^On track so farWorkouts are on plan\. Too early to judge the lifts/);
-  assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 12 so far, 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
-  assert.match(text('progress-lifts'), /Dumbbell bench press[^]*20 → 22\.5 lb/, 'from the saved rows');
+  assert.equal(text('progress-body'), 'On track so far1 workout missed.');
+  assert.match(text('progress-work'), /^WeekWeek 1Week 2[^]*Week 9Mon upper✓✓✓Next/);
+  assert.match(text('progress-work'), /11 done1 missed24 leftGoal: 30 of the 36 planned\. 6 weeks left, to Feb 28$/);
+  assert.equal(text('progress-next'), 'NextUpper body, tomorrow');
+  assert.match(text('progress-lead'), /^You beat last time, Jan 14\d+ lb × \d+Overhead dumbbell triceps extension last time \d+ lb × \d+/);
+  assert.match(text('progress-lifts'), /Your best set, weight × reps: the first time → lately[^]*Dumbbell bench press[^]*20 lb × \d+ → 22\.5 lb × \d+/, 'from the saved rows, and each number says what it is');
   assert.equal($('tape-day').value, '2027-01-17', 'today is filled in');
   assert.equal($('progress-sheet').dataset.drawn, 'true', 'until then nothing stands there half');
 });
@@ -102,10 +105,11 @@ test('Close goes back to the start screen; the button after a workout opens it t
   assert.deepEqual([$('progress-sheet').hidden, $('summary').hidden, $('pick').hidden], [false, true, true]);
 });
 
-test('with no lift beaten there is no empty place for one: the answer stands first', async () => {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../../src/strength/progress-ui.js', import.meta.url), 'utf8');
-  assert.match(src, /lead'\)\.hidden = none/);
-  assert.match(src, /\$\(none \? 'progress-lead' : 'progress-work'\)\.after\(\$\('progress-body'\)\)/);
-  assert.doesNotMatch(src, /The second time you do a lift/, 'the lifts say that already');
+test('Q: "Where do I stand?" The page says how it is going, shows it and says what to do before any other number', () => {
+  const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
+  const at = ['progress-now', 'progress-body', 'progress-work', 'progress-next', 'progress-lead', 'tape-box', 'progress-lifts', 'progress-more'].map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(at.every((n) => n > 0) && at.every((n, i) => !i || n > at[i - 1]), 'in this order');
+  assert.match(html, /<div id="progress-now">(<div id="progress-(body|work|next)"><\/div>){3}<\/div>/, 'the first screen holds these three and nothing else');
+  const css = readFileSync(new URL('../../progress.css', import.meta.url), 'utf8');
+  assert.match(css, /#progress-now[^}]*min-height: calc\(100 \* var\(--dvh, 1dvh\)/, 'and fills the window');
 });

@@ -31,6 +31,7 @@ export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), phone: pho
 /** Made-up days: somebody's first Monday, and a Thursday five weeks in. */
 const FIRST = Date.UTC(2027, 0, 4, 15);
 const LATER = Date.UTC(2027, 1, 4, 6);
+const BEHIND = Date.UTC(2027, 0, 25, 14);
 
 /** Somebody five weeks in, as the page keeps them. */
 function lifterSaved(now, o = {}) {
@@ -442,6 +443,10 @@ export const WALKS = [
   } },
   ...Object.entries({ 'getting-stronger': 'You did every workout for four weeks and got stronger, though not every time. You open Your progress.', 'stopped-gaining': 'For four weeks you have come and nothing has gone up. You open Your progress.', away: 'You were away for more than a week and open Your progress.' })
     .map(([who, moment]) => ({ name: `progress-${who}`, ...seasoned(who), path: 'strength.html#progress', async go(h, snap, p) { await h.run(1); await p.waitFor(`${shown('progress-lifts')} && document.querySelector('#progress-lifts li')`, 'the lifts on Your progress'); await snap(`progress-${who}`, moment); } })),
+  { name: 'progress-behind', now: BEHIND, saved: lifterSaved(BEHIND, { miss: [7, 11, 14, 15, 16] }), path: 'strength.html#progress', async go(h, snap, p) {
+    await p.waitFor(`${shown('progress-now')} && document.querySelector('#progress-work i')`, 'the weeks on Your progress');
+    await snap('progress-behind', 'You missed four workouts in the last three weeks. It is Monday and you open Your progress.');
+  } },
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
     await h.tap('week-row'); await h.run(1);

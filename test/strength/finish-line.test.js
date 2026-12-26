@@ -157,10 +157,10 @@ test('the one line: too soon, on track, not on track with the reason, and how it
   const said = (day, o) => { const v = see(day, o).verdict; return `${v.tone}: ${v.title}. ${v.text}`; };
   assert.equal(said('2026-12-24', { before: false }), 'early: Too soon to tell. The nine weeks start Dec 28.');
   assert.equal(said('2026-12-28'), 'early: Too soon to tell. Look again after your first full week.');
-  assert.equal(said('2027-01-04', { before: false }), 'yes: On track so far. Workouts are on plan. Too early to judge the lifts: that takes 5 times of each.');
+  assert.equal(said('2027-01-04', { before: false }), 'yes: On track so far. No workout missed.');
   assert.match(said('2027-02-07', { miss: [5] }), /^yes: On track\. 1 workout missed, \d+ of \d+ lifts up\.$/);
   const all = mainLifts(4);
-  assert.equal(said('2027-02-07', { miss: [2, 5, 8, 9, 13, 15, 18] }), 'no: Not on track. Workouts are behind.');
+  assert.equal(said('2027-02-07', { miss: [2, 5, 8, 9, 13, 15, 18] }), 'no: Not on track. 29 workouts at most, the goal is 30.');
   assert.equal(said('2027-02-07', { stall: all }), 'no: Not on track. Your lifts together haven’t gone up in their last 4 times.');
   assert.match(said('2027-02-07', { stall: ['db-bench', 'incline-press'] }), /^yes: On track\. No workout missed, 8 of 10 lifts up\.$/, 'two of ten don’t turn the page');
   assert.match(see('2027-02-07', { stall: ['db-bench', 'incline-press'] }).lifts.text, /2 stalled/, 'and are not hidden');

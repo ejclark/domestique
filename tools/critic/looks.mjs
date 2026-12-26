@@ -32,7 +32,7 @@ export const LOOKS_OF = { lift: LOOKS, ride: RIDE_LOOKS };
 
 /** What one glance has to answer. */
 export const GLANCE = {
-  lift: { place: 'a screen in a home gym', ask: '1. What am I doing: which exercise? 2. What do I pick up, and how heavy? 3. How do I hold it, and how do I stand, sit or lie? 4. How many, and how far along am I? 5. Should I be moving right now, waiting, or setting up? 6. Is this the same exercise as the one just before, or a new one? 7. What comes next, and when? 8. What do I say or press, and what would each button do?' },
+  lift: { place: 'a screen in a home gym', ask: '1. What am I doing: which exercise? 2. What do I pick up, and how heavy? 3. How do I hold it, and how do I stand, sit or lie? 4. How many, and how far along am I? 5. Should I be moving right now, waiting, or setting up? 6. Is this the same exercise as the one just before, or a new one? 7. What comes next, and when? 8. What do I say or press, and what would each button do? 9. Only for a page to read, away from the workout: within three seconds, what is this page, and how am I doing, well or not, and by how much? Was there another number or list to take in before I knew that?' },
   ride: { place: 'a phone on the handlebar of an indoor bike', ask: '1. What am I doing right now? 2. How hard should I go, and how hard am I going? 3. How do I get from one to the other? 4. How long, and how far along am I? 5. Should I be moving right now, waiting, or setting up? 6. Is this the same effort as the one just before, or a new one? 7. What comes next, and when? 8. What do I say or press, and what would each button do?' },
 };
 

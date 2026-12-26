@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168]
+- Marks answer in words, belong, are found; orient, then data; know a line's job, then cut; eye lands on the instruction, on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 186]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -790,3 +790,8 @@ The pain list held the joints and the wordings its builder thought of, and its t
 The page's rules read well and every test passed: more weight is up, four times without a gain is a stall, one stall is "not on track". On made-up seasons it told 62 in 100
 who got stronger that they had stalled. Ten lifts judged every week for nine weeks is 90 chances to be wrong. Rule: before a screen judges somebody, run the rule over people
 whose truth is known and count both mistakes, the harsh one and the kind one; keep the count in the tests.
+
+## 186. The new page was fairer and harder to read (Dec 26, Your progress)
+The page was reordered so that wins came first, and its own tests, critics and pictures passed. The owner met three lists and a stack of bars before anything
+said how he was doing: "I have to like unpack all the information that I've acquired, which is super taxing." Nobody had been asked what the page is and how it is
+going, in three seconds. Rule: a page orients first (what it is, how it's going, by how much), then what to do, then numbers; ask a fresh viewer just that.

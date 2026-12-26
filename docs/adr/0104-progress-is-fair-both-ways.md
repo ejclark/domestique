@@ -17,7 +17,9 @@ with the workouts done and every main lift 5% stronger. The other way round, 96 
 - **All the lifts together decide the page**, from the fifth time of each: no gain in the last four turns it. A single stall is said in its row.
 - **On track needs somebody there**: a workout is missed when its week has no day left for it, and seven days without one is "On hold".
 - **The arm**: no verdict before week eight after its first reading, then two readings in a row past 0.3 in, bigger or smaller. The chest is never judged.
-- **The soonest true thing leads**: the lifts beaten against last time, then workouts done of those due, then the verdict.
+- **How it is going leads** (`weeks-done.js`): the verdict with how far off, a box for every workout, what to do next; that is the first screen. An earlier draft led with
+  the lifts beaten; the owner, Dec 26: "I don't have orientation by the time you're feeding me a bunch of data." Off track it names the pace ("3 workouts short at this
+  pace"), never the misses to spare: six of six viewers read "you can miss 2 more" as a second answer.
 - **`test/season/fair.test.js` holds both mistakes**: 500 kept seasons read in about a second. Four rules broken on purpose turn it red.
 
 ## What the page can honestly say
@@ -41,6 +43,7 @@ The last row is the price, and somebody who stops gaining is told two or three w
 "stalled" to nearly everybody.
 
 ## Options weighed
+- One row of 30 boxes instead of days by weeks: the owner turned it down, it only grows sideways. Bare week numbers: he read them as days of the week.
 - Only the wording ("too soon to tell" for longer): both mistakes stay, later.
 - Two stalled lifts of ten turn the page, as the first plan had it: 5 in 100 wrong against 2, and slower to see somebody standing still.
 - More caution for each stall: fewer wrong ones, and fewer real ones seen. It stopped where the two traded evenly.

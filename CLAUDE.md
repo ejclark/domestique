@@ -22,6 +22,8 @@ one entry per miss when you finish.
   big visuals mid-ride; reading is for before and after.
 - **Every visual has a purpose.** Each mark answers a rider question, in words
   (what, how much, when). One color, one job.
+- **Orient first, then data** (Eric, Dec 26). In three seconds a page says what it is, how it's going and by how
+  much; then what to do; numbers to remember come after.
 - **Simple, not bland.** Cut what doesn't answer a question; keep character.
 - **Sourced facts.** Every number or claim names its source (`src/sources.js`);
   quote what the source says a number means, inside its stated scope.

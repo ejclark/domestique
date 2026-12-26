@@ -11,6 +11,7 @@ import { EXERCISES } from './library.js';
 import { beaten } from './beaten.js';
 import { OVERALL, STALL, UP, levelOf, together, trendOf, worth } from './lift-trend.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
+import { nextLine, nextWords, nextWorkout, shortBy, weekGrid, weeksBack } from './weeks-done.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
 export const LINE = { from: '2026-12-28', weeks: 9, perWeek: 4, goal: 30 };
@@ -49,19 +50,19 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
 
 /**
  * Days of the program done from the first day of the line, one a day: marking a day done twice is one, and the bonus is extra.
- * @returns {{weeks: number[], first: string|null}} for each week, how many; and the day of the very first one, on the line or before it */
+ * @returns {{ids: string[][], weeks: number[], first: string|null}} for each week, which ones and how many; and the day of the very first one, on the line or before it */
 function byWeek(sessions, line) {
   const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
-  const days = new Set(did.map((s) => dayOf(s.at)));
+  const days = new Map(did.toSorted((a, b) => a.at - b.at).map((s) => [dayOf(s.at), s.dayId]));
   const early = new Set(did.filter((s) => s.dayId !== EASY).map((s) => dayOf(s.at))); // the first week's, done on the weekend before it (week-plan.js)
-  const first = [...days].sort()[0] ?? null;
-  const weeks = Array(line.weeks).fill(0);
-  for (const d of days) {
+  const first = [...days.keys()].sort()[0] ?? null;
+  const ids = Array.from({ length: line.weeks }, () => []);
+  for (const [d, id] of days) {
     const w = Math.floor(daysFrom(line.from, d) / 7);
-    if (w >= 0 && w < line.weeks) weeks[w] += 1;
-    else if (early.has(d) && daysFrom(line.from, d) >= -2 && daysFrom(line.from, d) < 0) weeks[0] += 1;
+    if (w >= 0 && w < line.weeks) ids[w].push(id);
+    else if (early.has(d) && daysFrom(line.from, d) >= -2 && daysFrom(line.from, d) < 0) ids[0].push(id);
   }
-  return { weeks, first };
+  return { ids, weeks: ids.map((w) => w.length), first };
 }
 
 /**
@@ -85,7 +86,7 @@ const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '
  *   due: how many the plan asked for so far; idle: days since the last one; now: the week under way, 0 for the first; -1 before it, line.weeks once it is over; late: nothing missed, but begun too late for the goal
  */
 export function workoutsView(sessions, now, line = LINE, days = line.perWeek) {
-  const { weeks, first } = byWeek(sessions, line);
+  const { ids, weeks, first } = byWeek(sessions, line);
   const { began, owed } = owedByWeek(weeks, first, line);
   const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, dayOf(now)) / 7)));
   const planned = line.weeks * line.perWeek;
@@ -96,12 +97,13 @@ export function workoutsView(sessions, now, line = LINE, days = line.perWeek) {
   const gone = nowWeek >= began && nowWeek >= 0 && nowWeek < line.weeks ? Math.max(0, owed[nowWeek] - weeks[nowWeek] - daysLeft) : 0; // of this one: no day left for them
   const missed = Math.max(0, past + gone);
   const latest = Math.max(...sessions.filter((s) => !s.discarded && s.at <= now && didDay(s)).map((s) => s.at));
-  const v = { done, due: done + missed, idle: Number.isFinite(latest) ? daysFrom(dayOf(latest), today) : null, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
+  const v = { done, due: done + missed, idle: Number.isFinite(latest) ? daysFrom(dayOf(latest), today) : null, planned, goal: line.goal, ids, weeks, owed, now: nowWeek, gone, missed, started: Boolean(first) };
   if (nowWeek < 0) return { ...v, state: 'early', text: `The count starts ${dayWords(line.from)}.` };
   /** The most it can end on at so many a week. */
   const mostAt = (n) => (nowWeek === line.weeks ? done : done + Math.max(0, Math.min(n - (weeks[nowWeek] ?? 0), daysLeft)) + (line.weeks - nowWeek - 1) * n);
   const most = mostAt(line.perWeek);
   const spare = most - line.goal;
+  v.most = most;
   if (done >= line.goal) return { ...v, state: 'yes', text: `Goal of ${line.goal} reached.` };
   if (nowWeek === line.weeks) return { ...v, state: 'no', text: `The goal was ${line.goal}.` };
   if (spare < 0) {
@@ -244,11 +246,15 @@ export function setsView(rows, now) {
   return LEAD.map((m) => ({ muscle: m, sets: all[m] ?? 0 }));
 }
 
-/** Why it is not on track, in a sentence, or nothing. */
+/** How far off track, in a sentence, or nothing. It names the pace and never the misses still to spare: "you can miss 2 more" beside "Not on track" read as two answers (six of six viewers, Dec 26). */
 function behind(workouts, lifts) {
-  const why = [workouts.state === 'no' && 'workouts are behind', lifts.state === 'no' && `your lifts together haven’t gone up in their last ${STALL} times`].filter(Boolean);
-  return why.length ? `${why.join(' and ').replace(/^./, (c) => c.toUpperCase())}.` : '';
+  const still = lifts.state === 'no' ? `Your lifts together haven’t gone up in their last ${STALL} times.` : '';
+  if (workouts.state !== 'no') return still;
+  const short = shortBy(workouts);
+  return [workouts.most < workouts.goal ? `${workouts.most} workouts at most, the goal is ${workouts.goal}.` : `${short} workout${short > 1 ? 's' : ''} short at this pace.`, still].filter(Boolean).join(' ');
 }
+/** The workouts so far, when they are on plan. */
+const missedSay = ({ missed }) => `${missed || 'No'} workout${missed > 1 ? 's' : ''} missed`;
 
 /** What the lifts add while workouts are on plan, in a sentence. @param {{state: string}} lifts */
 const liftsSay = (lifts, up) => ({ yes: `${up}.`, unclear: 'Your lifts show no clear gain yet.' })[lifts.state] ?? `Too early to judge the lifts: that takes ${STALL + 1} times of each.`;
@@ -267,8 +273,8 @@ function verdict(workouts, lifts, over, line, any, keeps) {
   if (why) return { tone: 'no', title: 'Not on track', text: why };
   if (workouts.idle >= HOLD && workouts.done < workouts.goal) return { tone: 'early', title: 'On hold', text: `Your last workout was ${workouts.idle} days ago.` };
   if (workouts.state === 'late') return { tone: 'yes', title: 'None missed so far', text: `You began too late to reach ${workouts.goal}. ${liftsSay(lifts, up)}` };
-  if (workouts.state === 'yes' && lifts.state === 'yes') return { tone: 'yes', title: 'On track', text: `${workouts.missed || 'No'} workout${workouts.missed > 1 ? 's' : ''} missed, ${up}.` };
-  if (workouts.state === 'yes') return { tone: 'yes', title: 'On track so far', text: keeps ? `Workouts are on plan. ${liftsSay(lifts, up)}` : 'Workouts are on plan.' };
+  if (workouts.state === 'yes' && lifts.state === 'yes') return { tone: 'yes', title: 'On track', text: `${missedSay(workouts)}, ${up}.` };
+  if (workouts.state === 'yes') return { tone: 'yes', title: 'On track so far', text: `${missedSay(workouts)}.${lifts.state === 'unclear' && keeps ? ` ${liftsSay(lifts, up)}` : ''}` };
   return { tone: 'early', title: 'Too soon to tell', text: 'Look again after your first full week.' };
 }
 
@@ -277,7 +283,7 @@ function verdict(workouts, lifts, over, line, any, keeps) {
  * @param {{rows: object[], sessions: object[], days: number, body: {tape: object[], energy: object[]}, now: number, line?: typeof LINE, keeps?: boolean}} o
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
-export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }) {
+export function progressView({ rows, sessions, days, body, now, line = null, keeps = true, planAt = null }) {
   const all = [...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()];
   line ??= lineFor(all);
   const workouts = workoutsView(all, now, line, days);
@@ -285,11 +291,17 @@ export function progressView({ rows, sessions, days, body, now, line = null, kee
   if (!keeps) Object.assign(lifts, { lifts: [], up: 0, stuck: 0, all: together([]), state: 'early', text: 'This browser doesn’t keep your sets, so lifts can’t be compared here.' });
   const end = dayOf(dayStart(line.from) + (line.weeks * 7 - 1) * DAY_MS + DAY_MS / 2); // noon, so a clock change can't move it
   const left = daysFrom(dayOf(now), end);
+  const said = verdict(workouts, lifts, left < 0, line, all.some((s) => !s.discarded && s.setsDone), keeps);
+  const next = nextWorkout({ days, sessions: all.filter((s) => !s.discarded), planAt: planAt ?? dayStart(line.from), now });
+  const place = next.at === null ? { row: 0, week: workouts.now, today: false }
+    : { row: SPLITS[line.perWeek].days.indexOf(next.id), week: Math.floor(daysFrom(line.from, dayOf(next.at)) / 7), today: dayOf(next.at) === dayOf(now) };
+  const why = said.title === 'On hold' ? 'hold' : said.title !== 'Not on track' ? '' : workouts.state === 'no' ? 'workouts' : 'lifts';
   return {
     screen: 'progress',
     from: line.from,
     when: workouts.now < 0 ? `${dayWords(line.from)} to ${dayWords(end)}` : left < 0 ? `Ended ${dayWords(end)}` : left < 14 ? `${left + 1} ${left ? 'days' : 'day'} left, to ${dayWords(end)}` : `${Math.round((left + 1) / 7)} weeks left, to ${dayWords(end)}`,
-    verdict: verdict(workouts, lifts, left < 0, line, all.some((s) => !s.discarded && s.setsDone), keeps),
+    verdict: said, grid: weekGrid(line, workouts, days, place),
+    next: nextLine({ why, weeks: weeksBack(workouts, line.perWeek), reach: workouts.most >= workouts.goal, words: nextWords(next, now) }),
     beaten: keeps ? beaten(rows, now) : null, workouts, lifts, tape: tapeView(body.tape, now), energy: energyView(body.energy), hard: hardView(body.hard ?? []), sets: keeps ? setsView(rows, now) : null,
   };
 }

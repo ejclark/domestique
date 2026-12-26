@@ -28,14 +28,20 @@ const h2 = (text) => el('h2', { textContent: text });
 /** A node with data on it. */
 const marked = (node, data) => { Object.assign(node.dataset, data); return node; };
 
-/** The nine weeks, a numbered column each: done, missed (its week is over), still to come, or from before the lifter began. */
-function weekMarks(w) {
-  const is = (i, k) => (k < w.weeks[i] ? 'done' : i >= w.now ? 'todo' : k < w.owed[i] ? 'missed' : 'before');
-  const col = (n, i) => marked(el('span', { className: 'st-pg-week' },
-    el('b', { textContent: String(i + 1) }),
-    ...Array.from({ length: Math.max(LINE.perWeek, n) }, (_, k) => marked(el('i'), { is: is(i, k) }))), { now: String(i === w.now) });
-  return el('div', { className: 'st-pg-weeks',
-    role: 'img', ariaLabel: `Week by week: ${w.weeks.map((n, i) => (i > w.now ? null : `week ${i + 1}, ${n} of ${LINE.perWeek}`)).filter(Boolean).join('; ') || 'not started'}` }, ...w.weeks.map(col));
+const SAY = { done: '✓', missed: 'Missed', today: 'Today', next: 'Next' };
+/** Every workout as a box: the days down, the weeks across, both named. The words in the boxes give way to marks where a box is too small for them (progress.css). */
+function weekBoxes({ rows, cells }, now) {
+  const weeks = cells[0].map((_, i) => i);
+  const n = (list, is) => list.filter((c) => c === is).length;
+  const told = weeks.filter((i) => i <= now).map((i) => cells.map((row) => row[i])).map((col, i) => `week ${i + 1}, ${n(col, 'done')} done${n(col, 'missed') ? `, ${n(col, 'missed')} missed` : ''}`);
+  const box = (is) => marked(el('i', {}, SAY[is] ? el('span', { textContent: SAY[is] }) : null), { is });
+  const node = el('div', { className: 'st-pg-grid',
+    role: 'img', ariaLabel: `One box is one workout. ${told.join('; ') || 'Not started'}` },
+    el('b', { className: 'st-pg-corner', textContent: 'Week' }),
+    ...weeks.map((i) => marked(el('b', { className: 'st-pg-head' }, el('span', { textContent: 'Week ' }), String(i + 1)), { now: String(i === now) })),
+    ...rows.flatMap((r, k) => [el('b', { className: 'st-pg-day-name' }, r.day, el('span', { textContent: `${r.day ? ' ' : ''}${r.name}` })), ...cells[k].map(box)]));
+  node.setAttribute('style', `--weeks: ${weeks.length}`);
+  return node;
 }
 
 const LINE_W = 56;
@@ -51,23 +57,18 @@ function rise(line) {
 
 const pounds = (load, s) => (['band', 'body'].includes(load) ? weightText({ load, weight: s.weight }) : `${s.weight} lb`);
 
-/** What moved, first to now: the weight, the reps while the weight is the same, or both when a lighter weight went much further. The second part is the one to read. @returns {[string, string]} */
-function moved(l) {
-  const at = (s) => pounds(l.load, s);
-  if (l.state === 'light') return ['light so far, ', at(l.best)];
-  if (l.state === 'stuck') return ['stalled at ', at(l.best)];
-  if (l.state === 'level') return ['about the same, ', at(l.best)];
-  if (l.state === 'first') return ['start, ', at(l.first)];
-  if (l.state === 'soon') return ['early, ', at(l.best)];
-  const reps = l.best.reps - l.first.reps;
-  if (l.harder && l.first.weight === l.best.weight && reps <= 0) return ['harder kind, ', at(l.best)];
-  if (l.best.weight > l.first.weight) return [`${l.first.weight} → `, at(l.best)];
-  if (l.best.weight < l.first.weight) return [`${at(l.first)} × ${l.first.reps} → `, `${at(l.best)} × ${l.best.reps}`];
-  return reps > 0 ? [`${at(l.best)}, ${l.first.reps} → `, `${l.best.reps} reps`] : [`${at(l.best)}, `, 'more reps in all'];
-}
-
 /** A set in words: "45 lb × 10"; a lift with no weight, its reps. */
 const setWords = (load, s) => (load === 'body' ? `${s.reps} reps` : `${pounds(load, s)} × ${s.reps}`);
+/** What moved, in whole sets, so each number says what it is: the first time's best set, then the best one lately. The second part is the one to read. @returns {[string, string]} */
+function moved(l) {
+  const at = (s) => setWords(l.load, s);
+  const say = { light: 'light so far, ', stuck: 'no gain lately, ', level: 'about the same, ', first: 'start, ', soon: 'too early, ' }[l.state];
+  if (say) return [say, at(l.state === 'first' ? l.first : l.best)];
+  if (l.harder && l.first.weight === l.best.weight && l.best.reps <= l.first.reps) return ['harder kind, ', at(l.best)];
+  if (at(l.first) === at(l.best)) return ['more reps in all, ', at(l.best)];
+  return [`${at(l.first)} → `, at(l.best)];
+}
+
 /** One lift he beat: what he did, and what it was. The same weight is said once. */
 const beatRow = (b) => el('li', {}, el('b', { textContent: setWords(b.load, b.did) }),
   el('span', {}, el('span', { className: 'st-pg-name', textContent: EXERCISES[b.ex].name.replace(/ \(.*\)$/, '') }), ` last time ${b.did.weight === b.last.weight ? b.last.reps : setWords(b.load, b.last)}`));
@@ -127,11 +128,11 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     if (mine !== turn) return; // drawn again meanwhile
     const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.sessions.find((s) => s.at === r.at), ...r })); // finished a moment ago, its row not written yet
     const now = Date.now();
-    const v = progressView({ rows: [...waiting.filter((r) => !kept.some((k) => k.at === r.at)), ...kept], sessions: store.sessions, days: store.data.days, body: readBody(storage), now, keeps: Boolean(rows) });
+    const v = progressView({ rows: [...waiting.filter((r) => !kept.some((k) => k.at === r.at)), ...kept], sessions: store.sessions, days: store.data.days, body: readBody(storage), now, keeps: Boolean(rows), planAt: store.data.planAt ?? store.data.startAt });
     const light = isEased(store.data) && buildWeek({ ...store.data, now }) <= EASE_WEEKS; // fewer sets on purpose: nothing is short
+    drawNow(v);
     drawLead(v.beaten);
-    drawAnswer(v);
-    drawWork(v);
+    drawLifts(v);
     drawMore(v, light);
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
@@ -139,11 +140,26 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     $('progress-sheet').dataset.drawn = 'true';
   }
 
-  /** The soonest true thing first: the lifts he beat in his latest workout that beat any. With none to show there is no empty place for them: the answer stands first. */
+  /** First of all: how it is going, large, and by how much; every workout as a box; what to do next. A reader is told where they stand before any number needs remembering (the owner, Dec 26). */
+  function drawNow(v) {
+    const w = v.workouts;
+    $('progress-body').replaceChildren(marked(el('div', { className: 'st-pg-verdict' }, el('p', { className: 'st-pg-title', textContent: v.verdict.title }),
+      el('p', { className: 'st-pg-far', textContent: v.verdict.text })), { tone: v.verdict.tone }));
+    const left = v.grid.cells.flat().filter((c) => ['todo', 'today', 'next'].includes(c)).length;
+    const count = (n, word, is) => (n ? el('span', {}, marked(el('b', { textContent: String(n) }), { is }), ` ${word}`) : null);
+    const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
+    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); toPlan = true; close(); });
+    $('progress-work').replaceChildren(...[weekBoxes(v.grid, w.now),
+      el('p', { className: 'st-pg-counts' }, count(w.done, 'done', 'done'), count(w.missed, 'missed', 'missed'), count(left, 'left', 'todo'),
+        el('span', { className: 'st-pg-goal', textContent: `Goal: ${w.goal} of the ${w.planned} planned. ${v.when}` })),
+      w.plan && el('p', { className: 'st-pg-plan' }, w.plan), change].filter(Boolean));
+    $('progress-next').replaceChildren(el('p', { className: 'st-sub', textContent: v.next.label }), el('p', { className: 'st-pg-do', textContent: v.next.text }));
+  }
+
+  /** Then the lifts he beat in his latest workout that beat any. With none there is no empty place for them. */
   function drawLead(b) {
     const none = !b?.at;
     $('progress-lead').hidden = none || measuring();
-    $(none ? 'progress-lead' : 'progress-work').after($('progress-body'));
     if (none) return $('progress-lead').replaceChildren();
     const more = b.beats.length - SHOW;
     $('progress-lead').replaceChildren(h2(`You beat last time, ${dayWords(dayOf(b.at))}`),
@@ -151,25 +167,11 @@ export function wireProgress({ store, rows, storage, canOpen }) {
       ...(more > 0 ? [sub(`And ${more} more.`)] : []));
   }
 
-  /** Is it working, in one line. */
-  function drawAnswer(v) {
-    $('progress-body').replaceChildren(marked(el('div', { className: 'st-pg-verdict' }, el('p', { className: 'st-pg-title', textContent: v.verdict.title }),
-      el('div', {}, el('p', { textContent: v.verdict.text }), sub(v.when))), { tone: v.verdict.tone }));
-  }
-
-  /** The two things done every week, and the tape. */
-  function drawWork(v) {
-    const w = v.workouts;
-    const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
-    const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); toPlan = true; close(); });
-    const during = w.now >= 0 && w.now < w.weeks.length;
-    $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
-      el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), during && w.due ? ` of ${w.due} so far, ${w.goal} to reach` : ` of ${w.goal} to reach`),
-      weekMarks(w), plan ? null : sub(w.text), plan, change].filter(Boolean));
+  /** The main lifts, and the tape. */
+  function drawLifts(v) {
     const order = ['stuck', 'up', 'level', 'soon', 'first', 'light'];
     const seen = v.lifts.lifts.filter((l) => l.state !== 'none').toSorted((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
-    $('progress-lifts').replaceChildren(h2('Main lifts'), sub(v.lifts.text), el('ul', { className: 'st-pg-list' }, ...seen.map(liftRow)), (seen.length ? sub(waitingLine(v.lifts.lifts.filter((l) => l.state === 'none'))) : null) ?? '');
+    $('progress-lifts').replaceChildren(h2('Main lifts'), sub(v.lifts.text), seen.some((l) => l.state === 'up') ? sub('Your best set, weight × reps: the first time → lately. The line goes workout by workout.') : '', el('ul', { className: 'st-pg-list' }, ...seen.map(liftRow)), (seen.length ? sub(waitingLine(v.lifts.lifts.filter((l) => l.state === 'none'))) : null) ?? '');
     $('progress-tape').replaceChildren(...[el('ul', { className: 'st-pg-list' }, ...[tapeRow('Right arm', v.tape.arm), tapeRow('Chest', v.tape.chest)].filter(Boolean)), sub([v.tape.again, v.tape.text].filter(Boolean).join(' '))].filter(Boolean));
     $('tape-open').textContent = v.tape.again ? 'Measure again' : 'Add a reading';
   }
@@ -212,7 +214,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
   function face(measure) {
     if (measuring() === measure) return;
     $('tape-form').hidden = !measure;
-    for (const id of ['progress-lead', 'progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-how']) $(id).hidden = measure;
+    for (const id of ['progress-now', 'progress-lead', 'tape-box', 'progress-lifts', 'progress-more', 'progress-how']) $(id).hidden = measure;
     if (!measure && !$('progress-lead').firstChild) $('progress-lead').hidden = true; // nothing beaten to show
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';

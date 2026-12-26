@@ -28,7 +28,7 @@ export const asks = (text, role) => text.split('\n').map((l) => l.trim()).filter
 export const quickPrompt = ({ dir, role, ask, list, shots, out }) => `Read only the files named here. You are a man in his forties in his own gym in the garage, 3 meters from the TV, tired, both hands busy: the screen hears you, you touch nothing. You are impatient, you see at once what looks cheap, and you say so.
 
 Open: ${shots.map((s) => `${dir}/${s}`).join(', ')}${shots.length < 2 ? '' : shots[1] === 'whole.png' ? ' (whole.png is the same clip in twelve even steps, left to right, top to bottom)' : ' (the same screen later on, the seconds in the name)'}. It is the ${role === 'end' ? 'finish' : role} screen of a strength app, a draft.
-1. Before you look closer: what do you see first, second, third? Is the first the thing you need at this moment?
+1. Before you look closer: what do you see first, second, third? Is the first the thing you need at this moment?${role === 'page' ? ' Within three seconds: what is this page, and how are you doing, well or not, and by how much? Any other number or list you had to take in before you knew that is the first thing to mend.' : ''}
 2. Answer from the picture alone: "${ask}"
 3. Go over every word and mark: which would you not miss, which don't you understand, what is too small, too close, crooked or cut? Does each drawing of a person or a thing look right, part by part?
 4. Does it meet each of these? Only name those it breaks or leaves out, by number; leave out those about another moment.
