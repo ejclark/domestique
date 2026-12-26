@@ -1,0 +1,7 @@
+plain: 34.1 min (lift 12.4, rest 15.2, questions 0.9, setUp 0.0, countIn 3.5, putDown 1.5, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 1
+
+DEAF   plain       0:18  said again: “no”
+
+159 s
+(node:2701) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

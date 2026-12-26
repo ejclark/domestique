@@ -1,0 +1,31 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 34.1,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 912,
+   "questions": 53,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 90,
+   "end": 35
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   }
+  ]
+ }
+]
