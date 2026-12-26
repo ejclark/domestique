@@ -10,6 +10,7 @@
 import { normal } from '../../talk.js';
 import { HurtAsk } from '../hurt-ask.js';
 import { dayWith, plainHurt } from '../hurt.js';
+import { torn } from '../torn.js';
 import { liftName } from '../buddy-words.js';
 import { mainLesson } from './index.js';
 import { LESSONS } from './lines.js';
@@ -131,6 +132,7 @@ export class FeltAsk {
   /** Is this line an answer to it? If not, it means what it always means. */
   mine(text) {
     const t = normal(text);
+    if (torn(text)) return false; // a pop is no answer: it stops the workout (buddy-hurt.js)
     if (this.pain) return plainHurt(text) || t.split(' ').length <= 5;
     if (UNSURE_WORDS.test(t)) return true;
     const spot = spotIn(this.ex, text);

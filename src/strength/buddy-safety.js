@@ -2,12 +2,13 @@
  * Pain, dizziness and a stuck rep: read on the phone, before anything else, at any moment, with no call to Claude
  * and no judgment about who was talking. A false alarm costs one short question; a miss could cost an injury.
  *   unwell  chest pain, faint, can't breathe   stop everything, the workout waits
- *   pain    a joint or something sharp         that set is over, the workout waits
+ *   pain    a joint or something sharp         that set is over, the workout waits. A pop, numb, weak all at once, a bruise (torn.js): today
  *   stuck   a failed or stuck rep              the way out first, then a step lighter
  */
 import { normal } from '../talk.js';
 import { BAIL } from './card.js';
 import { moveFor } from './technique.js';
+import { GAVE, torn } from './torn.js';
 
 const JOINT = '(knees?|shoulders?|(lower |upper )?back|elbows?|wrists?|hips?|neck|spine|ankles?|hamstrings?|groin|pec|ribs?|hands?|fingers?|foot|achilles|rotator cuff)';
 /** Said to rule it out, or not about a body: taken away before looking. */
@@ -22,8 +23,9 @@ const FAILED = /\b(i )?failed( (it|that|the|on the))?( last)?( (rep|set|one))?$|
 /** @param {string} text @param {{lifting?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} */
 export function danger(text, { lifting = false } = {}) {
   const t = normal(text).replace(FINE, ' ');
-  if (UNWELL.test(t)) return 'unwell';
-  if (PAIN.test(t)) return 'pain';
+  const sign = torn(text);
+  if (UNWELL.test(t) || sign === 'now') return 'unwell';
+  if (sign || PAIN.test(t) || GAVE.test(t)) return 'pain';
   if ((lifting && STUCK.test(t)) || FAILED.test(t)) return 'stuck';
   return null;
 }
@@ -31,6 +33,11 @@ export function danger(text, { lifting = false } = {}) {
 export const UNWELL_LINE = "Put the weight down and sit. If it's chest pain, or you can't breathe or feel faint, call 911 now. The workout's paused.";
 /** Pain: stop, then one question. The lift stays off unless they say it's fine. */
 export const painLine = (name) => `Stop there. Put it down. Is it sharp, or in a joint? If so, we drop the ${name}.`;
+/** A numb face, or a numb arm beside a heavy chest (torn.js). */
+export const NOW_LINE = "Put the weight down and sit. If your face or one side went numb, or your chest feels wrong, call 911 now. The workout's paused.";
+/** A pop, tingling, weak all at once, a bruise: no question and no waiting for tomorrow. It names no injury. Numb or weak can be more than an arm: that is said too. @param {'pop'|'numb'} sign */
+export const TODAY = 'Get that looked at today.';
+export const tornLine = (sign) => `Stop the set. Put the weights down. ${TODAY}${sign === 'numb' ? ' If your face is numb too, or your chest hurts, call 911 now.' : ''} The workout's paused.`;
 /** Stuck: the way out for this lift, from its own card. @param {string} ex */
 export function stuckLine(ex) {
   const way = BAIL[moveFor(ex)?.bail] ?? 'put it down, any way that is safe.';
