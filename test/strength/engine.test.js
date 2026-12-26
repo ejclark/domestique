@@ -15,6 +15,9 @@ import { MOVES } from '../../src/strength/technique.js';
 import { CARDS, cardsOf, farCard, badge, title, caption, steps, poseOf, scene, repPhase, sheetCards, thumbLabel, tempoLine, cardSvg, jointsOf, toCard } from '../../src/strength/card.js';
 import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { frontJoints, fromAbove } from '../../src/strength/figure-views.js';
+import { setLook } from '../../src/strength/look.js';
+
+setLook('flat'); // this file reads the plain drawing's shapes, whichever look the page wears
 
 const live = MOVES.row;
 // a default (top-start) move to test against: the one-arm row's cards in the old order, built from
@@ -55,8 +58,8 @@ test('starts bottom: cards read 0 Set up, 1 Start, 2 Top, 3 Down, Don\'t; defaul
   assert.deepEqual(cardsOf(flip), ['setup', 'start', 'top', 'down', 'mistake']);
   assert.equal(farCard(row), 'bottom');
   assert.equal(farCard(flip), 'top');
-  assert.deepEqual(sheetCards(flip), ['0 Set up', '1 Start', '2 Top', '3 Down', '✕ Torso twists to heave it']);
-  assert.deepEqual(sheetCards(row), ['0 Set up', '1 Start', '2 Bottom', '3 Up', '✕ Torso twists to heave it']);
+  assert.deepEqual(sheetCards(flip), ['0 Set up', '1 Start', '2 Top', '3 Down', '✕ Chest swings up to heave it']);
+  assert.deepEqual(sheetCards(row), ['0 Set up', '1 Start', '2 Bottom', '3 Up', '✕ Chest swings up to heave it']);
   assert.equal(badge(flip, 'down'), '3');
 });
 
@@ -64,7 +67,7 @@ test('starts bottom: Top carries the up tempo, Down the down tempo, in captions 
   assert.equal(caption(flip, 'top'), 'Up in 1 s: pull your elbow back past your back.');
   assert.equal(caption(flip, 'down'), 'Down in 2 s: lower until your arm is long again.');
   assert.equal(caption(flip, 'start'), 'Arm long, back flat.');
-  assert.deepEqual(steps(flip).map((s) => s.label), ['Set up', 'Start', 'Up in 1 s', 'How far', 'Down in 2 s', 'Each side', "Don't: torso twists to heave it"]);
+  assert.deepEqual(steps(flip).map((s) => s.label), ['Set up', 'Start', 'Up in 1 s', 'How far', 'Down in 2 s', 'Each side', "Don't: chest swings up to heave it"]);
   assert.equal(tempoLine(flip), 'Up 1 s, down 2 s');
   assert.equal(tempoLine(row), 'Down 2 s, up 1 s');
   assert.match(cardSvg(flip, 'top'), /aria-label="2, Top\./);
@@ -278,7 +281,9 @@ test('the strength page\'s own classes are prefixed st- so none collides with th
     used.push(...[...js.matchAll(/classList\.\w+\('([^']*)'/g)].map((m) => m[1]));
     used.push(...[...js.matchAll(/class="([^"$]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
   }
-  for (const c of used.filter(Boolean)) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
+  const theRides = ['gears', 'gear-sw', 'ping']; // gear.css: the ride page's own microphone switch, the same part on purpose
+  assert.match(read('strength.html'), /href="gear\.css"/);
+  for (const c of used.filter((x) => x && !theRides.includes(x))) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
 });
 
 test('front view: standing legs are straight and hip-width, never knock-kneed (coach review round 2)', () => {

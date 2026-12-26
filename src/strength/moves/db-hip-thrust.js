@@ -10,10 +10,10 @@
  * first. Move file format: docs/strength-moves.md. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
-import { leg, add, dumbbell } from '../figure.js';
-import { gear } from '../rig.js';
-import { dbEnd, ghostPose, towel, kitNote } from '../figure-legs.js';
-import { thrust, onHips, ends, repCards, benchKit, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
+import { add, dumbbell } from '../figure.js';
+import { ghostPose, towel, cloth, kitNote } from '../figure-legs.js';
+import { dbEnd } from '../figure-pulls.js'; // six-sided, as on every other lift: a round one reads as a plate
+import { thrust, onHips, ends, repCards, benchKit, ARCHED, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
 
 const { top, low } = ends(16); // hands on the dumbbell's end plates
 const cardsOf = repCards({ top, low });
@@ -38,7 +38,7 @@ const sitFloor = thrust([62, 168], -10, [90, 161], { head: 5 });
 const LAP = [75, 143];
 const sitLap = thrust([62, 168], -10, LAP, { head: 5 });
 /** The towel folded on the thigh's top by the hip crease, under the dumbbell in the lap. */
-const lapTowel = () => gear([{ k: 'poly', pts: [[60, 157], [92, 146], [94, 152], [62, 163]], c: 'panel', stroke: 'kit', sw: 1.8 }], { kind: 'towel', onHips: true, at: [77, 154.5], deg: -19 });
+const lapTowel = () => cloth([77, 154.5], [-0.946, 0.326], [-0.326, -0.946]);
 /** Two short cyan shake marks either side of the dumbbell (step 2). */
 const shakeMarks = (at) => [...[0, 5].map((o) => ({ k: 'line', pts: [[at[0] + 23 + o, at[1] - 7], [at[0] + 23 + o, at[1] + 7]], w: 1.8, c: 'cyan' })),
   { k: 'text', at: [at[0], at[1] - 16], s: 'shake', size: 10, c: 'cyan', anchor: 'middle', weight: 800 }];
@@ -55,7 +55,7 @@ export default {
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',
   tooHeavy: 'your low back arches or you can\'t reach a straight line: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
-  mistake: { fault: 'Feet too far out', fix: 'feet closer, shins upright on top', parts: ['shin'] },
+  mistake: { fault: 'Low back arches', fix: 'ribs down; stop flat like a table', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => benchKit(), // every Set up step is its own full-size card: each names the wall
@@ -92,9 +92,8 @@ export default {
       arrows: [{ a: [118, 140], b: [118, 166], label: 'then\nfloor', at: [150, 156] }],
     },
     mistake: {
-      behind: () => ghostPose(top), // the flat, shins-upright top behind the fault
-      // feet a long way out: the knees open up and the hamstrings take over
-      pose: thrust([88, 136], -90, [88, 125], { legs: { near: leg([154, 177], 0, -1), far: leg([150, 177], 0, -1) } }),
+      behind: () => ghostPose(top), // the flat top behind the fault
+      pose: ARCHED,
     },
   },
 };

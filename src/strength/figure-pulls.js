@@ -10,13 +10,15 @@
  * which a side view can't show. Same primitives and colors as figure.js.
  */
 import { gear, unmarked } from './rig.js';
-import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
+import { worn, THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
 
 /** Lime on a pulling muscle of a posed figure. */
 export function pullMuscle(j, name, c = 'lime') {
+  const own = PULL_MUSCLES.includes(name) && worn()?.muscle(j, name, c);
+  if (own) return own;
   const f = front(j);
   const n = j.near;
   switch (name) {

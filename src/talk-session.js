@@ -867,8 +867,11 @@ export class Talk {
     this.starter.talkedAt = Math.max(now, this.director.until);
     if (!mute) this.echo.said(q.text);
     this.trace('opened', { kind: 'quiz', text: q.text });
-    this.show(q.text, 'answer', { answers: q.answers.map((a) => a.text), opens: q.id !== 'open' && q.kind !== 'why' });
+    this.show(q.text, 'answer', { answers: q.answers.map((a) => a.text), short: q.short, opens: q.id !== 'open' && q.kind !== 'why' });
   }
+
+  /** Has a question of the coach's gone by with no answer? Then silence may be a phone that can't hear (mic-watch.js). */
+  unanswered() { return this.starter.missed > 0 || this.quiz.results.some((r) => r.result === 'missed'); }
 
   /**
    * Something said or tapped while a question waits, or "no more questions" at any time.

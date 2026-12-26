@@ -8,37 +8,42 @@
  */
 export const SOURCE = 'power-levels';
 
-/** One fact per power zone, Z1 to Z7. */
+/** One fact per power zone, Z1 to Z7: one breath, no percentages. The numbers are on the screen and in Why (critics, ADR 0094). */
 export const FACTS = [
-  'Zone 1 is active recovery, under 55 percent of FTP: easy spinning between harder days.',
-  'Zone 2 is endurance, 56 to 75 percent of FTP: a pace you could hold all day.',
-  'Zone 3 is tempo, 76 to 90 percent of FTP: steady, with more leg effort than endurance pace.',
-  'Zone 4 is threshold, 91 to 105 percent of FTP. Coggan puts these efforts in blocks of 10 to 30 minutes.',
-  'Zone 5 is VO2 max, 106 to 120 percent of FTP. Coggan sets these efforts at 3 to 8 minutes, and more than 30 to 40 minutes of it in one session is hard to manage.',
-  'Zone 6 is anaerobic capacity, over 121 percent of FTP: efforts of 30 seconds to 3 minutes. Heart rate lags too much to guide them, so go by power.',
-  'Zone 7 is sprint power: very short, all-out efforts, judged by power alone.',
+  'Zone 1: recovery. Easy spinning between harder days.',
+  'Zone 2: endurance. A pace you could hold all day.',
+  'Zone 3: tempo. Steady, with more leg effort than endurance.',
+  'Zone 4: threshold. Efforts of 10 to 30 minutes.',
+  'Zone 5: VO2 max. Hard efforts of 3 to 8 minutes.',
+  'Zone 6: anaerobic. 30 seconds to 3 minutes. Go by power, heart rate lags.',
+  'Zone 7: sprint. Very short, all out, judged by power alone.',
 ];
 
 /** Seconds into an easy step before a fact, so it doesn't talk over the step's own call. */
 const SETTLE_MS = 8000;
+/** Before an interval the fact comes when it is of use: in the last two minutes, and clear of the heads-up. Nine minutes ahead, in
+ * an easy warm-up, three critics in a row took it for an order (ADR 0094). */
+const SOON_MS = 120000;
+const CLEAR_MS = 25000;
 /** On a free ride, how long a zone is held before it's explained. */
 const HOLD_MS = 120000;
 
 /**
  * The fact to say now, if any.
- * @param {{on: boolean, kind: string|null, inStepMs: number, nextWorkZone: number|null,
+ * @param {{on: boolean, kind: string|null, inStepMs: number, leftMs?: number, nextWorkZone: number|null,
  *   freeZone: number|null, freeZoneMs: number, said: Set<number>}} s
  *   kind: the current step's kind, or null on a free ride; zones are indexes from 0
  * @returns {{zone: number, text: string}|null}
  */
-export function factFor({ on, kind, inStepMs, nextWorkZone, freeZone, freeZoneMs, said }) {
+export function factFor({ on, kind, inStepMs, leftMs = SOON_MS, nextWorkZone, freeZone, freeZoneMs, said }) {
   if (!on) return null;
   let zone = null;
   if (kind === 'rest' || kind === 'warmup') {
-    if (inStepMs >= SETTLE_MS) zone = nextWorkZone;
+    if (inStepMs >= SETTLE_MS && leftMs <= SOON_MS && leftMs >= CLEAR_MS) zone = nextWorkZone;
   } else if (kind === null && freeZoneMs >= HOLD_MS) {
     zone = freeZone;
   }
   if (zone === null || zone < 0 || said.has(zone) || !FACTS[zone]) return null;
-  return { zone, text: FACTS[zone] };
+  // before an interval it says it is about later: said bare in an easy warm-up, it sounded like an order (critics, ADR 0094)
+  return { zone, text: kind === null ? FACTS[zone] : `Coming up, ${FACTS[zone][0].toLowerCase()}${FACTS[zone].slice(1)}` };
 }

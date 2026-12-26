@@ -18,7 +18,7 @@ const SHAPES = [
   { dayId: 'f3c', name: 'Day C', at: T0 + 2 * DAY, coached: true, minutes: 42, setsDone: 21, reps: 210, upCount: 1, lifts: [{ ex: 'db-bench', name: 'Bench', done: 3, sets: '3 × 10', nextText: 'Up 5 lb' }] },
   { dayId: 'f3a', name: 'Day A', at: T0 + 3 * DAY, coached: true, minutes: 38, setsDone: 22, reps: 220, upCount: 0, counted: 'watch', lifts: [] },
 ];
-const older = (over = {}) => ({ kit: { ezBar: 25 }, startAt: T0, days: 3, lifts: { 'db-bench': { weight: 45, reps: 10 } }, sessions: SHAPES.toReversed(), ...over });
+const older = (over = {}) => ({ kit: { ezBar: 25 }, startAt: T0, planAt: T0, days: 3, lifts: { 'db-bench': { weight: 45, reps: 10 } }, sessions: SHAPES.toReversed(), ...over });
 /** A phone with that on it, and its rows. */
 function setup(value = older()) {
   const mem = memoryStorage();

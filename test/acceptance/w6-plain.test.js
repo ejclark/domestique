@@ -106,7 +106,7 @@ test('F-39: headline, past-rides row, share card and closing voice line say the 
   assert.match(listLine({ id: Date.UTC(2026, 11, 18, 18), sum: s }, 'UTC'), /^Fri, Dec 18 · Moderate ride \(feels 3–4 of 10\) · .* · brisk group-ride pace · 40 min in Z3, tempo$/);
   const card = shareModel({ sum: s, samples: [], ftp: 200, maxHr: 190, date: new Date(0) });
   assert.ok([card.title, card.verdict].includes('Moderate ride, brisk group-ride pace'), JSON.stringify(card));
-  assert.equal(closingLine(s.effort), 'Ride done. Moderate ride, brisk group-ride pace. Your summary is ready.');
+  assert.equal(closingLine(s.effort), 'Ride done. Moderate ride, brisk group-ride pace.');
   // a ride saved before plain verdicts still lists as it did
   assert.equal(listLine({ id: Date.UTC(2026, 11, 18, 18), sum: { moving: '60:00', tss: 53, verdict: { word: 'Tempo work', basis: '33 min in Z3', by: 'trained' } } }, 'UTC'), 'Fri, Dec 18 · 60:00 · Load 53 · Tempo work (33 min in Z3)');
 });

@@ -303,7 +303,7 @@ const fmt = (v) => (v === null || v === undefined ? 'no data' : Number.isInteger
 
 /** Commits on the checked-out branch in the last n days, or null where git can't say. */
 function commitsSince(root, days) {
-  try { return Number(execSync(`git rev-list --count --since="${days} days ago" HEAD`, { cwd: new URL(root).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { return null; }
+  try { return Number(execSync(`git rev-list --no-merges --count --since="${days} days ago" HEAD`, { cwd: new URL(root).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { return null; }
 }
 
 /**

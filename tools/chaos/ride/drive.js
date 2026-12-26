@@ -59,7 +59,7 @@ export async function drive({ ride, truth: T }) {
     mishear: () => { T.mishear = true; }, music: () => { T.music = true; },
     nomic: (t) => { c.mic.how = t.of; c.cutMic(); },
     voice: (t) => { c.voice.how = t.of; },
-    lock: (t) => { c.hide(true); if (t.of === 'asleep') { c.sleep(t.sec); T.away += t.sec; T.gapAt = T.sec; T.gap += t.sec; } },
+    lock: (t) => { c.hide(true); if (t.of === 'asleep') { c.sleep(t.sec); T.away += t.sec; T.gapAt = T.sec; T.gap += t.sec; if (T.paused) T.held += t.sec; } },
     call: () => { c.mic.how = 'taken'; c.cutMic(); speechSynthesis.cancel(); c.hide(true); c.voice.how = 'fails'; },
     full: (t) => { c.store.full = t.of; T.wasFull = true; },
     clock: (t) => { c.jump(t.of); T.slack += 6; T.stepSlack += 6; },
@@ -168,13 +168,15 @@ export async function drive({ ride, truth: T }) {
     }
     const recent = (k, ms) => c.sensors[k].sent.filter((x) => w.now() - x.at <= ms).map((x) => x.v);
 
-    /* RULE clock-wrong */
+    /* RULE clock-wrong: the time ridden; it waits while paused (src/paused.js) */
+    if (T.paused) T.held += 1;
+    const rode = T.sec + T.away - T.held;
     const shown = secs(text('#clock'));
     if (shown === null) offClock += 1;
     else {
-      const off = shown - T.sec - T.away;
+      const off = shown - rode;
       offClock = Math.abs(off) > T.slack ? offClock + 1 : 0;
-      if (offClock > 3) { fail('clock-wrong', `the ride clock shows ${shown} s and ${T.sec + T.away} s went by`); T.slack = Math.abs(off) + 4; }
+      if (offClock > 3) { fail('clock-wrong', `the ride clock shows ${shown} s and ${rode} s were ridden`); T.slack = Math.abs(off) + 4; }
     }
     if (shown === null && offClock > 3) fail('clock-wrong', 'no ride clock on the screen');
 

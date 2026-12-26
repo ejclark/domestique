@@ -27,7 +27,7 @@ test('the coach sees the demo stop and roll', () => {
     if (cue) cues.push(cue);
   }
   assert.ok(cues.some((x) => x.startsWith('Stopped')));
-  assert.ok(cues.some((x) => x.startsWith('Rolling again')));
+  assert.ok(cues.some((x) => x.startsWith('Back on.')));
 });
 
 test('replay plays samples then ends', () => {

@@ -48,9 +48,9 @@ test('3 days: every major muscle gets about 10 hard sets a week (8 to 22), count
   for (const m of MUSCLES) assert.ok(s[m] >= 8 && s[m] <= 22, `${m} ${s[m]}`);
 });
 
-test('4 days (upper and lower): every major muscle 8 or more a week', () => {
+test('4 short days: every major muscle 6 or more a week (chest and arms 10 or more: test/acceptance/four-days.test.js)', () => {
   const s = weeklySets(week(4));
-  for (const m of MUSCLES) assert.ok(s[m] >= 8, `${m} ${s[m]}`);
+  for (const m of MUSCLES) assert.ok(s[m] >= 6, `${m} ${s[m]}`);
 });
 
 test('2 days: every major muscle 6 or more a week (above the ~4 minimum; fewer days, a bit less)', () => {
@@ -62,8 +62,8 @@ test('a row counts half a set for biceps', () => {
   assert.deepEqual(weeklySets([{ items: [{ ex: 'row', sets: 3 }] }]), { back: 3, biceps: 1.5, 'rear-delts': 1.5 });
 });
 
-test('session length with supersets: 3 days about 35 to 40 min, 4 days 25 to 45, 2 days 40 to 50', () => {
-  const band = { 3: [33, 40], 4: [25, 45], 2: [40, 50] };
+test('session length with supersets: 3 days about 37 to 41 min, 4 days 30 to 35, 2 days 45 to 50', () => {
+  const band = { 3: [35, 41], 4: [30, 35], 2: [44, 50] };
   for (const n of [2, 3, 4]) {
     for (const w of week(n)) {
       const m = estimates(w, kit).superset;
@@ -73,7 +73,7 @@ test('session length with supersets: 3 days about 35 to 40 min, 4 days 25 to 45,
 });
 
 test('main lifts come first in pairs of push and pull or upper and lower (antagonist supersets)', () => {
-  for (const id of ['f3a', 'f3b', 'f3c', 'f2a', 'f2b', 'u4a', 'u4b']) {
+  for (const id of ['f3a', 'f3b', 'f3c', 'f2a', 'f2b', 'u4a']) {
     const [a, b] = DAYS[id].items;
     assert.equal(EXERCISES[a.ex].kind, 'compound', id);
     assert.equal(EXERCISES[b.ex].kind, 'compound', id);
@@ -100,7 +100,7 @@ test('block 2 swaps one accessory per muscle and keeps every main lift', () => {
 
 test('with a preacher pad, block 2 hammer curls become preacher curls', () => {
   assert.equal(rotate('hammer-curl', 2, { ...kit, preacher: true }), 'preacher-curl');
-  assert.equal(rotate('hammer-curl', 2, kit), 'ez-reverse-curl');
+  assert.equal(rotate('hammer-curl', 2, kit), 'curl');
 });
 
 test('the lifter\'s own numbers apply on every day the lift appears, clamped into that day\'s range', () => {
@@ -127,8 +127,15 @@ test('next day: the one after the last session in this split, else the first', (
   assert.equal(nextDay(4, [{ dayId: 'f3c' }]), 'u4a', 'a session from another split does not count');
 });
 
+test('25-minute version of four sets a lift: a set less of each, before a lift goes', () => {
+  const s = fitMinutes(resolveDay('u4a', { kit }), 25, kit);
+  assert.deepEqual(s.items.map((it) => [it.ex, it.sets]), [['db-bench', 3], ['row', 3], ['close-press', 3], ['hammer-curl', 3]]);
+  assert.deepEqual(s.dropped, ['lateral-raise']);
+  assert.ok(estimates(s, kit).superset <= 25);
+});
+
 test('25-minute version: keeps the first two pairs (the main lifts), drops the rest, fits the window', () => {
-  for (const id of ['f3a', 'f3b', 'f3c', 'u4a']) {
+  for (const id of ['f3a', 'f3b', 'f3c']) {
     const full = resolveDay(id, { kit });
     const s = fitMinutes(full, 25, kit);
     assert.deepEqual(s.items.map((it) => it.ex), full.items.slice(0, 4).map((it) => it.ex), id);
@@ -149,7 +156,7 @@ test('rotated-in accessories start at their own guess, not the lift they replace
   const pre = resolveDay('f3c', { kit: { ...kit, preacher: true }, block: 2 }).items.find((it) => it.slot === 'hammer-curl');
   assert.deepEqual([pre.ex, pre.weight], ['preacher-curl', 40]);
   const noBar = resolveDay('f3c', { kit: { ...kit, preacher: true, ezbar: false }, block: 2 }).items.find((it) => it.slot === 'hammer-curl');
-  assert.equal(noBar.swappedFrom, 'ez-reverse-curl', 'a preacher pad without the bar gets the usual swap');
+  assert.equal(noBar.ex, 'curl', 'a preacher pad without the bar gets the usual swap');
   const mine = resolveDay('f3a', { kit, block: 2, lifts: { 'incline-curl': { weight: 25, reps: 10 } } }).items.find((it) => it.slot === 'ez-curl');
   assert.equal(mine.weight, 25);
   assert.equal(resolveDay('f3a', { kit }).items[5].ex, 'ez-curl', 'no block given means block 1');
@@ -165,8 +172,8 @@ test('the short version: an odd-length day drops its single last lift first; an 
   assert.equal(tiny.items.length, 2);
 });
 
-test('a 30-minute window drops only the last pair of Day A', () => {
-  assert.deepEqual(fitMinutes(resolveDay('f3a', { kit }), 30, kit).dropped, ['lateral-raise', 'band-pull-apart']);
+test('a 33-minute window drops only the last pair of Day A', () => {
+  assert.deepEqual(fitMinutes(resolveDay('f3a', { kit }), 33, kit).dropped, ['lateral-raise', 'band-pull-apart']);
 });
 
 test('with a preacher pad, other block-2 swaps keep their own starting guess', () => {
@@ -182,10 +189,11 @@ const PROGRAM = {
   f3c: 'reverse-lunge 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
   f2a: 'split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | rdl 4x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
   f2b: 'db-hip-thrust 4x8-12 @25 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @5 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
-  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | kickback 3x10-15 @5 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
-  l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @40',
-  u4b: 'incline-press 4x8-12 @15 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | face-pull 3x15-20 @1 | hammer-curl 3x10-12 @12.5 | triceps 3x10-15 @8',
-  l4b: 'reverse-lunge 3x8-12 @10 | leg-curl 3x10-15 @5 | db-hip-thrust 3x8-12 @25 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',
+  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | close-press 4x10-12 @12.5 | hammer-curl 4x10-12 @12.5 | lateral-raise 3x12-20 @5',
+  l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @20',
+  u4b: 'incline-press 4x8-12 @15 | curl 4x10-12 @12.5 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8 | band-pull-apart 2x15-20 @1',
+  l4b: 'db-hip-thrust 4x8-12 @25 | calf-raise 2x10-15 @20 | reverse-lunge 3x8-12 @10 | reverse-crunch 3x8-15 @0 | sl-rdl 3x10-12 @15',
+  bonus: 'dead-bug 2x8-12 @0 | lateral-raise 3x12-20 @5 | reverse-crunch 2x8-15 @0 | calf-raise-bw 2x12-20 @0',
 };
 
 test('the program table matches the owner\'s one-page program, and target reps start mid-range', () => {
@@ -197,7 +205,7 @@ test('the program table matches the owner\'s one-page program, and target reps s
 });
 
 test('block 2 swap guesses', () => {
-  assert.deepEqual(ROTATION, { 'ez-curl': ['incline-curl', 20], 'hammer-curl': ['ez-reverse-curl', 35], 'lateral-raise': ['lean-lateral-raise', 15], 'skull-crusher': ['close-press', 35], triceps: ['kickback', 15], 'face-pull': ['rear-delt-fly', 8] });
+  assert.deepEqual(ROTATION, { 'ez-curl': ['incline-curl', 20], 'hammer-curl': ['curl', 12.5], curl: ['hammer-curl', 12.5], 'lateral-raise': ['lean-lateral-raise', 5], 'skull-crusher': ['close-press', 35], triceps: ['kickback', 5], 'face-pull': ['rear-delt-fly', 8] });
 });
 
 test('suggested weekdays per split', () => {

@@ -4,17 +4,27 @@
  * (docs/loop.md): quiet marks, light = where you are, cyan = what to aim for, one big number a cell with small words.
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
-import { moveFor } from './technique.js';
-import { cardSvg, farCard } from './card.js';
-import { targetParts, loadHow } from './words.js';
+import { moveFor, sidesLine } from './technique.js';
+import { holdLine } from './hold-line.js';
+import { formCue, shortName } from './buddy-words.js';
+import { cardSvg, cropBox } from './card.js';
+import { worksOf, worksSvg } from './body-map.js';
+import { EXERCISES } from './library.js';
+import { loadSvg } from './load-ui.js';
+import { benchSvg } from './bench-set.js';
+import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
+import { putsDown, downStep } from './put-down.js';
+import { goesOn } from './next-load.js';
+import { LEAD } from './count.js';
 
 /**
- * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest), 'todo'.
+ * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest, or before its first rep), 'todo'.
  * @param {object[]} steps the session's steps @param {number} i the step on screen @param {string} phase session.phase
  * @returns {string[][]}
  */
 export function setMarks(steps, i, phase) {
   const over = phase === 'rest' || phase === 'checkin'; // the step on screen is behind them
+  const now = phase === 'ready' ? 'next' : 'now'; // nothing is under way before the first rep
   const next = steps.findIndex((s, k) => s.kind === 'work' && (over ? k > i : k >= i));
   const groups = [];
   let lifts = null;
@@ -26,7 +36,7 @@ export function setMarks(steps, i, phase) {
       lifts = new Set();
     }
     lifts.add(s.ex);
-    groups.at(-1).push(k < i || (k === i && over) ? 'done' : k !== next ? 'todo' : k === i ? 'now' : 'next');
+    groups.at(-1).push(k < i || (k === i && over) ? 'done' : k !== next ? 'todo' : k === i ? now : 'next');
   });
   return groups;
 }
@@ -54,30 +64,196 @@ function show(host, key, make) {
 }
 
 /** One big number with its small words; a load with no number is the word itself. */
-const cell = (p) => el('span', 'st-cell', ...(p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
+const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
-/** "10 reps each side × 10 lb each hand" as pieces the sheet can size. */
-function targetKids(step) {
-  const { reps, load, tempo } = targetParts(step);
-  return [cell(reps), el('span', 'st-by', ' × '), cell(load), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+/** A weight as the thing it is; its words stay for a screen reader. */
+function loadMark(step, kit) {
+  const pic = el('span', 'st-load-mark');
+  pic.innerHTML = loadSvg(step, kit);
+  return pic;
 }
 
-/** The set's numbers (null clears them), and which plates make the weight. */
-export function drawTarget(host, how, step, kit) {
-  show(host, step ? JSON.stringify(targetParts(step)) : '', () => (step ? targetKids(step) : []));
+/** "10 reps each side × 10 lb each hand" as pieces the sheet can size. count: the reps cell while it counts, "5" then "of 13 reps"; dim until the first one is done. */
+function targetKids(step, count = null, { kit } = {}) {
+  const { reps, load, tempo } = targetParts(step);
+  const n = count ? cell({ n: String(count.n), u: ` / ${count.of}`, sub: count.sub }, count.dim ? 'st-cell st-dim' : 'st-cell') : cell(reps);
+  if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
+  return [n, el('span', 'st-by st-off', ' × '), cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+}
+
+/**
+ * What the reps cell shows for a count's view: the reps done, from 0, and nothing else ever. dim: none is done yet.
+ * @param {ReturnType<import('./count.js').RepCount['view']>|null} v
+ */
+export function countCell(v, step) {
+  if (!v || ['off', 'own'].includes(v.state)) return null;
+  const n = v.state === 'switch' ? 0 : v.n;
+  return { n, dim: !n || isWaiting(v), of: goesOn(step) ? `${v.of}+` : v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' };
+}
+const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side === 1 ? 'first side' : 'other side');
+
+/** Is the first rep still to come? The seconds until then run under the floor, and the figure gets in, or stands and waits. */
+export const isWaiting = (v) => ['watch', 'lead', 'switch'].includes(v?.state);
+
+/**
+ * What stands over the number in a set, as [the word that is seen, the rest of it]: which set it is, quietly. The whole line is for a screen reader.
+ * @returns {[string, string]}
+ */
+export function countWords(v, step, since = 0) {
+  const [name, of] = step.kind === 'warmup' ? ['Warm-up', ` ${step.set} of ${step.of}`] : [`Set ${step.set} of ${step.of}`, ''];
+  if (!v || ['off', 'own'].includes(v.state)) return [name, `${of}${step.pair ? ` · superset ${step.pair}` : ''}`];
+  if (isWaiting(v)) return [name, `${of} · ${v.state === 'switch' ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
+  if (v.state === 'finished') return [name, `${of} · that's ${v.of}${putsDown(step.ex) ? ` · ${downStep(since)}` : ''}`]; // how a press comes down, the step the figure is doing
+  return [name, `${of} · count with me`];
+}
+
+/** That line, with only its word seen. */
+export function drawLabel(host, [word, rest]) {
+  if (host.children.length !== 2 || host.textContent !== word + rest) host.replaceChildren(el('b', '', word), el('span', 'st-off', rest)); // other screens write there too
+}
+
+/** Our own numbers: how many sets into a workout the words that end one are still news; how near the target they are of use, reps; how long the last rep's own word stands, seconds. */
+const EARLY = 2;
+const NEARLY = 2;
+const THATS_IT_SEC = 5;
+
+/**
+ * The words under the floor in a set, or '' for none (ADR 0077: silence means it goes to plan): which side, where there are
+ * two, and how to end it, when that is of use: near the target in a workout's first two sets, and whenever it is over and nobody has said so.
+ * @param {ReturnType<import('./count.js').RepCount['view']>|null} v @param {object} step
+ * @param {{done?: string, setsDone?: number, plannedSec?: number, overSec?: number}} [o] done: what to say to end it ("coach, done"), '' while nobody listens: then the
+ *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep
+ */
+export function captionFor(v, step, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0 } = {}) {
+  if (v?.state === 'switch' || (isWaiting(v) && v.side > 1)) return `Now the ${sideName(step, v.side)}`;
+  if (isWaiting(v)) return v.sides > 1 ? `${upper(sideName(step, 1))} first` : '';
+  if (v?.state === 'finished') return done && overSec >= THATS_IT_SEC ? `Say “${done}”` : putsDown(step.ex) ? downStep(overSec) : 'That’s it'; // the weights come down first: one step at a time, as the figure does it
+  const more = done && `More if you can, then say “${done}”`;
+  const stop = done && `At ${step.reps}${step.side && v?.state !== 'follow' ? ' each side' : ''}, say “${done}”`; // the number, or it reads as "stop now"
+  if (v?.state !== 'follow') return (v?.at ?? 0) > plannedSec ? (step.open ? more : stop) : '';
+  if (step.open) return v.n >= v.of ? more : '';
+  return setsDone < EARLY && v.side === v.sides && v.n >= v.of - NEARLY ? stop : '';
+}
+const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** How full the bar under the count is, 0 to 1, always what the number says: whole reps, so it is an empty outline until one is done. Null for none: nothing is counted. */
+export const lineShare = (v) => (!v || ['off', 'own'].includes(v.state) ? null : v.state === 'finished' ? 1 : v.state === 'switch' ? 0 : Math.min(1, v.n / v.of));
+
+/**
+ * The figure while the first rep is still to come: it does what they are doing. It gets into place in the last seconds
+ * before the 3, 2, 1 (film.js, the way in from standing), then stands still at the start of the rep, so it never lifts
+ * before they do. @param {object|null} film @param {ReturnType<import('./count.js').RepCount['view']>} v @param {number} toGo seconds to the first rep, not rounded
+ * @returns {{svg?: string, at?: number, ring?: string[], t: number}} t: seconds, up to 0, so its time never runs back
+ */
+export function gettingIn(film, v, toGo) {
+  const left = v.state === 'watch' && film ? Math.min(film.sec, toGo - LEAD - 1) : 0; // still a second early: the count may wait for the coach's last words
+  return left > 0 ? { svg: film.svg(film.sec - left), t: -left } : { at: 0, ring: [], t: 0 };
+}
+
+/** What stands big under the floor, away from where the reps are counted: the seconds to the first rep, then the word; '' once they count. A number up there was read as reps. */
+export const stripWord = (v) => (isWaiting(v) ? String(v.left) : v?.state === 'follow' && !v.n ? 'Go' : '');
+
+/** As many letters as are read in one look beside the seconds, our own number. */
+const BESIDE = 24;
+/** The words the seconds stand with, so they are never a lone number, which was read as a rep: "Starts in", after what has to be known by then, if that is short. "Go" stands alone. */
+export function countInWords(v, say = '') {
+  if (!isWaiting(v)) return '';
+  return say && say.length <= BESIDE ? `${say.replace(/[.!]$/, '')}, starts in` : 'Starts in';
+}
+
+/** The same count, still to begin, for the last seconds of a rest that run on into it: 0 of its reps, and the seconds the rest has left. */
+export const aboutToCount = (step, left) => ({ state: 'lead', n: 0, of: step.reps, left, side: 1, sides: step.side ? 2 : 1 });
+
+/** Past last time's reps: how many more, where the mark's own words stood. '' until then. */
+export const moreThanLast = (v, beat) => (beat && v.n > beat.reps ? `${v.n - beat.reps} more than last time` : '');
+
+/**
+ * What goes with the count: the bar under it with last time's mark, the seconds and the word under the floor, and its two buttons.
+ * @param {ReturnType<import('./count.js').RepCount['view']>|null} v @param {boolean} on the buttons
+ * @param {{beat?: {reps: number}|null, say?: string}} [o] beat: last time's reps (last-time.js); say: the words that share the line with the seconds; showing: they asked to see the lift
+ */
+export function drawCount(v, on, { beat = null, say = '', showing = false } = {}) {
+  const big = document.getElementById('count-in');
+  if (!big) return;
+  const word = showing ? '' : stripWord(v); // they asked to see the lift: the count waits, and no number stands by what they asked for
+  big.hidden = !word;
+  big.dataset.go = String(word === 'Go');
+  const words = countInWords(v, say);
+  show(big, `${words}|${word}`, () => {
+    const n = el('b', '', word);
+    n.setAttribute('aria-hidden', 'true'); // the line over the count says it (countWords)
+    return [...(words ? [el('span', '', words)] : []), n];
+  });
+  const share = lineShare(v);
+  const line = document.getElementById('set-line');
+  line.hidden = share === null;
+  if (share !== null) line.setAttribute('style', `--left: ${(100 * share).toFixed(1)}%${beat ? `; --last: ${((100 * beat.reps) / v.of).toFixed(1)}%` : ''}`);
+  const mark = document.getElementById('set-last');
+  const more = moreThanLast(v, beat);
+  mark.hidden = !beat;
+  mark.dataset.past = String(Boolean(more));
+  if (beat) show(mark, more || String(beat.reps), () => (more ? [more] : ['last time ', el('b', '', String(beat.reps))]));
+  document.getElementById('count-ctl').hidden = !on;
+  const again = !v || ['off', 'own'].includes(v.state) ? 'Count my reps' : ['watch', 'switch'].includes(v.state) ? 'Start now' : 'Start over';
+  document.getElementById('count-again').textContent = again;
+  document.getElementById('count-off').hidden = !v || ['off', 'own'].includes(v.state);
+}
+
+/** The ways to get time back, one button each: what it is, then when that ends. @param {{behindMin: number, choices: object[]}} offer */
+export function drawOffer(host, offer, onPick) {
+  host.hidden = false;
+  show(host, JSON.stringify(offer.choices.map((c) => [c.id, c.doneAt])), () => [el('p', 'st-q', `About ${offer.behindMin} minutes behind`), el('div', 'st-loads st-offer', ...offer.choices.map((c) => {
+    const b = el('button', 'st-load', el('b', '', choiceText(c)), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
+    b.type = 'button';
+    b.addEventListener('click', () => onPick(c.id));
+    return b;
+  }))]);
+}
+
+/** How to hold it, in words (the move file's grip): the drawing is too small to show a palm. @param {HTMLElement|null} host @param {{ex: string}|null} step @param {string[]|null} [say] the lift's guidelines for now (teach.js), in place of its cues */
+export function drawGrip(host, step, say = null) {
+  if (!host) return;
+  const m = step ? moveFor(step.ex) : null;
+  // the first set of a lift: how they get into it; after that, what to think of
+  const grip = step ? holdLine(step.ex) : '';
+  const lines = m && say ? [sidesLine(step), ...say] : m ? [sidesLine(step), grip, !grip || sidesLine(step) ? '' : (step.set === 1 && m.way) || formCue(step.ex, step.set)].filter(Boolean) : [];
+  show(host, lines.join('|'), () => lines.map((l) => el('span', 'st-line', l)));
+}
+
+/** The set's numbers (null clears them), and which plates make the weight. count: where the count is (countCell), or null. */
+export function drawTarget(host, how, step, kit, count = null, bench = null) {
+  show(host, step ? JSON.stringify([targetParts(step), count, bench?.say]) : '', () => (step ? [...targetKids(step, count, { kit }), ...benchKid(bench)] : []));
   how.textContent = step ? loadHow(step, kit) : '';
 }
 
-/** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
-export function drawName(host, name) {
+/** A name without what stands in brackets after it: the picture shows that, a screen reader still reads it. */
+function named(name) {
   const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
-  show(host, name, () => [...(lift ? [lift] : []), ...(note ? [el('span', 'st-where', note)] : [])]);
-  host.dataset.long = String((lift ?? '').length > 24); // sized down on a TV, to stay on one line (strength-wide.css)
+  return [...(lift ? [lift] : []), ...(note ? [el('span', 'st-off', note)] : [])];
 }
 
-/** The workout so far, one mark a set. */
-export function drawTrack(host, session) {
-  const groups = setMarks(session.steps, session.i, session.phase);
+/** As many letters as the column beside the lifter holds at a name's own size. */
+const NAME_LETTERS = 15;
+/** Long for one line there: a size smaller (strength-set.css). */
+const isLong = (name) => String(name.length > NAME_LETTERS);
+
+/** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
+export function drawName(host, name) {
+  show(host, name, () => named(name));
+  host.dataset.long = isLong(name);
+}
+
+/** A lift's short name (buddy-words.js shortName), on one line. */
+function nameKid(tag, className, step) {
+  const name = shortName(step);
+  const kid = el(tag, className, ...named(name));
+  kid.dataset.long = isLong(name);
+  return kid;
+}
+
+/** The workout so far, one mark a set. waiting: the first rep of this one is still to come. */
+export function drawTrack(host, session, waiting = false) {
+  const groups = setMarks(session.steps, session.i, waiting ? 'ready' : session.phase);
   show(host, JSON.stringify(groups), () => groups.map((g) => el('span', 'st-marks', ...g.map((m) => {
     const mark = el('i', 'st-mark');
     mark.dataset.at = m;
@@ -100,28 +276,175 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. */
 export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
 
-/** What comes after the rest: its name, set and numbers, and its pictures when there is room for them. */
-export function drawNext(words, pics, step, { room }) {
-  const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
-  show(words, `${step.name}|${set}|${JSON.stringify(targetParts(step))}`, () => [el('span', 'st-key', 'Next: '), el('b', 'st-next-name', step.name), el('span', 'st-next-set', el('span', 'st-comma', ', '), set), el('span', 'st-off', ': '), el('span', 'st-next-target', ...targetKids(step))]);
-  const move = room ? moveFor(step.ex) : null;
-  pics.hidden = !move;
-  const key = move?.id ?? '';
-  if (!move || drawn.get(pics) === key) return;
-  drawn.set(pics, key);
-  pics.innerHTML = cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' });
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
+export function drawSteps(host, says, on = -1) {
+  host.hidden = !says.length;
+  show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+}
+
+/** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
+export function drawCanSay(host, says, first = '') {
+  host.hidden = !says.length;
+  show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
+}
+
+/** The bench as it should stand for the lift that comes: the picture says how, "flat" or its angle, and only the seat is left to tell. @param {object|null} bench bench-set.js */
+function benchKid(bench) {
+  if (!bench) return [];
+  const pic = el('span', 'st-bench-box');
+  pic.innerHTML = benchSvg(bench);
+  const seat = /seat .*(?=\.$)/i.exec(bench.say)?.[0].toLowerCase();
+  const seen = el('span', 'st-bench', el('b', '', 'Bench'), pic, ...(seat ? [el('span', '', seat)] : []));
+  seen.setAttribute('aria-hidden', 'true');
+  return [seen, el('span', 'st-off', ` ${bench.say} `)];
 }
 
 /**
- * The weights to choose from before a lift's next set (next-load.js), one button each: the weight, then the reps.
- * @param {(weight: number) => void} onPick
+ * What the hands have to do about the weight in this rest, over its picture: "Get two 8s"; '' when it is the one they just had. The old
+ * weight isn't shown beside it: two numbers and an arrow left it open whose the first one was.
  */
-export function drawLoads(host, name, loads, onPick) {
-  host.hidden = !loads.length;
-  show(host, loads.length ? JSON.stringify([name, loads]) : '', () => (loads.length ? [el('p', 'st-q', `${name}, next set`), el('div', 'st-loads', ...loads.map((l) => {
-    const b = el('button', 'st-load', el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
+export function getWord(from, next) {
+  if (next.load === 'body' || (from && from.load === next.load && from.weight === next.weight)) return '';
+  const hands = [from?.load, next.load].every((l) => ['each', 'one'].includes(l));
+  if (hands && from.weight === next.weight) return next.load === 'one' ? 'Just one' : 'Two now';
+  return next.load === 'each' ? `Get two ${next.weight}s` : next.load === 'one' ? `Get one ${next.weight}` : 'Get';
+}
+
+/** Under the weight's picture, what neither it nor the word over it says: that the number is for each hand, or what goes on the bar. */
+const loadNote = (step, kit, get) => (step.load === 'each' ? (get ? '' : 'each hand') : ['ez', 'plates'].includes(step.load) ? loadHow(step, kit) : '');
+
+/** A weight's picture with the word over it and the note under it. @param {object|null} from the set before */
+function handled(pic, step, kit, from) {
+  const get = getWord(from, step);
+  Object.assign(pic.dataset, { get, note: loadNote(step, kit, get) });
+  return pic;
+}
+
+/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. How to hold it is the foot line's (restFoot). */
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '' }) {
+  const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
+  const change = liftChange(from, step);
+  const gear = gearStep(from, step, kit);
+  const { reps, load, tempo } = targetParts(step);
+  show(words, `${over}|${last}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+    const none = step.load === 'body';
+    const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
+    const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
+    return [
+      ...was,
+      el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+    ];
+  });
+}
+
+/** Our own numbers, ms: how long something just said has the foot line to itself, and how long each line of a set-up stands. */
+const FRESH_MS = 12000;
+const TURN_MS = 6000;
+/** As much as is read in one look. */
+const ONE_LINE = 58;
+
+/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. @returns {string[]} */
+export function setupLines(from, next) {
+  if (liftChange(from, next) === 'Same lift') return [];
+  const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
+  return hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean);
+}
+
+const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+/** A question of the coach's, as the screen asks it: which set it is about, and what to say. */
+const ofLastSet = (question, hint) => ({ say: `Last set: ${lowerFirst(question)}`, hint, asks: true });
+/** A number for "I did 8" that is another than the set has: fewer, or more when it is kept as one or two. */
+const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
+
+/**
+ * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
+ * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
+ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
+ *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
+ *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
+ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+ */
+export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [] }) {
+  const c = named ? 'coach, ' : '';
+  if (wait) return { say: wait, hint: '' };
+  const all = /all\?$/.test(asked);
+  const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“${named ? 'Coach, yes' : 'Yes'}” or “${c}I got ${fewer(reps)}”` : `“${named ? 'Coach, ten' : 'Ten'}”`) : null;
+  if (theirs && askedMs < FRESH_MS) return theirs;
+  if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
+  if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
+  if (back) return { say: back, hint: '' };
+  if (step) return { say: step, hint: '', cue: true };
+  if (soon && !gate) return { say: '', hint: '' };
+  if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+  if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
+  if (theirs) return theirs;
+  if (answer) return { say: answer, hint: '' };
+  return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+}
+
+/** The clock. In the last seconds of a rest only they are left to see, one big figure, as somebody counts them down. */
+export function drawClock(host, text, soon) {
+  const [, zero, sec] = /^(0:0?)(\d+)$/.exec(soon ? text : '') ?? [];
+  host.dataset.big = zero ? String(sec.length) : '';
+  show(host, `${text}|${soon}`, () => (zero ? [el('span', 'st-off', zero), sec] : [text]));
+}
+
+/** A set as it is kept: "10 reps · 20 lb". @param {{reps: number, weight: number}} row */
+export const didText = (row) => `${row.reps} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
+
+/**
+ * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
+ * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
+ * @param {{first?: string, hears?: boolean, open?: boolean, next?: string}} [o] first: what to say before it; hears: the microphone works; open: it can still
+ *   be put right here, by touch; next: the lift that comes: the last set's is named when it is another one, or its numbers read as this one's
+ */
+export function drawKept(host, row, { first = '', hears = false, open = true, next = row?.ex } = {}) {
+  host.hidden = !row;
+  if (!row) return;
+  const did = didText(row);
+  const lift = row.ex && row.ex !== next ? shortName(row) : '';
+  host.disabled = !open;
+  host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
+  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
+}
+
+/** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
+export function drawWorks(host, ex) {
+  const muscles = ex && EXERCISES[ex] ? worksOf(EXERCISES[ex]) : [];
+  host.hidden = !muscles.length;
+  show(host, muscles.join(), () => {
+    if (!muscles.length) return [];
+    const pic = el('span', 'st-works-pic');
+    pic.innerHTML = worksSvg(muscles);
+    return [pic, el('span', '', upper(muscles.join(', ').replace('-', ' ')))];
+  });
+}
+
+/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
+export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
+  host.hidden = !say && !hint;
+  host.dataset.cue = String(cue);
+  host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
+  const n = say.length + hint.length + (tone && tone !== 'why' ? 10 : 0);
+  host.dataset.long = n <= ONE_LINE + 4 ? '' : n <= ONE_LINE + 20 ? 'line' : 'lines'; // smaller, then on two lines: the room for it never changes
+  show(host, `${say}|${hint}`, () => [...(say ? [el('b', '', say)] : []), ...(hint ? [el('span', '', hint)] : [])]);
+}
+
+/**
+ * The other weights the lift could go on with (next-load.js), a button each: what it felt like, then the weight and its reps.
+ * The one it will use already stands in what comes next, so it isn't offered: two buttons, one of them lit, left it open which was on.
+ * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so the name is said
+ */
+export function drawLoads(host, name, loads, onPick, after = false) {
+  const others = loads.filter((l) => !l.on);
+  host.hidden = !others.length;
+  const why = (l) => (l.way === 'down' ? 'Too heavy?' : l.way === 'up' ? 'Too easy?' : 'Or stay at');
+  show(host, others.length ? JSON.stringify([name, others, after]) : '', () => (others.length ? [...(after ? [el('p', 'st-q', `${name} after this`)] : []), el('div', 'st-loads', ...others.map((l) => {
+    const b = el('button', 'st-load', el('span', 'st-aim', why(l)), el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
     b.type = 'button';
-    b.setAttribute('aria-pressed', String(l.on));
     b.addEventListener('click', () => onPick(l.weight));
     return b;
   }))] : []));

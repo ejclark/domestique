@@ -12,7 +12,7 @@ const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
 /** The rider's own settings before the first tap; the key is a stand-in and reaches nobody. */
-const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`;
+const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: {} } }))`; // asked before what they usually lift
 const open = async (p, url, ready) => {
   await p.go(url);
   await p.waitFor(`location.href === ${JSON.stringify(url)} && window.rehearsal && ${ready}`, 'the page');
@@ -36,8 +36,8 @@ export const liftScenario = {
     await p.tap('#start');
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
-    const left = await p.evaluate(`/\\d+ of 22/.exec(document.getElementById('progress').textContent)?.[0]`);
-    check(one.sets === 6 && /^[56] /.test(left), `the lifter got ${left} sets done`);
+    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
+    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done: ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
     await open(p, `${page}?back`, ready); // the phone closed the page, with no warning
@@ -45,7 +45,7 @@ export const liftScenario = {
     const says = await p.evaluate(`document.getElementById('open-lift')?.innerText ?? 'the start screen, with every set gone'`);
     // The sixth set can land between reading the count and the page closing: never fewer than it showed, never more than he did.
     const kept = Number(/(\d+) of 22/.exec(says)?.[1]);
-    check(/still open/.test(says) && kept >= parseInt(left, 10) && kept <= one.sets, `after the page closed at ${left} sets it shows: ${says}`);
+    check(/still open/.test(says) && kept >= left && kept <= one.sets, `after the page closed at ${left} sets it shows: ${says}`);
     check(await p.evaluate(`!document.getElementById('start').getClientRects().length`), 'Start can be tapped over an open lift');
     await p.tap('#open-go');
     const two = await p.evaluate(`(window.lifterSets = 6, (${lifter})({ maxMin: 45 }))`);
@@ -84,7 +84,7 @@ export const rideScenario = {
     const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
     const one = await ride({ min: 26, script: [{ at: 690, open: true, say: 'lap' }, { at: 1000, open: true, say: "how's my power" }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
-    check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
+    check(asked(one.log).join(', ') === 'Are you on, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
     check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 

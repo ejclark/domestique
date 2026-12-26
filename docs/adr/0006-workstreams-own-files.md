@@ -1,6 +1,6 @@
 # 0006 Parallel workstreams own files; full tests after every rebase
 
-- Status: accepted
+- Status: accepted; the push command is now 0048's
 - Date: 2026-12-19
 
 ## Context

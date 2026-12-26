@@ -15,7 +15,7 @@ body[data-riding="true"]:not([data-effort="open"]) .ride > .effort-bar { display
 .effort-tap[aria-expanded="true"]::before { background: var(--mark-cyan); color: var(--bg); }
 body:not([data-riding="true"]) .effort-tap { display: none; }
 body[data-riding="true"] .ride { position: relative; }
-body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .effort-tap { top: 58px; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .effort-tap { top: 70px; } /* clear of the step's bar */
 body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it changes */
 body[data-lens="data"] .effort-tap { top: -6px; }
 /* Overview draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
@@ -36,7 +36,7 @@ body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-pat
   .coach-me[data-sign="working"]::before { animation: coming 1s ease-in-out infinite; }
 }
 body[data-lens="overview"] .coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -30px; }
-body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .coach-me { top: 58px; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .coach-me { top: 70px; }
 body[data-lens="workout"] .coach-me { right: 158px; }
 body[data-lens="data"] .coach-me { top: -6px; }
 /* these three are full of numbers: the bubble alone, with nothing behind it, so it covers none of them */

@@ -100,7 +100,8 @@ export class Ride {
     this.last = { watts: r.watts ?? null, hr: r.hr ?? null, rpm: r.rpm ?? null, mph: r.mph ?? null };
     const w = Number.isFinite(r.watts) ? r.watts : 0;
     this.reserve.tick(w, 1);
-    this.smooth.add(w, 1);
+    if (Number.isFinite(r.watts)) this.smooth.add(w, 1);
+    else this.smooth.v = null; // silent pedals: the first number back stands as it is, not dragged up from zero
     if (r.rpm > 0) this.turned = true;
     if (w > 0) this.powered = true;
     if (Number.isFinite(r.hr) && r.hr > 0) this.seen = { hr: Math.round(r.hr), at: this.sec };

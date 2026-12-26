@@ -7,7 +7,7 @@ import { uncountRide } from '../ride-keep.js';
 import { KEEP, StrengthStore, mergeLifts } from '../strength/store.js';
 
 /** What the lifting page's list holds of a lift; the rest is the row's own (liftDetail in lift-rows.js). */
-const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'reps', 'upCount', 'lifts', 'changed', 'counted'];
+const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted'];
 
 /** @param {Storage} storage @param {object} row @param {object|null} had what this device had of it @param {object[]} [kept] the sums of the other rides kept here */
 export function rideCame(storage, row, had, kept = []) {

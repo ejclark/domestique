@@ -1,0 +1,582 @@
+(The window is 1512 by 860.)
+0:10  ON SCREEN NOW: Lifting | [All apps] | Today · Easy day · about 31 min | Full body, mostly chest and arms · 13 sets · one lift at a time | [Start Easy day] | [Gym buddy on, but it can't chat No Claude key on this phone. It still runs your sets and keeps your feedback. Add the key on the ride page: Preflight, Coach's voice.] | [This week › Day A next · 0 of 3 done · tap to pick a day] | [Plan settings › 3 days · Build · supersets] | [Pick what to work › Tap a part of the body to pick what to work] | [New to this gear? 30-second look › dials, notches, pegs, clips, bands] | Lift 1 · rest 90 s between sets | [down 2 s 1 Start knees follow toes 2 Bottom 1 Bodyweight squat 3 × 10-15 (aim 13) · bodyweight Tap: how to do it] | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: hit the top of the rep ran… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | Lift 2 · rest 90 s between sets (below the screen) | [down 2 s 1 Start 2 Bottom 2 Dumbbell bench press 3 × 8-12 (aim 10) · 20 lb each… (below the screen) | Lift 3 · rest 90 s between sets (below the screen) | [1 Start row 1 s 2 Top 3 One-arm dumbbell row 2 × 8-12 each side (aim 10) · 15 l… (below the screen) | Lift 4 · rest 90 s between sets (below the screen) | [down 2 s 1 Start 2 Bottom 4 Incline dumbbell press 3 × 8-12 (aim 10) · 15 lb ea… (below the screen) | Lift 5 · rest 90 s between sets (below the screen) | [front view palms forward 1 Start up 1 s 2 Top 5 Dumbbell curl 2 × 10-15 (aim 13… (below the screen) | [Your gear: what the cards call each part] (below the screen) | [I did Easy day without the coach] (below the screen) | How it moves up (below the screen) | Going up: when every set reaches the top of the range at that effort, use the ne… (below the screen) | Otherwise keep the weight and get one more rep. (below the screen) | At the heaviest dumbbell (52.5 lb) or a full bar, it never just stalls: first th… (below the screen) | Hard sets per muscle a week (aim about 10; a row counts half for biceps): quads … (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [Show me: a 1-minute made-up workout, no input] (below the screen) | [Ride coach] (below the screen) | [Sign in By invite] (below the screen) | Build dev (below the screen)
+0:12  PICTURE 01.png: the page as it opens
+0:12  I TAP: Start Easy day
+0:12  ON SCREEN NOW: Mic starting… | [Mic off] | 31 min 13 sets | [Finish] | First lift: set up, then say “ready” | Bodyweight squat | 13 reps × bodyweight | [How to do it] | [Skip this lift] | [I'm ready]
+0:12  IT SAYS: Easy day.
+0:12  ON SCREEN NOW (new): Buddy
+0:12  GONE AGAIN: "Mic starting…" after 0.3 s
+0:13  ON SCREEN NOW (new): Buddy Time to work. You lift, I count, and I keep the clock. First up, squat, bodyweight. Say ready when you're set.
+0:13  GONE AGAIN: "Buddy" after 1 s
+0:13  IT SAYS: Time to work. You lift, I count, and I keep the clock. First up, squat, bodyweight. Say ready when you're set.
+0:15  PICTURE 02.png: after Start
+0:22  ON SCREEN NOW (new): Buddy There's no Claude key on this phone, so I can't chat back. I'll still run the sets and write down what you say.
+0:22  IT SAYS: There's no Claude key on this phone, so I can't chat back. I'll still run the sets and write down what you say.
+0:31  ON SCREEN NOW (new): Mic on: just talk
+0:35  I SAY: ready
+0:35  ON SCREEN NOW (new): Listening to you…
+0:35  GONE AGAIN: "Mic on: just talk" after 4.8 s
+0:36  ON SCREEN NOW (new): Buddy Set 1 of 3, 13 reps. As deep as you can with heels down and back flat. Stop with 2 or 3 left. Say done when you finish. | 31 min left 0 of 13 sets · 0:00 | Go · Set 1 of 3 | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [Done]
+0:36  GONE AGAIN: "Listening to you…" after 0.5 s
+0:36  IT SAYS: Set 1 of 3, 13 reps. As deep as you can with heels down and back flat. Stop with 2 or 3 left. Say done when you finish.
+0:39  PICTURE 03.png: the set, moving, 1 of 4, a second apart
+0:40  PICTURE 04.png: the set, moving, 2 of 4, a second apart
+0:41  PICTURE 05.png: the set, moving, 3 of 4, a second apart
+0:42  PICTURE 06.png: the set, moving, 4 of 4, a second apart
+0:43  I TAP: How to do it
+0:43  ON SCREEN NOW (new): [Close] | Down 2 s, up 1 s. Swipe the pictures left to right; tap 1, 2 or 3 to see it move. | Arms out for balance Toes turned out a little 0 Set up Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance. Start: bodyweight | [down 2 s Big breath, brace Heels down 1 Start Big breath, brace your belly, then sit down between your heels over 2 s, chest up. Tap to play] | [knees follow toes Knees follow your toes Heels down 2 Bottom How deep: as deep as you can with heels down and back flat (aim for thighs level), knees following your toes. Tap to play] | [up 1 s Push the whole foot Stand tall 3 Up Up in 1 s: push through your whole foot and stand tall. Tap to play] (off to the side) | ✕ Heels come up Fix: weight mid-foot; heels lift? go shallower. (off to the side) | In words | Set up Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance. | Down in 2 s Big breath, brace your belly, then sit down between your heels over 2 s, chest up. | How deep as deep as you can with heels down and back flat (aim for thighs level), knees following your toes. | Up in 1 s push through your whole foot and stand tall. (below the screen) | Don't: heels come up Fix: weight mid-foot; heels lift? go shallower. (below the screen) | Standard coaching cues, not results from a study. Drawings are our own. (below the screen) | [Back to the workout]
+0:45  PICTURE 07.png: How to do it, opened
+0:45  NOTE: This page is 1.3 screens tall, its row of cards is 3.7 screens wide, and it holds 263 words.
+1:00  I TAP: Back to the workout
+1:00  ON SCREEN NOW (new): Mic on: just talk “ready” | [Mic off] | 31 min left 0 of 13 sets · 0:24 | [Finish] | Go · Set 1 of 3 | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [How to do it] | [Skip this lift] | [Done]
+1:47  I SAY: done
+1:47  ON SCREEN NOW (new): Listening to you… “ready”
+1:47  ON SCREEN NOW (new): Buddy Set's in the bank. Rest 45. | 31 min left 1 of 13 sets · 1:12 | Rest | 0:45 | Next: Bodyweight squat , set 2 of 3 : 13 reps × bodyweight | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Bodyweight squat: 13 reps × bodyweight | [−] | 13 reps | [+] | [−] | bodyweight | [+] | in the range range 10–15 reps | [Undo Done] | [+30 s] | [Skip rest]
+1:47  IT SAYS: Set's in the bank. Rest 45.
+1:50  ON SCREEN NOW (new): Mic on: just talk “done”
+1:50  GONE AGAIN: "Buddy Set's in the bank. Rest 45." after 2.8 s
+1:55  PICTURE 08.png: the rest
+2:03  ON SCREEN NOW (new): Buddy 30 seconds. Eyes on the weights.
+2:03  IT SAYS: 30 seconds. Eyes on the weights.
+2:05  ON SCREEN NOW (new): Mic on: just talk “done”
+2:05  GONE AGAIN: "Buddy 30 seconds. Eyes on the weights." after 2.8 s
+2:20  I SAY: two left
+2:20  ON SCREEN NOW (new): Listening to you… “done”
+2:20  ON SCREEN NOW (new): The clock waits while we talk.
+2:21  ON SCREEN NOW (new): Buddy 2 left. Got it. | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | [How to do it] | [Skip this lift] | down 2 s 1 Start knees follow toes 2 Bottom | Thanks, logged.
+2:21  IT SAYS: 2 left. Got it.
+2:23  ON SCREEN NOW (new): Mic on: just talk “two left”
+2:23  GONE AGAIN: "Buddy 2 left. Got it." after 2 s, "The clock waits while we talk." after 2.3 s
+2:24  ON SCREEN NOW (new): Get set
+2:25  ON SCREEN NOW (new): Buddy 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall.
+2:25  GONE AGAIN: "Mic on: just talk “two left”" after 2 s
+2:25  IT SAYS: 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall.
+2:26  I SAY: what's next and why
+2:26  ON SCREEN NOW (new): Listening to you… “two left” | Rest | The clock waits while we talk.
+2:26  GONE AGAIN: "Buddy 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall." after 1.3 s, "Get set" after 1.5 s
+2:27  ON SCREEN NOW (new): Listening to you… “what's next and why”
+2:27  GONE AGAIN: "Listening to you… “two left”" after 1.5 s
+2:28  ON SCREEN NOW (new): Buddy 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall.
+2:28  GONE AGAIN: "Listening to you… “what's next and why”" after 0.8 s
+2:28  IT SAYS: 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall.
+2:31  PICTURE 09.png: just after the coach's answer
+2:36  ON SCREEN NOW (new): Buddy Got it.
+2:36  GONE AGAIN: "Buddy 10 seconds. On your marks. Set 2 of 3, 13 reps. Push through your whole foot and stand tall." after 7.5 s
+2:36  IT SAYS: Got it.
+2:37  PICTURE 10.png: six seconds later
+2:37  ON SCREEN NOW (new): Mic on: just talk “what's next and why”
+2:37  GONE AGAIN: "Buddy Got it." after 1.3 s
+2:39  ON SCREEN NOW (new): Get set
+2:39  ON SCREEN NOW (new): Buddy 10 seconds.
+2:39  GONE AGAIN: "Mic on: just talk “what's next and why”" after 2 s
+2:39  IT SAYS: 10 seconds.
+2:40  ON SCREEN NOW (new): Mic on: just talk “what's next and why”
+2:40  GONE AGAIN: "Buddy 10 seconds." after 1.3 s
+2:49  ON SCREEN NOW (new): Go Squat · 13 reps | Go · Set 2 of 3 | Bodyweight squat | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [Done]
+2:49  ON SCREEN NOW (new): Buddy Go! Clean and strong.
+2:49  IT SAYS: Go! Clean and strong.
+2:50  PICTURE 11.png: the set
+2:51  ON SCREEN NOW (new): Mic on: just talk “what's next and why”
+2:51  GONE AGAIN: "Buddy Go! Clean and strong." after 2 s
+2:51  GONE AGAIN: "Go Squat · 13 reps" after 2.5 s
+3:35  I SAY: done
+3:35  ON SCREEN NOW (new): Listening to you… “what's next and why”
+3:36  ON SCREEN NOW (new): Buddy That's one less. Shake it out. Rest 45. | 29 min left 2 of 13 sets · 3:00 | Rest | 0:45 | Next: Bodyweight squat , set 3 of 3 : 13 reps × bodyweight | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Bodyweight squat: 13 reps × bodyweight | [−] | 13 reps | [+] | [−] | bodyweight | [+] | in the range range 10–15 reps | [Undo Done] | [+30 s] | [Skip rest]
+3:36  IT SAYS: That's one less. Shake it out. Rest 45.
+3:39  ON SCREEN NOW (new): Mic on: just talk “done”
+3:39  GONE AGAIN: "Buddy That's one less. Shake it out. Rest 45." after 3.5 s
+3:43  PICTURE 12.png: the rest
+3:51  ON SCREEN NOW (new): Buddy 30 seconds. Don't wander off.
+3:51  IT SAYS: 30 seconds. Don't wander off.
+3:53  ON SCREEN NOW (new): Mic on: just talk “done”
+3:53  GONE AGAIN: "Buddy 30 seconds. Don't wander off." after 2.3 s
+4:08  I SAY: two left
+4:08  ON SCREEN NOW (new): Listening to you… “done”
+4:09  ON SCREEN NOW (new): The clock waits while we talk.
+4:09  ON SCREEN NOW (new): Buddy 2 left. Got it. | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | [How to do it] | [Skip this lift] | down 2 s 1 Start knees follow toes 2 Bottom | Thanks, logged.
+4:09  IT SAYS: 2 left. Got it.
+4:11  ON SCREEN NOW (new): Mic on: just talk “two left”
+4:11  GONE AGAIN: "Buddy 2 left. Got it." after 2 s, "The clock waits while we talk." after 2.3 s
+4:13  ON SCREEN NOW (new): Get set
+4:13  ON SCREEN NOW (new): Buddy 10 seconds. Hands on. Set 3 of 3, 13 reps. As deep as you can with heels down and back flat.
+4:13  GONE AGAIN: "Mic on: just talk “two left”" after 2 s
+4:13  IT SAYS: 10 seconds. Hands on. Set 3 of 3, 13 reps. As deep as you can with heels down and back flat.
+4:21  ON SCREEN NOW (new): Mic on: just talk “two left”
+4:25  ON SCREEN NOW (new): Go Squat · 13 reps | Go · Set 3 of 3 | Bodyweight squat | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [Done]
+4:25  ON SCREEN NOW (new): Buddy Go! Last set. Strong to the end.
+4:25  GONE AGAIN: "Mic on: just talk “two left”" after 4 s
+4:25  IT SAYS: Go! Last set. Strong to the end.
+4:26  PICTURE 13.png: the set
+4:28  GONE AGAIN: "Go Squat · 13 reps" after 2.5 s
+4:28  ON SCREEN NOW (new): Mic on: just talk “two left”
+4:28  GONE AGAIN: "Buddy Go! Last set. Strong to the end." after 3 s
+5:55  ON SCREEN NOW (new): Finished? Tap Done
+6:25  ON SCREEN NOW (new): Buddy I'm still counting. Are you? Say done when that set's finished.
+6:25  IT SAYS: I'm still counting. Are you? Say done when that set's finished.
+6:30  ON SCREEN NOW (new): Mic on: just talk “two left”
+6:30  GONE AGAIN: "Buddy I'm still counting. Are you? Say done when that set's finished." after 4.5 s
+6:56  PICTURE 14.png: still in the set: I finished a while ago and forgot to say so
+6:56  I SAY: done
+6:56  ON SCREEN NOW (new): Listening to you… “two left”
+6:57  ON SCREEN NOW (new): Buddy Good. Now breathe. Rest 90. Bench press next, 8 pounds each hand. | Rest | 1:30 | Next: Dumbbell bench press , warm-up 1 of 1 : 10 reps × 8 lb each hand | New lift: the clock waits for “ready”. | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Bodyweight squat: 13 reps × bodyweight | [−] | 13 reps | [+] | [−] | bodyweight | [+] | in the range range 10–15 reps | [Undo Done] | [+30 s] | [I'm ready]
+6:57  IT SAYS: Good. Now breathe. Rest 90. Bench press next, 8 pounds each hand.
+7:02  ON SCREEN NOW (new): Mic on: just talk “done”
+7:02  GONE AGAIN: "Buddy Good. Now breathe. Rest 90. Bench press next, 8 pounds each hand." after 5 s
+7:04  PICTURE 15.png: the rest
+7:09  ON SCREEN NOW (new): Buddy How was that one? How many left in the tank?
+7:09  GONE AGAIN: "Mic on: just talk “done”" after 7 s
+7:09  IT SAYS: How was that one? How many left in the tank?
+7:13  ON SCREEN NOW (new): Mic on: just talk “done”
+7:13  GONE AGAIN: "Buddy How was that one? How many left in the tank?" after 4.3 s
+7:13  I SAY: two left
+7:13  ON SCREEN NOW (new): Listening to you… “done”
+7:13  GONE AGAIN: "Mic on: just talk “done”" after 0.3 s
+7:14  ON SCREEN NOW (new): Buddy 2 left. Got it. | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | [How to do it] | [Skip this lift] | down 2 s 1 Start 2 Bottom | Thanks, logged.
+7:14  IT SAYS: 2 left. Got it.
+7:16  ON SCREEN NOW (new): Mic on: just talk “two left”
+7:16  GONE AGAIN: "Buddy 2 left. Got it." after 2 s
+7:42  PICTURE 16.png: ready to start
+7:42  I SAY: ready
+7:42  ON SCREEN NOW (new): Listening to you… “two left”
+7:43  ON SCREEN NOW (new): Buddy Go. Warm-up 1 of 1, 10 reps. Dumbbells beside your mid-chest, a light stretch. | Go · Warm-up 1 of 1 | Dumbbell bench press | fixed pair: no dial | Easy: stop well short | [Done]
+7:43  IT SAYS: Go. Warm-up 1 of 1, 10 reps. Dumbbells beside your mid-chest, a light stretch.
+7:45  PICTURE 17.png: the set
+7:49  ON SCREEN NOW (new): Mic on: just talk “ready”
+7:49  GONE AGAIN: "Buddy Go. Warm-up 1 of 1, 10 reps. Dumbbells beside your mid-chest, a light stretch." after 5.8 s
+8:20  I SAY: done
+8:20  ON SCREEN NOW (new): Listening to you… “ready”
+8:21  ON SCREEN NOW (new): Buddy Done and counted. Rest 60. Next one's 20 pounds each hand. | Rest | 1:00 | A short one: that set was light. Set your weights. | Next: Dumbbell bench press , set 1 of 3 : 10 reps × 20 lb each hand | down 2 s 1 Start 2 Bottom | [Undo Done] | [+30 s] | [Skip rest]
+8:21  GONE AGAIN: "Listening to you… “ready”" after 0.5 s
+8:21  IT SAYS: Done and counted. Rest 60. Next one's 20 pounds each hand.
+8:25  ON SCREEN NOW (new): Mic on: just talk “done”
+8:25  GONE AGAIN: "Buddy Done and counted. Rest 60. Next one's 20 pounds each hand." after 4.5 s
+8:28  PICTURE 18.png: the rest
+8:51  ON SCREEN NOW (new): Buddy 30 seconds. Stay with me.
+8:51  IT SAYS: 30 seconds. Stay with me.
+8:53  I SAY: two left
+8:53  ON SCREEN NOW (new): Listening to you… “done”
+8:53  GONE AGAIN: "Buddy 30 seconds. Stay with me." after 2.3 s
+8:54  ON SCREEN NOW (new): Buddy 30 seconds. Stay with me.
+8:54  GONE AGAIN: "Listening to you… “done”" after 0.8 s
+8:54  IT SAYS: 30 seconds. Stay with me.
+8:56  ON SCREEN NOW (new): Buddy 2 left. Got it.
+8:56  GONE AGAIN: "Buddy 30 seconds. Stay with me." after 2.3 s
+8:56  IT SAYS: 2 left. Got it.
+8:58  ON SCREEN NOW (new): Mic on: just talk “two left”
+8:58  GONE AGAIN: "Buddy 2 left. Got it." after 2 s
+9:11  ON SCREEN NOW (new): Get set
+9:11  ON SCREEN NOW (new): Buddy 10 seconds. Get in position. Set 1 of 3, 10 reps. Dumbbells beside your mid-chest, a light stretch. Stop with 2 or 3 left.
+9:11  IT SAYS: 10 seconds. Get in position. Set 1 of 3, 10 reps. Dumbbells beside your mid-chest, a light stretch. Stop with 2 or 3 left.
+9:21  ON SCREEN NOW (new): Mic on: just talk “two left”
+9:24  ON SCREEN NOW (new): Go Bench press · 10 reps | Go · Set 1 of 3 | Dumbbell bench press | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier. | [Done]
+9:25  ON SCREEN NOW (new): Buddy Go! Sharp, start to finish.
+9:25  GONE AGAIN: "Mic on: just talk “two left”" after 4 s
+9:25  IT SAYS: Go! Sharp, start to finish.
+9:27  ON SCREEN NOW (new): Mic on: just talk “two left”
+9:27  GONE AGAIN: "Buddy Go! Sharp, start to finish." after 2.3 s, "Go Bench press · 10 reps" after 2.5 s
+10:00  I SAY: done
+10:01  ON SCREEN NOW (new): Listening to you… “two left”
+10:01  ON SCREEN NOW (new): Buddy Rack it. Breathe. Rest 90. | Rest | 1:30 | Next: Dumbbell bench press , set 2 of 3 : 10 reps × 20 lb each hand | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Dumbbell bench press: 10 reps × 20 lb each hand | [−] | 10 reps | [+] | [−] | 20 lb | [+] | in the range range 8–12 reps | [Undo Done] | [+30 s] | [Skip rest]
+10:01  IT SAYS: Rack it. Breathe. Rest 90.
+10:03  ON SCREEN NOW (new): Mic on: just talk “done”
+10:03  GONE AGAIN: "Buddy Rack it. Breathe. Rest 90." after 2.3 s
+10:08  PICTURE 19.png: the rest
+10:13  ON SCREEN NOW (new): Buddy How'd that feel, and how many more did you have?
+10:13  IT SAYS: How'd that feel, and how many more did you have?
+10:17  ON SCREEN NOW (new): Mic on: just talk “done”
+10:17  GONE AGAIN: "Buddy How'd that feel, and how many more did you have?" after 4.3 s
+10:17  I SAY: two left
+10:18  ON SCREEN NOW (new): Listening to you… “done”
+10:18  GONE AGAIN: "Mic on: just talk “done”" after 0.3 s
+10:18  ON SCREEN NOW (new): Buddy 2 left. Got it. | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | [How to do it] | [Skip this lift] | down 2 s 1 Start 2 Bottom | Bench press, next set | [17.5 lb about 13 reps] | [20 lb about 10 reps] | [22.5 lb about 6 reps]
+10:18  IT SAYS: 2 left. Got it.
+10:20  ON SCREEN NOW (new): Mic on: just talk “two left”
+10:20  GONE AGAIN: "Buddy 2 left. Got it." after 2 s
+11:01  ON SCREEN NOW (new): Buddy 30 seconds. Eyes on the weights.
+11:01  IT SAYS: 30 seconds. Eyes on the weights.
+11:04  ON SCREEN NOW (new): Mic on: just talk “two left”
+11:04  GONE AGAIN: "Buddy 30 seconds. Eyes on the weights." after 2.8 s
+11:21  ON SCREEN NOW (new): Get set
+11:21  ON SCREEN NOW (new): Buddy 10 seconds. On your marks. Set 2 of 3, 10 reps. Press to straight arms over your shoulders.
+11:21  IT SAYS: 10 seconds. On your marks. Set 2 of 3, 10 reps. Press to straight arms over your shoulders.
+11:29  ON SCREEN NOW (new): Mic on: just talk “two left”
+11:29  GONE AGAIN: "Buddy 10 seconds. On your marks. Set 2 of 3, 10 reps. Press to straight arms over your shoulders." after 7.3 s
+11:32  ON SCREEN NOW (new): Go Bench press · 10 reps | Go · Set 2 of 3 | Dumbbell bench press | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [Done]
+11:33  ON SCREEN NOW (new): Buddy Go! Nothing sloppy.
+11:33  GONE AGAIN: "Mic on: just talk “two left”" after 4 s
+11:33  IT SAYS: Go! Nothing sloppy.
+11:34  ON SCREEN NOW (new): Mic on: just talk “two left”
+11:34  GONE AGAIN: "Buddy Go! Nothing sloppy." after 1.5 s
+11:35  GONE AGAIN: "Go Bench press · 10 reps" after 2.5 s
+12:08  I SAY: done
+12:09  ON SCREEN NOW (new): Listening to you… “two left”
+12:09  ON SCREEN NOW (new): Buddy Down. Breathe. Rest 90. | Rest | 1:30 | Next: Dumbbell bench press , set 3 of 3 : 10 reps × 20 lb each hand | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Dumbbell bench press: 10 reps × 20 lb each hand | [−] | 10 reps | [+] | [−] | 20 lb | [+] | in the range range 8–12 reps | [Undo Done] | [+30 s] | [Skip rest]
+12:09  GONE AGAIN: "Listening to you… “two left”" after 0.5 s
+12:09  IT SAYS: Down. Breathe. Rest 90.
+12:11  ON SCREEN NOW (new): Mic on: just talk “done”
+12:11  GONE AGAIN: "Buddy Down. Breathe. Rest 90." after 2 s
+12:16  PICTURE 20.png: the rest
+12:21  ON SCREEN NOW (new): Buddy Talk to me. How many were left?
+12:21  IT SAYS: Talk to me. How many were left?
+12:24  ON SCREEN NOW (new): Mic on: just talk “done”
+12:24  GONE AGAIN: "Buddy Talk to me. How many were left?" after 3 s
+12:24  I SAY: two left
+12:24  ON SCREEN NOW (new): Listening to you… “done”
+12:24  GONE AGAIN: "Mic on: just talk “done”" after 0.3 s
+12:25  ON SCREEN NOW (new): Buddy 2 left. Got it. | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | [How to do it] | [Skip this lift] | down 2 s 1 Start 2 Bottom | Bench press, next set | [17.5 lb about 13 reps] | [20 lb about 10 reps] | [22.5 lb about 6 reps]
+12:25  IT SAYS: 2 left. Got it.
+12:27  ON SCREEN NOW (new): Mic on: just talk “two left”
+12:27  GONE AGAIN: "Buddy 2 left. Got it." after 2 s
+13:09  ON SCREEN NOW (new): Buddy 30 seconds. Don't wander off.
+13:09  IT SAYS: 30 seconds. Don't wander off.
+13:12  ON SCREEN NOW (new): Mic on: just talk “two left”
+13:12  GONE AGAIN: "Buddy 30 seconds. Don't wander off." after 2.3 s
+13:29  ON SCREEN NOW (new): Get set
+13:29  ON SCREEN NOW (new): Buddy 10 seconds. Hands on. Set 3 of 3, 10 reps. Dumbbells beside your mid-chest, a light stretch.
+13:29  IT SAYS: 10 seconds. Hands on. Set 3 of 3, 10 reps. Dumbbells beside your mid-chest, a light stretch.
+13:36  ON SCREEN NOW (new): Mic on: just talk “two left”
+13:36  GONE AGAIN: "Buddy 10 seconds. Hands on. Set 3 of 3, 10 reps. Dumbbells beside your mid-chest, a light stretch." after 6.8 s
+13:40  ON SCREEN NOW (new): Go Bench press · 10 reps | Go · Set 3 of 3 | Dumbbell bench press | Leave in the tank 0 1 2 3 4+ | Stop while you could still do 2 to 3 more good reps | [Done]
+13:40  ON SCREEN NOW (new): Buddy Go! Last set. Make it the best one.
+13:40  GONE AGAIN: "Mic on: just talk “two left”" after 4 s
+13:40  IT SAYS: Go! Last set. Make it the best one.
+13:42  GONE AGAIN: "Go Bench press · 10 reps" after 2.5 s
+13:44  ON SCREEN NOW (new): Mic on: just talk “two left”
+13:44  GONE AGAIN: "Buddy Go! Last set. Make it the best one." after 3.5 s
+14:16  I SAY: done
+14:16  ON SCREEN NOW (new): Listening to you… “two left”
+14:17  ON SCREEN NOW (new): Buddy Set's in the bank. Rest 90. One-arm row next, one dumbbell, 15 pounds. | Rest | 1:30 | Next: One-arm dumbbell row , set 1 of 2 : 10 reps each side × 15 lb dumbbell | New lift: the clock waits for “ready”. | Reps left in the tank? | [0] | [1] | [2] | [3] | [4+] | Most people guess about one rep low. | Logged Dumbbell bench press: 10 reps × 20 lb each hand | [−] | 10 reps | [+] | [−] | 20 lb | [+] | in the range range 8–12 reps | [Undo Done] | [+30 s] | [I'm ready]
+14:17  GONE AGAIN: "Listening to you… “two left”" after 0.5 s
+14:17  IT SAYS: Set's in the bank. Rest 90. One-arm row next, one dumbbell, 15 pounds.
+14:21  PICTURE 21.png: where I stopped
+
+ROOM ON THE SCREEN
+01.png (the page as it opens): 70% of the window is empty.
+  10.5%  button down 2 s 1 Start knees follow toes 2 Bottom 1 Bodyweight squ, letters 16 px
+   4.1%  TODAY · Easy day · about 31 min, letters 34 px
+   3.9%  button Pick what to work › Tap a part of the body to pick what to w, letters 16 px
+   3.4%  button Gym buddy on, but it can't chat No Claude key on this phone., letters 16 px
+   3.3%  button Start Easy day, letters 26 px
+   2.5%  button New to this gear? 30-second look › dials, notches, pegs, cli, letters 16 px
+   1.3%  button This week › Day A next · 0 of 3 done · tap to pick a day, letters 16 px
+   1.3%  button Plan settings › 3 days · Build · supersets, letters 16 px
+   0.9%  Full body, mostly chest and arms · 13 sets · one lift at a t, letters 15 px
+   0.8%  LIFT 1 · REST 90 S BETWEEN SETS, letters 13 px
+     0%  the drawing
+     0%  the drawing
+
+02.png (after Start): 74% of the window is empty.
+  10.3%  the drawing
+   3.7%  button I'm ready, letters 40 px
+   3.5%  13 reps × bodyweight, letters 16 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.9%  Buddy Time to work. You lift, I count, and I keep the clock., letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.7%  FIRST LIFT: SET UP, THEN SAY “READY”, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.5%  bodyweight, letters 26 px
+   0.4%  13, letters 72 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  31 min 13 sets, letters 16 px
+
+03.png (the set, moving, 1 of 4, a second apart): 81% of the window is empty.
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.9%  Buddy Set 1 of 3, 13 reps. As deep as you can with heels dow, letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 1 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  31 min left 0 of 13 sets · 0:03, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  31 min left, letters 24 px
+
+04.png (the set, moving, 2 of 4, a second apart): 81% of the window is empty.
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.9%  Buddy Set 1 of 3, 13 reps. As deep as you can with heels dow, letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 1 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  31 min left 0 of 13 sets · 0:04, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  31 min left, letters 24 px
+
+05.png (the set, moving, 3 of 4, a second apart): 81% of the window is empty.
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.9%  Buddy Set 1 of 3, 13 reps. As deep as you can with heels dow, letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 1 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  31 min left 0 of 13 sets · 0:05, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  31 min left, letters 24 px
+
+06.png (the set, moving, 4 of 4, a second apart): 81% of the window is empty.
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.9%  Buddy Set 1 of 3, 13 reps. As deep as you can with heels dow, letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 1 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  31 min left 0 of 13 sets · 0:06, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  31 min left, letters 24 px
+
+07.png (How to do it, opened): 54% of the window is empty.
+  16.9%  button down 2 s Big breath, brace Heels down 1 Start Big breath, br, letters 17 px
+  16.5%  the drawing
+   8.8%  button knees follow toes Knees follow your toes Heels down 2 Bottom, letters 17 px, CUT OFF at the side
+     2%  button Back to the workout, letters 17 px
+   1.8%  Set up Feet a bit wider than your shoulders, toes turned out, letters 16 px
+   1.8%  Down in 2 s Big breath, brace your belly, then sit down betw, letters 16 px
+   1.1%  How deep as deep as you can with heels down and back flat (a, letters 16 px
+   0.9%  Down 2 s, up 1 s. Swipe the pictures left to right; tap 1, 2, letters 15 px
+   0.7%  IN WORDS, letters 13 px
+   0.4%  Bodyweight squat, letters 22 px
+   0.3%  button Close, letters 17 px
+   0.1%  Set up, letters 16 px
+   0.1%  Down in 2 s, letters 16 px
+   0.1%  How deep, letters 16 px
+
+08.png (the rest): 85% of the window is empty.
+   2.9%  NEXT: Bodyweight squat, set 2 of 3 : 13 reps × bodyweight, letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  the drawing
+   1.1%  button Skip rest, letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Bodyweight squat: 13 reps × bodyweight, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  button 0, letters 28 px
+   0.5%  button 1, letters 28 px
+   0.5%  button 2, letters 28 px
+
+09.png (just after the coach's answer): 80% of the window is empty.
+     3%  the drawing
+     3%  the drawing
+   2.9%  NEXT: Bodyweight squat, set 2 of 3 : 13 reps × bodyweight, letters 16 px
+   1.9%  Buddy 10 seconds. On your marks. Set 2 of 3, 13 reps. Push t, letters 16 px
+   1.1%  button Skip rest, letters 17 px
+   0.9%  The clock waits while we talk., letters 17 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.9%  Thanks, logged., letters 15 px
+   0.8%  1:30 is enough: under a minute costs you a little, past 90 s, letters 14 px
+   0.7%  REST, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Buddy, letters 16 px
+
+10.png (six seconds later): 81% of the window is empty.
+     3%  the drawing
+     3%  the drawing
+   2.9%  NEXT: Bodyweight squat, set 2 of 3 : 13 reps × bodyweight, letters 16 px
+   1.3%  Buddy Got it., letters 16 px
+   1.1%  button Skip rest, letters 17 px
+   0.9%  The clock waits while we talk., letters 17 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.9%  Thanks, logged., letters 15 px
+   0.8%  1:30 is enough: under a minute costs you a little, past 90 s, letters 14 px
+   0.7%  REST, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Buddy, letters 16 px
+
+11.png (the set): 78% of the window is empty.
+   6.8%  Go, letters 300 px
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.3%  Buddy Go! Clean and strong., letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 2 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  30 min left 1 of 13 sets · 2:14, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  30 min left, letters 24 px
+
+12.png (the rest): 85% of the window is empty.
+   2.9%  NEXT: Bodyweight squat, set 3 of 3 : 13 reps × bodyweight, letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  the drawing
+   1.1%  button Skip rest, letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Bodyweight squat: 13 reps × bodyweight, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  button 0, letters 28 px
+   0.5%  button 1, letters 28 px
+   0.5%  button 2, letters 28 px
+
+13.png (the set): 78% of the window is empty.
+   6.8%  Go, letters 300 px
+   5.7%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.3%  Buddy Go! Last set. Strong to the end., letters 16 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 3 OF 3, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  28 min left 2 of 13 sets · 3:50, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  28 min left, letters 24 px
+
+14.png (still in the set: I finished a while ago and forgot to say so): 83% of the window is empty.
+   4.4%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Bodyweight squat, letters 40 px
+   1.3%  Mic on: just talk “two left”, letters 16 px
+   1.1%  Finished? Tap Done, letters 20 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  Stop while you could still do 2 to 3 more good reps, letters 15 px
+   0.7%  GO · SET 3 OF 3, letters 14 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.4%  28 min left 2 of 13 sets · 6:20, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  28 min left, letters 24 px
+
+15.png (the rest): 82% of the window is empty.
+   2.9%  NEXT: Dumbbell bench press, warm-up 1 of 1 : 10 reps × 8 lb , letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  the drawing
+   1.1%  button I'm ready, letters 17 px
+   0.9%  New lift: the clock waits for “ready”., letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Bodyweight squat: 13 reps × bodyweight, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  Dumbbell bench press, letters 22 px
+   0.5%  button 0, letters 28 px
+
+16.png (ready to start): 81% of the window is empty.
+     3%  the drawing
+     3%  the drawing
+   2.9%  NEXT: Dumbbell bench press, warm-up 1 of 1 : 10 reps × 8 lb , letters 16 px
+   1.3%  Mic on: just talk “two left”, letters 16 px
+   1.1%  button I'm ready, letters 17 px
+   0.9%  New lift: the clock waits for “ready”., letters 17 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.9%  Thanks, logged., letters 15 px
+   0.8%  1:30 is enough: under a minute costs you a little, past 90 s, letters 14 px
+   0.7%  REST, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+
+17.png (the set): 80% of the window is empty.
+   6.3%  the drawing
+   3.7%  button Done, letters 40 px
+   2.2%  Dumbbell bench press, letters 40 px
+   1.9%  Buddy Go. Warm-up 1 of 1, 10 reps. Dumbbells beside your mid, letters 16 px
+   1.2%  Easy: stop well short, letters 24 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.7%  GO · WARM-UP 1 OF 1, letters 14 px
+   0.7%  fixed pair: no dial, letters 14 px
+   0.6%  Buddy, letters 16 px
+   0.4%  25 min left 3 of 13 sets · 7:09, letters 16 px
+   0.3%  button Mic off, letters 14 px
+   0.3%  button Finish, letters 15 px
+   0.2%  25 min left, letters 24 px
+
+18.png (the rest): 85% of the window is empty.
+     3%  the drawing
+     3%  the drawing
+   2.9%  NEXT: Dumbbell bench press, set 1 of 3 : 10 reps × 20 lb eac, letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  button Skip rest, letters 17 px
+   0.9%  button How to do it, letters 15 px
+   0.9%  button Skip this lift, letters 15 px
+   0.8%  A short one: that set was light. Set your weights., letters 14 px
+   0.7%  REST, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  Dumbbell bench press, letters 22 px
+   0.4%  25 min left 3 of 13 sets · 7:52, letters 16 px
+
+19.png (the rest): 86% of the window is empty.
+   2.9%  NEXT: Dumbbell bench press, set 2 of 3 : 10 reps × 20 lb eac, letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  the drawing
+   1.1%  button Skip rest, letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Dumbbell bench press: 10 reps × 20 lb each hand, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  Dumbbell bench press, letters 22 px
+   0.5%  button 0, letters 28 px
+   0.5%  button 1, letters 28 px
+
+20.png (the rest): 86% of the window is empty.
+   2.9%  NEXT: Dumbbell bench press, set 3 of 3 : 10 reps × 20 lb eac, letters 16 px
+   1.3%  Mic on: just talk “done”, letters 16 px
+   1.1%  the drawing
+   1.1%  button Skip rest, letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Dumbbell bench press: 10 reps × 20 lb each hand, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Mic on: just talk, letters 16 px
+   0.5%  Dumbbell bench press, letters 22 px
+   0.5%  button 0, letters 28 px
+   0.5%  button 1, letters 28 px
+
+21.png (where I stopped): 81% of the window is empty.
+   2.9%  NEXT: One-arm dumbbell row, set 1 of 2 : 10 reps each side ×, letters 16 px
+   1.9%  Buddy Set's in the bank. Rest 90. One-arm row next, one dumb, letters 16 px
+   1.1%  the drawing
+   1.1%  button I'm ready, letters 17 px
+   0.9%  New lift: the clock waits for “ready”., letters 17 px
+   0.9%  Reps left in the tank?, letters 19 px
+   0.8%  Most people guess about one rep low., letters 13 px
+   0.7%  REST, letters 14 px
+   0.7%  Logged Dumbbell bench press: 10 reps × 20 lb each hand, letters 14 px
+   0.7%  button Undo Done, letters 17 px
+   0.7%  button +30 s, letters 17 px
+   0.6%  Buddy, letters 16 px
+   0.5%  One-arm dumbbell row, letters 22 px
+   0.5%  button 0, letters 28 px

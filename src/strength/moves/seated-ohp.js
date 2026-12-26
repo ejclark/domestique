@@ -47,7 +47,7 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad all the way up (85°), seat one notch up (10°). Shake-test each dial: plates must not move. Then set them by the seat.',
+  setup: 'Back to 85, seat to 10. Shake-test each dial: plates must not move. Then set them by the seat.',
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press to straight arms. Once they pass your forehead, move your head slightly forward between your arms.',
   down: 'lower to chin height or just below, forearms upright. Stop while you could still do 2-3 more good reps.',

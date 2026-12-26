@@ -1,7 +1,7 @@
 /** Deploy stall watch (tools/ci/stall.mjs): an undeployed site change older than the limit fails the watch. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stalled } from '../../tools/ci/stall.mjs';
+import { sitting, stalled } from '../../tools/ci/stall.mjs';
 
 const now = new Date('2026-12-19T21:00:00Z');
 const commit = (sha, at) => ({ sha, commit: { committer: { date: at } } });
@@ -30,4 +30,25 @@ test('a deliberate rollback holds main back without alerting', () => {
 test('an unreadable live site or failed compare never raises a false alarm', () => {
   assert.equal(stalled({ ...base, live: null, cmp: null }).stalled, false);
   assert.equal(stalled({ ...base, cmp: null }).stalled, false);
+});
+
+test('a merged branch counts from its merge, not from its old commits; waiting merges count from the oldest', () => {
+  const c = (sha, at, ...parents) => ({ ...commit(sha, at), parents: parents.map((p) => ({ sha: p })) });
+  const files = [{ filename: 'src/app.js' }];
+  const old = [c('branch1', '2026-12-18T09:00:00Z', 'abc1234'), c('branch2', '2026-12-18T10:00:00Z', 'branch1')];
+  const merge = c('merge01', '2026-12-19T20:59:00Z', 'abc1234', 'branch2');
+  const fresh = stalled({ ...base, cmp: { status: 'ahead', files, commits: [...old, merge] } });
+  assert.equal(fresh.stalled, false);
+  assert.equal(fresh.minutes, 1);
+  const waiting = c('merge00', '2026-12-19T20:20:00Z', 'abc1234', 'branch2');
+  const late = stalled({ ...base, cmp: { status: 'ahead', files, commits: [...old, waiting, c('merge02', '2026-12-19T20:59:00Z', 'merge00', 'other')] } });
+  assert.equal(late.stalled, true);
+  assert.equal(late.minutes, 40);
+});
+
+test('a ready pull request that has sat past the limit is named; drafts, fresh ones and strangers\' are not', () => {
+  const pr = (number, over = {}) => ({ number, draft: false, updated_at: '2026-12-19T20:15:00Z', head: { repo: { full_name: 'o/r' } }, base: { repo: { full_name: 'o/r' } }, ...over });
+  const prs = [pr(1), pr(2, { draft: true }), pr(3, { updated_at: '2026-12-19T20:45:00Z' }), pr(4, { head: { repo: { full_name: 'x/r' } } }), pr(5, { head: { repo: null } })];
+  assert.deepEqual(sitting(prs, now, 30), [{ number: 1, minutes: 45 }]);
+  assert.deepEqual(sitting(null, now, 30), [], 'a list that could not be read raises no alarm');
 });

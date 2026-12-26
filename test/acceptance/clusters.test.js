@@ -155,8 +155,13 @@ test('Q: How much longer, and what comes next? The step row says both, with the 
   assert.match(svg, /Interval 1 of 5/);
   assert.match(svg, /class="st-fill"[^>]*width:186px/, 'half done, half filled');
   const next = { name: 'rest', ms: 180000, target: 'under 110 W' };
-  assert.doesNotMatch(stepSvg({ leftMs: 21000, ms: 180000, name: 'Interval 1 of 5', next }), /under 110/);
-  assert.match(stepSvg({ leftMs: 20000, ms: 180000, name: 'Interval 1 of 5', next }), /then under 110 W/, 'the change finds you ready');
+  assert.match(stepSvg({ leftMs: 21000, ms: 180000, name: 'Interval 1 of 5', next }), /data-soon="false"/);
+  assert.match(stepSvg({ leftMs: 20000, ms: 180000, name: 'Interval 1 of 5', next }), /data-soon="true"/, 'the change finds you ready');
+  // the watts to hold now, and the watts to come (critics, ADR 0094)
+  const both = stepSvg({ leftMs: 21000, ms: 600000, name: 'Warm-up', target: '112–150 W', next: { name: 'interval 1', kind: 'work', ms: 180000, target: '212–240 W' } });
+  assert.match(both, /Warm-up<tspan[^>]*>112–150 W</);
+  assert.match(both, />Next: 212–240 W, 3 min</);
+  assert.match(stepSvg({ leftMs: 21000, ms: 180000, name: 'x', next: { ...next, kind: 'rest' } }), />Next: rest 3 min</);
   assert.match(stepSvg({ leftMs: 4000, ms: 600000, name: 'Cool-down', next: null }), /Next: finish/);
   assert.match(stepSvg({ leftMs: 3600000, ms: 3600000, name: 'Endurance', next: null }), />1:00:00</);
 });

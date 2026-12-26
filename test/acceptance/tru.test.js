@@ -74,7 +74,7 @@ test('ho-08: a lost strap drops its stale warning and gives a power fallback, el
   const items = watchItems({ live, snap: { driftPct: 6.9 }, mode: 'hr', zone: null, phase: 'rolling', lost: ['hr'], anchors, fallback: steady });
   assert.deepEqual(items.map((i) => i.key), ['lost-hr']);
   assert.equal(items[0].text, 'No heart rate signal: ride by power, about 128 W');
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, 'Keep riding, heart rate signal lost. Ride by power now: about 128 watts.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, 'Keep riding, heart rate lost. Go by power: about 128 watts.');
   assert.equal(lostDoLine(steady), 'By power: about 128 W');
   // in a workout: the step's own power target
   const work = fallbackTarget({ mode: 'hr', kind: 'hr', step: vo2Work(), ftp: 200, powerOk: true, recentW: 150 });
@@ -100,16 +100,16 @@ test('ho-08: the power fallback is the average of the minute before the strap we
 });
 
 // H3 "Coached by heart rate: what do the step lines tell me?"
-test('H3: heart-rate step lines give effort by feel, a lag window for rests, and a report at the end', () => {
+test('H3: heart-rate step lines give effort by feel, rests with no number, and a report at the end', () => {
   const work = vo2Work();
-  assert.equal(goLine(work, 'hr', 162, 181), 'Go. Feel 6 to 7 of 10, heart rate up to 181 beats.');
+  assert.equal(goLine(work, 'hr', 162, 181), 'Go. Feel 6 to 7 of 10. Stay under 181 beats.');
   assert.equal(goLine(work, 'power', 212, 240), 'Go. 212 to 240 watts.');
-  assert.equal(restLine('hr', 137), 'Rest. Spin easy; heart rate drops under 137 within 2 minutes.');
+  assert.equal(restLine('hr', 137), 'Rest. Spin easy.');
   assert.equal(restLine('power', 110), 'Rest. Ease under 110 watts.');
-  assert.equal(headsUpRange(work, 'hr', 162, 181), 'then build to feel 6 to 7 of 10');
-  assert.equal(headsUpRange({ kind: 'rest' }, 'hr', 105, 137), 'then spin easy');
-  assert.equal(headsUpRange({ kind: 'rest' }, 'power', 80, 110), 'then ease under 110 watts');
-  assert.equal(headsUpRange(work, 'power', 212, 240), 'then build to 212 to 240 watts');
+  assert.equal(headsUpRange(work, 'hr', 162, 181), 'Then 6 to 7 out of 10, for 3 minutes.');
+  assert.equal(headsUpRange({ kind: 'rest' }, 'hr', 105, 137), '');
+  assert.equal(headsUpRange({ kind: 'rest' }, 'power', 80, 110), '');
+  assert.equal(headsUpRange(work, 'power', 212, 240), 'Then 212 to 240 watts, for 3 minutes.');
   // the close reports, never praises
   assert.equal(doneLine({ mode: 'power', checks: [{ watts: 238, band: [212, 240] }, { watts: 212, band: [212, 240] }, { watts: 187, band: [212, 240] }], reps: 5 }), 'Workout done: 2 of 3 intervals on target, of 5 planned. Ride easy as long as you like.');
   assert.equal(doneLine({ mode: 'hr', checks: [1, 2, 3, 4, 5].map(() => ({ watts: 200, band: [212, 240] })), reps: 5 }), 'Workout done: all 5 intervals ridden. Ride easy as long as you like.');

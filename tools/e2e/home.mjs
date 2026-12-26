@@ -99,6 +99,19 @@ export const homeScenario = {
       check(h.db.prepare('SELECT count(*) AS n FROM rows WHERE length(body) > 0').get().n === 2, 'called copied, and not there');
       check((await p.evaluate(RIDES)).length === 2, 'a ride went missing here');
 
+      // told that all is copied, and then a ride that can't go: the two are never on the screen together (F-96)
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`document.querySelector('[data-do="auto"]:not(:checked)') && /Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'copying switched off');
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`${SAID} === 'Everything is copied.'`, 'on again, and all copied');
+      h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] }))`);
+      await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
+      check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
+      await shot(p, 'one-only-here');
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
+      h.db.exec('DROP TRIGGER full');
+
       // feedback goes by itself for someone signed in: no GitHub page opens
       await p.go(`${base}ride.html#feedback`);
       await p.waitFor(`document.getElementById('send-go')?.offsetParent && !document.getElementById('send-auto-row').hidden`, 'the feedback page, with Send as I ride');

@@ -82,10 +82,11 @@ test('Q: How long is left and what comes next, at any step? A free ride shows ne
   const plan = new Plan(PLANS.vo2.steps);
   plan.tick(600000, true);
   plan.tick(90000, true);
-  assert.deepEqual(stepFacts(plan), { leftMs: 90000, ms: 180000, name: 'Interval 1 of 5', next: { name: 'rest', ms: 180000 } });
+  assert.deepEqual(stepFacts(plan), { leftMs: 90000, ms: 180000, name: 'Interval 1 of 5', next: { name: 'rest', kind: 'rest', ms: 180000 } });
   plan.tick(90000, true);
-  assert.deepEqual(stepFacts(plan).next, { name: 'interval 2', ms: 180000 });
+  assert.deepEqual(stepFacts(plan).next, { name: 'interval 2', kind: 'work', ms: 180000 });
   assert.equal(stepFacts(plan, 'power', 200).next.target, '212\u2013240 W');
+  assert.equal(stepFacts(plan, 'power', 200).target, 'under 110 W', 'and what to hold now');
   assert.equal(stepFacts(null), null);
 });
 

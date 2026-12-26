@@ -32,7 +32,7 @@ test('Q: Does it remind me to start the watch, first thing and in one line? Only
   const b = new Buddy({ ...g.b, preflight: 'Start Strength on your watch.', voice: { say: (t) => said.push(t), cut() {}, active: () => false } });
   b.intro();
   b.tick();
-  assert.match(said[0], /^Start Strength on your watch\. Time to work.*Say ready when you're set\.$/);
+  assert.match(said[0], /^Start Strength on your watch\. First up.*Say ready\.$/);
 });
 
 test('Q: Can it read what my watch wrote? Sets, start, length and reps; rests and missing counts too', async () => {

@@ -50,6 +50,10 @@ export const STRENGTH_SOURCES = {
     url: 'https://www.unm.edu/~rrobergs/478PredictionAccuracy.pdf',
     note: 'Mayhew et al. 2008, equations that turn reps into a one-rep max on the bench press, Brzycki\'s among them (weight / (1.0278 - 0.0278 x reps)): useful estimates, better under 10 reps and too high with many. Tested on young women on one lift, so on yours it is a starting point.',
   },
+  'tape-error': {
+    url: 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0007114599001348',
+    note: 'Ulijaszek and Kerr 1999, a review of body measuring errors: the same person measuring an upper arm twice is off by about 0.26 cm on average (16 studies, 0.1 to 0.6). A change under about 2.8 times that, 0.3 inches, can be the tape. It gives no figure for the chest.',
+  },
   'dumbbell-steps': {
     url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
     note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values).',
@@ -77,6 +81,7 @@ export const STRENGTH_CUES = {
   'maxed-load': 'time-efficient',
   'reps-at-weight': 'reps-at-weight',
   'weekly-sets': 'acsm-2026',
+  'tape-change': 'tape-error',
   'indirect-half': 'dose-response',
   frequency: 'dose-response',
   'add-set': 'dose-response',

@@ -1,0 +1,120 @@
+/* The lifting page's start screen (strength.html #pick): what today is and Start, every lift of the day beside it, and four rows for
+   the rest. On a laptop, and the TV it is cast to, that is one screen with nothing to scroll; upright on a phone it is one column in
+   the same order. Colours and shared parts: strength.css. Sizes inside the wide part are the drawing's (864 by 491, strength-wide.css). */
+
+/* ---------- today ---------- */
+.st-lift h1.st-today { display: flex; flex-wrap: wrap; align-items: baseline; margin: 2px 0 8px; }
+.st-today .st-part { flex: 0 0 100%; font: 700 clamp(48px, 13.6vw, 64px)/1 var(--font-num); letter-spacing: -0.04em; }
+.st-today .st-part:first-child { font: 700 13px/1.6 var(--font-text); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.st-today .st-part:nth-child(5) { display: none; } /* its minutes stand in the line that says when it would be over */
+#pick:not([data-rest=""]) :is(.st-get, .st-done-by) { display: none; }
+#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ' ✓'; color: var(--ok); }
+.st-now > p:empty { display: none; }
+.st-did { margin: 0 0 6px; color: var(--ok); font: 700 18px/1.3 var(--font-text); }
+#pick[data-rest=""] .st-did { margin-top: 6px; color: var(--text); } /* only part of a workout: said, not ticked off */
+.st-next-up { margin: 0 0 2px; color: var(--strong); font: 700 20px/1.3 var(--font-num); text-wrap: balance; }
+.st-meta-line { margin: 0 0 8px; color: var(--text); font: 600 16px/1.35 var(--font-text); }
+.st-done-by { margin: 0 0 4px; color: var(--strong); font: 700 18px/1.3 var(--font-num); }
+.st-get { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
+/* Nothing left to do today: Start would begin the next one early, so it steps back */
+.st-lift button.st-primary.st-early { min-height: 56px; font-size: 20px; background: transparent; color: var(--strong); border: 2px solid var(--rule); }
+
+/* Two ways to look round first */
+.st-looks:has(> [hidden] ~ [hidden]) { display: none; }
+
+/* ---------- every lift of the day, a tile each: the lifter, the name, sets and reps, the weight ---------- */
+.st-today-lifts { margin-top: 18px; }
+.st-how-line { margin: 0 0 8px; color: var(--muted); font: 600 15px/1.4 var(--font-text); }
+.st-how-line b { color: var(--strong); font: 700 18px/1.3 var(--font-text); display: block; }
+.st-plan { list-style: none; padding: 0; margin: 0; }
+.st-plan > li { display: grid; border-top: 1px solid var(--rule); }
+.st-lift .st-lift-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 128px; padding: 8px 0; text-align: left; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; }
+.st-tile-pic { position: relative; align-self: stretch; }
+.st-tile-pic :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-still { object-fit: cover; border-radius: 10px; } /* the 3D lifter standing still (stills.js), in his own dark room */
+.st-tile-pic svg > rect:first-child { fill: none; stroke: none; }
+.st-tile-pic.st-ph { display: grid; place-items: center; color: var(--muted); font: 700 14px var(--font-text); text-align: center; }
+.st-tile-words { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.st-tile-name { color: var(--strong); font: 700 18px/1.15 var(--font-num); }
+.st-tile-name b { font: inherit; }
+.st-ptag { margin-right: 7px; color: var(--mark-cyan); }
+.st-tile-dose { white-space: nowrap; }
+.st-tile-dose b { color: var(--strong); font: 700 26px/1.1 var(--font-num); letter-spacing: -0.02em; }
+.st-tile-dose span { margin-left: 7px; color: var(--text); font: 600 15px var(--font-text); }
+.st-tile-load { --tall: 26px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+.st-tile-load svg { overflow: visible; }
+.st-lift-card .st-note { margin: 0; color: var(--warn); font: 600 14px/1.25 var(--font-text); }
+.st-lift-card .st-note.st-went-up { color: var(--ok); }
+
+/* ---------- the rest: four rows, then what is read once ---------- */
+.st-rows { margin-top: 10px; border-top: 1px solid var(--rule); }
+.st-lift .st-rows > button.st-bm-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; min-height: 58px; padding-block: 6px; }
+.st-rows .st-bm-row-fig { width: 24px; height: 48px; }
+.st-rows .st-bm-row .st-bm-row-words b { font-size: 16px; }
+.st-below { margin-top: 26px; }
+.st-below-go { display: grid; gap: 10px; margin: 16px 0; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift main:has(> #pick:not([hidden])) { max-width: none; padding: 8px max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left)); }
+  .st-lift #pick:not([hidden], [data-open="true"]) { display: grid; grid-template-columns: minmax(0, 296px) minmax(0, 1fr); column-gap: 30px; --row: 62px;
+    grid-template-rows: 42px minmax(min(calc(100 * var(--dvh) - 55px - var(--row)), 400px), auto) auto; }
+  .st-lift #pick > * { grid-column: 1 / -1; min-width: 0; }
+  .st-lift #pick > .fr-bar { grid-area: 1 / 1; margin: 0; }
+  .st-lift #pick > .fr-bar .fr-name { padding-left: 0; }
+  .st-lift #pick > .fr-bar a { padding-right: 0; }
+  .st-lift #pick > .st-now { grid-area: 2 / 1; display: flex; flex-direction: column; }
+  .st-lift #pick > .st-today-lifts { grid-area: 1 / 2 / 3 / 3; margin: 4px 0 0; display: flex; flex-direction: column; }
+  .st-today .st-part { font-size: 50px; }
+  .st-today .st-part:first-child { font-size: 12.5px; }
+  .st-meta-line, .st-get { font-size: 14px; }
+  .st-done-by { font-size: 15px; }
+  .st-did { font-size: 16px; }
+  .st-lift .st-now > .st-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.3; }
+  .st-next-up { font-size: 18px; }
+  .st-lift .st-now button.st-huge { flex: none; min-height: 62px; margin: 12px 0 8px; }
+  .st-lift .st-now button.st-huge.st-early { min-height: 48px; font-size: 18px; }
+  .st-lift .st-now button.st-row-btn { flex: none; min-height: 46px; padding-block: 5px; font-size: 14.5px; }
+  .st-looks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 12px; }
+  .st-lift .st-looks button.st-row-btn { font-size: 13.5px; line-height: 1.25; }
+  .st-looks .st-row-btn span { display: none; }
+  /* The week's note, small enough to stand whole under Start */
+  .st-now > .st-week-note { margin: 2px 0 6px; padding: 2px 0 2px 10px; }
+  .st-now .st-week-note b { font-size: 14.5px; }
+  .st-now .st-week-note p { margin: 1px 0 0; font-size: 13px; line-height: 1.3; }
+  .st-now .st-note-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+  .st-now .st-note-options > * { grid-column: span 3; }
+  .st-now .st-note-options:has(> :nth-child(5)) > * { grid-column: span 2; }
+  .st-lift .st-now .st-note-options button { min-height: 38px; padding: 3px 2px; border-radius: 10px; font-size: 12.5px; line-height: 1.15; }
+  .st-now > .st-strip { margin: auto 0 0; padding: 8px 0; gap: 3px; }
+  .st-now .st-day { padding: 5px 0; font-size: 11.5px; border-radius: 8px; }
+  .st-now .st-day b { font-size: 11px; letter-spacing: -0.02em; white-space: nowrap; }
+
+  .st-how-line { margin: 0 0 6px; font-size: 13px; }
+  .st-how-line b { font-size: 16px; }
+  .st-lift .st-today-lifts > .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; grid-auto-rows: auto; align-content: stretch; min-height: 368px; }
+  .st-plan > li:has(> .st-lift-card ~ .st-lift-card) { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 80px; padding: var(--pad, 4px) 0; }
+  .st-tile-words { gap: calc(var(--pad, 3px) - 1px); }
+  .st-tile-name { font-size: var(--name, 14.5px); }
+  .st-tile-dose b { font-size: var(--dose, 23px); }
+  .st-tile-dose span { margin-left: 5px; font-size: 12.5px; }
+  .st-tile-load { --tall: var(--pic, 24px); font-size: 14px; line-height: 1.15; }
+  .st-lift-card .st-note { font-size: 12.5px; line-height: 1.15; }
+  /* Four pairs still stand on one screen */
+  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 13.5px; --dose: 20px; --pic: 22px; }
+
+  /* Side by side, three or four of them (progress.css may leave one out), a line between */
+  .st-rows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; overflow: hidden; }
+  .st-lift .st-rows > .st-row-btn { min-height: var(--row); margin-left: -1px; padding: 5px 12px; border-bottom: 0; border-left: 1px solid var(--rule); font-size: 15px; }
+  .st-row-btn span { font-size: 12.5px; }
+  .st-rows .st-row-btn b { white-space: nowrap; }
+  .st-rows > .st-row-btn > span:last-child:not(.st-bm-row-words), .st-rows .st-bm-row-words > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .st-below-go { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* A phone on its side: the same places, and the lifts take the room they need */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-lift #pick:not([hidden], [data-open="true"]) { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); column-gap: 22px; }
+  .st-lift .st-today-lifts > .st-plan { min-height: 0; column-gap: 12px; }
+  .st-lift .st-lift-card { grid-template-columns: 76px minmax(0, 1fr); }
+  .st-done-by { font-size: 14px; }
+}
