@@ -31,7 +31,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
+- Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
@@ -731,3 +731,8 @@ check that the walk can show what changed; if it can't, photograph the running a
 All 48 lifts met every measured rule (joints, balance, contact, no weight through anything) and waited, unseen, while the app showed the flat figure for 43.
 Fresh readers who weren't told the lift named 12 in two minutes: open hands, an EZ bar inside the thighs (the ruler checks dumbbells only), a shoulder that caves
 in overhead, a camera that hid the back foot or the band. Rule: a drawn thing that passes its numbers goes to a fresh reader the same day; the numbers say it isn't broken, not that it reads.
+
+## 174. A test that read our own history broke the day the history changed (Dec 25, the first merged pull request)
+The close-out test ran on "the newest commit that touches push.mjs". The first change to come in by pull request made that a merge of a whole release,
+which close-out rightly held, so the test failed in every full clone and the push tool stopped every job. GitHub was green: with one commit checked out
+the test skipped itself. Rule: a test builds the history it needs (two commits in a temp folder, `GIT_DIR` pointed at it), and a skip on GitHub means nobody is checking.
