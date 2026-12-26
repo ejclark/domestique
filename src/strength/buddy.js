@@ -20,6 +20,7 @@ import { danger, mayBeDanger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
 import { STOP, wholeLine, yesNo } from './plain-talk.js';
+import { PRIVATE_LINE, isPrivate } from './private.js';
 import { speechMs } from '../director.js';
 import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
@@ -575,12 +576,13 @@ export class Buddy {
     let hint = null; // what the line says, where the room had to be weighed
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let theirs = null; // pain or a stuck weight, and they said it was them
+    let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.js)
     if (this.room) {
       const said = this.forCoach(mine, t);
       if (!said) return this.log.add('heard', { act: 'not for the coach' }); // someone else's talk: not even kept
       if (said.act === 'name') return keep('name');
       if (said.act) return this.log.add('heard', { act: said.act }); // asked whose it was: the words are kept only once they say it was theirs
-      ({ text: mine, cmd: hint, risk: theirs = null, unsure = false } = said);
+      ({ text: mine, cmd: hint, risk: theirs = null, unsure = false, named = false } = said);
       if (hint?.type === 'answer') {
         keep('answer');
         return this.deliver(mine, hint.answer, hint.notes);
@@ -653,12 +655,16 @@ export class Buddy {
       keep('feedback');
       return this.startFeedback(mine, true);
     }
+    if (!named && isPrivate(mine)) { // nor kept: the record leaves with a tap
+      if (!this.room) this.reply(PRIVATE_LINE);
+      return this.log.add('heard', { act: 'private' });
+    }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine))) {
       this.aside = [...this.aside, mine].slice(-6);
       return keep('aside');
     }
     keep('talk');
-    this.add(mine, unsure);
+    this.add(mine, unsure, named);
   }
 
   /** Is this line for the coach, going by what has come in of it? Always, where nobody else is heard. */
@@ -727,8 +733,9 @@ export class Buddy {
   }
 
   /** More of what they're saying. */
-  add(text, unsure = false) {
+  add(text, unsure = false, named = false) {
     this.turn ??= { kind: 'talk', texts: [], notes: [], unsure };
+    if (!named) this.turn.loose = [...(this.turn.loose ?? []), text]; // said without its name
     this.turn.unsure &&= unsure;
     this.turn.texts.push(text);
     this.wordsAt = this.now();
@@ -758,7 +765,8 @@ export class Buddy {
     const turn = this.turn;
     this.turn = null;
     this.wordsAt = -Infinity;
-    const said = turn.texts.join(' ');
+    let { texts } = turn;
+    let said = texts.join(' ');
     if (turn.kind === 'feedback') {
       const text = [turn.before, said].filter(Boolean).join(' ');
       const id = this.log.feedback(text, { where: turn.where, id: turn.id ?? null });
@@ -768,27 +776,34 @@ export class Buddy {
       if (this.rest) this.rest.askAt = null;
       return void this.reply(turn.before ? 'Added.' : bare ? 'Go ahead.' : 'Got it.');
     }
+    if (turn.loose && isPrivate(turn.loose.join(' '))) { // a number said in two breaths
+      this.log.add('heard', { act: 'private' });
+      texts = texts.filter((x) => !turn.loose.includes(x));
+      said = texts.join(' ');
+      if (!said) return;
+    }
     if (this.kept?.said === said) return void this.deliver(said, this.kept.reply, turn.notes);
-    this.talk(said, turn.notes, turn.unsure);
+    this.talk(said, turn.notes, turn.unsure, { ...turn, texts });
   }
 
   /** Answer talk: Claude when there is a key, a few words when there isn't. */
-  talk(said, notes = [], unsure = false) {
+  talk(said, notes = [], unsure = false, parts = {}) {
     this.kept = null;
     if (this.rest) this.rest.askAt = null;
     const key = this.getKey();
-    if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes, unsure);
+    if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes, unsure, parts);
     if (key && !this.hush) this.once('ceiling', "That's my limit on chat for today. I'll still run the sets.");
     else if (!notes.length && !this.hush) this.reply(this.unchanged(said) ?? 'Got it.');
   }
 
-  async claude(key, said, notes, unsure = false) {
+  async claude(key, said, notes, unsure = false, { texts = [said], loose = [] } = {}) {
     const token = {};
     this.token = token;
     this.asking = { said, at: this.now() };
     this.spend.calls += 1;
     const row = this.lastWork();
-    const now = situation({ name: this.name, view: this.session.view(this.now()), log: this.session.log, kit: this.kit, weight: weightLine(this.session, row, this.kit, this.raised), state: this.stateLine(), aside: this.aside, notes });
+    const aside = this.aside.filter((x) => !isPrivate(x));
+    const now = situation({ name: this.name, view: this.session.view(this.now()), log: this.session.log, kit: this.kit, weight: weightLine(this.session, row, this.kit, this.raised), state: this.stateLine(), aside, notes });
     this.log.add('ask', { text: said, notes: notes.join('; ') });
     const from = this.now();
     const lifting = this.session.phase === 'set';
@@ -804,7 +819,7 @@ export class Buddy {
     if (this.talking() && this.turn?.kind !== 'feedback') {
       // they went on: hold this reply, and answer the whole thought once
       this.kept = { said, reply: { reply, error, why, unsure } };
-      this.turn = { unsure: unsure && (this.turn?.unsure ?? true), kind: 'talk', texts: [said, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
+      this.turn = { loose: [...loose, ...(this.turn?.loose ?? [])], unsure: unsure && (this.turn?.unsure ?? true), kind: 'talk', texts: [...texts, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
       return;
     }
     this.deliver(said, { reply, error, why, unsure }, notes, !lifting && this.session.phase === 'set');
@@ -842,7 +857,9 @@ export class Buddy {
     if (words && !late) this.reply(words);
   }
 
+  /** What goes along with the next question. A line with a number or a code in it goes once at most, with "coach" before it. */
   remember(said, reply) {
+    if (isPrivate(said)) return;
     this.history = [...this.history, { said, reply }].slice(-KEEP);
   }
 

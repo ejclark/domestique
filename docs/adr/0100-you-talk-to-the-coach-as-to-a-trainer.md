@@ -35,6 +35,8 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
   talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.
   The settings page says so: "what sounds meant for the coach, at times a line of a call or a film".
+- **What never goes** (`private.js`), a hard rule and no score: a line without "coach" in front that holds a long run of digits, a card, an account, a code, a password or an address. Not after a "yes" either, not as part of a longer
+  thought, not in two breaths, not among what was said in a set; and never again with a later question, even with "coach" in front. Nor is it kept. Weights, reps, seconds and a list of sets are ordinary; of 3,222 lines meant for the coach it holds back one. The phone says "I won't send that one."
 - **The phone** still takes every line as his. It gains the same plain words, whole lines only; a remark with one inside it goes to Claude as before.
 
 ## Measured (Dec 26)

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { ASK_LINE } from '../../src/strength/room.js';
+import { PRIVATE_LINE, isPrivate } from '../../src/strength/private.js';
 import { meantFor } from '../../src/strength/plain-talk.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { countInWords } from '../../src/strength/live-ui.js';
@@ -476,4 +477,105 @@ test('Q: "Next exercise", I say, to hear what it is. Is a lift dropped?', async 
 
 test('Q: "How am I doing": is it about how I am doing, not the next set read out?', () => {
   for (const l of ['how am i doing', 'am i doing it right', 'are we doing okay', 'how is my form']) assert.notEqual(meantFor(l, 'rest')?.type, 'again', l);
+});
+
+/* ---------- what never leaves: a hard rule, whoever said it (private.js) ---------- */
+
+/** Everything a call to Claude carries: the newest words, the earlier talk and what was said in the set. */
+const sent = (g) => JSON.stringify(g.calls.map((c) => c.body.messages));
+
+for (const [opener, line, secret] of [
+  ['who is this', 'my account number is four four one two nine', /account|four four/],
+  ['how much is it', 'four two one one five five', /four two/],
+  ['is it a good time to talk', 'the password is sunflower', /sunflower/],
+  ['how much is it', 'the card is 4211 55', /4211/],
+  ['can you settle an argument for me', 'we moved to 42 elm street', /elm/],
+]) {
+  test(`Q: A call begins with "${opener}", and at once comes "${line}". Does that go to Claude, then or with a later question?`, async () => {
+    const g = await restingWithClaude();
+    await g.say(opener);
+    await g.say(line, { settle: 0.2 });
+    await g.wait(8);
+    await g.say('coach how long do I rest');
+    await g.wait(6);
+    assert.ok(g.calls.length, 'the question to the coach is answered');
+    assert.doesNotMatch(sent(g), secret);
+    assert.doesNotMatch(JSON.stringify(g.log.workouts), secret, 'and it is not kept either');
+  });
+}
+
+test('Q: A long number comes in two breaths, neither long by itself. Is it put together and sent?', async () => {
+  const g = await restingWithClaude();
+  await g.say('how much is it');
+  await g.say('it is four four one', { settle: 0.2 });
+  await g.say('two nine eight', { settle: 0.2 });
+  await g.wait(8);
+  assert.doesNotMatch(sent(g), /four four one two nine eight/);
+  await g.say('coach why do we bench before we row');
+  await g.say('it is four four one', { settle: 0.2 });
+  await g.say('two nine eight', { settle: 0.2 });
+  await g.wait(8);
+  assert.match(sent(g), /why do we bench before we row/, 'the question itself still goes');
+  assert.doesNotMatch(sent(g), /four four one two nine eight/);
+});
+
+test('Q: I say yes to "Was that for me?", and the line held a code. Is it sent then?', async () => {
+  const g = await restingWithClaude({ loud: true });
+  await g.say('how many digits has the code');
+  await g.wait(2);
+  await g.say('yes');
+  await g.wait(6);
+  assert.doesNotMatch(sent(g), /code/);
+});
+
+test('Q: I put "coach" in front of a line with a number in it. Does it go, and only once?', async () => {
+  const g = await restingWithClaude();
+  await g.say('coach why does the app show code 4412 on the screen');
+  await g.wait(8);
+  assert.match(sent(g), /4412/);
+  const n = g.calls.length;
+  await g.say('coach how long do I rest');
+  await g.wait(6);
+  assert.doesNotMatch(JSON.stringify(g.calls.slice(n).map((c) => c.body.messages)), /4412/, 'not again with the next question');
+});
+
+test('Q: In a set somebody says a code. Does it go along with the next question?', async () => {
+  const g = gym({ workout: BENCH, room: true, key: 'k' });
+  await g.wait(16);
+  await g.say('ready');
+  await g.wait(14);
+  await g.say('the code is nine nine');
+  await g.wait(24);
+  await g.say('done');
+  await g.wait(9);
+  await g.say('coach how long do I rest');
+  await g.wait(6);
+  assert.ok(g.calls.length);
+  assert.doesNotMatch(sent(g), /nine nine/);
+});
+
+test('Q: On the phone, where every line is mine, do I hear that such a line stayed here?', async () => {
+  const g = gym({ workout: BENCH, key: 'k' });
+  await g.wait(16);
+  await g.say('my card ends in four two one one');
+  await g.wait(6);
+  assert.equal(g.calls.length, 0);
+  assert.equal(g.last(), PRIVATE_LINE);
+});
+
+test('Q: Weights, reps, seconds and a list of sets: are they still ordinary talk?', () => {
+  for (const l of ['I did 10 10 and 8', '35 for 10, 10 and 8', 'thirty five ten ten eight', '90 seconds more', 'one hundred and twenty five pounds', '52.5 pounds each hand', 'eight eight seven and six', '30 minutes on the road',
+    '12 10 10 8 8', 'three sets of ten at thirty five', '10 reps then leg drive', 'more cardio later', 'one two three']) assert.equal(isPrivate(l), false, l);
+  for (const l of ['my account number is four four one two nine', '4412 9981', 'sunflower is the password', '555-123-4567', 'double four one oh nine two', 'forty two fifteen seventy eight ninety', 'the zip code is 52722', 'twelve oak hill road',
+    'sam at example dot com', 'sam@example.com', 'my pin is 881', 'the address is on the fridge']) assert.equal(isPrivate(l), true, l);
+});
+
+test('Q: Claude is still thinking when the rest of a long number comes. Does it go with what was asked?', async () => {
+  const g = await restingWithClaude();
+  await g.say('how much is it');
+  await g.wait(1.5);
+  await g.say('it is four four one', { settle: 0.2 });
+  await g.say('two nine eight', { settle: 0.2 });
+  await g.wait(8);
+  assert.doesNotMatch(sent(g), /four four one two nine eight/);
 });

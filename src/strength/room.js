@@ -17,6 +17,7 @@ import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
 import { aboutLife, aboutLifting, elsewhere, gymTalk, meantFor, namesLifting, only, surelyLifting, yesNo } from './plain-talk.js';
+import { isPrivate } from './private.js';
 import { setMs } from './session.js';
 import { TO_WHOM } from './to-whom.js';
 import { scoreOf } from './to-whom-score.js';
@@ -439,7 +440,7 @@ export const room = {
       const cmd = this.readsAs(line) ?? parseHeard(line);
       const n = only(normal(line));
       if (cmd?.type === 'done' && cmd.reps == null && n >= this.session.step.reps / 2 && n <= this.session.step.reps + FAR_OVER) cmd.reps = n; // "coach, twelve and they're racked"
-      return { text: line, cmd };
+      return { text: line, cmd, named: true };
     }
     const lifting = this.session.phase === 'set';
     const settled = this.settledBy(text, t);
@@ -451,6 +452,7 @@ export const room = {
     const maybe = risk ?? this.mayBeHurt(text);
     if (maybe) return this.askIfHurt(maybe, text, t, Boolean(risk || mayBeDanger(text, { lifting })));
     const { to, cmd = null, line, unsure = false } = this.whoFor(text, t);
+    if (!cmd && isPrivate(text) && !isFeedback(text) && this.turn?.kind !== 'feedback') return this.overheard(text, t), null; // whoever it was for: not asked about, kept or sent
     if (to === 'coach') {
       if (!cmd && !this.turn && !isFeedback(text) && !ASKS.test(normal(text))) this.overheard(text, t, 3); // "I do three sets of ten" can be said to a friend: two of those, and what comes next is weighed
       return { text, cmd, unsure };
