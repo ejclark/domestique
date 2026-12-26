@@ -76,6 +76,8 @@ const BIDS = /^((good|great|okay|ok|and|now|alright) )*(put|set|drop|bring|rack)
 /** A line scoring this much sounds like that, said to a trainer (to-whom.js), and is asked about. Each question nobody takes up adds to it: this room's talk sounds like that. */
 const SOUNDS_LIKE = { talk: 1.3, done: -0.5, ready: 0, hurt: 0.3, stuck: 0.2, stop: 0.6 };
 const NOBODYS = 0.7;
+/** Asking what comes next, whoever else is talking: about 1 in 200 of others' lines scores this, and all it does is say the next set. */
+const ASKS_NEXT = 1.3;
 /** What a wrong guess costs little: said again, shown, or a little more rest. */
 const LIGHT = ['again', 'repeat', 'show', 'options', 'fixset', 'more-on-it', 'known', 'gotit', 'recount', 'countoff', 'slower', 'faster', 'chat', 'down', 'same', 'more', 'closer', 'further', 'pounds', 'reps'];
 
@@ -177,7 +179,7 @@ export const room = {
     const busy = this.busy(t);
     const at = this.moment();
     const coach = (cmd = null) => ({ to: 'coach', cmd });
-    if (this.turn && (!busy || t - this.wordsAt < GOING_ON_MS || this.turn.texts.join(' ').split(' ').length <= 2)) return coach();
+    if (this.turn && (!busy || t - this.wordsAt < GOING_ON_MS || this.turn.texts.join(' ').split(' ').length <= 2)) return { ...coach(), unsure: Boolean(this.turn.unsure) };
     if (this.answering(text, t)) return coach(this.readsAs(text) ?? parseHeard(text));
     if (this.hurt?.open && at === 'ready') return !busy && (danger(text) || sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text)))) ? coach() : { to: 'other' }; // it takes any line for its answer
     if (at === 'ready' && !busy && ((this.check?.asks && usualIn(text)) || isOffDay(text))) return coach();
@@ -190,24 +192,54 @@ export const room = {
     }
     if (this.aboutPain(text) && (!busy || t - (this.spokeAt ?? -Infinity) < 2 * YES_MS)) return coach();
     const cmd = this.readsAs(text);
+    if (busy && (!cmd || cmd.type === 'again') && this.asksNext(text, t)) return coach({ type: 'again', plain: true });
     if (cmd) {
       const said = this.weigh(cmd, text, { t, busy, at });
-      return said.to === 'other' && busy && !SETTLED.includes(cmd.type) && !this.tooSoon(cmd, text, t) && at !== 'set' && this.soundsLike('talk', text) ? { to: 'ask', cmd } : said;
+      return said.to === 'other' && busy && !SETTLED.includes(cmd.type) && !this.tooSoon(cmd, text, t) && (at !== 'set' || cmd.type === 'again') && this.soundsLike('talk', text) ? { to: 'ask', cmd } : said;
     }
-    const surely = !busy && surelyLifting(text) && t - (this.otherAt ?? -Infinity) > COMPANY_MS;
-    if (surely && at !== 'set' && isDialogue(text) && !this.dueNow(text, t)) return coach();
+    const company = t - (this.otherAt ?? -Infinity) < COMPANY_MS;
+    const question = ASKS.test(normal(text));
+    const surely = !busy && surelyLifting(text) && !company;
+    if (surely && (at !== 'set' || question) && isDialogue(text) && !this.dueNow(text, t)) return coach();
     const guess = (busy ? null : this.dueNow(text, t)) ?? this.soundsMine(text, t);
+    if (guess && (busy || (guess.cmd && !(guess.cmd.type === 'ready' && scoreOf(text, TO_WHOM.talk) > scoreOf(text, TO_WHOM.ready))))) return guess;
+    if (!busy && isDialogue(text) && this.chatty(text, { question, company })) return { to: 'coach', cmd: null, unsure: true };
     if (guess) return guess;
     if (!isDialogue(text)) return { to: 'other' };
     if (t - (this.repliedAt ?? -Infinity) < TALK_MS && !busy && !elsewhere(text) && GOES_ON.test(normal(text)) && normal(text).split(' ').length <= 8) return coach();
-    const asks = ASKS.test(normal(text)) && !/\b(you|your|youre)\b/.test(normal(text));
-    if (!aboutLifting(text)) { // a question to nobody else in sight is asked about; anything else is their own business, and is neither kept nor sent
-      const alone = asks && !busy && !elsewhere(text.replace(/\bwhen\b/gi, ' ')) && t - (this.otherAt ?? -Infinity) > COMPANY_MS;
-      return { to: alone && normal(text).split(' ').length >= 3 ? 'ask' : 'other' };
-    }
+    const asks = question && !/\b(you|your|youre)\b/.test(normal(text));
+    if (!aboutLifting(text)) return { to: 'other' }; // their own business: neither kept nor sent
     if (busy) return { to: asks && at !== 'set' && (this.nobodys ?? 0) < 2 ? 'ask' : 'other' };
     if (surely) return coach();
     return { to: 'ask' };
+  },
+
+  /**
+   * With nobody else talking, is a line only talk to the coach: a question, or a word about the lifting? Then it is answered, not asked about: a needless answer
+   * costs little, and "Was that for me?" after every question is no way to talk with a trainer. What the answer would change waits for a yes all the same (hold).
+   * Money, home and family stay their own business: such a line is neither kept nor sent.
+   */
+  chatty(text, { question, company }) {
+    const n = normal(text);
+    const likely = this.soundsLike('talk', text);
+    if (aboutLife(text) || /\b(ready|hold on|wait|stop)\b/.test(n)) return false; // more likely wants something done
+    if (likely) return true;
+    if (company || (elsewhere(text.replace(/\bwhen\b/gi, ' ')) && !(question && scoreOf(text, TO_WHOM.talk) > 0))) return false;
+    return aboutLifting(text) || (question && n.split(' ').length >= 3);
+  },
+
+  /** An answer to a line that may have been for anyone would change the workout: that waits for a yes. @returns {boolean} it waits */
+  hold(said, answer, notes) {
+    const { reply } = answer;
+    if (!answer.unsure || !reply || !(reply.sets.length || reply.weight !== 'same' || reply.act !== 'none')) return false;
+    const now = this.now();
+    this.askIfMine({ type: 'answer', answer: { ...answer, unsure: false }, notes }, said, now, ASK_LINE);
+    return true;
+  },
+
+  /** "Which weight now", "are there more of these": the next set, said aloud, needs nobody's yes. A class on the TV says such things too. */
+  asksNext(text, t) {
+    return !this.soundsAlike(t) && !aboutLife(text) && normal(text).split(' ').length > 1 && scoreOf(text, TO_WHOM.next) > ASKS_NEXT;
   },
 
   /** By its words alone, does it sound like somebody saying that to a trainer? @param {'talk'|'done'|'ready'|'hurt'|'stuck'|'stop'} kind */
@@ -223,6 +255,7 @@ export const room = {
     const said = asDigits(text);
     if (said.length > 2 && this.mine?.some((l) => startsIn(l, said) >= 0)) return null; // its own words, late
     if (at === 'set') {
+      if (ASKS.test(normal(text)) && !aboutLife(text) && this.soundsLike('talk', text) && !this.soundsLike('stop', text)) return { to: 'ask' };
       if (!this.setIsDue(t, HALF) || /\b(more|another|to go|left|almost|nearly|come on)\b/.test(normal(text))) return this.soundsLike('stop', text) ? ask('pause') : null;
       const n = only(normal(text));
       const reps = n >= this.session.step.reps / 2 && n <= this.session.step.reps + FAR_OVER ? { reps: n } : null;
@@ -295,6 +328,8 @@ export const room = {
     const alike = this.soundsAlike(t);
     const company = t - (this.otherAt ?? -Infinity) < COMPANY_MS;
     if (type === 'yes' || type === 'no') return no; // only ever an answer (answering)
+    if (type === 'skiplift' && /^next \w+( please)?$/.test(normal(text))) return ask; // or do they only want to know what it is?
+    if (type === 'again' && plain) return yes; // it only says what comes next: said once too often, no harm done
     if (type === 'quiet') return this.voice.active() || lately < 3000 ? yes : no;
     if (cmd.reps > this.session.step.reps + FAR_OVER || this.farOff(cmd)) return ask;
     if (at === 'set' && cmd.reps < this.session.step.reps / 2 && this.setCanEnd(t)) return type === 'done' || !busy ? ask : no; // "one done": one arm, or one rep
@@ -415,10 +450,10 @@ export const room = {
     if (this.mode === 'wrap' ? alarm(text, { lifting }) : risk && !about) return { text, cmd: null };
     const maybe = risk ?? this.mayBeHurt(text);
     if (maybe) return this.askIfHurt(maybe, text, t, Boolean(risk || mayBeDanger(text, { lifting })));
-    const { to, cmd = null, line } = this.whoFor(text, t);
+    const { to, cmd = null, line, unsure = false } = this.whoFor(text, t);
     if (to === 'coach') {
       if (!cmd && !this.turn && !isFeedback(text) && !ASKS.test(normal(text))) this.overheard(text, t, 3); // "I do three sets of ten" can be said to a friend: two of those, and what comes next is weighed
-      return { text, cmd };
+      return { text, cmd, unsure };
     }
     this.overheard(text, t, to === 'ask' ? 3 : Infinity); // until they say it was for the coach
     if (to === 'other' && !cmd && this.conversation(t)) this.otherAt = t;

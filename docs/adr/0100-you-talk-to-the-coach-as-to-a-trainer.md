@@ -20,17 +20,20 @@ A trainer in a loud room goes by three things. So does `src/strength/room.js`, o
 In a quiet room it acts. In doubt it asks **"Was that for me?"**; yes, or the same thing said again more plainly, and it counts; silence is
 a no, and the question lapses with its set or rest. Words it never heard, just as the set is due: "Set done?", or "Set done, 8?" with the number in them.
 
+- **A question is just answered.** With nobody else talking, a question or a word about the lifting gets its answer, not "Was that for me?": a needless answer costs little, that
+  question every time is no way to talk with a trainer. If the answer would change something (weight, reps, rest, a set over), that waits for a yes. Strict is only for what moves the
+  workout. "What's next", in any words, says the next set aloud whoever else is talking, and sends nothing. "Next exercise" may drop a lift, so it asks.
 - **"Coach" in front still settles it at once.** An option: no screen and no spoken line asks for it.
 - **Its own voice** is known by word order and by when each word can have been spoken, not by single words.
 - **Pain, a faint, a stuck weight.** The plain ways to say it count at once when nobody else is about, as before. In any other words, or in company, it says the way out
   at once and asks "Was that you?" or "Did something hurt?"; the set and the workout wait for a yes. A class, a film and an advertisement say all of it too. The phone asks the same way.
 - **"Stop"** pauses, and "carry on" undoes it. Wanting to leave ("I'm out", "that'll do me") asks "End the workout here?".
 - **Words nobody taught it** (`to-whom.js`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mjs`): does this sound like somebody
-  saying that to a trainer? It only decides whether to ask. Each question nobody takes up raises the bar, so a TV is asked about less and less. 48 KB, 13 KB sent.
+  saying that to a trainer? It decides whether to ask, what is only talk in a quiet room, and whether the next set is said aloud; nothing that changes the workout. Each question nobody takes up raises the bar, so a TV is asked about less and less. 52 KB, 15 KB sent.
 - **A number has to fit.** "About two" is what was left; "two more" is him talking to himself; fewer than half the reps, or "that's ten" on the first arm, never ends a set by itself.
 - **The end of the workout is always asked**, and only a yes after that question was heard counts. Paused and alone, the one word "finish" does it, as the screen says.
-- **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a line surely about the body, the lift or the training, and that only with nobody
-  else heard for ten minutes. Anything likelier about the rest of life, or said in company, needs a yes first, or is dropped at once. Not perfect: see the table.
+- **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
+  talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.
   The settings page says "what sounds meant for the coach".
 - **The phone** still takes every line as his. It gains the same plain words, whole lines only; a remark with one inside it goes to Claude as before.
 
@@ -62,6 +65,22 @@ After the one score two faults were fixed from the shape of what went wrong, not
 | A stuck or falling weight | 20% | 93% |
 | Stop | 3% | 88% |
 | Others' talk that stopped anything | 0 of 948 | 1 of 948 |
+
+### Questions, a second round (Dec 26)
+Asked about too often in a quiet room, and "what's next" got no answer with others talking. `node tools/rehearse/questions.mjs`, 90 ways of asking what comes next, 60 other questions, 40 private
+lines and 48 conversations, new again and never read, each question said before the first set, in a set and in a rest:
+
+| | before | now |
+|---|---|---|
+| Alone: answered at once | 41% | 81% |
+| Alone: "Was that for me?" | 40% | 7% |
+| Others talking, "what's next" in any words: answered at once | 22% | 41% |
+| The same, with one "yes" | 59% | 73% |
+| Private lines said alone: answered, so sent | 3% | 20% |
+| The first words of a call or a film in a quiet room: answered | 5% | 24% |
+| Others' lines answered once they are talking | 0 of 260 | 2 of 260 |
+
+Pain, a faint, a stuck weight and "stop" on new lines are where they were (93, 97, 90 and 77 to 82%, 0 of 954 set off by others). In 160 pretend workouts others moved the workout 4 times, before 3; no set cut short in either.
 
 Three fresh reviewers broke it 24 ways on lines of their own: "let's finish this set" ended one, "about two" was kept as 2 reps, its own late "Set done?" was taken for a yes,
 "I can't lift another one" was a stuck weight, "are you there? I can't breathe" was nobody's. Each is a test now.

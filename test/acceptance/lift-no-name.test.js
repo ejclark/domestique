@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { ASK_LINE } from '../../src/strength/room.js';
+import { meantFor } from '../../src/strength/plain-talk.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { countInWords } from '../../src/strength/live-ui.js';
 import { heldWord, liveLine, overWord, waitLine } from '../../src/strength/buddy-ui.js';
@@ -413,4 +414,66 @@ test('Q: It asks in the middle of a set, and I missed it. Is it on the screen, w
   await g.wait(9);
   assert.deepEqual([g.b.view().whose, g.session.phase, g.session.log.length], ['', 'set', 0], 'let go by: gone from the screen, and the set goes on');
   assert.equal(countInWords({ state: 'lead', left: 9 }, ASK_LINE), `${ASK_LINE} Starts in`);
+});
+
+const LOUD = ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister about it'];
+/** In the rest after the first set, with Claude at hand. */
+async function restingWithClaude({ loud = false, reply = {} } = {}) {
+  const g = gym({ workout: BENCH, room: true, key: 'k', replyMs: 800, reply: () => ({ text: JSON.stringify({ say: 'Even with last week.', sets: [], weight: 'same', act: 'none', feedback: false, ...reply }) }) });
+  await g.wait(16);
+  await g.say('ready');
+  await g.wait(38);
+  await g.say('done');
+  await g.wait(9);
+  if (loud) for (const l of LOUD) { await g.say(l); await g.wait(1); }
+  return g;
+}
+
+for (const words of ['how am I doing', "what's next and why", 'am I going too fast', 'that was harder than it looked']) {
+  test(`Q: Alone in the room I say "${words}". Am I answered, or asked whom I mean?`, async () => {
+    const g = await restingWithClaude();
+    const n = g.spoken.length;
+    await g.say(words);
+    await g.wait(6);
+    assert.equal(g.last(), 'Even with last week.');
+    assert.ok(g.spoken.slice(n).every((s) => s.text !== ASK_LINE));
+  });
+}
+
+for (const words of ["what's next", "which one's next", 'what do we have next', 'which set is this']) {
+  test(`Q: Others are talking and I ask "${words}". Do I hear it, with nothing sent?`, async () => {
+    const g = await restingWithClaude({ loud: true });
+    const n = g.spoken.length;
+    await g.say(words);
+    await g.wait(4);
+    assert.match(g.spoken.slice(n).map((s) => s.text).join(' '), /Set 2 of/);
+    assert.equal(g.calls.length, 0);
+  });
+}
+
+test('Q: It answers a line that may not have been for it, and the answer would change my weight. Does it change by itself?', async () => {
+  const g = await restingWithClaude({ reply: { say: 'Dropping you to 25.', weight: 'lighter' } });
+  const next = () => g.session.steps.slice(g.session.i + 1).map((s) => s.weight);
+  const was = next();
+  await g.say('that was harder than it looked');
+  await g.wait(6);
+  assert.equal(g.last(), ASK_LINE);
+  assert.deepEqual(next(), was);
+  await g.say('yes');
+  await g.wait(3);
+  assert.notDeepEqual(next(), was, 'a yes does it');
+  assert.equal(g.calls.length, 1, 'and it is not sent twice');
+});
+
+test('Q: "Next exercise", I say, to hear what it is. Is a lift dropped?', async () => {
+  const g = await restingWithClaude();
+  const n = g.session.steps.length;
+  await g.say('next exercise');
+  await g.wait(3);
+  assert.equal(g.session.steps.length, n);
+  assert.equal(g.last(), 'Drop that lift?');
+});
+
+test('Q: "How am I doing": is it about how I am doing, not the next set read out?', () => {
+  for (const l of ['how am i doing', 'am i doing it right', 'are we doing okay', 'how is my form']) assert.notEqual(meantFor(l, 'rest')?.type, 'again', l);
 });

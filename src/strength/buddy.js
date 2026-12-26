@@ -573,13 +573,18 @@ export class Buddy {
     if (!mine) return keep('echo');
     const lifting = phase === 'set';
     let hint = null; // what the line says, where the room had to be weighed
+    let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let theirs = null; // pain or a stuck weight, and they said it was them
     if (this.room) {
       const said = this.forCoach(mine, t);
       if (!said) return this.log.add('heard', { act: 'not for the coach' }); // someone else's talk: not even kept
       if (said.act === 'name') return keep('name');
       if (said.act) return this.log.add('heard', { act: said.act }); // asked whose it was: the words are kept only once they say it was theirs
-      ({ text: mine, cmd: hint, risk: theirs = null } = said);
+      ({ text: mine, cmd: hint, risk: theirs = null, unsure = false } = said);
+      if (hint?.type === 'answer') {
+        keep('answer');
+        return this.deliver(mine, hint.answer, hint.notes);
+      }
     }
     if (!this.room && this.mode !== 'wrap' && !this.hurt?.open && !this.paused) { // on the phone every line is theirs: words that only may be pain are asked about just the same
       const settled = this.wonder?.cmd?.risk ? this.settledBy(mine, t) : null;
@@ -653,7 +658,7 @@ export class Buddy {
       return keep('aside');
     }
     keep('talk');
-    this.add(mine);
+    this.add(mine, unsure);
   }
 
   /** Is this line for the coach, going by what has come in of it? Always, where nobody else is heard. */
@@ -722,8 +727,9 @@ export class Buddy {
   }
 
   /** More of what they're saying. */
-  add(text) {
-    this.turn ??= { kind: 'talk', texts: [], notes: [] };
+  add(text, unsure = false) {
+    this.turn ??= { kind: 'talk', texts: [], notes: [], unsure };
+    this.turn.unsure &&= unsure;
     this.turn.texts.push(text);
     this.wordsAt = this.now();
   }
@@ -763,20 +769,20 @@ export class Buddy {
       return void this.reply(turn.before ? 'Added.' : bare ? 'Go ahead.' : 'Got it.');
     }
     if (this.kept?.said === said) return void this.deliver(said, this.kept.reply, turn.notes);
-    this.talk(said, turn.notes);
+    this.talk(said, turn.notes, turn.unsure);
   }
 
   /** Answer talk: Claude when there is a key, a few words when there isn't. */
-  talk(said, notes = []) {
+  talk(said, notes = [], unsure = false) {
     this.kept = null;
     if (this.rest) this.rest.askAt = null;
     const key = this.getKey();
-    if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes);
+    if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes, unsure);
     if (key && !this.hush) this.once('ceiling', "That's my limit on chat for today. I'll still run the sets.");
     else if (!notes.length && !this.hush) this.reply(this.unchanged(said) ?? 'Got it.');
   }
 
-  async claude(key, said, notes) {
+  async claude(key, said, notes, unsure = false) {
     const token = {};
     this.token = token;
     this.asking = { said, at: this.now() };
@@ -797,16 +803,17 @@ export class Buddy {
     const { why } = r;
     if (this.talking() && this.turn?.kind !== 'feedback') {
       // they went on: hold this reply, and answer the whole thought once
-      this.kept = { said, reply: { reply, error, why } };
-      this.turn = { kind: 'talk', texts: [said, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
+      this.kept = { said, reply: { reply, error, why, unsure } };
+      this.turn = { unsure: unsure && (this.turn?.unsure ?? true), kind: 'talk', texts: [said, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
       return;
     }
-    this.deliver(said, { reply, error, why }, notes, !lifting && this.session.phase === 'set');
+    this.deliver(said, { reply, error, why, unsure }, notes, !lifting && this.session.phase === 'set');
   }
 
   /** Do what the answer's fields may do, then say its words. late: the next set has started, so say nothing. */
-  deliver(said, { reply, error, why }, notes = [], late = false) {
+  deliver(said, { reply, error, why, unsure = false }, notes = [], late = false) {
     this.kept = null;
+    if (this.room && this.hold(said, { reply, error, why, unsure }, notes)) return;
     if (!reply) {
       if (wordsIn(said) >= TALK_WORDS) this.log.feedback(said, { where: this.where() }); // it might have been: keep it where it will be read
       if (why && this.told.has(error)) return void this.reply(why); // asked again: silence would look like a coach that didn't hear

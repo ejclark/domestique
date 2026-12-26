@@ -55,7 +55,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
 ### Riders and evals
-- Run full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 180]
+- Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 180, 181]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
@@ -765,3 +765,7 @@ mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is meas
 The plain words for "done" and "ready" were written beside the lines that tested them: 75% taken at the first try. On lines written apart, 44%. Nine hundred more lines, again written
 apart, brought the unseen ones level. Then two fresh reviewers, each writing and running their own lines, found eight faults apiece that none of it had shown, the second as many as the first. The rehearsal had faults of its own: a lifter who did one side of a two-sided set, so honest sets looked cut short.
 The words for pain had never been scored at all: one in three ways of saying it was noticed, on the live version too. Rule: what people say, pain first, is scored on lines the builder has never read, counts only; when old and new are compared, both get the same lines, and a surprising miss is first checked in the rehearsal.
+
+## 181. "How am I doing" was read as "what's next" (Dec 26, plain questions to the lifting coach)
+A wider pattern for "what's next" also caught "how am I doing", the very question it was meant to leave alone, and read the next set out. All 3,816 tests passed, and the score went up: answered is answered.
+Rule: after widening a pattern, count what it takes from its neighbours as well as what it gains; and wordings written by its builder gained 17 points on seen lines, none on new ones, where weights learned from lines gained 19.

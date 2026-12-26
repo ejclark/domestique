@@ -42,3 +42,12 @@ test('the word weights are what the made-up lines give: nobody edited them by ha
   const { learn } = await import('../../tools/rehearse/word-weights.mjs');
   assert.deepEqual(TO_WHOM.stuck, learn(Object.values(sources), 'stuck'));
 });
+
+test('a plain question alone in the room is answered, never asked about, and no question moves the workout', async () => {
+  const { questions, tally } = await import('../../tools/rehearse/questions.mjs');
+  const said = { next: ["what's next", 'how many sets have i got left', 'which weight now', "what's the plan"], chat: ['how am i doing', 'am i going too fast', 'is my back straight enough', 'why do we do rows'] };
+  const t = tally(await questions({ lines: { said, private: ['do i have enough for the rent', 'did my sister call back'] }, gym }));
+  for (const k of ['next quiet', 'chat quiet']) assert.deepEqual([t[k].answered, t[k].moved], [12, 0], k);
+  assert.equal(t['next loud'].moved + t['next loud'].nothing, 0);
+  assert.equal(t['private quiet'].answered, 0);
+});
