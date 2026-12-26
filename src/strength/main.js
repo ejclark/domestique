@@ -21,7 +21,7 @@ import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, cloc
 import { RepCount, LEAD, getInSec, figureSide, paceOf } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
 import { putDown, putsDown } from './put-down.js';
-import { Pace, planSec } from './pace.js';
+import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
 import { prepare as prepare3d, has as in3d } from './in3d.js';
@@ -55,7 +55,8 @@ import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { drawStrip, drawWeek, wireSheet } from './week-ui.js';
 import { wireSettings } from './settings-ui.js';
-import { effortOf, goEasy } from './build-up.js';
+import { effortOf, goEasy, numbersOf } from './build-up.js';
+import { backupOf, swapDay, swapItem, swapSteps } from './swap.js';
 import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
@@ -126,7 +127,7 @@ const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: sto
 function drawDoneBy() {
   if (run || $('pick').hidden || !vm) return;
   const steps = stepsFor(vm.workout, store.kit);
-  $('done-by').textContent = vm.today.rest ? '' : `About ${vm.today.minutes} min. Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
+  $('done-by').textContent = vm.today.rest ? '' : `About ${vm.today.minutes} min. Start now, done by ${clockAt(Date.now() + planSec(steps, ownPace(store.sessions)) * 1000)}.`;
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
 
@@ -181,7 +182,7 @@ function drawPick() {
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  $('last').textContent = last ? `Last: ${DAYS[last.dayId]?.name ?? last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min${last.spent ? ` (${last.spent.planned} planned)` : ''}`}.` : '';
   drawDoneBy();
   body.draw();
   progress.draw();
@@ -600,7 +601,7 @@ function begin(demo, picked = null, open = null) {
     const session = new Session(steps(workout));
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.lessons = lessonsFor(session, now);
-    run.pace = new Pace(session.steps, now);
+    run.pace = new Pace(session.steps, now, ownPace(store.sessions));
     clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
@@ -699,9 +700,33 @@ const drawAsk = askBox($('ask-box'), {
   onWipe() { run?.hurt?.wipe(); draw(); },
 });
 
+/** The lift about to be set up, done as its backup today, or as itself again (swap.js). @returns {{from: string, next: object}|string} or why not */
+function swapDo() {
+  const { session, workout, kit } = run;
+  const step = session.phase === 'rest' ? session.next : session.phase === 'ready' ? session.step : null;
+  if (!step) return 'Say swap in the rest.';
+  const { ex } = step;
+  const was = run.swapped?.[ex];
+  const to = was?.ex ?? backupOf(ex, kit, workout.items.map((it) => it.ex));
+  if (!to) return "There's no other lift for this one today.";
+  const mine = workout.items.find((it) => it.ex === ex);
+  let item = was ?? swapItem(mine, to, { kit, ...numbersOf({ ...store.data, sessions: store.sessions }) });
+  if (run.hurt?.sore?.length) [item] = run.hurt.fit({ ...workout, items: [item] }).items; // what hurts counts for this one too
+  if (item?.ex !== to) return "The other one isn't good for what hurts today.";
+  const now = Date.now();
+  const steps = swapSteps(session.steps, session.phase === 'rest' ? session.i + 1 : session.i, ex, item, kit);
+  session.swapLift(steps, now);
+  run.swapped = { [to]: mine };
+  run.workout = swapDay(workout, ex, item, session.log.filter((r) => r.ex === ex && r.kind === 'work').length);
+  run.limits.plan(run.workout);
+  keep();
+  draw();
+  return { from: step.name, next: session.phase === 'rest' ? session.next : session.step };
+}
+
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
-  count: countDo, pace: paceDo, teach: teachDo, counting,
+  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
   lastTime: lastOf,
@@ -1074,6 +1099,7 @@ function drawLiftCtl(v, question) {
   $('how').textContent = $('live').dataset.lesson === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
   $('undo').hidden = v.phase !== 'rest';
+  $('swap').hidden = v.phase === 'set' || !ex || !(run.swapped?.[ex] ?? backupOf(ex, run.kit, run.workout.items.map((it) => it.ex)));
   if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
   const fixing = v.phase === 'rest' && run.open === run.session.i && Boolean(v.asking); // its buttons have the options' place, and the same way out
   const open = v.phase === 'ready' || fixing || optionsAt !== null || Boolean(run.session.dropped);
@@ -1137,6 +1163,10 @@ function wireLiftCtl() {
   $('set-was').addEventListener('click', () => { if (run && settled()) { touchedAt = Date.now(); restOpen('fixset'); } });
   $('count-again').addEventListener('click', () => settled() && countDo('again'));
   $('count-off').addEventListener('click', () => settled() && countDo('off'));
+  $('swap').addEventListener('click', () => {
+    if (!run || run.demo || !settled()) return;
+    if (!run.buddy || !buddy.swapLift()) swapDo();
+  });
   $('drop').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (!dropAt) {
@@ -1212,10 +1242,11 @@ function end() {
   clearInterval(run.timer);
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
+  if (!demo && run.pace) sum.spent = run.pace.spent();
   let kept = true, saved = null, row = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
-    const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) };
+    const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);

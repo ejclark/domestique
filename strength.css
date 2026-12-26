@@ -301,6 +301,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 
 /* The lift on screen: its pictures, and out of it */
 .st-lift-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.st-lift-ctl:where(:has(#undo[hidden]):not(:has(#swap[hidden]))) { grid-template-columns: repeat(3, 1fr); gap: 6px; } /* three share one row: a second would take it from the figure */
 .st-lift .st-lift-ctl button { min-height: 44px; padding: 4px 8px; font-size: 15px; color: var(--mark-cyan); }
 .st-lift .st-lift-ctl :is(#drop, #undo, #set-was) { color: var(--text); }
 .st-lift .st-lift-ctl button[hidden] { display: none; }

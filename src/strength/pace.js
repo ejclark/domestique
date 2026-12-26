@@ -3,7 +3,7 @@
  *
  * The plan adds up every set at the figure's pace, every rest and every change of lift. As the workout goes on it learns how
  * much longer (or shorter) this lifter takes than the plan, and spreads that over what is left; one long stop counts once
- * and isn't expected again. The time on screen moves in whole minutes and only when it is really wrong, so it can be trusted.
+ * and isn't expected again. Once two workouts are behind them, the plan itself has this lifter's own pace in it (ownPace). The time on screen moves in whole minutes and only when it is really wrong, so it can be trusted.
  *
  * The finish time at the first set is the promise. Well behind it, there is one offer, with what each way out does to the
  * finish time; it comes back only after slipping a lot more. No rest gets shorter unless they choose it.
@@ -53,15 +53,41 @@ function parts(steps, before = null) {
   });
   return out;
 }
-/** The whole workout as planned. */
-export const planSec = (steps) => { const p = parts(steps); return p.set + p.rest + p.change; };
+/** The whole workout as planned. own: what this lifter takes on top, from their last workouts (ownPace). */
+export const planSec = (steps, own = null) => {
+  const p = parts(steps);
+  return p.set + p.rest + p.change + (own ? p.sets * own.set + (p.rests - p.changes) * own.rest + p.changes * own.change : 0);
+};
+
+/** Their own pace counts once two workouts have one, and comes from the last three. Our own numbers. */
+const OWN_FROM = 2;
+const OWN_OF = 3;
+/**
+ * What a set, a rest and a change of lift take this lifter on top of the plan, seconds, from their last workouts; null while
+ * there is too little to go on. Long stops are not in it: they are told after the workout, not planned for (Pace.spent).
+ * @param {object[]} sessions newest first, as saved @returns {{set: number, rest: number, change: number}|null}
+ */
+export function ownPace(sessions) {
+  const last = sessions.filter((s) => s.spent?.set?.n).slice(0, OWN_OF);
+  if (last.length < OWN_FROM) return null;
+  const of = (kind) => {
+    const n = last.reduce((t, { spent }) => t + (spent[kind]?.n ?? 0), 0);
+    return last.reduce((t, { spent }) => t + (spent[kind] ? spent[kind].n * spent[kind].each : 0), 0) / (n + PLAN_WEIGHT);
+  };
+  return { set: of('set'), rest: of('rest'), change: of('change') };
+}
 
 const minutes = (ms) => Math.round(ms / 60000);
 const toMinute = (ms) => Math.ceil(ms / 60000 - 0.25) * 60000;
 
 export class Pace {
-  constructor(steps, now) {
-    this.promise = now + planSec(steps) * 1000;
+  /** @param {ReturnType<typeof ownPace>} [own] */
+  constructor(steps, now, own = null) {
+    this.own = own;
+    this.planned = planSec(steps, own); // seconds, as told at Start
+    this.all = { set: [], rest: [], change: [] }; // each stretch, seconds past the plain plan
+    this.stops = 0; // seconds past what a set, a rest or a change can take: something else was going on
+    this.promise = now + this.planned * 1000;
     this.shown = toMinute(this.promise);
     this.seen = { set: { n: 0, over: 0 }, rest: { n: 0, over: 0 }, change: { n: 0, over: 0 } };
     this.at = null; // the stretch under way: { key, kind, since, plan }
@@ -72,7 +98,8 @@ export class Pace {
 
   /** Not started yet: the promise is as if they began now. */
   hold(steps, now) {
-    this.promise = now + planSec(steps) * 1000;
+    this.planned = planSec(steps, this.own);
+    this.promise = now + this.planned * 1000;
     this.show(this.promise);
   }
 
@@ -100,14 +127,24 @@ export class Pace {
   learn({ kind, since, plan }, now) {
     const over = (now - since) / 1000 - plan;
     const s = this.seen[kind];
+    const own = this.own?.[kind] ?? 0;
     s.n += 1;
-    s.over += Math.max(-MOST[kind], Math.min(MOST[kind], over));
+    s.over += own + Math.max(-MOST[kind], Math.min(MOST[kind], over - own));
+    this.all[kind].push(Math.round(over));
+    this.stops += Math.max(0, over - MOST[kind]);
   }
 
   /** What each of a kind takes on top of the plan, for this lifter. */
   over(kind) {
     const s = this.seen[kind];
-    return s.over / (s.n + PLAN_WEIGHT);
+    return (s.over + (this.own?.[kind] ?? 0) * PLAN_WEIGHT) / (s.n + PLAN_WEIGHT);
+  }
+
+  /** What a finished workout keeps: the minutes it was planned at, what each kind of stretch took on top (the middle one, seconds), and the long stops, seconds. */
+  spent() {
+    const of = (list) => ({ n: list.length, each: [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)] ?? 0 });
+    const { set, rest, change } = this.all;
+    return { planned: Math.round(this.planned / 60), set: of(set), rest: of(rest), change: of(change), stops: Math.round(this.stops) };
   }
 
   /** Seconds still to come after the stretch under way. */
@@ -174,14 +211,17 @@ export class Pace {
 
   /** What an open workout keeps (open-lift.js), as plain data. */
   keep() {
-    const { promise, seen, told } = this;
-    return { promise, seen, told };
+    const { promise, seen, told, planned, all, stops, own } = this;
+    return { promise, seen, told, planned, all, stops, own };
   }
 
   /** An open workout, back. Only loaded again: the promise stands. Away for a while: a new one, from now. */
   static back(kept, session, now, { brief }) {
-    const p = new Pace([], now);
+    const p = new Pace([], now, kept?.own ?? null);
     if (kept?.seen) p.seen = kept.seen;
+    p.planned = kept?.planned ?? 0; // 0: opened before this was kept
+    p.stops = kept?.stops ?? 0;
+    if (kept?.all) p.all = kept.all;
     p.tick(session, now);
     if (brief && kept?.promise) Object.assign(p, { promise: kept.promise, told: kept.told ?? 0 });
     else p.promise = p.finish(session, now);

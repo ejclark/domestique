@@ -9,7 +9,7 @@ import { KEY } from '../../../src/strength/store.js';
 const DAY = 86400000;
 export const FRI = new Date(2030, 0, 11, 8).getTime();
 const day = (dayId, ago) => ({ dayId, name: dayId, at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: [] });
-export const did = (lifts, ago) => ({ dayId: 'l4b', name: 'Lower 2', at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: lifts.map((ex) => ({ ex, name: ex, done: 3, sets: '3 × 10', nextText: '' })) });
+export const did = (lifts, ago) => ({ dayId: 'l4b', name: 'Hips and core', at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: lifts.map((ex) => ({ ex, name: ex, done: 3, sets: '3 × 10', nextText: '' })) });
 export const $ = (id) => byId[id];
 export const said = []; // { at, text }: every line out loud, seconds since the page opened
 export const shown = []; // { at, text, tone }: every line that was up beside the figure

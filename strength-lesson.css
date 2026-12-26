@@ -44,4 +44,4 @@ body:has(#live > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-
   .st-steps-3[data-tone] li::before { height: 0; }
   .st-steps-3:is([data-tone="wrong"], [data-tone="right"]) li::before { height: auto; }
 }
-.st-lift #live[data-screen="checkin"][data-felt="true"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */
+.st-lift #live[data-screen="checkin"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */

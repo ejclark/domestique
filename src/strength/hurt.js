@@ -13,7 +13,7 @@ import { normal } from '../talk.js';
 /** Lifts that lean on a part they don't train: the shoulder under a press, the lower back in a hinge or a squat with a weight held. */
 const LEANS = {
   shoulders: ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'push-up', 'triceps', 'skull-crusher'],
-  back: ['rdl', 'ez-rdl', 'sl-rdl', 'goblet-squat', 'ez-hip-thrust', 'db-hip-thrust', 'split-squat', 'reverse-lunge', 'reverse-crunch'],
+  back: ['rdl', 'ez-rdl', 'sl-rdl', 'goblet-squat', 'db-squat', 'ez-hip-thrust', 'db-hip-thrust', 'split-squat', 'reverse-lunge', 'reverse-crunch'],
   chest: ['close-press', 'seated-ohp', 'ohp', 'ez-ohp'],
 };
 /** What people call each part, joints with the lifts that load them. */
