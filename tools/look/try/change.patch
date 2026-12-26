@@ -45,7 +45,7 @@ index bc86f261..748e7f29 100644
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/lift-rest.css b/lift-rest.css
 new file mode 100644
-index 00000000..6e5cff1c
+index 00000000..dafdb372
 --- /dev/null
 +++ b/lift-rest.css
 @@ -0,0 +1,81 @@
@@ -107,7 +107,7 @@ index 00000000..6e5cff1c
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
-+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::after { content: " ✓"; }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::after { content: "\a0✓"; margin-right: -1.4em; } /* the mark takes no room, or the words would break elsewhere */
 +  #live#live[data-busy="true"] > .st-steps-3 { visibility: hidden; }
 +  /* A flat lesson's one line, and the one step before the first lift where he can't do them one by one */
 +  .st-lift #live#live[data-screen="rest"] > .st-steps-3:not([hidden], [data-list="true"]) { grid-area: said; align-self: start; margin: 44px 0 0; }
@@ -175,7 +175,7 @@ index 7b486590..e29539cc 100644
    return { use, clock: (t) => show.clock.at(t).k, breath: (t) => show.clock.at(t).breath, beat: show.clock.beat, starts: lift.starts ?? 'top', weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
  }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index fb6c20c6..b4343f1f 100644
+index fb6c20c6..2afc50f0 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
 @@ -7,6 +7,7 @@
@@ -197,18 +197,35 @@ index fb6c20c6..b4343f1f 100644
  
  /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
  export const FADE = { out: 220, back: 320 };
-@@ -56,8 +58,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -44,6 +46,16 @@ export function secondAt(k, back, clock, own) {
+ const limbsOf = ({ joints: j, grip }) => [[j.crown, j.neck], ...[[0.13, 0], [0, 0.13]].map(([x, y]) => [j.head.map((v, i) => v - [x, y, 0][i]), j.head.map((v, i) => v + [x, y, 0][i])]), [j.neck, j.hips], ...['L', 'R'].flatMap((d) => { const { shoulder, elbow, wrist, hip, knee, ankle } = j[d], g = grip[d]; return [[shoulder, elbow], [elbow, wrist], [shoulder, hip], [hip, knee], [knee, ankle], [ankle, [ankle[0] - 0.18, ankle[1] - 0.06, ankle[2]]], [g.at.map((v, i) => v - 0.18 * g.axis[i]), g.at.map((v, i) => v + 0.18 * g.axis[i])]]; })].flatMap(([a, b]) => along(a, b));
+ /** The points no farther along the floor than an arm's reach past him. */
+ const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints.L.knee, s.joints.hips].map((p) => p[0]), [lo, hi] = [Math.min(...x) - 0.1, Math.max(...x) + 0.1]; return all.filter((p) => p[0] >= lo && p[0] <= hi); };
++/**
++ * Where he stands well off the middle of his picture (a rest has words on one side only), the camera still looks straight at him, and the picture is the part of a
++ * wider one that the page shows. Without it he is seen from the side at the edge of a wide lens: one arm long, the other over his face.
++ * @param {number} w @param {number[]} room what is left free, shares [left, right, ..] @returns {{full: number, from: number, room: number[]}|null}
++ */
++export function lensOf(w, room) {
++  const [l, r] = room; if (Math.abs(l - r) < 0.08) return null;
++  const middle = (l + 1 - r) / 2, half = Math.max(middle, 1 - middle), free = (1 - (1 - l - r) / (2 * half)) / 2;
++  return { full: 2 * half * w, from: (half - middle) * w, room: [free, free, ...room.slice(2)] };
++}
+ /** Let the page do what waits: a tap, the count, a word. */
+ const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+ 
+@@ -56,8 +68,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
    const seat = (id, place, { width: w, height: h, room }) => {
      const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
 -    const tour = TOURS[id], stop = tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
 -    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
 +    const tour = TOURS[id], step = place[0] === 'r' ? ROUNDS[id][+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
++    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
    };
    /** The lift's second at an end of its rep. */
    const endOf = (l, k) => (k ? l.own[0] : 0);
-@@ -70,6 +72,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -70,6 +82,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
      const sec = endOf(l, stop.at), good = goodAt(l, stop), all = l.outline(good, sec); if (stop.wrong) { const bad = badAt(l, stop); all.push(...l.outline(bad, sec), ...stop.cross(bad).flatMap((p) => [p, [p[0], p[1] + 0.12, p[2]]])); }
      return [...(stop.near ? stop.near(good, all) : [...all, ...l.keep()]), ...(stop.mark(good, good, l.gear(good, sec)).holds ?? []).flat()];
    };
@@ -222,7 +239,7 @@ index fb6c20c6..b4343f1f 100644
    const turnTo = (ex, lb, fixed) => {
      if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
      if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
-@@ -79,10 +88,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -79,10 +98,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
    const show = (want, { width, height, room }) => {
      const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
@@ -233,11 +250,11 @@ index fb6c20c6..b4343f1f 100644
 +    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
      stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
 -    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
-+    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
++    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
      draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
    };
    const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
-@@ -101,6 +111,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -101,6 +121,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
      if (new_ || on === null) turnTo(want.ex, lb, fixed); else fade = Math.min(1, fade + by / FADE.back);
      shown(fade); stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
    };
@@ -253,7 +270,7 @@ index fb6c20c6..b4343f1f 100644
    /** The last picture once more. */
    const again = () => was && show(was, frame);
    /**
-@@ -117,5 +136,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -117,5 +146,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const away = () => { on = null; draws(1, 1, null); was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
    /** The lesson for a lift, as a clock (tour.js). */
    const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
@@ -408,6 +425,28 @@ index 00000000..d3a92a5d
 +    },
 +  };
 +}
+diff --git a/src/lifter3d/stage.js b/src/lifter3d/stage.js
+index 98a32e45..33a5f306 100644
+--- a/src/lifter3d/stage.js
++++ b/src/lifter3d/stage.js
+@@ -86,14 +86,14 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality =
+   const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
+   /** The canvas has another size from now on. */
+   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
+-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. */
+-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null } = {}) => {
++  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
++  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
+     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
+     lifter.pose(solved);
+     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
+     floor.userData.touch(touching(solved, held));
+     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
+-    cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
++    cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
+     cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
+     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
+   };
 diff --git a/src/lifter3d/views.js b/src/lifter3d/views.js
 index c59738a8..9d08b176 100644
 --- a/src/lifter3d/views.js
