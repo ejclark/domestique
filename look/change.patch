@@ -1,3 +1,44 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index cfe96ebf..95f01967 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -81,14 +81,8 @@ jobs:
+           floor=$(node -p "require('./test/floor.json').tests")
+           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
+ 
+-  # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
+-  # `needs.e2e` is a success only when every part was
+   e2e:
+     if: ${{ !inputs.sha }}
+-    strategy:
+-      fail-fast: false
+-      matrix:
+-        part: [1/3, 2/3, 3/3]
+     runs-on: ubuntu-latest
+     timeout-minutes: 8
+     steps:
+@@ -100,7 +94,7 @@ jobs:
+       # because only the nightly ran it (docs/adr/0049)
+       - name: End to end on the owner's phone size
+         run: |
+-          e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
++          e=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+           cut -c1-400 "$RUNNER_TEMP/e2e.log"
+           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+ 
+diff --git a/LESSONS.md b/LESSONS.md
+index 9f688e08..9842eca7 100644
+--- a/LESSONS.md
++++ b/LESSONS.md
+@@ -554,8 +554,6 @@ A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing,
+ A check that reads a moving count allows for the one in flight, both ways.
+ A fifth, Dec 25: the moving figure, slowed four times on a machine already half as fast, drew four pictures a second and "jumped" by its own rule.
+ A check that slows the machine on purpose measures the page and slows it less when it is slow already.
+-A sixth, Dec 26, stopped a release: the same check and the figure's clock each counted slow pictures by their own reading, a few ms apart, and disagreed where a picture took just the limit.
+-A check that repeats the app's rule is run against the app's own code, with the two clocks out of step.
+ 
+ ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
+ Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
 diff --git a/docs/adr/0077-the-screen-counts-with-the-lifter.md b/docs/adr/0077-the-screen-counts-with-the-lifter.md
 index 5235a46a..a890fb2e 100644
 --- a/docs/adr/0077-the-screen-counts-with-the-lifter.md
@@ -12,6 +53,60 @@ index 5235a46a..a890fb2e 100644
    a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
    figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
    may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+diff --git a/docs/adr/0105-the-browser-run-goes-out-in-parts.md b/docs/adr/0105-the-browser-run-goes-out-in-parts.md
+deleted file mode 100644
+index f3473f05..00000000
+--- a/docs/adr/0105-the-browser-run-goes-out-in-parts.md
++++ /dev/null
+@@ -1,27 +0,0 @@
+-# 0105 The browser run in the gate goes out in parts, a machine each
+-
+-- Status: accepted
+-- Date: 2026-12-26
+-
+-## Context
+-The end-to-end run had grown to 47 paths on one machine: 231 to 318 s when green, cut off at 330 four times in one afternoon with nothing
+-wrong. Everything that is released waits for it, so it was the constraint on every release (ADR 0049 has it in a job of its own).
+-
+-## Decision
+-- The job `e2e` runs in three parts side by side, `npm run e2e -- --part 1/3` and so on, each on a machine of its own with the same 330 s.
+-- Every part works out the same shares from the same list (`tools/e2e/parts.mjs`): longest first, each to the part with the least to do,
+-  by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
+-- `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
+-- The times are only for sharing out. A path nobody has timed counts as 20 s; a stale number makes the gate slower, never weaker.
+-
+-## Options weighed
+-- A longer limit: hides the next slowdown, and every release still waits.
+-- Fewer paths in the gate, the rest at night: a red night nobody saw is why they are in the gate.
+-- One machine a path: 47 starts of 20 s each, and more machines than the account gets at once.
+-- More than three parts: the tests in `unit` (147 to 240 s) are then what a release waits for; the longest two paths need a part each anyway.
+-
+-## Consequences
+-- Easier: a release waits for the longer of the tests and one part; a new long path no longer eats everyone's limit.
+-- Harder: three logs instead of one. GitHub names the part that failed, and the other parts still finish and say what they found.
+-- Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
+-  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waits for next is the tests, 147 to 240 s.
+diff --git a/docs/adr/README.md b/docs/adr/README.md
+index d3f667c0..d8f53daf 100644
+--- a/docs/adr/README.md
++++ b/docs/adr/README.md
+@@ -126,4 +126,3 @@ What gets easier, what gets harder, what to watch.
+ | [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
+ | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
+ | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
+-| [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
+diff --git a/docs/e2e.md b/docs/e2e.md
+index 2cfa5e62..3731bba9 100644
+--- a/docs/e2e.md
++++ b/docs/e2e.md
+@@ -10,7 +10,6 @@ replaces them.
+ npm run e2e                                                  # this checkout, local server
+ npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
+ npm run e2e -- --only icu                                    # scenarios matching "icu"
+-npm run e2e -- --part 2/3                                    # one of the gate's three shares (ADR 0105)
+ npm run e2e -- --device all                                  # Pixel 6 and the Mac laptop
+ ```
+ 
 diff --git a/docs/strength.md b/docs/strength.md
 index 90c8277b..6732fbdd 100644
 --- a/docs/strength.md
@@ -1916,6 +2011,15 @@ index 00000000..077ded99
 +   1.6%  WORKOUTS, WEEK 1 OF 9, letters 22 px
 +   1.6%  HOW HARD IT WAS, letters 22 px
 +   1.6%  HARD SETS, LAST 7 DAYS, letters 22 px
+diff --git a/metrics/findings.jsonl b/metrics/findings.jsonl
+index 8ff5afa6..873fbfa5 100644
+--- a/metrics/findings.jsonl
++++ b/metrics/findings.jsonl
+@@ -704,4 +704,3 @@
+ {"id":"P-464","kind":"opportunity","type":"opportunity","at":"2026-12-26","where":"Keep the skin's color math in one place that the shader and the muscle check both read, so no copy has to be kept in step","source":"byproduct","from":"59828ee9","stream":"strength","status":"open"}
+ {"id":"P-465","kind":"opportunity","type":"opportunity","at":"2026-12-26","where":"The ride coach hears faint and chest pain but no joint: \"I felt a pop in my knee\" reaches nobody without a Claude key; torn.js is ready to share, with numb feet left out, which are common on a bike","source":"byproduct","from":null,"stream":null,"status":"open"}
+ {"id":"P-466","kind":"opportunity","type":"opportunity","at":"2026-12-26","where":"Said done at 5 of 10, the rest asks 'did you get all 10?': ask with the number it counted","source":"byproduct","from":null,"stream":null,"status":"open","cost":"S"}
+-{"id":"P-467","kind":"opportunity","type":"question","at":"2026-12-26","where":"Past 200 ms a picture the lifting figure's clock counts one slow picture twice, once by the page's timer, so the figure keeps the pace one picture too early","source":"byproduct","from":"affd8c37","stream":"strength","status":"open"}
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
 index fb6c20c6..4b4d8aad 100644
 --- a/src/lifter3d/live.js
@@ -2083,7 +2187,7 @@ index 45d7ab81..cb06435e 100644
    host.dataset.cue = String(cue);
    host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
 diff --git a/src/strength/main.js b/src/strength/main.js
-index da3590eb..8bfcd3f0 100644
+index da3590eb..022903bb 100644
 --- a/src/strength/main.js
 +++ b/src/strength/main.js
 @@ -30,7 +30,7 @@ import { Lessons } from './lesson/live.js';
@@ -2113,7 +2217,7 @@ index da3590eb..8bfcd3f0 100644
      drawRest($('rest-line'), v);
      $('why-rest').textContent = ask ? '' : vm.why;
 -    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
-+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: list.length ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
++    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: before ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
      $('wait').textContent = b ? waitLine(b) : '';
      $('wait').hidden = !$('wait').textContent;
      const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
@@ -2121,7 +2225,7 @@ index da3590eb..8bfcd3f0 100644
      $('talk-said').textContent = said;
      $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
 -    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
-+    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: list.length > 0, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
++    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: Boolean(before && !one), step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
      says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
 +    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), Boolean(says.list && !into));
      if (into) drawCount(into, false, { say: says.say || says.hint });
@@ -2624,11 +2728,20 @@ index 00000000..9cb1d8cc
 +  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
 +});
 diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
-index ff4cc940..7686963b 100644
+index ff4cc940..d18d25fc 100644
 --- a/test/acceptance/rest-screen.test.js
 +++ b/test/acceptance/rest-screen.test.js
-@@ -66,6 +66,9 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
+@@ -59,13 +59,18 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
+   assert.match(text('next'), new RegExp(`^New lift: ${SHORT}`));
+   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
+   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
++  const under = () => text('next'), first = under();
+   const { right, why } = mainLesson('db-bench'); // the figure stands still in this page: a mistake is never shown as a still
+   const listed = () => [...$('steps').children].map((li) => li.textContent);
+   const seen = [];
+   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
    assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
++  assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
    assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
    assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
 +  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
@@ -2637,6 +2750,124 @@ index ff4cc940..7686963b 100644
    assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
    assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
  });
+diff --git a/test/ship/e2e.test.js b/test/ship/e2e.test.js
+index 8ebf1d24..b68a2149 100644
+--- a/test/ship/e2e.test.js
++++ b/test/ship/e2e.test.js
+@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
+ import { execFileSync } from 'node:child_process';
+ import { readFileSync } from 'node:fs';
+ import { request } from 'node:http';
+-import { partOf, shares } from '../../tools/e2e/parts.mjs';
+ import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
+ 
+ test('without Chrome the run is skipped with a clear line, not failed', async () => {
+@@ -32,23 +31,6 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
+   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
+ });
+ 
+-test('the gate runs every scenario: its parts together are the whole list, each path once (ADR 0105)', () => {
+-  const { e2e: job } = shipJobs();
+-  const parts = job.match(/part: \[(.*)\]/)[1].split(', ');
+-  assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
+-  assert.match(job, /--require --part \$\{\{ matrix\.part \}\}/);
+-  assert.match(job, /fail-fast: false/, 'a part that fails lets the others say what they found');
+-  const names = (list) => list.map((s) => s.name).sort();
+-  const got = shares(SCENARIOS, parts.length);
+-  assert.deepEqual(names(got.flat()), names(SCENARIOS));
+-  assert.deepEqual(shares(SCENARIOS, parts.length), got, 'every machine works out the same shares');
+-  assert.ok(got.every((g) => g.length >= 5), 'none is nearly empty');
+-  assert.equal(new Set(got.map((g) => g.findIndex((s) => /every lifting screen/.test(s.name)) >= 0)).size > 1 || got.length <= 2, true, 'the two longest are apart');
+-  assert.deepEqual(shares([{ name: 'a' }, { name: 'b' }, { name: 'new' }], 2, { a: 50, b: 30 }).map((g) => g.map((s) => s.name)), [['a'], ['b', 'new']]);
+-  assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
+-  for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
+-});
+-
+ /** The jobs of deploy.yml by name, as text. */
+ function shipJobs() {
+   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+diff --git a/test/strength/lift-motion.test.js b/test/strength/lift-motion.test.js
+index d42ebb92..18fe5e20 100644
+--- a/test/strength/lift-motion.test.js
++++ b/test/strength/lift-motion.test.js
+@@ -1,7 +1,6 @@
+ // The check that watches every moving figure (tools/e2e/lift-motion.mjs): what it calls a jump, and how slow it holds the page.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { FigureClock } from '../../src/strength/figure-clock.js';
+ import { jumps, slowing } from '../../tools/e2e/lift-motion.mjs';
+ 
+ /** Pictures: each [ms waited, ms the figure moved on]. */
+@@ -21,32 +20,6 @@ test('a machine that draws every picture slowly keeps the pace, and only that',
+   assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
+   assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
+ });
+-/** 60 pictures of about `each` ms, moved on by `clock` and seen up to `late` ms after it read the time. */
+-function watched(random, each, late, clock) {
+-  const seen = [];
+-  let timer = 250 * random(); // the page's own, four a second (main.js, loop)
+-  for (let k = 0, at = 0, t = 0; k < 60; k += 1) {
+-    const gap = each + (random() - 0.5) * 50;
+-    for (; timer < at + gap; timer += 250) if (timer > at) clock.check(timer);
+-    at += gap;
+-    t += clock.frame(at);
+-    seen.push([at + random() * late, 'row', t / 1000]);
+-  }
+-  return seen;
+-}
+-// Past 200 ms a picture the figure's clock can count one picture twice, once by the timer, and keeps the pace a picture early: that is its own matter.
+-test('the figure and its watcher read the time a few ms apart: no right step is called a jump, up to 190 ms a picture', () => {
+-  let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+-  for (const each of [60, 100, 125, 135, 150, 170, 190]) for (let run = 0; run < 200; run += 1) {
+-    assert.deepEqual(jumps(watched(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
+-  }
+-});
+-test('close to the limit a real jump is still one', () => {
+-  const quick = Array.from({ length: 8 }, () => [115, 115]), close = [[128, 128], [135, 40], [129, 129], [140, 40], [128, 128]];
+-  assert.match(jumps(film(...quick, [200, 200])).bad[0], /jumps 200 ms/, 'after pictures that were never slow');
+-  assert.match(jumps(film(...close, [140, 300])).bad[0], /jumps 300 ms/, 'further than it waited');
+-  assert.match(jumps(film(...close, [700, 700])).bad[0], /jumps 700 ms/, 'a stall made up afterwards');
+-});
+ test('a page that hardly draws is slowed less, and one that draws freely is slowed again, never past four times', () => {
+   assert.equal(slowing(4, 8), 2); // GitHub's slow machine, Dec 25: four a second
+   assert.equal(slowing(1, 3), 1);
+diff --git a/tools/e2e/lift-motion.mjs b/tools/e2e/lift-motion.mjs
+index 150eb211..96786a26 100644
+--- a/tools/e2e/lift-motion.mjs
++++ b/tools/e2e/lift-motion.mjs
+@@ -41,29 +41,22 @@ export function slowing(rate, drawn) {
+ /**
+  * What is wrong with a run of pictures, in words, and the largest step in it. A step longer than MOST is right only where the
+  * figure's own rule says so: every picture before it took as long, STALLS of them in a row, and it moves on by no more than the wait.
+- * The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
+- * other started over at the third, so a right step was called a jump (Dec 26). A picture nearly that slow goes on with the row, then, but
+- * only among pictures that were slow for certain: after quick ones a long step stays a jump.
+  */
+ export function jumps(seen) {
+   const bad = [];
+   let most = 0;
+   let row = 0; // slow pictures one after another, each about as long as the last
+   let slow = Infinity;
+-  const waits = [];
+   for (let k = 1; k < seen.length; k += 1) {
+     const [[before, was, a], [at, id, b]] = [seen[k - 1], seen[k]];
+     const gap = at - before;
+-    const near = gap > STALL_MS - LOOSE;
+-    row = !near ? 0 : gap > 2 * slow ? 1 : row + 1;
+-    if (near) slow = gap;
+-    const sure = waits.slice(-STALLS).some((w) => w > STALL_MS); // of the pictures before this one
+-    waits.push(gap);
++    row = gap <= STALL_MS ? 0 : gap > 2 * slow ? 1 : row + 1;
++    if (gap > STALL_MS) slow = gap;
+     if (id !== was) continue;
+     const by = Math.round((b - a) * 1000);
+     most = Math.max(most, by);
+     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
+-    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
++    if (by > MOST + 1 && !(row > STALLS && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
+   }
+   return { bad, most, pictures: seen.length };
+ }
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
 index dfdaa9a5..b9a189bd 100644
 --- a/tools/e2e/lift-screens.mjs
@@ -2662,3 +2893,152 @@ index dfdaa9a5..b9a189bd 100644
    /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
    const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
    const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
+diff --git a/tools/e2e/parts.mjs b/tools/e2e/parts.mjs
+deleted file mode 100644
+index 3f6377bf..00000000
+--- a/tools/e2e/parts.mjs
++++ /dev/null
+@@ -1,28 +0,0 @@
+-/**
+- * The end-to-end run shared out over several machines (ADR 0105). Every part works out the same shares from the same list, so nothing
+- * has to be handed from one to another: the longest scenario goes first, each to the part with the least to do.
+- */
+-import { readFileSync } from 'node:fs';
+-
+-const { seconds } = JSON.parse(readFileSync(new URL('./times.json', import.meta.url), 'utf8'));
+-/** One nobody has timed yet, seconds. */
+-const UNTIMED = 20;
+-
+-/** @param {string} text "2/3" @returns {{n: number, of: number}} */
+-export function partOf(text) {
+-  const m = /^([1-9])\/([1-9])$/.exec(text ?? '');
+-  if (!m || Number(m[1]) > Number(m[2])) throw new Error(`--part ${text}: say which of how many, like 2/3`);
+-  return { n: Number(m[1]), of: Number(m[2]) };
+-}
+-
+-/** Every scenario in exactly one share. @template {{name: string}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
+-export function shares(list, of, times = seconds) {
+-  const cost = (s) => times[s.name] ?? UNTIMED;
+-  const parts = Array.from({ length: of }, () => ({ sum: 0, has: new Set() }));
+-  for (const s of list.toSorted((a, b) => cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {
+-    const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));
+-    least.sum += cost(s);
+-    least.has.add(s);
+-  }
+-  return parts.map((p) => list.filter((s) => p.has.has(s)));
+-}
+diff --git a/tools/e2e/run.mjs b/tools/e2e/run.mjs
+index 9c1abe10..99ff04b6 100644
+--- a/tools/e2e/run.mjs
++++ b/tools/e2e/run.mjs
+@@ -6,7 +6,6 @@
+  *   npm run e2e                                  # local static server + headless Chrome
+  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
+  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+- *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
+  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+  *
+  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
+@@ -47,7 +46,6 @@ import { tmpdir } from 'node:os';
+ import { extname, join, normalize, sep } from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { findSecrets } from '../../src/shape.js';
+-import { partOf, shares } from './parts.mjs';
+ import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
+ import { rideBarScenario } from './ride-bar.mjs';
+ import { homeScenario } from './home.mjs';
+@@ -1017,7 +1015,7 @@ const LIVE_REST_MS = 60000;
+  * Run every scenario (or those matching `only`) on each device against
+  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
+  */
+-export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
++export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
+   const devices = pickDevices(device);
+   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
+   const t0 = Date.now();
+@@ -1027,8 +1025,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
+   const cdp = await Cdp.open(browser.ws);
+   try {
+     const asked = scenarios.filter((s) => !only || s.name.includes(only));
+-    const all = url ? asked.filter(liveToo) : asked;
+-    const picked = part ? shares(all, part.of)[part.n - 1] : all;
++    const picked = url ? asked.filter(liveToo) : asked;
+     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
+     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
+     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
+@@ -1058,7 +1055,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
+     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
+       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
+     }));
+-    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
++    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !picked.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
+   } finally {
+     cdp.ws.close();
+     await browser.stop();
+@@ -1069,7 +1066,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
+ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+   const args = process.argv.slice(2);
+   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+-  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
++  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
+   if (report.skipped) {
+     console.log(`e2e skipped: ${report.skipped}.`);
+     process.exit(args.includes('--require') ? 1 : 0);
+diff --git a/tools/e2e/times.json b/tools/e2e/times.json
+deleted file mode 100644
+index 366c29c6..00000000
+--- a/tools/e2e/times.json
++++ /dev/null
+@@ -1,52 +0,0 @@
+-{
+- "about": "Seconds each scenario took on GitHub in the first run in three parts, Dec 26. Only for sharing them out over the gate's machines (parts.mjs): a scenario that isn't here counts as 20, and a wrong number makes the gate slower, never weaker.",
+- "seconds": {
+-  "a whole lift, closed midway": 131,
+-  "a new version mid-ride, by voice": 107,
+-  "the release's workout pictures": 95,
+-  "every lifting screen: a dozen words, nothing cut, lifts they know": 66,
+-  "every moving figure: never back, never a jump, on a slow computer": 62,
+-  "every lifting screen: a dozen words, nothing cut, lifts still new": 51,
+-  "from the live version, mid-ride": 49,
+-  "coach strip keeps every view clear (vo2, group)": 49,
+-  "a whole ride, closed midway": 48,
+-  "a ride on two devices": 40,
+-  "copying cut short on two devices": 40,
+-  "no buttons while the microphone works, and back at once when it dies": 40,
+-  "a new version mid-ride that fails": 39,
+-  "coach strip keeps every view clear (steady, group)": 38,
+-  "ride bar, every view": 36,
+-  "front door": 36,
+-  "coach strip keeps every view clear (vo2)": 32,
+-  "coach asks first (mock)": 30,
+-  "a new version in a practice ride, by tap": 24,
+-  "hush the coach (mock)": 23,
+-  "feedback sent from a pause": 21,
+-  "paused, every view": 19,
+-  "lifting from the laptop": 18,
+-  "views wait for their sensor": 17,
+-  "a new version mid-ride, no sensors": 16,
+-  "talk (mock)": 14,
+-  "voice check (mock)": 13,
+-  "open mic (mock)": 13,
+-  "a page that loads again in the middle of a lift goes on by itself": 13,
+-  "a new version": 12,
+-  "dinner game": 12,
+-  "an open ride waits": 11,
+-  "the Lab, in Settings and on the ride": 10,
+-  "laps by voice (mock)": 9,
+-  "demo ride": 9,
+-  "stop, resume, done": 6,
+-  "newcomer sends feedback (mock)": 6,
+-  "the big screen": 6,
+-  "discard a saved ride": 6,
+-  "group ride sheet opens where it can be tapped": 5,
+-  "what the phone already holds": 4,
+-  "icu connect (mock)": 2,
+-  "today page": 2,
+-  "a whole ride of feedback, one send (mock)": 2,
+-  "first run": 2,
+-  "icu refused (mock)": 2,
+-  "wrong key box (mock)": 1
+- }
+-}
