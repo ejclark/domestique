@@ -181,6 +181,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const r = updateIndex(index, { sha, at: new Date().toISOString(), run, note });
     writeFileSync(file, `${JSON.stringify(r.index, null, 2)}\n`);
     for (const d of r.drop) console.log(d);
+  } else if (args.includes('--control') && opt('--before') !== opt('--after')) { // two versions: what the first had and the second lacks (tools/gone), on trial
+    const { twoVersions } = await import('../gone/ci.mjs');
+    await twoVersions({ before: opt('--before'), after: opt('--after'), out: opt('--out') });
   } else {
     const r = await deployShots({ before: opt('--before'), after: opt('--after') ?? 'HEAD', out: opt('--out') ?? join(ROOT, 'tools/deploy-shots/out'), control: args.includes('--control') });
     console.log(r.note);
