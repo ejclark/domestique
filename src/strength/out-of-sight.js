@@ -11,6 +11,9 @@ import { putsDown, DOWN_STEPS } from './put-down.js';
 
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
+/** On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. */
+export const GOES_UNDER = new Set(['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'db-hip-thrust', 'ez-hip-thrust']);
+export const UP_LINE = 'Stay standing.';
 export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 
 /** Said once a workout, before the first of them. */

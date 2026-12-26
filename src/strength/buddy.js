@@ -13,7 +13,7 @@
 import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
-import { OUT_OF_SIGHT, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
+import { OUT_OF_SIGHT, GOES_UNDER, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
@@ -116,6 +116,7 @@ export class Buddy {
     this.kept = null; // a reply that came back while they were talking
     this.queue = []; // lines waiting for a gap
     this.saying = null; // the line being spoken
+    this.saidUp = false; // to say ready standing
     this.history = [];
     this.aside = []; // said mid-set, still unanswered
     this.raised = session.raised;
@@ -195,6 +196,15 @@ export class Buddy {
     if (!q.ahead && !here && !text.endsWith(W.READY)) return text;
     this.toldLock = which;
     return W.withLock(text, about.weight);
+  }
+
+  /** Asked for "ready" before the first lift that goes over them: standing, because the figure is lying down by then. Once a workout. */
+  upFirst(text) {
+    const s = this.session;
+    const about = s.phase === 'rest' ? s.next : s.phase === 'ready' ? s.step : null;
+    if (this.saidUp || !text.endsWith(W.READY) || !GOES_UNDER.has(about?.ex)) return text;
+    this.saidUp = true;
+    return `${text.slice(0, -W.READY.length)}${UP_LINE} ${W.READY}`;
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */
@@ -978,7 +988,7 @@ export class Buddy {
         this.quickBy = Math.max(this.quickBy, t + 2 * BREATH_MS);
         if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.quickBy);
       }
-      if (q) return this.speak({ ...q, text: this.locksToo(q, q.line()).replace(/\s+/g, ' ').trim() });
+      if (q) return this.speak({ ...q, text: this.upFirst(this.locksToo(q, q.line())).replace(/\s+/g, ' ').trim() });
     }
     if (this.idle(t) && !this.session.asked) this.close(t);
     else {
