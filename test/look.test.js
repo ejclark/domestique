@@ -53,6 +53,11 @@ test('a run that fails says so, in the same place as one that passes', () => {
   assert.deepEqual([bad.r.code, bad.log], [3, 'no\n']);
   assert.match(go(['tools/none.mjs']).log, /isn't in the commit/);
   assert.equal(JSON.parse(readFileSync(join(bad.out, 'result.json'), 'utf8')).code, 3);
+  const ours = temp(), out = join(temp(), 'out');
+  mkdirSync(join(ours, 'tools'));
+  writeFileSync(join(ours, 'tools/new.mjs'), 'console.log(process.argv[2]);');
+  assert.equal(look({ ask: ['tools/new.mjs', '{root}'], root, out, ours }).code, 0, "today's camera on a page whose own commit doesn't have it");
+  assert.equal(readFileSync(join(out, 'log.txt'), 'utf8').trim(), root);
 });
 
 test('pictures, words and numbers are kept, anything else is left out by name, and the smallest go first', () => {
@@ -83,6 +88,9 @@ test('a look is kept on its own, on no branch, and a week later it is gone', () 
   assert.deepEqual([r.kept, r.left, r.dropped], [1, ['run.sh'], 0]);
   assert.deepEqual(git(repo, 'ls-tree', '-r', '--name-only', r.commit).split('\n'), ['LEFT-OUT.txt', 'laptop/start.png']);
   assert.equal(git(repo, 'rev-list', '--count', r.commit), '1', 'without a past');
+  writeFileSync(join(dir, 'laptop/start.png'), 'somebody else');
+  assert.throws(() => keepLook({ dir, key: 'first-look', repo }), 'a name that is taken is never written over');
+  assert.equal(git(repo, 'ls-remote', 'origin', 'refs/looks/first-look').split('\t')[0], r.commit);
   assert.equal(git(repo, 'ls-remote', '--heads', 'origin').split('\n').length, 1, 'no branch of its own');
   assert.equal(keepLook({ dir, key: 'second-look', repo, now: Date.now() + 8 * day }).dropped, 2);
   assert.equal(git(repo, 'ls-remote', 'origin', 'refs/looks/*'), '');
