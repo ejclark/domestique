@@ -44,8 +44,13 @@ jobs:
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
+  # Two parts since Dec 26, file by file (docs/adr/0105): `needs.unit` is a success only when both were
   unit:
     if: ${{ !inputs.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -54,6 +59,8 @@ jobs:
         with:
           node-version: 22
       - name: Gate
+        env:
+          TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
         run: |
@@ -76,9 +83,9 @@ jobs:
           else echo "Tests did not finish in 6 min"; exit 124; fi
           [ "$rc" = 0 ] || { echo "Tests failed, or ran out of their 5 min (exit $rc): nothing goes live"; exit "$rc"; }
           # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
-          # the run must count at least the floor in test/floor.json (P-319).
+          # the run must count at least the floor in test/floor.json (P-319), each part its share of it.
           ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
-          floor=$(node -p "require('./test/floor.json').tests")
+          floor=$(node -p "Math.ceil(require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).

@@ -1,4 +1,4 @@
-# 0105 The browser run in the gate goes out in parts, a machine each
+# 0105 The gate goes out in parts, a machine each: the browser run in three, the tests in two
 
 - Status: accepted
 - Date: 2026-12-26
@@ -12,6 +12,8 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Every part works out the same shares from the same list (`tools/e2e/parts.mjs`): longest first, each to the part with the least to do,
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
+- Later the same day the tests too, in two parts: `TEST_PART=1/2 npm test` runs every other test file (node's own `--test-shard`). Each part is
+  held to its share of the floor in `test/floor.json`. By hand and in the push tool nothing changes: all of them.
 - The times are only for sharing out. A path nobody has timed counts as 20 s; a stale number makes the gate slower, never weaker.
 
 ## Options weighed
@@ -24,4 +26,6 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Easier: a release waits for the longer of the tests and one part; a new long path no longer eats everyone's limit.
 - Harder: three logs instead of one. GitHub names the part that failed, and the other parts still finish and say what they found.
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
-  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waits for next is the tests, 147 to 240 s.
+  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
+- Worth it for the tests: about a minute a gate, a release goes through the gate twice (its pull request, then main), nine releases a day from
+  Dec 24 to 26: some 18 minutes a day of a queue where one release goes at a time, for two more machines a run. After: MEASURED.

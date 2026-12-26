@@ -49,6 +49,19 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
 });
 
+test('the gate runs every test file: two parts, each held to its share of the floor (ADR 0105)', () => {
+  const { unit } = shipJobs();
+  const parts = unit.match(/part: \[(.*)\]/)[1].split(', ');
+  assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
+  assert.match(unit, /TEST_PART: \$\{\{ matrix\.part \}\}/);
+  assert.match(unit, /fail-fast: false/);
+  assert.match(unit, /floor\.json'\)\.tests \/ \$\{TEST_PART#\*\/\}/, 'the shares of the floor add up to the floor');
+  const { scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  const says = (env) => execFileSync('sh', ['-c', scripts.test.replace('node --test', 'echo').replace(/test\/.*/, '')], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' }).trim();
+  assert.equal(says({}), '', 'by hand and in the push tool: all of them');
+  assert.equal(says({ TEST_PART: '2/2' }), '--test-shard=2/2');
+});
+
 /** The jobs of deploy.yml by name, as text. */
 function shipJobs() {
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
