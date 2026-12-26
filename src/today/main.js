@@ -16,6 +16,7 @@ import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
+import { localDay as isoOf } from '../day.js';
 import { dayLabel } from '../format.js';
 import { setupUpdateNote } from '../update-note.js';
 import { readFrom, seen } from '../apps/from.js';
@@ -26,7 +27,6 @@ const DAY = 86400000;
 
 /** Minutes after midnight, by this phone's clock. */
 const minuteOf = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
-const isoOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /**
  * Everything the systems read, for today (ahead 0) or tomorrow (ahead 1).
@@ -43,7 +43,6 @@ export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
   const rode = rides.filter((r) => r.id >= before.getTime() && r.id < midnight).reduce((t, r) => t + (rodeMinutes(r) ?? 0), 0);
   return {
     now: ahead ? 0 : minuteOf(nowMs), nowMs, midnight, ahead, minuteOf,
-    localNow: Date.parse(`${isoOf(nowMs)}T12:00:00Z`), // readiness.js reads days in UTC, at noon: this phone's day, with this morning's reading in it
     dow: (then.getDay() + 6) % 7, iso: isoOf(then.getTime()),
     week: loadWeek(storage), rides, rode, wellness,
     strength: { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions },

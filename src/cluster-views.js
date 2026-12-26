@@ -138,6 +138,10 @@ const ZONES_FROM = 300;
  * than a phone (a laptop) counts by its height, and the drawing centres itself in it.
  */
 const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))) - 2;
+/** Overview's height, measured as the choice between its two drawings is: a sum of its own gave a laptop 230 units for a drawing of 400, parts on top of each other. */
+export const overviewHigh = (w, h) => Math.max(230, unitsHigh(w, h));
+/** Overview has the room to draw the steps itself; paused, it asks for less. */
+export const overviewRoomy = (w, h, held) => unitsHigh(w, h) >= (held ? STEPS_MIN_HELD : STEPS_MIN);
 
 /** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.js). */
 let latest = null;
@@ -165,7 +169,8 @@ const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
 function placeButtons(el) {
   for (const [id, mark] of [['coach-me', '.ss-coach'], ['effort-tap', '.ov-pm']]) {
     const btn = document.getElementById(id);
-    const at = el.querySelector(mark)?.getBoundingClientRect();
+    const drawn = el.querySelector(mark);
+    const at = drawn?.getBoundingClientRect();
     if (!btn?.style?.setProperty) continue;
     btn.dataset.placed = String(Boolean(at));
     if (!at) continue;
@@ -173,6 +178,7 @@ function placeButtons(el) {
     const from = el.getBoundingClientRect();
     const by = el.offsetWidth / from.width || 1;
     btn.style.setProperty('--x', `${Math.round((at.left + at.width / 2 - from.left) * by + el.offsetLeft)}px`);
+    btn.style.setProperty('--k', String(Math.round((drawn.getScreenCTM()?.a ?? 1) * by * 100) / 100)); // how large the drawing is: a laptop's is larger than a phone's
     btn.style.setProperty('--y', `${Math.round((at.top + at.height / 2 - from.top) * by + el.offsetTop)}px`);
   }
 }
@@ -199,8 +205,7 @@ export function renderClusters(o) {
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power, { band, fallback });
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
-  const fullAt = { dial: DIAL_FULL, overview: held ? STEPS_MIN_HELD : STEPS_MIN }[view];
-  const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
+  const roomy = view === 'overview' ? overviewRoomy(el.clientWidth, el.clientHeight, held) : view === 'dial' && unitsHigh(el.clientWidth, el.clientHeight) >= DIAL_FULL;
   put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
@@ -217,7 +222,7 @@ export function renderClusters(o) {
     put(a, ridersSvg(list, { h: unitsHigh(a.clientWidth, a.clientHeight), act: ask && { ...ask, tab: mode === 'hr' ? null : pw.tab } }));
   } else if (view === 'overview') {
     put(b, '');
-    const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
+    const h = overviewHigh(a.clientWidth, a.clientHeight);
     const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
     const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band, fallback }) : null;
     // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
