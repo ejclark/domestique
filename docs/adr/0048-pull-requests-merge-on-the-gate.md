@@ -1,6 +1,6 @@
 # 0048 A ready pull request merges itself once its checks are green
 
-- Status: proposed (accepted when the owner merges it and turns the two settings on)
+- Status: accepted (Dec 25: the owner merged it and turned the two settings on)
 - Date: 2026-12-22
 - Supersedes the direct push to main in 0019 (its clean-checkout test stands) and the "no pull requests" line in 0001
 
