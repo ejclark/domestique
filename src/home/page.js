@@ -74,7 +74,7 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
   const to = me.email ? `<b>${esc(me.email)}</b>` : 'the account you picked';
   if (at === 'other') {
     return `<h1 tabindex="-1">Use another account?</h1><p>Lifts go to ${to} now. If your phone uses another one:</p>
-      <div class="dv-what"><p><b>Lifts you did here</b> stay on this laptop, and are taken out of that account again.</p><p><b>Lifts that came from that account</b> leave this laptop, and stay in it.</p></div><p>Then sign in with the account your phone uses.</p>${say(said)}
+      <div class="dv-what"><p><b>Lifts you did here</b> stay on this laptop, and are taken out of that account again.</p><p><b>Lifts that came from that account</b> leave this laptop. They stay in the account.</p></div><p>Then sign in with the account your phone uses.</p>${say(said)}
       <div class="dv-ends"><button class="dv-go" data-do="another" type="button">Use another account</button><button data-do="keep" type="button">Keep this one</button></div>`;
   }
   const { state } = homeWay(where, me, mark, round, now);

@@ -24,6 +24,7 @@
 .dv-auto input { flex: none; width: 26px; height: 26px; accent-color: var(--ok); }
 .dv-auto b { display: block; color: var(--strong); }
 .dv-auto small { display: block; font-size: 15px; }
+#dv-sure h2:focus { outline: 0; }
 #dv-who, .dv p b { overflow-wrap: anywhere; } /* an address is one long word */
 .dv-ends { display: grid; gap: 14px; justify-items: start; margin-top: 14px; }
 .dv [data-build] { margin-top: 32px; }
