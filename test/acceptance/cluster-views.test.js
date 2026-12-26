@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VIEWS, firstView, lineOf } from '../../src/views.js';
 import { CHARTERS } from '../../src/view-charters.js';
-import { asksFor, stepFacts, feed, CLUSTER_VIEWS } from '../../src/cluster-views.js';
+import { asksFor, stepFacts, feed, CLUSTER_VIEWS, overviewHigh, overviewRoomy } from '../../src/cluster-views.js';
 import { powerCluster } from '../../src/clusters.js';
 import { PLANS, Plan } from '../../src/plan.js';
 
@@ -105,4 +105,16 @@ test('Q: A paused or new ride: does the record follow the ride clock, not wall t
   assert.equal(feed({ watts: 200, hr: 140, rpm: 90, mph: 20 }, 600000, { power: 210, hr: 190 }).sec, sec, 'same second, no new reading');
   const b = feed({ watts: 200, hr: 140, rpm: 90, mph: 20 }, 3000, { power: 210, hr: 190 });
   assert.notEqual(a, b, 'a clock that went back starts a new record');
+});
+
+test('Q: I look at the ride on my laptop. Can I read Overview, or do its parts lie over each other?', async () => {
+  const { STEPS_MIN, STEPS_MIN_HELD } = await import('../../src/overview-steps.js');
+  // the room the view gets on his laptop, a big TV, a window in between, his phone and one held sideways; riding, and with the Paused sign at the foot
+  for (const [w, high] of [[1488, 698], [1896, 918], [800, 640], [388, 651], [756, 166]]) for (const held of [false, true]) {
+    const h = high - (held ? 80 : 0);
+    const least = overviewRoomy(w, h, held) ? (held ? STEPS_MIN_HELD : STEPS_MIN) : 230; // the shortest its drawing can be with nothing overlapping
+    assert.ok(overviewHigh(w, h) >= least, `${w} by ${h}${held ? ', paused' : ''}: drawn ${overviewHigh(w, h)} high, it needs ${least}`);
+  }
+  assert.ok(overviewRoomy(1488, 698, false) && overviewRoomy(1488, 618, true), 'a laptop has the room for the steps');
+  assert.equal(overviewHigh(388, 651), Math.floor(651 * (412 / 388)) - 2, 'a phone draws as it did');
 });
