@@ -4,11 +4,13 @@
  *   it hurts to move        the lifts that use that part go; the ones it only helps with get lighter
  *   only under a weight     the lifts that use it get lighter; none of it goes up
  *   two workouts in a row   that part rests, and the lifter is told to have it looked at
+ *   a pop, numb, a bruise   the same, and today (torn.js)
  */
 import { AREAS } from './areas.js';
 import { EXERCISES, prevWeight } from './library.js';
 import { liftName } from './buddy-words.js';
 import { normal } from '../talk.js';
+import { ASKED, torn } from './torn.js';
 
 /** Lifts that lean on a part they don't train: the shoulder under a press, the lower back in a hinge or a squat with a weight held. */
 const LEANS = {
@@ -22,7 +24,7 @@ const WORDS = {
   arms: /\b(arms?|elbows?|wrists?|forearms?|hands?|fingers?|thumbs?|biceps?|triceps?)\b/,
   chest: /\b(chest|pecs?|ribs?)\b/,
   core: /\b(core|abs|stomach|belly|side|obliques?)\b/,
-  legs: /\b(legs?|knees?|hips?|ankles?|foot|feet|toes?|heels?|hamstrings?|quads?|thighs?|calf|calves|shins?|glutes?|butt|groin|achilles)\b/,
+  legs: /\b(legs?|knees?|kneecaps?|hammy|hammies|adductors?|hips?|ankles?|foot|feet|toes?|heels?|hamstrings?|quads?|thighs?|calf|calves|shins?|glutes?|butt|groin|achilles)\b/,
   back: /\b(back|spine|lats?)\b/,
 };
 /** The first part of the body a line names, or null. @param {string} t normal()'d words */
@@ -35,7 +37,7 @@ const FILL = /\b(yes|yeah|yep|um|uh|well|so|a (bit|little)|maybe|just|kind of|my
  * Does this line say a part hurts? It needs a word for it, a bare part ("my left knee") or a "but" ("all good but my back"):
  * "big arms today" and "I'm back" are neither. @param {string} t normal()'d words
  */
-export const sayHurt = (t) => areaIn(t) !== null && (PAIN.test(t) || /\b(but|except|besides|apart from)\b/.test(t) || !t.replace(PART, ' ').replace(FILL, ' ').trim());
+export const sayHurt = (t) => areaIn(t) !== null && (PAIN.test(t) || ASKED.test(t) || Boolean(torn(t)) || /\b(but|except|besides|apart from)\b/.test(t) || !t.replace(PART, ' ').replace(FILL, ' ').trim());
 /** Nothing but the answer: yes, no, or a part of the body. All that counts from a room where the lifter may be on the phone. @param {string} text */
 export const plainHurt = (text) => { const t = normal(text); return t.split(' ').length <= 4 && (/^(no|nope|nah|yes|yeah|yep|(only )?with weight|any ?time|just tired)$/.test(t) || (areaIn(t) !== null && !t.replace(PART, ' ').replace(FILL, ' ').trim())); };
 /** In great shape, and says so. @param {string} t */

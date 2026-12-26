@@ -7,6 +7,7 @@
  *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at
  *   node tools/critic/critic.mjs missed "<what he found, reworded>" --kind layout [--caught]    a find of the owner's, against the last receipt
  *   node tools/critic/critic.mjs score           what the critics catch of his finds, by kind
+ *   ... --walked <dir>   judge a walk made elsewhere: nobody starts a browser from a shell, so `node tools/look/ask.mjs critic` has GitHub walk (ADR 0103)
  *   ... --page ride.html (the lifting page without it)   --full (a whole reading, not a recheck)   --root <checkout> (judge another checkout)
  *
  * Cost: the walk is free (about 20 s). A whole reading is two fresh helpers, about 260,000 tokens; after a fix, one helper
@@ -14,7 +15,7 @@
  * ride, what stands where, and the coach's words by themselves. After a change only the one whose material changed reads again.
  */
 import { createHash } from 'node:crypto';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -142,8 +143,15 @@ const nextId = (rows) => `K-${1 + Math.max(0, ...rows.map((r) => Number(r.id.sli
 const home = (page, print) => join(tmpdir(), 'domestique-critic', `${page.replace('.html', '')}-${print}`);
 const add = (root, row) => appendFileSync(join(root, 'metrics/critic.jsonl'), `${JSON.stringify(row)}\n`);
 
+/** A walk made on another machine, if it was of exactly this version. @param {string} from @param {string} dir @param {string} page @param {string} now */
+export function takeWalk(from, dir, page, now) {
+  const was = existsSync(join(from, 'walked.json')) ? JSON.parse(read(join(from, 'walked.json'))) : {};
+  if (was.page !== page || was.fingerprint !== now) throw new Error(`that walk is of ${was.page ?? 'nothing'} (${was.fingerprint ?? 'no version'}), and this is ${page} (${now}): ask for a walk of this commit`);
+  cpSync(from, dir, { recursive: true });
+}
+
 /** Walk the page, then either a free receipt or the prompts. */
-async function run({ root, ledger, page, full, at }) {
+async function run({ root, ledger, page, full, at, walked }) {
   const { screens, rows } = { screens: load(ROOT).screens, rows: load(ledger).rows };
   const s = screens[page];
   if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
@@ -154,7 +162,8 @@ async function run({ root, ledger, page, full, at }) {
     return `${page} as it stands has a receipt (${had.id}). ${open.length ? `Still to answer:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : 'Nothing to do.'}`;
   }
   const dir = home(page, now);
-  await walk({ root, out: dir, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) && existsSync(join(root, 'tools/local/serve.mjs')) });
+  if (walked) takeWalk(walked, dir, page, now);
+  else await walk({ root, out: dir, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) && existsSync(join(root, 'tools/local/serve.mjs')) });
   const seen = read(join(dir, 'walk.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
   const broke = seen.find((r) => r.who === 'PAGE ERROR');
   if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
@@ -278,7 +287,7 @@ function missed({ ledger, page, what, kind, caught, at }) {
 
 async function main(a) {
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-  const o = { root: resolve(opt('--root', ROOT)), ledger: ROOT, page: opt('--page', LIFT), full: a.includes('--full'), at: new Date().toISOString().slice(0, 10) };
+  const o = { root: resolve(opt('--root', ROOT)), ledger: ROOT, page: opt('--page', LIFT), full: a.includes('--full'), walked: opt('--walked') && resolve(opt('--walked')), at: new Date().toISOString().slice(0, 10) };
   switch (a[0]) {
     case 'record': return record(o);
     case 'answer': return answer({ ...o, id: a[1], n: a[2], why: a[3] });
