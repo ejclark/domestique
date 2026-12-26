@@ -1,22 +1,49 @@
 {
-  "before": "f372be646305964534c5c58fffd0210bc9f43f11",
-  "after": "a83cb798c2aaba7af39630437db989011e101091",
-  "paths": 6,
+  "before": "affd8c3728e447980f0182f176b28f7fbdbcf0f8",
+  "after": "8d4ba5467942a088b4aa57fc8f189415c90403d8",
+  "paths": 41,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/acceptance/lift-clock.test.js",
-      "test/acceptance/lift-weights.test.js"
+      ".github/workflows/browser.yml",
+      ".github/workflows/deploy.yml",
+      "CLAUDE.md",
+      "LESSONS.md",
+      "docs/adr/0103-a-browser-is-asked-for-on-github.md",
+      "docs/adr/README.md",
+      "docs/look.md",
+      "docs/ship-safety.md",
+      "docs/strength.md",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-48.json",
+      "metrics/critic/K-48.txt",
+      "metrics/critic/K-49.json",
+      "metrics/critic/K-49.txt",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl",
+      "test/look.test.js",
+      "test/ship/gate.test.js",
+      "test/strength/torn.test.js",
+      "tools/ci/push.mjs",
+      "tools/critic/critic.mjs",
+      "tools/critic/gate.mjs",
+      "tools/critic/states.mjs",
+      "tools/critic/walk.mjs",
+      "tools/look/ask.mjs",
+      "tools/look/keep.mjs",
+      "tools/look/look.mjs",
+      "tools/look/run.mjs",
+      "tools/look/shots.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 75892,
-    "total": 76280
+    "screens": 88251,
+    "total": 89068
   },
   "skipped": [],
   "screens": [
@@ -86,16 +113,11 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 1275,
-      "strong": 945,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 611,
-        "y0": 1093,
-        "x1": 694,
-        "y1": 1117
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -217,16 +239,11 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": true,
-      "changed": 1275,
-      "strong": 945,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 611,
-        "y0": 1046,
-        "x1": 694,
-        "y1": 1070
-      }
+      "box": null
     },
     {
       "screen": "lift-body",
@@ -349,61 +366,38 @@
       "screen": "dinner-start",
       "theme": "day",
       "kept": false,
-      "changed": 965,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 53,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2298
-      }
+      "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 194,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 907,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 225
-      }
+      "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 813,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 130,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2313
-      }
+      "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 1977,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 104,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2063
-      }
+      "box": null
     }
   ],
-  "kept": [
-    "strength-day:changed",
-    "lift-today-day:changed"
-  ]
+  "kept": []
 }
