@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { daysAgo, localDay } from '../../src/day.js';
 import { dayCall, hrvState, readinessView, sleepLastNight, within } from '../../src/readiness.js';
 import { recoveryData } from '../../src/part-adapt.js';
+import { comebackState } from '../../src/comeback.js';
 import { quarters } from '../../src/icu-history.js';
 import { readDay } from '../../src/today/main.js';
 import { nightsSvg, sleep } from '../../src/today/sleep.js';
@@ -121,6 +122,17 @@ test('Q: My quarters: does the new one wait for the new year here?', () => {
   inZone('America/Chicago', () => {
     assert.deepEqual(quarters(new Date(2026, 11, 31, 20).getTime()).map((q) => q.to).slice(-1), ['2026-12-31']);
     assert.equal(quarters(new Date(2027, 0, 1, 0, 1).getTime()).at(-1).id, 'r.2027-01-01.2027-01-01');
+  });
+});
+
+test('Q: I took the easier FTP at 8 in the evening. Which day does it say I did?', () => {
+  for (const zone of ['America/Chicago', 'Pacific/Auckland']) inZone(zone, () => {
+    for (const h of [0, 7, 20, 23]) {
+      const cb = { from: 200, to: 180, at: new Date(2026, 11, 1, h).getTime() };
+      assert.match(comebackState(cb, new Date(2026, 11, 2).getTime()).text, /Retest around Dec (\d+):/, `${zone} ${h}:00`);
+      assert.equal(comebackState(cb, new Date(2026, 11, 2).getTime()).text, comebackState({ ...cb, at: new Date(2026, 11, 1, 12).getTime() }, new Date(2026, 11, 2).getTime()).text, `${zone} ${h}:00`);
+      assert.match(comebackState(cb, new Date(2027, 1, 20).getTime()).text, /since Dec 1\./, `${zone} ${h}:00`);
+    }
   });
 });
 
