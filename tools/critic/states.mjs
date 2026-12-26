@@ -309,7 +309,7 @@ export const WALKS = [
     await pick('6'); await h.run(2);
     await h.toLift(/row/i);
     await h.until(counts('finished'), 200); await h.run(3); await h.say('done');
-    if (await asks('/how many more/')) await snap('asked-left', 'You finished a set with a weight that was a guess. The coach has just asked how many more you could have done.');
+    if (await asks('/how many more/i')) await snap('asked-left', 'You finished a set with a weight that was a guess. The coach has just asked how many more you could have done.');
     await h.say('two left'); await h.run(8);
     await h.say('seventeen');
     if (await asks('/pounds or reps/')) await snap('asked-unit', 'You said "seventeen" and the coach has just asked "Pounds or reps?".');
@@ -319,7 +319,8 @@ export const WALKS = [
     await snap('asked-end', 'You are resting and said "end workout". The coach has just asked "End the workout here?".');
     await p.evaluate(`document.getElementById('sure-stay').click()`, { userGesture: true }); await h.run(3);
     if (await h.up('sure')) throw new Error('Keep going left the question up');
-    await h.until(`${screen} === 'set'`, 200); await h.run(2);
+    for (let n = 0; n < 40 && !await h.is(`${screen} === 'set'`); n += 1) { await h.say('ready'); await h.run(3); }
+    await h.until('!speechSynthesis.speaking', 30); await h.run(2);
     await h.say('end workout');
     await must('End here? in a set', h.up('sure'));
     await snap('asked-end-set', 'A set is on and you said "end workout". The coach has just asked "End the workout here?".');
