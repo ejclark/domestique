@@ -31,9 +31,14 @@ afterEach(() => { for (const stop of running) stop(); running.clear(); });
 /** The laptop's server with a home behind it; `net.on = false` is no internet. */
 async function laptop(h, o = {}) {
   const net = { on: true, asked: [] };
-  const port = 20000 + Math.floor(Math.random() * 20000);
-  const local = createLocal({ port, keeper: { save: async () => ({}) }, ask: null, home: { url: HOME, door: DOOR, get: async (url, q) => { net.asked.push([q.method, url]); if (!net.on) throw new TypeError('fetch failed'); return h.fetch(url, q); } }, ...o });
-  await local.listen();
+  const make = (port) => createLocal({ port, keeper: { save: async () => ({}) }, ask: null, home: { url: HOME, door: DOOR, get: async (url, q) => { net.asked.push([q.method, url]); if (!net.on) throw new TypeError('fetch failed'); return h.fetch(url, q); } }, ...o });
+  // The server has to know its port beforehand, and the other test files open ports at the same time: a taken one is passed over.
+  let port, local;
+  for (let i = 0; !local; i += 1) {
+    port = 20000 + Math.floor(Math.random() * 12000);
+    const one = make(port);
+    await one.listen().then(() => { local = one; }, (e) => { if (e.code !== 'EADDRINUSE' || i > 20) throw e; });
+  }
   const base = `http://localhost:${port}`;
   /** As Chrome sends it from the page itself, over the real port. */
   const get = (url, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => {
