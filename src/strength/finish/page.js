@@ -106,7 +106,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
     };
     const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
     open.replaceChildren(
-      el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} reps?` }),
+      el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} rep${reps === 1 ? '' : 's'}?` }),
       el('p', { className: 'st-open-say', textContent: fault || [shown.first === null ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`], shown.first), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
       el('div', { className: 'st-open-row' },
         ...(list[0] > 1 ? [tap('Fewer', move(likely(list[0], true)))] : []),
