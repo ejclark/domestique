@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 let n = 0;
-/** @param {{practice?: boolean, paths?: string[], status?: number, screen?: string}} o @returns {Promise<{el: object, loads: () => number, looks: () => number}>} */
-async function page({ practice = false, paths = ['src/strength/buddy.js'], status = 200, screen = 'rest' }) {
+/** @param {{practice?: boolean, paths?: string[], status?: number, screen?: string, pushes?: number}} o @returns {Promise<{el: object, loads: () => number, looks: () => number}>} */
+async function page({ practice = false, paths = ['src/strength/buddy.js'], status = 200, screen = 'rest', pushes = 1 }) {
   const part = (more = {}) => ({ hidden: false, dataset: {}, style: {}, setAttribute() {}, append() {}, remove() {}, ...more });
   const el = { pick: part({ hidden: true }), live: part({ dataset: { screen } }), 'demo-tag': part({ hidden: true }), 'buddy-bar': part({ hidden: true }), 'buddy-mic': part(), 'open-lift': part({ hidden: true }) };
   let loads = 0;
@@ -20,7 +20,7 @@ async function page({ practice = false, paths = ['src/strength/buddy.js'], statu
   put('addEventListener', () => {});
   put('sessionStorage', { getItem: () => null, setItem() {}, removeItem() {} });
   put('location', { origin: 'http://localhost:8765', reload: () => { loads += 1; } });
-  put('fetch', async () => { asked += 1; return asked === 1 ? { status, json: async () => ({ version: 1, changed: paths }) } : new Promise(() => {}); });
+  put('fetch', async () => { asked += 1; const version = asked; return asked <= pushes ? { status, json: async () => ({ version, changed: paths }) } : new Promise(() => {}); });
   const error = console.error;
   console.error = () => {}; // no saved.js at a server's address here
   await import(`../../tools/local/page.js?${n += 1}`);
@@ -45,6 +45,14 @@ test('Q: And if only its looks changed?', async () => {
   set.el.live.dataset.screen = 'rest';
   await wait(300);
   assert.deepEqual([set.loads(), set.looks()], [0, 1]);
+});
+
+test('Q: Forty new looks come while I do one set. Do they pile up on my rest?', async () => {
+  const p = await page({ paths: ['strength-wide.css'], screen: 'set', pushes: 40 });
+  assert.equal(p.looks(), 0);
+  p.el.live.dataset.screen = 'rest';
+  await wait(300);
+  assert.equal(p.looks(), 1, 'one look, the newest');
 });
 
 test('Q: And looks on the start screen, or in a practice run?', async () => {

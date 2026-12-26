@@ -53,7 +53,7 @@ function restyle(paths, version) {
 
 /** What a screen can't do without. Shown before and gone after: the new look is wrong. */
 const NEEDED = { rest: ['clock', 'next', 'wait', 'skip', 'set-was', 'buddy-bar', 'ask', 'finish'], set: ['label', 'exercise', 'target', 'buddy-bar'] };
-const look = { began: new Map(), now: new Map(), refused: false, button: null, seen: null };
+const look = { began: new Map(), now: new Map(), refused: false, button: null };
 
 /** On the screen, whole, and, for a button, not under something else. */
 function there(id) {
@@ -104,12 +104,25 @@ function beside(path, version) {
   });
 }
 
-/** Nothing but looks changed while a real workout is on: in at the next rest, if what the screen needs is still there after it. @param {string[]} paths @param {number} version */
+let looks = null; // what waits for the next rest: { paths, version }
+/** Nothing but looks changed while a real workout is on: in at the next rest. More of them meanwhile come in together, once. @param {string[]} paths @param {number} version */
 async function newLook(paths, version) {
+  if (looks) return void Object.assign(looks, { paths: [...new Set([...looks.paths, ...paths])], version });
+  looks = { paths, version };
   while (!free()) await pause(200);
+  const now = { ...looks };
+  try { await tryLook(now.paths, now.version); } finally {
+    const more = looks.version > now.version ? looks : null; // came while this one was being looked at
+    looks = null;
+    if (more) { await pause(1000); newLook(more.paths, more.version); }
+  }
+}
+
+/** It stays if what the screen needs is still there after it. */
+async function tryLook(paths, version) {
   if (!$('pick').hidden) return void restyle(paths, version);
   if (owed) return; // code waits as well, and the two may need each other: both come in on the start screen
-  if (look.refused) return void afterwards(paths);
+  if (look.refused) return void (await afterwards(paths));
   const before = shown();
   const all = await Promise.all(paths.map((p) => beside(p, version)));
   await pause(400); // what fades is done
