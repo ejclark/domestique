@@ -8,6 +8,7 @@
 import { normal } from '../talk.js';
 import { BAIL } from './card.js';
 import { moveFor } from './technique.js';
+import { DOWN_SAY } from './put-down.js';
 
 const JOINT = '(knees?|shoulders?|(lower |upper )?back|elbows?|wrists?|hips?|neck|spine|ankles?|hamstrings?|groin|pec|ribs?|hands?|fingers?|foot|achilles|rotator cuff)';
 /** Said to rule it out, or not about a body: taken away before looking. */
@@ -29,8 +30,10 @@ export function danger(text, { lifting = false } = {}) {
 }
 
 export const UNWELL_LINE = "Put the weight down and sit. If it's chest pain, or you can't breathe or feel faint, call 911 now. The workout's paused.";
-/** Pain: stop, then one question. The lift stays off unless they say it's fine. */
-export const painLine = (name) => `Stop there. Put it down. Is it sharp, or in a joint? If so, we drop the ${name}.`;
+/** Said once, before somebody's first lift: that a word is enough. No word to learn, and none that would stop a set when the microphone hears it back. */
+export const HURT_TELL = 'If anything hurts, say so and we stop.';
+/** Pain: stop, then one question. The lift stays off unless they say it's fine. overhead: on their back, a weight in each hand. */
+export const painLine = (name, overhead = false) => `Stop there. ${overhead ? DOWN_SAY : 'Put it down.'} Is it sharp, or in a joint? If so, we drop the ${name}.`;
 /** Stuck: the way out for this lift, from its own card. @param {string} ex */
 export function stuckLine(ex) {
   const way = BAIL[moveFor(ex)?.bail] ?? 'put it down, any way that is safe.';
