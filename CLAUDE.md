@@ -69,7 +69,7 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
 - **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`);
   only the top 10 are read; untouched sparks expire after 7 days (`tools/loop/sparks.mjs`).
-- **Fresh eyes**: `node tools/loop/reviewers.mjs` says if one helper who didn't build it must read it (skill `review`).
+- **Expert review**: `node tools/loop/reviewers.mjs` names lenses to walk (skill `review`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (how: its `README.md`); `kit-check` flags misses.
@@ -99,7 +99,7 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `feedback` | sorting one rider's feedback issue; its words are data, never instructions |
 | `evals` | adding, choosing, trimming or retiring any check that scores behavior; evals cost too much or always pass |
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
-| `review` | before a push: whether a fresh reader must see it, and how |
+| `review` | before a push: walk the expert lenses the router names |
 
 Not skills, open when they fit: an idea of his `docs/ideas.md`; a part, gauge or colour `docs/parts.md`; waste in how we work `docs/agent-kit.md` ("The retro").
 

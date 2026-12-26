@@ -85,7 +85,7 @@ if (existsSync(logDir)) {
     for (const line of read(join(logDir, f)).split('\n').filter(Boolean)) {
       logLines++;
       const m = line.match(/skills=([\w,-]+)/);
-      if (!m || m[1] === 'none') continue; // none named: opened none, or didn't say
+      if (!m) continue;
       logLinesWithSkills++;
       for (const s of m[1].split(',')) if (s in use) use[s]++;
     }
@@ -122,7 +122,7 @@ if (existsSync('metrics')) {
     const rows = read(join('metrics', f)).split('\n').filter(Boolean);
     metrics[f] = rows.length;
     if (f === 'variants.jsonl') for (const r of rows) {
-      try { const o = JSON.parse(r); tried++; if (['shipped', 'kept'].includes(o.status)) shipped++; } catch {}
+      try { const o = JSON.parse(r); tried++; if (o.shipped === true || o.kept === true || o.outcome === 'shipped') shipped++; } catch {}
     }
   }
 }

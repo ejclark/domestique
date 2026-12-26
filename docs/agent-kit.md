@@ -60,9 +60,9 @@ lenses, close-out, sparks, report shape) is printed by
 Before it, read `node tools/kit/lessons.mjs --list` against the task and name the (at most three) past misses it is likeliest to
 repeat. Trial, Dec 23: one job repeated its old mistake in 7 runs of 7 without the right lesson in view (all had read the Rules index),
 and in 0 of 5 with it: shown as they edited (3) or named in the brief (2). Matching lessons to files by path and words showed the right one for 9 of 38 past repeats, so a reader picks.
-After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." [--read architect:changes,data:pass]`
-appends the fixed rows, review rows and stream line, and says whether that sha
-still needs a fresh reader; commit that and push once more. `--skills` names only skills whose file was opened.
+After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
+appends the fixed rows, review rows and stream line, and prints the lenses
+that sha needs; commit that and push once more.
 
 ## Stream log line (one per push)
 `/mnt/project-files/domestique/streams/<stream>.log`:
@@ -84,7 +84,7 @@ severity 3-4 open (issues). Then cost, judged on **exploit** work only:
 | Skill use | skills named per log line; unused skills flagged | stream logs |
 | Decisions recorded | structural commits with no ADR, since `docs/adr/` began | `kit-check.mjs` |
 | Owner touches | times the owner had to re-brief or answer a question the check-in rule didn't require | retro notes |
-| Reviewer value | how often fresh readers ask for changes, next to self-walks; per lens: reviews, raised, real (later fixed or confirmed), noise | `tools/loop/research.mjs`, `metrics/reviews.jsonl` |
+| Reviewer value | per lens: reviews, raised, real (later fixed or confirmed), noise; precision and yield | `tools/loop/research.mjs`, `metrics/reviews.jsonl` |
 | Research closure | share of fixed findings verified by a re-test | `research.mjs`; loop `research` |
 
 Rows written by this kit add `phase` and, for rounds, `stream`, `turns`,
@@ -97,8 +97,7 @@ Recorded by `node .claude/kit-check.mjs`; the retro compares against these.
 | File | Lines | Words |
 |---|---|---|
 | CLAUDE.md (always loaded) | 96 | 841 |
-| skills: absorb, fan-out-reconcile, idea-intake | 51, 59, 53 | 475, 521, 494 |
-| skills: retro, scored-loop, stream-pickup | 56, 52, 52 | 556, 459, 457 |
+| skills: absorb, fan-out-reconcile, scored-loop | 51, 59, 52 | 475, 521, 459 |
 | agents: blind-rider, builder, judge | 20, 24, 26 | 159, 216, 234 |
 
 Baseline flags: no stream log names a skill yet; no commit carries a
@@ -124,7 +123,7 @@ Try the job without one first. Write down only what came out wrong, or what Clau
 that must hold is a check in `tools/ci/push.mjs`; something read once is a doc. Keep three real cases beside it, and run them again when
 the model changes: once Claude does as well without it, it goes, with a line here.
 
-How often a skill was opened can't be told from the stream logs before Dec 25: the close-out wrote `review` whatever was opened.
+How often a skill was opened can't be told from the stream logs: the close-out writes `review` whatever was opened.
 These went because a doc, a script or a helper already does the job; nothing in the work since Dec 23 showed a need for them.
 
 | Retired Dec 25 | Why | Where its content went |
