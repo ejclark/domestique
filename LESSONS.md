@@ -28,12 +28,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170, 183]
+- Test the shortest real case, both modes; his window, server, day; cold, done wrong [4, 10, 159, 162, 170, 185]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
@@ -776,7 +776,15 @@ rests cut off at the edge. Rule: whatever runs only after a release runs once be
 A first check held the chart of the muscles against the bones and called the arm with the red on the triceps side fine: the chart's heights held, the color on the skin did not. Run on the version he
 had seen, it said so in a second; run only on today's, it would have looked like proof. Rule: a new check meets the version the owner objected to before anything else, and measures what he sees.
 
-## 183. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+## 183. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
+The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
+three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
+nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
+
+## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
 A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
 holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
 alone, before it goes on the ladder; what isn't named safe is refused.

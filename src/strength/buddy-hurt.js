@@ -4,7 +4,8 @@
  */
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
-import { isJustTired, stuckLine, painLine, UNWELL_LINE } from './buddy-safety.js';
+import { isJustTired, stuckLine, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
+import { torn } from './torn.js';
 import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
 
@@ -18,8 +19,13 @@ export const hurt = {
     this.turn = null;
     this.token = null; // a reply on its way is about a moment that has passed
     this.asking = null;
+    if (this.hurt?.inRest) this.hurt.cancel(); // "felt where?" has its answer
+    const sign = torn(text);
+    const today = kind === 'pain' && sign;
+    const sit = sign === 'now' ? NOW_LINE : UNWELL_LINE;
     if (this.mode === 'wrap') {
-      if (kind === 'unwell') return this.urgent(UNWELL_LINE);
+      if (kind === 'unwell') return this.urgent(sit);
+      if (today) return this.urgent(TODAY);
       return this.startFeedback(text);
     }
     const lifting = s.phase === 'set';
@@ -37,7 +43,10 @@ export const hurt = {
     this.log.add('safety', { kind, text, lift: step?.name });
     if (kind === 'unwell') {
       this.paused = { why: 'unwell', ex: step?.ex };
-      this.urgent(UNWELL_LINE);
+      this.urgent(sit);
+    } else if (today) {
+      this.paused = { why: 'torn', ex: step?.ex };
+      this.urgent(tornLine(sign));
     } else if (kind === 'pain') {
       if (this.paused?.why === 'pain') this.dropForPain();
       else if (this.paused) this.urgent("Leave it there, then. Say carry on when you're ready, or finish up.");
@@ -62,6 +71,19 @@ export const hurt = {
       this.dropForPain();
       return true;
     }
+    if (why === 'torn') {
+      if (isJustTired(text)) { // misheard, or their call: the lift is theirs again
+        this.paused = null;
+        this.reply('Your call. If it was a pop, get it looked at today.');
+        if (this.rest) this.rest.gate = this.canHear;
+        return true;
+      }
+      if (cmd !== 'ready' && cmd !== 'skiplift' && !/\b(carry on|keep going|resume|continue)\b/.test(normal(text))) return cmd === 'resume'; // "okay" is only that they heard; anything else goes to Claude
+      this.skipLift(ex);
+      this.paused = null;
+      this.reply(`No more ${W.liftName(this.session.steps.find((s) => s.ex === ex) ?? { ex, name: 'of that' }).toLowerCase()} today. ${TODAY}`);
+      return true;
+    }
     if (cmd === 'resume' || cmd === 'ready' || (why === 'pain' && isJustTired(text))) {
       this.paused = null;
       this.reply(why === 'pain' ? `Your call. If ${W.liftName({ ex, name: 'it' }).toLowerCase()} does it again, we drop it.` : "Okay. Easy does it. Say ready when you're set.");
@@ -81,6 +103,6 @@ export const hurt = {
 
   stateLine() {
     if (!this.paused) return '';
-    return { unwell: 'the workout is paused because they felt unwell; do not talk them back into it', pain: 'the workout is paused because something hurt; find out if it is sharp or in a joint', dropped: 'they dropped a lift that hurt and are resting' }[this.paused.why];
+    return { unwell: 'the workout is paused because they felt unwell; do not talk them back into it', pain: 'the workout is paused because something hurt; find out if it is sharp or in a joint', torn: 'the workout is paused because they told of a pop, numbness, sudden weakness or a bruise; it needs looking at today, name no injury, do not talk them back into it', dropped: 'they dropped a lift that hurt and are resting' }[this.paused.why];
   },
 };

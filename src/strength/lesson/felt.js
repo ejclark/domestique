@@ -9,10 +9,13 @@
  */
 import { normal } from '../../talk.js';
 import { HurtAsk } from '../hurt-ask.js';
-import { dayWith, plainHurt } from '../hurt.js';
+import { AREAS } from '../areas.js';
+import { areaIn, dayWith, plainHurt } from '../hurt.js';
+import { EXERCISES } from '../library.js';
+import { torn } from '../torn.js';
 import { liftName } from '../buddy-words.js';
 import { mainLesson } from './index.js';
-import { LESSONS } from './lines.js';
+import { CRAMP, LESSONS } from './lines.js';
 import { saveFelt } from './felt-log.js';
 
 /** Waited for this long after it was asked, ms: the next lift is coming. The pain question gets longer. Our own numbers. */
@@ -29,6 +32,7 @@ const FILL = /\b(um|uh|well|so|just|kind of|mostly|mainly|the most|most|maybe|th
 /** The place a line names, the longest match of all: "back of my thighs" is no back. @returns {object|null} a row of LESSONS[ex].felt */
 export function spotIn(ex, text) {
   const t = normal(text);
+  if (CRAMP.words.test(t)) return CRAMP;
   const hits = (LESSONS[ex]?.felt ?? []).map((f) => ({ f, by: t.match(f.words)?.[0].length ?? 0 })).filter((x) => x.by);
   return hits.length ? hits.reduce((a, b) => (b.by > a.by ? b : a)).f : null;
 }
@@ -93,6 +97,7 @@ export class FeltAsk {
     if (!this.isOpen) return '';
     if (this.pain) return this.painTap(id);
     this.answered = true;
+    if (id === CRAMP.id) return this.end(CRAMP.say[this.legs ? 'legs' : 'other']);
     const spot = this.spots.find((f) => f.id === id);
     if (spot?.joint) return this.hurts(spot.joint);
     if (spot) saveFelt(this.storage, { at: this.at, ex: this.ex, where: spot.id });
@@ -131,9 +136,11 @@ export class FeltAsk {
   /** Is this line an answer to it? If not, it means what it always means. */
   mine(text) {
     const t = normal(text);
+    if (torn(text)) return false; // a pop is no answer: it stops the workout (buddy-hurt.js)
     if (this.pain) return plainHurt(text) || t.split(' ').length <= 5;
     if (UNSURE_WORDS.test(t)) return true;
     const spot = spotIn(this.ex, text);
+    if (spot === CRAMP) return t.split(' ').length <= 9;
     return Boolean(spot) && t.split(' ').length <= 9 && t.replace(new RegExp(spot.words.source, 'g'), ' ').replace(FILL, ' ').trim() === '';
   }
 
@@ -145,6 +152,7 @@ export class FeltAsk {
       const line = this.pain.hear(text);
       return this.pain.step === 'move' ? line : this.settle();
     }
+    this.legs = areaIn(normal(text)) === 'legs' || !areaIn(normal(text)) && EXERCISES[this.ex].muscles.some((m) => AREAS.legs.muscles.includes(m));
     return this.tap(UNSURE_WORDS.test(normal(text)) ? UNSURE : spotIn(this.ex, text).id);
   }
 }
