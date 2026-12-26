@@ -68,9 +68,10 @@ export class Lessons {
       return t + by;
     }
     if (!film?.says) return t + by;
-    if (this.question?.open || this.due || this.fixing() || (!rf.said && this.turn() > 0)) return t;
+    if (this.question?.open || this.fixing()) return t;
     const next = film.says[rf.said ?? 0];
-    if (!next || t + by < next.t) return t + by;
+    if (!next || t + by < next.t) return t + by; // up, over to the next place and its name: nothing to take in, so it goes on while they land
+    if (this.due || (!rf.said && this.turn() > 0)) return t;
     rf.waited = (rf.waited ?? 0) + by;
     if (!this.voice.free() && rf.waited < WAIT_SEC) return t;
     rf.waited = 0;
