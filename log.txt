@@ -1,0 +1,12 @@
+{
+ "pictures": 12,
+ "trouble": [
+  "uncounted at side: page: TypeError: Cannot read properties of undefined (reading 'click')",
+  "uncounted at tv: page: TypeError: Cannot read properties of undefined (reading 'click')",
+  "uncounted at phone: page: TypeError: Cannot read properties of undefined (reading 'click')",
+  "uncounted at laptop: page: TypeError: Cannot read properties of undefined (reading 'click')"
+ ],
+ "seconds": 34
+}
+(node:2622) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
