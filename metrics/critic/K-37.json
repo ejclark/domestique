@@ -1,0 +1,303 @@
+{
+ "id": "K-37",
+ "page": "strength.html",
+ "at": "2026-12-26",
+ "findings": [
+  {
+   "by": "looks",
+   "moment": "AROUND, during every set (pictures 10-14, 19, 22, 25, 32)",
+   "what": "If the microphone doesn't catch you, the set screen shows no Done, Pause or End button to fall back on, only a microphone sign.",
+   "hurts": "stops",
+   "seen": "still there since K-36",
+   "was": 1
+  },
+  {
+   "by": "recheck",
+   "moment": "Rest after bench press set 1, 11:21-11:27",
+   "what": "\"Did you get them all?\" now comes later and while the person is still sitting up with two 20s, and the words to answer with reach the screen two seconds after the voice asked.",
+   "hurts": "stops",
+   "seen": "still there since K-36",
+   "was": 2
+  },
+  {
+   "by": "recheck",
+   "moment": "Before the first squat set, 1:18",
+   "what": "The only depth cue on the get-ready screen now disappears after about 12 seconds, 9 seconds before the person says ready, and it does not come back unless they ask to be shown.",
+   "costs": "They start the first set without the one line that says how deep to go",
+   "seen": "GONE: Thighs level with the floor",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "Opening Your progress, 15:28",
+   "what": "The page now opens with only its title, Tape and two buttons, and the actual progress fills in about a second later, moving the How this is worked out button away.",
+   "costs": "A near-empty page first, and a button that moves as they reach for it",
+   "seen": "ON SCREEN NOW: Your progress | [Close] | Tape | [Add a reading] | [How this is worked out] ... GONE AGAIN: \"[How this is worked out]\" after 0.8 s",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, ending the workout, 15:03-15:05",
+   "what": "While its question about ending is still open, the coach goes on with the next set and says it will count the person in; the question itself never shows on the screen.",
+   "costs": "They think the request was missed and don't know whether to answer or lift",
+   "hurts": "slows",
+   "seen": "IT SAYS: End the workout here? / 15:05 IT SAYS: I'll count you in."
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, before every bench press work set, 10:43, 12:36",
+   "what": "The coach promises to count the person in but then says nothing for 15 seconds until Go; the numbers are only on the screen, which someone lying on a bench can hardly watch.",
+   "costs": "They hold two weights not knowing when it starts, or start early",
+   "hurts": "slows",
+   "seen": "10:43 IT SAYS: I'll count you in. / 10:58 IT SAYS: Go."
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, bench press ready, pictures 24-25 and 27",
+   "what": "It never says whether to be sitting, or lying with the weights up, before saying ready: the drawing lies and presses, then after ready it stands beside the bench with the weights on the floor.",
+   "costs": "They guess, and may lie holding the weights through a 15-second countdown",
+   "hurts": "slows",
+   "seen": "\"Bench press. 10 reps. Say “coach, ready”.\" with the lying figure in picture 24, the standing figure at \"Starts in 13\" in picture 25"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, first squat set 1:28 and first bench set 10:35",
+   "what": "\"Stop with 2 or 3 left\" straight after the rep number reads as stop 2 or 3 reps before that number, not stop while you could still do 2 or 3 more.",
+   "costs": "They stop at 10 of 13 or 7 of 10",
+   "hurts": "slows",
+   "seen": "Set 1 of 3, 13 reps. Stop with 2 or 3 left."
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, rest after bench sets 1 and 2, 11:21 and 13:47",
+   "what": "After sitting up with two 20s nobody says what to do with them for the 90 seconds of rest, or when to pick them up and lie down again.",
+   "costs": "They sit holding 40 pounds, or are late for the next set",
+   "hurts": "slows",
+   "seen": "Weights to your chest, then knees up, sit up. Rest 90."
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, pressing Start, 0:44",
+   "what": "Nothing checks the sound and the microphone or says where to talk before the workout depends on them: Start goes straight to the pain question, with the laptop some way off and the picture on the TV.",
+   "costs": "If the coach can't be heard or can't hear them, they find out by being ignored",
+   "hurts": "slows",
+   "seen": "0:44 I TAP: Start Easy day / 0:45 IT SAYS: Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”."
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, set finished and not reported, 6:22-7:40",
+   "what": "After one spoken nudge the coach stays silent for 78 seconds while the set stands open and no rest runs.",
+   "costs": "They rest without a clock, waiting for a coach who is waiting for them",
+   "hurts": "slows",
+   "seen": "6:22 IT SAYS: That's 13. Through? / 7:40 PICTURE 22.png: still in the set"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, change to bench press, 7:41",
+   "what": "Seven short orders come in one breath, and the wrong-way and right-way lesson plays from 13 seconds later, while the person is off fetching the 8s and setting the bench flat.",
+   "costs": "The lesson for the riskiest lift is missed",
+   "hurts": "slows",
+   "seen": "Rest 90. Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other."
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, squat, 1:07-1:56",
+   "what": "The workout never teaches the squat aloud: only empty hands and arms out are said, while feet, heels, back and depth are on a card behind a button, although bench press gets a spoken wrong way and right way.",
+   "costs": "Someone new does 39 squats without being told how",
+   "hurts": "slows",
+   "seen": "First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”."
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, setting up the bench, 7:41, picture 23",
+   "what": "It says only that the bench must be flat, never which way to place it so that the TV can be seen while lying down.",
+   "costs": "They can't see the count, the figure or the words during the set",
+   "hurts": "slows",
+   "seen": "\"Bench flat.\" and the label \"Bench\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, end of the workout, pictures 33 and 35",
+   "what": "The end screen says day one is in and fills the first block of the climb, but the progress page then says 0 of 30 because less than half the sets were done.",
+   "costs": "They feel cheated or think the workout was lost",
+   "hurts": "slows",
+   "seen": "\"Day one is in\" / \"0 of 30 to reach\" and \"A workout counts once half its sets are done.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, back at the start page after stopping early, picture 34",
+   "what": "To someone who just stopped an easy first workout after 5 of 13 sets, it offers a harder 51-minute workout for the same day under the big Start button, where a trainer would say you're done, rest, see you Wednesday.",
+   "costs": "They doubt whether they are finished, or do too much",
+   "hurts": "slows",
+   "seen": "\"Today, Monday Day A about 51 min\", \"Done today: 5 sets of Easy day, ended early.\", \"Start\""
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, all three squat sets, 1:56, 3:25, 5:10",
+   "what": "A trainer would say go and count out loud; here Go and every rep are only on the screen for squats, although the bench press is counted aloud.",
+   "costs": "They must stare at the TV to know when to start and where they are",
+   "hurts": "slows",
+   "seen": "ON SCREEN NOW (new): Go, 1 / 13, 2 / 13, with no IT SAYS line until 2:35"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, squat reps, 1:56-2:34",
+   "what": "Nobody says during squats that the count runs at the figure's own pace and does not see the person, so they can't tell whether to follow it or whether it follows them.",
+   "costs": "Their own count and the screen's drift apart",
+   "hurts": "slows",
+   "seen": "\"The figure on the screen lifts with you and keeps the count.\" in the settings; \"Follow my count.\" is said only at 9:07, for bench press"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, all through the workout, pictures 10-13, 17-18",
+   "what": "The round microphone sign switches between bright blue and pale grey and nothing says what either means or whether the last words were heard.",
+   "costs": "They repeat themselves, or talk when it isn't listening",
+   "hurts": "slows",
+   "seen": "Blue microphone in picture 12, pale one in picture 13, no words beside it"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, end of bench set 2, 13:30-13:46",
+   "what": "The sitting-up steps follow each other within two seconds of the tenth rep, and the reminder to say done is then only written, not spoken, to someone still getting up.",
+   "costs": "They fall behind with weights on their chest, and rest starts late",
+   "hurts": "slows",
+   "seen": "13:31 Weights to your chest. / 13:33 Knees up, sit up. / 13:36 ON SCREEN NOW (new): Say “coach, done”"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, bench press, 7:41-13:47",
+   "what": "A trainer would say before the first press what to do if a rep won't go up; the app never does.",
+   "costs": "Alone under two 20s they have no plan when they get stuck",
+   "hurts": "slows",
+   "seen": "First real set. 10 reps. Stop with 2 or 3 left. Say “coach, ready”."
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, questions after bench set 1, 11:39-12:03",
+   "what": "The first question is taken away unanswered after 12 seconds by a second one, which the voice asks only 6 seconds after it is on the screen.",
+   "costs": "They answer the wrong question, and a late yes has nothing to belong to",
+   "hurts": "slows",
+   "seen": "11:39 ON SCREEN NOW (new): Last set: how many more could you have done? / 11:45 IT SAYS: How many more could you have done? / 12:03 I SAY: coach, yes"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, after asking to be shown, 1:35-1:46, picture 14",
+   "what": "Asking to be shown makes the countdown vanish without a word on whether it is waiting or still running.",
+   "costs": "They don't know if they should start",
+   "hurts": "slows",
+   "seen": "I SAY: coach, show me; picture 14 has no \"Starts in\""
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, bottom left, pictures 01-06, 34, 35",
+   "what": "The practice label lies over what is under it: the Plan and settings button, This week, the squat's rep line and the start of several sentences.",
+   "costs": "They can't read or easily find the button to the plan",
+   "hurts": "slows",
+   "seen": "\"Practice: nothing is saved\" over \"Plan and settings\" in pictures 01 and 34"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, bench countdown and set, pictures 25 and 32",
+   "what": "The screen of the set shows neither the lift's name nor the weight, while half of it, the whole right side, stands empty.",
+   "costs": "They can't check that they picked up the right pair",
+   "hurts": "slows",
+   "seen": "\"Set 3 of 3\", \"0 / 10\", \"Starts in 15\" and nothing on the right but the microphone"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, picture 23",
+   "what": "\"Palms face your feet\" stands under a figure sitting with the weights upright on the thighs, palms facing each other, because it is meant for lying down.",
+   "costs": "They twist their grip while sitting, or don't get it",
+   "hurts": "slows",
+   "seen": "\"Palms face your feet.\" under the sitting figure"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, last-set box after bench set 1, 11:20-11:21",
+   "what": "The box says 10 reps although the coach had counted aloud only to 5 when the person said done.",
+   "costs": "If they miss the question, a wrong number stays in their record",
+   "hurts": "slows",
+   "seen": "11:17 IT SAYS: 5. / 11:20 I SAY: coach, done / [Last set 10 reps · 20 lb]"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, question before the first set, picture 09",
+   "what": "It asks for usual weights on six lifts, two of which, split squat and Romanian deadlift, are not in today's workout.",
+   "costs": "A first-timer faces an exam on lifts they won't do",
+   "hurts": "slows",
+   "seen": "\"What do you usually lift for 10 reps, in each hand?\" with \"Split squat\" and \"Romanian deadlift\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, during rest, pictures 16 and 29",
+   "what": "A grey \"Rep 1\" beside the rest clock counts the figure's demonstration but reads as if the person's own next set were being counted.",
+   "costs": "They wonder if they should be lifting",
+   "hurts": "slows",
+   "seen": "\"REST 0:35\" with \"Rep 1\" below it"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, end screen, picture 33",
+   "what": "The button \"Nothing\" beside \"How hard, 1 to 10?\" can mean no effort at all, no answer, or nothing to say.",
+   "costs": "They don't dare press it",
+   "hurts": "small",
+   "seen": "\"How hard, 1 to 10?\" and \"Nothing\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, first instructions, 1:07",
+   "what": "\"The first set of each lift settles its own\" is hard to understand by ear, and it comes just before a lift without weight.",
+   "costs": "They puzzle over it and miss what follows",
+   "hurts": "small",
+   "seen": "The weights start light. The first set of each lift settles its own. First up, squat."
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, progress page, picture 35",
+   "what": "On day one an orange warning says the plan the app itself set up will miss the app's own goal, and \"30 takes 4 days\" can be read as four days in all.",
+   "costs": "They feel behind before they have begun",
+   "hurts": "small",
+   "seen": "At 3 days a week you end on 27. 30 takes 4 days."
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, during rest, pictures 16 and 20",
+   "what": "\"Coach, options\" doesn't say what the options are.",
+   "costs": "Easier, skip or swap stay unknown to someone who needs them",
+   "hurts": "small",
+   "seen": "Say “coach, ready” to go now, or “coach, options”"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, stopping early, 15:10-15:11",
+   "what": "A trainer would ask why they stop after 5 of 13 sets, pain, time or too hard; the app only asks how hard it was.",
+   "costs": "Pain goes unnoticed, and the next workout isn't adapted",
+   "hurts": "small",
+   "seen": "5 sets in 14 minutes. Same weights next time. How hard was it, 1 to 10?"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, end screen, picture 33",
+   "what": "The same question stands there twice, in two places, and \"Easy day, ended early\" is squeezed against the big headline.",
+   "costs": "They look for the difference between the two",
+   "hurts": "small",
+   "seen": "\"How hard was it?\" with bars 1 to 10, and \"How hard, 1 to 10?\" below it"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, top of the workout screens, pictures 10-32",
+   "what": "The row of little boxes for the sets is tiny, very dark and unlabelled for someone 3 metres away.",
+   "costs": "How far they are in the workout is lost on them",
+   "hurts": "small",
+   "seen": "The row of small outlined boxes at the top"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, bench press, 8:08-9:05, picture 24",
+   "what": "\"Shoulder blades back and down\" is only written, never said, though it belongs to the moment when the person lies down and looks at the ceiling.",
+   "costs": "They miss it",
+   "hurts": "small",
+   "seen": "ON SCREEN NOW (new): Shoulder blades back and down, with no IT SAYS line"
+  }
+ ]
+}

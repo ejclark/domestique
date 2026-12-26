@@ -20,7 +20,8 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
-import { putDown, putsDown } from './put-down.js';
+import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS } from './put-down.js';
+import { HURT_TELL } from './buddy-safety.js';
 import { Pace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
@@ -393,6 +394,7 @@ function play(events) {
     }
     if (out.chime) chime(out.chime);
     if (out.buzz) buzz(out.buzz);
+    if (run?.down && ['rest-start', 'ask-last'].includes(ev.type)) out.say = `${DOWN_SAY} ${out.say}`;
     if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
     if (out.say && run) run.saying = Date.now() + speechMs(out.say);
   }
@@ -414,6 +416,11 @@ function countFor(events) {
   for (const ev of events) {
     if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
+    if (['rest-start', 'ask-last'].includes(ev.type)) { // stopped before the count was through: nothing has said yet how the weights over them come down
+      const seen = run.count && run.counted?.c === run.count ? run.counted.v : null;
+      run.down = handsFull(ev.step.ex, seen) && !run.demo ? { ex: ev.step.ex, at: Date.now() } : null;
+      if (run.down) run.sat = putDown(ev.step.ex, downMs(ev.step.ex) / 1000)?.down ?? 0; // the rest goes on from sitting
+    } else if (['go', 'set-start', 'back', 'undone'].includes(ev.type)) run.down = null;
     if (ev.type === 'undone') { run.count?.off(); }
     if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
     if (ev.type === 'on') run.count?.goOn(Date.now());
@@ -705,6 +712,9 @@ const hooks = {
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
   lastTime: lastOf,
+  handsUp: () => Boolean(run?.down),
+  /** Once on this device, before their first lift. */
+  tellHurt: () => { if (store.data.stopTold) return ''; store.setPrefs({ stopTold: true }); return HURT_TELL; },
 };
 
 figureClock.onLost = (ms) => run?.count?.slip(ms); // the number waits where the figure waited
@@ -785,7 +795,7 @@ function filmNow(lift, before, v, now) {
   const { level, hidden } = teach(lift.ex);
   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
   if (run.film?.key !== key) {
-    const room = v.phase === 'rest' ? v.toGoSec : Infinity;
+    const room = v.phase === 'rest' ? v.toGoSec - (run.down ? downMs(run.down.ex) / 1000 : 0) : Infinity;
     const from = before ? leaving(v) : null;
     const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
     // where he is drawn in 3D the camera goes round to the technique, right and wrong on one picture; any other lift has its lesson on the flat figure
@@ -879,7 +889,11 @@ function draw() {
     const move = id && moveFor(id);
     $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
     $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
-    if (id && film) {
+    if (id && run.down && v.phase === 'rest' && Date.now() - run.down.at < downMs(run.down.ex)) { // the way down, once, and then the rest
+      const { ex, at } = run.down;
+      const was = v.step;
+      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, svg: putDown(ex, sec).svg, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
+    } else if (id && film) {
       const was = v.step; // the lift this rest walks away from
       showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
@@ -1023,6 +1037,9 @@ function draw() {
 /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
 const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
 /** The line at the foot of a rest (live-ui.js restFoot), from everything that could stand there. */
+/** They stopped a press halfway, and it is still being said how the weights come down. */
+const comingDown = (now) => Boolean(run.down) && now - run.down.at < DOWN_MS;
+
 function footNow(v, { b, ask, said, now, step }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
@@ -1032,7 +1049,7 @@ function footNow(v, { b, ask, said, now, step }) {
     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
-    answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
+    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', setup: setupLines(v.step, v.next), down: comingDown(now) ? DOWN_SAY : '',
   });
 }
 /** How long the question about a guessed weight has a rest to itself, ms. */

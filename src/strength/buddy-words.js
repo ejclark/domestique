@@ -96,10 +96,10 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
- * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine), said in place of the rest's length, which the clock shows.
- * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string, beat?: string}} o
+ * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine), said in place of the rest's length, which the clock shows; down: how the weights over them come down (put-down.js).
+ * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string, beat?: string, down?: string}} o
  */
-export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '', beat = '' }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '', beat = '', down = '' }) {
   const name = lower(liftName(next));
   const plain = handsSay(from, next, kit);
   // a number that isn't theirs reads as misheard, unless it says why
@@ -107,8 +107,8 @@ export function restLine({ sec, from = null, next, kit, move, gate, dial = false
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
-  if (sec <= PAIR_MOVE) return gate || dial ? sentence(beat, `Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(beat, `Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
-  return sentence(beat || `Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(down, beat, `Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(down, beat, `Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
+  return sentence(down, beat || `Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
 }
 
 /**

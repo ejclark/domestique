@@ -14,7 +14,7 @@ import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
-import { putsDown, DOWN_FIRST } from './put-down.js';
+import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
@@ -89,11 +89,13 @@ export class Buddy {
    *   count, pace, teach: what a word may do to the page (main.js hooks); counting: the figure counts the reps, so it stays quiet as a set starts;
    *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null
    *   lastTime: the same set last time, or null (last-time.js)
+   *   handsUp: a set just over left the weights up over them (put-down.js); tellHurt: that a word stops a set when it hurts, '' when they know
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; named: a line counts only after "coach" (buddy-name.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, named = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, counting = () => false, guide = () => null, lastTime = () => null, check = null }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now, count, pace, teach, counting, guide, lastTime, check });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, named = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', check = null }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now, count, pace, teach, counting, guide, lastTime, handsUp, tellHurt, check });
+    this.hurtLine = ''; // said once, in front of the first lift
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
     this.hurt = hurt;
@@ -169,10 +171,12 @@ export class Buddy {
   /** What they usually lift, once, before a first workout; else the first lift. */
   opening() {
     const first = this.session.step;
+    const before = `${this.preflight} ${this.hurtLine}`.trim();
+    this.hurtLine = '';
     if (this.check?.asks) {
       this.checking = true;
-      this.reply(`${this.preflight} ${W.CHECK_LINE}`.trim());
-    } else this.cue(() => `${W.introLine(first, this.kit, this.preflight, this.guide(first, true), this.bench())}`);
+      this.reply(`${before} ${W.CHECK_LINE}`.trim());
+    } else this.cue(() => `${W.introLine(first, this.kit, before, this.guide(first, true), this.bench())}`);
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */
@@ -202,6 +206,7 @@ export class Buddy {
     const first = this.session.step;
     this.loads = { [first.ex]: first.weight };
     if (go && !this.check?.asks) return void this.onStart();
+    this.hurtLine = this.canHear ? this.tellHurt() : '';
     this.opening();
     this.noKey();
   }
@@ -277,10 +282,12 @@ export class Buddy {
       this.loads[next.ex] = next.weight;
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: gate || changed ? loadOf(next) : '', headed: sec < LONG_REST / 2 && !gate ? this.session.i + 1 : null, held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + BREATH_MS : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
+      const down = this.handsUp(step) ? DOWN_SAY : '';
+      if (down) this.rest.up = t + DOWN_MS;
       this.saidDone = true;
       this.fewer = this.inAll = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
-      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench(), beat: this.overLast(this.session.log.at(-1), step) }));
+      this.cue(() => W.restLine({ sec, from: step, next: this.session.next ?? next, kit: this.kit, move: next.ex !== step.ex, gate: first, dial: Boolean(dial), changed, guide: this.guide(this.session.next ?? next, true), bench: this.bench(), beat: this.overLast(this.session.log.at(-1), step), down }));
       this.rushed();
     } else if (ev.type === 'rest-call') {
       // the clock on the screen says it: the next word is the ten-second call
@@ -299,7 +306,9 @@ export class Buddy {
       this.queue = [];
       this.fewer = this.inAll = false;
       this.wantReps = Boolean(ev.step.open);
-      this.cue(() => this.overLast(this.session.log.at(-1), ev.step) || W.LAST_LINE);
+      const down = this.handsUp(ev.step) ? `${DOWN_SAY} ` : '';
+      if (down) this.rest.up = t + DOWN_MS;
+      this.cue(() => `${down}${this.overLast(this.session.log.at(-1), ev.step) || W.LAST_LINE}`);
       this.rushed();
     } else if (ev.type === 'still') {
       this.queue = [];
@@ -386,7 +395,7 @@ export class Buddy {
     this.quickBy = this.now() + 2 * BREATH_MS;
     if (!this.session.quick || this.queue.some((q) => q.all)) return;
     const open = () => this.session.quick && !this.fewer; // a "no" said over it has answered it
-    this.queue.push({ kind: 'ask', all: true, line: () => W.QUICK_LINE, ok: open, open });
+    this.queue.push({ kind: 'ask', all: true, line: () => W.QUICK_LINE, ok: open, open, from: this.rest?.up ?? 0 }); // not while they are still on their way up with the weights
   }
 
   /** Answered, by voice or on the screen, or let go by: a number is what was left in the tank again. */
@@ -940,7 +949,11 @@ export class Buddy {
     }
     if (!speaking && !this.talking(t)) {
       this.queue = this.queue.filter((q) => q.ok());
-      const [q] = this.queue.splice(this.owes(t) ? this.queue.findIndex((x) => x.kind !== 'cue') >>> 0 : 0, 1);
+      const [q] = this.queue.splice(this.queue.findIndex((x) => !(x.from > t) && !(this.owes(t) && x.kind === 'cue')) >>> 0, 1); // from: not before then
+      if (q?.from) { // asked later, so the time to answer it runs from now, and the next question waits for it
+        this.quickBy = Math.max(this.quickBy, t + 2 * BREATH_MS);
+        if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.quickBy);
+      }
       if (q) return this.speak({ ...q, text: q.line().replace(/\s+/g, ' ').trim() });
     }
     if (this.idle(t) && !this.session.asked) this.close(t);
