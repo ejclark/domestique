@@ -117,6 +117,9 @@ const walk = (name, store) => ({
         await once(`rest ${s.now}`, 'a rest');
         if (!looked.has('options')) {
           for (const [id, words] of [['options', 'options'], ['set-was', 'fix last set']]) { await press(id, words); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
+          if (store && await p.evaluate(`document.getElementById('rir-row').children.length === 0`)) { // over too soon, so pressing it asks how many first; answered, the next press opens the numbers
+            await p.evaluate(`document.querySelector('#ask-box button').click()`); await run(1200); await press('set-was', '');
+          }
           if (store) await p.evaluate(`document.getElementById('rir-row').children[2].click()`); else { await say('two left'); await run(3000); }
         }
         if (s.held === 'true') { await once(`held ${s.now}`, 'waiting for them'); await say('ready'); await run(1200); } else await run(6000);
