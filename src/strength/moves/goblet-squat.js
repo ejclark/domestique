@@ -49,7 +49,7 @@ export default {
       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
-        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
+        { pose: start, say: 'Squat down to pick it up by the handle, stand tall. Big breath, brace', behind: () => ghostPose(floorPick) },
       ],
     },
     start: {

@@ -29,7 +29,7 @@ import { Lessons } from './lesson/live.js';
 import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
-import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
@@ -858,9 +858,11 @@ function draw() {
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
+  const list = v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
   $('steps').dataset.tone = one?.tone ?? '';
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-  drawSteps($('steps'), steps, one ? 0 : film && lesson ? litNow(lift.ex) : -1); // a lesson's line is up from its first word
+  const lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
+  if (!list.length) drawSteps($('steps'), steps, lit); // the list waits for what the foot line has to say (footNow)
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
   $('shown').textContent = counted ? `Rep ${counted}` : '';
   $('shown').hidden = !counted;
@@ -962,15 +964,16 @@ function draw() {
     if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;
-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)) });
+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: list.length ? setupLines(v.step, v.next) : [] });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
+    const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${b?.named ? 'coach, ' : ''}${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: list.length > 0, step: one?.text ?? (at < 0 ? '' : steps[at] ?? '') });
     says.tone = one && says.say === one.text ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
+    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), Boolean(says.list && !into));
     if (into) drawCount(into, false, { say: says.say || says.hint });
     drawFoot($('foot'), into ? { say: '', hint: '' } : says);
     asks = Boolean(says.asks);
@@ -1023,7 +1026,7 @@ function draw() {
 /** Questions the coach puts out loud about the set just done: they stand on the screen until something is said. */
 const ABOUT_SET = [QUICK_LINE, FIND_LINE, IN_ALL_LINE];
 /** The line at the foot of a rest (live-ui.js restFoot), from everything that could stand there. */
-function footNow(v, { b, ask, said, now, step }) {
+function footNow(v, { b, ask, said, now, step, list }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
@@ -1032,7 +1035,7 @@ function footNow(v, { b, ask, said, now, step }) {
     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
-    answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next),
+    answer: said, answerMs: now - run.said.at, question: ask?.question ?? '', setup: setupLines(v.step, v.next), list,
   });
 }
 /** How long the question about a guessed weight has a rest to itself, ms. */

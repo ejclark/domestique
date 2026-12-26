@@ -108,7 +108,7 @@ export const lifts = {
     },
     also: { at: 'setup', say: 'Press up past your face', src: ['common'] },
     first: 'avoid',
-    more: 'If your back arches off the pad, go lighter or lower it less.',
+    more: 'Keep the dumbbell behind your head, clear of your neck. If your back arches off the pad, go lighter or lower it less.',
     moreSrc: ['hk-triceps', 'common'],
     differ: 'ACE stops at about a right angle at the elbow; Wong lowers until the weight nearly touches the base of the head. We stop at the right angle, which keeps it clear of the neck.',
   },

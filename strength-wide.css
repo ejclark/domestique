@@ -49,6 +49,9 @@
   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
   #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
   #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"] { grid-column: 1 / -1; }
+  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] { grid-column: 2; flex-direction: column; align-items: flex-start; gap: 0; justify-self: center; } /* the buttons stand on both sides of it */
+  .st-lift #live[data-screen="rest"][data-buttons="true"] > .st-steps-3[data-list="true"] li { font-size: 12.5px; line-height: 13.3px; }
   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
   #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
@@ -118,6 +121,8 @@
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
+  .st-lift .st-steps-3[data-list="true"] li { font-size: 15px; }
+  #live[data-screen="rest"] .st-hold { margin-top: 3px; font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-lift-ctl, .st-loads) button { min-height: 44px; font-size: 13px; }

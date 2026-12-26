@@ -42,7 +42,8 @@ long to scroll and wordy, at the moment it is needed most.
   bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
   when it has to move, with "flat" or its angle on it (`bench-set.js`).
 - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
-  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
+  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
+  a new lift's three short steps stand there together, in one row, whenever nothing more pressing does; how to hold it stands under its weight:
   a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
   figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
   may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
