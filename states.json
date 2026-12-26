@@ -1,0 +1,2708 @@
+{
+ "rows": [
+  {
+   "state": "progress-away",
+   "size": "laptop",
+   "moment": "You were away for more than a week and open Your progress.",
+   "picture": "laptop/progress-away.png",
+   "long": "laptop/progress-away.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On hold",
+    "Your last workout was 9 days ago.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Missed Tue lower ✓ ✓ ✓ ✓ Missed Thu upper ✓ ✓ ✓ ✓ Missed Fri lower ✓ ✓ ✓ ✓ Today extra ✓",
+    "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks left, to Feb 28",
+    "To pick it up again",
+    "Lower body, today",
+    "You beat last time, Jan 22",
+    "15 lb × 10 Single-leg Romanian deadlift last time 12.5 lb × 10 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 16 days ago. Too early to judge an arm: week 6 of 8 since your first reading. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts",
+    "4 of 10 up, 1 level, 5 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 13 → 15 lb × 16 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 10 → 15 lb × 17 (below the screen)",
+    "Incline dumbbell press 17.5 lb × 10 → 17.5 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 10 → 25 lb × 21 (below the screen)",
+    "Dumbbell bench press about the same, 25 lb × 15 (below the screen)",
+    "One-arm dumbbell row too early, 25 lb × 12 (below the screen)",
+    "Split squat too early, 22.5 lb × 14 (below the screen)",
+    "Chest-supported row too early, 20 lb × 21 (below the screen)",
+    "Reverse lunge too early, 20 lb × 11 (below the screen)",
+    "Single-leg Romanian deadlift too early, 12.5 lb × 17 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.8,
+      "letters": 28,
+      "box": [
+       28,
+       262,
+       1484,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks",
+      "share": 7.3,
+      "letters": 34,
+      "box": [
+       28,
+       601,
+       1484,
+       667
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lower body, today",
+      "share": 6.1,
+      "letters": 44,
+      "box": [
+       28,
+       745,
+       1484,
+       800
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your last workout was 9 days ago.",
+      "share": 4.2,
+      "letters": 44,
+      "box": [
+       442,
+       157,
+       1484,
+       209
+      ],
+      "cut": false
+     },
+     {
+      "what": "To pick it up again",
+      "share": 4,
+      "letters": 25,
+      "box": [
+       28,
+       706,
+       1484,
+       742
+      ],
+      "cut": false
+     },
+     {
+      "what": "On hold",
+      "share": 3.6,
+      "letters": 105,
+      "box": [
+       28,
+       110,
+       400,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1330,
+       25,
+       1484,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 35,
+      "box": [
+       28,
+       48,
+       253,
+       86
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       314,
+       208,
+       353
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       373,
+       208,
+       411
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       431,
+       208,
+       469
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       489,
+       208,
+       527
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       217,
+       262,
+       350,
+       300
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       359,
+       262,
+       492,
+       300
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-behind",
+   "size": "laptop",
+   "moment": "You missed four workouts in the last three weeks. It is Monday and you open Your progress.",
+   "picture": "laptop/progress-behind.png",
+   "long": "laptop/progress-behind.long.png",
+   "screens": 2.8,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "3 workouts short at this pace.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Today Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ Missed Fri lower ✓ Missed Missed Missed",
+    "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "To get back on track",
+    "Miss none for 2 weeks. First: today, upper body",
+    "You beat last time, Jan 19",
+    "12.5 lb × 11 Split squat last time 9 (below the screen)",
+    "17.5 lb × 11 Dumbbell Romanian deadlift last time 9 (below the screen)",
+    "7.5 lb × 13 Lying leg curl last time 11 (below the screen)",
+    "And 2 more. (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts",
+    "7 of 10 up, 3 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Dumbbell bench press 20 lb × 10 → 22.5 lb × 11 (below the screen)",
+    "One-arm dumbbell row 20 lb × 9 → 25 lb × 11 (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 11 → 15 lb × 13 (below the screen)",
+    "Split squat 10 lb × 9 → 12.5 lb × 11 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 9 → 17.5 lb × 11 (below the screen)",
+    "Incline dumbbell press 15 lb × 10 → 17.5 lb × 9 (below the screen)",
+    "Chest-supported row 20 lb × 9 → 22.5 lb × 9 (below the screen)",
+    "Dumbbell hip thrust start, 25 lb × 9 (below the screen)",
+    "Reverse lunge start, 10 lb × 9 (below the screen)",
+    "Single-leg Romanian deadlift start, 15 lb × 11 (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.4,
+      "letters": 28,
+      "box": [
+       28,
+       262,
+       1484,
+       587
+      ],
+      "cut": false
+     },
+     {
+      "what": "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks",
+      "share": 7.3,
+      "letters": 34,
+      "box": [
+       28,
+       598,
+       1484,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss none for 2 weeks. First: today, upper body",
+      "share": 6.1,
+      "letters": 44,
+      "box": [
+       28,
+       742,
+       1484,
+       796
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 6,
+      "letters": 105,
+      "box": [
+       28,
+       110,
+       634,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 4,
+      "letters": 25,
+      "box": [
+       28,
+       703,
+       1484,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 workouts short at this pace.",
+      "share": 3.3,
+      "letters": 44,
+      "box": [
+       676,
+       157,
+       1484,
+       209
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1330,
+       25,
+       1484,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 35,
+      "box": [
+       28,
+       48,
+       253,
+       86
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       321,
+       208,
+       360
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       393,
+       208,
+       432
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       465,
+       208,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       537,
+       208,
+       575
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       217,
+       262,
+       350,
+       300
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       359,
+       262,
+       492,
+       300
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-getting-stronger",
+   "size": "laptop",
+   "moment": "You did every workout for four weeks and got stronger, though not every time. You open Your progress.",
+   "picture": "laptop/progress-getting-stronger.png",
+   "long": "laptop/progress-getting-stronger.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 7 of 10 lifts up.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Next Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ Fri lower ✓ ✓ ✓ ✓",
+    "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "Next",
+    "Upper body, tomorrow",
+    "You beat last time, Jan 22",
+    "5 lb × 8 Reverse lunge last time 3 lb × 8 (below the screen)",
+    "15 lb × 9 Dumbbell hip thrust last time 8 (below the screen)",
+    "12.5 lb × 10 Single-leg Romanian deadlift last time 10 lb × 10 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts",
+    "7 of 10 up, 3 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Split squat 10 lb × 2 → 3 lb × 13 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 1 → 8 lb × 14 (below the screen)",
+    "Incline dumbbell press 10 lb × 8 → 10 lb × 16 (below the screen)",
+    "Chest-supported row 15 lb × 8 → 15 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 1 → 15 lb × 12 (below the screen)",
+    "Reverse lunge 5 lb × 7 → 3 lb × 14 (below the screen)",
+    "Single-leg Romanian deadlift 12.5 lb × 1 → 10 lb × 17 (below the screen)",
+    "Dumbbell bench press too early, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row too early, 15 lb × 16 (below the screen)",
+    "Close-grip dumbbell press too early, 8 lb × 23 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.4,
+      "letters": 28,
+      "box": [
+       28,
+       262,
+       1484,
+       587
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to",
+      "share": 7.3,
+      "letters": 34,
+      "box": [
+       28,
+       598,
+       1484,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "Upper body, tomorrow",
+      "share": 6.1,
+      "letters": 44,
+      "box": [
+       28,
+       742,
+       1484,
+       796
+      ],
+      "cut": false
+     },
+     {
+      "what": "On track",
+      "share": 4.1,
+      "letters": 105,
+      "box": [
+       28,
+       110,
+       442,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "No workout missed, 7 of 10 lifts up.",
+      "share": 4,
+      "letters": 44,
+      "box": [
+       484,
+       157,
+       1484,
+       209
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next",
+      "share": 4,
+      "letters": 25,
+      "box": [
+       28,
+       703,
+       1484,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1330,
+       25,
+       1484,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 35,
+      "box": [
+       28,
+       48,
+       253,
+       86
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       321,
+       208,
+       360
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       393,
+       208,
+       432
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       465,
+       208,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       537,
+       208,
+       575
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       217,
+       262,
+       350,
+       300
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       359,
+       262,
+       492,
+       300
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-stopped-gaining",
+   "size": "laptop",
+   "moment": "For four weeks you have come and nothing has gone up. You open Your progress.",
+   "picture": "laptop/progress-stopped-gaining.png",
+   "long": "laptop/progress-stopped-gaining.long.png",
+   "screens": 2.9,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "Your lifts haven’t gone up in 4 times.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Fri lower ✓ ✓ Missed ✓ ✓ Missed Missed Today",
+    "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days left, to Feb 28",
+    "To get back on track",
+    "Try for one more rep on each main lift. First: today, lower body",
+    "You beat last time, Feb 16",
+    "3 lb × 8 Split squat last time 7 (below the screen)",
+    "3 lb × 13 Dumbbell Romanian deadlift last time 12 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 37 days ago. An arm change under 0.3 in can be the tape, not you. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts",
+    "0 of 10 up, 4 stalled, 3 level, 3 too new to tell.",
+    "Split squat no gain lately, 3 lb × 8 (below the screen)",
+    "Dumbbell Romanian deadlift no gain lately, 3 lb × 13 (below the screen)",
+    "Incline dumbbell press no gain lately, 10 lb × 16 (below the screen)",
+    "Chest-supported row no gain lately, 15 lb × 16 (below the screen)",
+    "Dumbbell bench press about the same, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row about the same, 17.5 lb × 11 (below the screen)",
+    "Close-grip dumbbell press about the same, 8 lb × 16 (below the screen)",
+    "Dumbbell hip thrust too early, 20 lb × 10 (below the screen)",
+    "Reverse lunge too early, 3 lb × 6 (below the screen)",
+    "Single-leg Romanian deadlift too early, 8 lb × 6 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.4,
+      "letters": 28,
+      "box": [
+       28,
+       262,
+       1484,
+       587
+      ],
+      "cut": false
+     },
+     {
+      "what": "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days l",
+      "share": 7.3,
+      "letters": 34,
+      "box": [
+       28,
+       598,
+       1484,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "Try for one more rep on each main lift. First: today, lower ",
+      "share": 6.1,
+      "letters": 44,
+      "box": [
+       28,
+       742,
+       1484,
+       796
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 6,
+      "letters": 105,
+      "box": [
+       28,
+       110,
+       634,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 4,
+      "letters": 25,
+      "box": [
+       28,
+       703,
+       1484,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your lifts haven’t gone up in 4 times.",
+      "share": 3.3,
+      "letters": 44,
+      "box": [
+       676,
+       157,
+       1484,
+       209
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1330,
+       25,
+       1484,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 35,
+      "box": [
+       28,
+       48,
+       253,
+       86
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       321,
+       208,
+       360
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       393,
+       208,
+       432
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       465,
+       208,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 33,
+      "box": [
+       28,
+       537,
+       208,
+       575
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       217,
+       262,
+       350,
+       300
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 25,
+      "box": [
+       359,
+       262,
+       492,
+       300
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-away",
+   "size": "phone",
+   "moment": "You were away for more than a week and open Your progress.",
+   "picture": "phone/progress-away.png",
+   "long": "phone/progress-away.long.png",
+   "screens": 2.9,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On hold",
+    "Your last workout was 9 days ago.",
+    "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ Fri lower ✓ ✓ ✓ ✓ extra ✓",
+    "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks left, to Feb 28",
+    "To pick it up again",
+    "Lower body, today",
+    "You beat last time, Jan 22",
+    "15 lb × 10 Single-leg Romanian deadlift last time 12.5 lb × 10",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 16 days ago. Too early to judge an arm: week 6 of 8 since your first reading. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts (below the screen)",
+    "4 of 10 up, 1 level, 5 too new to tell. (below the screen)",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 13 → 15 lb × 16 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 10 → 15 lb × 17 (below the screen)",
+    "Incline dumbbell press 17.5 lb × 10 → 17.5 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 10 → 25 lb × 21 (below the screen)",
+    "Dumbbell bench press about the same, 25 lb × 15 (below the screen)",
+    "One-arm dumbbell row too early, 25 lb × 12 (below the screen)",
+    "Split squat too early, 22.5 lb × 14 (below the screen)",
+    "Chest-supported row too early, 20 lb × 21 (below the screen)",
+    "Reverse lunge too early, 20 lb × 11 (below the screen)",
+    "Single-leg Romanian deadlift too early, 12.5 lb × 17 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ T",
+      "share": 40.8,
+      "letters": 16,
+      "box": [
+       16,
+       211,
+       396,
+       571
+      ],
+      "cut": false
+     },
+     {
+      "what": "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks",
+      "share": 6.7,
+      "letters": 17,
+      "box": [
+       16,
+       583,
+       396,
+       642
+      ],
+      "cut": false
+     },
+     {
+      "what": "On hold",
+      "share": 3.9,
+      "letters": 52,
+      "box": [
+       16,
+       63,
+       200,
+       133
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lower body, today",
+      "share": 3,
+      "letters": 21,
+      "box": [
+       16,
+       724,
+       396,
+       750
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your last workout was 9 days ago.",
+      "share": 2.9,
+      "letters": 21,
+      "box": [
+       16,
+       135,
+       396,
+       160
+      ],
+      "cut": false
+     },
+     {
+      "what": "To pick it up again",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       701,
+       396,
+       722
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb × 10 Single-leg Romanian deadlift last time 12.5 lb × ",
+      "share": 2.2,
+      "letters": 15,
+      "box": [
+       16,
+       794,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOU BEAT LAST TIME, JAN 22",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       772,
+       396,
+       790
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 1,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       157,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb × 10",
+      "share": 0.6,
+      "letters": 30,
+      "box": [
+       16,
+       799,
+       156,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       250,
+       59,
+       288
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       318,
+       59,
+       356
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       385,
+       59,
+       423
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-behind",
+   "size": "phone",
+   "moment": "You missed four workouts in the last three weeks. It is Monday and you open Your progress.",
+   "picture": "phone/progress-behind.png",
+   "long": "phone/progress-behind.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "3 workouts short at this pace.",
+    "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ Fri lower ✓",
+    "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "To get back on track",
+    "Miss none for 2 weeks. First: today, upper body",
+    "You beat last time, Jan 19",
+    "12.5 lb × 11 Split squat last time 9",
+    "17.5 lb × 11 Dumbbell Romanian deadlift last time 9 (below the screen)",
+    "7.5 lb × 13 Lying leg curl last time 11 (below the screen)",
+    "And 2 more. (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts (below the screen)",
+    "7 of 10 up, 3 too new to tell. (below the screen)",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Dumbbell bench press 20 lb × 10 → 22.5 lb × 11 (below the screen)",
+    "One-arm dumbbell row 20 lb × 9 → 25 lb × 11 (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 11 → 15 lb × 13 (below the screen)",
+    "Split squat 10 lb × 9 → 12.5 lb × 11 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 9 → 17.5 lb × 11 (below the screen)",
+    "Incline dumbbell press 15 lb × 10 → 17.5 lb × 9 (below the screen)",
+    "Chest-supported row 20 lb × 9 → 22.5 lb × 9 (below the screen)",
+    "Dumbbell hip thrust start, 25 lb × 9 (below the screen)",
+    "Reverse lunge start, 10 lb × 9 (below the screen)",
+    "Single-leg Romanian deadlift start, 15 lb × 11 (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ T",
+      "share": 39.3,
+      "letters": 16,
+      "box": [
+       16,
+       205,
+       396,
+       551
+      ],
+      "cut": false
+     },
+     {
+      "what": "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks",
+      "share": 6.7,
+      "letters": 17,
+      "box": [
+       16,
+       563,
+       396,
+       622
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 6.3,
+      "letters": 52,
+      "box": [
+       16,
+       63,
+       316,
+       133
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss none for 2 weeks. First: today, upper body",
+      "share": 6,
+      "letters": 21,
+      "box": [
+       16,
+       698,
+       396,
+       750
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 workouts short at this pace.",
+      "share": 2.9,
+      "letters": 21,
+      "box": [
+       16,
+       135,
+       396,
+       160
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       675,
+       396,
+       696
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5 lb × 11 Split squat last time 9",
+      "share": 2.2,
+      "letters": 15,
+      "box": [
+       16,
+       794,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOU BEAT LAST TIME, JAN 19",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       772,
+       396,
+       790
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 1,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       157,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "12.5 lb × 11",
+      "share": 0.7,
+      "letters": 30,
+      "box": [
+       16,
+       799,
+       183,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       251,
+       59,
+       289
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       332,
+       59,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       413,
+       59,
+       451
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-getting-stronger",
+   "size": "phone",
+   "moment": "You did every workout for four weeks and got stronger, though not every time. You open Your progress.",
+   "picture": "phone/progress-getting-stronger.png",
+   "long": "phone/progress-getting-stronger.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 7 of 10 lifts up.",
+    "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ Fri lower ✓ ✓ ✓ ✓",
+    "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "Next",
+    "Upper body, tomorrow",
+    "You beat last time, Jan 22",
+    "5 lb × 8 Reverse lunge last time 3 lb × 8",
+    "15 lb × 9 Dumbbell hip thrust last time 8 (below the screen)",
+    "12.5 lb × 10 Single-leg Romanian deadlift last time 10 lb × 10 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts (below the screen)",
+    "7 of 10 up, 3 too new to tell. (below the screen)",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Split squat 10 lb × 2 → 3 lb × 13 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 1 → 8 lb × 14 (below the screen)",
+    "Incline dumbbell press 10 lb × 8 → 10 lb × 16 (below the screen)",
+    "Chest-supported row 15 lb × 8 → 15 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 1 → 15 lb × 12 (below the screen)",
+    "Reverse lunge 5 lb × 7 → 3 lb × 14 (below the screen)",
+    "Single-leg Romanian deadlift 12.5 lb × 1 → 10 lb × 17 (below the screen)",
+    "Dumbbell bench press too early, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row too early, 15 lb × 16 (below the screen)",
+    "Close-grip dumbbell press too early, 8 lb × 23 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ T",
+      "share": 39.3,
+      "letters": 16,
+      "box": [
+       16,
+       218,
+       396,
+       564
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to",
+      "share": 6.7,
+      "letters": 17,
+      "box": [
+       16,
+       576,
+       396,
+       635
+      ],
+      "cut": false
+     },
+     {
+      "what": "On track",
+      "share": 4.3,
+      "letters": 52,
+      "box": [
+       16,
+       63,
+       221,
+       133
+      ],
+      "cut": false
+     },
+     {
+      "what": "Upper body, tomorrow",
+      "share": 3,
+      "letters": 21,
+      "box": [
+       16,
+       724,
+       396,
+       750
+      ],
+      "cut": false
+     },
+     {
+      "what": "No workout missed, 7 of 10 lifts up.",
+      "share": 2.9,
+      "letters": 21,
+      "box": [
+       16,
+       135,
+       396,
+       160
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       701,
+       396,
+       722
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lb × 8 Reverse lunge last time 3 lb × 8",
+      "share": 2.2,
+      "letters": 15,
+      "box": [
+       16,
+       794,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOU BEAT LAST TIME, JAN 22",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       772,
+       396,
+       790
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 1,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       157,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       264,
+       59,
+       302
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       345,
+       59,
+       383
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       426,
+       59,
+       464
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       507,
+       59,
+       545
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-stopped-gaining",
+   "size": "phone",
+   "moment": "For four weeks you have come and nothing has gone up. You open Your progress.",
+   "picture": "phone/progress-stopped-gaining.png",
+   "long": "phone/progress-stopped-gaining.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "Your lifts haven’t gone up in 4 times.",
+    "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Fri lower ✓ ✓ ✓ ✓",
+    "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days left, to Feb 28",
+    "To get back on track",
+    "Try for one more rep on each main lift. First: today, lower body",
+    "You beat last time, Feb 16",
+    "3 lb × 8 Split squat last time 7",
+    "3 lb × 13 Dumbbell Romanian deadlift last time 12 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 37 days ago. An arm change under 0.3 in can be the tape, not you. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts (below the screen)",
+    "0 of 10 up, 4 stalled, 3 level, 3 too new to tell. (below the screen)",
+    "Split squat no gain lately, 3 lb × 8 (below the screen)",
+    "Dumbbell Romanian deadlift no gain lately, 3 lb × 13 (below the screen)",
+    "Incline dumbbell press no gain lately, 10 lb × 16 (below the screen)",
+    "Chest-supported row no gain lately, 15 lb × 16 (below the screen)",
+    "Dumbbell bench press about the same, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row about the same, 17.5 lb × 11 (below the screen)",
+    "Close-grip dumbbell press about the same, 8 lb × 16 (below the screen)",
+    "Dumbbell hip thrust too early, 20 lb × 10 (below the screen)",
+    "Reverse lunge too early, 3 lb × 6 (below the screen)",
+    "Single-leg Romanian deadlift too early, 8 lb × 6 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 2 3 4 5 6 7 8 9 Mon upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Tue lower ✓",
+      "share": 39.3,
+      "letters": 16,
+      "box": [
+       16,
+       205,
+       396,
+       551
+      ],
+      "cut": false
+     },
+     {
+      "what": "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days l",
+      "share": 6.7,
+      "letters": 17,
+      "box": [
+       16,
+       563,
+       396,
+       622
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 6.3,
+      "letters": 52,
+      "box": [
+       16,
+       63,
+       316,
+       133
+      ],
+      "cut": false
+     },
+     {
+      "what": "Try for one more rep on each main lift. First: today, lower ",
+      "share": 6,
+      "letters": 21,
+      "box": [
+       16,
+       698,
+       396,
+       750
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your lifts haven’t gone up in 4 times.",
+      "share": 2.9,
+      "letters": 21,
+      "box": [
+       16,
+       135,
+       396,
+       160
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       675,
+       396,
+       696
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 lb × 8 Split squat last time 7",
+      "share": 2.2,
+      "letters": 15,
+      "box": [
+       16,
+       794,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOU BEAT LAST TIME, FEB 16",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       772,
+       396,
+       790
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 1,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       157,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       251,
+       59,
+       289
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       332,
+       59,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       413,
+       59,
+       451
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       16,
+       494,
+       59,
+       532
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-away",
+   "size": "tv",
+   "moment": "You were away for more than a week and open Your progress.",
+   "picture": "tv/progress-away.png",
+   "long": "tv/progress-away.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On hold",
+    "Your last workout was 9 days ago.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Missed Tue lower ✓ ✓ ✓ ✓ Missed Thu upper ✓ ✓ ✓ ✓ Missed Fri lower ✓ ✓ ✓ ✓ Today extra ✓",
+    "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks left, to Feb 28",
+    "To pick it up again",
+    "Lower body, today",
+    "You beat last time, Jan 22 (below the screen)",
+    "15 lb × 10 Single-leg Romanian deadlift last time 12.5 lb × 10 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 16 days ago. Too early to judge an arm: week 6 of 8 since your first reading. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts (below the screen)",
+    "4 of 10 up, 1 level, 5 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 13 → 15 lb × 16 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 10 → 15 lb × 17 (below the screen)",
+    "Incline dumbbell press 17.5 lb × 10 → 17.5 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 10 → 25 lb × 21 (below the screen)",
+    "Dumbbell bench press about the same, 25 lb × 15 (below the screen)",
+    "One-arm dumbbell row too early, 25 lb × 12 (below the screen)",
+    "Split squat too early, 22.5 lb × 14 (below the screen)",
+    "Chest-supported row too early, 20 lb × 21 (below the screen)",
+    "Reverse lunge too early, 20 lb × 11 (below the screen)",
+    "Single-leg Romanian deadlift too early, 12.5 lb × 17 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.9,
+      "letters": 35,
+      "box": [
+       35,
+       330,
+       1885,
+       743
+      ],
+      "cut": false
+     },
+     {
+      "what": "17 done 3 missed 17 left Goal: 30 of the 36 planned. 4 weeks",
+      "share": 7.3,
+      "letters": 42,
+      "box": [
+       35,
+       756,
+       1885,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lower body, today",
+      "share": 6.1,
+      "letters": 55,
+      "box": [
+       35,
+       938,
+       1885,
+       1007
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your last workout was 9 days ago.",
+      "share": 4.2,
+      "letters": 55,
+      "box": [
+       555,
+       199,
+       1885,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "To pick it up again",
+      "share": 4,
+      "letters": 31,
+      "box": [
+       35,
+       889,
+       1885,
+       934
+      ],
+      "cut": false
+     },
+     {
+      "what": "On hold",
+      "share": 3.6,
+      "letters": 132,
+      "box": [
+       35,
+       139,
+       502,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       318,
+       109
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       396,
+       262,
+       444
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       469,
+       262,
+       517
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       542,
+       262,
+       590
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       615,
+       262,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       273,
+       330,
+       442,
+       378
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       453,
+       330,
+       623,
+       378
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-behind",
+   "size": "tv",
+   "moment": "You missed four workouts in the last three weeks. It is Monday and you open Your progress.",
+   "picture": "tv/progress-behind.png",
+   "long": "tv/progress-behind.long.png",
+   "screens": 2.8,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "3 workouts short at this pace.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Today Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ Missed Fri lower ✓ Missed Missed Missed",
+    "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "To get back on track",
+    "Miss none for 2 weeks. First: today, upper body",
+    "You beat last time, Jan 19",
+    "12.5 lb × 11 Split squat last time 9 (below the screen)",
+    "17.5 lb × 11 Dumbbell Romanian deadlift last time 9 (below the screen)",
+    "7.5 lb × 13 Lying leg curl last time 11 (below the screen)",
+    "And 2 more. (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts",
+    "7 of 10 up, 3 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Dumbbell bench press 20 lb × 10 → 22.5 lb × 11 (below the screen)",
+    "One-arm dumbbell row 20 lb × 9 → 25 lb × 11 (below the screen)",
+    "Close-grip dumbbell press 12.5 lb × 11 → 15 lb × 13 (below the screen)",
+    "Split squat 10 lb × 9 → 12.5 lb × 11 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 9 → 17.5 lb × 11 (below the screen)",
+    "Incline dumbbell press 15 lb × 10 → 17.5 lb × 9 (below the screen)",
+    "Chest-supported row 20 lb × 9 → 22.5 lb × 9 (below the screen)",
+    "Dumbbell hip thrust start, 25 lb × 9 (below the screen)",
+    "Reverse lunge start, 10 lb × 9 (below the screen)",
+    "Single-leg Romanian deadlift start, 15 lb × 11 (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "0 chest 10 to go (below the screen)",
+    "0 biceps 10 to go (below the screen)",
+    "0 triceps 10 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.5,
+      "letters": 35,
+      "box": [
+       35,
+       330,
+       1885,
+       739
+      ],
+      "cut": false
+     },
+     {
+      "what": "12 done 4 missed 20 left Goal: 30 of the 36 planned. 5 weeks",
+      "share": 7.3,
+      "letters": 42,
+      "box": [
+       35,
+       752,
+       1885,
+       834
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss none for 2 weeks. First: today, upper body",
+      "share": 6.1,
+      "letters": 55,
+      "box": [
+       35,
+       934,
+       1885,
+       1002
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 5.9,
+      "letters": 132,
+      "box": [
+       35,
+       139,
+       797,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 4,
+      "letters": 31,
+      "box": [
+       35,
+       885,
+       1885,
+       929
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 workouts short at this pace.",
+      "share": 3.3,
+      "letters": 55,
+      "box": [
+       850,
+       199,
+       1885,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       318,
+       109
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       405,
+       262,
+       453
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       495,
+       262,
+       543
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       585,
+       262,
+       633
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       675,
+       262,
+       724
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       273,
+       330,
+       442,
+       378
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       453,
+       330,
+       623,
+       378
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-getting-stronger",
+   "size": "tv",
+   "moment": "You did every workout for four weeks and got stronger, though not every time. You open Your progress.",
+   "picture": "tv/progress-getting-stronger.png",
+   "long": "tv/progress-getting-stronger.long.png",
+   "screens": 3,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 7 of 10 lifts up.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ Next Tue lower ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ Fri lower ✓ ✓ ✓ ✓",
+    "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to Feb 28",
+    "Next",
+    "Upper body, tomorrow",
+    "You beat last time, Jan 22",
+    "5 lb × 8 Reverse lunge last time 3 lb × 8 (below the screen)",
+    "15 lb × 9 Dumbbell hip thrust last time 8 (below the screen)",
+    "12.5 lb × 10 Single-leg Romanian deadlift last time 10 lb × 10 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Too early to judge an arm: week 5 of 8 since your first reading. (below the screen)",
+    "[Add a reading] (below the screen)",
+    "Main lifts",
+    "7 of 10 up, 3 too new to tell.",
+    "Your best set, weight × reps: the first time → lately. Both count. The line goes workout by workout. (below the screen)",
+    "Split squat 10 lb × 2 → 3 lb × 13 (below the screen)",
+    "Dumbbell Romanian deadlift 15 lb × 1 → 8 lb × 14 (below the screen)",
+    "Incline dumbbell press 10 lb × 8 → 10 lb × 16 (below the screen)",
+    "Chest-supported row 15 lb × 8 → 15 lb × 16 (below the screen)",
+    "Dumbbell hip thrust 25 lb × 1 → 15 lb × 12 (below the screen)",
+    "Reverse lunge 5 lb × 7 → 3 lb × 14 (below the screen)",
+    "Single-leg Romanian deadlift 12.5 lb × 1 → 10 lb × 17 (below the screen)",
+    "Dumbbell bench press too early, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row too early, 15 lb × 16 (below the screen)",
+    "Close-grip dumbbell press too early, 8 lb × 23 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.5,
+      "letters": 35,
+      "box": [
+       35,
+       330,
+       1885,
+       739
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 done 20 left Goal: 30 of the 36 planned. 5 weeks left, to",
+      "share": 7.3,
+      "letters": 42,
+      "box": [
+       35,
+       752,
+       1885,
+       834
+      ],
+      "cut": false
+     },
+     {
+      "what": "Upper body, tomorrow",
+      "share": 6.1,
+      "letters": 55,
+      "box": [
+       35,
+       934,
+       1885,
+       1002
+      ],
+      "cut": false
+     },
+     {
+      "what": "No workout missed, 7 of 10 lifts up.",
+      "share": 4.1,
+      "letters": 55,
+      "box": [
+       608,
+       199,
+       1885,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "On track",
+      "share": 4,
+      "letters": 132,
+      "box": [
+       35,
+       139,
+       556,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next",
+      "share": 4,
+      "letters": 31,
+      "box": [
+       35,
+       885,
+       1885,
+       929
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       318,
+       109
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       405,
+       262,
+       453
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       495,
+       262,
+       543
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       585,
+       262,
+       633
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       675,
+       262,
+       724
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       273,
+       330,
+       442,
+       378
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       453,
+       330,
+       623,
+       378
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-stopped-gaining",
+   "size": "tv",
+   "moment": "For four weeks you have come and nothing has gone up. You open Your progress.",
+   "picture": "tv/progress-stopped-gaining.png",
+   "long": "tv/progress-stopped-gaining.long.png",
+   "screens": 2.9,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "Your lifts haven’t gone up in 4 times.",
+    "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week 9 Mon upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Tue lower ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Thu upper ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ Fri lower ✓ ✓ Missed ✓ ✓ Missed Missed Today",
+    "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days left, to Feb 28",
+    "To get back on track",
+    "Try for one more rep on each main lift. First: today, lower body",
+    "You beat last time, Feb 16",
+    "3 lb × 8 Split squat last time 7 (below the screen)",
+    "3 lb × 13 Dumbbell Romanian deadlift last time 12 (below the screen)",
+    "Tape (below the screen)",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in (below the screen)",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in (below the screen)",
+    "Last measured 37 days ago. An arm change under 0.3 in can be the tape, not you. (below the screen)",
+    "[Measure again] (below the screen)",
+    "Main lifts",
+    "0 of 10 up, 4 stalled, 3 level, 3 too new to tell.",
+    "Split squat no gain lately, 3 lb × 8 (below the screen)",
+    "Dumbbell Romanian deadlift no gain lately, 3 lb × 13 (below the screen)",
+    "Incline dumbbell press no gain lately, 10 lb × 16 (below the screen)",
+    "Chest-supported row no gain lately, 15 lb × 16 (below the screen)",
+    "Dumbbell bench press about the same, 17.5 lb × 10 (below the screen)",
+    "One-arm dumbbell row about the same, 17.5 lb × 11 (below the screen)",
+    "Close-grip dumbbell press about the same, 8 lb × 16 (below the screen)",
+    "Dumbbell hip thrust too early, 20 lb × 10 (below the screen)",
+    "Reverse lunge too early, 3 lb × 6 (below the screen)",
+    "Single-leg Romanian deadlift too early, 8 lb × 6 (below the screen)",
+    "How hard it was (below the screen)",
+    "A bar is a workout; 10 is all you had. It’s yours to look back on; it doesn’t change your next workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "4 biceps 6 to go (below the screen)",
+    "8 triceps 2 to go (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Week 1 Week 2 Week 3 Week 4 Week 5 Week 6 Week 7 Week 8 Week",
+      "share": 36.5,
+      "letters": 35,
+      "box": [
+       35,
+       330,
+       1885,
+       739
+      ],
+      "cut": false
+     },
+     {
+      "what": "28 done 3 missed 5 left Goal: 30 of the 36 planned. 8 days l",
+      "share": 7.3,
+      "letters": 42,
+      "box": [
+       35,
+       752,
+       1885,
+       834
+      ],
+      "cut": false
+     },
+     {
+      "what": "Try for one more rep on each main lift. First: today, lower ",
+      "share": 6.1,
+      "letters": 55,
+      "box": [
+       35,
+       934,
+       1885,
+       1002
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 5.9,
+      "letters": 132,
+      "box": [
+       35,
+       139,
+       797,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "To get back on track",
+      "share": 4,
+      "letters": 31,
+      "box": [
+       35,
+       885,
+       1885,
+       929
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your lifts haven’t gone up in 4 times.",
+      "share": 3.3,
+      "letters": 55,
+      "box": [
+       850,
+       199,
+       1885,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your progress",
+      "share": 0.7,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       318,
+       109
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       405,
+       262,
+       453
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       495,
+       262,
+       543
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu upper",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       585,
+       262,
+       633
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri lower",
+      "share": 0.5,
+      "letters": 42,
+      "box": [
+       35,
+       675,
+       262,
+       724
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 1",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       273,
+       330,
+       442,
+       378
+      ],
+      "cut": false
+     },
+     {
+      "what": "Week 2",
+      "share": 0.4,
+      "letters": 31,
+      "box": [
+       453,
+       330,
+       623,
+       378
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": []
+}
