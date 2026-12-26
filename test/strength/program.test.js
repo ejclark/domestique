@@ -40,7 +40,7 @@ test('with no kit at all, every program day still resolves to lifts that need no
 test('legs start on the easier versions (owner, Dec 19), each with its harder lift next on the ladder', () => {
   const lifts = new Set(week(3).flatMap((w) => w.items.map((it) => it.ex)));
   for (const ex of ['split-squat', 'rdl', 'db-hip-thrust', 'leg-extension', 'sl-rdl', 'reverse-lunge']) assert.ok(lifts.has(ex), ex);
-  for (const [easy, hard] of [['split-squat', 'rfe-split-squat'], ['rdl', 'ez-rdl'], ['db-hip-thrust', 'ez-hip-thrust'], ['kickback', 'skull-crusher']]) assert.equal(EXERCISES[easy].harder, hard, easy);
+  for (const [easy, hard] of [['split-squat', 'rfe-split-squat'], ['rdl', 'ez-rdl'], ['db-hip-thrust', 'ez-hip-thrust']]) assert.equal(EXERCISES[easy].harder, hard, easy);
 });
 
 test('3 days: every major muscle gets about 10 hard sets a week (8 to 22), counting indirect sets as half', () => {
@@ -112,12 +112,12 @@ test('the lifter\'s own numbers apply on every day the lift appears, clamped int
 });
 
 test('ceiling rungs carry through: a widened range, slow lowering, added sets, a move to the harder lift', () => {
-  const lifts = { 'db-bench': { weight: 52.5, reps: 13, high: 20, tempo: true, addSets: 1 }, row: { weight: 52.5, to: 'ez-row' }, 'ez-row': { weight: 80, reps: 8, guess: true } };
+  const lifts = { 'db-bench': { weight: 52.5, reps: 13, high: 20, tempo: true, addSets: 1 }, rdl: { weight: 52.5, to: 'ez-rdl' }, 'ez-rdl': { weight: 80, reps: 8, guess: true } };
   const a = resolveDay('f3a', { kit, lifts });
   const bench = a.items.find((it) => it.slot === 'db-bench');
   assert.deepEqual([bench.high, bench.tempo, bench.sets], [20, true, 4]);
-  const row = a.items.find((it) => it.slot === 'row');
-  assert.deepEqual([row.ex, row.weight, row.low, row.high], ['ez-row', 80, 8, 12]);
+  const rdl = a.items.find((it) => it.slot === 'rdl');
+  assert.deepEqual([rdl.ex, rdl.weight, rdl.low, rdl.high], ['ez-rdl', 80, 8, 12]);
 });
 
 test('next day: the one after the last session in this split, else the first', () => {

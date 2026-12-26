@@ -9,7 +9,7 @@ export default {
     bottom: 'Dumbbells beside or lightly on the lower chest, upper arms about level with the body, elbows near the ribs but not jammed in.',
     up: 'The same path back, elbows still close.',
     end: 'Straight arms over the shoulders, not over the face.',
-    out: 'Lower to the chest, knees up, rock up to sitting. Never drop them out to the sides.',
+    out: 'Lower to the chest, knees up, rock up to sitting. Dropped only when stuck: it breaks the dials.',
   },
   hold: { grip: 'in', press: 'feet' },
   checks: [

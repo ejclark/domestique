@@ -27,7 +27,8 @@
  *   2. tempo: lower over 3 seconds, back to the bottom of the range;
  *   3. harder: move to the lift's harder variant (a single-leg or 1½-rep
  *      version, or the EZ bar, which loads to about 195 lb), restoring load
- *      (harder-variant);
+ *      (harder-variant); only to one that is safe alone (library.js
+ *      SAFE_ALONE), so presses and rows have none;
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
  * Bands climb medium band → heavy → both before the ladder.
  */

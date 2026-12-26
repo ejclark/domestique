@@ -95,9 +95,14 @@ a second pair of 10s would fill that gap).
 
 **The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
 is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
-harder version (dumbbell presses → EZ-bar floor press or press, rows → EZ-bar
-row, split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
-EZ-bar RDL) at a guessed start → with no harder version, one more set (to 5).
+harder version (split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
+EZ-bar RDL, hip thrust → the bar, hammer curl → EZ-bar curl) at a guessed start → with
+no harder version, one more set (to 5). **Presses and rows have none**: the next lift would
+be a heavy bar over the chest, face or head, or hung from a bent back, with no rack and nobody
+there. A step up has to stand in `SAFE_ALONE` (`library.js`) with its way out, or
+`test/acceptance/lift-alone.test.js` fails; a phone that saved such a move goes back to the lift it
+came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`).
+The bar is loaded and unloaded on the floor: across the end of the bench one side alone tips it.
 Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
 (`store.lifts`), so they carry to every day the lift appears.
 

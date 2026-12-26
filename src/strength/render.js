@@ -45,7 +45,7 @@ export const RULE_LINES = [
   'Going up: when every set reaches the top of the range at that effort, use the next weight (dumbbells go up 2.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2.5s, +5 lb) and start again at the bottom of the range.',
   'Otherwise keep the weight and get one more rep.',
 ];
-export const CEILING_LINE = 'At the heaviest dumbbell (52.5 lb) or a full bar, it never just stalls: first the range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version (single-leg, 1½ reps, or the EZ bar, which loads to about 195 lb); with no harder version, one more set.';
+export const CEILING_LINE = 'At the heaviest dumbbell (52.5 lb) or a full bar, it never just stalls: first the range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version (1½ reps, or the EZ bar, which loads to about 195 lb); presses and rows get one more set instead, since a heavy bar isn’t safe there alone.';
 
 /** The program's own rule for a guessed weight, after set 1 (P-37): not from a study. In the one number a card shows, not the range behind it. */
 export const ADJUST_RULE = 'did all the reps with plenty to spare? One step heavier next set. Fell well short? One step lighter.';

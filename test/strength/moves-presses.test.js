@@ -163,7 +163,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
     assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
     assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
-    assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
+    assert.match(m.finish, /Not stuck\? Never drop them: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
     assert.match(m.cards.start.say, id === 'db-bench' ? /elbows halfway out from your sides/ : /elbows about 45° from your sides/);
     assert.equal(m.cards.bottom.inset.label, `✓ elbows ${id === 'db-bench' ? 60 : 50}°`, `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
@@ -236,7 +236,7 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   assert.ok(start.some((p) => p.k === 'text' && p.s === 'inner bends') && !start.some((p) => p.k === 'text' && /clips/.test(p.s)), 'the grip panel: inner bends, no clips at an empty bar');
   assert.doesNotMatch(m.setup + m.finish + m.cards.start.say, /clips/i);
   assert.match(m.cards.start.say, /inner bends \(closest to the middle\); outer if elbows ache/);
-  assert.match(m.setup, /^After kickbacks feel easy\. Back pad flat\. Bar on the floor by the bench end; lift it with a flat back\.$/, 'r7: where the bar comes from');
+  assert.match(m.setup, /^Keep it light: the bar passes your face\. Back pad flat\. Bar on the floor by the bench end; lift it with a flat back\.$/, 'r7: where the bar comes from');
   assert.match(cardOf(m, 'setup-1').say, /^Squat to lift it off the floor; sit/, 'r7: picking it up is its own step, before sitting');
   assert.match(m.finish, /lower the bar to your chest, like a close-grip press\. Hold it, sit up, set it on the floor\./, 'never back across the face (coach r6); down on the floor (r7)');
   assert.equal(m.mistake.fix, 'elbows point up, no wider than hands');

@@ -16,7 +16,7 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, atOrBelow, fitKit } from './library.js';
+import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
 import { estimates } from './planner.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
@@ -235,7 +235,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
   const items = day.items.map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
-    for (let hops = 0; lifts[ex]?.to && hops < 3; hops++) ex = lifts[ex].to;
+    for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
     return withNumbers(base, day, { kit, lifts, told, fresh });

@@ -70,7 +70,7 @@ test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts
 
 test('Q5 "My 52.5s are too easy for presses, now what?" The summary names the next rung; the rules give the whole ladder', () => {
   has('summary', /Dumbbell bench press: 3 × 12, 12, 12 at 52\.5 lb each hand.*heaviest weight.*next time the range goes to 20, aim for 13 reps, same weight/);
-  has('pick', /At the heaviest dumbbell \(52\.5 lb\).*range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version \(single-leg, 1½ reps, or the EZ bar, which loads to about 195 lb\); with no harder version, one more set/);
+  has('pick', /At the heaviest dumbbell \(52\.5 lb\).*range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version \(1½ reps, or the EZ bar, which loads to about 195 lb\); presses and rows get one more set instead, since a heavy bar isn’t safe there alone/);
 });
 
 test('Q6 "When do I go up in weight, and by how much?" Top of the range at the planned effort; the next real setting', () => {
