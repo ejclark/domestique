@@ -24,7 +24,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 183]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 184]
 - A default says it's a guess, how to fix it; who set a value is kept; records need an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
@@ -781,7 +781,7 @@ The first three asks for a browser on GitHub misspelt what they wanted. The lift
 three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
 nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
 
-## 183. A verdict nobody had counted (Dec 26, Your progress)
+## 184. A verdict nobody had counted (Dec 26, Your progress)
 The page's rules read well and every test passed: more weight is up, four times without a gain is a stall, one stall is "not on track". On made-up seasons it told 62 in 100
 who got stronger that they had stalled. Ten lifts judged every week for nine weeks is 90 chances to be wrong. Rule: before a screen judges somebody, run the rule over people
 whose truth is known and count both mistakes, the harsh one and the kind one; keep the count in the tests.
