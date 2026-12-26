@@ -48,7 +48,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
     if (screen === 'ready') { if (!talking) once('ready', 45, 'ready'); continue; }
     if (screen === 'set') {
       if (sets >= stopAt) return { log, sets, over: false };
-      const reps = Number(/(\d+) reps/.exec($('target').textContent)?.[1] ?? 10);
+      const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10);
       if (other(`${sets + 1}:set`, reps * 2, t)) continue;
       if (once('done', reps * 3.5 + 4, 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
       else if (said.done && t > said.again) say('done');

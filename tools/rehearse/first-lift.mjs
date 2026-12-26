@@ -75,7 +75,11 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     const url = `http://localhost:${port}/strength.html?day=${day}`;
     const open = async () => { await p.go(url); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page'); await p.evaluate('rehearsal.held = true'); };
     const shoot = async (at, why) => {
-      if (!pictures) return;
+      if (!pictures) { // the smallest picture there is: with no frame ever drawn, what fades in never comes up, and nobody can answer it
+        await p.evaluate('gymPaint()');
+        await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 1, clip: { x: 0, y: 0, width: 1, height: 1, scale: 1 } });
+        return;
+      }
       const file = `${String(pics.length + 1).padStart(3, '0')}.png`;
       await p.evaluate('gymPaint()');
       await new Promise((ok) => setTimeout(ok, settle));

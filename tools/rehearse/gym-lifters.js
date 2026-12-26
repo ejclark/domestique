@@ -128,8 +128,8 @@ export async function live(o) {
           if (was === 'set') note('OOPS', 'the next set came straight after the last, with no rest');
           g.k += 1;
           Object.assign(g, { setName: /(warm-up|set) \d+ of \d+/i.exec(label())?.[0] ?? '', first: null, doneAt: null });
-          const asked = Number(/(\d+) reps/.exec(text('target'))?.[1] ?? 0);
-          const sides = $('target').querySelector('[data-both]') || /each side/.test($('target').textContent) ? 2 : 1;
+          const asked = Number(/(\d+)\+? reps/.exec(text('target'))?.[1] ?? 0);
+          const sides = $('target').querySelector('[data-both]') || /each side|\b(?:right|left) (?:arm|leg|side|hand)\b|\b(?:first|other) side\b/i.test($('target').textContent) ? 2 : 1;
           const onScreen = lbs($('target').textContent);
           const hands = g.hands ?? onScreen;
           if (g.hands != null && onScreen != null && g.hands !== onScreen) note('OOPS', `the set says ${onScreen} lb, and I have ${g.hands} in my hands: that is what it told me in the rest`);

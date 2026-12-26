@@ -37,6 +37,8 @@ test('weights nobody says how to put down, a silent change of arm and a second c
   const kinds = (log) => changeovers(log).map((f) => f.kind);
   assert.deepEqual(kinds(press('', 165)), ['down', 'twice']);
   assert.deepEqual(kinds(press('Weights to your chest. Knees up. Sit up with them.', 150)), []);
+  const said = press('Weights to your chest. Knees up, sit up.', 150);
+  assert.deepEqual(kinds([...said.slice(0, 3), { s: 53, who: 'SCREEN', came: ["Set 1 of 3 · that's 10 · Knees up, sit up"], is: 'set' }, ...said.slice(3)]), [], 'the second half of the way down is not a second last rep');
   const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm, start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
   assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
   assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
@@ -47,6 +49,15 @@ test('a made-up lifter does the reps the set asks for, not the count it shows: "
     const read = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /target'\)/.test(l) && /reps = Number|asked = Number/.test(l));
     assert.equal(read.length, 1, f);
     const pattern = new RegExp(/Number\(\/(.+?)\/\.exec/.exec(read[0])[1]);
-    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10]]) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
+    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10], ['0 / 10+ reps × 25 lb', 10]]) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
+  }
+});
+
+test('a set that shows one arm at a time is done with both', () => {
+  for (const f of ['gym-lifters.js', 'hear.mjs', 'new-week.mjs']) {
+    const lines = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /each side.*\? 2 : 1/.test(l));
+    assert.equal(lines.length, 1, f);
+    const both = new RegExp(/(each side.+?)\/i\.test/.exec(lines[0])[1], 'i');
+    for (const [shown, want] of [['0 / 10 reps right arm × 30 lb', true], ['10 reps each side × 30 lb', true], ['0 / 10 reps × 25 lb each hand', false]]) assert.equal(both.test(shown), want, `${f} on “${shown}”`);
   }
 });
