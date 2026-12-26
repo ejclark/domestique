@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/off.mp4",
+  "/tools/lifter3d/swing.html?lift=db-bench&even&bells=dial&lb=20&words=0&before=3",
+  "(window.o??=(()=>{const d=stage.draw;stage.draw=(s,c,o)=>d(s,c,{...o,held:false});return 1})(),plain(T/2*lift.rep,[0.41,0.25,0.1,0.1]))",
+  "0",
+  "2",
+  "48",
+  "1920",
+  "1080"
+ ],
+ "code": 1,
+ "seconds": 84
+}
