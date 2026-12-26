@@ -1,13 +1,4 @@
-# Deploy ea6ede7
+# Two versions, everything met
 
-Keep the coach's report through a reload before Save; List heart rate before power, all things equal; Shoot a free ride and a ride left open after each deploy. Look at screens: start, free, free (night), reopened, reopened (night).
-
-Range: 2e76a4e..ea6ede7 (3 commits)
-
-- start (day): top to bottom, 6.7% of pixels
-- free (day): top to bottom, 8.2% of pixels
-- free (night): top to bottom, 9.3% of pixels
-- reopened (day): middle to bottom, 14% of pixels
-- reopened (night): middle to bottom, 13% of pixels
-
-Audio clips are out of scope for now; the spoken words are in voice-diff.md.
+old ab21cc6: 644 s; new, on a phone 61 places, 67 shut; weeks in, on a phone 52 places, 66 shut; weeks in, at a laptop 52 places, 66 shut; trouble: later-rests at phone: page: TypeError: Cannot read properties of null (reading 'textContent') | weeks-in at phone: page: TypeError: Cannot read properties of null (reading 'click') | ended-early at phone: page: TypeError: Cannot read properties of null (reading 'click') | left-open at phone: page: TypeError: Cannot read properties of null (reading 'click') | later-rests at laptop: page: TypeError: Cannot read properties of null (reading 'textContent') | weeks-in at laptop: page: TypeError: Cannot read properties of null (reading 'click') | ended-early at laptop: page: TypeError: Cannot read properties of null (reading 'click') | left-open at laptop: page: TypeError: Cannot read properties of null (reading 'click')
+new a64e343: 693 s; new, on a phone 56 places, 56 shut; weeks in, on a phone 49 places, 54 shut; weeks in, at a laptop 46 places, 51 shut; trouble: none
