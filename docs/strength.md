@@ -118,6 +118,16 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   reps that were told or counted to the end. Easy days, slow lowering, and counted reps against own-pace reps are never compared; a first time,
   or lighter on purpose, says nothing. The finish screen can use `againstLast`.
 
+### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
+- **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, the lift's name, weight and reps
+  under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.
+- **He never leaves**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box goes by the lift alone (`frame.js`
+  `standsTall`): beside a short name he has all the height, under a long one he starts below it. `in3d.js` reads the box and frames him in it; the room behind stays.
+- **In a set** the seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
+- **The end** (`finish/scene-end.js`): he is still there, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
+  less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach says one thing: "Good work. Monday is ...".
+- Phones keep the layout below.
+
 ### The rest, moment by moment
 - **The weight and the bench first**, on the right from the start, with how to hold it under the floor; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
 - **Then at most three short steps**, one at a time, in the one line under the floor, each with a ring on the body where it is meant (`cue-tag.js`) and the figure standing still at that moment.

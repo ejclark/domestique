@@ -1,0 +1,24 @@
+# 0106. One frame for a whole workout on a big screen
+
+Status: accepted to build, not live (Dec 26, 2026)
+
+## Context
+On a laptop or a TV the rest had the clock left, the lifter in the middle and the next lift right; the set hid the name and made the lifter larger; the
+end sent him away for a chart. Eric, at the TV on Dec 26: a screen that swaps its parts "forces me to focus on the screen ... otherwise I'm going to
+miss information", and he wants most of it to stay "static throughout" while the emphasis moves. He then saw a 73-second film of a run in one fixed
+frame: "looks pretty good overall", with nothing against the frame itself.
+
+## Decision
+- One sheet, `lift-frame.css`, owns the places (`--fr-*`) for windows wider than high; the rest, the set and the end use them. Phones keep theirs.
+- The lifter's box goes by the lift alone, so a rest and its set give him the same one, and his room is drawn over the whole frame.
+- At the end his place in the page moves into the finish page with its canvas: nothing is loaded again and he never blinks.
+- The finish page's climb, lifts and progress stay, one tap down. The question how hard it was stays on the screen and is still heard.
+- The coach's goodbye is one line that leads on, no longer the count of sets; the result is on the screen.
+
+## Consequences
+- He is smaller in a set than before for lifts with long names: the price of never moving.
+- Two layouts to keep, upright and wide, as before; the wide one is now one sheet over three.
+- A new part of the workout has to find a place in the frame or say why not.
+
+## Revisit when
+He loses his place in the frame during a real workout, or the lifter is too small to follow from the bench.
