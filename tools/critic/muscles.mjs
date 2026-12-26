@@ -33,6 +33,10 @@ export const THROW = [
   'vec2 sides(vec3 n) { float wrap = 0.55 * max(vRest.x > 0.0 ? n.x : -n.x, 0.0); return vec2(smoothstep(0.0, 0.3, n.z + wrap), smoothstep(0.0, 0.3, wrap - n.z)); }',
   'edge = mix(0.232, 0.195, smoothstep(1.33, 1.4, y)), arm = step(edge, x) * step(1.15, y);',
   'float much = arm > 0.5 ? smoothstep(0.62, 0.86, 0.73 * o + 0.685 * n.y) * (1.0 - smoothstep(0.35, 0.385, x) * smoothstep(1.235, 1.2, y)) * smoothstep(edge, edge + 0.035, x) * (1.0 - smoothstep(0.03, 0.055, vRest.z) * smoothstep(1.335, 1.31, y)) : smoothstep(0.6, 0.85, o) * (y > 1.15 ? smoothstep(edge, edge - 0.02, x) : 1.0) * (1.0 - smoothstep(0.03, 0.07, vRest.z) * smoothstep(1.17, 1.22, y)) * smoothstep(0.2, 0.25, y) * smoothstep(1.36, 1.33, y) * smoothstep(0.3, 0.27, x);',
+  'return vec3(much, (vRest.z + mix(${FLANK.body.toFixed(3)}, ${FLANK.arm.toFixed(3)}, arm)) / ${SHEET.wide.toFixed(3)}, 1.0 - (y - 0.741 * slide(n)) / ${SHEET.high.toFixed(3)}); }',
+  'vec3 works(vec3 n) { vec2 at = onSheet(), k = sides(n);',
+  'vec2 got = max(f.xy * s.r * vec2(0.25 + 0.75 * s.b, 1.0) * k.x, b.xy * s.g * vec2(0.25 + 0.75 * s.a, 1.0) * k.y);',
+  'return mix(vec3(got, ', 'vec3(c.xy * q.r * vec2(0.25 + 0.75 * q.g, 1.0), pow(max(q.g, 0.001), c.w) * c.z), o.x); }',
 ];
 export const throwHolds = (shader) => THROW.every((line) => shader.includes(line));
 
@@ -113,12 +117,19 @@ Write JSON only: {"muscles": [{"says": "<difference>", "where": "<spot>"}, ...],
 Put it in ${out}: read that file (it holds only {}), then replace {} with your answer. Then answer with the one word: done
 `;
 
-/** Its answer in lines, or null when there is none. @param {string} raw */
+/** Raise it with every change to the wording: answers to two sets of questions are never scored together. */
+export const MUSCLES_VERSION = 1;
+
+/**
+ * Its answer in lines, null when nobody was asked. It never throws: a reader on trial must not cost the other judge its receipt.
+ * @param {string} raw @returns {{version: number, said: string[], knew: string[], broken?: true}|null}
+ */
 export function readMuscles(raw) {
   let a;
-  try { a = JSON.parse(raw); } catch { throw new Error('the muscle reader wrote something that is not JSON: give it to a fresh one'); }
-  if (!Array.isArray(a.muscles)) return null;
-  return { said: a.muscles.map((m) => `${m.says}${m.where ? ` (${m.where})` : ''}`), knew: a.knew ?? [] };
+  try { a = JSON.parse(raw); } catch { a = { broken: true }; }
+  if (a && !Array.isArray(a) && !a.broken && !Object.keys(a).length) return null;
+  if (!Array.isArray(a?.muscles)) return { version: MUSCLES_VERSION, said: [], knew: [], broken: true };
+  return { version: MUSCLES_VERSION, said: a.muscles.map((m) => `${m?.says ?? m}${m?.where ? ` (${m.where})` : ''}`), knew: Array.isArray(a.knew) ? a.knew : [] };
 }
 
 /** The muscles these lifts light, in words; '' when none of them is a lift of the 3D lifter. @param {string[]} ids */
@@ -135,7 +146,7 @@ async function main(argv) {
   const fromOutside = Boolean(chart.FLANK), rows = misplaced(await readBody(), chart, { fromOutside }), bad = far(rows);
   if (bad.length) process.exitCode = 1;
   if (fromOutside && !throwHolds(readFileSync(join(root, 'src/lifter3d/lifter.js'), 'utf8'))) { process.exitCode = 1; bad.push('lifter.js throws the color on in another way now: bring lit() and THROW in tools/critic/muscles.mjs up to it, these numbers are of the old way'); }
-  return [...rows.map((r) => `${r.muscle}: ${r.wrong.toFixed(1)}% on the wrong side`), ...bad.map((b) => `✗ ${b}`)].join('\n');
+  return [...rows.map((r) => `${r.muscle}: ${r.wrong.toFixed(1)}% on the wrong side`), '(upper arm and thigh only: forearm, calf, shoulder and trunk are not measured)', ...bad.map((b) => `✗ ${b}`)].join('\n');
 }
 
 if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {

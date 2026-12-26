@@ -122,7 +122,7 @@ function recordOne(file) {
   const job = JSON.parse(readFileSync(join(dir, 'job.json'), 'utf8'));
   const a = readClip(readFileSync(job.out, 'utf8'), job);
   if (!a.ok) throw new Error(`${name}: the helper didn't do the job: ${a.why.join('; ')}. Give it to a fresh one.`);
-  const m = job.lit ? readMuscles(readFileSync(join(dir, 'muscles.json'), 'utf8')) : null;
+  const theirs = join(dir, 'muscles.json'), m = job.lit && existsSync(theirs) ? readMuscles(readFileSync(theirs, 'utf8')) : null;
   const stops = [...job.broken.map((b) => ({ what: `settled rule "${b.rule}": ${b.why}` })), ...a.findings.filter((f) => f.hurts === 'stops').map((f) => ({ what: f.what, layer: f.layer }))].map((s, i) => ({ n: i + 1, ...s }));
   const before = rows().filter((r) => r.sha === sha && r.findings).at(-1);
   add({ sha, file: name, path: job.file, topic: job.topic, role: job.role, ask: job.ask, version: VERSION, at: new Date().toISOString(), stops, findings: a.findings, body: a.body, first: a.first, knew: a.knew, ...(m && { muscles: m }), ...(before && { again: true, passedBefore: !mayShow(sha, rows()).length }) });
@@ -130,7 +130,7 @@ function recordOne(file) {
   const layer = LAYERS.find((l) => a.findings.some((f) => f.layer === l && f.hurts !== 'small') || (l === 'body' && a.body.length));
   return [`${name}: ${stops.length} to settle before he sees it, ${more.length} more, ${a.body.length} parts of the body off. Work on the first layer that has faults: ${layer ?? 'none has'}.`, ...stops.map((s) => `  ${s.n}. ${s.what}`),
     ...more.map((f) => `  ${f.hurts}  ${f.layer}, ${f.way} ${f.at ?? ''}: ${f.what}`), ...a.body.map((x) => `  body  ${x}`), 'What he may say first:', ...a.first.map((x) => `  "${x}"`),
-    ...(m ? [`Against a real body, first three count (told, not a stop): ${m.said.length ? '' : 'nothing off'}`, ...m.said.map((x) => `  ${x}`), ...(m.knew.length ? [`  (It had heard: ${m.knew.join('; ')})`] : [])] : []),
+    ...(m?.broken ? ['Against a real body: the muscle reader\'s answer can\'t be read. Nothing is held up by it.'] : m ? [`Against a real body, first three count (told, not a stop):${m.said.length ? '' : ' nothing off'}`, ...m.said.map((x) => `  ${x}`), ...(m.knew.length ? [`  (It had heard: ${m.knew.join('; ')})`] : [])] : []),
     ...(a.knew.length ? [`(The helper had heard remarks already, don't count it as blind: ${a.knew.join('; ')})`] : [])].join('\n');
 }
 
