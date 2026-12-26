@@ -66,6 +66,28 @@ test('Q: Can I still answer near the end of the rest, by voice?', async () => {
   }
 });
 
+test('Q: I only said how many I had left. Did that make it ten?', async () => {
+  const g = await done(4);
+  await g.wait(45);
+  await g.say('two left');
+  await g.wait(5);
+  assert.deepEqual([last(g).rir, last(g).unsure], [2, true], 'they stopped with two left, and nobody knows at how many');
+});
+
+test('Q: I was quick before and said yes. Does silence now count as yes?', async () => {
+  const g = await done(5);
+  await g.wait(9);
+  assert.equal(last(g).unsure, true);
+  await g.say('yes');
+  assert.equal(last(g).unsure, undefined);
+  for (let k = 0; k < 20 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
+  await g.wait(5);
+  await g.say('done');
+  assert.equal(g.session.couldBeAll(), true, 'as fast as the one they said yes to');
+  await g.wait(45);
+  assert.equal(last(g).unsure, true);
+});
+
 test('Q: And by a tap on the line?', async () => {
   const g = await done(4);
   await g.wait(45);
