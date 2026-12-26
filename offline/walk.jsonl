@@ -1,0 +1,448 @@
+{"s":0,"who":"TAPS","what":"Start, on the laptop; from here on nobody touches it"}
+{"s":0,"who":"COACH","what":"Easy day."}
+{"s":0.3,"who":"SCREEN","what":"End workout | Anything hurting, not just tired? | Say “coach, no” or “coach, my shoulder” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle","is":"ready","came":["End workout","Anything hurting, not just tired?","Say “coach, no” or “coach, my shoulder”","No","Back upper, lower","Shoulders neck","Chest ribs","Arms elbow, wrist","Core stomach, side","Legs hip, knee, ankle"],"gone":[""]}
+{"s":1.3,"who":"COACH","what":"Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”."}
+{"s":8.3,"who":"SAYS","what":"no"}
+{"s":18.5,"who":"SAYS","what":"no","again":true}
+{"s":18.8,"who":"SCREEN","what":"End workout | Anything hurting, not just tired? | “no” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle","is":"ready","came":["“no”"],"gone":["Say “coach, no” or “coach, my shoulder”"]}
+{"s":19.3,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | Say “coach, bench press 40” or “coach, not sure” | Bench press | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["What do you usually lift for 10 reps, in each hand?","Say “coach, bench press 40” or “coach, not sure”","Bench press","lb each hand","Incline press","lb each hand","Row","lb one hand","Curl","lb each hand","Split squat","lb each hand","Romanian deadlift","lb each hand","Not sure, start light"],"gone":["Anything hurting, not just tired?","“no”","No","Back upper, lower","Shoulders neck","Chest ribs","Arms elbow, wrist","Core stomach, side","Legs hip, knee, ankle"]}
+{"s":19.3,"who":"COACH","what":"If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say “coach, not sure”."}
+{"s":32.8,"who":"SAYS","what":"bench thirty five and rows forty"}
+{"s":33.3,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | “bench thirty” | Bench press | 30 | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["“bench thirty”","30"],"gone":["Say “coach, bench press 40” or “coach, not sure”"]}
+{"s":33.5,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | “bench thirty five” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["“bench thirty five”","35"],"gone":["“bench thirty”","30"]}
+{"s":33.8,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | “bench thirty five and” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["“bench thirty five and”"],"gone":["“bench thirty five”"]}
+{"s":34.3,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | “bench thirty five and rows” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["“bench thirty five and rows”"],"gone":["“bench thirty five and”"]}
+{"s":34.5,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | “bench thirty five and rows forty” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | 40 | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light","is":"ready","came":["“bench thirty five and rows forty”","40"],"gone":["“bench thirty five and rows”"]}
+{"s":35.3,"who":"SCREEN","what":"End workout | What do you usually lift for 10 reps, in each hand? | Got it. Say another lift, or “coach, that’s all” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | 40 | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | That’s all, start","is":"ready","came":["Got it. Say another lift, or “coach, that’s all”","That’s all, start"],"gone":["“bench thirty five and rows forty”","Not sure, start light"]}
+{"s":36,"who":"COACH","what":"Bench press 35 each hand, One-arm row 40. Another lift? Or say “coach, that's all”."}
+{"s":46.8,"who":"SCREEN","what":"Done by 11:43 | End workout | Say “coach, ready” | Squat | Thighs level with the floor | 13 | reps | × | No weight | Empty hands. Arms straight out in front. | How to do it | Skip this lift | I'm ready","is":"ready","came":["Done by 11:43","Say “coach, ready”","Squat","Thighs level with the floor","13","reps","×","No weight","Empty hands. Arms straight out in front.","How to do it","Skip this lift","I'm ready"],"gone":["What do you usually lift for 10 reps, in each hand?","Got it. Say another lift, or “coach, that’s all”","Bench press","35","lb each hand","Incline press","lb each hand","Row","40","lb one hand","Curl","lb each hand","Split squat","lb each hand","Romanian deadlift","lb each hand","That’s all, start"]}
+{"s":46.8,"who":"COACH","what":"First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”."}
+{"s":47,"who":"SCREEN","what":"Done by 11:43 | End workout | Say “coach, ready” | Squat | Thighs level with the floor | 13 | reps | × | No weight | Empty hands. Arms straight out in front. | Tell me more | Skip this lift | I'm ready","is":"ready","came":["Tell me more"],"gone":["How to do it"]}
+{"s":52,"who":"SAYS","what":"coach, ready"}
+{"s":53,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 0:00 | Set 1 of 3 | · start in 10 | Bodyweight squat | 0 | / 13 reps | × | No weight | Starts in | 10 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["0 of 13 sets · 0:00","Set 1 of 3","· start in 10","Bodyweight squat","0","/ 13 reps","Starts in","10","Stop while you could still do 1 to 2 more good reps"],"gone":["End workout","Say “coach, ready”","Squat","Thighs level with the floor","13","reps","Empty hands. Arms straight out in front.","Tell me more","Skip this lift","I'm ready"]}
+{"s":53,"who":"LIFTER","what":"set 1 begins: Bodyweight squat, Set 1 of 3, 13 at no lb"}
+{"s":53,"who":"COACH","what":"Set 1 of 3, 13 reps. Stop with 1 or 2 left. Say “coach, done”."}
+{"s":64,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 0:11 | Set 1 of 3 | · count with me | Bodyweight squat | 0 | / 13 reps | × | No weight | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":64,"who":"LIFTER","what":"first rep"}
+{"s":67.5,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 0:15 | Set 1 of 3 | · count with me | Bodyweight squat | 1 | / 13 reps | × | No weight | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":107.5,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 0:55 | Set 1 of 3 | · count with me | Bodyweight squat | 11 | / 13 reps | × | No weight | At 13, say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["11","At 13, say “coach, done”"],"gone":["10"]}
+{"s":115.5,"who":"LIFTER","what":"last rep: 13 done (the screen counts 13)"}
+{"s":116,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 1:03 | Set 1 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | That’s it | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 13","That’s it"],"gone":["· count with me","At 13, say “coach, done”"]}
+{"s":120.5,"who":"SAYS","what":"coach, done"}
+{"s":121,"who":"SCREEN","what":"Done by 11:45 | 0 of 13 sets · 1:08 | Set 1 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":121.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 1:09 | REST | LAST SET | 13 reps | Fix: “coach, I got 8”","is":"rest","came":["1 of 13 sets · 1:09","REST","LAST SET","13 reps","Fix: “coach, I got 8”"],"gone":["0 of 13 sets · m:ss","Set 1 of 3","· that's 13","Bodyweight squat","13","/ 13 reps","×","No weight","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":121.5,"who":"LIFTER","what":"I am set for SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight"}
+{"s":121.5,"who":"COACH","what":"Rest 45."}
+{"s":146.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 1:34 | GET SET | 0 | / 13 reps | × | No weight | Starts in | 20","is":"rest","came":["GET SET","0","/ 13 reps","×","No weight","Starts in","20"],"gone":["REST","LAST SET","13 reps","Fix: “coach, I got 8”"]}
+{"s":146.8,"who":"COACH","what":"Same again. 13 reps."}
+{"s":156.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 1:44 | Set 2 of 3 | · start in 10 | Bodyweight squat | 0 | / 13 reps | × | No weight | Starts in | 10 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 2 of 3","· start in 10","Bodyweight squat","10","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","11"]}
+{"s":156.5,"who":"LIFTER","what":"set 2 begins: Bodyweight squat, Set 2 of 3, 13 at no lb"}
+{"s":167.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 1:55 | Set 2 of 3 | · count with me | Bodyweight squat | 0 | / 13 reps | × | No weight | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":167.5,"who":"LIFTER","what":"first rep"}
+{"s":171,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 1:58 | Set 2 of 3 | · count with me | Bodyweight squat | 1 | / 13 reps | × | No weight | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":211,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 2:38 | Set 2 of 3 | · count with me | Bodyweight squat | 11 | / 13 reps | × | No weight | At 13, say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["11","At 13, say “coach, done”"],"gone":["10"]}
+{"s":219,"who":"LIFTER","what":"last rep: 13 done (the screen counts 13)"}
+{"s":219.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 2:47 | Set 2 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | That’s it | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 13","That’s it"],"gone":["· count with me","At 13, say “coach, done”"]}
+{"s":224,"who":"SAYS","what":"coach, done"}
+{"s":224.5,"who":"SCREEN","what":"Done by 11:45 | 1 of 13 sets · 2:52 | Set 2 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":225,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 2:52 | REST | LAST SET | 13 reps | Fix: “coach, I got 8”","is":"rest","came":["2 of 13 sets · 2:52","REST","LAST SET","13 reps","Fix: “coach, I got 8”"],"gone":["1 of 13 sets · m:ss","Set 2 of 3","· that's 13","Bodyweight squat","13","/ 13 reps","×","No weight","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":225,"who":"LIFTER","what":"I am set for SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight"}
+{"s":225,"who":"COACH","what":"Rest 45."}
+{"s":240.3,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:07 | REST | Rep 2 | LAST SET | 13 reps | Fix: “coach, I got 8”","is":"rest","came":["Rep 2"],"gone":[]}
+{"s":250,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:17 | GET SET | 0 | / 13 reps | × | No weight | Starts in | 20","is":"rest","came":["GET SET","0","/ 13 reps","×","No weight","Starts in","20"],"gone":["REST","Rep 2","LAST SET","13 reps","Fix: “coach, I got 8”"]}
+{"s":250.3,"who":"COACH","what":"Same again. 13 reps. Last set."}
+{"s":260,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:27 | Set 3 of 3 | · start in 10 | Bodyweight squat | 0 | / 13 reps | × | No weight | Starts in | 10 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 3 of 3","· start in 10","Bodyweight squat","10","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","11"]}
+{"s":260,"who":"LIFTER","what":"set 3 begins: Bodyweight squat, Set 3 of 3, 13 at no lb"}
+{"s":271,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:38 | Set 3 of 3 | · count with me | Bodyweight squat | 0 | / 13 reps | × | No weight | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":271,"who":"LIFTER","what":"first rep"}
+{"s":274.5,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:42 | Set 3 of 3 | · count with me | Bodyweight squat | 1 | / 13 reps | × | No weight | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":280,"who":"ROOM","what":"the internet is gone for 540 s"}
+{"s":285.5,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 3:53 | End workout | Set 3 of 3 | · count with me | Bodyweight squat | 3 | / 13 reps | × | No weight | Stop while you could still do 1 to 2 more good reps | Options | Set done","is":"set","came":["End workout","Options","Set done"],"gone":[]}
+{"s":293.5,"who":"COACH","what":"No internet, so I can't hear you. Press the buttons until it's back."}
+{"s":322.5,"who":"LIFTER","what":"last rep: 13 done (the screen counts 13)"}
+{"s":323,"who":"SCREEN","what":"Done by 11:45 | 2 of 13 sets · 4:30 | End workout | Set 3 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | That’s it | Stop while you could still do 1 to 2 more good reps | Options | Set done","is":"set","came":["· that's 13","That’s it"],"gone":["· count with me"]}
+{"s":327.5,"who":"SAYS","what":"coach, done"}
+{"s":336.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":336.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":343.5,"who":"COACH","what":"That's 13. Press Done."}
+{"s":345.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":345.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":354.5,"who":"OOPS","what":"it did not take “coach, done” three times: I walked over and pressed Set done","tap":"done"}
+{"s":354.8,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 5:02 | End workout | REST | LAST SET | Squat | 13 reps | Options | More rest | Skip rest","is":"rest","came":["3 of 13 sets · 5:02","REST","LAST SET","Squat","13 reps","More rest","Skip rest"],"gone":["2 of 13 sets · m:ss","Set 3 of 3","· that's 13","Bodyweight squat","13","/ 13 reps","×","No weight","That’s it","Stop while you could still do 1 to 2 more good reps","Set done"]}
+{"s":354.8,"who":"COACH","what":"Rest 90. Dial both to 17.5. Check the plates are locked."}
+{"s":399.8,"who":"LIFTER","what":"I am set for NEW LIFT: Bench press , Warm-up 1 of 2 : 8 reps × 17.5 lb each hand 17.5 lb Bench Bench fl"}
+{"s":420.3,"who":"COACH","what":"Not this: weights end over your face."}
+{"s":435,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 6:22 | End workout | GET SET | 0 | / 8 reps | × | 17.5 | lb | each hand | Starts in | 10 | Options | More rest | Skip rest","is":"rest","came":["GET SET","0","/ 8 reps","×","17.5","lb","each hand","Starts in","10"],"gone":["REST","LAST SET","Squat","13 reps"]}
+{"s":435.3,"who":"COACH","what":"Bench press. 8 reps."}
+{"s":437.3,"who":"COACH","what":"Like this: press up over your shoulders."}
+{"s":445,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 6:32 | End workout | Warm-up | 1 of 2 · start in 15 | Dumbbell bench press | 0 | / 8 reps | × | 17.5 | lb | each hand | Starts in | 15 | All 8, and they should feel easy | Options | Set done","is":"set","came":["Warm-up","1 of 2 · start in 15","Dumbbell bench press","15","All 8, and they should feel easy","Set done"],"gone":["GET SET","1","More rest","Skip rest"]}
+{"s":445,"who":"LIFTER","what":"set 4 begins: Dumbbell bench press, Warm-up 1 of 2, 8 at 17.5 lb"}
+{"s":445.3,"who":"COACH","what":"Follow my count."}
+{"s":461,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 6:48 | End workout | Warm-up | 1 of 2 · count with me | Dumbbell bench press | 0 | / 8 reps | × | 17.5 | lb | each hand | Go | All 8, and they should feel easy | Options | Set done","is":"set","came":["1 of 2 · count with me","Go"],"gone":["1 of 2 · START IN n","Starts in","1"]}
+{"s":461,"who":"LIFTER","what":"first rep"}
+{"s":461,"who":"COACH","what":"Go."}
+{"s":464.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 6:52 | End workout | Warm-up | 1 of 2 · count with me | Dumbbell bench press | 1 | / 8 reps | × | 17.5 | lb | each hand | All 8, and they should feel easy | Options | Set done","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":464.5,"who":"COACH","what":"1."}
+{"s":468.5,"who":"COACH","what":"2."}
+{"s":472.5,"who":"COACH","what":"3."}
+{"s":476.5,"who":"COACH","what":"4."}
+{"s":480.5,"who":"COACH","what":"5."}
+{"s":484.5,"who":"COACH","what":"6."}
+{"s":488.5,"who":"COACH","what":"7."}
+{"s":492.5,"who":"LIFTER","what":"last rep: 8 done (the screen counts 8)"}
+{"s":492.5,"who":"COACH","what":"8."}
+{"s":493,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 7:20 | End workout | Warm-up | 1 of 2 · that's 8 · Weights to your chest | Dumbbell bench press | 8 | / 8 reps | × | 17.5 | lb | each hand | Weights to your chest | All 8, and they should feel easy | Options | Set done","is":"set","came":["1 of 2 · that's 8 · Weights to your chest","Weights to your chest"],"gone":["1 of 2 · count with me"]}
+{"s":493.3,"who":"COACH","what":"Weights to your chest."}
+{"s":494.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 7:22 | End workout | Warm-up | 1 of 2 · that's 8 · Knees up, sit up | Dumbbell bench press | 8 | / 8 reps | × | 17.5 | lb | each hand | Knees up, sit up | All 8, and they should feel easy | Options | Set done","is":"set","came":["1 of 2 · that's 8 · Knees up, sit up","Knees up, sit up"],"gone":["1 of 2 · that's 8 · Weights to your chest","Weights to your chest"]}
+{"s":495.3,"who":"COACH","what":"Knees up, sit up."}
+{"s":497.5,"who":"SAYS","what":"coach, done"}
+{"s":506.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":506.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":513.5,"who":"COACH","what":"That's 8. Press Done."}
+{"s":515.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":515.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":524.5,"who":"OOPS","what":"it did not take “coach, done” three times: I walked over and pressed Set done","tap":"done"}
+{"s":524.8,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 7:52 | End workout | REST | Options | More rest | Skip rest","is":"rest","came":["REST","More rest","Skip rest"],"gone":["Warm-up","1 of 2 · that's 8 · Knees up, sit up","Dumbbell bench press","8","/ 8 reps","×","17.5","lb","each hand","Knees up, sit up","All 8, and they should feel easy","Set done"]}
+{"s":524.8,"who":"LIFTER","what":"I am set for SAME LIFT: Bench press , Warm-up 2 of 2 : 5 reps × 25 lb each hand 25 lb Put both back in "}
+{"s":524.8,"who":"COACH","what":"Rest 45. Dial both to 25. Check the plates are locked."}
+{"s":559.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 8:27 | End workout | GET SET | 0 | / 5 reps | × | 25 | lb | each hand | Starts in | 10 | Options | More rest | Skip rest","is":"rest","came":["GET SET","0","/ 5 reps","×","25","lb","each hand","Starts in","10"],"gone":["REST"]}
+{"s":559.8,"who":"COACH","what":"Warm-up. 5 reps."}
+{"s":569.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 8:37 | End workout | Warm-up | 2 of 2 · start in 15 | Dumbbell bench press | 0 | / 5 reps | × | 25 | lb | each hand | Starts in | 15 | All 5, and they should feel easy | Options | Set done","is":"set","came":["Warm-up","2 of 2 · start in 15","Dumbbell bench press","15","All 5, and they should feel easy","Set done"],"gone":["GET SET","1","More rest","Skip rest"]}
+{"s":569.5,"who":"LIFTER","what":"set 5 begins: Dumbbell bench press, Warm-up 2 of 2, 5 at 25 lb"}
+{"s":569.8,"who":"COACH","what":"I'll count you in."}
+{"s":585.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 8:53 | End workout | Warm-up | 2 of 2 · count with me | Dumbbell bench press | 0 | / 5 reps | × | 25 | lb | each hand | Go | All 5, and they should feel easy | Options | Set done","is":"set","came":["2 of 2 · count with me","Go"],"gone":["2 of 2 · START IN n","Starts in","1"]}
+{"s":585.5,"who":"LIFTER","what":"first rep"}
+{"s":585.5,"who":"COACH","what":"Go."}
+{"s":589,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 8:56 | End workout | Warm-up | 2 of 2 · count with me | Dumbbell bench press | 1 | / 5 reps | × | 25 | lb | each hand | All 5, and they should feel easy | Options | Set done","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":589,"who":"COACH","what":"1."}
+{"s":593,"who":"COACH","what":"2."}
+{"s":597,"who":"COACH","what":"3."}
+{"s":601,"who":"COACH","what":"4."}
+{"s":605,"who":"LIFTER","what":"last rep: 5 done (the screen counts 5)"}
+{"s":605,"who":"COACH","what":"5."}
+{"s":605.5,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 9:13 | End workout | Warm-up | 2 of 2 · that's 5 · Weights to your chest | Dumbbell bench press | 5 | / 5 reps | × | 25 | lb | each hand | Weights to your chest | All 5, and they should feel easy | Options | Set done","is":"set","came":["2 of 2 · that's 5 · Weights to your chest","Weights to your chest"],"gone":["2 of 2 · count with me"]}
+{"s":605.8,"who":"COACH","what":"Weights to your chest."}
+{"s":607,"who":"SCREEN","what":"Done by 11:45 | 3 of 13 sets · 9:14 | End workout | Warm-up | 2 of 2 · that's 5 · Knees up, sit up | Dumbbell bench press | 5 | / 5 reps | × | 25 | lb | each hand | Knees up, sit up | All 5, and they should feel easy | Options | Set done","is":"set","came":["2 of 2 · that's 5 · Knees up, sit up","Knees up, sit up"],"gone":["2 of 2 · that's 5 · Weights to your chest","Weights to your chest"]}
+{"s":607.8,"who":"COACH","what":"Knees up, sit up."}
+{"s":610,"who":"SAYS","what":"coach, done"}
+{"s":619,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":619,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":626,"who":"COACH","what":"That's 5. Press Done."}
+{"s":628,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":628,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":637,"who":"OOPS","what":"it did not take “coach, done” three times: I walked over and pressed Set done","tap":"done"}
+{"s":637.3,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 9:44 | End workout | REST | Options | More rest | Skip rest","is":"rest","came":["REST","More rest","Skip rest"],"gone":["Warm-up","2 of 2 · that's 5 · Knees up, sit up","Dumbbell bench press","5","/ 5 reps","×","25","lb","each hand","Knees up, sit up","All 5, and they should feel easy","Set done"]}
+{"s":637.3,"who":"LIFTER","what":"I am set for SAME LIFT: Bench press , set 1 of 3 : 10 reps × 35 lb each hand 35 lb Put both back in the"}
+{"s":637.3,"who":"COACH","what":"Rest 45. Dial both to 35. Check the plates are locked."}
+{"s":660.3,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 10:07 | End workout | REST | Rep 3 | Options | More rest | Skip rest","is":"rest","came":["Rep 3"],"gone":[]}
+{"s":672,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 10:19 | End workout | GET SET | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 10 | Options | More rest | Skip rest","is":"rest","came":["GET SET","0","/ 10 reps","×","35","lb","each hand","Starts in","10"],"gone":["REST","Rep 3"]}
+{"s":672.3,"who":"COACH","what":"First real set. 10 reps."}
+{"s":682,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 10:29 | End workout | Set 1 of 3 | · start in 15 | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | Options | Set done","is":"set","came":["Set 1 of 3","· start in 15","Dumbbell bench press","15","Stop while you could still do 1 to 2 more good reps","Starting guess. After this set you can go lighter or heavier.","Set done"],"gone":["GET SET","1","More rest","Skip rest"]}
+{"s":682,"who":"LIFTER","what":"set 6 begins: Dumbbell bench press, Set 1 of 3, 10 at 35 lb"}
+{"s":682.3,"who":"COACH","what":"I'll count you in."}
+{"s":698,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 10:45 | End workout | Set 1 of 3 | · count with me | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | Options | Set done","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":698,"who":"LIFTER","what":"first rep"}
+{"s":698,"who":"COACH","what":"Go."}
+{"s":701.5,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 10:49 | End workout | Set 1 of 3 | · count with me | Dumbbell bench press | 1 | / 10 reps | × | 35 | lb | each hand | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | Options | Set done","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":701.5,"who":"COACH","what":"1."}
+{"s":705.5,"who":"COACH","what":"2."}
+{"s":709.5,"who":"COACH","what":"3."}
+{"s":713.5,"who":"COACH","what":"4."}
+{"s":717.5,"who":"COACH","what":"5."}
+{"s":721.5,"who":"COACH","what":"6."}
+{"s":725.5,"who":"COACH","what":"7."}
+{"s":729.5,"who":"COACH","what":"8."}
+{"s":733.5,"who":"COACH","what":"9."}
+{"s":737.5,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":737.5,"who":"COACH","what":"10."}
+{"s":738,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 11:25 | End workout | Set 1 of 3 | · that's 10 · Weights to your chest | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | Options | Set done","is":"set","came":["· that's 10 · Weights to your chest","Weights to your chest"],"gone":["· count with me"]}
+{"s":738.3,"who":"COACH","what":"Weights to your chest."}
+{"s":739.5,"who":"SCREEN","what":"Done by 11:47 | 3 of 13 sets · 11:27 | End workout | Set 1 of 3 | · that's 10 · Knees up, sit up | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | Options | Set done","is":"set","came":["· that's 10 · Knees up, sit up","Knees up, sit up"],"gone":["· that's 10 · Weights to your chest","Weights to your chest"]}
+{"s":740.3,"who":"COACH","what":"Knees up, sit up."}
+{"s":742.5,"who":"SAYS","what":"coach, done"}
+{"s":751.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":751.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":758.5,"who":"COACH","what":"That's 10. Press Done."}
+{"s":760.5,"who":"LIFTER","what":"nothing happened, so I say it again (the microphone was between two sessions)"}
+{"s":760.5,"who":"SAYS","what":"coach, done","again":"gap"}
+{"s":769.5,"who":"OOPS","what":"it did not take “coach, done” three times: I walked over and pressed Set done","tap":"done"}
+{"s":769.8,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 11:57 | End workout | REST | LAST SET | 10 reps · 35 lb | Options | More rest | Skip rest","is":"rest","came":["4 of 13 sets · 11:57","REST","LAST SET","10 reps · 35 lb","More rest","Skip rest"],"gone":["3 of 13 sets · m:ss","Set 1 of 3","· that's 10 · Knees up, sit up","Dumbbell bench press","10","/ 10 reps","×","35","lb","each hand","Knees up, sit up","Stop while you could still do 1 to 2 more good reps","Starting guess. After this set you can go lighter or heavier.","Set done"]}
+{"s":769.8,"who":"LIFTER","what":"I am set for SAME LIFT: Bench press , set 2 of 3 : 10 reps × 35 lb each hand 35 lb"}
+{"s":769.8,"who":"COACH","what":"Rest 90."}
+{"s":820.3,"who":"ROOM","what":"the internet is back"}
+{"s":834.5,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 13:02 | End workout | GET SET | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 25 | Options | More rest | Skip rest","is":"rest","came":["GET SET","0","/ 10 reps","×","35","lb","each hand","Starts in","25"],"gone":["REST","LAST SET","10 reps · 35 lb"]}
+{"s":834.8,"who":"COACH","what":"Same again. 10 reps."}
+{"s":837.3,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 13:04 | GET SET | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 23","is":"rest","came":[],"gone":["End workout","Options","More rest","Skip rest"]}
+{"s":844.5,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 13:12 | Set 2 of 3 | · start in 15 | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 2 of 3","· start in 15","Dumbbell bench press","15","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","16"]}
+{"s":844.5,"who":"LIFTER","what":"set 7 begins: Dumbbell bench press, Set 2 of 3, 10 at 35 lb"}
+{"s":844.8,"who":"COACH","what":"I'll count you in."}
+{"s":860.5,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 13:28 | Set 2 of 3 | · count with me | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":860.5,"who":"LIFTER","what":"first rep"}
+{"s":860.5,"who":"COACH","what":"Go."}
+{"s":864,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 13:31 | Set 2 of 3 | · count with me | Dumbbell bench press | 1 | / 10 reps | × | 35 | lb | each hand | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":864,"who":"COACH","what":"1."}
+{"s":868,"who":"COACH","what":"2."}
+{"s":872,"who":"COACH","what":"3."}
+{"s":876,"who":"COACH","what":"4."}
+{"s":880,"who":"COACH","what":"5."}
+{"s":884,"who":"COACH","what":"6."}
+{"s":888,"who":"COACH","what":"7."}
+{"s":892,"who":"COACH","what":"8."}
+{"s":896,"who":"COACH","what":"9."}
+{"s":900,"who":"COACH","what":"10."}
+{"s":900.3,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":900.5,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 14:08 | Set 2 of 3 | · that's 10 · Weights to your chest | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Weights to your chest","Weights to your chest"],"gone":["· count with me"]}
+{"s":900.8,"who":"COACH","what":"Weights to your chest."}
+{"s":902,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 14:09 | Set 2 of 3 | · that's 10 · Knees up, sit up | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Knees up, sit up","Knees up, sit up"],"gone":["· that's 10 · Weights to your chest","Weights to your chest"]}
+{"s":902.8,"who":"COACH","what":"Knees up, sit up."}
+{"s":905.3,"who":"SAYS","what":"coach, done"}
+{"s":905.5,"who":"SCREEN","what":"Done by 11:47 | 4 of 13 sets · 14:13 | Set 2 of 3 | · that's 10 · Knees up, sit up | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["Knees up, sit up"]}
+{"s":906.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 14:13 | REST | LAST SET | 10 reps · 35 lb | Fix: “coach, I got 8”","is":"rest","came":["5 of 13 sets · 14:13","REST","LAST SET","10 reps · 35 lb","Fix: “coach, I got 8”"],"gone":["4 of 13 sets · m:ss","Set 2 of 3","· that's 10 · Knees up, sit up","Dumbbell bench press","10","/ 10 reps","×","35","lb","each hand","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":906.3,"who":"LIFTER","what":"I am set for SAME LIFT: Bench press , set 3 of 3 : 10 reps × 35 lb each hand 35 lb"}
+{"s":906.3,"who":"COACH","what":"Rest 90."}
+{"s":971.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 15:18 | GET SET | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 25","is":"rest","came":["GET SET","0","/ 10 reps","×","35","lb","each hand","Starts in","25"],"gone":["REST","LAST SET","10 reps · 35 lb","Fix: “coach, I got 8”"]}
+{"s":971.5,"who":"COACH","what":"Same again. 10 reps. Last set."}
+{"s":981.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 15:28 | Set 3 of 3 | · start in 15 | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 3 of 3","· start in 15","Dumbbell bench press","15","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","16"]}
+{"s":981.3,"who":"LIFTER","what":"set 8 begins: Dumbbell bench press, Set 3 of 3, 10 at 35 lb"}
+{"s":981.5,"who":"COACH","what":"I'll count you in."}
+{"s":997.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 15:44 | Set 3 of 3 | · count with me | Dumbbell bench press | 0 | / 10 reps | × | 35 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":997.3,"who":"LIFTER","what":"first rep"}
+{"s":997.3,"who":"COACH","what":"Go."}
+{"s":1000.8,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 15:48 | Set 3 of 3 | · count with me | Dumbbell bench press | 1 | / 10 reps | × | 35 | lb | each hand | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1000.8,"who":"COACH","what":"1."}
+{"s":1004.8,"who":"COACH","what":"2."}
+{"s":1008.8,"who":"COACH","what":"3."}
+{"s":1012.8,"who":"COACH","what":"4."}
+{"s":1016.8,"who":"COACH","what":"5."}
+{"s":1020.8,"who":"COACH","what":"6."}
+{"s":1024.8,"who":"COACH","what":"7."}
+{"s":1028.8,"who":"COACH","what":"8."}
+{"s":1032.8,"who":"COACH","what":"9."}
+{"s":1036.8,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":1036.8,"who":"COACH","what":"10."}
+{"s":1037.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 16:24 | Set 3 of 3 | · that's 10 · Weights to your chest | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Weights to your chest","Weights to your chest"],"gone":["· count with me"]}
+{"s":1037.5,"who":"COACH","what":"Weights to your chest."}
+{"s":1038.8,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 16:26 | Set 3 of 3 | · that's 10 · Knees up, sit up | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Knees up, sit up","Knees up, sit up"],"gone":["· that's 10 · Weights to your chest","Weights to your chest"]}
+{"s":1039.5,"who":"COACH","what":"Knees up, sit up."}
+{"s":1041.8,"who":"SAYS","what":"coach, done"}
+{"s":1042.3,"who":"SCREEN","what":"Done by 11:47 | 5 of 13 sets · 16:29 | Set 3 of 3 | · that's 10 · Knees up, sit up | Dumbbell bench press | 10 | / 10 reps | × | 35 | lb | each hand | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["Knees up, sit up"]}
+{"s":1042.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 16:30 | REST | LAST SET | Bench press | 10 reps · 35 lb | Fix: “coach, I got 8” | Back, biceps","is":"rest","came":["6 of 13 sets · 16:30","REST","LAST SET","Bench press","10 reps · 35 lb","Fix: “coach, I got 8”","Back, biceps"],"gone":["5 of 13 sets · m:ss","Set 3 of 3","· that's 10 · Knees up, sit up","Dumbbell bench press","10","/ 10 reps","×","35","lb","each hand","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":1042.8,"who":"COACH","what":"Rest 90. One-arm row next. Dial one to 30. Check the plates are locked. Light on purpose today. 10 right arm, then 10 left arm, then Done. Palm faces the bench."}
+{"s":1080.3,"who":"COACH","what":"Not this: chest swings up."}
+{"s":1087.8,"who":"LIFTER","what":"I am set for NEW LIFT: Row , set 1 of 2 : 10 reps each side × 30 lb dumbbell 30 lb Put both back in the"}
+{"s":1120.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 17:48 | Back, biceps","is":"rest","came":[],"gone":["REST","LAST SET","Bench press","10 reps · 35 lb","Fix: “coach, I got 8”"]}
+{"s":1120.8,"who":"SAYS","what":"coach, ready"}
+{"s":1121.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 17:49 | Set 1 of 2 | · start in 10 | One-arm dumbbell row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["Set 1 of 2","· start in 10","One-arm dumbbell row","0","/ 10 reps","right arm","×","30","lb","dumbbell","Right arm first, starts in","10","10 right arm, then 10 left arm, then Done.","Stop while you could still do 2 to 3 more good reps","Starting guess. After this set you can go lighter or heavier."],"gone":["Back, biceps"]}
+{"s":1121.8,"who":"LIFTER","what":"set 9 begins: One-arm dumbbell row, Set 1 of 2, 10 a side at 30 lb"}
+{"s":1121.8,"who":"COACH","what":"Set 1 of 2, 10 reps each side. I'll count you in."}
+{"s":1132.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 18:00 | Set 1 of 2 | · count with me | One-arm dumbbell row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Right arm first, starts in","1"]}
+{"s":1132.8,"who":"LIFTER","what":"first rep"}
+{"s":1132.8,"who":"COACH","what":"Go."}
+{"s":1136.3,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 18:03 | Set 1 of 2 | · count with me | One-arm dumbbell row | 1 | / 10 reps | right arm | × | 30 | lb | dumbbell | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1136.3,"who":"COACH","what":"1."}
+{"s":1140.3,"who":"COACH","what":"2."}
+{"s":1144.3,"who":"COACH","what":"3."}
+{"s":1148.3,"who":"COACH","what":"4."}
+{"s":1152.3,"who":"COACH","what":"5."}
+{"s":1156.3,"who":"COACH","what":"6."}
+{"s":1160.3,"who":"COACH","what":"7."}
+{"s":1164.3,"who":"COACH","what":"8."}
+{"s":1168.3,"who":"COACH","what":"9."}
+{"s":1172.3,"who":"COACH","what":"10."}
+{"s":1172.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 18:40 | Set 1 of 2 | · now the left arm, start in 20 | One-arm dumbbell row | 0 | / 10 reps | × | 30 | lb | dumbbell | Now the left arm, starts in | 20 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· now the left arm, start in 20","0","Now the left arm, starts in","20"],"gone":["· count with me","10","right arm"]}
+{"s":1173,"who":"COACH","what":"Set it down."}
+{"s":1174.5,"who":"COACH","what":"Now your left arm, from the other side."}
+{"s":1189.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 18:57 | Set 1 of 2 | · start in 3 | One-arm dumbbell row | 0 | / 10 reps | left arm | × | 30 | lb | dumbbell | Now the left arm, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· start in 3","left arm","3"],"gone":["· now the left arm, START IN n","4"]}
+{"s":1192.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 19:00 | Set 1 of 2 | · count with me | One-arm dumbbell row | 0 | / 10 reps | left arm | × | 30 | lb | dumbbell | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Now the left arm, starts in","1"]}
+{"s":1192.8,"who":"COACH","what":"Go."}
+{"s":1196.3,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 19:03 | Set 1 of 2 | · count with me | One-arm dumbbell row | 1 | / 10 reps | left arm | × | 30 | lb | dumbbell | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1196.3,"who":"COACH","what":"1."}
+{"s":1200.3,"who":"COACH","what":"2."}
+{"s":1204.3,"who":"COACH","what":"3."}
+{"s":1208.3,"who":"COACH","what":"4."}
+{"s":1212.3,"who":"COACH","what":"5."}
+{"s":1216.3,"who":"COACH","what":"6."}
+{"s":1220.3,"who":"COACH","what":"7."}
+{"s":1224.3,"who":"COACH","what":"8."}
+{"s":1228.3,"who":"COACH","what":"9."}
+{"s":1232.3,"who":"LIFTER","what":"last rep: 10 a side done (the screen counts 10)"}
+{"s":1232.3,"who":"COACH","what":"10."}
+{"s":1232.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 19:40 | Set 1 of 2 | · that's 10 | One-arm dumbbell row | 10 | / 10 reps | left arm | × | 30 | lb | dumbbell | That’s it | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· that's 10","That’s it"],"gone":["· count with me"]}
+{"s":1237.3,"who":"SAYS","what":"coach, done"}
+{"s":1237.8,"who":"SCREEN","what":"Done by 11:47 | 6 of 13 sets · 19:45 | Set 1 of 2 | · that's 10 | One-arm dumbbell row | 10 | / 10 reps | left arm | × | 30 | lb | dumbbell | Say “coach, done” | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":1238.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 19:45 | REST | LAST SET | 10 reps · 30 lb | Fix: “coach, I got 8”","is":"rest","came":["7 of 13 sets · 19:45","REST","LAST SET","10 reps · 30 lb","Fix: “coach, I got 8”"],"gone":["6 of 13 sets · m:ss","Set 1 of 2","· that's 10","One-arm dumbbell row","10","/ 10 reps","left arm","×","30","lb","dumbbell","Say “coach, done”","10 right arm, then 10 left arm, then Done.","Stop while you could still do 2 to 3 more good reps","Starting guess. After this set you can go lighter or heavier."]}
+{"s":1238.3,"who":"LIFTER","what":"I am set for SAME LIFT: Row , set 2 of 2 : 10 reps each side × 30 lb dumbbell 30 lb 10 right arm, then "}
+{"s":1238.3,"who":"COACH","what":"Rest 90."}
+{"s":1308.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 20:55 | GET SET | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | Starts in | 20","is":"rest","came":["GET SET","0","/ 10 reps","right arm","×","30","lb","dumbbell","Starts in","20"],"gone":["REST","LAST SET","10 reps · 30 lb","Fix: “coach, I got 8”"]}
+{"s":1308.5,"who":"COACH","what":"Same again. 10 reps each side. Last set."}
+{"s":1318.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 21:05 | Set 2 of 2 | · start in 10 | One-arm dumbbell row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["Set 2 of 2","· start in 10","One-arm dumbbell row","Right arm first, starts in","10","10 right arm, then 10 left arm, then Done.","Stop while you could still do 2 to 3 more good reps"],"gone":["GET SET","Starts in","11"]}
+{"s":1318.3,"who":"LIFTER","what":"set 10 begins: One-arm dumbbell row, Set 2 of 2, 10 a side at 30 lb"}
+{"s":1318.5,"who":"COACH","what":"I'll count you in."}
+{"s":1330.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 21:17 | Set 2 of 2 | · count with me | One-arm dumbbell row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Right arm first, starts in","1"]}
+{"s":1330.3,"who":"LIFTER","what":"first rep"}
+{"s":1330.3,"who":"COACH","what":"Go."}
+{"s":1333.8,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 21:21 | Set 2 of 2 | · count with me | One-arm dumbbell row | 1 | / 10 reps | right arm | × | 30 | lb | dumbbell | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1333.8,"who":"COACH","what":"1."}
+{"s":1337.8,"who":"COACH","what":"2."}
+{"s":1341.8,"who":"COACH","what":"3."}
+{"s":1345.8,"who":"COACH","what":"4."}
+{"s":1349.8,"who":"COACH","what":"5."}
+{"s":1353.8,"who":"COACH","what":"6."}
+{"s":1357.8,"who":"COACH","what":"7."}
+{"s":1361.8,"who":"COACH","what":"8."}
+{"s":1365.8,"who":"COACH","what":"9."}
+{"s":1369.8,"who":"COACH","what":"10."}
+{"s":1370.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 21:57 | Set 2 of 2 | · now the left arm, start in 20 | One-arm dumbbell row | 0 | / 10 reps | × | 30 | lb | dumbbell | Now the left arm, starts in | 20 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· now the left arm, start in 20","0","Now the left arm, starts in","20"],"gone":["· count with me","10","right arm"]}
+{"s":1370.5,"who":"COACH","what":"Set it down."}
+{"s":1372,"who":"COACH","what":"Now your left arm, from the other side."}
+{"s":1387.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 22:14 | Set 2 of 2 | · start in 3 | One-arm dumbbell row | 0 | / 10 reps | left arm | × | 30 | lb | dumbbell | Now the left arm, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· start in 3","left arm","3"],"gone":["· now the left arm, START IN n","4"]}
+{"s":1390.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 22:17 | Set 2 of 2 | · count with me | One-arm dumbbell row | 0 | / 10 reps | left arm | × | 30 | lb | dumbbell | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Now the left arm, starts in","1"]}
+{"s":1390.3,"who":"COACH","what":"Go."}
+{"s":1393.8,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 22:21 | Set 2 of 2 | · count with me | One-arm dumbbell row | 1 | / 10 reps | left arm | × | 30 | lb | dumbbell | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1393.8,"who":"COACH","what":"1."}
+{"s":1397.8,"who":"COACH","what":"2."}
+{"s":1401.8,"who":"COACH","what":"3."}
+{"s":1405.8,"who":"COACH","what":"4."}
+{"s":1409.8,"who":"COACH","what":"5."}
+{"s":1413.8,"who":"COACH","what":"6."}
+{"s":1417.8,"who":"COACH","what":"7."}
+{"s":1421.8,"who":"COACH","what":"8."}
+{"s":1425.8,"who":"COACH","what":"9."}
+{"s":1429.8,"who":"LIFTER","what":"last rep: 10 a side done (the screen counts 10)"}
+{"s":1429.8,"who":"COACH","what":"10."}
+{"s":1430.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 22:57 | Set 2 of 2 | · that's 10 | One-arm dumbbell row | 10 | / 10 reps | left arm | × | 30 | lb | dumbbell | That’s it | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· that's 10","That’s it"],"gone":["· count with me"]}
+{"s":1434.8,"who":"SAYS","what":"coach, done"}
+{"s":1435.3,"who":"SCREEN","what":"Done by 11:47 | 7 of 13 sets · 23:02 | Set 2 of 2 | · that's 10 | One-arm dumbbell row | 10 | / 10 reps | left arm | × | 30 | lb | dumbbell | Say “coach, done” | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":1435.8,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 23:03 | REST | LAST SET | Row | 10 reps · 30 lb | Fix: “coach, I got 8” | Chest, triceps","is":"rest","came":["8 of 13 sets · 23:03","REST","LAST SET","Row","10 reps · 30 lb","Fix: “coach, I got 8”","Chest, triceps"],"gone":["7 of 13 sets · m:ss","Set 2 of 2","· that's 10","One-arm dumbbell row","10","/ 10 reps","left arm","×","30","lb","dumbbell","Say “coach, done”","10 right arm, then 10 left arm, then Done.","Stop while you could still do 2 to 3 more good reps"]}
+{"s":1435.8,"who":"COACH","what":"Rest 90. Incline press next. Back to 30. Seat to 10. Dial both to 25. Check the plates are locked. Palms face your feet. Knees kick them up, one, then the other."}
+{"s":1480.8,"who":"LIFTER","what":"I am set for Done: Row NEW LIFT: Incline press , set 1 of 3 : 10 reps × 25 lb each hand 25 lb Bench 30°"}
+{"s":1500.3,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 24:07 | REST | Rep 9 | LAST SET | Row | 10 reps · 30 lb | Fix: “coach, I got 8” | Chest, triceps","is":"rest","came":["Rep 9"],"gone":[]}
+{"s":1513.8,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 24:21 | Rep 9 | Chest, triceps","is":"rest","came":[],"gone":["REST","LAST SET","Row","10 reps · 30 lb","Fix: “coach, I got 8”"]}
+{"s":1513.8,"who":"SAYS","what":"coach, ready"}
+{"s":1514.8,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 24:22 | Set 1 of 3 | · start in 15 | Incline dumbbell press | 0 | / 10+ reps | × | 25 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["Set 1 of 3","· start in 15","Incline dumbbell press","0","/ 10+ reps","×","25","lb","each hand","Starts in","15","Stop while you could still do 1 to 2 more good reps","Starting guess. After this set you can go lighter or heavier."],"gone":["Rep 9","Chest, triceps"]}
+{"s":1514.8,"who":"LIFTER","what":"set 11 begins: Incline dumbbell press, Set 1 of 3, 10 at 25 lb"}
+{"s":1514.8,"who":"COACH","what":"Set 1 of 3, 10 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count. I'll count you in."}
+{"s":1530.8,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 24:38 | Set 1 of 3 | · count with me | Incline dumbbell press | 0 | / 10+ reps | × | 25 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":1530.8,"who":"LIFTER","what":"first rep"}
+{"s":1530.8,"who":"COACH","what":"Go."}
+{"s":1534.3,"who":"SCREEN","what":"Done by 11:47 | 8 of 13 sets · 24:41 | Set 1 of 3 | · count with me | Incline dumbbell press | 1 | / 10+ reps | × | 25 | lb | each hand | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1534.3,"who":"COACH","what":"1."}
+{"s":1538.3,"who":"COACH","what":"2."}
+{"s":1542.3,"who":"COACH","what":"3."}
+{"s":1546.3,"who":"COACH","what":"4."}
+{"s":1550.3,"who":"COACH","what":"5."}
+{"s":1554.3,"who":"COACH","what":"6."}
+{"s":1558.3,"who":"COACH","what":"7."}
+{"s":1562.3,"who":"COACH","what":"8."}
+{"s":1566.3,"who":"COACH","what":"9."}
+{"s":1570.3,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":1570.3,"who":"COACH","what":"10."}
+{"s":1574.3,"who":"COACH","what":"11."}
+{"s":1575.3,"who":"SAYS","what":"coach, done"}
+{"s":1576.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 25:23 | REST | LAST SET | 10 reps · 25 lb | Fix: “coach, I got 8”","is":"rest","came":["9 of 13 sets · 25:23","REST","LAST SET","10 reps · 25 lb","Fix: “coach, I got 8”"],"gone":["8 of 13 sets · m:ss","Set 1 of 3","· count with me","Incline dumbbell press","11","/ 10+ reps","×","25","lb","each hand","Stop while you could still do 1 to 2 more good reps","Starting guess. After this set you can go lighter or heavier."]}
+{"s":1576.3,"who":"LIFTER","what":"I am set for SAME LIFT: Incline press , set 2 of 3 : 10 reps × 25 lb each hand 25 lb"}
+{"s":1576.3,"who":"COACH","what":"Weights to your chest, then knees up, sit up. Rest 90."}
+{"s":1582.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 25:29 | REST | LAST SET | 10 reps · 25 lb","is":"rest","came":[],"gone":["Fix: “coach, I got 8”"]}
+{"s":1588.3,"who":"COACH","what":"How many did you get?"}
+{"s":1592.5,"who":"SAYS","what":"10"}
+{"s":1593.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 25:40 | REST | LAST SET | 10 reps · 25 lb | Fix: “coach, I got 8”","is":"rest","came":["Fix: “coach, I got 8”"],"gone":[]}
+{"s":1593.3,"who":"COACH","what":"10 reps."}
+{"s":1605.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 25:52 | REST | LAST SET | 10 reps · 25 lb","is":"rest","came":[],"gone":["Fix: “coach, I got 8”"]}
+{"s":1641.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 26:28 | GET SET | 0 | / 10 reps | × | 25 | lb | each hand | Starts in | 25","is":"rest","came":["GET SET","0","/ 10 reps","×","25","lb","each hand","Starts in","25"],"gone":["REST","LAST SET","10 reps · 25 lb"]}
+{"s":1641.5,"who":"COACH","what":"Same again. 10 reps."}
+{"s":1651.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 26:38 | Set 2 of 3 | · start in 15 | Incline dumbbell press | 0 | / 10 reps | × | 25 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 2 of 3","· start in 15","Incline dumbbell press","15","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","16"]}
+{"s":1651.3,"who":"LIFTER","what":"set 12 begins: Incline dumbbell press, Set 2 of 3, 10 at 25 lb"}
+{"s":1651.5,"who":"COACH","what":"I'll count you in."}
+{"s":1667.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 26:54 | Set 2 of 3 | · count with me | Incline dumbbell press | 0 | / 10 reps | × | 25 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":1667.3,"who":"LIFTER","what":"first rep"}
+{"s":1667.3,"who":"COACH","what":"Go."}
+{"s":1670.8,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 26:58 | Set 2 of 3 | · count with me | Incline dumbbell press | 1 | / 10 reps | × | 25 | lb | each hand | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1670.8,"who":"COACH","what":"1."}
+{"s":1674.8,"who":"COACH","what":"2."}
+{"s":1678.8,"who":"COACH","what":"3."}
+{"s":1682.8,"who":"COACH","what":"4."}
+{"s":1686.8,"who":"COACH","what":"5."}
+{"s":1690.8,"who":"COACH","what":"6."}
+{"s":1694.8,"who":"COACH","what":"7."}
+{"s":1698.8,"who":"COACH","what":"8."}
+{"s":1702.8,"who":"COACH","what":"9."}
+{"s":1706.8,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":1706.8,"who":"COACH","what":"10."}
+{"s":1707.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 27:34 | Set 2 of 3 | · that's 10 · Weights to your chest | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Weights to your chest | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Weights to your chest","Weights to your chest"],"gone":["· count with me"]}
+{"s":1707.5,"who":"COACH","what":"Weights to your chest."}
+{"s":1708.8,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 27:36 | Set 2 of 3 | · that's 10 · Knees up, sit up | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Knees up, sit up | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Knees up, sit up","Knees up, sit up"],"gone":["· that's 10 · Weights to your chest","Weights to your chest"]}
+{"s":1709.5,"who":"COACH","what":"Knees up, sit up."}
+{"s":1711.8,"who":"SAYS","what":"coach, done"}
+{"s":1712.3,"who":"SCREEN","what":"Done by 11:47 | 9 of 13 sets · 27:39 | Set 2 of 3 | · that's 10 · Knees up, sit up | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["Knees up, sit up"]}
+{"s":1712.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 27:40 | REST | LAST SET | 10 reps · 25 lb | Fix: “coach, I got 8”","is":"rest","came":["10 of 13 sets · 27:40","REST","LAST SET","10 reps · 25 lb","Fix: “coach, I got 8”"],"gone":["9 of 13 sets · m:ss","Set 2 of 3","· that's 10 · Knees up, sit up","Incline dumbbell press","10","/ 10 reps","×","25","lb","each hand","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":1712.8,"who":"LIFTER","what":"I am set for SAME LIFT: Incline press , set 3 of 3 : 10 reps × 25 lb each hand 25 lb"}
+{"s":1712.8,"who":"COACH","what":"Rest 90."}
+{"s":1740.3,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 28:07 | REST | Rep 2 | LAST SET | 10 reps · 25 lb | Fix: “coach, I got 8”","is":"rest","came":["Rep 2"],"gone":[]}
+{"s":1777.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 28:45 | GET SET | 0 | / 10 reps | × | 25 | lb | each hand | Starts in | 25","is":"rest","came":["GET SET","0","/ 10 reps","×","25","lb","each hand","Starts in","25"],"gone":["REST","Rep 2","LAST SET","10 reps · 25 lb","Fix: “coach, I got 8”"]}
+{"s":1778,"who":"COACH","what":"Same again. 10 reps. Last set."}
+{"s":1787.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 28:55 | Set 3 of 3 | · start in 15 | Incline dumbbell press | 0 | / 10 reps | × | 25 | lb | each hand | Starts in | 15 | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Set 3 of 3","· start in 15","Incline dumbbell press","15","Stop while you could still do 1 to 2 more good reps"],"gone":["GET SET","16"]}
+{"s":1787.8,"who":"LIFTER","what":"set 13 begins: Incline dumbbell press, Set 3 of 3, 10 at 25 lb"}
+{"s":1788,"who":"COACH","what":"I'll count you in."}
+{"s":1803.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 29:11 | Set 3 of 3 | · count with me | Incline dumbbell press | 0 | / 10 reps | × | 25 | lb | each hand | Go | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":1803.8,"who":"LIFTER","what":"first rep"}
+{"s":1803.8,"who":"COACH","what":"Go."}
+{"s":1807.3,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 29:14 | Set 3 of 3 | · count with me | Incline dumbbell press | 1 | / 10 reps | × | 25 | lb | each hand | Stop while you could still do 1 to 2 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1807.3,"who":"COACH","what":"1."}
+{"s":1811.3,"who":"COACH","what":"2."}
+{"s":1815.3,"who":"COACH","what":"3."}
+{"s":1819.3,"who":"COACH","what":"4."}
+{"s":1823.3,"who":"COACH","what":"5."}
+{"s":1827.3,"who":"COACH","what":"6."}
+{"s":1831.3,"who":"COACH","what":"7."}
+{"s":1835.3,"who":"COACH","what":"8."}
+{"s":1839.3,"who":"COACH","what":"9."}
+{"s":1843.3,"who":"LIFTER","what":"last rep: 10 done (the screen counts 10)"}
+{"s":1843.3,"who":"COACH","what":"10."}
+{"s":1843.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 29:51 | Set 3 of 3 | · that's 10 · Weights to your chest | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Weights to your chest | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Weights to your chest","Weights to your chest"],"gone":["· count with me"]}
+{"s":1844,"who":"COACH","what":"Weights to your chest."}
+{"s":1845.3,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 29:52 | Set 3 of 3 | · that's 10 · Knees up, sit up | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Knees up, sit up | Stop while you could still do 1 to 2 more good reps","is":"set","came":["· that's 10 · Knees up, sit up","Knees up, sit up"],"gone":["· that's 10 · Weights to your chest","Weights to your chest"]}
+{"s":1846,"who":"COACH","what":"Knees up, sit up."}
+{"s":1848.3,"who":"SAYS","what":"coach, done"}
+{"s":1848.8,"who":"SCREEN","what":"Done by 11:47 | 10 of 13 sets · 29:56 | Set 3 of 3 | · that's 10 · Knees up, sit up | Incline dumbbell press | 10 | / 10 reps | × | 25 | lb | each hand | Say “coach, done” | Stop while you could still do 1 to 2 more good reps","is":"set","came":["Say “coach, done”"],"gone":["Knees up, sit up"]}
+{"s":1849.3,"who":"SCREEN","what":"Done by 11:47 | 11 of 13 sets · 29:56 | REST | LAST SET | Incline press | 10 reps · 25 lb | Fix: “coach, I got 8” | Biceps","is":"rest","came":["11 of 13 sets · 29:56","REST","LAST SET","Incline press","10 reps · 25 lb","Fix: “coach, I got 8”","Biceps"],"gone":["10 of 13 sets · m:ss","Set 3 of 3","· that's 10 · Knees up, sit up","Incline dumbbell press","10","/ 10 reps","×","25","lb","each hand","Say “coach, done”","Stop while you could still do 1 to 2 more good reps"]}
+{"s":1849.3,"who":"COACH","what":"Rest 90. Curl next. Put both back in their cradles. Get the fixed pair of 8s. Palms face forward as they hang."}
+{"s":1862,"who":"SCREEN","what":"Done by 11:47 | 11 of 13 sets · 30:09 | REST | Stand still, only forearms move | LAST SET | Incline press | 10 reps · 25 lb | Fix: “coach, I got 8” | Biceps","is":"rest","came":["Stand still, only forearms move"],"gone":[]}
+{"s":1862,"who":"COACH","what":"Like this: stand still, only forearms move."}
+{"s":1894.3,"who":"LIFTER","what":"I am set for NEW LIFT: Curl , set 1 of 2 : 13 reps × 8 lb each hand 8 lb Put both back in their cradles"}
+{"s":1920.3,"who":"SCREEN","what":"Done by 11:47 | 11 of 13 sets · 31:07 | REST | Rep 12 | LAST SET | Incline press | 10 reps · 25 lb | Fix: “coach, I got 8” | Biceps","is":"rest","came":["Rep 12"],"gone":["Stand still, only forearms move"]}
+{"s":1920.3,"who":"COACH","what":"Then your arms lift it, not your back."}
+{"s":1927.3,"who":"SCREEN","what":"Done by 11:47 | 11 of 13 sets · 31:14 | Rep 12 | Biceps","is":"rest","came":[],"gone":["REST","LAST SET","Incline press","10 reps · 25 lb","Fix: “coach, I got 8”"]}
+{"s":1927.3,"who":"SAYS","what":"coach, ready"}
+{"s":1928.3,"who":"SCREEN","what":"Done by 11:45 | 11 of 13 sets · 31:15 | Set 1 of 2 | · start in 12 | Dumbbell curl | 0 | / 13 reps | × | 8 | lb | each hand | Starts in | 12 | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["Set 1 of 2","· start in 12","Dumbbell curl","0","/ 13 reps","×","8","lb","each hand","Starts in","12","fixed pair: no dial","Stop while you could still do 2 to 3 more good reps","Starting guess. After this set you can go lighter or heavier."],"gone":["Rep 12","Biceps"]}
+{"s":1928.3,"who":"LIFTER","what":"set 14 begins: Dumbbell curl, Set 1 of 2, 13 at 8 lb"}
+{"s":1928.3,"who":"COACH","what":"Set 1 of 2, 13 reps."}
+{"s":1941.3,"who":"SCREEN","what":"Done by 11:45 | 11 of 13 sets · 31:28 | Set 1 of 2 | · count with me | Dumbbell curl | 0 | / 13 reps | × | 8 | lb | each hand | Go | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":1941.3,"who":"LIFTER","what":"first rep"}
+{"s":1944.8,"who":"SCREEN","what":"Done by 11:45 | 11 of 13 sets · 31:32 | Set 1 of 2 | · count with me | Dumbbell curl | 1 | / 13 reps | × | 8 | lb | each hand | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":1992.8,"who":"LIFTER","what":"last rep: 13 done (the screen counts 13)"}
+{"s":1993.3,"who":"SCREEN","what":"Done by 11:45 | 11 of 13 sets · 32:20 | Set 1 of 2 | · that's 13 | Dumbbell curl | 13 | / 13 reps | × | 8 | lb | each hand | That’s it | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["· that's 13","That’s it"],"gone":["· count with me"]}
+{"s":1997.8,"who":"SAYS","what":"coach, done"}
+{"s":1998.3,"who":"SCREEN","what":"Done by 11:45 | 11 of 13 sets · 32:25 | Set 1 of 2 | · that's 13 | Dumbbell curl | 13 | / 13 reps | × | 8 | lb | each hand | Say “coach, done” | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":1998.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 32:26 | REST | LAST SET | 13 reps · 8 lb | Fix: “coach, I got 8”","is":"rest","came":["12 of 13 sets · 32:26","REST","LAST SET","13 reps · 8 lb","Fix: “coach, I got 8”"],"gone":["11 of 13 sets · m:ss","Set 1 of 2","· that's 13","Dumbbell curl","13","/ 13 reps","×","8","lb","each hand","Say “coach, done”","fixed pair: no dial","Stop while you could still do 2 to 3 more good reps","Starting guess. After this set you can go lighter or heavier."]}
+{"s":1998.8,"who":"LIFTER","what":"I am set for SAME LIFT: Curl , set 2 of 2 : 13 reps × 8 lb each hand 8 lb"}
+{"s":1998.8,"who":"COACH","what":"Rest 90."}
+{"s":2040.3,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 33:07 | REST | Rep 3 | LAST SET | 13 reps · 8 lb | Fix: “coach, I got 8”","is":"rest","came":["Rep 3"],"gone":[]}
+{"s":2066.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 33:34 | GET SET | 0 | / 13 reps | × | 8 | lb | each hand | Starts in | 22 | fixed pair: no dial","is":"rest","came":["GET SET","0","/ 13 reps","×","8","lb","each hand","Starts in","22","fixed pair: no dial"],"gone":["REST","Rep 3","LAST SET","13 reps · 8 lb","Fix: “coach, I got 8”"]}
+{"s":2067,"who":"COACH","what":"Same again. 13 reps. Last set."}
+{"s":2076.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 33:44 | Set 2 of 2 | · start in 12 | Dumbbell curl | 0 | / 13 reps | × | 8 | lb | each hand | Starts in | 12 | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps","is":"set","came":["Set 2 of 2","· start in 12","Dumbbell curl","12","Stop while you could still do 2 to 3 more good reps"],"gone":["GET SET","13"]}
+{"s":2076.8,"who":"LIFTER","what":"set 15 begins: Dumbbell curl, Set 2 of 2, 13 at 8 lb"}
+{"s":2089.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 33:57 | Set 2 of 2 | · count with me | Dumbbell curl | 0 | / 13 reps | × | 8 | lb | each hand | Go | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· count with me","Go"],"gone":["· START IN n","Starts in","1"]}
+{"s":2089.8,"who":"LIFTER","what":"first rep"}
+{"s":2093.3,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 34:00 | Set 2 of 2 | · count with me | Dumbbell curl | 1 | / 13 reps | × | 8 | lb | each hand | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps","is":"set","came":["1"],"gone":["0","Go"]}
+{"s":2141.3,"who":"LIFTER","what":"last rep: 13 done (the screen counts 13)"}
+{"s":2141.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 34:49 | Set 2 of 2 | · that's 13 | Dumbbell curl | 13 | / 13 reps | × | 8 | lb | each hand | That’s it | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps","is":"set","came":["· that's 13","That’s it"],"gone":["· count with me"]}
+{"s":2146.3,"who":"SAYS","what":"coach, done"}
+{"s":2146.8,"who":"SCREEN","what":"Done by 11:45 | 12 of 13 sets · 34:54 | Set 2 of 2 | · that's 13 | Dumbbell curl | 13 | / 13 reps | × | 8 | lb | each hand | Say “coach, done” | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps","is":"set","came":["Say “coach, done”"],"gone":["That’s it"]}
+{"s":2147.3,"who":"SCREEN","what":"All sets done | 13 of 13 sets · 34:54 | Last set done | Curl: felt where? | Upper arm | Forearms | Lower back | Not sure","is":"checkin","came":["All sets done","13 of 13 sets · 34:54","Last set done","Curl: felt where?","Upper arm","Forearms","Lower back","Not sure"],"gone":["Done by m:ss","12 of 13 sets · m:ss","Set 2 of 2","· that's 13","Dumbbell curl","13","/ 13 reps","×","8","lb","each hand","Say “coach, done”","fixed pair: no dial","Stop while you could still do 2 to 3 more good reps"]}
+{"s":2147.3,"who":"COACH","what":"Last set done."}
+{"s":2148.5,"who":"SCREEN","what":"All sets done | 13 of 13 sets · 34:56 | End workout | Last set done | Curl: felt where? | Upper arm | Forearms | Lower back | Not sure","is":"checkin","came":["End workout"],"gone":[]}
+{"s":2148.8,"who":"COACH","what":"Where did you feel the curl most?"}
+{"s":2165.5,"who":"SCREEN","what":"All sets done | 13 of 13 sets · 35:13 | End workout | Last set done | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | Logged Dumbbell curl: 13 reps × 8 lb each hand | − | 13 | reps | + | − | 8 | lb | + | Options | More rest | Skip rest","is":"checkin","came":["How many more could you have done?","0","1","2","3","4+","Logged Dumbbell curl: 13 reps × 8 lb each hand","−","13","reps","+","−","8","lb","+","Options","More rest","Skip rest"],"gone":["Curl: felt where?","Upper arm","Forearms","Lower back","Not sure"]}
+{"s":2174,"who":"SCREEN","what":"Easy day done | How hard was it? | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, Monday | Bench, row | Done | Saved on this device. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. | Read it first","is":"summary","came":["Easy day done","How hard was it?","4","5","6","7","9","10","Next, Monday","Bench, row","Done","Saved on this device.","REPORT FOR THE CHAT","No feedback in your last workout, but everything said is here.","Copy report","Delete report","It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it.","Read it first"],"gone":["All sets done","13 of 13 sets · m:ss","End workout","Last set done","How many more could you have done?","0","4+","Logged Dumbbell curl: 13 reps × 8 lb each hand","−","13","reps","+","−","lb","+","Options","More rest","Skip rest"]}
+{"s":2174.3,"who":"COACH","what":"13 sets in 35 minutes. Same weights next time, a rep more. How hard was it, 1 to 10?"}
+{"s":2196.8,"who":"SCREEN","what":"Easy day done | How hard was it? | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, Monday | Bench, row | Done | Saved on this device. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. | Read it first | Each lift today","is":"summary","came":["Each lift today"],"gone":[]}
