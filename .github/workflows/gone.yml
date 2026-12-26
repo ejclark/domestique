@@ -1,0 +1,40 @@
+# What the lifting page had and this change takes away (tools/gone, docs/gone.md). On trial: it reports, it can't stop a release.
+# Read it in the run's summary, or its log: gh api repos/<repo>/actions/jobs/<id>/logs
+name: gone
+on:
+  pull_request:
+    paths: ['strength.html', 'strength*.css', 'lift-*.css', 'src/strength/**', 'src/lifter3d/**', 'tools/gone/**', '.github/workflows/gone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    strategy:
+      matrix:
+        what: [losses, proof]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Walk both versions
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: |
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/said.txt"
+          if [ "${{ matrix.what }}" = proof ]; then
+            git diff --quiet "$BASE"...HEAD -- tools/gone && { echo "The tool itself didn't change: nothing to prove."; exit 0; }
+            node tools/gone/run.mjs --proof --out out | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            node tools/gone/run.mjs --before "$BASE" --after HEAD --out out --said "$RUNNER_TEMP/said.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+        shell: bash -o pipefail {0}

@@ -125,3 +125,4 @@ What gets easier, what gets harder, what to watch.
 | [0094](0094-no-ride-screen-ships-unseen.md) | No ride screen or spoken line ships that no critic has looked at: three readers, and only the one whose material changed reads again | accepted, look again Jan 14 |
 | [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
+| [0102](0102-a-version-says-what-it-lost.md) | Both versions of the lifting page are walked the same way and what the new one lacks is listed; each loss needs a line in the pull request | proposed, on trial |

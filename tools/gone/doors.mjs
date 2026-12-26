@@ -25,7 +25,8 @@ function here() {
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getClientRects().length > 0;
   const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
   const over = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].filter(seen).at(-1) ?? document.body;
-  const name = (e) => flat(e.getAttribute('aria-label') || [...(e.labels ?? [])].map((l) => l.innerText).join(' ') || e.innerText || e.placeholder || e.title || e.id);
+  const bare = (e) => { const out = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest('svg') && n.parentElement.checkVisibility()) out.push(n.data); return flat(out.join(' ')); }; // a drawing's own words are its picture's, not the button's
+  const name = (e) => flat([...(e.labels ?? [])].map(bare).join(' ') || bare(e) || e.getAttribute('aria-label') || e.placeholder || e.title || e.id);
   const kind = (e) => (e.tagName === 'A' ? 'link' : e.tagName === 'SUMMARY' ? 'fold' : e.type === 'checkbox' ? 'switch' : /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) ? 'field' : 'button');
   const press = [...over.querySelectorAll('button,a[href],summary,input,select,textarea,[role="button"]')].filter((e) => (seen(e) || (e.type === 'checkbox' && [...(e.labels ?? [])].some(seen))) && !e.disabled);
   window.goneDoors = press;
@@ -34,6 +35,7 @@ function here() {
     words: window.looker.lines().map((l) => l.replace(/ \((below the screen|off to the side)\)$/, '')),
     press: press.map((e) => ({ kind: kind(e), name: name(e), like: `${e.tagName}.${e.className} in ${e.parentElement?.closest('[id]')?.id ?? ''}`, away: e.tagName === 'A' && !(e.getAttribute('href') ?? '').startsWith('#') })),
     pictures: pics.map((e) => flat(e.getAttribute('aria-label') || e.alt || e.querySelector?.('title')?.textContent) || `(no name) in ${e.closest('[id]')?.id ?? '?'}`),
+    drawn: [...new Set(pics.flatMap((e) => [...e.querySelectorAll('text')].filter(seen).map((t) => flat(t.textContent))))],
     says: window.rehearsal.says.map((s) => s.text),
   };
 }
