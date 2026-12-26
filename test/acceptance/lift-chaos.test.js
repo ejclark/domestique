@@ -143,7 +143,7 @@ test('Q: After a whole last set it asks how many I got, and I say "two", meaning
   await g.say('coach ready');
   await g.wait(60);
   await g.say('coach done');
-  await g.wait(14);
+  await g.wait(26); // once they have landed (land.js)
   assert.match(g.last(), /How many did you get\?/);
   await g.say('coach two');
   await g.wait(2);

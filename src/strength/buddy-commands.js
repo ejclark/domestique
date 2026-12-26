@@ -112,6 +112,7 @@ export const commands = {
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
+        if (this.rest) this.rest.due = false;
         this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false), this.bench()));
         return true;
       case 'recount':
@@ -528,7 +529,7 @@ export const commands = {
     this.log.add('swap', { lift: from, to: next.name });
     this.queue = this.queue.filter((q) => q.kind !== 'cue');
     this.loads[next.ex] = next.weight;
-    if (this.rest) Object.assign(this.rest, { gate: this.canHear, ex: next.ex, headed: null });
+    if (this.rest) Object.assign(this.rest, { gate: this.canHear, ex: next.ex, headed: null, due: false });
     this.reply(this.session.phase === 'ready' ? W.introLine(next, this.kit, '', this.guide(next, true)) : `${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, guide: this.guide(next, true) }).replace(/^Rest 60\. /, '')} ${W.READY}`);
     return true;
   },
@@ -554,7 +555,7 @@ export const commands = {
     const next = this.session.phase === 'rest' ? this.session.next : null;
     if (next && this.rest) {
       const gate = this.canHear && !this.seen.has(next.ex);
-      Object.assign(this.rest, { gate, ex: next.ex, headed: null });
+      Object.assign(this.rest, { gate, ex: next.ex, headed: null, due: false });
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() }).replace(/^Rest 60\. /, '')}`);
     } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);

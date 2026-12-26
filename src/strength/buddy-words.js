@@ -94,21 +94,28 @@ export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(
 /** How far to go, in the program's numbers. */
 export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go until ${step.rir[0]} or ${step.rir[1]} are left, then tell me your count.` : step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.${step.known ? '' : ' Then say how many.'}` : step.kind === 'work' && step.set === 1 && !step.quiet && !step.known ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
+/** What to do with the weights just lifted, said at once: "Put the 5s down." '' when the hands keep what they have. */
+export const downLine = (from, next, kit) => /^Put .*?\.(?= |$)/.exec(handsSay(from, next, kit))?.[0] ?? '';
+
+/** The lift, and its load when that is new, for a set whose rest was over before there was time to say them. */
+export const nowLine = (step, kit, load) => `Now ${lower(liftName(step))}${step.load === 'body' || !load ? '' : `, ${loadSay(step, kit)}`}.`;
+
 /**
- * As a rest starts. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
- * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine), said in place of the rest's length, which the clock shows.
+ * Once they have landed (land.js), what comes next. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
+ * bench: which number it goes on, when it has to move (bench-set.js); beat: the set just done beat last time (beatLine). The rest's length isn't said: the clock shows it.
+ * down: the part about putting weights down was said already (downLine).
  * @param {{sec: number, next: object, kit: object, move: boolean, gate: boolean, dial?: boolean, changed: boolean, bench?: string, beat?: string}} o
  */
-export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '', beat = '' }) {
+export function restLine({ sec, from = null, next, kit, move, gate, dial = false, changed, guide = null, bench = '', beat = '', down = '' }) {
   const name = lower(liftName(next));
-  const plain = handsSay(from, next, kit);
+  const plain = handsSay(from, next, kit).replace(down, '').trim();
   // a number that isn't theirs reads as misheard, unless it says why
   const gear = !gate ? plain : next.kind === 'warmup' ? sentence('Warm-up first.', plain) : next.light && next.told && plain ? sentence(plain, 'Light on purpose today.') : plain;
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
   if (sec <= PAIR_MOVE) return gate || dial ? sentence(beat, `Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(beat, `Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
-  return sentence(beat || `Rest ${sec}.`, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
+  return sentence(beat, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
 }
 
 /**

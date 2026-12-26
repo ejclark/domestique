@@ -275,7 +275,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   find($('rir-row'), '2').click();
   assert.equal($('ask').hidden, true);
   assert.equal($('load-pick').hidden, false, 'logged: the next weight down and up, with the reps to shoot for');
-  advance(25250);
+  advance(48250); // 20 to land, then the new lift's lesson, and the rest waits for it
   assert.equal(text('exercise'), 'One-arm dumbbell row');
 });
 
