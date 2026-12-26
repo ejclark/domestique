@@ -116,6 +116,8 @@ export const AWAY_DAYS = 14;
 
 /** Did a saved workout do its day: one stopped before half its sets leaves the day still to do. */
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
+/** A saved workout's name as the day is called now: the four days were Upper 1 to Lower 2 before. Any other name stays as it was saved. */
+export const nameNow = (s) => (/^(Upper|Lower) [12]$/.test(s.name ?? '') ? DAYS[s.dayId]?.name ?? s.name : s.name);
 const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
 /** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
 const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);

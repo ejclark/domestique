@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAYS, SPLITS, BONUS, EASY, resolveDay, weeklySets, dayFromQuery } from '../../src/strength/program.js';
+import { DAYS, SPLITS, BONUS, EASY, resolveDay, weeklySets, dayFromQuery, nameNow } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
 import { estimates, groups } from '../../src/strength/planner.js';
 import { planWeek, nextUp, missedDay, missAnswer, missWords, startOf, REASONS, WEEKDAYS, dayAt, isoOf, plannedOnDay } from '../../src/strength/week-plan.js';
@@ -288,4 +288,11 @@ test('Q: "Bench and rows, Hips and core: which one is that?" Each day is named f
   assert.match(first('u4a'), /bench press/i);
   assert.match(first('u4b'), /incline/i);
   assert.match(first('l4b'), /hip/i);
+});
+
+test('Q: I lifted "Upper 1" before the names changed. What does the page call it now? By today\'s name; any other name stays as it was saved', () => {
+  assert.equal(nameNow({ dayId: 'u4a', name: 'Upper 1' }), 'Bench and rows');
+  assert.equal(nameNow({ dayId: 'l4b', name: 'Lower 2' }), 'Hips and core');
+  for (const name of ['Pretend day 2', 'Easy day']) assert.equal(nameNow({ dayId: 'a', name }), name);
+  assert.equal(nameNow({ dayId: null, name: 'Upper 1' }), 'Upper 1');
 });
