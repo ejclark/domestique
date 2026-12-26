@@ -15,6 +15,11 @@ import * as W from './buddy-words.js';
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
 
+const ENDING_LINE = 'End the workout here?';
+/** A yes to it counts from this long after it began, or after it was asked where nothing is heard (ms, our own numbers). */
+const ENDING_HEARD_MS = 700;
+const UNSAID_ENDING_MS = 3000;
+
 /** After one usual weight is told, this long with nothing said means that was all of them. */
 const MORE_MS = 5000;
 
@@ -33,6 +38,7 @@ export const commands = {
       return true;
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
+    if (this.confirm && this.ending && cmd.type === 'yes' && !this.saidEnding(t)) return true; // the same yes written twice, or one meant for the line before
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       const { ending } = this;
@@ -83,7 +89,7 @@ export const commands = {
       case 'number':
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
-        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && (!s.step.side || this.setIsDue(t)) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
@@ -226,7 +232,7 @@ export const commands = {
         };
         this.ending = t;
         this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
-        this.reply('End the workout here?');
+        this.reply(ENDING_LINE);
         return true;
       case 'quiet':
         this.hush = true;
@@ -335,14 +341,21 @@ export const commands = {
     else if (t - this.usualAt >= MORE_MS) this.usualDone();
   },
 
+  /** Has "End the workout here?" been heard long enough to be answered? */
+  saidEnding(t) {
+    const line = this.echo.lines.findLast((l) => l.words.join(' ') === normal(ENDING_LINE) && l.at >= this.ending);
+    return line ? t - line.at > ENDING_HEARD_MS : t - this.ending > UNSAID_ENDING_MS;
+  },
+
   /** It stood still, and here they are: "carry on", or "ready" for a set. Everything else means what it always does. */
-  backAgain(text) {
+  backAgain(text, said = null) {
     const s = this.session;
-    const type = parseHeard(text)?.type;
-    if (type === 'finish' || /^(finish|end|stop)( here| up| it)?$/.test(normal(text))) {
-      this.play(s.finish(this.now())); // it has just been offered
+    const type = said ?? parseHeard(text)?.type;
+    if (/^(ok |okay )?(finish|end)$/.test(normal(text)) && !(this.room && this.busy(this.now()))) {
+      this.play(s.finish(this.now())); // the very word on the screen, and nobody else to have said it
       return true;
     }
+    if (type === 'finish') return this.command({ type }, text); // "let's call it a day" may be said to anyone: it asks first
     const { asked } = s;
     if (type !== 'resume' && !(type === 'ready' && (asked || s.phase === 'set'))) return false;
     this.play(s.carryOn(this.now()));

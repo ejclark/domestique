@@ -15,7 +15,7 @@ import { overWord } from '../../src/strength/buddy-ui.js';
 const S = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] };
 /** Named, as on the laptop, one whole set in and a quarter minute into the rest. */
 async function rested(o = {}) {
-  const g = gym({ workout: S, named: true, key: null, ...o });
+  const g = gym({ workout: S, room: true, key: null, ...o });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(60);
@@ -51,7 +51,7 @@ test('Q: I said a number, it was wrong, and I put it right. Which one is kept?',
 });
 
 test('Q: "Anything hurting?" I think for twelve seconds and say no. Does it go on?', async () => {
-  const g = gym({ workout: S, named: true, key: null, hurt: new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) }) });
+  const g = gym({ workout: S, room: true, key: null, hurt: new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) }) });
   await g.wait(20);
   assert.match(g.all(), /Anything hurting/);
   await g.say('no');
@@ -73,7 +73,7 @@ test('Q: I say pause. Does everything wait, and go on from there when I say so?'
 });
 
 test('Q: I warmed up and said "that was easy". Is the answer about the lift I am on?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'bodyweight-squat', sets: 1, low: 10, high: 15, reps: 13, weight: 0 }, { ...S.items[0], weight: 40, warm: 12 }] }, warmup: true, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'bodyweight-squat', sets: 1, low: 10, high: 15, reps: 13, weight: 0 }, { ...S.items[0], weight: 40, warm: 12 }] }, warmup: true, room: true, key: null });
   await g.wait(16);
   for (let n = 0; n < 9 && g.session.log.at(-1)?.kind !== 'warmup'; n += 1) { await g.say(g.session.phase === 'set' ? 'coach done' : 'coach ready'); await g.wait(g.session.phase === 'set' ? 60 : 20); }
   await g.say('coach, that was easy');
@@ -85,7 +85,7 @@ test('Q: I warmed up and said "that was easy". Is the answer about the lift I am
 
 test('Q: I stopped at 3 of 10 and never answered. What is written down?', async () => {
   const kept = async (got, line = null, late = null) => {
-    const g = gym({ workout: S, named: true, key: null });
+    const g = gym({ workout: S, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => got });
     await g.wait(16);
     await g.say('coach ready');
@@ -106,7 +106,7 @@ test('Q: I stopped at 3 of 10 and never answered. What is written down?', async 
 
 test('Q: It asks how many I got. Is my number written down, or does the next lift talk over it?', async () => {
   const stopped = async ({ sec, got = 1, lifts = 20 }) => {
-    const g = gym({ workout: S, named: true, key: null });
+    const g = gym({ workout: S, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => got });
     for (const step of g.session.steps) step.restSec = sec;
     await g.wait(16);
@@ -136,7 +136,7 @@ test('Q: It asks how many I got. Is my number written down, or does the next lif
 
 test('Q: I am faster than the count, and "did you get them all?" gets "three left". Is that kept as 4 of 10?', async () => {
   const kept = async (guess, line = null) => {
-    const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess }] }, named: true, key: null });
+    const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess }] }, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
     await g.wait(16);
     await g.say('coach ready');
@@ -184,13 +184,13 @@ test('Q: I say pause at rep 4. When I carry on, am I still on 4?', () => {
 });
 
 test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep my note, and give me the same set back?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(20);
   await g.say('coach, pause the workout');
   await g.wait(5);
-  assert.match(g.last(), /^Paused\. Say “coach, carry on”\.$/);
+  assert.match(g.last(), /^Paused\. Say carry on\.$/);
   const n = g.spoken.length;
   await g.wait(600);
   assert.equal(g.spoken.length, n, 'not a word for ten minutes');
@@ -207,7 +207,7 @@ test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet
 });
 
 test('Q: I pause after the last set, or before the first. Does it end, or start, without me?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], sets: 1 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], sets: 1 }] }, room: true, key: null });
   await g.wait(16);
   await g.say('coach, pause');
   await g.wait(30);
@@ -226,7 +226,7 @@ test('Q: I pause after the last set, or before the first. Does it end, or start,
 
 test('Q: "Did you get them all?" "No." Then I ask something else and forget the number. Is 10 kept all the same?', async () => {
   const stopped = async (after) => {
-    const g = gym({ workout: S, named: true });
+    const g = gym({ workout: S, room: true });
     g.session.getIn = (x) => getInSec(x.ex);
     await g.wait(16);
     await g.say('coach ready');
@@ -288,21 +288,21 @@ test('Q: I am faster than the count and said yes on one lift. On the next I say 
 });
 
 test('Q: I finished and forgot how to say so. Does the screen tell me the words?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
   assert.equal(overWord(g.b.view()), '', 'not while I lift');
   await g.wait(60);
   g.b.countedOut();
   await g.wait(8);
-  assert.equal(overWord(g.b.view()), 'Say “coach, done”');
+  assert.equal(overWord(g.b.view()), 'Say “done”');
   await g.say('coach done');
   await g.wait(1);
   assert.equal(overWord(g.b.view()), '', 'and it goes with the set');
 });
 
 test('Q: The coach asks "Did you get them all?" Does the screen ask me something else at the same time?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
   await g.wait(16);
   await g.say('coach ready');
@@ -318,7 +318,7 @@ test('Q: The coach asks "Did you get them all?" Does the screen ask me something
 
 /** A guessed 10 on the easy day: done after `lifts` seconds, the count at `got`. */
 async function stoppedShort({ lifts, got }) {
-  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess: true }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess: true }] }, room: true, key: null });
   Object.assign(g.session, { getIn: () => 10, reached: () => got });
   Object.assign(g.session.steps[0], { assume: true, guess: true });
   await g.wait(16);

@@ -14,7 +14,7 @@ const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, 
 /** Into the first set, by voice. */
 async function started(o = {}) {
   const g = gym({ workout: BENCH, ...o });
-  g.call = (t) => g.say(o.named ? `coach ${t}` : t);
+  g.call = (t) => g.say(o.room ? `coach ${t}` : t);
   await g.wait(16);
   await g.call('ready');
   assert.equal(g.session.phase, 'set');
@@ -57,7 +57,7 @@ test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved
 
 test('Q: It asked "Over so soon? Tell me again." Do I have to say its name to tell it?', async () => {
   const words = async (ask) => {
-    const g = await started({ named: true, workout: { name: 'S', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
+    const g = await started({ room: true, workout: { name: 'S', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
     g.buddy.counting = () => true; // the figure counts, as on the page
     await g.wait(11);
     if (ask) await g.say("coach, I'm done");
@@ -152,8 +152,8 @@ test('Q: I did 7 at 20, then 10 and 10 at 17.5. What does next time ask for?', (
   assert.deepEqual([n.action, n.weight, n.reps], ['hold', 17.5, 11]);
 });
 
-test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?', async () => {
-  const g = await started({ named: true, workout: { name: 'S', items: [{ ...BENCH.items[0], sets: 1 }] } });
+test('Q: On the laptop it asks me something. Do I have to say its name to answer?', async () => {
+  const g = await started({ room: true, workout: { name: 'S', items: [{ ...BENCH.items[0], sets: 1 }] } });
   await did(g);
   await g.wait(10);
   assert.match(g.last(), /could you have done/);
@@ -162,9 +162,10 @@ test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?
   assert.equal(g.session.log.at(-1).rir, 2);
   // the same room, on a phone call
   for (const t of ['two hundred units shipped last week', 'yeah we can do two of those by Friday', 'three', 'yes']) {
-    const h = await started({ named: true });
+    const h = await started({ room: true });
     await did(h);
-    await h.wait(t === 'three' ? 30 : 14); // "three" long after the question is nobody's answer
+    await h.wait(t === 'three' ? 30 : 14); // "three" long after the question, on a call, is nobody's answer
+    if (t === 'three') { await h.say('so how many people are coming on Friday'); await h.say('and who is bringing the chairs'); }
     await h.say(t);
     await h.wait(1);
     assert.equal(h.session.log.at(-1).rir, null, t);
@@ -173,7 +174,7 @@ test('Q: On the laptop it asks me something. Do I have to say "coach" to answer?
 });
 
 test('Q: I am on a call and rushed a "done". Can a number from the call change my reps?', async () => {
-  const quick = async () => { const g = await started({ named: true }); await did(g, 11); await g.wait(4); assert.match(g.all(), /Did you get them all/); return g; };
+  const quick = async () => { const g = await started({ room: true }); await did(g, 11); await g.wait(4); assert.match(g.all(), /Did you get them all/); return g; };
   const g = await quick();
   await g.say('two');
   await g.wait(1);
@@ -187,43 +188,14 @@ test('Q: I am on a call and rushed a "done". Can a number from the call change m
   assert.equal(h.session.log.at(-1).reps, 8, 'after "no", mine counts');
 });
 
-test('Q: I said "done" and forgot the name. Do I find out, and how soon does it speak up?', async () => {
-  const g = await started({ named: true });
-  await g.wait(40);
-  const at = g.now();
-  await g.say('done');
-  await g.wait(1);
-  assert.equal(g.session.phase, 'set');
-  assert.equal(g.b.view().answer, 'Say “coach, done”.');
-  assert.deepEqual(g.since(at), [], 'shown, not said over whoever it was for');
-  await g.wait(1);
-  await g.wait(40);
-  await g.wait(3);
+test('Q: I forgot to say done, and the set runs on. How soon does it speak up, and does "done" then count?', async () => {
+  const g = await started({ room: true });
+  await g.wait(85);
   assert.match(g.last(), /^Still going\?/, 'twice the time the reps need');
-  await g.call('done');
+  await g.say('done');
   await g.wait(1);
   assert.equal(g.session.phase, 'rest');
   assert.equal(g.b.view().answer, '', 'and it is gone with the set');
-
-  const h = gym({ workout: BENCH, named: true });
-  await h.wait(16);
-  await h.say('ready');
-  await h.wait(1);
-  assert.equal(h.session.phase, 'ready');
-  assert.equal(h.b.view().answer, 'Say “coach, ready”.');
-  for (const t of ['are you done with that report', 'we are not ready']) {
-    const x = await started({ named: true });
-    await x.wait(20);
-    await x.say(t);
-    await x.wait(1);
-    assert.equal(x.b.view().answer, '', t);
-  }
-  const y = await started({ named: true });
-  await did(y);
-  await y.wait(20);
-  await y.say('ready');
-  await y.wait(1);
-  assert.equal(y.b.view().answer, '', 'an ordinary rest waits for no word');
 });
 
 test('Q: Am I finished? The last set says so, and the summary does not keep me standing', async () => {
@@ -272,7 +244,7 @@ test('Q: No microphone, and I tapped Done by mistake. Can the screen ask me too,
 /* ---------- a set nobody finished (Dec 24): it must not run for an hour, nor count as one ---------- */
 
 test('Q: I was called away in the middle of a set. What does it say when I look over an hour later?', async () => {
-  const g = await started({ named: true });
+  const g = await started({ room: true });
   await did(g);
   await g.wait(100); // the rest, and into set 2
   assert.equal(g.session.phase, 'set');
@@ -293,7 +265,7 @@ test('Q: I was called away in the middle of a set. What does it say when I look 
 });
 
 test('Q: Someone else is talking in the room while I am gone. Does that start it again?', async () => {
-  const g = await started({ named: true });
+  const g = await started({ room: true });
   await g.wait(1200);
   await g.say('did you see where the keys went');
   assert.equal(g.session.view(g.now()).still, true);

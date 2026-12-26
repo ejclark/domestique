@@ -54,8 +54,8 @@ export const hurt = {
   },
 
   /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
-  pausedAnswer(text) {
-    const cmd = parseHeard(text)?.type;
+  pausedAnswer(text, said = null) {
+    const cmd = said ?? parseHeard(text)?.type;
     const { why, ex } = this.paused;
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
       this.dropForPain();

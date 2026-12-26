@@ -25,8 +25,8 @@ const button = (label, className, fn) => {
   return b;
 };
 
-/** "Say “coach, no” or “coach, my shoulder”": answers that work, as they have to be said here. @param {string[]} words */
-const sayThis = (words, name) => (words.length ? `Say ${words.map((w) => `“${name}${w}”`).join(' or ')}` : '');
+/** "Say “no” or “my shoulder”": answers that work. @param {string[]} words */
+const sayThis = (words) => (words.length ? `Say ${words.map((w) => `“${w}”`).join(' or ')}` : '');
 
 /** The body, front and back, what hurts lit; a tap on it names the part, as its button does. */
 function body(sore, on, onPick) {
@@ -169,9 +169,8 @@ const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
  * @param {{view?: object|null, hears?: boolean}} [coach] who asks out loud: what it is hearing (Buddy.view), and whether its microphone works
  */
 export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }, { view = null, hears = false } = {}) {
-  const name = view?.named ? 'coach, ' : '';
   const h = hurt?.view();
-  const say = (words) => (!view ? '' : hears ? sayThis(words, name) : 'Tap your answer');
+  const say = (words) => (!view ? '' : hears ? sayThis(words) : 'Tap your answer');
   if (h && hurt.inRest) return { line: h.title, buttons: h.options, plain: true }; // where they felt a lift, asked in a rest (lesson/felt.js): a line and its answers, like the limits
   if (h) {
     const point = h.options.some(([id]) => AREAS[id]);
@@ -181,7 +180,7 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
   if (view?.usual && session?.phase === 'ready') {
     const told = { ...view.usual.told, ...picks };
     const any = Object.keys(told).length > 0; // one is in: another, or on to the first lift
-    return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “${name}that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
+    return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
       lifts: usualRows(kit).map((r) => ({ ...r, name: heard(r.ex), on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
       hearing: view.hearing, told };
   }

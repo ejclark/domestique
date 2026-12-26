@@ -39,9 +39,9 @@ export const TROUBLE = {
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: `Say a number, like “${v.named ? 'coach, ' : ''}seven”` };
-  if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: `Say it, like “${v.named ? 'coach, ' : ''}the rests are too long”` }; // the summary says the rest: this is the one thing it asks
-  const learn = v.first && v.state === 'listening' ? `Bad day? Say “${v.named ? 'coach, ' : ''}go easy”` : '';
+  if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: 'Say a number, like “seven”' };
+  if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: 'Say it, like “the rests are too long”' }; // the summary says the rest: this is the one thing it asks
+  const learn = v.first && v.state === 'listening' ? 'Bad day? Say “go easy”' : '';
   const title = v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
@@ -52,7 +52,7 @@ export function liveLine(v, mic) {
  * a ring while words come in, dots while the answer is coming. @returns {{state: 'on'|'off'|'lost', sign: string, label: string}}
  */
 export function micSwitch(v, mic) {
-  const key = v.named ? ' (M key)' : '';
+  const key = v.room ? ' (M key)' : '';
   if (TROUBLE[mic]) return { state: 'lost', sign: '', label: `The microphone can't hear. Tap to turn it off${key}` };
   if (mic === 'off') return { state: 'off', sign: '', label: `Microphone off. Tap to turn it on${key}` };
   const sign = { hearing: 'you', feedback: 'you', thinking: 'working', talking: 'answering' }[v.state] ?? '';
@@ -60,15 +60,14 @@ export function micSwitch(v, mic) {
 }
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
-export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? `Say “${v.named ? 'coach, ' : ''}ready”` : 'Waiting');
+export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? 'Say “ready”' : 'Waiting');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
-export const overWord = (v) => (v?.over ? `Say “${v.named ? 'coach, ' : ''}done”` : '');
+export const overWord = (v) => (v?.over ? 'Say “done”' : '');
 
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
-  const say = v.named ? 'coach, ' : '';
-  if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
+  if (v.paused) return 'Paused. Say “carry on” when you are ready.';
   if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
@@ -191,8 +190,6 @@ export function setupBuddy({ storage, voice, wanted }) {
   return {
     /** Can it run here at all? */
     ears: Boolean(Recognition),
-    /** What to say to it: on the laptop, with its name first. @param {string} word */
-    word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
     key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
     /** On, and hearing nothing (deaf.js)? */
@@ -206,7 +203,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();
       openEar();

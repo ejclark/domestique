@@ -33,8 +33,9 @@ cd ~/Developer/domestique-gym && npm run gym -- --day easy --practice
 ```
 
 ## Talking to it
-The laptop also hears your phone call, so it listens only to a line that starts with **coach**: "coach, ready", "coach, done", "coach, got nine".
-Pain or feeling faint needs no name. The **M** key turns the microphone off and on, and the buttons always work.
+Talk as you would to a trainer: "ready", "that's the set", "got nine", "too heavy". No name first.
+It also hears your calls, the TV and whoever is with you. When it can't tell who a line was for, it asks "Was that for me?": say yes, or say it again. "Coach" in front settles it at once, if you like.
+Pain or feeling faint counts at any moment. The **M** key turns the microphone off and on, and the buttons always work.
 
 ## Good to know
 - It needs Git and Node 18 or newer. Nothing is installed.
