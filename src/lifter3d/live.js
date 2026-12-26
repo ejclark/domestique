@@ -46,6 +46,16 @@ export function secondAt(k, back, clock, own) {
 const limbsOf = ({ joints: j, grip }) => [[j.crown, j.neck], ...[[0.13, 0], [0, 0.13]].map(([x, y]) => [j.head.map((v, i) => v - [x, y, 0][i]), j.head.map((v, i) => v + [x, y, 0][i])]), [j.neck, j.hips], ...['L', 'R'].flatMap((d) => { const { shoulder, elbow, wrist, hip, knee, ankle } = j[d], g = grip[d]; return [[shoulder, elbow], [elbow, wrist], [shoulder, hip], [hip, knee], [knee, ankle], [ankle, [ankle[0] - 0.18, ankle[1] - 0.06, ankle[2]]], [g.at.map((v, i) => v - 0.18 * g.axis[i]), g.at.map((v, i) => v + 0.18 * g.axis[i])]]; })].flatMap(([a, b]) => along(a, b));
 /** The points no farther along the floor than an arm's reach past him. */
 const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints.L.knee, s.joints.hips].map((p) => p[0]), [lo, hi] = [Math.min(...x) - 0.1, Math.max(...x) + 0.1]; return all.filter((p) => p[0] >= lo && p[0] <= hi); };
+/**
+ * Where he stands well off the middle of his picture (a rest has words on one side only), the camera still looks straight at him, and the picture is the part of a
+ * wider one that the page shows. Without it he is seen from the side at the edge of a wide lens: one arm long, the other over his face.
+ * @param {number} w @param {number[]} room what is left free, shares [left, right, ..] @returns {{full: number, from: number, room: number[]}|null}
+ */
+export function lensOf(w, room) {
+  const [l, r] = room; if (Math.abs(l - r) < 0.08) return null;
+  const middle = (l + 1 - r) / 2, half = Math.max(middle, 1 - middle), free = (1 - (1 - l - r) / (2 * half)) / 2;
+  return { full: 2 * half * w, from: (half - middle) * w, room: [free, free, ...room.slice(2)] };
+}
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
@@ -59,7 +69,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
     const tour = TOURS[id], step = place[0] === 'r' ? ROUNDS[id][+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
   };
   /** The lift's second at an end of its rep. */
   const endOf = (l, k) => (k ? l.own[0] : 0);
@@ -92,7 +102,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
+    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
