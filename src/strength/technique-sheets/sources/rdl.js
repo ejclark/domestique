@@ -70,4 +70,9 @@ export default {
     url: 'https://journal.iusca.org/index.php/Journal/article/view/284',
     says: '33 untrained young women, 10 weeks, 3 days a week. Leg press with stiff-leg deadlift grew the glutes 6.0 percent; the same plus barbell hip thrusts, 9.3 percent. The added lift was also added work. Abstract only; hamstrings not reported there.',
   },
+  'deadlift-bar-drift': {
+    who: 'Hancock et al. 2012, International Journal of Exercise Science: bar position in the deadlift', kind: 'motion',
+    url: 'https://lonkilgore.com/journal/V26_Hancock_IJES_2012.pdf',
+    says: 'Six lifters at 90 percent of their best, from the floor: the bar moved back 6.7 cm in one start position and 3.8 in another. It cites 3 to 9 cm in competition. A deadlift from the floor, not a Romanian one.',
+  },
 };

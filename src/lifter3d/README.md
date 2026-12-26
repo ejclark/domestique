@@ -69,9 +69,9 @@ all come from one place, `weight.js`: `stage.set({ lb })` loads every dumbbell a
 dumbbell on end, so there only the words carry it.
 
 ## Holding the dialed dumbbell on end
-`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms side by side under the top one, fingers up round its
+`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms side by side under the top one, fingers hooked over its
 front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
-`tools/lifter3d/cup.mjs` is the search that found it.
+`tools/lifter3d/cup.mjs` is the search that found it, `cup-thumb.mjs` the one for the thumbs.
 
 ## Reading the bench's slots
 Every slot has its angle etched beside it: seat -15, 0, 10, 20 and back 0, 15, 30, 45, 60, 75, 85. The pin really stands in the slot of the angle set.
@@ -104,6 +104,7 @@ in the set's view, and the clean reps follow. Rules the tests hold: a lying lift
 - Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
 - `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
 - **From which side** (Eric's rule for a set: the angle that shows the worked muscle best): `node tools/lifter3d/worked.mjs <lift>` measures how much of the muscle's light shows from every 30 degrees round him. Take the best side that still shows how the lift goes: a band, both hands and a back foot on the bench must be in sight. The view goes in `spots.js`.
+- **Still pictures** (start page, body page): `node tools/lifter3d/stills.mjs` draws the lifts whose pose or view changed; a test fails while one is out of date. The how-to sheet keeps its drawings: three fresh readers would rather copy a lift from those, because the working muscle hardly shows on him (lesson 178).
 - **Before a new lift ships**: six moments of the rep from its main view on one sheet, to a fresh reader who isn't told the lift: what is it, which muscle glows, what is wrong. The ruler passed all 48 lifts; fresh readers still named 12 (hands that held nothing, a bar inside the thighs, a shoulder caved in overhead).
 - Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
 - Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>[,<lift>..]`, any lift in the library: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.

@@ -28,4 +28,4 @@ export function alarm(text, o) {
  * nobody knew which name.) Anywhere else it leaves its name out, because the room's microphone hears it too; buddy.js drops
  * these lines when they come back. @param {string} line
  */
-export const sayName = (line) => line.replace(/\bcoach\b[, ]*/gi, '').replace(/\b(say) (ready|done|carry on|talk to me|lighter|go easy|start light|not sure)\b/gi, '$1 “coach, $2”');
+export const sayName = (line) => line.replace(/\bcoach\b[, ]*/gi, '').replace(/\b(say) (ready|done|carry on|talk to me|lighter|go easy|start light|not sure|thats all|that's all)\b/gi, '$1 “coach, $2”').replace(/“(no|my shoulder)”/g, '“coach, $1”');

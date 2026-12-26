@@ -1,6 +1,6 @@
 /**
- * The way back to the front door, at the top of every app however it was opened (ADR 0057): "All apps", which is the
- * base address. `?from=tour` says "The example day" instead.
+ * The way back to the front door, at the top left of every app however it was opened (ADR 0057): the mark is the home
+ * button, the app's name beside it. `?from=tour` adds "The example day", the way back to the tour.
  * Never on a live ride or workout. Eric, Dec 22: "there's no way back to the front page ... I'm stuck."
  * On the ride page `?play=ride` starts the guided demo (show.js), and says what comes next when it ends.
  */
@@ -33,7 +33,10 @@ export const BACK = { apps: { href: './', label: 'All apps' }, tour: { href: 'to
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 /** The family's mark: the lead rider in lime, the three behind in the page's own colour (--app), then the app's name. */
 export const markSvg = '<svg class="fam-mark" viewBox="6 14 86 70" aria-hidden="true"><polygon points="59,17 89,17 78,29 48,29"/><polygon points="45,34 75,34 64,46 34,46"/><polygon points="31,51 61,51 50,63 20,63"/><polygon points="17,68 47,68 36,80 6,80"/></svg>';
-export const nameHtml = (title) => `<span class="fr-name">${markSvg}${title.split(' · ').at(-1)}</span>`;
+/** The mark as the home button. Its name is said, and shown on hover: "Home, all apps". */
+export const HOME = { href: './', label: 'Home, all apps' };
+export const homeHtml = (inside = markSvg) => `<a class="fr-home" href="${HOME.href}" aria-label="${HOME.label}" title="${HOME.label}">${inside}</a>`;
+export const nameHtml = (title) => `<span class="fr-name">${homeHtml()}${title.split(' · ').at(-1)}</span>`;
 export const barHtml = (from) => `<a href="${BACK[from].href}">${arrow}${BACK[from].label}</a>`;
 
 /** What stands on the page while the demo waits for a tap, and when it is over. */
@@ -105,16 +108,20 @@ function setup() {
   const bar = document.createElement('nav');
   bar.className = 'fr-bar setup-only';
   bar.setAttribute('aria-label', 'Way back');
-  bar.innerHTML = (menuBar() ? '' : nameHtml(document.title)) + (from === 'tour' && document.getElementById('today') ? barHtml('apps') : barHtml(from));
+  const mark = menuBar() && document.querySelector('.brandbar .mark'); // the ride page's own
+  if (mark) {
+    mark.insertAdjacentHTML('beforebegin', homeHtml(''));
+    mark.previousElementSibling.append(mark);
+  }
+  bar.innerHTML = (mark ? '' : nameHtml(document.title)) + (from === 'tour' && !document.getElementById('today') ? barHtml(from) : '');
   // the lifting page's first screen, so it goes when a workout starts; the ride page's own header, where it takes no
-  // height from the one-screen path (the tour's longer words don't fit there); else the top of the page
+  // height from the one-screen path (there the mark is all of it; the tour's words don't fit); else the top of the page
   const menu = menuBar();
   const host = document.getElementById('pick');
   if (host) {
     host.prepend(bar);
     if (from === 'tour') document.getElementById('start')?.addEventListener('click', () => see('lift'));
-  } else if (menu && from === 'apps') menu.before(bar);
-  else (document.querySelector('main') ?? document.body.firstElementChild).before(bar);
+  } else if (!menu || from === 'tour') (document.querySelector('main') ?? document.body.firstElementChild).before(bar);
   if (play && document.getElementById('show-ride')) {
     const go = () => setupPlay(from);
     if (document.body.dataset.booted) go();

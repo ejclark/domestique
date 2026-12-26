@@ -1,7 +1,7 @@
 /**
  * Extra props and marks for the legs group's technique pictures, on top of
  * the shared engine (figure.js, which stays untouched): a calf highlight,
- * the leg attachment's moving lever, a stair step, a dumbbell seen end-on,
+ * a stair step (the leg attachment's bench and lever: leg-bench.js), a dumbbell seen end-on,
  * and the hanging-foot list for lifts whose feet are off the floor on
  * purpose (leg extension, leg curl, the tucked foot of a one-leg calf
  * raise). Same primitives and color roles as figure.js.
@@ -23,55 +23,9 @@ export function calf(j, c = 'lime') {
   return [{ k: 'cap', a: add(lerp2(n.knee, n.ankle, 0.12), off), b: add(lerp2(n.knee, n.ankle, 0.66), off), w: THICK.shin - 3, c }];
 }
 
-/**
- * The leg attachment's lever: a post from the bench frame up to the pivot
- * (beside the knee), the arm out to the roller pad, the pad, and a plate on
- * the weight peg at the lever's middle. side (+1 or -1) picks which side of
- * the lever the peg sticks out on, so the plate clears the leg.
- */
-export function lever({ pivot, pad, post, plate = true, side = 1, both = false }) {
-  const d = unit(sub(pad, pivot));
-  // the weight peg sticks out of the lever's middle, on the side away from the leg
-  const mid = lerp2(pivot, pad, 0.5);
-  const horn = add(mid, mul([d[1], -d[0]], -side * 12));
-  const p = [];
-  if (post) p.push({ k: 'line', pts: [post, pivot], w: 5, c: 'kit' });
-  // both: the far peg's plate, a little behind the near one (a peg on each side, loaded the same)
-  if (plate && both) p.push({ k: 'circle', at: add(horn, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 });
-  // dark edges: the arm runs along a leg of the same light color, and without them the plate seems to float
-  p.push({ k: 'line', pts: [pivot, pad], w: 8, c: 'panel' }, { k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
-  if (plate) p.push({ k: 'line', pts: [mid, horn], w: 6, c: 'panel' }, { k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
-  p.push({ k: 'circle', at: pad, r: 6, c: 'panel', stroke: 'kit', sw: KIT_W });
-  p.push({ k: 'circle', at: pivot, r: 3.5, c: 'kit' });
-  return p.map((q) => ({ ...q, lever: true })); // lever: hinged to the bench, moved by the leg, not a hand (realism.js)
-}
-
 /** A plate held edge-on in the hands (being slid onto a peg): a ring with its 2-inch hole. */
 export function plateInHand(at, r = 11) {
   return [{ k: 'circle', at, r, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at, r: 2.6, c: 'none', stroke: 'kit', sw: 1.4 }];
-}
-
-/** Where lever() puts the near peg's plate (for a label that points at it). */
-export function pegAt({ pivot, pad, side = 1 }) {
-  const d = unit(sub(pad, pivot));
-  return add(lerp2(pivot, pad, 0.5), mul([d[1], -d[0]], -side * 12));
-}
-
-/**
- * The bench with its back pad up (leg extension): a flat seat from x0 to
- * x1 with its top at y, the back pad rising from the seat's back end at
- * deg (85 = the most upright notch) for len, and a frame on two feet.
- */
-export function uprightBench({ x0, x1, y, deg = 85, len = 84 }) {
-  const legY = FLOOR - 3;
-  const p = [];
-  for (const x of [x0 + 6, x1 - 12]) p.push({ k: 'line', pts: [[x, y + 7], [x, legY]], w: 5, c: 'kit' }, { k: 'line', pts: [[x - 11, legY], [x + 11, legY]], w: 5, c: 'kit' });
-  p.push({ k: 'line', pts: [[x0 + 6, y + 16], [x1 - 12, y + 16]], w: 4, c: 'kit' });
-  const tip = [x0 - Math.cos(rad(deg)) * len, y - Math.sin(rad(deg)) * len];
-  p.push({ k: 'line', pts: [[x0 + 6, y + 14], lerp2([x0, y], tip, 0.45)], w: 3, c: 'kit' }); // the pad's strut
-  p.push({ k: 'cap', a: [x0 - 2, y + 2], b: tip, w: 10, c: 'kit' }, { k: 'cap', a: [x0 - 2, y + 2], b: tip, w: 5, c: 'panel' });
-  p.push({ k: 'rect', x: x0, y, w: x1 - x0, h: 8, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
-  return p;
 }
 
 /** A side handle under a fist (the attachment's built-in handles): a short bar on a stub. */
@@ -79,10 +33,10 @@ export function handle(at) {
   return [{ k: 'line', pts: [[at[0], at[1] + 4], [at[0] - 4, at[1] + 12]], w: 3, c: 'kit' }, { k: 'cap', a: [at[0] - 5, at[1] + 2], b: [at[0] + 6, at[1] + 2], w: 4, c: 'kit' }];
 }
 
-/** A short grey note with a thin leader line to what it names (kit, not a body part). */
-export function kitNote(at, lines, to, { anchor = 'start' } = {}) {
+/** A short grey note with a thin leader line to what it names (kit, not a body part). from: where the line leaves the words. */
+export function kitNote(at, lines, to, { anchor = 'start', from = [at[0] + (anchor === 'end' ? -2 : 2), at[1] + 2] } = {}) {
   const P = [];
-  if (to) P.push({ k: 'line', pts: [[at[0] + (anchor === 'end' ? -2 : 2), at[1] + 2], to], w: 1.2, c: 'sub' });
+  if (to) P.push({ k: 'line', pts: [from, to], w: 1.2, c: 'sub' });
   lines.forEach((s, i) => P.push({ k: 'text', at: [at[0], at[1] + i * 11], s, size: 10, c: 'sub', anchor, weight: 800 }));
   return P;
 }

@@ -5,9 +5,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { MOVES } from '../../../src/strength/technique.js';
-import { PIC, firstHalf, repPhase, scene } from '../../../src/strength/card.js';
-import { angledView } from '../../../src/strength/angled.js';
-import { STANCES, stancePanel } from '../../../src/strength/ink-stance.js';
+import { PIC, farCard, firstHalf, jointsOf, repPhase, scene } from '../../../src/strength/card.js';
+import { STAND, angledView } from '../../../src/strength/angled.js';
+import { STANCES, stanceJoints, stancePanel } from '../../../src/strength/ink-stance.js';
+import { gripOf } from '../../../src/strength/grips.js';
 import { setLook } from '../../../src/strength/look.js';
 import { CANT, KEYS } from './keys.js';
 
@@ -32,8 +33,21 @@ export function pictures(id, view) {
   });
 }
 
-/** What the drawing looks like now: any change a reader could see gives another mark. */
-export const lookOf = (id, views = KEYS[id].views) => createHash('sha256').update(JSON.stringify(views.map((v) => pictures(id, v)))).digest('hex').slice(0, 12);
+/** Rounded, so a hair's change asks for no new reader. */
+const round = (x) => (typeof x === 'number' ? Math.round(x) : Array.isArray(x) ? x.map(round) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, round(v)])) : x);
+/**
+ * What the lift looks like now: where the body is at each moment, what it holds, the marks and where the camera stands. A new
+ * headband or a cleaner line leaves the reading standing; a moved elbow, another view or a new mark asks for a new one. When
+ * the figure itself is redrawn, read again by naming the lifts to prep.
+ */
+export function lookOf(id, views = KEYS[id].views) {
+  setLook('ink');
+  const move = MOVES[id], far = farCard(move);
+  const told = { views, pose: moments(move).map((sec) => round(jointsOf(move, repPhase(move.tempo, sec, move.starts)))), grip: gripOf(id), mark: round(move.cards[far].depthAt ?? null) };
+  if (views.includes('feet')) told.stand = [STAND, move.angled];
+  if (views.includes('panel')) told.panel = round(STANCES[id].stance ? stanceJoints(id) : pictures(id, 'panel'));
+  return createHash('sha256').update(JSON.stringify(told)).digest('hex').slice(0, 12);
+}
 
 /**
  * One lift's readings against its points. Each answer comes with how the reader got it: 'saw' it in the pictures, or 'guessed'.

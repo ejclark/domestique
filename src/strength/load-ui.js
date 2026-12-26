@@ -51,13 +51,14 @@ function gear({ load, weight }, kit) {
 const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from.load) && !['body', 'band'].includes(next.load) && from.weight !== next.weight;
 
 /** How wide a number stands at a size. */
-const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : 0.62) * size, 0);
+const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : c === '1' ? 0.46 : 0.62) * size, 0);
 
 /**
  * The weight of a set as one picture; with the set before it, what changes. @param {object} step @param {object} kit
- * @param {object|null} [from] the set just done @returns {string} an svg, for the eye alone
+ * @param {object|null} [from] the set just done @param {{each?: boolean}} [o] each: a pair says its number is for each hand, where nothing beside it does
+ * @returns {string} an svg, for the eye alone
  */
-export function loadSvg(step, kit = DEFAULT_KIT, from = null) {
+export function loadSvg(step, kit = DEFAULT_KIT, from = null, { each = false } = {}) {
   const { svg, w } = gear(step, kit);
   let [x, out] = [w + 12, svg];
   if (changed(from, step)) {
@@ -73,8 +74,9 @@ export function loadSvg(step, kit = DEFAULT_KIT, from = null) {
   } else if (step.load !== 'body') {
     out += word(x, 47, 56, step.weight, INK, 'start');
     x += wide(step.weight, 56) + 6;
-    out += `<text x="${x}" y="47" font-size="22" font-weight="600" fill="var(--muted)">lb</text>`;
-    x += 24;
+    const pair = each && step.load === 'each';
+    out += pair ? `<text x="${x}" y="47" font-size="30" font-weight="700" fill="var(--text)">lb each</text>` : `<text x="${x}" y="47" font-size="22" font-weight="600" fill="var(--muted)">lb</text>`;
+    x += pair ? 106 : 24;
   } else x -= 12;
   return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(x)} 52" aria-hidden="true" focusable="false">${out}</svg>`;
 }

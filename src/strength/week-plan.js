@@ -91,6 +91,9 @@ export function plannedOnDay(s, t) {
 /** "Today", "Tomorrow" or the weekday. */
 export const whenWord = (t, now) => (dayAt(t) === dayAt(now) ? 'Today' : dayAt(t) === dayAt(now, 1) ? 'Tomorrow' : longDay(t));
 
+/** The day over a workout: "Today, Saturday", or whose workout it is, "Next: Monday". */
+export const dayLabelOf = (t, now) => (dayAt(t) === dayAt(now) ? `Today, ${longDay(t)}` : `Next: ${longDay(t)}`);
+
 /**
  * The missed day to ask about: the latest one, this week's or last week's, unless it was answered or a workout has been done
  * since. Null when there is nothing to ask.
@@ -111,14 +114,16 @@ export function missedDay(s) {
 /** What a missed day is put down to, one tap. */
 export const REASONS = [['tired', 'Slept badly'], ['time', 'No time'], ['sore', 'Sore or hurt'], ['start', "Couldn't get going"]];
 /** The fifth answer: it did happen, away from the page. The workout is marked done on its own day. */
-export const DID = ['did', 'I did it anyway'];
+export const DID = ['did', 'I did it, mark it done'];
+/** The sixth: no reason. Kept like one, so the question goes and stays gone; it has no answer and is never counted as a cause. */
+export const SKIP = ['skip', 'Skip the question'];
 /** The same reason twice inside this long means work on the cause (our own rule, not a sourced one). */
 const TWICE_WITHIN = 28 * 86400000;
 
 /** The answer to a reason, the first time and once it has come up before. Our own words and our own rules of thumb. */
 const ANSWERS = {
-  tired: ['Rough night. The short version is in Plan settings if you need it today.', "Twice now it was sleep, so that's what to fix: pick tonight's lights-out time now, and keep the evening as your makeup slot."],
-  time: ['It happens. No morning? The evening is your makeup slot.', 'Twice now it was time. Turn on the short day in Plan settings, about 25 minutes, until things calm down.'],
+  tired: ['Rough night. If you need less today, turn on Shorter workouts in Plan settings, and off again tomorrow.', "Twice now it was sleep, so that's what to fix: pick tonight's lights-out time now, and keep the evening as your makeup slot."],
+  time: ['It happens. No morning? The evening is your makeup slot.', 'Twice now it was time. Turn on Shorter workouts in Plan settings, about 25 minutes, until things calm down.'],
   sore: ['Go a step lighter, and skip any lift that hurts. If it hurts at rest, give it the day and get it looked at.', 'Twice now it was soreness. Drop the weight one step on the lifts that set it off, and get it looked at if it hurts at rest.'],
   start: ['Fair. Today, just promise yourself the first set.', 'Twice now it was getting going. Lay your gear out tonight, then promise yourself only the first set.'],
 };
@@ -127,14 +132,15 @@ const ANSWERS = {
 export function missAnswer(misses, now) {
   const last = misses.at(-1);
   if (!last || dayAt(last.at) !== dayAt(now)) return '';
+  if (!ANSWERS[last.why]) return '';
   const again = misses.some((m) => m !== last && m.why === last.why && Date.parse(last.day) - Date.parse(m.day) < TWICE_WITHIN);
-  return ANSWERS[last.why]?.[again ? 1 : 0] ?? '';
+  return ANSWERS[last.why][again ? 1 : 0];
 }
 
 /** The question, and where the workout goes. */
 export function missWords(miss, now) {
   const name = DAYS[miss.id].name;
   const to = miss.to === null ? 'No open day left this week, so on to the next workout.'
-    : `${name} moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}. The rest of the week makes room.`;
-  return { title: `${longDay(miss.day)}'s ${name} didn't happen. What got in the way?`, sub: to };
+    : `It moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}, and the week follows.`;
+  return { title: `${longDay(miss.day)}'s ${name} didn't happen.`, sub: `${to} What got in the way?` };
 }

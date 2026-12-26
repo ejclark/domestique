@@ -61,6 +61,7 @@ export function misses(move, sheet, { loads = 0 } = {}) {
     const v = (sheet.dont.side ? [sheet.dont.side] : both).map((s) => MEASURES[sheet.dont.measure](p, s)).filter((x) => !Number.isNaN(x));
     if (!v.length || v.every((x) => off(x, sheet.dont) > 0)) add(`dont shows ${sheet.dont.measure}`, { guards: 'joint', part: 'the fault', fault: 'the picture of the mistake does not show it', reads: v.map(round).join(', ') || 'nothing', wants: range(sheet.dont), at: 'mistake' });
   }
+  out.push(...benchMisses(move, sheet));
   // the small view from above says the angle that is drawn beside it
   for (const id of cardsOf(move)) {
     const above = move.cards[id]?.inset?.above;
@@ -69,6 +70,46 @@ export function misses(move, sheet, { loads = 0 } = {}) {
     const drawn = between(S.near.upper, S.torso.map((x) => -x));
     if (Math.abs(drawn - above) > 12) add(`view from above on ${id}`, { guards: 'joint', part: 'elbow', fault: 'the small view gives an angle the big one does not draw', reads: `${above} written, ${round(drawn)} drawn`, wants: 'the same angle, within 12', at: id });
   }
+  return out;
+}
+
+const slopeOf = ([a, b]) => Math.atan2(a[1] - b[1], b[0] - a[0]) * (180 / Math.PI);
+/** The bench pads a card draws, each left end first: [[x, y], [x, y]] along its top or middle (figure.js bench, benchSeat, uprightBench). */
+export function padsOf(move, id) {
+  const drawn = move.kit?.(jointsOf(move, id), id) ?? [];
+  const ends = drawn.flatMap((p) => {
+    if (p.c !== 'panel') return [];
+    if (p.k === 'rect' && p.h === 8) return [[[p.x, p.y], [p.x + p.w, p.y]]];
+    if (p.k === 'cap' && p.w === 5) return [[p.a, p.b]];
+    return p.k === 'poly' && p.pts.length === 4 && p.stroke === 'kit' ? [[p.pts[0], p.pts[1]]] : [];
+  });
+  return ends.map(([a, b]) => (a[0] <= b[0] || Math.abs(slopeOf([a, b])) > 85 && a[1] > b[1] ? [a, b] : [b, a]));
+}
+/** Off by more than this and the drawing shows another notch (the pads hang on a drawn hinge, so a couple of degrees come and go). */
+const NOTCH = 4;
+/** The bench a lift is drawn on and the words that set it, against benches.js: the pads' slopes, and which end the knees are at. */
+export function benchMisses(move, { bench } = {}) {
+  if (!bench) return [];
+  const out = [];
+  const add = (what, reads, wants) => out.push({ lift: move.id, check: `bench ${what}`, guards: 'both', part: 'the set-up', fault: 'the bench is set another way than it really stands', reads, wants, at: 'every picture' });
+  const want = [bench.back, bench.seat].map(Math.abs).sort((a, b) => a - b);
+  const [low, high] = want;
+  for (const id of ['start', farCard(move)]) {
+    if (jointsOf(move, id).view === 'front') continue; // a slope running away from you can't be read off the picture
+    const pads = padsOf(move, id);
+    const tilts = pads.map((p) => Math.abs(slopeOf(p))).map((d) => (d > 90 ? 180 - d : d)).sort((a, b) => a - b);
+    const ok = tilts.length && Math.abs(tilts[0] - low) <= NOTCH && Math.abs(tilts.at(-1) - high) <= NOTCH;
+    if (!ok) { add('slope', tilts.map(Math.round).join(' and ') || 'no bench', `back pad ${bench.back}, seat ${bench.seat}`); break; }
+    if (bench.knees === 'high') {
+      const j = jointsOf(move, id);
+      const toKnee = Math.sign(j.near.knee[0] - j.hip[0]);
+      if (!pads.every((p) => Math.sign(slopeOf(p)) === toKnee)) { add('ends', 'the knees at the low end', 'the knees at the high end, by the lever'); break; }
+    }
+  }
+  // the words say each pad that is off level, by the number on the bench ("Back to 45", "15°"), and say the seat whenever the back pad is up
+  const say = [move.bench, move.setup, ...(move.cards.setup?.frames ?? []).map((f) => f.say)].join(' ');
+  for (const deg of [bench.back, bench.seat]) if (deg && !new RegExp(`\\b(?:to ${Math.abs(deg)}\\b|${Math.abs(deg)}°)`, 'i').test(say)) add('words', 'not said', `${Math.abs(deg)}° in the set-up words`);
+  if (bench.back && !/\bseat\b/i.test(say)) add('words', 'nothing about the seat', 'where the seat goes');
   return out;
 }
 

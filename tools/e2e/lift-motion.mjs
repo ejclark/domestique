@@ -69,7 +69,7 @@ export const liftMotionScenario = {
     await p.go(`${base}strength.html?day=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     const wait = (ms) => p.evaluate(`new Promise((ok) => setTimeout(ok, ${ms}))`);
-    if (await p.evaluate(`document.getElementById('buddy-row').getAttribute('aria-pressed') === 'true' || /on/.test(document.getElementById('buddy-title').textContent)`)) await p.tap('#buddy-row'); // by taps: there is no microphone
+    if (await p.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await p.tap('#buddy-row'); // by taps: there is no microphone
     await p.tap('#start');
     for (let k = 0; k < 40 && !(await p.evaluate(screen('set'))); k += 1) {
       await wait(500);

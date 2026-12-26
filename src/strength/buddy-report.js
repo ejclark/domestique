@@ -5,7 +5,7 @@
  */
 import { reportText, tally } from './buddy-log.js';
 
-export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, what I said, and your sets. It stays on this phone until you tap. Your key is never in it.";
+export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it.";
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -32,7 +32,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   const about = make('p', { className: 'st-sub' });
   const said = make('p', { className: 'st-sub' });
   said.setAttribute('role', 'status');
-  const copy = make('button', { type: 'button', className: 'st-primary st-wide', textContent: 'Copy report' });
+  const copy = make('button', { type: 'button', className: 'st-ghost st-wide', textContent: 'Copy report' });
   const share = make('button', { type: 'button', className: 'st-ghost', textContent: 'Share', hidden: !globalThis.navigator?.share });
   const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: 'Delete report' });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
@@ -69,7 +69,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
   function draw() {
     host.hidden = !log.workouts.length;
-    said.textContent = log.saved ? '' : "This phone's storage is full, so copy it before you leave the page.";
+    said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
     wipe.textContent = 'Delete report';
     read.open = false;
     about.textContent = reportLine(log.workouts);

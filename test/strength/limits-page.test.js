@@ -4,7 +4,7 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, extra, storage } from './page-dom.js';
+import { readyWhenTaught, byId, extra, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 
 globalThis.fetch = async () => { throw new Error('offline'); };
@@ -33,11 +33,12 @@ const set = (left, { heavier = 0 } = {}) => {
 test('Start, "No", and it is on: one tap more than before', () => {
   $('start').click();
   advance(750);
-  assert.match(box().textContent, /^Anything hurting, not just tired\?NoYes$/);
+  assert.match(box().textContent, /^Anything hurting, not just tired\?NoBackupper, lowerShouldersneckChestribsArmselbow, wristCorestomach, sideLegship, knee, ankle$/);
   assert.equal($('done').hidden, true, 'one question at a time');
   advance(20000);
   assert.equal($('live').dataset.screen, 'ready', 'nothing starts by itself behind the question');
   tap('No');
+  readyWhenTaught(mock); // the bench is new to them: its lesson, then a tap (lesson/)
   advance(3000);
   assert.equal($('live').dataset.screen, 'set');
   assert.equal(box().hidden, true);
@@ -84,6 +85,7 @@ test('a weight typed before Start is kept at once when it is near, and asked abo
 
 test('an answer still fresh is not asked for again; hours later it is', () => {
   $('start').click();
+  readyWhenTaught(mock);
   advance(3000);
   assert.equal($('live').dataset.screen, 'set', 'straight on');
   $('finish').click(); $('finish').click();

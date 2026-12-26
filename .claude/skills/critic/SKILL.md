@@ -34,6 +34,10 @@ A false alarm is mostly our own rig (what the walk picks, taps or how its made-u
 7. Somebody waits for a draft? `node tools/critic/quick.mjs draft.html --role start|rest|end|set --needs <requirements>`: under a minute, worst three, no receipt.
 8. The TV tools ask `clip.mjs show`: it refuses what has no receipt. Changed the questions? Raise `VERSION` in `clips.mjs`, run `clip.mjs again`, count what now fails.
 
+## A new or changed screen
+Before you draw it: `docs/best-apps.md`, how the best apps handle that moment, with one question a gap for a cold reader.
+It stands beside the looks, not in them: a look changes only after it is scored.
+
 ## When the owner finds something
 `critic.mjs missed "<his find, reworded: this repo is public>" --kind words`, with `--caught` when the last receipt's
 findings already had it. `critic.mjs score` gives it by kind. Three missed of one kind: change ONE look in

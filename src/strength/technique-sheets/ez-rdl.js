@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'down' },
   checks: [
+    { at: [0, 1], measure: 'travel', min: -8, max: 8, aim: 0, guards: 'joint', part: 'lower back',
+      fault: 'the weight swings out in front or back between the legs', why: 'In measured deadlifts the bar moved 3 to 9 cm front to back, so it goes up and down along the legs. More than that and it has swung away from them.',
+      backing: 'motion', src: ['deadlift-bar-drift', 'ace-rdl'] },
     { at: [0, 1], measure: 'backBend', max: 10, aim: 0, guards: 'joint', part: 'lower back',
       fault: 'the back rounds to get lower', why: 'Hold one flat shape from hips to head. A bent back is how the low back gets its biggest bend, and every coaching source names it as the main fault. Nobody has proven how often it hurts people.',
       backing: 'coaching', src: ['ace-rdl', 'nasm-bar-rdl', 'kingma-lift-2006'] },

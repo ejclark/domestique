@@ -51,7 +51,7 @@ export const laptopScenario = {
       await p.tap('#done');
       await p.waitFor(`globalThis.before !== true && ${screen('rest')}`, 'the rest again, in the new page, with no question asked'); // "Leave site?" would stop it here
       must(await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`) === 1, 'the set just done is gone');
-      must((await p.evaluate(text('next'))).includes(lift), 'it came back to another lift');
+      must((await p.evaluate(text('next'))).toLowerCase().includes(lift.split(' ').at(-1).toLowerCase()), 'it came back to another lift'); // a rest has the short name
       await p.evaluate('globalThis.localReload = true'); // no "leave the workout?" on the way to the real one
       off(local);
 
