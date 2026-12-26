@@ -74,7 +74,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   leaning). No food numbers here.
 - **Short on time**: a 25-minute switch keeps the first two pairs (main
   lifts), names what it skipped, and fits the window.
-- **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`): a card a day with its lifts and how long,
+- **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`; every screen has its place in the address, ADR 0107 and `places.js`): a card a day with its lifts and how long,
   days off narrow, a missed day struck through with where it went, next week's first beside a week all done; the easy day and the bonus
   apart. A tap puts that workout behind Start and starts nothing. "I did Day A without the coach" marks a day done with no numbers.
 - **Plan settings** (`settings-ui.js`, `strength.html#settings`): the next workout stands on top and changes with every choice. A look at

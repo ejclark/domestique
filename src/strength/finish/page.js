@@ -3,7 +3,7 @@
  * shows, and the way on is the same button with or without an answer. By tap here, by voice through the coach (buddy.js), and
  * both write the same answer. The answers stay on this phone (body-log.js).
  */
-import { HARD, rateHard } from '../body-log.js';
+import { HARD, rateHard, readBody } from '../body-log.js';
 import { finishView, nextWorkout } from './view.js';
 import { climbSvg } from './scene.js';
 
@@ -85,7 +85,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
      * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>}|null} w the workout just ended; null: a made-up one, or nothing done
      */
     async show(w) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now() };
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: readBody(storage).hard.find((e) => e.at === w.at)?.n ?? null, since: Date.now() };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';

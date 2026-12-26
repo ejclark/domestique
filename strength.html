@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="strength-lesson.css">
+  <link rel="stylesheet" href="strength-places.css"><!-- the way back out of a workout, and its card on the first screen -->
   <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
@@ -143,7 +144,7 @@
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
-      <div class="st-bar"><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+      <div class="st-bar"><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>

@@ -58,6 +58,7 @@ import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
+import { liftPlacesScenario } from './lift-places.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -970,6 +971,7 @@ export const SCENARIOS = [
   liftMotionScenario,
   liftHandsScenario,
   liftReloadScenario,
+  liftPlacesScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
