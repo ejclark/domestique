@@ -121,8 +121,13 @@ function localSha(root) {
   }
 }
 
-/** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
-export function launch(chrome) {
+/**
+ * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
+ * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
+ */
+export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+
+function start(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -138,7 +143,7 @@ export function launch(chrome) {
   };
   return new Promise((resolve, reject) => {
     let err = '';
-    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
       err += d;
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
