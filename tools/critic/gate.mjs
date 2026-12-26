@@ -85,7 +85,7 @@ export const load = (root = ROOT) => ({
   rows: existsSync(join(root, 'metrics/critic.jsonl')) ? receipts(readFileSync(join(root, 'metrics/critic.jsonl'), 'utf8')) : [],
 });
 
-/** @param {string} [root] @returns {{page: string, why: string}[]} what may not ship */
+/** @param {string} [root] @returns {{page: string, why: string, unread?: boolean}[]} what may not ship; unread: only a reading is missing */
 export function check(root = ROOT) {
   const { screens, rows } = load(root);
   const out = [];
@@ -97,7 +97,7 @@ export function check(root = ROOT) {
     if (s.judged !== 'every push') continue;
     const now = fingerprint(root, page, s.also);
     const row = rows.filter((r) => r.page === page && r.fingerprint === now).at(-1);
-    if (!row) { out.push({ page, why: `no critic has looked at this version of ${page} (${now}). Run: ${RUN}${on(page)}` }); continue; }
+    if (!row) { out.push({ page, unread: true, why: `no critic has looked at this version of ${page} (${now}). Run: ${RUN}${on(page)}` }); continue; }
     for (const stop of openStops(row, rows)) out.push({ page, why: `the critics say a person would stop here, and nobody has answered: ${stop.moment ? `${stop.moment}: ` : ''}${stop.what} Fix it, or: ${RUN} answer ${stop.id} ${stop.n} "<why it may ship>"` });
     const html = readFileSync(join(root, page), 'utf8');
     const seen = new Set([...(row.sections ?? rows.find((r) => r.id === row.of)?.sections ?? []), ...Object.keys(s.unwalked ?? {})]);

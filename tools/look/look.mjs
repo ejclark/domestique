@@ -15,8 +15,8 @@ export function askProblem(ask) {
 /** @param {string} key */
 export const keyProblem = (key) => (/^[a-z0-9][a-z0-9-]{2,60}$/.test(key ?? '') ? null : 'a key is 3 to 61 small letters, digits and -');
 
-/** A name nobody else has: whose branch, which commit, when. @param {{branch: string, sha: string, now: number}} o */
-export const keyOf = ({ branch, sha, now }) => `${`${branch}`.replace(/^claude\//, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36).replace(/-$/, '')}-${sha.slice(0, 7)}-${Math.floor(now / 1000).toString(36)}`;
+/** A name nobody else has: whose branch, which commit, when, and a few random letters, since jobs ask side by side. @param {{branch?: string, sha: string, now: number, rand?: string}} o */
+export const keyOf = ({ branch, sha, now, rand = Math.random().toString(36).slice(2, 6).padEnd(4, '0') }) => `${`${branch || 'look'}`.replace(/^claude\//, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36).replace(/-$/, '')}-${sha.slice(0, 7)}-${Math.floor(now / 1000).toString(36)}${rand}`;
 
 /** May this file be kept? @param {string} path relative, with / */
 export const mayKeep = (path) => path.split('/').every((p, i, all) => (i === all.length - 1 ? KEPT.test(p) : /^[\w][\w .-]*$/.test(p)));

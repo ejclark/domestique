@@ -51,10 +51,11 @@ const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 /** Bring a look home. @returns {string|null} the folder, or null while it isn't there */
 function fetchLook(key, to) {
-  if (!run('git', ['ls-remote', 'origin', refOf(key)])) return null;
-  run('git', ['fetch', '-q', '--depth', '1', 'origin', refOf(key)]);
+  const sha = run('git', ['ls-remote', 'origin', refOf(key)]).split('\t')[0];
+  if (!sha) return null;
+  run('git', ['fetch', '-q', '--no-write-fetch-head', 'origin', refOf(key)]);
   mkdirSync(to, { recursive: true });
-  execFileSync('tar', ['-x', '-C', to], { input: execFileSync('git', ['archive', '--format=tar', 'FETCH_HEAD'], { maxBuffer: 256e6 }) });
+  execFileSync('tar', ['-x', '-C', to], { input: execFileSync('git', ['archive', '--format=tar', sha], { maxBuffer: 256e6 }) });
   return to;
 }
 
@@ -73,6 +74,7 @@ async function main(argv) {
     try { run('gh', ['api', `repos/${REPO}/commits/${sha}`, '--jq', '.sha']); } catch { throw new Error(`${sha.slice(0, 8)} isn't on GitHub yet. A held draft may go up unread: node tools/ci/push.mjs --draft`); }
     if (page && !mine.ref && run('git', ['status', '--porcelain'])) throw new Error('commit first: the walk is of the commit, and its receipt only fits that');
     key = keyOf({ branch: run('git', ['rev-parse', '--abbrev-ref', mine.ref ?? 'HEAD']), sha, now: Date.now() });
+    if (keyProblem(key)) throw new Error(`${key}: ${keyProblem(key)}`);
     run('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/browser.yml/dispatches`, '-f', `ref=${mine.from ?? 'main'}`, '-f', `inputs[ref]=${sha}`, '-f', `inputs[key]=${key}`, '-f', `inputs[ask]=${JSON.stringify(want.ask)}`]);
     console.log(`asked: ${key}\nlater: node tools/look/ask.mjs fetch ${key}`);
   }

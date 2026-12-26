@@ -132,6 +132,9 @@ export function unreadProblem(open) {
   return ready.length ? `pull request ${ready.map((p) => p.number).join(', ')} is ready, not a draft: only a held draft goes up unread.` : null;
 }
 
+/** Of what the critics' gate holds against a page: only that nobody has read this version, not a stop without an answer or a screen nobody judges. @param {{unread?: boolean}} r */
+export const unreadOnly = (r) => r.unread === true;
+
 /** This branch's open pull requests, or null. */
 function pullsOf(branch, root) {
   try {
@@ -198,17 +201,18 @@ function main({ dry, draft }) {
     console.error(`Refusing: merging origin/main failed (no conflict; nothing changed):\n${merge.error.split('\n').slice(0, 6).join('\n')}`);
     return 1;
   }
-  const unread = unjudged(root).map((r) => r.why); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
-  const no = draft && unread.length ? unreadProblem(pullsOf(branch, root)) : null;
+  const unread = unjudged(root); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
+  const waits = draft ? unread.filter(unreadOnly) : []; // the one point a held draft may leave open
+  const no = waits.length ? unreadProblem(pullsOf(branch, root)) : null;
   if (no) { console.error(`Refusing: ${no}`); return 1; }
-  const dirty = [...hygiene(root), ...(draft ? [] : unread)];
+  const dirty = [...hygiene(root), ...unread.filter((r) => !waits.includes(r)).map((r) => r.why)];
   if (dirty.length) {
     console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
     return 1;
   }
   const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
   try {
-    console.log(`clean checkout of ${head}: ${cleanTest(root, draft && unread.length > 0)}`);
+    console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
     console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
     return 1;
@@ -227,7 +231,7 @@ function main({ dry, draft }) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  if (draft && unread.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. Its check is red until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. Its check is red until the critics have read it. Next: node tools/look/ask.mjs critic`);
   else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }

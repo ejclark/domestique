@@ -11,7 +11,7 @@ import { look } from '../tools/look/run.mjs';
 import { keepLook, pick } from '../tools/look/keep.mjs';
 import { deviceOf, pictureName } from '../tools/look/shots.mjs';
 import { takeWalk } from '../tools/critic/critic.mjs';
-import { unreadProblem } from '../tools/ci/push.mjs';
+import { unreadOnly, unreadProblem } from '../tools/ci/push.mjs';
 
 const temp = () => mkdtempSync(join(tmpdir(), 'look-test-'));
 
@@ -22,6 +22,8 @@ test('only a tool of ours can be asked for', () => {
 
 test('a key says whose branch and which commit, and is safe as a name', () => {
   const key = keyOf({ branch: 'claude/Coach_no name', sha: 'c571c5928567', now: 1e12 });
+  assert.notEqual(key, keyOf({ branch: 'claude/Coach_no name', sha: 'c571c5928567', now: 1e12 }), 'two asks in the same second');
+  assert.match(keyOf({ branch: '', sha: 'c571c5928567', now: 1e12 }), /^look-c571c59-/, 'a commit on no branch');
   assert.match(key, /^coach-no-name-c571c59-[a-z0-9]+$/);
   assert.equal(keyProblem(key), null);
   assert.equal(keyProblem(keyOf({ branch: 'x'.repeat(90), sha: 'c571c5928567', now: 1e12 })), null);
@@ -101,6 +103,7 @@ test('a page nobody has read may go up only while nothing can release it', () =>
   assert.equal(unreadProblem([]), null, 'no pull request yet');
   assert.equal(unreadProblem([{ number: 5, draft: true }]), null);
   assert.match(unreadProblem([{ number: 5, draft: false }]), /5 is ready/);
+  assert.deepEqual([{ why: 'no critic has looked', unread: true }, { why: 'a stop nobody answered' }].map(unreadOnly), [true, false], 'only the reading waits');
   assert.match(unreadProblem(null), /didn't say/, 'not knowing is a no');
 });
 
@@ -108,6 +111,7 @@ test('the gate on GitHub is as it was: a check there holds the reading, and noth
   const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   assert.match(yml, /timeout 300 npm test/);
   assert.doesNotMatch(yml, /CRITIC_GATE|--draft/);
+  assert.match(yml, /\n {2}test:\n {4}if: always\(\) && github\.ref != 'refs\/heads\/main'\n/, 'never skipped on a branch: GitHub counts skipped as passed');
   assert.match(readFileSync(new URL('./critic.test.js', import.meta.url), 'utf8'), /atTheDoor/);
 });
 
