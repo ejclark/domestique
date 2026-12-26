@@ -156,11 +156,22 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     place(canvas, over, all);
     shot = { width: Math.round(w * all), height: Math.round(h), room };
     live.draw(want, { ...shot, by, mirrored });
+    breathe(host, live.at()?.breath, by);
     return true;
   } catch (e) {
     stop(e);
     return false;
   }
+}
+/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
+const FOLLOW = 0.35;
+let air = 1, told = '';
+/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
+function breathe(host, to, by) {
+  if (to == null) return;
+  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
+  const now = air.toFixed(2);
+  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
 }
 /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
 export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);

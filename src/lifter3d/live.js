@@ -82,7 +82,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
+    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }) };
     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
