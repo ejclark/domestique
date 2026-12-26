@@ -1,0 +1,9 @@
+pass  lifting from the laptop  21587 ms
+pass  new looks in a real lift, and the old ones back  25702 ms
+pass  a page that loads again in the middle of a lift goes on by itself  9036 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  54760 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  57567 ms
+pass  a whole lift, closed midway  66536 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":68476,"results":[{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":21587,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-26T23-56-27 1798329387965.json"}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":25702,"detail":{"file":"lift 2026-12-26T23-56-21 1798329381043.json"}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":9036,"detail":{"sets":1}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":54760,"detail":{"looked":37,"sizes":7,"most":12}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":57567,"detail":{"looked":41,"sizes":7,"most":12}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":66536,"detail":{"sets":22,"minutes":40}}]}
+(node:2433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
