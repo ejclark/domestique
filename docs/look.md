@@ -7,6 +7,7 @@ node tools/ci/push.mjs --draft                                      # the commit
 node tools/look/ask.mjs critic                                      # the critics' walk of the lifting page, then their prompts
 node tools/look/ask.mjs critic --page ride.html                     # the ride page
 node tools/look/ask.mjs e2e --device all --only "a whole lift"      # a rehearsal, or the whole browser run without --only
+node tools/look/ask.mjs e2e --only "lifts from the laptop" --shots "{out}"   # and the pictures it takes on the way
 node tools/look/ask.mjs states --size phone,laptop,tv --only progress    # lifting screens with a made-up lifter
 node tools/look/ask.mjs shots --at today.html --size phone,1512x860 # any page, any size
 node tools/look/ask.mjs run tools/x/y.mjs --out "{out}"             # any tool of ours; {out} is the folder that is kept

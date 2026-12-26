@@ -8,6 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
@@ -43,7 +44,7 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1072,6 +1073,10 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  if (opt('--shots')) {
+    process.env.SHOTS = opt('--shots');
+    mkdirSync(process.env.SHOTS, { recursive: true });
+  }
   const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
