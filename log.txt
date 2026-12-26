@@ -1,0 +1,23 @@
+(node:2613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41
+  const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+                                                                                                                                                                              ^
+
+Error: TypeError: Cannot read properties of undefined (reading '0')
+    at drawStop (http://127.0.0.1:46563/src/lifter3d/tour-marks.js:47:139)
+    at http://127.0.0.1:46563/src/lifter3d/live.js:86:42
+    at draws (http://127.0.0.1:46563/src/lifter3d/live.js:94:126)
+    at show (http://127.0.0.1:46563/src/lifter3d/live.js:86:5)
+    at Object.draw (http://127.0.0.1:46563/src/lifter3d/live.js:102:89)
+    at <anonymous>:1:2324
+    at Array.forEach (<anonymous>)
+    at <anonymous>:1:2269
+    at async <anonymous>:1:53
+    at Object.run (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41:175)
+    at async one (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:64:32)
+    at async Promise.all (index 0)
+    at async drawAll (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:69:9)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:81:23
+
+Node.js v22.24.0
