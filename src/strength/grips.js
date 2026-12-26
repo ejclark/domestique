@@ -16,6 +16,7 @@
  * tuck: the head rests on a pad, so the headband's ends are tucked in.
  * facing: a side-on lift drawn turned toward you (lean-lateral-raise.js).
  * one: palm in, but only one hand holds a weight: the close-up shows it beside the leg.
+ * half: the plates are wide and the handle has room for one hand, so half of each palm is under the plate and neither is on the handle.
  * bar: the hand is on a bar, not a dumbbell; band: on a band's handle.
  */
 const of = (grip, ids, more = {}) => Object.fromEntries(ids.map((id) => [id, { grip, ...more }]));
@@ -37,7 +38,7 @@ export const GRIPS = {
   ...of('in', ['close-press'], { press: 'feet' }),
   ...of('in', ['lean-lateral-raise'], { facing: true }),
   ...of('in', ['band-row', 'band-lateral-raise'], { band: true }),
-  ...of('cup', ['goblet-squat']),
+  ...of('cup', ['goblet-squat'], { half: true }),
   ...of('cup', ['triceps'], { tuck: true }),
   ...of('flat', ['push-up', 'glute-bridge', 'db-hip-thrust', 'reverse-crunch']),
   ...of('hold', ['leg-extension'], { tuck: true }),

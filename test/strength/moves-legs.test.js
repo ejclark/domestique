@@ -9,7 +9,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { cardsOf, cardOf, stepIndex, scene } from '../../src/strength/card.js';
+import { cardsOf, cardOf, cardSvg, stepIndex, scene } from '../../src/strength/card.js';
+import { gripOf } from '../../src/strength/grips.js';
+import { hand } from '../../src/strength/ink-hands.js';
+import { GEAR } from '../../src/strength/rig.js';
 import { FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { PLATE } from '../../src/strength/calf-plate.js';
 
@@ -412,4 +415,15 @@ test('round 6 legs: the easier first lifts get the full treatment; the harder on
     const text = [m.setup, m.depth, m.up, m.down ?? '', m.finish, ...Object.values(m.cards).flatMap((c) => [c.say ?? '', ...(c.frames ?? []).map((x) => x.say)])].join(' ');
     assert.doesNotMatch(text, /\d+(\.\d+)?\s?lb|practice|brace\b/i, `${id}: the start line owns the weight; no practice line, no slang`);
   }
+});
+
+test('goblet squat: no picture has a hand on the handle, moving or still, and the how-to sheet shows the grip from in front', { skip: !MOVES['goblet-squat'] }, () => {
+  const j = joints(MOVES['goblet-squat'].cards.start.pose);
+  const { near } = MOVES['goblet-squat'].hold(j, 'start');
+  const { at } = near.find((p) => p[GEAR])[GEAR];
+  const told = { ...gripOf('goblet-squat'), load: near };
+  const ys = hand(j, 'near', { ...told, tone: 'body' }).flatMap((p) => p.pts ?? []).filter(([x]) => Math.abs(x - at[0]) < 8).map(([, y]) => y);
+  assert.ok(Math.max(...ys) < at[1] - 1, 'the palm stays under the plate, above the middle of the handle');
+  assert.deepEqual(hand(j, 'far', { ...told, load: [], tone: 'far' }), [], 'and no fist behind it');
+  assert.match(cardSvg(MOVES['goblet-squat'], 'setup-2', { mode: 'still' }), /half under it/);
 });

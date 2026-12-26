@@ -261,7 +261,7 @@ export function cupInset(x, y) {
   P.push({ k: 'rect', x: cx - 19, y: y + 19, w: 38, h: 15, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
   // forearms coming up from below, half of each palm under the plate, a thumb up each side of it; nothing reaches the handle
   for (const s of [-1, 1]) P.push(cap([cx + s * 24, y + 64], [cx + s * 22, y + 42], 8, 'body'), cap([cx + s * 24, y + 38], [cx + s * 14, y + 38], 7, 'body'), cap([cx + s * 24, y + 38], [cx + s * 23, y + 27], 5, 'body')); // forearms end above the label
-  P.push({ k: 'text', at: [cx, y + 76], s: 'cup the top', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [cx, y + 76], s: 'half under it', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
 

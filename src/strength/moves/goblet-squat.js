@@ -33,7 +33,7 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Start, beside its inset
+  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Get in 2 and Start, beside its inset
   setup: 'Shake-test the dial first: plates must not move.',
   depth: 'thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
@@ -50,7 +50,7 @@ export default {
       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
-        { pose: start, say: 'Squat down, both hands under its top plate, stand tall', behind: () => ghostPose(floorPick) },
+        { pose: start, say: 'Squat down, both hands under its top plate, stand tall', behind: () => ghostPose(floorPick), extra: () => cupInset(4, 34) }, // the grip from in front: the how-to sheet shows a step's inset, never the start's
       ],
     },
     start: {
