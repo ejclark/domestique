@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/calf-raise.png",
+  "/tools/lifter3d/swing.html?lift=calf-raise&words=0&even&quality=laptop",
+  "import('/tools/lifter3d/still-page.js').then((m)=>{m.ready();return plain(lift.when.far,[0.04,0.04,0.05,0.05])})",
+  "0",
+  "1",
+  "30",
+  "1300",
+  "1300"
+ ],
+ "code": 0,
+ "seconds": 22
+}
