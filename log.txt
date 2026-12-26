@@ -1,0 +1,9 @@
+pass  last week’s phone, then the whole week by buttons  115223 ms  {"Bench and rows":"12 sets, 12 min","Thighs and calves":"10 sets, 10 min","Bonus":"9 sets, 7 min","Incline and curls":"14 sets, 13 min","Hips and core":"11 sets, 12 min"}
+pass  the whole week, phone on its side  106018 ms  {"Bench and rows":"12 sets, 12 min","Thighs and calves":"10 sets, 10 min","Bonus":"9 sets, 7 min","Incline and curls":"14 sets, 13 min","Hips and core":"11 sets, 12 min"}
+pass  a day by voice  81732 ms  {"sets":12,"minutes":22,"planned":28}
+pass  the other squat, by voice and back by tap  79699 ms  {"sets":10,"minutes":20,"goblet":30}
+pass  two lifts swapped, the page closes, both back again  65087 ms  {"sets":12,"lifts":"db-bench cs-row row close-press hammer-curl lateral-raise"}
+pass  they drift off, the phone sleeps, the page closes  57779 ms  {"sets":12,"minutes":22}
+pass  Monday is missed, then they stop early  17710 ms  {"kept":3}
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
