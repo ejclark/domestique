@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/t.png",
+  "/tools/lifter3d/swing.html?lift=curl&even&bells=fixed&lb=8&words=0&before=3",
+  "(async()=>{const S=await import('/src/lifter3d/swing.js'),G=await import('/src/lifter3d/stage.js');const c=document.querySelector('canvas'),W=1920,H=1080,p=lift.keep(); const fitted=(v)=>S.seatOf(G.fit(S.camera({at:[0,.8,0],tall:2,...v}),p,W/H,[.04,.04,.05,.04])); const seat=(v,near,side,high)=>{const s=fitted(v);return{...s,round:v.round,tall:s.tall/near,slide:-side,at:[s.at[0],s.at[1]-high,s.at[2]]}}; const k=[];for(const [v,n,s,h,t] of [[{round:-40,up:1},1.5,.42,-.22,1],[{round:65,up:3},1.5,.42,-.22,1],[{round:40,up:3},1.5,.42,-.22,1],[{round:65,up:3},1.5,.42,-.22,0],[{round:65,up:3},1.5,.42,-.22,.6],[{round:40,up:3},1.5,.42,-.22,.6]]){const sec=lift.when.far*t;stage.draw(lift.solved(sec),S.camera(seat(v,n,s,h)),{load:lift.load(sec),light:1,held:lift.held});const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(stage.renderer.domElement,0,0,W,H);k.push(q)} c.width=W*3/2;c.height=H;const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%3)*W/2,(i/3|0)*H/2,W/2,H/2));return true})() ",
+  "0",
+  "0",
+  "1",
+  "1920",
+  "1080"
+ ],
+ "code": 0,
+ "seconds": 14
+}
