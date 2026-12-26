@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/lifter3d/frame-look.mjs",
+  "{out}",
+  "1512x860",
+  "bodyweight-squat,db-bench,row,curl"
+ ],
+ "code": 0,
+ "seconds": 295
+}
