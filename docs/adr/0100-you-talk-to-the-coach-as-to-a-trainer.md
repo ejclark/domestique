@@ -34,7 +34,7 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **The end of the workout is always asked**, and only a yes after that question was heard counts. Paused and alone, the one word "finish" does it, as the screen says.
 - **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
   talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.
-  The settings page says "what sounds meant for the coach".
+  The settings page says so: "what sounds meant for the coach, at times a line of a call or a film".
 - **The phone** still takes every line as his. It gains the same plain words, whole lines only; a remark with one inside it goes to Claude as before.
 
 ## Measured (Dec 26)
