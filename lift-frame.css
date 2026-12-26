@@ -91,6 +91,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { grid-area: 4 / 2 / 5 / -1; margin: 6px 0 0; color: var(--ok); font: 700 24px/1.3 var(--font-text); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-items: start; margin: 26px 0 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 24px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }

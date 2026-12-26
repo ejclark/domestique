@@ -31,7 +31,7 @@ export const liftFrameScenario = {
       for (let i = 0; i < 500 && !end; i += 1) {
         const v = await p.evaluate(PLACES);
         if (v.screen === 'end') { end = v; break; }
-        must(!v.still, `${width}: it stopped by itself in ${v.lift}, ${v.screen} ${v.count}: ${v.still}`);
+        if (v.still) must(false, `${width}: it stopped by itself in ${v.lift}, ${v.screen} ${v.count}: ${v.still}. ${await p.evaluate('JSON.stringify([rehearsal.says.slice(-14), rehearsal.heard.slice(-14)])')}`);
         if (v.screen === 'set') {
           first ??= v; sets += 1;
           for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME && Math.abs(v[k].y - first[k].y) <= SAME * 2, `${width}: the ${k} moved in ${v.lift} (${v.count}): ${JSON.stringify(v[k])}, first ${JSON.stringify(first[k])}`);

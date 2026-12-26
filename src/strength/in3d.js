@@ -80,8 +80,8 @@ export function roomIn(w, h, beside = [0, 0], above = [0, 0]) {
   const side = wide ? Math.min(0.2, 230 / w) : 0.03;
   return { over, all: 1 + 2 * over, up: 0, tall: 1, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
 }
-/** Where the frame puts him at the page's edge, his own side of the picture hardly fades: a head bent over a bench would go with it. [left, right] shares of the picture, as it is before it is turned round. */
-const FRAMED = [[10, 24], [1, 5]];
+/** Where the frame puts him at the page's edge, his own side of the picture fades late: a head bent over a bench would go with it. [left, right] shares of the picture, as it is before it is turned round. */
+const FRAMED = [[10, 24], [6, 11]]; // the picture ends OVER past the page, and the page cuts it there: it is gone by then
 /** The picture's edges: its room fades out into the page's own dark. On an upright phone he fills it from side to side, so there it fades only in the room that is left free: a knee or the end of the bench must not go with it. */
 export const fade = (wide, sides = null) => ['to right', 'to bottom'].map((way, i) => { const [[a, b], [c, d]] = i ? [[0, 8], [0, 8]] : sides ?? (wide ? [[10, 24], [10, 24]] : [[0, 3], [0, 3]]); return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - d}%, transparent ${100 - c}%)`; }).join(', ');
 /** Put the canvas in its place, again only when that place changes. */
