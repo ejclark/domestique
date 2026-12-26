@@ -2498,7 +2498,7 @@ index 6d68acb3..c10c2311 100644
  #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
  .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }
 diff --git a/strength-wide.css b/strength-wide.css
-index 074e079e..2a41d4a0 100644
+index 074e079e..279152cb 100644
 --- a/strength-wide.css
 +++ b/strength-wide.css
 @@ -101,6 +101,21 @@
@@ -2529,12 +2529,12 @@ index 074e079e..2a41d4a0 100644
    .st-steps-3 li { font-size: 19px; }
 +  /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
 +  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
-+  #live[data-screen="rest"] > .st-foot[data-aside="true"]:not([hidden]) { display: block; }
++  #live[data-screen="rest"] .st-foot[data-aside="true"]:not([hidden]) { display: block; }
    #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
    #live[data-screen="rest"] > .st-label { margin-top: 0; }
    #live[data-screen="rest"] .st-next { margin-top: 4px; }
 diff --git a/strength.css b/strength.css
-index c74c1f7d..81130d3a 100644
+index c74c1f7d..03e850f6 100644
 --- a/strength.css
 +++ b/strength.css
 @@ -83,11 +83,18 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
@@ -2550,7 +2550,7 @@ index c74c1f7d..81130d3a 100644
 +/* All of them at once, numbered, for the whole rest: Eric's "three basic steps" (Dec 25), lost twice when two versions were joined, so lift-came-back.test.js holds them. They share the foot
 +   line's place: one thing to read there, and the lifter's floor stays where a set has it. The one the figure is showing is lit */
 +.st-lift #live > .st-steps-3[data-list="true"] { grid-area: foot; counter-reset: step; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 0; white-space: nowrap; animation: st-arrive-rest 0.4s ease-out; }
-+#live > .st-foot[data-aside="true"] { display: none; }
++#live .st-foot[data-aside="true"] { display: none; }
 +.st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
 +.st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
 +.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
@@ -2572,7 +2572,7 @@ index c74c1f7d..81130d3a 100644
    #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
 +  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; padding-bottom: 3px; } /* the letters' own box reaches 2 px under the last line, and the page ends there */
 +  .st-lift #live > .st-steps-3[data-list="true"][data-wait="true"] { display: none; }
-+  #live:not(:has(> .st-steps-3[data-list="true"])) > .st-foot[data-aside="true"]:not([hidden]) { display: grid; } /* a lesson's one line */
++  #live:not(:has(> .st-steps-3[data-list="true"])) .st-foot[data-aside="true"]:not([hidden]) { display: grid; } /* a lesson's one line */
 +  .st-lift .st-steps-3[data-list="true"] li { height: 17px; font-size: 15.5px; line-height: 17px; }
 +  .st-lift .st-steps-3[data-list="true"] li::before { line-height: 0; } /* three lines in the 54 px there are: the number's own font made each a little taller */
  }
@@ -2602,10 +2602,10 @@ index c74c1f7d..81130d3a 100644
  .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
 diff --git a/test/acceptance/lift-came-back.test.js b/test/acceptance/lift-came-back.test.js
 new file mode 100644
-index 00000000..03e83e47
+index 00000000..e7d7875c
 --- /dev/null
 +++ b/test/acceptance/lift-came-back.test.js
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,82 @@
 +/**
 + * What went missing when the lifting screens were joined (Dec 25) and nobody said so: brought back, and held here so that the next join can't drop it
 + * without a red test. The three short steps before a lift went twice in one day; a comment beside them did not save them.
@@ -2659,7 +2659,8 @@ index 00000000..03e83e47
 +  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
 +  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
 +  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
-+  assert.match(css('strength'), /#live > \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
++  assert.match(css('strength'), /#live \.st-foot\[data-aside="true"\] \{ display: none; \}/, 'stronger than the phone\'s own rule for that line, or both stand on one place');
++  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /id="rest"[\s\S]*id="foot"/, 'the line stands inside the rest, not right under #live');
 +  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
 +  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
 +  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
@@ -2711,7 +2712,7 @@ index ff4cc940..d18d25fc 100644
    assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
  });
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
-index dfdaa9a5..11fb7ee4 100644
+index dfdaa9a5..b916f5ea 100644
 --- a/tools/e2e/lift-screens.mjs
 +++ b/tools/e2e/lift-screens.mjs
 @@ -5,9 +5,9 @@
@@ -2735,14 +2736,17 @@ index dfdaa9a5..11fb7ee4 100644
    /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
    const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
    const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
-@@ -35,11 +35,14 @@ export const LOOK = `(() => {
+@@ -35,11 +35,17 @@ export const LOOK = `(() => {
    const across = boxes.filter(([, , e]) => !e.closest('#demo-fig')).map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
    /** Something else lies over it: a word nobody can read. */
    const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
-+  /** Two lines of words in one place: neither can be read. Letters may touch where a line's own air overlaps. */
++  /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
 +  const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
-+  const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.min(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
++  const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
    const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
++  /** The step at the foot and on the list at once: the same words twice. */
++  const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
++  for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
    const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
    /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
    const lesson = Boolean(document.querySelector('#steps').dataset.tone);
@@ -2751,7 +2755,7 @@ index dfdaa9a5..11fb7ee4 100644
    const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
    /** Letters over the figure. Its box is a square; the ink in it is what counts. */
    const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
-@@ -48,7 +51,7 @@ export const LOOK = `(() => {
+@@ -48,7 +54,7 @@ export const LOOK = `(() => {
    const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
    /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
    const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
@@ -2760,7 +2764,7 @@ index dfdaa9a5..11fb7ee4 100644
  })()`;
  
  const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
-@@ -65,6 +68,7 @@ export const faults = (v) => [
+@@ -65,6 +71,7 @@ export const faults = (v) => [
    ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
    ...(v.onto.length ? [`over the lifter: ${v.onto.join(', ')}`] : []),
    ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
