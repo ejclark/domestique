@@ -1,0 +1,18 @@
+plain: 34.1 min (lift 12.4, rest 15.2, questions 0.9, setUp 0.0, countIn 3.5, putDown 1.5, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 1
+sleeper: 44.9 min (lift 20.3, rest 15.4, questions 0.9, setUp 2.6, countIn 3.5, putDown 1.6, end 0.6), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. down 1, deaf 1, gap 1
+silent: 41.7 min (lift 12.2, rest 15.8, questions 2.0, setUp 0.0, countIn 3.2, putDown 7.5, end 0.9), 14 sets, 14 kept, 17 walks to the laptop, ended at the summary. hand 17, deaf 30
+
+DOWN   sleeper    22:08  Dumbbell bench press: the last rep is up, and nothing says how to get the weights down
+HAND   silent      0:40  it does not hear me: I walked over and pressed No
+HAND   silent      1:10  I walked over and pressed Not sure, start light
+HAND   silent      1:57  it did not take “coach, ready” three times: I walked over and pressed I'm ready
+HAND   silent      3:31  it did not take “coach, done” three times: I walked over and pressed Set done (14 times)
+DEAF   plain       0:18  said again: “no”
+DEAF   sleeper     0:18  said again: “no”
+DEAF   silent      1:39  said again: “coach, ready” (2 times)
+DEAF   silent      3:13  said again: “coach, done” (28 times)
+GAP    sleeper    11:51  said again: “coach, done”
+
+50 s
+(node:2438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,329 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 34.1,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 912,
+   "questions": 53,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 90,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   }
+  ]
+ },
+ {
+  "name": "sleeper",
+  "who": "the laptop sleeps in a rest, again in a set, and the page is opened again near the end",
+  "minutes": 44.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 1219,
+   "rest": 923,
+   "questions": 53,
+   "setUp": 155,
+   "countIn": 210,
+   "putDown": 99,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "down",
+    "s": 1328,
+    "what": "Dumbbell bench press: the last rep is up, and nothing says how to get the weights down"
+   },
+   {
+    "kind": "deaf",
+    "s": 18.5,
+    "what": "said again: “no”"
+   },
+   {
+    "kind": "gap",
+    "s": 711.3,
+    "what": "said again: “coach, done”"
+   }
+  ]
+ },
+ {
+  "name": "silent",
+  "who": "the microphone is on and hears nothing",
+  "minutes": 41.7,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 17,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 733,
+   "rest": 946,
+   "questions": 118,
+   "setUp": 2,
+   "countIn": 193,
+   "putDown": 451,
+   "end": 54
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "hand",
+    "s": 40.3,
+    "what": "it does not hear me: I walked over and pressed No"
+   },
+   {
+    "kind": "hand",
+    "s": 70.3,
+    "what": "I walked over and pressed Not sure, start light"
+   },
+   {
+    "kind": "hand",
+    "s": 117.3,
+    "what": "it did not take “coach, ready” three times: I walked over and pressed I'm ready"
+   },
+   {
+    "kind": "hand",
+    "s": 211.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 341.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 470.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 648.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 796.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 958.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1121.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1354.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1576.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1754.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1916.8,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2079.3,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2267,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2441.5,
+    "what": "it did not take “coach, done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "deaf",
+    "s": 99.3,
+    "what": "said again: “coach, ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 108.3,
+    "what": "said again: “coach, ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 193.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 202.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 323.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 332.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 452.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 461.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 630.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 639.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 778.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 787.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 940.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 949.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1103.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1112.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1336.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1345.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1558.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1567.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1736.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1745.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1898.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1907.8,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2061.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2070.3,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2249,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2258,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2423.5,
+    "what": "said again: “coach, done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2432.5,
+    "what": "said again: “coach, done”"
+   }
+  ]
+ }
+]
