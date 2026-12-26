@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/off0.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&even&bells=dial&lb=20&words=0&before=3",
+  "(()=>{const d=stage.draw;stage.draw=(s,c,o)=>d(s,c,{...o,held:false});const c=document.querySelector('canvas'),k=[];for(let i=0;i<0+24;i++){plain(i/72*lift.rep,[0.41,0.25,0.1,0.1]);const q=document.createElement('canvas');q.width=800;q.height=1000;q.getContext('2d').drawImage(c,-700,-40);k.push(q)}c.width=4800;c.height=4000;const g=c.getContext('2d');k.forEach((q,i)=>g.drawImage(q,(i%6)*800,(i/6|0)*1000));return true})()",
+  "0",
+  "0",
+  "1",
+  "1920",
+  "1080"
+ ],
+ "code": 0,
+ "seconds": 32
+}
