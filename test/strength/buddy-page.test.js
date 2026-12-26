@@ -9,6 +9,7 @@ import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
 import { readBody } from '../../src/strength/body-log.js';
+import { stepsOf } from '../../src/strength/teach.js';
 
 const said = [];
 let current = null;
@@ -169,4 +170,17 @@ test('a set done early, and End workout pressed before "did you get them all?" i
   await advance(30000);
   assert.equal($('summary').hidden, false);
   assert.match(said.slice(from).join(' '), /I'll (keep|put) \d+ reps for that set\./, said.slice(from - 3).join(' | '));
+});
+
+test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {
+  $('again').click();
+  startWell(mock);
+  await advance(19000);
+  await advance(80000); // its lesson has played long ago
+  const lit = () => $('steps').children.filter((li) => li.dataset.on === 'true').map((li) => li.textContent);
+  const seen = [];
+  for (let n = 0; n < 30; n += 1) { await advance(1000); assert.equal(lit().length, 1, 'one line at a time, never none'); if (seen.at(-1) !== lit()[0]) seen.push(lit()[0]); }
+  assert.equal(text('done'), "I'm ready");
+  for (const say of stepsOf('split-squat')) assert.ok(seen.includes(say), `${say}: ${seen}`);
+  $('finish').click(); $('finish').click();
 });
