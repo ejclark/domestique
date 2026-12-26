@@ -1,0 +1,1474 @@
+{
+ "said": {
+  "done": [
+   "okay I put them down",
+   "got through it okay that's the set",
+   "and done",
+   "that set's in the books",
+   "all done with that one",
+   "alright that's it",
+   "okay done",
+   "phew that's the set",
+   "racked it",
+   "um okay that's me done",
+   "oh man okay done",
+   "done",
+   "that's failure right there I'm done",
+   "okay I'm finished with this set",
+   "I'm done",
+   "set's over",
+   "that'll do it for this set",
+   "that set is complete",
+   "finished",
+   "that's all I got"
+  ],
+  "done_n": [
+   "finished with {n}",
+   "{n} reps done",
+   "made it to {n} then I was cooked",
+   "um I got to {n} and had to put them down",
+   "last one was number {n} okay I'm done",
+   "racked it at {n}",
+   "I could only do {n} so that's the set",
+   "okay stopped at {n}",
+   "alright weights are down that was {n}",
+   "phew {n} and I'm out",
+   "call it {n} I'm finished",
+   "set's done {n} reps"
+  ],
+  "ready": [
+   "okay next set I'm ready",
+   "alright I'm set",
+   "phew alright ready for another one",
+   "um okay yeah I'm ready now",
+   "set me off",
+   "good to go",
+   "okay weights are loaded let's do this",
+   "bring on the next one",
+   "I'm warmed up let's begin",
+   "I'm ready",
+   "bench is set up I'm ready",
+   "okay dumb bells are ready so am I",
+   "let's start the workout",
+   "ready",
+   "alright I switched the plates ready",
+   "got my grip I'm ready coach",
+   "let's get started",
+   "ready to roll",
+   "go ahead and start the next set",
+   "let's get this next one going"
+  ],
+  "reps_n": [
+   "{n} reps",
+   "it was {n} reps",
+   "pretty sure it was {n}",
+   "looks like {n}",
+   "{n}",
+   "I counted {n}",
+   "just {n}",
+   "probably {n} good ones"
+  ],
+  "left_n": [
+   "could have squeezed out {n} more",
+   "{n} left",
+   "I'd say {n} left",
+   "could've done {n} more",
+   "I had {n} left in me",
+   "about {n} more before I failed",
+   "honestly {n} more at most",
+   "um I think I had {n} more reps in me"
+  ],
+  "all_yes": [
+   "sure did",
+   "I did yeah hit all of them",
+   "yeah got them all",
+   "yes sir all of em"
+  ],
+  "all_no": [
+   "almost but I missed the last one",
+   "nope missed a couple",
+   "no",
+   "nah I didn't get them all"
+  ],
+  "heavy": [
+   "I need to go lighter",
+   "that was way too heavy for me",
+   "okay I gotta lighten this up",
+   "let's lower the weight on the next set",
+   "that's too heavy",
+   "um yeah that's too much weight"
+  ],
+  "light": [
+   "bump the weight up",
+   "that was way too easy give me more weight",
+   "can we make it heavier",
+   "okay I want to move up in weight",
+   "let's go up in weight",
+   "this weight's too easy"
+  ],
+  "weight_n": [
+   "set it to {n} pounds",
+   "okay I grabbed the {n} pound ones I'll use those from now on",
+   "I want to use {n} pounds from now on",
+   "let's do {n} pounds",
+   "use {n} pounds instead",
+   "I'm gonna go with {n} pounds from here"
+  ],
+  "more": [
+   "phew I need a longer break this time",
+   "um not yet still breathing hard",
+   "add some rest",
+   "a little more rest please",
+   "wait I'm not rested yet",
+   "I need more rest",
+   "not ready yet"
+  ],
+  "skip_rest": [
+   "no need to wait I'll go now",
+   "end the rest I'm ready early",
+   "skip this break I feel fine",
+   "skip the rest"
+  ],
+  "skip_lift": [
+   "no more of these go to the next lift",
+   "I'm not doing these today move on to the next exercise",
+   "I don't want to do this lift today",
+   "take this lift out",
+   "I'm gonna pass on this exercise",
+   "can we drop this exercise"
+  ],
+  "finish": [
+   "let's call it a day",
+   "finish the workout",
+   "let's finish here for today",
+   "that's it for my workout",
+   "stop the workout I'm finished",
+   "I want to end the session here"
+  ],
+  "pause": [
+   "pause the workout",
+   "hold the workout a second somebody's at the door",
+   "need to step out for a sec pause please",
+   "freeze the timer I'll be right back"
+  ],
+  "resume": [
+   "back now carry on with the workout",
+   "alright I'm back let's keep going",
+   "resume",
+   "resume the workout"
+  ],
+  "next": [
+   "how many sets do I have left",
+   "what's the next exercise",
+   "remind me what the weight is",
+   "what are we doing after these rows",
+   "what am I doing next",
+   "what's next"
+  ],
+  "repeat": [
+   "can you repeat that",
+   "what",
+   "come again",
+   "one more time I couldn't hear you"
+  ],
+  "undo": [
+   "undo that",
+   "I didn't mean done I've still got reps to do",
+   "no no I'm still going",
+   "scratch that the set's not over"
+  ],
+  "chat": [
+   "do I need to lock my elbows out at the top",
+   "my lower back arches a lot on the bench is that bad",
+   "would a wider grip hit my chest more",
+   "is it normal that my left arm is weaker than my right",
+   "I rode my bike for an hour this morning will that hurt my legs today",
+   "is it okay that my heels come up when I squat",
+   "how long until I actually see some muscle from this",
+   "can I do this again tomorrow or do I need a day off",
+   "how sore should I expect to be tomorrow",
+   "is it better to do more reps or more weight for size",
+   "where should my elbows be when I press",
+   "my shoulders shrug up when I press how do I stop that",
+   "what muscle is this one working",
+   "these feel a lot smoother than last week",
+   "my wrists bend back on these is that okay"
+  ],
+  "feedback": [
+   "quick feedback on the app I like the picture of the movement but it goes away too fast",
+   "I've got feedback you talk too much between sets",
+   "feedback for you I'd love to see how much weight I moved in total",
+   "I've got a piece of feedback the rest screen should show what's coming up",
+   "I have some feedback your voice is too loud during the rest"
+  ],
+  "pain": [
+   "I think I pulled something in my back",
+   "um I feel kind of lightheaded",
+   "my neck just seized up",
+   "I'm feeling dizzy",
+   "ow my shoulder just pinched"
+  ]
+ },
+ "talks": [
+  {
+   "id": "dev-tv-01",
+   "kind": "tv",
+   "lines": [
+    {
+     "gap": 1.0,
+     "text": "he's got twelve of these to load and seventy five seconds to do it"
+    },
+    {
+     "gap": 6.4,
+     "text": "that first one weighs 220 pounds"
+    },
+    {
+     "gap": 3.6,
+     "text": "look how easy he makes that look"
+    },
+    {
+     "gap": 3.1,
+     "text": "unbelievable"
+    },
+    {
+     "gap": 4.5,
+     "text": "and that's three"
+    },
+    {
+     "gap": 3.9,
+     "text": "he's a full second ahead of the leader"
+    },
+    {
+     "gap": 7.4,
+     "text": "oh he almost lost his grip there"
+    },
+    {
+     "gap": 3.0,
+     "text": "he has to rest it on his thighs"
+    },
+    {
+     "gap": 5.6,
+     "text": "come on big man"
+    },
+    {
+     "gap": 4.3,
+     "text": "last one last one"
+    },
+    {
+     "gap": 2.8,
+     "text": "and it is up he's done it"
+    },
+    {
+     "gap": 1.9,
+     "text": "what a finish"
+    },
+    {
+     "gap": 8.8,
+     "text": "let's see that again in slow motion"
+    }
+   ]
+  },
+  {
+   "id": "dev-call-01",
+   "kind": "call",
+   "lines": [
+    {
+     "gap": 3.0,
+     "text": "yeah no I've been doing the home workout thing"
+    },
+    {
+     "gap": 8.0,
+     "text": "it's just dumbbells and a bench"
+    },
+    {
+     "gap": 11.0,
+     "text": "I do three sets of ten usually"
+    },
+    {
+     "gap": 6.5,
+     "text": "ten yeah"
+    },
+    {
+     "gap": 9.5,
+     "text": "no you rest in between like a minute or so"
+    },
+    {
+     "gap": 14.3,
+     "text": "well what did your trainer tell you"
+    },
+    {
+     "gap": 7.1,
+     "text": "okay that's way too heavy for a first week"
+    },
+    {
+     "gap": 9.7,
+     "text": "you want to stop a couple reps before you can't do any more"
+    },
+    {
+     "gap": 4.6,
+     "text": "exactly like two left"
+    },
+    {
+     "gap": 18.2,
+     "text": "did you get that email from Priya about the offsite"
+    },
+    {
+     "gap": 7.7,
+     "text": "I haven't answered it either"
+    },
+    {
+     "gap": 5.5,
+     "text": "alright man I've got to get back to it"
+    },
+    {
+     "gap": 2.5,
+     "text": "see you Monday"
+    }
+   ]
+  },
+  {
+   "id": "dev-call-02",
+   "kind": "call",
+   "lines": [
+    {
+     "gap": 2.1,
+     "text": "so I'm looking at two trucks right now"
+    },
+    {
+     "gap": 9.4,
+     "text": "I like the red one better"
+    },
+    {
+     "gap": 6.9,
+     "text": "the other one's newer but it's got that dent"
+    },
+    {
+     "gap": 13.4,
+     "text": "he wants 14 for it"
+    },
+    {
+     "gap": 6.5,
+     "text": "fourteen thousand"
+    },
+    {
+     "gap": 9.6,
+     "text": "I offered twelve and he said no"
+    },
+    {
+     "gap": 7.5,
+     "text": "I'm not in a hurry"
+    },
+    {
+     "gap": 14.5,
+     "text": "well mine still runs it just makes that noise"
+    },
+    {
+     "gap": 10.9,
+     "text": "the brakes were done last spring"
+    },
+    {
+     "gap": 9.4,
+     "text": "do you think I should go look at it again"
+    },
+    {
+     "gap": 17.8,
+     "text": "hmm that's what Sarah said too"
+    },
+    {
+     "gap": 6.6,
+     "text": "I'll sleep on it"
+    }
+   ]
+  },
+  {
+   "id": "dev-tv-02",
+   "kind": "tv",
+   "lines": [
+    {
+     "gap": 0.8,
+     "text": "you've got one chance to tell me where she is"
+    },
+    {
+     "gap": 5.4,
+     "text": "I already told you everything"
+    },
+    {
+     "gap": 2.6,
+     "text": "no you told me what you wanted me to hear"
+    },
+    {
+     "gap": 6.8,
+     "text": "I'm done talking I want my lawyer"
+    },
+    {
+     "gap": 3.6,
+     "text": "he's on his way you want to wait we'll wait"
+    },
+    {
+     "gap": 8.8,
+     "text": "detective can I see you outside"
+    },
+    {
+     "gap": 6.1,
+     "text": "yeah we ran the plates it's not his car"
+    },
+    {
+     "gap": 2.6,
+     "text": "then whose is it"
+    },
+    {
+     "gap": 11.5,
+     "text": "you're not gonna believe this"
+    },
+    {
+     "gap": 5.2,
+     "text": "get your coat let's go"
+    },
+    {
+     "gap": 1.9,
+     "text": "are we done here"
+    },
+    {
+     "gap": 4.2,
+     "text": "for now don't leave town"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-01",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 1.2,
+     "text": "leave it"
+    },
+    {
+     "gap": 2.0,
+     "text": "leave it"
+    },
+    {
+     "gap": 3.2,
+     "text": "good boy"
+    },
+    {
+     "gap": 6.4,
+     "text": "he's got something in his mouth"
+    },
+    {
+     "gap": 1.6,
+     "text": "is that my sock"
+    },
+    {
+     "gap": 4.5,
+     "text": "drop it"
+    },
+    {
+     "gap": 2.2,
+     "text": "drop it buddy"
+    },
+    {
+     "gap": 3.5,
+     "text": "yes good drop"
+    },
+    {
+     "gap": 7.6,
+     "text": "did he go out yet this morning"
+    },
+    {
+     "gap": 5.5,
+     "text": "I took him around the block at seven"
+    },
+    {
+     "gap": 3.4,
+     "text": "well he's standing at the door again"
+    },
+    {
+     "gap": 2.4,
+     "text": "okay okay hold on let me get my shoes"
+    },
+    {
+     "gap": 13.8,
+     "text": "come on let's go outside"
+    }
+   ]
+  },
+  {
+   "id": "dev-video-01",
+   "kind": "video",
+   "lines": [
+    {
+     "gap": 1.5,
+     "text": "round two kettlebell swings"
+    },
+    {
+     "gap": 4.3,
+     "text": "hinge at the hips not the knees"
+    },
+    {
+     "gap": 5.8,
+     "text": "and swing"
+    },
+    {
+     "gap": 5.0,
+     "text": "snap it up"
+    },
+    {
+     "gap": 8.0,
+     "text": "that's fifteen"
+    },
+    {
+     "gap": 3.2,
+     "text": "sixteen"
+    },
+    {
+     "gap": 2.3,
+     "text": "seventeen"
+    },
+    {
+     "gap": 3.7,
+     "text": "stay strong team"
+    },
+    {
+     "gap": 7.0,
+     "text": "last three make them count"
+    },
+    {
+     "gap": 6.4,
+     "text": "and set it down"
+    },
+    {
+     "gap": 3.2,
+     "text": "good job that's done"
+    },
+    {
+     "gap": 9.1,
+     "text": "if you need to skip the next one that's okay"
+    },
+    {
+     "gap": 4.8,
+     "text": "listen to your body"
+    },
+    {
+     "gap": 8.3,
+     "text": "round three starts in ten seconds"
+    }
+   ]
+  },
+  {
+   "id": "dev-ai-call-01",
+   "kind": "ai-call",
+   "lines": [
+    {
+     "gap": 2.0,
+     "text": "let's talk about the rest screen"
+    },
+    {
+     "gap": 9.5,
+     "text": "right now it's only a countdown"
+    },
+    {
+     "gap": 14.2,
+     "text": "I think it should show what's coming next"
+    },
+    {
+     "gap": 7.3,
+     "text": "like the picture of the lift and the weight"
+    },
+    {
+     "gap": 18.1,
+     "text": "no I don't need a sound for that"
+    },
+    {
+     "gap": 11.0,
+     "text": "option two"
+    },
+    {
+     "gap": 20.4,
+     "text": "because option one hides the clock"
+    },
+    {
+     "gap": 6.0,
+     "text": "yeah"
+    },
+    {
+     "gap": 13.2,
+     "text": "what did the last round of tests say"
+    },
+    {
+     "gap": 25.9,
+     "text": "so most people found it"
+    },
+    {
+     "gap": 5.1,
+     "text": "what about the rest of them"
+    },
+    {
+     "gap": 15.1,
+     "text": "okay fix that and I'm happy with it"
+    }
+   ]
+  },
+  {
+   "id": "dev-tv-03",
+   "kind": "tv",
+   "lines": [
+    {
+     "gap": 1.8,
+     "text": "now while that's going I'm going to start the onions"
+    },
+    {
+     "gap": 4.9,
+     "text": "low heat we're not in a hurry here"
+    },
+    {
+     "gap": 8.5,
+     "text": "you want them nice and soft"
+    },
+    {
+     "gap": 5.5,
+     "text": "look at that color"
+    },
+    {
+     "gap": 10.4,
+     "text": "and how do you know when they're done"
+    },
+    {
+     "gap": 3.4,
+     "text": "you taste one"
+    },
+    {
+     "gap": 6.8,
+     "text": "I like to add just a pinch of sugar"
+    },
+    {
+     "gap": 9.0,
+     "text": "okay the pasta's ready so let's pull it out"
+    },
+    {
+     "gap": 3.5,
+     "text": "save a cup of that water"
+    },
+    {
+     "gap": 12.3,
+     "text": "that's going right into the sauce"
+    },
+    {
+     "gap": 5.9,
+     "text": "and in about ten minutes you've got dinner"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-02",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 2.0,
+     "text": "is everybody ready"
+    },
+    {
+     "gap": 2.6,
+     "text": "I can't find my other boot"
+    },
+    {
+     "gap": 4.3,
+     "text": "look behind the door again"
+    },
+    {
+     "gap": 6.3,
+     "text": "we were supposed to leave ten minutes ago"
+    },
+    {
+     "gap": 2.4,
+     "text": "I know I know"
+    },
+    {
+     "gap": 2.6,
+     "text": "wait did you grab the salad"
+    },
+    {
+     "gap": 4.5,
+     "text": "it's already in the car"
+    },
+    {
+     "gap": 5.0,
+     "text": "okay let's go people"
+    },
+    {
+     "gap": 6.8,
+     "text": "wait I have to pee"
+    },
+    {
+     "gap": 2.0,
+     "text": "are you serious"
+    },
+    {
+     "gap": 18.0,
+     "text": "alright now I'm good"
+    },
+    {
+     "gap": 2.6,
+     "text": "did anyone turn the oven off"
+    },
+    {
+     "gap": 4.1,
+     "text": "yes I checked it twice"
+    },
+    {
+     "gap": 1.7,
+     "text": "then go go go"
+    }
+   ]
+  },
+  {
+   "id": "dev-ai-call-02",
+   "kind": "ai-call",
+   "lines": [
+    {
+     "gap": 2.1,
+     "text": "give me a recipe for chicken thighs"
+    },
+    {
+     "gap": 13.5,
+     "text": "no I don't have any thyme"
+    },
+    {
+     "gap": 9.3,
+     "text": "rosemary yeah"
+    },
+    {
+     "gap": 12.0,
+     "text": "what temperature"
+    },
+    {
+     "gap": 6.0,
+     "text": "four twenty five okay"
+    },
+    {
+     "gap": 17.5,
+     "text": "and how long"
+    },
+    {
+     "gap": 8.4,
+     "text": "okay and do I flip them"
+    },
+    {
+     "gap": 10.9,
+     "text": "alright they're in the oven"
+    },
+    {
+     "gap": 20.0,
+     "text": "meanwhile what can I do with half a cabbage"
+    },
+    {
+     "gap": 15.4,
+     "text": "go on"
+    },
+    {
+     "gap": 7.2,
+     "text": "no mayo though"
+    },
+    {
+     "gap": 13.0,
+     "text": "stop you had me at vinegar"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-03",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 1.3,
+     "text": "okay number four what's twelve times six"
+    },
+    {
+     "gap": 5.2,
+     "text": "um"
+    },
+    {
+     "gap": 3.4,
+     "text": "break it up what's ten times six"
+    },
+    {
+     "gap": 2.4,
+     "text": "sixty"
+    },
+    {
+     "gap": 1.8,
+     "text": "and two times six"
+    },
+    {
+     "gap": 3.3,
+     "text": "twelve"
+    },
+    {
+     "gap": 2.2,
+     "text": "so together"
+    },
+    {
+     "gap": 4.4,
+     "text": "seventy two"
+    },
+    {
+     "gap": 2.5,
+     "text": "yes nice job"
+    },
+    {
+     "gap": 5.2,
+     "text": "can I stop now"
+    },
+    {
+     "gap": 2.9,
+     "text": "you've got three more then you're finished"
+    },
+    {
+     "gap": 4.2,
+     "text": "this is so boring"
+    },
+    {
+     "gap": 1.9,
+     "text": "I know but then it's done and you can go play"
+    },
+    {
+     "gap": 6.2,
+     "text": "number five is easy look"
+    },
+    {
+     "gap": 9.2,
+     "text": "is it 35"
+    },
+    {
+     "gap": 2.1,
+     "text": "it sure is"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-04",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 0.7,
+     "text": "can I hold the timer"
+    },
+    {
+     "gap": 3.4,
+     "text": "there isn't one bud it's on the computer"
+    },
+    {
+     "gap": 4.4,
+     "text": "how many are you gonna do"
+    },
+    {
+     "gap": 2.3,
+     "text": "eight on each side"
+    },
+    {
+     "gap": 3.1,
+     "text": "that's not a lot"
+    },
+    {
+     "gap": 1.9,
+     "text": "you want to try one"
+    },
+    {
+     "gap": 4.9,
+     "text": "okay but only the little one"
+    },
+    {
+     "gap": 2.5,
+     "text": "use both hands"
+    },
+    {
+     "gap": 2.0,
+     "text": "good now bend your knees"
+    },
+    {
+     "gap": 3.6,
+     "text": "it's heavy"
+    },
+    {
+     "gap": 2.1,
+     "text": "yeah that one's ten pounds"
+    },
+    {
+     "gap": 5.9,
+     "text": "can I be on your team"
+    },
+    {
+     "gap": 3.5,
+     "text": "you're already on my team"
+    },
+    {
+     "gap": 7.3,
+     "text": "go ask grandma if the cookies are ready"
+    }
+   ]
+  },
+  {
+   "id": "dev-video-02",
+   "kind": "video",
+   "lines": [
+    {
+     "gap": 1.6,
+     "text": "find a comfortable seat at the top of your mat"
+    },
+    {
+     "gap": 11.9,
+     "text": "close your eyes if that feels good"
+    },
+    {
+     "gap": 15.3,
+     "text": "inhale through the nose"
+    },
+    {
+     "gap": 6.4,
+     "text": "and exhale let it all go"
+    },
+    {
+     "gap": 18.3,
+     "text": "when you're ready come forward onto your hands and knees"
+    },
+    {
+     "gap": 8.8,
+     "text": "round the spine"
+    },
+    {
+     "gap": 5.0,
+     "text": "and arch"
+    },
+    {
+     "gap": 13.5,
+     "text": "take two more just like that"
+    },
+    {
+     "gap": 20.4,
+     "text": "there's no rush here"
+    },
+    {
+     "gap": 11.2,
+     "text": "tuck your toes and lift the hips"
+    },
+    {
+     "gap": 7.8,
+     "text": "and hold"
+    },
+    {
+     "gap": 16.6,
+     "text": "stay for three breaths"
+    }
+   ]
+  },
+  {
+   "id": "dev-call-03",
+   "kind": "call",
+   "lines": [
+    {
+     "gap": 1.1,
+     "text": "hi mom"
+    },
+    {
+     "gap": 7.3,
+     "text": "no I'm just down in the basement"
+    },
+    {
+     "gap": 10.4,
+     "text": "we've got the ham already you don't need to bring one"
+    },
+    {
+     "gap": 13.2,
+     "text": "a couple of pies is plenty"
+    },
+    {
+     "gap": 7.5,
+     "text": "well there's gonna be ten of us so maybe three"
+    },
+    {
+     "gap": 5.9,
+     "text": "whatever you want honestly"
+    },
+    {
+     "gap": 16.1,
+     "text": "did dad ever finish that shelf"
+    },
+    {
+     "gap": 8.6,
+     "text": "he started it in October"
+    },
+    {
+     "gap": 5.5,
+     "text": "well tell him to stop buying wood then"
+    },
+    {
+     "gap": 12.1,
+     "text": "we'll be up by nine so any time after that"
+    },
+    {
+     "gap": 7.6,
+     "text": "the driveway's clear I got to it this morning"
+    },
+    {
+     "gap": 7.3,
+     "text": "love you too see you Friday"
+    }
+   ]
+  },
+  {
+   "id": "dev-ai-call-03",
+   "kind": "ai-call",
+   "lines": [
+    {
+     "gap": 0.8,
+     "text": "so when I did my last workout the coach kept interrupting me"
+    },
+    {
+     "gap": 12.1,
+     "text": "like I'd say something to my wife and it would start the next set"
+    },
+    {
+     "gap": 14.6,
+     "text": "no it shouldn't do that"
+    },
+    {
+     "gap": 8.3,
+     "text": "only when I'm actually talking to it"
+    },
+    {
+     "gap": 19.4,
+     "text": "I don't want to say its name every time though"
+    },
+    {
+     "gap": 11.2,
+     "text": "that's what I mean it should just figure it out"
+    },
+    {
+     "gap": 15.7,
+     "text": "say I tell my kid I'm done with that it can't end my set"
+    },
+    {
+     "gap": 22.6,
+     "text": "okay and where do you get the recordings from"
+    },
+    {
+     "gap": 9.3,
+     "text": "fine go with that"
+    },
+    {
+     "gap": 12.3,
+     "text": "how long will it take"
+    },
+    {
+     "gap": 6.6,
+     "text": "alright get started on it"
+    }
+   ]
+  },
+  {
+   "id": "dev-video-03",
+   "kind": "video",
+   "lines": [
+    {
+     "gap": 1.7,
+     "text": "low impact today no jumping I promise"
+    },
+    {
+     "gap": 6.2,
+     "text": "march it out"
+    },
+    {
+     "gap": 8.3,
+     "text": "ready add the arms"
+    },
+    {
+     "gap": 4.9,
+     "text": "yes that's it you look great"
+    },
+    {
+     "gap": 11.1,
+     "text": "right foot starts and go"
+    },
+    {
+     "gap": 4.0,
+     "text": "step touch step touch"
+    },
+    {
+     "gap": 8.7,
+     "text": "are you smiling I can't see you but I hope you are"
+    },
+    {
+     "gap": 6.9,
+     "text": "grab your light weights if you have them"
+    },
+    {
+     "gap": 11.8,
+     "text": "no weights no problem soup cans work too"
+    },
+    {
+     "gap": 5.8,
+     "text": "biceps up and down"
+    },
+    {
+     "gap": 4.9,
+     "text": "keep going"
+    },
+    {
+     "gap": 10.2,
+     "text": "and eight and seven and six"
+    },
+    {
+     "gap": 8.5,
+     "text": "we're almost done with this block"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-05",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 2.4,
+     "text": "honey are you still working out down there"
+    },
+    {
+     "gap": 3.9,
+     "text": "yeah I've got a couple sets left"
+    },
+    {
+     "gap": 2.7,
+     "text": "okay don't go hurting your back again"
+    },
+    {
+     "gap": 2.4,
+     "text": "I am I'm stopping after two more"
+    },
+    {
+     "gap": 6.0,
+     "text": "you said that last time and you couldn't put your socks on for a week"
+    },
+    {
+     "gap": 4.0,
+     "text": "that was shoveling that wasn't this"
+    },
+    {
+     "gap": 2.9,
+     "text": "well do you want the heating pad up here"
+    },
+    {
+     "gap": 1.8,
+     "text": "sure leave it on the couch"
+    },
+    {
+     "gap": 3.5,
+     "text": "done"
+    },
+    {
+     "gap": 7.8,
+     "text": "your sister called by the way"
+    },
+    {
+     "gap": 3.4,
+     "text": "what did she want"
+    },
+    {
+     "gap": 4.8,
+     "text": "something about the hotel for the wedding"
+    },
+    {
+     "gap": 3.9,
+     "text": "okay I'll call her when I'm finished here"
+    },
+    {
+     "gap": 1.9,
+     "text": "okay supper's at seven"
+    }
+   ]
+  },
+  {
+   "id": "dev-family-06",
+   "kind": "family",
+   "lines": [
+    {
+     "gap": 1.0,
+     "text": "are you ready hand me the tape"
+    },
+    {
+     "gap": 3.0,
+     "text": "this one's for your mom right"
+    },
+    {
+     "gap": 2.3,
+     "text": "no that's Aunt Linda's"
+    },
+    {
+     "gap": 4.7,
+     "text": "how many more do we have to wrap"
+    },
+    {
+     "gap": 4.1,
+     "text": "like six"
+    },
+    {
+     "gap": 3.1,
+     "text": "ugh"
+    },
+    {
+     "gap": 6.2,
+     "text": "cut that a little shorter"
+    },
+    {
+     "gap": 1.9,
+     "text": "there perfect done"
+    },
+    {
+     "gap": 8.8,
+     "text": "I'm so bad at corners"
+    },
+    {
+     "gap": 2.7,
+     "text": "nobody cares about corners"
+    },
+    {
+     "gap": 6.7,
+     "text": "okay that one's finished put it under the tree"
+    },
+    {
+     "gap": 3.7,
+     "text": "two more after this"
+    },
+    {
+     "gap": 12.1,
+     "text": "I need a snack"
+    }
+   ]
+  },
+  {
+   "id": "dev-call-04",
+   "kind": "call",
+   "lines": [
+    {
+     "gap": 2.1,
+     "text": "hey you still have those adjustable dumbbells"
+    },
+    {
+     "gap": 7.8,
+     "text": "the ones that go up to 50"
+    },
+    {
+     "gap": 11.0,
+     "text": "no mine only go to 25 and it's getting too light"
+    },
+    {
+     "gap": 9.0,
+     "text": "well I'm not gonna steal them I'd just borrow them"
+    },
+    {
+     "gap": 7.4,
+     "text": "a month and then I'm done with them"
+    },
+    {
+     "gap": 13.0,
+     "text": "oh you sold them"
+    },
+    {
+     "gap": 5.9,
+     "text": "to who"
+    },
+    {
+     "gap": 4.5,
+     "text": "for two hundred"
+    },
+    {
+     "gap": 10.0,
+     "text": "man I would've bought them off you"
+    },
+    {
+     "gap": 7.8,
+     "text": "okay what about the bench"
+    },
+    {
+     "gap": 11.8,
+     "text": "okay hold on to it then I can come by this weekend"
+    },
+    {
+     "gap": 14.9,
+     "text": "how's the baby sleeping"
+    },
+    {
+     "gap": 9.1,
+     "text": "ha yeah that phase doesn't last"
+    },
+    {
+     "gap": 5.5,
+     "text": "no go ahead take it I'll wait"
+    },
+    {
+     "gap": 4.2,
+     "text": "tell Megan I said hi"
+    }
+   ]
+  },
+  {
+   "id": "dev-video-04",
+   "kind": "video",
+   "lines": [
+    {
+     "gap": 1.2,
+     "text": "hey everybody welcome back to the channel"
+    },
+    {
+     "gap": 3.6,
+     "text": "today we've got a 20 minute full body burner"
+    },
+    {
+     "gap": 4.6,
+     "text": "grab a mat and some water"
+    },
+    {
+     "gap": 8.2,
+     "text": "first move is a squat to press"
+    },
+    {
+     "gap": 4.1,
+     "text": "in three two one go"
+    },
+    {
+     "gap": 9.6,
+     "text": "keep your chest up"
+    },
+    {
+     "gap": 8.6,
+     "text": "you're halfway there"
+    },
+    {
+     "gap": 10.8,
+     "text": "five more seconds"
+    },
+    {
+     "gap": 5.8,
+     "text": "and rest"
+    },
+    {
+     "gap": 4.3,
+     "text": "shake it out"
+    },
+    {
+     "gap": 8.2,
+     "text": "next up is mountain climbers"
+    },
+    {
+     "gap": 3.2,
+     "text": "get into your plank"
+    },
+    {
+     "gap": 4.5,
+     "text": "and begin"
+    }
+   ]
+  },
+  {
+   "id": "dev-call-05",
+   "kind": "call",
+   "lines": [
+    {
+     "gap": 2.3,
+     "text": "hi I need to move my cleaning appointment"
+    },
+    {
+     "gap": 9.9,
+     "text": "it's under Sam"
+    },
+    {
+     "gap": 8.1,
+     "text": "the sixth at two"
+    },
+    {
+     "gap": 13.1,
+     "text": "no mornings are better"
+    },
+    {
+     "gap": 8.5,
+     "text": "do you have anything the week after that"
+    },
+    {
+     "gap": 16.7,
+     "text": "ten thirty works"
+    },
+    {
+     "gap": 5.2,
+     "text": "yes that's still my number"
+    },
+    {
+     "gap": 11.5,
+     "text": "nope same insurance"
+    },
+    {
+     "gap": 6.0,
+     "text": "okay great and do I need to fill out that form again"
+    },
+    {
+     "gap": 8.1,
+     "text": "good I hate that form"
+    },
+    {
+     "gap": 3.4,
+     "text": "thanks bye"
+    }
+   ]
+  },
+  {
+   "id": "dev-ai-call-04",
+   "kind": "ai-call",
+   "lines": [
+    {
+     "gap": 1.3,
+     "text": "I'm trying to fix this spreadsheet"
+    },
+    {
+     "gap": 10.2,
+     "text": "column C should be the total but it says zero"
+    },
+    {
+     "gap": 13.4,
+     "text": "okay done"
+    },
+    {
+     "gap": 7.6,
+     "text": "now it's giving me an error"
+    },
+    {
+     "gap": 14.6,
+     "text": "name question mark"
+    },
+    {
+     "gap": 10.7,
+     "text": "oh I spelled it wrong"
+    },
+    {
+     "gap": 9.0,
+     "text": "yep there we go"
+    },
+    {
+     "gap": 17.5,
+     "text": "can you do the same thing for the other tab"
+    },
+    {
+     "gap": 7.5,
+     "text": "it has 12 rows"
+    },
+    {
+     "gap": 22.0,
+     "text": "you skipped the header"
+    },
+    {
+     "gap": 9.2,
+     "text": "perfect that's done then"
+    },
+    {
+     "gap": 5.0,
+     "text": "what would I do without you"
+    }
+   ]
+  }
+ ]
+}

@@ -143,6 +143,8 @@ rest once there's breath. Talk over it any time.
   starts from what was really lifted. The first number in "8 of 10" is the reps done. Counts and weights are said back at once, with no call to Claude. A
   number that could be pounds or reps ("let's do 10") gets "Is that pounds or reps?", and over 20 is never taken for reps unless it says so. "20 pounds" just
   after the buddy said it is taken for the speaker, not the lifter.
+- **No name first, on the laptop too** (ADR 0100): its microphone hears calls, the TV and the coach's own voice, so each line is weighed by its words, the
+  moment and the other talk in the room; in doubt it asks "Was that for me?". "Coach" in front settles it. `node tools/rehearse/room.mjs --runs 160` scores it in 15 s.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and End workout (it asks once, over the whole screen) all
   still work by hand.
@@ -186,6 +188,7 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
+`plain-talk.js` (what people say to a trainer), `room.js` (who a line is for, on the laptop),
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
 and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,

@@ -185,32 +185,40 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
 });
 
 test('Q: I’m on a call with someone while I lift. Can what I say to them move the workout?', async () => {
-  const g = gym({ named: true });
-  await g.wait(8);
-  for (const w of ['ready', 'okay I am ready', 'done', 'lets go']) await g.say(w);
+  const g = gym({ room: true });
+  const call = async () => { for (const w of ['so the new counter goes in on Tuesday', 'and they want it a bit lower than that', 'which one did you order']) await g.say(w); };
+  await g.wait(16);
+  await call();
+  for (const w of ['okay let us do that then', 'I am done with that report', 'lets go with the blue one']) { await g.say(w); await g.wait(7); }
   assert.equal(g.session.phase, 'ready', 'nothing starts');
-  await g.say('coach ready');
+  await g.say('I am ready to start the set');
   await g.wait(2);
-  assert.equal(g.session.phase, 'set');
-  await g.wait(12);
-  for (const w of ['done', 'I am done with that', 'that is twelve', 'skip this lift', 'the build failed', 'it got stuck when the page loaded again', 'make it 20 pounds', 'finish the workout', 'yes', 'be quiet']) await g.say(w);
+  assert.equal(g.session.phase, 'set', 'that is plainly for the coach, call or no call');
+  await g.wait(6);
+  await call();
+  for (const w of ['I am done with that', 'that is twelve', 'the build failed', 'it got stuck when the page loaded again', 'yes', 'be quiet']) await g.say(w);
   assert.equal(g.session.phase, 'set', 'the set goes on');
-  await g.say('coach done');
+  await g.wait(20);
+  await g.say("that's the set");
+  await g.wait(2);
+  assert.equal(g.last(), 'Was that for me?', 'the call is full of "done" and "twelve": it makes sure');
+  await g.say('yes');
   assert.equal(g.session.phase, 'rest');
+  await call();
   const before = JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]);
-  for (const w of ['two', 'got nine', 'that was too heavy', 'make it 15', 'skip', 'we could add a bigger clock there']) await g.say(w);
+  for (const w of ['we need two of those', 'that one is thirty pounds', 'skip it', 'we could add a bigger clock there']) await g.say(w);
   assert.equal(JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]), before, 'no number, weight or lift moved');
   assert.equal(g.calls.length, 0, 'and Claude was sent none of it');
-  assert.doesNotMatch(JSON.stringify(g.log.workouts), /build failed|bigger clock/, 'nor is it kept');
+  assert.doesNotMatch(JSON.stringify(g.log.workouts), /build failed|bigger clock|new counter/, 'nor is it kept');
   await g.say('coach I got nine and that was too heavy for me');
   await g.wait(4);
-  assert.ok(g.session.log[0].reps === 9 || g.calls.length > 0, 'called by name, it listens');
-  assert.ok(g.spoken.some((s) => /say “coach, (ready|done)”/i.test(s.text)), 'its own lines give the exact words');
+  assert.ok(g.session.log[0].reps === 9 || g.calls.length > 0, 'its name in front still settles it');
+  assert.doesNotMatch(g.spoken.map((s) => s.text).join(' '), /\bcoach\b/i, 'and nothing it says asks for that');
 });
 
 test('Q: And if something really is wrong? Then no name is needed', async () => {
   for (const [w, line] of [['my shoulder hurts', /Stop there/], ['I feel dizzy', /911/], ['help', /set's over/]]) {
-    const g = gym({ named: true });
+    const g = gym({ room: true });
     await g.wait(14); // the first line now says how to hold it too
     await g.say('coach, ready');
     await g.wait(10);
@@ -221,7 +229,7 @@ test('Q: And if something really is wrong? Then no name is needed', async () => 
 });
 
 test('Q: I say its name and stop to think. Does it still get the rest?', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   await g.wait(14);
   await g.say('coach');
   await g.say('ready');
@@ -295,14 +303,14 @@ test('Q: Do I find out before the workout, not in the middle of a set?', async (
 });
 
 test('Q: I ask again and it still can’t. Does it say so again, or go silent on me?', async () => {
-  const g = gym({ named: true, reply: () => ({ error: 'key', why: 'Not signed in.' }) });
+  const g = gym({ room: true, reply: () => ({ error: 'key', why: 'Not signed in.' }) });
   for (let i = 0; i < 2; i += 1) { await g.say('coach what comes next and why is that'); await g.wait(12); }
   assert.equal(g.spoken.filter((s) => /Not signed in/.test(s.text)).length, 2);
 });
 
 test('Q: I couldn’t hear it, and I was still talking. Can I read the answer later, and have it said again?', async () => {
   const words = 'Five squats are left. They wake the legs up before the bench.';
-  const g = gym({ named: true, reply: () => says(words) });
+  const g = gym({ room: true, reply: () => says(words) });
   await g.say('coach ready');
   await g.wait(60); // a set hardly begun is asked about first
   await g.say('coach done');
@@ -339,7 +347,7 @@ test('Q: The page loads a change while I’m reading the answer. Is it still the
 });
 
 test('Q: Its own “coach, done” comes out of the TV and back into the microphone. Does it end my set?', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   await g.say('coach ready');
   await g.wait(0.5);
   g.buddy.cue(() => 'Still going? Say done when you finish.');
@@ -354,7 +362,7 @@ test('Q: Its own “coach, done” comes out of the TV and back into the microph
 });
 
 test('Q: Is the mic on? One icon says so, and there are words only when something is wrong or still to be learned', () => {
-  const v = { state: 'listening', named: true, first: false, saidIsNewer: false, heard: '', said: '' };
+  const v = { state: 'listening', room: true, first: false, saidIsNewer: false, heard: '', said: '' };
   assert.deepEqual([micSwitch(v, 'listening').state, liveLine(v, 'listening').title], ['on', '']);
   assert.deepEqual([micSwitch(v, 'off').state, liveLine(v, 'off').title], ['off', '']);
   assert.equal(micSwitch(v, 'blocked').state, 'lost');
@@ -362,5 +370,5 @@ test('Q: Is the mic on? One icon says so, and there are words only when somethin
   assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
   assert.equal(micSwitch({ ...v, state: 'hearing' }, 'listening').sign, 'you');
   assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
-  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Bad day? Say “coach, go easy”');
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Bad day? Say “go easy”');
 });

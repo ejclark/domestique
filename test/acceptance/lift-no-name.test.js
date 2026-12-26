@@ -1,0 +1,389 @@
+/** Talking to the lifting coach the way you talk to a trainer: no name in front, and nobody else's words move the set (ADR 0100). Made-up lines. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { gym } from '../strength/buddy-gym.js';
+import { ASK_LINE } from '../../src/strength/room.js';
+import { questionOf } from '../../src/strength/ask-ui.js';
+import { heldWord, liveLine, overWord, waitLine } from '../../src/strength/buddy-ui.js';
+
+const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
+const lifter = (o = {}) => gym({ workout: BENCH, room: true, key: null, ...o });
+/** Somebody else is there, talking about their own things. */
+const chat = async (g) => { for (const w of ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister']) await g.say(w); };
+/** Under way, the first set about as long in as it takes. */
+const lifting = async (sec, o) => { const g = lifter(o); await g.wait(16); await g.say('ready'); assert.equal(g.session.phase, 'set'); await g.wait(sec); return g; };
+
+test('Q: Do I have to say its name? I start, finish, count and complain as I would to a trainer', async () => {
+  const g = lifter();
+  await g.wait(16);
+  await g.say("okay let's do this");
+  assert.equal(g.session.phase, 'set');
+  await g.wait(38);
+  await g.say("racked it, that's nine");
+  await g.wait(1);
+  assert.deepEqual([g.session.phase, g.session.log[0].reps], ['rest', 9]);
+  await g.wait(8);
+  await g.say('maybe two left in the tank');
+  await g.wait(1);
+  assert.equal(g.session.log[0].rir, 2);
+  await g.wait(5);
+  await g.say('that was way too heavy');
+  await g.wait(1);
+  assert.ok(g.session.next.weight < 20, 'the next one is lighter');
+});
+
+for (const words of ['done', "I'm done", "that's it", "that's the set", 'okay finished', 'racked it', 'done, that was eight']) {
+  test(`Q: The set is over and I say "${words}". Does the rest begin?`, async () => {
+    const g = await lifting(38);
+    await g.say(words);
+    await g.wait(0.5);
+    assert.equal(g.session.phase, 'rest');
+  });
+}
+
+test('Q: Somebody talks to me in the middle of a set, and I answer them. Does my set end?', async () => {
+  const g = await lifting(6);
+  await chat(g);
+  for (const w of ["I'm done with the dishes", 'yeah I am ready to eat', 'no that one is done already', 'got it got it', 'that is it for the milk']) await g.say(w);
+  await g.wait(1);
+  assert.deepEqual([g.session.phase, g.session.log.length], ['set', 0]);
+});
+
+test('Q: I say "done" early, with others talking. Does it guess, or ask?', async () => {
+  const g = await lifting(3);
+  await chat(g);
+  await g.say('done');
+  await g.wait(2);
+  assert.deepEqual([g.session.phase, g.last()], ['set', ASK_LINE], 'too early to be sure: asked, in four words');
+  await g.wait(2);
+  await g.say('yeah');
+  await g.wait(0.5);
+  assert.equal(g.session.phase, 'rest', 'and one word settles it');
+});
+
+test('Q: It asks "Was that for me?" and it was not. Do I have to answer?', async () => {
+  const g = await lifting(3);
+  await chat(g);
+  await g.say('done');
+  await g.wait(12);
+  assert.deepEqual([g.session.phase, g.session.log.length], ['set', 0], 'silence is a no');
+  const n = g.spoken.filter((s) => s.text === ASK_LINE).length;
+  assert.equal(n, 1, 'asked once');
+  const h = await lifting(3);
+  await chat(h);
+  await h.say('done');
+  await h.wait(3);
+  await h.say('no');
+  await h.wait(1);
+  assert.equal(h.session.phase, 'set');
+});
+
+test('Q: The count is through, somebody is talking, and I say "done". Must I say it twice?', async () => {
+  const g = await lifting(25);
+  await chat(g);
+  await g.wait(12);
+  await g.say('done');
+  await g.wait(0.5);
+  assert.equal(g.session.phase, 'rest', 'a set that has run its time, and the plain word for it');
+});
+
+test('Q: A workout class is on the TV and says "that\'s ten, and rest". Whose set ends?', async () => {
+  const g = await lifting(4);
+  for (const w of ['grab your weights and let us begin', 'three more squats you can do this', "that's ten and rest", 'one more set', 'okay weights down']) { await g.say(w); await g.wait(1); }
+  await g.wait(6);
+  assert.deepEqual([g.session.phase, g.session.log.length], ['set', 0]);
+});
+
+test('Q: Its own voice comes back through the microphone. Can it start or end my set?', async () => {
+  const g = lifter();
+  for (let n = 0; n < 200 && !/Say ready/.test(g.last() ?? ''); n += 1) await g.wait(0.25);
+  while (g.voice.active()) await g.wait(0.25);
+  g.b.heard('ready when you are set', 0.9, true);
+  g.b.heard("say ready when you're set", 0.9, false);
+  await g.wait(0.5);
+  assert.equal(g.session.phase, 'ready');
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set', 'and the same word from me does');
+});
+
+test('Q: I say something it has never heard, just as the set is over. Is it ignored?', async () => {
+  const g = await lifting(45);
+  await g.say('phew my arms are like spaghetti');
+  await g.wait(3);
+  assert.equal(g.last(), 'Set done?');
+  await g.say('yes');
+  await g.wait(0.5);
+  assert.equal(g.session.phase, 'rest');
+});
+
+test('Q: New words with a number in them: is my number lost, or said back to me?', async () => {
+  const g = await lifting(45);
+  await g.say('phew my arms are spaghetti, eight');
+  await g.wait(3);
+  assert.equal(g.last(), 'Set done, 8?');
+  await g.say('yep');
+  await g.wait(0.5);
+  assert.deepEqual([g.session.phase, g.session.log[0].reps], ['rest', 8]);
+});
+
+test('Q: Does "coach" in front still work, whoever is talking?', async () => {
+  const g = await lifting(3);
+  await chat(g);
+  await g.say('coach, done');
+  await g.wait(0.5);
+  assert.equal(g.session.phase, 'rest');
+});
+
+test('Q: I paused for a call and say "let\'s call it a day" to them. Is my workout over?', async () => {
+  const g = await lifting(38);
+  await g.say('done');
+  await g.wait(5);
+  await g.say('pause the workout');
+  await g.wait(3);
+  await chat(g);
+  await g.say("let's call it a day");
+  await g.wait(8);
+  assert.notEqual(g.session.phase, 'done', 'never without asking');
+});
+
+test('Q: It wondered about something, and then the moment passed. Does my next "yes" go to the old question?', async () => {
+  const g = await lifting(3);
+  await chat(g);
+  await g.say('done');
+  assert.ok(g.b.wondering());
+  g.play(g.session.done(g.now())); // by hand, before it could ask
+  assert.equal(g.b.wondering(), null);
+});
+
+for (const [words, reps] of [['done', 8], ['eight', 8], ['yes eight', 8], ['no nine', 9]]) {
+  test(`Q: It asks "Set done, 8?" and I say "${words}", in the question's own words. Is that its echo, or my answer?`, async () => {
+    const g = await lifting(45);
+    await g.say('phew my arms are spaghetti, eight');
+    while (g.last() !== 'Set done, 8?' || g.voice.active()) await g.wait(0.25);
+    await g.wait(0.5);
+    await g.say(words);
+    await g.wait(0.5);
+    assert.deepEqual([g.session.phase, g.session.log[0]?.reps], ['rest', reps]);
+  });
+}
+
+test('Q: I leave feedback, breathe, and go on. Is the second half kept?', async () => {
+  const g = await lifting(38);
+  await g.say('done');
+  await g.wait(12);
+  await g.say('feedback the rests are too long for me on the bench press sets');
+  await g.wait(2);
+  await g.say('and the numbers are hard to read from over here');
+  await g.wait(6);
+  assert.match(JSON.stringify(g.log.workouts), /rests are too long.*hard to read/);
+});
+
+test('Q: I say something private in a room that was quiet until then. Is it kept, sent or answered?', async () => {
+  const g = await lifting(38, { key: 'k' });
+  await g.say('done');
+  await g.wait(12);
+  const n = g.spoken.length;
+  for (const w of ['my sister is getting a new job I think', 'I think my card is on that form', 'this is about my appointment on the fourth']) { await g.say(w); await g.wait(6); }
+  assert.equal(g.calls.length, 0);
+  assert.doesNotMatch(JSON.stringify(g.log.workouts), /sister|card|appointment/);
+  assert.ok(g.spoken.slice(n).every((s) => !/^Was that/.test(s.text)));
+});
+
+test('Q: What of the talk in my room is kept, or sent to Claude?', async () => {
+  const g = await lifting(38, { key: 'k' });
+  await g.say('done');
+  await g.wait(12);
+  await chat(g);
+  await g.say('grandma lands at seven on Saturday');
+  await g.wait(6);
+  assert.equal(g.calls.length, 0);
+  assert.doesNotMatch(JSON.stringify(g.log.workouts), /keys|oven|sister|grandma/);
+  await g.say('should my elbows be tucked in on this one');
+  await g.wait(3);
+  assert.deepEqual([g.calls.length, g.last()], [0, ASK_LINE], 'a question, and others are talking: not sent before it is mine');
+  await g.say('yes');
+  await g.wait(6);
+  assert.equal(g.calls.length, 1);
+  assert.match(JSON.stringify(g.calls[0].body), /elbows/);
+});
+
+test('Q: Does any screen, or anything it says, still tell me to say "coach"?', async () => {
+  const g = await lifting(38);
+  const v = { ...g.b.view(), first: true, state: 'listening' };
+  const words = [liveLine(v, 'listening').title, heldWord({ ...v, waiting: true, gate: true }), overWord({ ...v, over: true }), waitLine({ ...v, paused: true }), questionOf({ session: { phase: 'ready' } }, { view: v, hears: true })?.say ?? ''];
+  await g.say('done');
+  await g.wait(100);
+  assert.doesNotMatch(`${words.join(' ')} ${g.all()}`, /\bcoach\b/i);
+});
+
+/* What a second fresh reviewer broke (Dec 26). */
+const ROW = { name: 'S', items: [{ ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
+/** In the rest after a first set of ten. */
+const resting = async (sec = 10, o) => { const g = await lifting(38, o); await g.say('done'); await g.wait(sec); return g; };
+const setOne = (g) => [g.session.log[0]?.reps, g.session.log[0]?.rir ?? null];
+
+for (const words of ['about two', 'I think two', 'maybe two']) {
+  test(`Q: "How many more could you have done?" "${words}". Is that two left, and still ten reps?`, async () => {
+    const g = await lifting(38);
+    await g.say('done');
+    await g.wait(5);
+    await g.say(words);
+    await g.wait(1);
+    assert.deepEqual(setOne(g), [10, 2]);
+  });
+}
+
+test('Q: "Two more", I tell myself, and then "done". Are my ten reps saved?', async () => {
+  for (const sec of [32, 36, 40]) {
+    const g = await lifting(sec);
+    await g.say('come on two more');
+    await g.wait(4);
+    await g.say('done');
+    await g.wait(1);
+    assert.deepEqual([g.session.phase, g.session.log[0]?.reps], ['rest', 10], `${sec} s in`);
+  }
+});
+
+test('Q: Counting out loud, or one arm finished. Does the set go on?', async () => {
+  const g = await lifting(12);
+  for (const w of ["that's five", 'last rep', 'good rep', 'one done']) { await g.say(w); await g.wait(2); }
+  assert.equal(g.session.phase, 'set');
+  for (const room of [true, false]) {
+    const r = await lifting(24, { workout: ROW, room });
+    await r.say("that's ten");
+    await r.wait(2);
+    assert.equal(r.session.phase, 'set', 'the other arm is still to do');
+  }
+});
+
+for (const late of [0.25, 0.75, 1.25, 1.75]) {
+  test(`Q: Its own "Set done, 8?" comes back from the TV ${late} s late. Does that end my set?`, async () => {
+    const g = await lifting(45);
+    await g.say('phew my arms are spaghetti, eight');
+    while (g.last() !== 'Set done, 8?' || g.voice.active()) await g.wait(0.25);
+    await g.wait(late);
+    g.b.words('set done 8');
+    await g.wait(0.25);
+    g.b.heard('set done 8', 0.9, false);
+    await g.wait(0.5);
+    assert.equal(g.session.phase, 'set');
+  });
+}
+
+test('Q: One yes, written down twice. Does the workout end before it has asked me?', async () => {
+  const g = await resting();
+  await chat(g);
+  await g.say('pack it in');
+  await g.wait(3);
+  await g.say('yes');
+  await g.say('yes');
+  await g.wait(3);
+  assert.equal(g.last(), 'End the workout here?');
+  assert.equal(g.session.phase, 'rest');
+  await g.say('yes');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'done');
+});
+
+test('Q: "Paused. Say carry on, or finish." I say finish. Does it?', async () => {
+  const quiet = await resting();
+  await quiet.say('pause');
+  await quiet.wait(5);
+  await quiet.say('finish');
+  await quiet.wait(1);
+  assert.equal(quiet.session.phase, 'done');
+  const loud = await resting();
+  await loud.say('pause');
+  await loud.wait(5);
+  await chat(loud);
+  await loud.say('finish');
+  await loud.wait(3);
+  assert.deepEqual([loud.session.phase, loud.last()], ['rest', 'End the workout here?'], 'somebody else may have said it');
+});
+
+test('Q: It asked whether that was for it, I missed it, and I say "done" again. Is that lost?', async () => {
+  for (const sec of [6.5, 8, 10]) {
+    const g = await lifting(20);
+    await chat(g);
+    await g.say('done');
+    await g.wait(sec);
+    await g.say('done');
+    await g.wait(1.5);
+    await g.say("I'm done");
+    await g.wait(1);
+    assert.equal(g.session.phase, 'rest', `${sec} s later`);
+  }
+});
+
+test('Q: Private things with a word like back, run or form in them, in a quiet room. Kept, or sent?', async () => {
+  for (const w of ['I have to run to the bank before it closes', 'my back pay is still not in the account', 'I ran into my ex at the shop yesterday', 'is this the form for my taxes', 'the password is on my old bench note']) {
+    const g = await resting(12, { key: 'k' });
+    await g.say(w);
+    await g.wait(7);
+    assert.equal(g.calls.length, 0, w);
+    assert.ok(!JSON.stringify(g.log.workouts).includes(w), w);
+  }
+});
+
+/* Pain, and wanting to stop, with no name in front (Dec 26). */
+test('Q: Others are talking and I say my shoulder hurts. Am I told what to do at once, and does it stop when I say it was me?', async () => {
+  const g = await lifting(20);
+  await chat(g);
+  await g.say('ah my shoulder is hurting');
+  await g.wait(0.5);
+  assert.match(g.last(), /^If that was you, put it down\. Did something hurt\?$/);
+  assert.equal(g.session.phase, 'set', 'it may have been the TV: my set is not touched');
+  await g.wait(3);
+  await g.say('yes');
+  await g.wait(0.5);
+  assert.equal(g.b.paused?.why, 'pain');
+});
+
+test('Q: An advertisement asks about chest pain, or a film has somebody stuck. Does my set go on?', async () => {
+  for (const line of ['do you have chest pain ask your doctor today', "help me i'm stuck i can't get out", 'my knee was killing me before i bought these insoles']) {
+    const g = await lifting(20);
+    await chat(g);
+    await g.say(line);
+    await g.wait(12);
+    assert.deepEqual([g.session.phase, Boolean(g.b.paused)], ['set', false], line);
+  }
+});
+
+test('Q: Alone in the room, words nobody taught it: does it still ask whether something hurt?', async () => {
+  const g = await lifting(20);
+  await g.say('oh that went really wrong in my elbow');
+  await g.wait(0.5);
+  assert.ok(g.b.paused?.why === 'pain' || /Did something hurt\?$/.test(g.last()), g.last());
+});
+
+test('Q: "Stop." Does everything wait, and can I go on after?', async () => {
+  for (const line of ['stop', 'stop stop stop', 'okay stop please']) {
+    const g = await lifting(20);
+    await g.say(line);
+    await g.wait(5);
+    assert.notEqual(g.session.stillFrom, null, line);
+    await g.say('carry on');
+    await g.wait(1);
+    assert.equal(g.session.stillFrom, null);
+  }
+});
+
+test('Q: It asks about my "done", and just then the TV cries for help. Is my yes to the first taken for the second?', async () => {
+  const g = await lifting(26);
+  await chat(g);
+  await g.say('okay got it through');
+  await g.wait(1);
+  if (g.last() !== ASK_LINE) return assert.equal(g.session.phase, 'rest');
+  await g.say("help me i'm stuck");
+  await g.wait(1);
+  await g.say('yes');
+  await g.wait(1);
+  assert.equal(g.session.log[0]?.cut, undefined, 'no set cut short by the TV');
+});
+
+test('Q: Claude hears that the set is over, with my count in it. Is the count kept?', async () => {
+  const g = await lifting(38, { key: 'k', reply: () => ({ text: JSON.stringify({ say: 'Seven it is.', sets: [{ n: 1, reps: 7, left: null }], weight: 'same', act: 'done', feedback: false }) }) });
+  await g.say('coach, that one there was a strange old seven of a thing');
+  await g.wait(8);
+  assert.deepEqual([g.session.phase, g.session.log[0]?.reps], ['rest', 7]);
+});

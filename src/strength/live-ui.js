@@ -121,7 +121,7 @@ const THATS_IT_SEC = 5;
  * The words under the floor in a set, or '' for none (ADR 0077: silence means it goes to plan): which side, where there are
  * two, and how to end it, when that is of use: near the target in a workout's first two sets, and whenever it is over and nobody has said so.
  * @param {ReturnType<import('./count.js').RepCount['view']>|null} v @param {object} step
- * @param {{done?: string, setsDone?: number, plannedSec?: number, overSec?: number}} [o] done: what to say to end it ("coach, done"), '' while nobody listens: then the
+ * @param {{done?: string, setsDone?: number, plannedSec?: number, overSec?: number}} [o] done: what to say to end it ("done"), '' while nobody listens: then the
  *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep
  */
 export function captionFor(v, step, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0 } = {}) {
@@ -283,10 +283,10 @@ export function drawSteps(host, says, on = -1) {
   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
 }
 
-/** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
-export function drawCanSay(host, says, first = '') {
+/** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says */
+export function drawCanSay(host, says) {
   host.hidden = !says.length;
-  show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
+  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.map((s) => el('span', '', s))]);
 }
 
 /** The bench as it should stand for the lift that comes: the picture says how, "flat" or its angle, and only the seat is left to tell. @param {object|null} bench bench-set.js */
@@ -361,28 +361,27 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
 
 /**
  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
- * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
+ * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
  *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[]}} o ms: since the rest began; voice: the microphone
  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
  *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout
  * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
  */
-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [] }) {
-  const c = named ? 'coach, ' : '';
+export function restFoot({ ms, voice = false, soon = false, first = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [] }) {
   if (wait) return { say: wait, hint: '' };
   const all = /all\?$/.test(asked);
-  const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“${named ? 'Coach, yes' : 'Yes'}” or “${c}I got ${fewer(reps)}”` : `“${named ? 'Coach, ten' : 'Ten'}”`) : null;
+  const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“Yes” or “I got ${fewer(reps)}”` : '“Ten”') : null;
   if (theirs && askedMs < FRESH_MS) return theirs;
   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
-  if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
+  if (voice && fixing) return { say: '', hint: `Say “I got ${fewer(reps)}”, or “two left”`, asks: true };
   if (back) return { say: back, hint: '' };
   if (step) return { say: step, hint: '', cue: true };
   if (soon && !gate) return { say: '', hint: '' };
-  if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
+  if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, '“Two left”, or say nothing');
   if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
-  return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+  return { say: '', hint: voice && first && !soon ? 'Say “ready” to go now, or “options”' : '' };
 }
 
 /** The clock. In the last seconds of a rest only they are left to see, one big figure, as somebody counts them down. */
@@ -398,17 +397,17 @@ export const didText = (row) => `${row.reps} rep${row.reps === 1 ? '' : 's'}${ro
 /**
  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
  * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
- * @param {{first?: string, hears?: boolean, open?: boolean, next?: string}} [o] first: what to say before it; hears: the microphone works; open: it can still
+ * @param {{hears?: boolean, open?: boolean, next?: string}} [o] hears: the microphone works; open: it can still
  *   be put right here, by touch; next: the lift that comes: the last set's is named when it is another one, or its numbers read as this one's
  */
-export function drawKept(host, row, { first = '', hears = false, open = true, next = row?.ex } = {}) {
+export function drawKept(host, row, { hears = false, open = true, next = row?.ex } = {}) {
   host.hidden = !row;
   if (!row) return;
   const did = didText(row);
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
-  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
+  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
