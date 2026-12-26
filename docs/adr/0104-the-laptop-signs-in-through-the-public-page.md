@@ -1,4 +1,4 @@
-# 0103 The owner's laptop signs in through the public page, and its lifts reach the phone
+# 0104 The owner's laptop signs in through the public page, and its lifts reach the phone
 
 - Status: proposed (a draft pull request; the owner asked on Dec 26, 2026, for his real lifts on his phone)
 - Date: 2026-12-26

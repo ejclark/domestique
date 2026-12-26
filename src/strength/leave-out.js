@@ -1,5 +1,5 @@
 /**
- * Taking one saved lift out again (ADR 0103), as the lifter says so: a try left out on the laptop before its first copy, or a workout deleted
+ * Taking one saved lift out again (ADR 0104), as the lifter says so: a try left out on the laptop before its first copy, or a workout deleted
  * that a full phone had kept a row of. The row stays, marked as thrown away, so it can be put back.
  */
 import { settleLift } from './settle.js';

@@ -1,5 +1,5 @@
 /**
- * Signing in Lifting on the owner's own laptop (ADR 0103). Google signs people in at the public address only, and that page runs
+ * Signing in Lifting on the owner's own laptop (ADR 0104). Google signs people in at the public address only, and that page runs
  * at http://localhost:8765 (tools/local/serve.mjs). So it opens a small window of the public page You, which swaps Google's card
  * for a sign-in, hands it to that one address and keeps nothing. From then on the laptop copies like any other device.
  */

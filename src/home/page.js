@@ -64,7 +64,7 @@ function liftsHtml(lifts, timeZone) {
   return `<h2>Already on this laptop</h2><p>Untick a workout that was only a try. It isn’t copied, and stops setting your weights here.</p>${[...lifts].sort((a, b) => b.id - a.id).map(line).join('')}`;
 }
 
-/** The page on the owner's laptop (ADR 0103): lifts only, one sign-in through a window of the public site, and no way to delete the account. */
+/** The page on the owner's laptop (ADR 0104): lifts only, one sign-in through a window of the public site, and no way to delete the account. */
 function laptopHtml({ me, mark, said, round, copied, off, only, was, now, where, lifts, counts }) {
   const say = (text) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   if (!me) {

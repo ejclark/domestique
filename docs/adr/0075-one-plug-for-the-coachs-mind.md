@@ -41,7 +41,7 @@ isn't known there yet. Before anyone is asked, 1.5 s goes on being sure the lift
 
 ## Consequences
 - `npm run gym` follows its branch, and the helper reads the coach's prompt from it: whoever can push to that branch can run code on the laptop. Today that is the owner and his own Claude.
-- Lifts done here reach the phone once the laptop is signed in (ADR 0103); without that they stay here, and the files are the rows the app already knows.
+- Lifts done here reach the phone once the laptop is signed in (ADR 0104); without that they stay here, and the files are the rows the app already knows.
 - The laptop starts with the program's own weights, not the phone's.
 - A prompt or a field changes for both paths at once, so a change tried on the laptop is a change to the hosted coach.
 

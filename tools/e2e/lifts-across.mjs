@@ -1,5 +1,5 @@
 /**
- * Lifts from the laptop, on the phone (ADR 0103), as he would walk it: Sign in at the foot of the laptop's start screen, untick a try,
+ * Lifts from the laptop, on the phone (ADR 0104), as he would walk it: Sign in at the foot of the laptop's start screen, untick a try,
  * Google in the small window, back to Lifting; then the phone, signed in as ever, has the lift and not the try. The real pages, the
  * laptop's real server and the real home, with a made-up Google. SHOTS=<folder> keeps pictures.
  */

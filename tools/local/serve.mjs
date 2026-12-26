@@ -29,7 +29,7 @@ export const PRACTICE_PORT = 8766;
 export const PORT = 8765;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.woff2': 'font/woff2' };
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
-/** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0103). Google knows no other address of ours. */
+/** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
 /** What goes on to the home online, by method: the list, one lift, and signing out here. Never a ride, a new sign-in, feedback or the account. */
 const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/ };
@@ -61,7 +61,7 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  * @param {{root?: string, port?: number, ask: ((turn: object) => Promise<object>)|null, keeper: {save: (o: object) => Promise<object>}, mark?: string, practice?: boolean, home?: {url: string, door: string, get?: typeof fetch}|null, say?: (s: string) => void}} o
  *   practice: an address of its own that starts empty each time the server does, and no files
  *
- *   home: the home online, for lifts (ADR 0103); null or practice: the pages have none
+ *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
 export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {} }) {

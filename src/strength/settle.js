@@ -1,6 +1,6 @@
 /**
  * What the saved lifts say, in the lifting page's own value (store.js): which are in the list, and what weights they leave for next time.
- * One place for a lift that comes from another device, one thrown away here or there, and one put back (ADR 0103). The weights go lift by
+ * One place for a lift that comes from another device, one thrown away here or there, and one put back (ADR 0104). The weights go lift by
  * lift, not workout by workout: a bench day that arrives late still sets the bench, also after a leg day done since.
  */
 import { K } from '../saved.js';
