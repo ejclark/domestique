@@ -61,6 +61,7 @@ import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
+import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
 import { pauseNotesScenario } from './pause-notes.mjs';
 import { pausedScenario } from './paused.mjs';
@@ -979,7 +980,7 @@ export const SCENARIOS = [
   swapDemoScenario(serve),
   pauseNotesScenario(serve),
   sensorViewsScenario(serve),
-  fromLiveScenario(serve),
+  releaseShotsScenario, fromLiveScenario(serve),
 ];
 
 /**

@@ -118,6 +118,7 @@
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
+  #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
   #live[data-screen="rest"] .st-next-target .st-n { font-size: 40px; }
   .st-lift #live[data-screen="rest"] :is(#rest-ctl, .st-lift-ctl, .st-loads) button { min-height: 44px; font-size: 13px; }
@@ -129,7 +130,7 @@
   #live[data-screen="rest"] > .st-lift-ctl { grid-template-columns: 1fr 1fr; }
   #live[data-screen="rest"][data-options="true"] :is(.st-rest-line, .st-clock) { font-size: 40px; }
   .st-bench { grid-auto-flow: column; justify-content: start; align-items: center; gap: 6px; margin: 4px 0 0; }
-  .st-bench-pic { width: auto; height: 44px; }
+  .st-bench-pic { width: auto; height: 36px; }
   .st-bench b { font-size: 16px; }
   #live[data-screen="rest"] .st-bench b { font-size: 14px; }
   .st-bench > span { font-size: 12px; white-space: nowrap; }
