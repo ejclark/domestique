@@ -128,7 +128,7 @@ export const lifts = {
       in: { at: 'start', say: 'Elbows a little bent', src: ['ace-band-raise', 'ace-lateral-raise'] },
     },
     first: 'feel',
-    more: 'Reach a little in front of you, and never turn your thumbs down. If your shoulder pinches, turn your thumbs up a little, go lighter, or stop lower.',
+    more: 'Reach a little in front of you, and never turn your thumbs down. If your shoulder pinches, stop the set; next time turn your thumbs up a little, go lighter, or stop lower.',
     moreSrc: ['escamilla-review', 'scj-shoulder-mods', 'ace-raise-pinch', 'common'],
     differ: 'Stopping at shoulder height is a caution, not proof: 77 men who raised higher more often had signs of impingement, but nothing shows the height caused it. Ludewig and Braman 2011 (PMC3010321) put the tendons closest to the bone near 45 degrees, not 90. We stop there because every source we use does.',
   },
