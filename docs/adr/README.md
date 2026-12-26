@@ -127,3 +127,4 @@ What gets easier, what gets harder, what to watch.
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
 | [0104](0104-progress-is-fair-both-ways.md) | Your progress weighs weight and reps together, goes by all the lifts at once, and is held to both mistakes on 500 kept made-up seasons | accepted, in draft |
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
+| [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |

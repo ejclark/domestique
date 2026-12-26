@@ -1,6 +1,7 @@
 // The check that watches every moving figure (tools/e2e/lift-motion.mjs): what it calls a jump, and how slow it holds the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { FigureClock } from '../../src/strength/figure-clock.js';
 import { jumps, slowing } from '../../tools/e2e/lift-motion.mjs';
 
 /** Pictures: each [ms waited, ms the figure moved on]. */
@@ -19,6 +20,32 @@ test('a machine that draws every picture slowly keeps the pace, and only that', 
   assert.match(jumps(film(...slow, [246, 500])).bad[0], /jumps 500 ms/, 'further than it waited');
   assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
   assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
+});
+/** 60 pictures of about `each` ms, moved on by `clock` and seen up to `late` ms after it read the time. */
+function watched(random, each, late, clock) {
+  const seen = [];
+  let timer = 250 * random(); // the page's own, four a second (main.js, loop)
+  for (let k = 0, at = 0, t = 0; k < 60; k += 1) {
+    const gap = each + (random() - 0.5) * 50;
+    for (; timer < at + gap; timer += 250) if (timer > at) clock.check(timer);
+    at += gap;
+    t += clock.frame(at);
+    seen.push([at + random() * late, 'row', t / 1000]);
+  }
+  return seen;
+}
+// Past 200 ms a picture the figure's clock can count one picture twice, once by the timer, and keeps the pace a picture early: that is its own matter.
+test('the figure and its watcher read the time a few ms apart: no right step is called a jump, up to 190 ms a picture', () => {
+  let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (const each of [60, 100, 125, 135, 150, 170, 190]) for (let run = 0; run < 200; run += 1) {
+    assert.deepEqual(jumps(watched(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
+  }
+});
+test('close to the limit a real jump is still one', () => {
+  const quick = Array.from({ length: 8 }, () => [115, 115]), close = [[128, 128], [135, 40], [129, 129], [140, 40], [128, 128]];
+  assert.match(jumps(film(...quick, [200, 200])).bad[0], /jumps 200 ms/, 'after pictures that were never slow');
+  assert.match(jumps(film(...close, [140, 300])).bad[0], /jumps 300 ms/, 'further than it waited');
+  assert.match(jumps(film(...close, [700, 700])).bad[0], /jumps 700 ms/, 'a stall made up afterwards');
 });
 test('a page that hardly draws is slowed less, and one that draws freely is slowed again, never past four times', () => {
   assert.equal(slowing(4, 8), 2); // GitHub's slow machine, Dec 25: four a second

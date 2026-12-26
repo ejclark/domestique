@@ -24,7 +24,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 184]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict; count its errors both ways; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 185]
 - A default says it's a guess, how to fix it; who set a value is kept; records need an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
@@ -554,6 +554,8 @@ A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing,
 A check that reads a moving count allows for the one in flight, both ways.
 A fifth, Dec 25: the moving figure, slowed four times on a machine already half as fast, drew four pictures a second and "jumped" by its own rule.
 A check that slows the machine on purpose measures the page and slows it less when it is slow already.
+A sixth, Dec 26, stopped a release: the same check and the figure's clock each counted slow pictures by their own reading, a few ms apart, and disagreed where a picture took just the limit.
+A check that repeats the app's rule is run against the app's own code, with the two clocks out of step.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
@@ -781,7 +783,10 @@ The first three asks for a browser on GitHub misspelt what they wanted. The lift
 three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
 nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
 
-## 184. A verdict nobody had counted (Dec 26, Your progress)
+## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. A verdict nobody had counted (Dec 26, Your progress)
 The page's rules read well and every test passed: more weight is up, four times without a gain is a stall, one stall is "not on track". On made-up seasons it told 62 in 100
 who got stronger that they had stalled. Ten lifts judged every week for nine weeks is 90 chances to be wrong. Rule: before a screen judges somebody, run the rule over people
 whose truth is known and count both mistakes, the harsh one and the kind one; keep the count in the tests.

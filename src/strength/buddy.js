@@ -23,6 +23,7 @@ import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
+import { torn } from './torn.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { turned } from './words.js';
@@ -122,7 +123,7 @@ export class Buddy {
     this.loads = {}; // the last load announced per lift
     this.rest = null;
     this.setAt = 0;
-    this.paused = null; // { why: 'unwell'|'pain'|'dropped', ex }
+    this.paused = null; // { why: 'unwell'|'pain'|'torn'|'dropped', ex }
     this.confirm = null;
     this.ending = 0; // "End the workout here?" was asked then
     this.lastSaid = null; // the kind of number they gave last ('reps', 'rir', 'weight', 'used'), for "I mean ten"
@@ -596,7 +597,7 @@ export class Buddy {
       return;
     }
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
-    if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback')) {
+    if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback' || torn(mine))) {
       keep(risk);
       return this.danger(risk, mine);
     }
@@ -828,7 +829,7 @@ export class Buddy {
     else if (reply.weight !== 'same') words = this.changeWeight(reply.weight, words) ?? words;
     if (reply.act === 'more') this.session.addRest(30, this.now());
     if (reply.act === 'skip') this.skipLift(this.paused?.ex ?? this.session.next?.ex);
-    if (reply.act === 'resume' && this.paused && this.paused.why !== 'unwell') this.paused = null;
+    if (reply.act === 'resume' && this.paused && !['unwell', 'torn'].includes(this.paused.why)) this.paused = null;
     if (reply.act === 'done' && this.setCanEnd()) this.play(this.session.done(this.now()));
     this.remember(said, words);
     if (words && !late) this.reply(words);
