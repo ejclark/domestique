@@ -16,9 +16,9 @@ export const COLOR = { ...BASE };
 /**
  * The working muscle is lit, not painted: his own skin with more light on it the harder it works, the rest of him a step darker, so what
  * works stands out and no color sits on his skin (Eric, Dec 26, on the red: "he looks like he's sunburned"). It keeps his shading, so the
- * muscle's shape shows most where it works. rest: how bright what doesn't work stays; gain: how much light full work adds.
+ * muscle's shape shows most where it works. rest: how bright what doesn't work stays; gain: how much light full work adds; worn: times that, by the last reps.
  */
-export const LAMP = { rest: 0.84, gain: 1.5 };
+export const LAMP = { rest: 0.8, gain: 1.8, worn: 2.6 };
 /** Hues for a map that wants a color all the same (tint()): on skin, then through the shorts. */
 export const TINTS = { violet: [0x5f4598, 0x7f68b4], green: [0x1f7d46, 0x1f7d46], blue: [0x2449a8, 0x4a6cc4] };
 /** Bytes as a picture for the graphics card. three.js as trimmed here has no DataTexture, so a plain one is told that its image is data. */
@@ -148,7 +148,7 @@ float depth = clamp(w * mix(1.0, 0.8, worn) * (1.0 - 0.4 * threads) * (1.0 - 0.8
 vec3 lit = mix(diffuseColor.rgb, tintWorn, min(depth * mix(1.45, 1.0, core), 0.65)); // under cloth nothing filters through: the muscle lights the cloth, over its whole shape
 diffuseColor.rgb = exp(mix(log(max(diffuseColor.rgb, 0.002)), log(under), depth)); diffuseColor.rgb = mix(diffuseColor.rgb, lit, worn); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.36, 0.27) * cave, 0.4 * pale * taut * min(w * 4.0, 1.0)) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - w));
 // and what a lift shows: no color, more light on what works (LAMP)
-diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth)) * (1.0 + ${LAMP.gain.toFixed(2)} * depth * mix(1.0, 1.5, worn)), lamp);
+diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth)) * (1.0 + ${LAMP.gain.toFixed(2)} * depth * mix(1.0, ${LAMP.worn.toFixed(1)}, worn)), lamp);
 ${head.color.replaceAll('RISE_M', RISE.toFixed(4))}
 float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.74, taut * full), 0.88, worn);' + head.shine)

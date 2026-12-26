@@ -56,7 +56,7 @@ test('a bent arm keeps its fullness: what bending the skin takes away above the 
 
 test('Q: "Is he sunburned?" the muscle that works gets light, not color, and no hue on offer is a red one', () => {
   const src = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
-  assert.match(src, /lamp = \{ value: 1 \}/, 'light is what he starts with'); const [, rest, gain] = /LAMP = \{ rest: ([\d.]+), gain: ([\d.]+) \}/.exec(src).map(Number);
+  assert.match(src, /lamp = \{ value: 1 \}/, 'light is what he starts with'); const [, rest, gain] = /LAMP = \{ rest: ([\d.]+), gain: ([\d.]+), worn: [\d.]+ \}/.exec(src).map(Number);
   assert.ok(rest > 0.75 && rest < 0.95, 'the rest of him a step darker, never in the dark'); assert.ok(1 + gain * TONE(1) > 1.5 && 1 + gain * TONE(1) < 2, 'plainly brighter at full work, and not washed out');
   const hues = /TINTS = (\{[^;]+\});/.exec(src)[1].match(/0x[0-9a-f]{6}/g); assert.ok(hues.length > 3); for (const h of hues) { const n = Number(h), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]; assert.ok(r < Math.max(g, b), h); }
 });
