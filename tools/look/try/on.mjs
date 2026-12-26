@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * For a moment only, gone again with a later push: a look at the next laptop version with a change on it that is on no branch yet (look/change.patch).
- *   node tools/look/ask.mjs run look/on.mjs tools/critic/rest.mjs --out "{out}"
+ * For a moment only, gone again with a later push: a look at the next laptop version with a change on it that is on no branch yet (change.patch).
+ *   node tools/look/ask.mjs run tools/look/try/on.mjs tools/critic/rest.mjs --out "{out}"
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
