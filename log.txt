@@ -1,0 +1,18 @@
+{"rows":[{"id":"row","say":"Back flat as the bench","shown":0,"see":{"0":[[0.17,0.61,0.19]],"1":[[0.7,0.49,0.34]],"home":[[0.3,0.54,0.22]],"set":[[0.17,0.61,0.19]]}},{"id":"row","say":"Chest faces the floor","shown":1,"see":{"0":[[0.3,0.71,0.16]],"1":[[0.45,0.51,0.32]],"home":[[0.13,0.64,0.18]],"set":[[0.3,0.71,0.15]]}},{"id":"row","say":"Elbow to your back pocket","shown":-1,"see":{"0":[[0.04,0.7,0.36],[0.04,0.57,0.13]],"1":[[0.04,0.65,0.53],[0.22,0.32,0.3]],"home":[[0.04,0.74,0.41],[0.04,0.35,0.17]],"set":[[0.04,0.67,0.32],[0.04,0.62,0.19]]}},{"id":"incline-press","say":"Shoulder blades back and down","shown":-1,"see":{"0":[[0.07,0.61,0.3],[0.07,0.39,0.3]],"1":[[0.04,0.69,0.5],[0.45,0.67,0.49]],"home":[[0.07,0.7,0.44],[0.3,0.59,0.4]],"set":[[0.07,0.59,0.32],[0.07,0.41,0.32]]}},{"id":"incline-press","say":"Elbows halfway out","shown":0,"see":{"0":[[0.07,0.7,0.4],[0.07,0.3,0.4]],"1":[[0.04,0.65,0.59],[0.7,0.62,0.54]],"home":[[0.04,0.72,0.53],[0.04,0.51,0.45]],"set":[[0.1,0.66,0.4],[0.1,0.34,0.4]]}},{"id":"incline-press","say":"Finish over your shoulders","shown":1,"see":{"0":[[0.07,0.61,0.3],[0.07,0.39,0.3]],"1":[[0.04,0.69,0.5],[0.45,0.67,0.49]],"home":[[0.07,0.7,0.44],[0.3,0.59,0.4]],"set":[[0.07,0.59,0.32],[0.07,0.41,0.32]]}}]}
+(node:2446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:3100
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/tmp/frames-5xE1Cb/0.png' -> '/home/runner/work/domestique/domestique/out/s.png'
+    at copyFileSync (node:fs:3100:11)
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:84:12 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/tmp/frames-5xE1Cb/0.png',
+  dest: '/home/runner/work/domestique/domestique/out/s.png'
+}
+
+Node.js v22.24.0
