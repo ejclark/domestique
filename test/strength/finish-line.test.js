@@ -1,7 +1,7 @@
 /** Your progress, worked out: every state it can be in, and the days on each side of a change. Invented numbers only. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARM_REAL, HOLD, LINE, TAPE_WEEK, dayOf, dayStart, energyView, liftsView, mainLifts, progressRow, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
+import { ARM_REAL, HOLD, LINE, TAPE_WEEK, dayOf, dayStart, energyView, hardView, liftsView, mainLifts, progressRow, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
 import { STALL } from '../../src/strength/lift-trend.js';
 import { STRENGTH_CUES, STRENGTH_SOURCES } from '../../src/strength/sources.js';
 import { madeUpLifter, madeUpRow } from './made-up-lifter.js';
@@ -271,4 +271,10 @@ test('a first workout after those nine weeks are over starts nine of its own: da
 test('a workout ended early is not "not started": it says when one counts', () => {
   const v = progressView({ rows: [], sessions: [did('2027-01-05', { setsDone: 5 })], days: 4, body: { tape: [], energy: [] }, now: noon('2027-01-05') });
   assert.deepEqual([v.verdict.title, v.verdict.text], ['Too soon to tell', 'A workout counts once half its sets are done.']);
+});
+
+test('Q: Does "How hard it was" promise only what the app does with my answer?', () => {
+  const { text } = hardView([{ at: 1, n: 9 }, { at: 2, n: 10 }]);
+  assert.doesNotMatch(text, /take|set off|next time|lighter|shorter/, 'nothing about the next workout follows from it (ADR 0099)');
+  assert.match(text, /doesn’t change your next workout/);
 });
