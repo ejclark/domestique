@@ -41,23 +41,29 @@ export function slowing(rate, drawn) {
 /**
  * What is wrong with a run of pictures, in words, and the largest step in it. A step longer than MOST is right only where the
  * figure's own rule says so: every picture before it took as long, STALLS of them in a row, and it moves on by no more than the wait.
- * Slow from the very first picture: the figure was counting before anybody watched, so how many came before isn't known, and only the wait binds it.
+ * The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
+ * other started over at the third, so a right step was called a jump (Dec 26). A picture nearly that slow goes on with the row, then, but
+ * only among pictures that were slow for certain: after quick ones a long step stays a jump.
  */
 export function jumps(seen) {
   const bad = [];
   let most = 0;
-  let row = Infinity; // slow pictures one after another, each about as long as the last; until an ordinary one, nobody knows how many
+  let row = 0; // slow pictures one after another, each about as long as the last
   let slow = Infinity;
+  const waits = [];
   for (let k = 1; k < seen.length; k += 1) {
     const [[before, was, a], [at, id, b]] = [seen[k - 1], seen[k]];
     const gap = at - before;
-    row = gap <= STALL_MS ? 0 : gap > 2 * slow ? 1 : row + 1;
-    if (gap > STALL_MS) slow = gap;
+    const near = gap > STALL_MS - LOOSE;
+    row = !near ? 0 : gap > 2 * slow ? 1 : row + 1;
+    if (near) slow = gap;
+    const sure = waits.slice(-STALLS).some((w) => w > STALL_MS); // of the pictures before this one
+    waits.push(gap);
     if (id !== was) continue;
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
-    if (by > MOST + 1 && !(row > STALLS && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
+    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
   }
   return { bad, most, pictures: seen.length };
 }
