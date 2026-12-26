@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
+- Test the shortest real case, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 180]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177]
@@ -760,3 +760,8 @@ Rule: before replacing a picture that teaches, list what the old one says (words
 ## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
 The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
 mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
+holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
+alone, before it goes on the ladder; what isn't named safe is refused.

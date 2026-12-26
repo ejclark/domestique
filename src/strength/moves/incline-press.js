@@ -61,7 +61,7 @@ export default {
   setup: 'Back to 30, seat to 10. Shake-test each dial: plates must not move. Then put them by the bench.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',
-  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Never drop them out to the sides: it breaks the dials.',
+  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Not stuck? Never drop them: it breaks the dials.',
   tooHeavy: 'elbows flare or they wobble: 2.5 lb lighter (back in its cradle, turn the dial).',
   mistake: { fault: 'Elbows flare to a T', fix: 'elbows about 45° from your sides', parts: ['elbow'] },
   supports: [SEAT, ...feetUp(lieBack, kick)],

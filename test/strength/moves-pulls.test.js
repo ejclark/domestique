@@ -151,7 +151,7 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
   const er = MOVES['ez-row'];
   const pick = joints(er.cards.setup.pose);
   assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
-  assert.match(er.setup, /^Later lift: start with the chest-supported row instead/);
+  assert.match(er.setup, /^Later lift: chest-supported row first\./);
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');

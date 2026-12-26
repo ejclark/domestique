@@ -32,7 +32,7 @@ const sitting = {
 
 export default {
   id: 'ez-floor-press',
-  bail: 'press',
+  bail: 'bar',
   short: 'EZ floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },

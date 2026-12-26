@@ -19,7 +19,8 @@
  *   body   = bodyweight, no number
  * side marks a lift done one side at a time (reps are per side).
  * alt is the swap when a piece of kit is missing; harder is where the lift
- * moves once it tops out at the heaviest weight (progression.js).
+ * moves once it tops out at the heaviest weight (progression.js): only to a
+ * lift in SAFE_ALONE.
  */
 
 /**
@@ -49,22 +50,22 @@ export const EXERCISES = Object.fromEntries([
   X('reverse-crunch', 'Reverse crunch', [], 'body', 'isolation', ['core']),
   X('dead-bug', 'Dead bug', [], 'body', 'isolation', ['core'], { side: true }),
   // push
-  X('db-bench', 'Dumbbell bench press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
-  X('incline-press', 'Incline dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
-  X('floor-press', 'Dumbbell floor press', ['dumbbells'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'push-up', harder: 'ez-floor-press', start: 40 }),
+  X('db-bench', 'Dumbbell bench press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press' }),
+  X('incline-press', 'Incline dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press' }),
+  X('floor-press', 'Dumbbell floor press', ['dumbbells'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'push-up', start: 40 }),
   X('ez-floor-press', 'EZ-bar floor press', ['ezbar'], 'ez', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press' }),
-  X('seated-ohp', 'Seated dumbbell shoulder press', ['dumbbells', 'bench'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'ohp', harder: 'ez-ohp' }),
-  X('ohp', 'Standing dumbbell shoulder press', ['dumbbells'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'push-up', harder: 'ez-ohp', start: 25 }),
+  X('seated-ohp', 'Seated dumbbell shoulder press', ['dumbbells', 'bench'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'ohp' }),
+  X('ohp', 'Standing dumbbell shoulder press', ['dumbbells'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'push-up', start: 25 }),
   X('ez-ohp', 'EZ-bar overhead press', ['ezbar'], 'ez', 'compound', ['shoulders'], { also: ['triceps'], alt: 'ohp' }),
   X('lateral-raise', 'Lateral raise', ['dumbbells'], 'each', 'isolation', ['shoulders'], { alt: 'band-lateral-raise', start: 5 }),
   X('lean-lateral-raise', 'Lean-away lateral raise', ['dumbbells'], 'one', 'isolation', ['shoulders'], { side: true, alt: 'lateral-raise' }),
   X('skull-crusher', 'EZ-bar skull crusher', ['ezbar', 'bench'], 'ez', 'isolation', ['triceps'], { alt: 'triceps' }),
   X('triceps', 'Overhead dumbbell triceps extension', ['dumbbells'], 'one', 'isolation', ['triceps'], { alt: 'push-up', start: 8 }),
   X('close-press', 'Close-grip dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['triceps'], { also: ['chest'], alt: 'triceps', start: 35 }),
-  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'one', 'isolation', ['triceps'], { side: true, alt: 'triceps', harder: 'skull-crusher', start: 5 }),
+  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'one', 'isolation', ['triceps'], { side: true, alt: 'triceps', start: 5 }),
   // pull
-  X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', harder: 'ez-row', start: 30 }),
-  X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row', harder: 'ez-row' }),
+  X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', start: 30 }),
+  X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
@@ -84,6 +85,20 @@ export const EXERCISES = Object.fromEntries([
   X('calf-raise-bw', 'Bodyweight calf raise', [], 'body', 'isolation', ['calves']),
   X('push-up', 'Push-up', [], 'body', 'compound', ['chest'], { also: ['triceps'] }),
 ].map((e) => [e.id, e]));
+
+/**
+ * The only lifts another may lead to when its weight runs out, each with the way out of a failed rep: there is no rack and
+ * nobody to help. Never a bar over the face, chest or head. Nor the bent-over bar row: heavy, it ends with a back that rounds
+ * where nobody sees it. A press or a row stays the same lift and gets reps, then slower ones, then a set. Any of them can still
+ * be picked by hand.
+ */
+export const SAFE_ALONE = {
+  'rfe-split-squat': 'back knee to the floor, weights down beside you',
+  'rfe-1half': 'back knee to the floor, weights down beside you',
+  'ez-rdl': 'bend the knees and set the bar down',
+  'ez-hip-thrust': 'hips to the floor, the bar rolls to the thighs',
+  'ez-curl': 'let the bar down to the thighs',
+};
 
 /** The adjustable dumbbell's settings, lb, from the maker's manual (dumbbell-steps). */
 export const SELECTTECH_552 = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];

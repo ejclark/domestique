@@ -124,13 +124,15 @@ const CAP_SIZE = 11;
 export const FULL_H = PIC + CAP_LINES * LINE + 10;
 
 /**
- * No spotter at home: a move's bail flag ('press' | 'skull' | 'overhead' |
+ * No spotter at home: a move's bail flag ('press' | 'bar' | 'skull' | 'overhead' |
  * 'hinge') draws the way out of a stuck rep on its far card (Bottom, or
  * Top) and the load rule on its Don't card, under their own words; every
- * card of that move gets SAFE_LINES more caption lines so the row stays even.
+ * card of that move gets the lines that takes (SAFE_LINES at least) so the row stays even.
+ * press: a dumbbell in each hand; letting go when the arms give out is the bench maker's own advice (let-go in sources.js).
  */
 export const BAIL = {
-  press: 'lower them to your chest, hold them tight, knees up, rock up to sitting.',
+  press: 'lower them to your chest, hold them tight, knees up, rock up to sitting. Can\'t? Let go, one out to each side.',
+  bar: 'lower the bar to your chest, then roll it down to your thighs and sit up.',
   skull: 'push your elbows forward and lower the bar to your chest, like a close-grip press.',
   overhead: 'lower to your shoulders, then your thighs.',
   hinge: 'bend your knees and set the weight down; never round your back to finish.',
@@ -138,8 +140,10 @@ export const BAIL = {
 /** The load rule, the same words on the cards, the sheet and once on the page. */
 export const LOAD_RULE = 'stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step.';
 export const SAFE_LINES = 3;
+/** Lines kept for the safety words: as many as its way out takes. */
+const safeLines = (move) => (move.bail || move.tooHeavy ? Math.max(SAFE_LINES, move.bail ? wrap(`Stuck? ${BAIL[move.bail]}`, CAP_CHARS).length : 0) : 0);
 /** Caption lines a move's cards hold (more with a bail flag). */
-export const capLines = (move) => CAP_LINES + (move.bail || move.tooHeavy ? SAFE_LINES : 0);
+export const capLines = (move) => CAP_LINES + safeLines(move);
 /** A move's full card height. */
 export const fullH = (move) => PIC + capLines(move) * LINE + 10;
 /** The safety words under a card's caption ("Stuck? ...", "Too heavy? ..."), or ''. */
@@ -298,7 +302,7 @@ function captionBand(move, id, extras = []) {
   // ("Sit on the end, dumbbells on your thighs."), in cyan, if they fit
   // beside the reps and plates.
   const say = firstSay(move, id) ? wrap(firstSay(move, id), CAP_CHARS) : [];
-  const fits = say.length && cap + say.length + extras.length <= capLines(move) - (safety(move, id) ? SAFE_LINES : 0);
+  const fits = say.length && cap + say.length + extras.length <= capLines(move) - (safety(move, id) ? safeLines(move) : 0);
   if (fits) lines.push(...say);
   const said = fits ? say.length : 0;
   // The reps and an EZ-bar start's plates ("Reps: 3 × 8-12", "Plates: 20 lb bar
@@ -449,7 +453,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const first = key === firstSetup(move); // the first Set up card owns the start line
   const split = start && first && mode === 'full' && t === null ? splitStart(start) : null;
   const extras = split ? [...(split.reps ? [['Reps:', split.reps]] : []), ...(split.plates ? [['Plates:', split.plates]] : [])] : [];
-  const free = capLines(move) - (safety(move, key) ? SAFE_LINES : 0) - wrap(caption(move, key), CAP_CHARS).length;
+  const free = capLines(move) - (safety(move, key) ? safeLines(move) : 0) - wrap(caption(move, key), CAP_CHARS).length;
   const room = extras.length > 0 && extras.length <= free;
   if (mode === 'full' && t === null) out.push(...captionBand(move, key, room ? extras : []));
   // The set screen's demo shows the weight only (the set screen states the reps).

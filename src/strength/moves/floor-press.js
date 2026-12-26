@@ -42,7 +42,7 @@ export default {
   setup: 'Sit on the floor, knees bent, dumbbells standing on your thighs. Lie back with them tucked at your chest, then press them up.',
   depth: 'upper arms rest on the floor; pause a beat there',
   up: 'press up to straight arms, the dumbbells over your shoulders.',
-  finish: 'Lower the dumbbells to your chest, then roll up to sitting with them on your thighs. Never drop them out to the sides.',
+  finish: 'Lower them to your chest, then roll up to sitting with them on your thighs. Not stuck? Never drop them: it breaks the dials.',
   mistake: { fault: 'Elbows bounce off floor', fix: 'touch lightly, pause, press', parts: ['elbow'] },
   supports: [],
   sources: [],
