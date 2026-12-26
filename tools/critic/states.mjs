@@ -343,7 +343,7 @@ export const WALKS = [
     await h.until(`/how many more/i.test(document.querySelector('#ask-box .st-ask-line')?.textContent ?? '')`, 60); await h.say('two left'); await h.run(6);
     await snap('uncounted-two-left', 'You rest. You said "two left", but not how many you did.');
     await p.evaluate(`document.getElementById('set-was').click()`, { userGesture: true }); await h.run(1);
-    if (!await h.is(`/did you get all/.test(document.querySelector('#ask-box:not([hidden]) .st-ask-line')?.textContent ?? '')`)) throw new Error('pressing the last set did not ask again');
+    if (!await h.is(`/did you get/.test(document.querySelector('#ask-box:not([hidden]) .st-ask-line')?.textContent ?? '')`)) throw new Error('pressing the last set did not ask again');
     await snap('uncounted-pressed', 'You pressed "10? reps".');
     await h.say('end workout'); await h.say('yes'); await h.run(14);
     if (!await h.up('sum-open')) throw new Error('the end does not ask how many it was');

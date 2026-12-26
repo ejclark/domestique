@@ -60,10 +60,10 @@ export function lighterTo(session, row, kit) {
   return to < row.weight ? to : null;
 }
 
-/** Did the set miss the low end of the range? Then a step lighter is the program's own rule. */
+/** Did the set miss the low end of the range? Then a step lighter is the program's own rule. Not on a count nobody has confirmed (unsure). */
 export const missedLow = (session, row) => {
   const plan = row && steps(session, row.ex)[0];
-  return Boolean(plan && row.reps < plan.low);
+  return Boolean(plan && !row.unsure && row.reps < plan.low);
 };
 
 /** What the program allows for the last lift, as one line for Claude. */

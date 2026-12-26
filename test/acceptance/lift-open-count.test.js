@@ -136,6 +136,18 @@ test('Q: Does the weight go up on a set nobody spoke for?', () => {
   assert.equal(mayGoUp(session, row, kit, new Set()).to, null);
 });
 
+test('Q: The coach guessed I did one, and I only said "two left". Is my next set lighter now? Not until I say how many', async () => {
+  const g = await done(4), was = g.session.next.weight;
+  Object.assign(last(g), { reps: 1, byCount: true });
+  await g.wait(45);
+  await g.say('two left');
+  await g.wait(5);
+  assert.equal(g.session.next.weight, was);
+  await g.say('I got one');
+  await g.wait(5);
+  assert.ok(g.session.next.weight < was, 'said so: now it is');
+});
+
 test('Q: Does it count as a best, a record, or something to beat?', () => {
   const day = (at, log) => ({ at, dayId: 'u4a', items: [ITEM], log });
   assert.equal(lastTime([day(1, full)], { ex: 'db-bench', set: 1 }, { before: 9 }).reps, 10);
