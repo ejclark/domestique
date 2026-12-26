@@ -1,0 +1,4 @@
+pass  new looks in a real lift, and the old ones back  18497 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["mac"],"ms":26673,"results":[{"name":"new looks in a real lift, and the old ones back","device":"mac","ok":true,"ms":18497,"detail":{"file":"lift 2026-12-26T21-42-44 1798321364759.json"}}]}
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
