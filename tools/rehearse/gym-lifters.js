@@ -128,7 +128,7 @@ export async function live(o) {
           if (was === 'set') note('OOPS', 'the next set came straight after the last, with no rest');
           g.k += 1;
           Object.assign(g, { setName: /(warm-up|set) \d+ of \d+/i.exec(label())?.[0] ?? '', first: null, doneAt: null });
-          const asked = Number(/\d+/.exec(text('target'))?.[0] ?? 0);
+          const asked = Number(/(\d+) reps/.exec(text('target'))?.[1] ?? 0);
           const sides = $('target').querySelector('[data-both]') || /each side/.test($('target').textContent) ? 2 : 1;
           const onScreen = lbs($('target').textContent);
           const hands = g.hands ?? onScreen;

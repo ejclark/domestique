@@ -80,7 +80,7 @@ async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
     if (!seen('live')) return { sets, over: true, bad: [...bad], min: (r.now() - began) / 60000 };
     if (sets >= stopAt) return { sets, over: false, bad: [...bad] };
     if (seen('done')) {
-      const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10);
+      const reps = Number(/(\d+) reps/.exec($('target').textContent)?.[1] ?? 10);
       const both = /each side/.test($('target').textContent) ? 2 : 1;
       await r.run(4000 + reps * 3000 * both);
       const n = ++sets;

@@ -1,6 +1,7 @@
 /** The rehearsal's own arithmetic (tools/rehearse/first-lift-faults.mjs): does it see a wrong record, and stay quiet about a right one? */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { changeovers, faults, minutes, waitsIn } from '../../tools/rehearse/first-lift-faults.mjs';
 
 const did = (more = {}) => ({ k: 1, lift: 'Dumbbell row', set: 'set 1', asked: 10, sides: 1, did: 10, lb: 20, left: 2, ...more });
@@ -39,4 +40,13 @@ test('weights nobody says how to put down, a silent change of arm and a second c
   const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm, start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
   assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
   assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
+});
+
+test('a made-up lifter does the reps the set asks for, not the count it shows: "0 / 13 reps" is 13', () => {
+  for (const f of ['gym-lifters.js', 'lifter.js', 'hear.mjs', 'new-week.mjs']) {
+    const read = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /target'\)/.test(l) && /reps = Number|asked = Number/.test(l));
+    assert.equal(read.length, 1, f);
+    const pattern = new RegExp(/Number\(\/(.+?)\/\.exec/.exec(read[0])[1]);
+    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10]]) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
+  }
 });

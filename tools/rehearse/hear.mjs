@@ -102,7 +102,7 @@ async function onward({ plan: first, name, follow }) {
     }
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
-      const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
+      const reps = Number(/(\d+) reps/.exec($('target').textContent)?.[1] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
       if (o.mid) slip('mid', 12, () => say(o.mid));
       const sec = o.sec ?? reps * 3.5 + 5;
       const through = $('live').dataset.count === 'finished'; // follow: they lift to the count, put it down and say so
