@@ -27,8 +27,7 @@
   #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
   .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
   #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
-  #live#live[data-screen="rest"] > .st-kept b::before { content: "did "; }
-  #live#live[data-screen="rest"] > .st-kept > .st-kept-lift { order: 1; }
+  #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
   #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word) { display: none; }
 
   /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
@@ -40,7 +39,7 @@
   #live#live[data-screen="rest"] .st-next-target, #live#live[data-screen="ready"] > .st-target { grid-area: 3 / 1; display: flex; align-items: baseline; gap: 24px; margin: 0; }
   #live#live :is(.st-next-target, .st-target) > .st-cell { position: static; order: 1; display: inline; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; border: 0; white-space: nowrap; }
   #live#live :is(.st-next-target, .st-target) > .st-by ~ .st-cell { order: 0; }
-  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
+  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { margin: 0; color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
   #live#live :is(.st-next-target, .st-target) :is(.st-u, .st-per)::before { content: " "; white-space: pre; }
   #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
   #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }

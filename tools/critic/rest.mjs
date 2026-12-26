@@ -7,7 +7,8 @@
  *
  * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
@@ -25,7 +26,9 @@ const NOW = `(() => { const l = document.getElementById('live').dataset, t = (id
   return { screen: l.screen, held: l.held, wired: l.wired, busy: l.busy, clock: t('clock'), left: c ? +c[1] * 60 + +c[2] : null, next: document.querySelector('.st-next-name')?.textContent ?? '', bar: document.getElementById('rest-line').getAttribute('style'), lit: document.querySelector('#steps li[data-on="true"]')?.textContent ?? '', steps: [...document.querySelectorAll('#steps li')].map((e) => e.textContent), foot: t('foot'), kept: t('set-was') }; })()`;
 
 const site = await laptop(resolve(opt('--root', ROOT)), { practice: false });
-const browser = await launch(findChrome());
+const chrome = join(mkdtempSync(join(tmpdir(), 'rest-')), 'chrome'); // no graphics card here: the processor draws him, as in clip.mjs
+writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${findChrome()}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
+const browser = await launch(chrome);
 const cdp = await Cdp.open(browser.ws), rows = [];
 try {
   const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
