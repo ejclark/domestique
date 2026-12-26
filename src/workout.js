@@ -69,12 +69,6 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 /** "by feel: 4 to 5 out of 10", what to ride by while the coached sensor is lost, inside a longer line. @param {{say: string}} lost */
 const bySaid = (lost) => lost.say.replace(/^Go by/, 'by');
 
-/** A step's own target in words: "190 to 210 watts", "under 149 beats". @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi */
-export function targetSaid(step, mode, lo, hi) {
-  const unit = mode === 'hr' ? 'beats' : 'watts';
-  return step.kind === 'rest' || mode === 'hr' ? `under ${hi} ${unit}` : `${lo} to ${hi} ${unit}`;
-}
-
 /** A rest's own line. @param {'hr'|'power'} mode @param {number} hi the rest's ceiling */
 export const restLine = (mode, hi) => (mode === 'hr' ? 'Rest. Spin easy.' : `Rest. Ease under ${hi} watts.`);
 
@@ -436,12 +430,13 @@ export class Workout {
     return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
   }
 
-  /** The step's own target in words, or '' with no plan. */
+  /** The interval's own target in words, "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
   target() {
-    const step = this.plan && !this.plan.done ? this.plan.current() : null;
-    if (!step) return '';
+    const step = this.plan && !this.plan.done && !this.warned ? this.plan.current() : null;
+    if (step?.kind !== 'work') return '';
     const { mode, anchors } = this.coach;
-    return targetSaid(step, mode, ...bandOf(step, mode, anchors[mode]));
+    const [lo, hi] = bandOf(step, mode, anchors[mode]);
+    return mode === 'hr' ? `under ${hi} beats` : `${lo} to ${hi} watts`;
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */

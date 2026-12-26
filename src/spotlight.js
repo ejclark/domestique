@@ -122,7 +122,7 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change
  * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}} s
- *   target: the step's own target in words (workout.js targetSaid), said again as the coached sensor is back: what he rode by until then was another
+ *   target: the interval's own target in words (workout.js target), said again as the coached sensor is back: what he rode by until then was another
  *   reads: the strap still sends this, too low to believe (strap-check.js), so the line names it, not a lost signal
  * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)

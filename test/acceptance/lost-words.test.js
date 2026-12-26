@@ -54,6 +54,8 @@ test('Q3 my power is back mid-interval: what am I riding to now?', () => {
   const line = (kind, o) => lossLine(kind, 'back', { mode: 'power', planned: true, ...o });
   assert.equal(workout.target(), '190 to 210 watts');
   assert.deepEqual([line('power', { target: workout.target() }).say, line('power', { target: workout.target() }).kind], ['Power back: 190 to 210 watts.', 'step']);
+  assert.equal(ridden({ mode: 'power', gone: () => false, sec: 1075 }).workout.target(), '', 'ten seconds before the rest, the rest is the news');
+  assert.equal(ridden({ mode: 'power', gone: () => false, sec: 1100 }).workout.target(), '', 'and in it there is nothing to aim at');
   assert.equal(line('hr', { target: workout.target() }).say, 'Heart rate back.', 'the other sensor changed nothing');
   assert.equal(line('power', { planned: false, target: '' }).say, 'Power back.');
 });
