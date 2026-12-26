@@ -31,7 +31,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean, one deep, own history); never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155, 174, 177, 179]
+- Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 180]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words; film what moves; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
 - Script a step done twice; derived renders run after first paint [66, 74]
@@ -757,7 +757,11 @@ Swapping the drawings on the how-to sheet for pictures of the 3D lifter dropped 
 Three fresh readers in a row would rather copy from the old drawings (6, 6 and 5 of 7 against 5, 5 and 4), also after the words and arrows were back: the working muscle hardly shows.
 Rule: before replacing a picture that teaches, list what the old one says (words, arrows, marks, color) and have a test hold the new one to it; then ask a fresh reader to copy from each.
 
-## 179. The release was photographed, except the part it changed (Dec 26, the lifting screens go live)
+## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
+The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
+mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. The release was photographed, except the part it changed (Dec 26, the lifting screens go live)
 The pictures of a workout, taken after every release, had stopped working when the new screens and the question about usual weights came in; the note
 said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
 rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).

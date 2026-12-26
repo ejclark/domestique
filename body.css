@@ -28,6 +28,7 @@
 .st-bm-side button:nth-child(3) { top: 54.6%; }
 .st-bm-side #body-legs { top: 58.7%; }
 .st-lift .st-bm-side button[aria-pressed="true"] { background: var(--strong); color: var(--bg); border-color: transparent; }
+.st-lift .st-bm-side #body-back { padding-block: 0; font-size: 14px; line-height: 1.05; } /* two words, so "Back" can't be read as "go back" (Eric, Dec 25); it still clears Chest on a small phone */
 .st-bm-side button[data-far="true"]::after { content: 'other side'; display: block; font: 600 12px/1.2 var(--font-text); color: var(--muted); }
 .st-lift button.st-bm-turn { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0; border: 0; color: var(--muted); font-size: 14px; }
 .st-bm-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

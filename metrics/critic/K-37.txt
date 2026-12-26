@@ -52,7 +52,6 @@
 1:07  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.
 1:17  ON SCREEN NOW (new): [How to do it]
 1:17  ON SCREEN NOW (new): Bad day? Say “coach, go easy”
-1:18  GONE: Thighs level with the floor
 1:27  I SAY: coach, ready
 1:27  GONE: Bad day? Say “coach, go easy”
 1:28  ON SCREEN NOW: Set 1 of 3 | 0 / 13 | Starts in 10
@@ -80,7 +79,7 @@
 2:35  IT SAYS: Rest 45.
 2:36  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
 2:37  ON SCREEN NOW (new): Last set: did you get all 13? “Coach, yes” or “coach, I got 8” | [Last set 13 reps]
-2:37  GONE AGAIN: "Say “coach, ready” to go now, or “coach, options”" after 0.5 s, "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
+2:37  GONE AGAIN: "Say “coach, ready” to go now, or “coach, options”" after 0.3 s, "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
 2:37  IT SAYS: Did you get them all?
 2:39  PICTURE 15.png: the coach asks something
 2:40  I SAY: coach, yes
@@ -163,8 +162,8 @@
 9:44  I SAY: coach, done
 9:45  ON SCREEN NOW: Done by 3:37 | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb
 9:45  IT SAYS: Weights to your chest, then knees up, sit up. Rest 60. Put the 8s down. Dial both dumbbells to 20 pounds.
-9:46  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
-9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s
+9:45  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.5 s
 9:52  PICTURE 26.png: the rest
 10:09  ON SCREEN NOW (new): Rep 1
 10:33  ON SCREEN NOW (new): Say “coach, ready”
@@ -186,11 +185,11 @@
 11:21  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Bench press set 2 of 3 10 reps 20 lb | [Last set 10 reps · 20 lb Fix: “coach, I got 8”]
 11:21  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
 11:22  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+11:25  IT SAYS: Did you get them all?
 11:27  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8” | [Last set 10 reps · 20 lb]
-11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
-11:27  IT SAYS: Did you get them all?
+11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.3 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
 11:28  PICTURE 28.png: the rest
-11:39  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
+11:37  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
 11:45  IT SAYS: How many more could you have done?
 11:48  I SAY: coach, two left
 11:49  GONE: Last set: how many more could you have done? “Coach, two left”, or say nothing
@@ -249,9 +248,7 @@
 15:27  I TAP: Plan and settings
 15:27  ON SCREEN NOW (new): Today, Monday Day A | Split squat, bench, row · 22 sets | About 51 min. Start now, done by 4:06. | Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, light dumbbells (5 lb), band. | [Start Day A] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [Back after a break? Start easy › Easy day: full body, light, about 35 min] (below the screen) | [New to this gear? 30-second look ›] (below the screen) | 8 lifts, in pairs: do A, then B, then rest 75 s. Change a guessed weight after set 1. Tap a lift to see how. | [1A Split squat 3 × 10 each side 10 lb each a guess] | [1B One-arm dumbbell row 3 × 10 each side 20 lb a guess] | [2A Dumbbell bench press 3 × 11 20 lb each] | [2B Dumbbell Romanian deadlift 3 × 10 15 lb each a guess] | [3A Leg extension 3 × 14 5 5 10 lb a guess] | [3B EZ-bar curl 3 × 11 5 5 30 lb a guess] | [4A Lateral raise 2 × 16 5 lb each a guess] | [4B Band pull-apart 2 × 18 medium] | [Your progress › 0 of 30 workouts · lifts, tape] (below the screen) | [This week › 0 of 3 done · Day A today] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Next to fill in: back] (below the screen) | [How heavy, how hard] (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | Report for the chat (below the screen) | No feedback in your last workout, but everything said is here. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [I did Day A without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Watch a 1-minute made-up workout] (below the screen) | Last: Easy day, Jan 1, 5 sets in 14 min. (below the screen) | [Ride coach] (below the screen)
 15:28  I TAP: Your progress ›0 of 30 workouts · lifts, tape
-15:28  ON SCREEN NOW: Your progress | [Close] | Tape | [Add a reading] | [How this is worked out]
-15:29  ON SCREEN NOW (new): Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | No reading yet. The first one is your start. | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [How this is worked out] (below the screen)
-15:29  GONE AGAIN: "[How this is worked out]" after 0.8 s
+15:28  ON SCREEN NOW: Your progress | [Close] | Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | Tape | No reading yet. The first one is your start. | [Add a reading] | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [How this is worked out] (below the screen)
 15:31  PICTURE 35.png: my progress after one workout
 15:35  I TAP: Close
 

@@ -15,7 +15,7 @@ import { liftFor } from './lift.js';
 import { camera, seatOf, between } from './swing.js';
 import { SPOTS, PLAIN } from './spots.js';
 import { TOURS, tourOf } from './tour.js';
-import { drawStop } from './tour-marks.js';
+import { along, drawStop, TURNS } from './tour-marks.js';
 import { clamp } from './maths.js';
 
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
@@ -40,6 +40,10 @@ export function secondAt(k, back, clock, own) {
   return (a + b) / 2;
 }
 
+/** Points along his arms, legs, trunk and head, and the weights in his hands. */
+const limbsOf = ({ joints: j, grip }) => [[j.crown, j.neck], ...[[0.13, 0], [0, 0.13]].map(([x, y]) => [j.head.map((v, i) => v - [x, y, 0][i]), j.head.map((v, i) => v + [x, y, 0][i])]), [j.neck, j.hips], ...['L', 'R'].flatMap((d) => { const { shoulder, elbow, wrist, hip, knee, ankle } = j[d], g = grip[d]; return [[shoulder, elbow], [elbow, wrist], [shoulder, hip], [hip, knee], [knee, ankle], [ankle, [ankle[0] - 0.18, ankle[1] - 0.06, ankle[2]]], [g.at.map((v, i) => v - 0.18 * g.axis[i]), g.at.map((v, i) => v + 0.18 * g.axis[i])]]; })].flatMap(([a, b]) => along(a, b));
+/** The points no farther along the floor than an arm's reach past him. */
+const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints.L.knee, s.joints.hips].map((p) => p[0]), [lo, hi] = [Math.min(...x) - 0.1, Math.max(...x) + 0.1]; return all.filter((p) => p[0] >= lo && p[0] <= hi); };
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
@@ -59,24 +63,27 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const endOf = (l, k) => (k ? l.own[0] : 0);
   /** Him doing it right where a stop has him: the lines are worked out from this one, so they stay where they belong when he drifts. */
   const goodAt = (l, stop) => { l.good ??= new Map(); if (!l.good.has(stop)) l.good.set(stop, l.solved(endOf(l, stop.at))); return l.good.get(stop); };
+  /** And him all the way in the mistake. */
+  const badAt = (l, stop) => { l.bad ??= new Map(); if (!l.bad.has(stop)) l.bad.set(stop, l.solved(endOf(l, stop.at), 1)); return l.bad.get(stop); };
   /** What must be in the picture of a stop: him right and him wrong, and the line itself. */
   const pointsAt = (l, stop) => {
-    const sec = endOf(l, stop.at), good = goodAt(l, stop), all = l.outline(good, sec); if (stop.wrong) { const bad = l.solved(sec, 1); all.push(...l.outline(bad, sec), ...stop.cross(bad).flatMap((p) => [p, [p[0], p[1] + 0.12, p[2]]])); }
-    const low = good.joints.L.knee; // near: from the knees up
-    return [...(stop.near ? all.filter((p) => p[0] > low[0] - 0.02) : [...all, ...l.keep()]), ...(stop.mark(good, good).holds ?? []).flat()];
+    const sec = endOf(l, stop.at), good = goodAt(l, stop), all = l.outline(good, sec); if (stop.wrong) { const bad = badAt(l, stop); all.push(...l.outline(bad, sec), ...stop.cross(bad).flatMap((p) => [p, [p[0], p[1] + 0.12, p[2]]])); }
+    return [...(stop.near ? stop.near(good, all) : [...all, ...l.keep()]), ...(stop.mark(good, good, l.gear(good, sec)).holds ?? []).flat()];
   };
   const turnTo = (ex, lb, fixed) => {
     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
     if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
     on = ex; weight = lb; small = fixed;
   };
+  /** What the word stands clear of, and what it stands by: him at the end he drifts to, not on his way, so a word never moves while it is read. The far end of a bench doesn't count. */
+  const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-    const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
+    const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held }); last = { ex: on, sec, lb: weight, fixed: small, ...(m && { look: m }) };
-    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], body: [...l.outline(solved, sec), ...[-0.2, 0.2].map((x) => [solved.joints.hips[0] + x, solved.joints.hips[1], 0])], font, sides: room.slice(0, 2).map((r) => r * width) })));
+    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */
@@ -84,7 +91,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const draws = (w, h, how) => {
     if (!marks || (!how && !lines)) return; const dots = Math.min(globalThis.devicePixelRatio || 1, 2), [W, H] = [w * dots, h * dots].map(Math.round), x = marks.getContext('2d');
     if (marks.width !== W || marks.height !== H) { marks.width = W; marks.height = H; } else marks.width = W; // set again: empty, whatever was drawn
-    lines = Boolean(how); if (how) { x.setTransform(dots, 0, 0, dots, 0, 0); how(x); }
+    lines = Boolean(how); marks.style.visibility = lines ? '' : 'hidden'; if (how) { x.setTransform(dots, 0, 0, dots, 0, 0); how(x); }
   };
   const draw = (want, { width, height, room = [0.04, 0.04, 0.05, 0.04], by = 0, mirrored = false }) => {
     if (!lifts[want.ex]) throw new Error(`${want.ex} is not on the stage`);

@@ -52,7 +52,6 @@
 1:07  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.
 1:17  ON SCREEN NOW (new): [How to do it]
 1:17  ON SCREEN NOW (new): Bad day? Say “coach, go easy”
-1:18  GONE: Thighs level with the floor
 1:27  I SAY: coach, ready
 1:27  GONE: Bad day? Say “coach, go easy”
 1:28  ON SCREEN NOW: Set 1 of 3 | 0 / 13 | Starts in 10
@@ -108,9 +107,9 @@
 4:22  GONE AGAIN: "That’s it" after 5 s
 4:24  I SAY: coach, done
 4:25  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 3 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
-4:25  GONE AGAIN: "Say “coach, done”" after 3 s
+4:25  GONE AGAIN: "Say “coach, done”" after 3.3 s
 4:25  IT SAYS: Rest 45.
-4:27  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
+4:26  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
 4:32  PICTURE 20.png: the rest
 4:32  ON SCREEN NOW (new): Rep 1
 4:50  ON SCREEN NOW (new): Get set | 0 / 13 | Starts in 20
@@ -187,19 +186,20 @@
 11:21  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
 11:22  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
 11:27  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8” | [Last set 10 reps · 20 lb]
-11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
+11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.3 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
 11:27  IT SAYS: Did you get them all?
 11:28  PICTURE 28.png: the rest
-11:51  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
-11:51  IT SAYS: How many more could you have done?
-11:53  I SAY: coach, two left
-11:54  GONE AGAIN: "Last set: how many more could you have done? “Coach, two left”, or say nothing" after 3.5 s
-11:55  IT SAYS: Here I answer you in my own words.
-11:56  ON SCREEN NOW (new): Here I answer you in my own words.
+11:39  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing
+11:45  IT SAYS: How many more could you have done?
+11:48  I SAY: coach, two left
+11:49  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8”
+11:49  IT SAYS: Did you get them all?
+11:52  ON SCREEN NOW (new): Here I answer you in my own words.
+11:52  GONE AGAIN: "Last set: did you get all 10? “Coach, yes” or “coach, I got 8”" after 2.3 s
+11:52  IT SAYS: Here I answer you in my own words.
 12:00  ON SCREEN NOW (new): Rep 1
-12:07  PICTURE 29.png: the coach asks something
-12:08  I SAY: coach, yes
-12:10  IT SAYS: Here I answer you in my own words.
+12:02  PICTURE 29.png: the coach asks something
+12:03  I SAY: coach, yes
 12:26  ON SCREEN NOW (new): Get set | 0 / 10 | Starts in 25
 12:26  IT SAYS: Same again. 10 reps.
 12:33  PICTURE 30.png: the rest
@@ -610,10 +610,10 @@ ROOM ON THE SCREEN
    7.8%  Here I answer you in my own words., letters 42 px
    2.8%  the drawing
    2.8%  Here I answer you in my own words., letters 28 px
-   1.5%  Done by 3:37 4 of 13 sets · 10:39, letters 28 px
+   1.5%  Done by 3:37 4 of 13 sets · 10:34, letters 28 px
    1.5%  Done by 3:37, letters 43 px
    1.3%  button LAST SET 10 reps · 20 lb, letters 30 px
-   1.2%  Rep 2, letters 39 px
+   1.2%  Rep 1, letters 39 px
    1.2%  Bench press, letters 40 px
    0.9%  20, letters 105 px
    0.8%  10, letters 105 px
@@ -624,8 +624,8 @@ ROOM ON THE SCREEN
    8.7%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
    3.4%  20, letters 202 px
    3.3%  0 / 10 reps × 20 lb each hand, letters 28 px
-   3.1%  Here I answer you in my own words., letters 28 px
    2.8%  the drawing
+   2.8%  Here I answer you in my own words., letters 28 px
    2.3%  Starts in 18, letters 42 px
    1.7%  0, letters 202 px
    1.5%  Done by 3:37 4 of 13 sets · 11:05, letters 28 px

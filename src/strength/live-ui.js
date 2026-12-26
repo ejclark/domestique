@@ -12,7 +12,7 @@ import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
 import { benchSvg } from './bench-set.js';
-import { targetParts, loadHow, gearStep, liftChange, choiceText, clockAt } from './words.js';
+import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
@@ -346,11 +346,12 @@ const TURN_MS = 6000;
 /** As much as is read in one look. */
 const ONE_LINE = 58;
 
-/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. @returns {string[]} */
-export function setupLines(from, next) {
-  if (liftChange(from, next) === 'Same lift') return [];
+/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. dials: the dumbbells were turned to a new weight (words.js turned), so a look at the plates comes last. @returns {string[]} */
+export function setupLines(from, next, dials = false) {
+  const last = dials ? [LOCK_LINE] : [];
+  if (liftChange(from, next) === 'Same lift') return last;
   const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
-  return hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean);
+  return [...(hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean)), ...last];
 }
 
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);

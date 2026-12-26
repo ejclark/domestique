@@ -17,7 +17,7 @@ import { buildSteps, checksGuess } from './planner.js';
 import { DAYS, dayFromQuery } from './program.js';
 import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
+import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
 import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS } from './put-down.js';
@@ -911,7 +911,7 @@ function draw() {
     $('label').textContent = !run.buddy ? '' : buddy.deaf() ? 'Press I’m ready' : `${buddy.view().again ? 'Once more: say' : 'Say'} “${buddy.word('ready')}”`; // again: heard over its own voice, or without its name: not taken, and said so
     drawName($('exercise'), shortName(v.step));
     drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
-    drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
+    drawGrip($('grip'), v.step, [holdLine(v.step.ex), ...(turned(run.session.log, v.step, store.kit) ? [LOCK_LINE] : [])]);
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'answered']) $(id).textContent = '';
     $('note').textContent = run.watch ? START_NOTE : '';
@@ -1049,7 +1049,7 @@ function footNow(v, { b, ask, said, now, step }) {
     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, named: Boolean(b?.named), step, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
-    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', setup: setupLines(v.step, v.next), down: comingDown(now) ? DOWN_SAY : '',
+    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
   });
 }
 /** How long the question about a guessed weight has a rest to itself, ms. */

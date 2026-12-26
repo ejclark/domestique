@@ -1,6 +1,6 @@
 /**
  * The release's own workout pictures, taken before the release. They are taken for real only once a change is live
- * (docs/deploy-shots.md), so a walk that no longer fits the screens was found out too late, and quietly (lesson 179).
+ * (docs/deploy-shots.md), so a walk that no longer fits the screens was found out too late, and quietly (lesson 180).
  * The same walk checks that every lift, upright and on its side, fits one screen.
  */
 import { execFile } from 'node:child_process';

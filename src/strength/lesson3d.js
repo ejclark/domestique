@@ -16,11 +16,13 @@ export const OVER_SEC = 1.8;
 
 /**
  * @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, from?: string|null, same?: boolean}} o level: how much is still taught (teach.js);
- *   room: seconds of rest; from: the lift this rest walks away from; same: a rest between two sets of the same lift: only the step that matters most
+ *   room: seconds of rest; from: the lift this rest walks away from; same: a rest between two sets of the same lift: only the step that matters most.
+ *   A pair's second lift gets some 15 seconds: one step then and no reps after it, since the set shows him moving while they get in
  */
 export function film3d(ex, { level = 1, hidden = false, room = Infinity, from = null, same = false } = {}, ask = lessonOf) {
   if (hidden || level > (same ? 1 : 2)) return null;
-  const tour = ask(ex, { room: room - REPS_AFTER_SEC - (from ? OVER_SEC : 0), one: same || level === 2 });
+  const left = room - (from ? OVER_SEC : 0);
+  const tour = ask(ex, { room: left - REPS_AFTER_SEC, brief: same ? 0 : left, one: same || level === 2 });
   return tour && filmed(ex, tour, from ? OVER_SEC : 0);
 }
 

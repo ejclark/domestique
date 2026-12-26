@@ -9,7 +9,7 @@ import { BANDS, EXERCISES, platesText, hornText } from './library.js';
 import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { upLine } from './kick-up.js';
-import { gearStep, liftChange } from './words.js';
+import { gearStep, liftChange, LOCK_LINE } from './words.js';
 
 /** A cue longer than this is a lesson, not a cue. */
 const CUE_WORDS = 14;
@@ -75,6 +75,14 @@ const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ')
 
 /** The one word it waits for. */
 export const READY = 'Say ready.';
+
+/** The look at the plates (words.js turned), where the hands are at the dials: right after the new weight, before how it is held. A line that names no weight has it last. */
+export function withLock(text, weight) {
+  const w = `${String(weight).replace('.', '\\.')}(?!\\.?\\d)`;
+  const at = [`\\bdial [^.]*?${w}[^.]*\\.`, `\\b${w} pounds[^.]*\\.`, `\\bat ${w}\\.`].map((r) => [...text.matchAll(new RegExp(r, 'gi'))].at(-1)).find(Boolean); // the last: "starts at 20 pounds, a guess" may stand before it
+  if (at) return `${text.slice(0, at.index + at[0].length)} ${LOCK_LINE}${text.slice(at.index + at[0].length)}`;
+  return text.endsWith(READY) ? `${text.slice(0, -READY.length)}${LOCK_LINE} ${READY}` : `${text} ${LOCK_LINE}`;
+}
 
 /** Asked once, before the first workout. A pair of dumbbells has two numbers, and this is over somebody's chest: it asks for the one in each hand. No lift with a number in it: heard back from the speakers it would be an answer. */
 export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.';
