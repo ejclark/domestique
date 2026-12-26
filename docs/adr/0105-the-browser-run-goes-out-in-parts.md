@@ -23,4 +23,5 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 ## Consequences
 - Easier: a release waits for the longer of the tests and one part; a new long path no longer eats everyone's limit.
 - Harder: three logs instead of one. GitHub names the part that failed, and the other parts still finish and say what they found.
-- Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: MEASURED.
+- Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
+  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waits for next is the tests, 147 to 240 s.
