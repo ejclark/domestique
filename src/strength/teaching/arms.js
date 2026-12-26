@@ -45,7 +45,7 @@ export const lifts = {
     grip: 'One dumbbell in each hand. Palms face forward as they hang.',
     cues: {},
     first: 'avoid',
-    more: 'Head, shoulders and hips stay on the pad. A stretch down the front of your arms is right; if your shoulders pinch, set the pad more upright.',
+    more: 'Head, shoulders and hips stay on the pad. A stretch down the front of your arms is right; if your shoulders pinch, stop the set and make the pad more upright.',
     moreSrc: ['ace-seated-curl', 'common'],
     differ: 'The one study we found that spells this lift out used a 45 degree pad and stopped with the elbow just past a right angle; the picture uses 60 degrees and goes on to the shoulders, as ACE does for a curl with the back supported. We follow the picture.',
   },

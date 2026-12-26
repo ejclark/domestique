@@ -1,0 +1,81 @@
+# A browser for any job (ADR 0103, docs/look.md). Nobody starts one from a
+# shell, so whatever needs one runs here: the critics' walk, a rehearsal, an
+# end-to-end run, pictures of a page. A job asks with tools/look/ask.mjs, which
+# starts this by name; nothing goes live by it. The code that is looked at only
+# gets to read. A second job, which never runs that code, keeps what came out
+# as one commit without a past under refs/looks/<key>, where a job can fetch
+# it, and drops what is older than a week. Made-up data only: the repository is
+# public and so is every picture.
+name: browser
+run-name: look ${{ inputs.key }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'The commit to look at'
+        required: true
+      ask:
+        description: 'The tool and its words, as a JSON list: ["tools/critic/walk.mjs","--out","{out}"]'
+        required: true
+      key:
+        description: 'The name to keep it under: small letters, digits and -'
+        required: true
+  # GitHub starts a workflow by name only once it has seen it run: this is how a change to it gets seen before it is on main
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/browser.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: job
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look
+        env:
+          ASK: ${{ inputs.ask }}
+        run: node tool/tools/look/run.mjs --root job --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: out/
+          retention-days: 7
+
+  keep:
+    needs: look
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.look.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: look
+          path: out
+      - name: Keep it where the job can fetch it
+        env:
+          KEY: ${{ inputs.key }}
+        run: node tools/look/keep.mjs out

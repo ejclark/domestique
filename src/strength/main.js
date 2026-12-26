@@ -868,7 +868,7 @@ function draw() {
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
-  const list = !lowPhone() && v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
+  const list = v.phase === 'rest' && before && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
   $('steps').dataset.tone = one?.tone ?? '';
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   const lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
@@ -1104,8 +1104,6 @@ function drawLiftCtl(v, question) {
 
 /** Any touch, mouse or key: the buttons are back for a while (hands-free.js). */
 let touchedAt = null;
-/** A phone on its side has 328 px: no room under the weight for how to hold it, so there the rest keeps one step at a time. */
-const lowPhone = () => Boolean(globalThis.matchMedia?.('(orientation: landscape) and (max-height: 420px) and (pointer: coarse)').matches);
 let listAt = 0; // when "options" was said
 for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
 

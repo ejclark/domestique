@@ -40,10 +40,14 @@ test('Q: "Do they stay there?" From the lesson to the last ten seconds of the re
   assert.match(all, /\.st-steps-3:not\(\[data-list="true"\]\)/, 'and the list is not put away off the screen');
 });
 
-test('a phone on its side, 328 px high, keeps one step at a time: the list put how to hold the weight 52 px under its edge', () => {
-  const code = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
-  assert.match(code, /const list = !lowPhone\(\) && /);
-  assert.match(code, /lowPhone = \(\) => .*landscape.*max-height: 420px.*pointer: coarse/);
+test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
+  const rest = (o) => restFoot({ ms: 30000, setup: ['Palms face your feet.'], list: true, ...o });
+  assert.deepEqual([rest({}).aside, rest({ step: 'Elbows halfway out' }).aside], ['Palms face your feet.', 'Elbows halfway out']);
+  assert.equal(rest({ step: 'Elbows halfway out' }).say, '', 'it holds nothing else back');
+  assert.match(css('strength'), /\.st-foot\[data-aside="true"\] \{ display: none; \}/);
+  const low = css('strength-wide').split('(max-height: 420px) and (pointer: coarse)')[1];
+  assert.match(low, /\.st-steps-3\[data-list="true"\], [^{]*\.st-hold \{ display: none; \}/);
+  assert.match(low, /\.st-foot\[data-aside="true"\]:not\(\[hidden\]\) \{ display: block; \}/);
 });
 test('Q: "Where is the floor?" Under the 3D lifter too: one line, with the words below it', () => {
   assert.match(css('strength-set'), /\.st-stage:has\(> \.st-demo-fig > \.st-3d\)::after \{[^}]*bottom: 0;[^}]*height: 2px;[^}]*var\(--breath, 1\)/);

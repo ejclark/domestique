@@ -367,7 +367,7 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
  *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string, list?: boolean}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
  *   the guideline the figure has come to; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
- * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean, aside?: string}} aside: where the list doesn't fit (a phone on its side), the line that stands there in its place; hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
  */
 export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', gate = false, question = '', setup = [], down = '', list = false }) {
   const c = named ? 'coach, ' : '';
@@ -379,11 +379,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
   if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
   if (back) return { say: back, hint: '' };
-  if (step) return list ? { say: '', hint: '', list: true } : { say: step, hint: '', cue: true };
+  if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
   if (soon && !gate) return { say: '', hint: '' };
   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
-  if (list) return { say: '', hint: '', list: true };
-  if (setup.length) return { say: setup[Math.floor(ms / TURN_MS) % setup.length], hint: '' };
+  const hold = setup.length ? setup[Math.floor(ms / TURN_MS) % setup.length] : '';
+  if (list) return { say: '', hint: '', list: true, aside: hold };
+  if (hold) return { say: hold, hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
   return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
@@ -427,8 +428,11 @@ export function drawWorks(host, ex) {
   });
 }
 
-/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
-export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
+/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color; aside: a line only a phone on its side shows, where the list of steps has no room (strength-wide.css) */
+export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }) {
+  host.dataset.aside = String(Boolean(aside));
+  host.setAttribute('aria-hidden', String(Boolean(aside)));
+  if (aside) say = aside;
   host.hidden = !say && !hint;
   host.dataset.cue = String(cue);
   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
