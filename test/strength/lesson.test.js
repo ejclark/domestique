@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ON, TEACHES, GAP_DAYS, askedFor, daysWith, feltLesson, lessonFor, mainLesson } from '../../src/strength/lesson/index.js';
+import { FELT, ON, TEACHES, GAP_DAYS, askedFor, daysWith, feltLesson, lessonFor, mainLesson } from '../../src/strength/lesson/index.js';
 import { LESSONS } from '../../src/strength/lesson/lines.js';
 import { lessonFilm, lessonFor as filmFor, wrongAt } from '../../src/strength/lesson/film.js';
 import { REPS_AFTER_SEC } from '../../src/strength/film.js';
@@ -62,6 +62,8 @@ for (const ex of Object.keys(LESSONS)) {
     assert.equal(l.felt.filter((f) => f.hit).length, 1);
     assert.ok(l.felt.length <= 4, 'with "Not sure", five buttons at most');
   });
+
+  if (FELT.includes(ex)) continue; // only its question is asked: no film of it plays
 
   test(`${ex}: the mistake, put right on the spot, then why; short, and nothing jumps`, () => {
     const film = lessonFilm(mainLesson(ex));
