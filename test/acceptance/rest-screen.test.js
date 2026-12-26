@@ -82,7 +82,7 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal(text('options'), 'Done', 'what is put right is kept: nothing to throw away');
   await say('done');
   assert.deepEqual([$('ask').hidden, $('set-was').hidden, text('options')], [true, false, 'Options'], 'and the button can be said');
-  assert.match(text('set-was'), /^Last setSquat\d+ reps/, 'the bench press comes next, so it says whose numbers these are');
+  assert.match(text('set-was'), /^Last setSquat\d+\? reps/, 'the bench press comes next, so it says whose numbers these are; it was over in half its time and nobody said how many');
   await say('fix last set');
 });
 
