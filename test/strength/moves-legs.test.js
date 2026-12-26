@@ -230,7 +230,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match([MOVES[id].setup, ...(MOVES[id].cards.setup.frames ?? []).map((f) => f.say)].join(' '), /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
-    assert.match(m.setup, /^Back to 15°, seat down 15°: one slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
+    assert.match(m.setup, /^Back pad to 15°, seat down 15°: one slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
     // getting in is drawn: a plate going onto a peg, then shins under the roller
     assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
     // the roller note's leader ends on the roller, not on the pivot
