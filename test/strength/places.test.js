@@ -271,15 +271,23 @@ test('another tab: it doesn’t start the lift by itself, and the one that carri
   assert.deepEqual([seen(), line.said], [['live'], ['mine']]);
 });
 
+test('ended or deleted here while another tab has it: that one lets go, so it is saved once', async () => {
+  for (const id of ['open-done', 'open-drop']) {
+    phone();
+    await open(mock);
+    oneSet(); back();
+    await refresh(mock);
+    line.said.length = 0;
+    $(id).click(); if (id === 'open-drop') $('sure-go').click();
+    assert.deepEqual([line.said, lift()], [['mine'], null], id);
+  }
+});
+
 test('a tab opened as a copy asks before it goes on', async () => {
   phone();
   await open(mock);
   oneSet();
-  const loading = refresh(mock); // the copy has this tab's own marks
-  await Promise.resolve();
-  const answer = setInterval(() => {}, 1e9);
-  clearInterval(answer);
-  await loading;
+  await refresh(mock); // the copy has this tab's own marks
   assert.ok(line.said.includes('who'));
 });
 

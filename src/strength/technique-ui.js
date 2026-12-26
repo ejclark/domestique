@@ -202,7 +202,7 @@ export function openSheet(id, { start = null, live = false, fixed = '', say = ''
   if (!live) $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
   openId = id;
-  go(howHash(id));
+  go(howHash(id), { replace: placeOf(here()).name === 'how' });
 }
 /** The lift whose sheet is up, or null. */
 let openId = null;

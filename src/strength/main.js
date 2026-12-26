@@ -291,6 +291,7 @@ function wireOpen() {
     const open = loadOpen(phone);
     if (!open) return;
     unlockAudio();
+    tab.take(); // still on in another tab: it is saved once, here
     const session = reopen(open, open.savedAt);
     session.finish(open.savedAt); // it ended when they left it, not now
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
@@ -299,7 +300,7 @@ function wireOpen() {
   });
   $('open-drop').addEventListener('click', () => {
     const open = loadOpen(phone);
-    askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => { dropOpen(phone); drawPick(); } }); // there is no undo
+    askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => { tab.take(); dropOpen(phone); drawPick(); } }); // there is no undo
   });
 }
 
@@ -395,7 +396,7 @@ function toLive() {
 function showHow(ex) {
   if (sheetOf() === ex) return;
   if (!$('summary').hidden) sumOff();
-  if (runIs() === 'on') return howNow(ex);
+  if (run && !run.demo) return howNow();
   if (run) stopRun();
   openSheet(ex);
 }

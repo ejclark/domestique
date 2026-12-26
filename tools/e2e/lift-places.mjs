@@ -96,7 +96,8 @@ export const liftPlacesScenario = {
   },
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+/** By itself, with pictures. Not awaited at the top: run.mjs reads this file too. */
+async function pictures() {
   const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const { deviceOf } = await import('../look/shots.mjs');
   const opt = (f, d) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : d);
@@ -114,3 +115,4 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   await browser.stop();
   site.close();
 }
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) pictures();
