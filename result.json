@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--only",
+  "checkin,set,finish"
+ ],
+ "code": 1,
+ "seconds": 118
+}
