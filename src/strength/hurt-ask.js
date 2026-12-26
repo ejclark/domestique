@@ -12,6 +12,7 @@ import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
 import { isJustTired } from './buddy-safety.js';
 import { areaIn, dayWith, sayGreat, sayHurt } from './hurt.js';
+import { torn } from './torn.js';
 import { liftName } from './buddy-words.js';
 import { BANDS, EXERCISES } from './library.js';
 
@@ -70,6 +71,7 @@ export class HurtAsk {
     this.area = null;
     this.asked = 0; // times a line wasn't understood in one place
     this.said = '';
+    this.torn = false; // they told of a pop or the like, and not yet where
     const fresh = freshOf(storage, now);
     this.at = now;
     this.step = 'ask';
@@ -150,7 +152,7 @@ export class HurtAsk {
     } else if (this.step === 'where') {
       if (id === 'no') return this.close();
       this.area = id;
-      if (this.again(id)) return this.found('rest');
+      if (this.torn || this.again(id)) return this.found('rest');
       this.step = 'move';
     } else if (this.step === 'move') {
       if (id !== 'not') return this.found(id === 'yes' ? 'move' : 'load');
@@ -165,7 +167,9 @@ export class HurtAsk {
     this.save();
     const { out, less } = this.apply();
     const a = part(this.area);
-    this.ruled = how === 'rest' ? `Your ${a} hurt two workouts running, so ${many(this.area) ? 'they rest' : 'it rests'} today. Get ${many(this.area) ? 'them' : 'it'} looked at.` : '';
+    const [rests, them] = many(this.area) ? ['they rest', 'them'] : ['it rests', 'it'];
+    this.ruled = this.torn ? `Your ${a} ${rests.slice(rests.indexOf(' ') + 1)} today. Get ${them} looked at today.` : how === 'rest' ? `Your ${a} hurt two workouts running, so ${rests} today. Get ${them} looked at.` : '';
+    this.torn = false;
     const bits = [
       this.ruled,
       !this.workout.items.length ? this.nothingLeft() : [out.length && `${upper(list(out))}: out today.`, less.length && `Lighter${out.length ? '' : ` for your ${a}`}: ${list(less)}.`, !out.length && !less.length && (this.news().lifts.length ? `Nothing gets lighter for your ${a}. Skip a lift that hurts.` : `Nothing today loads your ${a}.`)].filter(Boolean).join(' '),
@@ -209,6 +213,12 @@ export class HurtAsk {
    */
   hear(text) {
     const t = normal(text);
+    if (torn(t)) { // a pop, numb, weak all at once, a bruise: no "when does it hurt?", that part rests
+      this.torn = true;
+      const where = areaIn(t);
+      this.step = 'where';
+      return where ? this.tap(where) : this.line();
+    }
     const a = sayHurt(t) || (this.step === 'where' && t.split(' ').length <= 3) ? areaIn(t) : null;
     if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.close(true);
     if (this.step === 'move' && STILL_MOVES.test(t)) return this.tap('no');

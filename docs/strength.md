@@ -147,7 +147,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
 rest once there's breath. Talk over it any time.
 - **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
-  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep.
+  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep. A pop, numbness, sudden weakness or a bruise is told to be looked at today.
 - **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
 - **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time
@@ -197,7 +197,7 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
-`buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
+`buddy-hurt.js` + `buddy-safety.js` + `torn.js` (pain first), `buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
 and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
 `buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `live-ui.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,

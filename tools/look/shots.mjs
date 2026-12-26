@@ -56,6 +56,6 @@ export async function shots({ out, at, sizes, seed = {}, long = false, root = RO
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-  shots({ out: resolve(opt('--out', 'out')), at: opt('--at', 'index.html').split(','), sizes: opt('--size', 'phone,laptop').split(','), seed: opt('--seed') ? JSON.parse(readFileSync(opt('--seed'), 'utf8')) : {}, long: a.includes('--long') })
+  shots({ out: resolve(opt('--out', 'out')), at: opt('--at', 'index.html').split(','), sizes: opt('--size', 'phone,laptop').split(','), root: resolve(opt('--root', ROOT)), seed: opt('--seed') ? JSON.parse(readFileSync(opt('--seed'), 'utf8')) : {}, long: a.includes('--long') })
     .then((m) => { console.log(JSON.stringify(m, null, 1)); process.exitCode = m.some((x) => x.errors.length) ? 1 : 0; }, (e) => { console.error(e.message); process.exitCode = 1; });
 }

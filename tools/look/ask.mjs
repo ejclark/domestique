@@ -9,6 +9,7 @@
  *   node tools/look/ask.mjs shots --at today.html --size phone,1512x860 [--seed tools/x/seed.json]  any page
  *   node tools/look/ask.mjs run tools/rehearse/laptop.mjs --out "{out}"        any tool of ours that needs a browser
  *   node tools/look/ask.mjs fetch <key>                                       a look asked for before
+ *   ... --camera                                                              the tool of --from's branch looks at --ref's page: before and after with one camera
  *   ... --ref <commit> (HEAD)   --to <dir>   --wait <seconds> (480; 0: only ask)   --from <branch> (main: whose browser.yml runs)
  *
  * The commit has to be on GitHub: a held draft may go up unread (`node tools/ci/push.mjs --draft`). Exit 0: it ran and passed; 1: it ran and failed; 2: not done.
@@ -27,7 +28,7 @@ const OURS = ['--ref', '--to', '--wait', '--from'];
 /** What is told to this tool, and what goes on to the one that is asked for. @param {string[]} argv */
 export function split(argv) {
   const mine = {}, words = [];
-  for (let i = 0; i < argv.length; i += 1) OURS.includes(argv[i]) ? (mine[argv[i].slice(2)] = argv[(i += 1)]) : words.push(argv[i]);
+  for (let i = 0; i < argv.length; i += 1) argv[i] === '--camera' ? (mine.camera = true) : OURS.includes(argv[i]) ? (mine[argv[i].slice(2)] = argv[(i += 1)]) : words.push(argv[i]);
   return { mine, words };
 }
 
@@ -67,6 +68,7 @@ async function main(argv) {
   let key = old, page = null;
   if (!old) {
     const want = askFor(words, pages);
+    if (mine.camera) want.ask.push('--root', '{root}');
     const wrong = askProblem(want.ask);
     if (wrong) throw new Error(wrong);
     page = want.page ?? null;

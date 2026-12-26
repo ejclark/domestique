@@ -16,6 +16,11 @@ node tools/look/ask.mjs fetch <key>                                 # one asked 
 `--ref <commit>` looks at another commit, `--to <dir>` says where it lands (else the temp folder, `looks/<key>`), `--wait 0` only asks.
 Until this is on main, or to try a change to `browser.yml`, add `--from <branch>`: whose workflow runs.
 
+`--camera` has the tools of `--from`'s branch look at `--ref`'s page: a before and an after taken by one camera, or an older version whose own
+tools can't take the picture (not for `e2e`).
+
+Two jobs may ask at once: each ask has a name of its own, and a name that is taken is refused, never written over.
+
 What comes home: the tool's own files, `log.txt` (all it said) and `result.json` (how it ended, how long). Exit 0 passed, 1 failed, 2 not done.
 Pictures, words and numbers are kept for a week; `LEFT-OUT.txt` names what wasn't. All of it is public: made-up data only.
 
