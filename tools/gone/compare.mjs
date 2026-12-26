@@ -109,6 +109,21 @@ export function moved(oldMet, newMet) {
   return [...a].flatMap(([moment, lines]) => (b.has(moment) ? [...lines].filter(([k]) => !b.get(moment).has(k) && somewhere.has(k)).map(([, text]) => ({ moment, text })) : []));
 }
 
+/** On a set's or a rest's screen: a clock, a set's number, or the word itself is on it. */
+const LIFTING = /^(done by\b|set \d+ of|rest$)/i;
+/**
+ * The short list to read first: words that stood on the screen in the middle of the workout and don't any more, though the app still has them. Live numbers and
+ * single words are left out, a line counts once however many screens it left. The three short steps went this way twice (Dec 25): still in the code, still on the
+ * page one at a time, and gone from the rest they were read in.
+ * @returns {{text: string, where: string}[]}
+ */
+export function midway(oldMet, newMet) {
+  const lifting = new Set([oldMet, newMet].flatMap((m) => [...moments(m)].filter(([, l]) => [...l.values()].some((x) => LIFTING.test(x))).map(([k]) => k)));
+  const by = new Map();
+  for (const { moment, text } of moved(oldMet, newMet)) if (lifting.has(moment) && !/\d/.test(text) && text.trim().includes(' ')) by.set(text, [...(by.get(text) ?? []), moment]);
+  return [...by].map(([text, at]) => ({ text, where: at.join(', ') }));
+}
+
 const KINDS = { button: 'to press', link: 'to press', fold: 'to press', switch: 'to press', field: 'to press', says: 'said out loud', words: 'on the screen', picture: 'told of a picture', drawn: 'written in a drawing' };
 /** Meant: somebody wrote a line for it, "what: why" (a list's dash in front is fine). @param {string} text @param {string[]} said */
 export const meant = (text, said) => said.map((l) => /^(?:[-*] )?(.+?): (.+)$/.exec(l)).find((m) => m && (alike(text, m[1]) >= 0.6 || flat(text).includes(flat(m[1]))))?.[2];
@@ -121,10 +136,11 @@ export function report(before, after, said = []) {
   const line = (g) => `  ${g.text.slice(0, 160)}\n      was: ${g.where.slice(0, 140)}`;
   const part = (title, list, most = 60) => (list.length ? `\n${title} (${list.length})\n${list.slice(0, most).map(line).join('\n')}${list.length > most ? `\n  ... and ${list.length - most} more in met.json` : ''}\n` : '');
   const sure = open.filter((g) => !g.inCode);
+  const first = midway(before, after).filter((m) => !meant(m.text, said));
   const by = (list, note) => [...new Set(Object.values(KINDS))].map((k) => part(`GONE, ${k}${note}`, list.filter((g) => KINDS[g.kind] === k))).join('');
   return `${sure.length} lost for sure (not in the code any more), ${open.length - sure.length} met on no screen though the code still has them, ${r.gone.length - open.length} said to be meant, ${r.reworded.length} reworded, ${r.kept} still there.
 Every line here needs one line in the pull request, "what: why", or it comes back. On trial: this stops nothing.
-${by(sure, '')}${by(open.filter((g) => g.inCode), ', still in the code')}${part('STILL SOMEWHERE, but not at the moment it stood there', here, 80)}${part('MORE TAPS AWAY', r.farther.map((f) => ({ text: `${f.text} (${f.taps} taps, now ${f.now})`, where: f.where })))}
+${part('READ THESE FIRST: on the screen in the middle of a workout before, and not at that moment now', first, 40)}${by(sure, '')}${by(open.filter((g) => g.inCode), ', still in the code')}${part('STILL SOMEWHERE, but not at the moment it stood there', here, 80)}${part('MORE TAPS AWAY', r.farther.map((f) => ({ text: `${f.text} (${f.taps} taps, now ${f.now})`, where: f.where })))}
 Not known: ${r.unopened.length} lines behind doors this walk left shut in the new version.${[...(before.trouble ?? []), ...(after.trouble ?? [])].map((t) => ` Trouble: ${t}.`).join('')}
 `;
 }

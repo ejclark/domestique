@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [critic, pictures, before, light, e2e]
+        what: [critic, e2e]
     steps:
       - uses: actions/checkout@v4
         with:

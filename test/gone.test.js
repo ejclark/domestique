@@ -1,7 +1,7 @@
 /** What one version had and the next lacks (tools/gone): a loss is found, a reworded line is told apart, and the same page twice says nothing. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compare, moved, report } from '../tools/gone/compare.mjs';
+import { compare, midway, moved, report } from '../tools/gone/compare.mjs';
 import { strings } from '../tools/gone/words.mjs';
 
 const door = (way, words, press, says = []) => ({ way, words, press: press.map((name) => ({ kind: 'button', name })), pictures: [], says });
@@ -53,4 +53,17 @@ test('a note that only a screen reader still gets is gone from the screen', () =
   drew.doors[0].places[1].drawn = ['Wrist over elbow'];
   now.doors[0].places[1].pictures = ['2, Bottom. Wrist over elbow. Back flat.'];
   assert.deepEqual(compare(drew, now).gone.map((g) => `${g.kind}: ${g.text}`), ['drawn: Wrist over elbow']);
+});
+
+test('Q: "What did this join take out of my rest?" Two of three short steps, still in the app, stand first in the report', () => {
+  const at = (rest) => met([door([], ['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders', 'Start now, done by 3:34'], [])], [
+    { s: 0, who: 'SCREEN', shows: ['Bench press', 'Tap to begin'], gone: [] }, { s: 0, who: 'PICTURE', what: '01.png', why: 'the page as it opens' },
+    { s: 60, who: 'SCREEN', shows: ['Done by 3:34', ...rest], gone: [{ line: 'Bench press' }, { line: 'Tap to begin' }] }, { s: 60, who: 'PICTURE', what: '02.png', why: 'the rest' }]);
+  const three = at(['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders']);
+  const one = at(['Elbows halfway out']);
+  assert.deepEqual(midway(three, one).map((m) => m.text), ['Shoulder blades back and down', 'Finish over your shoulders']);
+  assert.deepEqual(midway(three, three), []);
+  const text = report(three, one);
+  assert.ok(text.indexOf('READ THESE FIRST') > 0 && text.indexOf('READ THESE FIRST') < 260, 'on top');
+  assert.doesNotMatch(report(three, one, ['Shoulder blades back and down: the camera shows it', 'Finish over your shoulders: said out loud']), /READ THESE FIRST/, 'a line for each says it was meant');
 });
