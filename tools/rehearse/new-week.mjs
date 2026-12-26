@@ -56,7 +56,7 @@ const at = (n, h = 7) => new Date(Y, M - 1, D + n, h).getTime();
 const UPRIGHT = { ...VIEWPORT, height: PAGE_HEIGHT };
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const DAYS = [['u4a', 'Upper 1', 0], ['l4a', 'Lower 1', 1], ['bonus', 'Bonus', 2], ['u4b', 'Upper 2', 3], ['l4b', 'Lower 2', 4]];
+const DAYS = [['u4a', 'Bench and rows', 0], ['l4a', 'Thighs and calves', 1], ['bonus', 'Bonus', 2], ['u4b', 'Incline and curls', 3], ['l4b', 'Hips and core', 4]];
 const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], usual: { at: 1, weights: {} }, ...more });
 
 /** Follows the page by its buttons, in the page. It reads the screen, waits as long as the set takes, and taps what a finger would hit. */
@@ -88,12 +88,14 @@ async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
       if (plan[n]?.drift) await r.run(plan[n].drift);
       tap('done');
       await r.run(800);
+      for (let k = 0; k < 6 && !seen('set-was') && !seen('ask'); k += 1) await r.run(800); // a lesson or a new lift may stand there first
       if (seen('set-was')) tap('set-was'); // silence means as planned; this lifter says
       if (seen('ask')) { if (seen('undo')) look('undo'); $('rir-row').children[left].click(); }
       await r.run(700);
       if (plan[n]?.sleep) { r.sleep(plan[n].sleep); await r.run(1500); }
     } else {
-      if (seen('skip')) look('skip');
+      if ($('live').dataset.screen === 'checkin' && seen('ask')) $('rir-row').children[left].click(); // the last set of all
+      else if (seen('skip')) look('skip');
       await r.run(1000);
     }
   }
@@ -166,6 +168,7 @@ async function week(l, { shots = '' } = {}) {
     await l.start();
     if (shots) await l.shot(`${shots}-${id}-set`);
     const w = await l.walk();
+    if (!w.over) await l.shot(`stuck-${id}`);
     check(w.over, `${name} never ended (${w.sets} sets)`);
     const s = (await l.saved()).sessions[0];
     check(s.dayId === id && s.setsDone === s.setsPlanned && s.setsDone > 0, `${name} saved ${s.setsDone} of ${s.setsPlanned} sets as ${s.dayId}`);
@@ -179,10 +182,10 @@ const live = () => versionOf(opt('--live') ?? 'origin/main');
 const scenarios = [
   scenario('last week’s phone, then the whole week by buttons', page, async (l) => {
     l.show(live());
-    await l.open(at(-4, 20), { ...held(), days: 3, planAt: undefined, sessions: [], lifts: {} });
+    await l.open(at(-4, 20), { ...held(), days: 3, planAt: undefined, sessions: [], lifts: {}, usual: { at: at(-4, 19), weights: { 'db-bench': 25 } } });
     await l.p.evaluate(`[...document.querySelectorAll('#week button')].find((b) => /Easy day/.test(b.textContent)).click()`);
     await l.start();
-    const easy = await l.walk({ left: 4 }); // plenty left on every set, so the weight it leaves is not the program's own
+    const easy = await l.walk({ left: 4 }); // told what they press, so the weight it leaves is not the program's own
     check(easy.over, 'the easy day never ended on the version before');
     const was = await l.saved();
     const rowWas = await l.rows();
@@ -193,17 +196,17 @@ const scenarios = [
     check(JSON.stringify(now.lifts) === JSON.stringify(was.lifts) && JSON.stringify(now.sessions) === JSON.stringify(was.sessions), 'a saved lift changed');
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
-    check(/^Next: Upper 1 on Monday/.test(await l.text('today-next')), `on Thursday night the first workout is Monday’s: ${await l.text('today-next')}`);
-    check(await l.text('today-title') === 'Today · Done' && /^Next: Upper 1 on Monday/.test(await l.text('today-next')) && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
+    check(/^Next: Bench and rows on Monday/.test(await l.text('today-next')), `on Thursday night the first workout is Monday’s: ${await l.text('today-next')}`);
+    check(/^Today, \w+day · Done$/.test(await l.text('today-title')) && /^Next: Bench and rows on Monday/.test(await l.text('today-next')) && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
     // Monday starts from what was lifted
     await l.open(at(0));
     check(await l.p.evaluate(`document.getElementById('week-note').hidden`), `the first Monday opens with a question: ${await l.text('note-title')}`);
-    const plan = await l.p.evaluate(`document.getElementById('plan').textContent + document.getElementById('lead').textContent`);
+    const plan = await l.p.evaluate(`document.getElementById('plan').textContent`);
     const bench = was.lifts['db-bench'].weight;
-    check(bench !== 20, 'the easy day left the bench where the program starts it, so this proves nothing');
-    check(new RegExp(`Dumbbell bench press.*?${String(bench).replace('.', '\\.')} lb each hand`).test(await l.text('lead')), `Monday does not open at the ${bench} lb left on the bench: ${await l.text('lead')}`);
+    check(bench !== 20, `the easy day left the bench where the program starts it, so this proves nothing: ${JSON.stringify([was.lifts['db-bench'], rowWas[0]?.log.filter((x) => x.ex === 'db-bench')])}`);
+    check(new RegExp(`Dumbbell bench press.*?${String(bench).replace('.', '\\.')} lb each hand`).test(await l.text('plan')), `Monday does not open at the ${bench} lb left on the bench: ${await l.text('plan')}`);
     check(/One-arm dumbbell row.*light on your easy day/.test(plan), 'the light row does not say why it is light');
     const took = await week(l, { shots: 'upright' });
     const rows = (await l.rows()).filter((r) => r.at >= at(0) && r.dayId !== 'bonus');
@@ -245,7 +248,30 @@ const scenarios = [
     check(s.dayId === 'u4a' && s.setsDone === s.setsPlanned, `saved ${s.setsDone} of ${s.setsPlanned}`);
     const [row] = await l.rows();
     check(row.log.some((x) => x.ready), 'no set kept when they said ready');
-    return { sets: s.setsDone, minutes: s.minutes };
+    check(s.spent?.planned > 0 && s.spent.set.n > 5 && (await l.text('sum-facts')).includes(`${s.spent.planned} planned`), `the plan is kept and shown beside the ${s.minutes} min: ${JSON.stringify(s.spent)}`);
+    return { sets: s.setsDone, minutes: s.minutes, planned: s.spent.planned };
+  }),
+  scenario('the other squat, by voice and back by tap', page, async (l) => {
+    await l.open(at(1), held({ buddy: true, usual: { at: at(1), weights: {} }, lifts: { 'goblet-squat': { weight: 30, reps: 10, guess: false } }, sessions: [{ at: at(0), dayId: 'u4a', setsDone: 12, setsPlanned: 12, minutes: 25, lifts: [] }] }));
+    await l.p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+    await l.open(at(1, 8));
+    await l.p.tap('#start');
+    const next = `document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next').textContent : 'a set'`;
+    for (let n = 1; n < 9 && !/Dumbbell squat/.test(await l.p.evaluate(next)); n += 1) await l.p.evaluate(`(${lifter})({ maxMin: 70, stopAt: ${n} }).then(() => rehearsal.run(5000))`); // "done" has to land
+    check(/Dumbbell squat/.test(await l.p.evaluate(next)), `before the squat the next is ${await l.p.evaluate(next)}`);
+    const swap = `(() => { const b = document.getElementById('swap'); if (!b.checkVisibility()) document.getElementById('options').click(); return b.checkVisibility() && (b.click(), true); })()`;
+    check(await l.p.evaluate(swap), 'no button swaps it');
+    check(/Goblet squat/.test(await l.p.evaluate(next)), `a tap gave ${await l.p.evaluate(next)}`);
+    await l.shot('swapped');
+    await l.p.evaluate(`(async () => { await rehearsal.run(15000); rehearsal.ear.say('swap back'); await rehearsal.run(12000); })()`);
+    check(/Dumbbell squat/.test(await l.p.evaluate(next)), `"swap back" gave ${await l.p.evaluate(next)}`);
+    await l.p.evaluate(`(async () => { rehearsal.ear.say('swap it'); await rehearsal.run(12000); })()`);
+    const w = await l.p.evaluate(`(${lifter})({ maxMin: 70 })`);
+    check(w.over, `never ended (${w.sets} sets)`);
+    const { sessions: [s], lifts } = await l.saved();
+    check(s.dayId === 'l4a' && s.setsDone === s.setsPlanned, `saved ${s.setsDone} of ${s.setsPlanned} as ${s.dayId}`);
+    check(lifts['goblet-squat'].weight >= 27.5 && !lifts['goblet-squat'].guess && s.lifts.some((x) => x.ex === 'goblet-squat'), `kept ${JSON.stringify([lifts['db-squat'], lifts['goblet-squat']])}`);
+    return { sets: s.setsDone, minutes: s.minutes, goblet: lifts['goblet-squat'].weight };
   }),
   scenario('they drift off, the phone sleeps, the page closes', page, async (l) => {
     await l.open(at(0), held({ lifts: { 'db-bench': { weight: 25, reps: 9, guess: false } } }));
@@ -263,20 +289,20 @@ const scenarios = [
   }),
   scenario('Monday is missed, then they stop early', page, async (l) => {
     await l.open(at(1), held());
-    check(/^Today, \w+day · Upper 1 ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
-    check(/Monday's Upper 1 didn't happen/.test(await l.text('note-title')), 'nobody asked about Monday');
+    check(/^Today, \w+day · Bench and rows ·/.test(await l.text('today-title')), `Tuesday opens on ${await l.text('today-title')}`);
+    check(/Monday's Bench and rows didn't happen/.test(await l.text('note-title')), 'nobody asked about Monday');
     await l.shot('missed');
     await l.p.evaluate(`document.getElementById('note-options').children[1].click()`);
     check(/^It happens/.test(await l.text('note-sub')), 'one tap got no answer');
     await l.start();
-    await l.walk({ stopAt: 5 }); // two warm-ups and three of the day's sets
+    await l.walk({ stopAt: 6 }); // the first look at the bench, two warm-ups and three of the day's sets
     await l.p.tap('#finish');
     await l.p.evaluate('rehearsal.run(1500)');
     if (!(await l.saved()).sessions.length) { await l.p.tap('#finish'); await l.p.evaluate('rehearsal.run(1500)'); } // it asks once
     const { sessions: [s], misses } = await l.saved();
     check(s?.setsDone === 3 && misses.length === 1, `kept ${s?.setsDone} sets and ${misses.length} reasons`);
     await l.open(at(2));
-    check(/^Today, \w+day · Upper 1 ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
+    check(/^Today, \w+day · Bench and rows ·/.test(await l.text('today-title')), `a day stopped under half is still to do: ${await l.text('today-title')}`);
     return { kept: s.setsDone };
   }),
 ];
