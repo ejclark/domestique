@@ -1,0 +1,134 @@
+/** A browser for any job, on GitHub's machine (tools/look, ADR 0103): what may be asked, what is kept, and that an unread page can go up but never out. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { askProblem, keyOf, keyProblem, mayKeep, stale } from '../tools/look/look.mjs';
+import { askFor, split } from '../tools/look/ask.mjs';
+import { look } from '../tools/look/run.mjs';
+import { keepLook, pick } from '../tools/look/keep.mjs';
+import { deviceOf, pictureName } from '../tools/look/shots.mjs';
+import { takeWalk } from '../tools/critic/critic.mjs';
+import { unreadOnly, unreadProblem } from '../tools/ci/push.mjs';
+
+const temp = () => mkdtempSync(join(tmpdir(), 'look-test-'));
+
+test('only a tool of ours can be asked for', () => {
+  assert.equal(askProblem(['tools/critic/walk.mjs', '--out', '{out}']), null);
+  for (const bad of [null, [], ['tools/../x.mjs'], ['/bin/sh'], ['npm'], ['tools/x.sh'], ['tools/x.mjs', 3], ['src/app.js']]) assert.ok(askProblem(bad), JSON.stringify(bad));
+});
+
+test('a key says whose branch and which commit, and is safe as a name', () => {
+  const key = keyOf({ branch: 'claude/Coach_no name', sha: 'c571c5928567', now: 1e12 });
+  assert.notEqual(key, keyOf({ branch: 'claude/Coach_no name', sha: 'c571c5928567', now: 1e12 }), 'two asks in the same second');
+  assert.match(keyOf({ branch: '', sha: 'c571c5928567', now: 1e12 }), /^look-c571c59-/, 'a commit on no branch');
+  assert.match(key, /^coach-no-name-c571c59-[a-z0-9]+$/);
+  assert.equal(keyProblem(key), null);
+  assert.equal(keyProblem(keyOf({ branch: 'x'.repeat(90), sha: 'c571c5928567', now: 1e12 })), null);
+  for (const bad of ['', undefined, 'a/b', '..', 'A', 'x y', '-ab']) assert.ok(keyProblem(bad), String(bad));
+});
+
+test('the short names ask for what the tools know: the walk as the critics want it for that page', () => {
+  const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
+  assert.deepEqual(askFor(['critic'], pages), { page: 'strength.html', ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'lift', '--size', '1512x860', '--laptop'] });
+  assert.deepEqual(askFor(['critic', '--page', 'ride.html'], pages).ask, ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'ride']);
+  assert.throws(() => askFor(['critic', '--page', 'today.html'], pages), /no walk/);
+  assert.deepEqual(askFor(['e2e', '--only', 'a whole lift']).ask, ['tools/e2e/run.mjs', '--require', '--only', 'a whole lift']);
+  assert.deepEqual(split(['states', '--to', '/x', '--size', 'tv', '--wait', '0']), { mine: { to: '/x', wait: '0' }, words: ['states', '--size', 'tv'] });
+  assert.throws(() => askFor(['dance']), /ask for/);
+});
+
+test('a run that fails says so, in the same place as one that passes', () => {
+  const root = temp();
+  mkdirSync(join(root, 'tools'));
+  writeFileSync(join(root, 'tools/ok.mjs'), "import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[2] + '/a.txt', 'seen'); console.log('fine');");
+  writeFileSync(join(root, 'tools/bad.mjs'), "console.error('no'); process.exit(3);");
+  const go = (ask) => { const out = join(temp(), 'out'); const r = look({ ask, root, out }); return { r, log: readFileSync(join(out, 'log.txt'), 'utf8'), out }; };
+  const ok = go(['tools/ok.mjs', '{out}']);
+  assert.equal(ok.r.code, 0);
+  assert.equal(readFileSync(join(ok.out, 'a.txt'), 'utf8'), 'seen');
+  const bad = go(['tools/bad.mjs']);
+  assert.deepEqual([bad.r.code, bad.log], [3, 'no\n']);
+  assert.match(go(['tools/none.mjs']).log, /isn't in the commit/);
+  assert.equal(JSON.parse(readFileSync(join(bad.out, 'result.json'), 'utf8')).code, 3);
+});
+
+test('pictures, words and numbers are kept, anything else is left out by name, and the smallest go first', () => {
+  for (const f of ['01.png', 'laptop/start.long.png', 'result.json', 'walk.jsonl', 'clip.mp4']) assert.ok(mayKeep(f), f);
+  for (const f of ['x.sh', '.git/config', 'a/../b.png', 'page.html', '.env', 'a/.x/b.png']) assert.ok(!mayKeep(f), f);
+  const dir = temp();
+  writeFileSync(join(dir, 'big.png'), 'x'.repeat(90));
+  writeFileSync(join(dir, 'log.txt'), 'x');
+  writeFileSync(join(dir, 'x.sh'), 'x');
+  assert.deepEqual(pick(dir, 50), { keep: ['log.txt'], left: ['x.sh', 'big.png'] });
+});
+
+test('a look is kept on its own, on no branch, and a week later it is gone', () => {
+  const day = 86400000;
+  assert.deepEqual(stale([{ ref: 'a', at: 0 }, { ref: 'b', at: 9 * day }, { ref: 'c', at: NaN }], 10 * day), ['a']);
+  const tmp = temp();
+  const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).trim();
+  git(tmp, 'init', '-q', '--bare', '-b', 'main', 'origin.git');
+  git(tmp, 'clone', '-q', 'origin.git', 'repo');
+  const repo = join(tmp, 'repo');
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'one');
+  git(repo, 'push', '-q', 'origin', 'HEAD:main');
+  const dir = temp();
+  mkdirSync(join(dir, 'laptop'));
+  writeFileSync(join(dir, 'laptop/start.png'), 'png');
+  writeFileSync(join(dir, 'run.sh'), 'x');
+  const r = keepLook({ dir, key: 'first-look', repo });
+  assert.deepEqual([r.kept, r.left, r.dropped], [1, ['run.sh'], 0]);
+  assert.deepEqual(git(repo, 'ls-tree', '-r', '--name-only', r.commit).split('\n'), ['LEFT-OUT.txt', 'laptop/start.png']);
+  assert.equal(git(repo, 'rev-list', '--count', r.commit), '1', 'without a past');
+  assert.equal(git(repo, 'ls-remote', '--heads', 'origin').split('\n').length, 1, 'no branch of its own');
+  assert.equal(keepLook({ dir, key: 'second-look', repo, now: Date.now() + 8 * day }).dropped, 2);
+  assert.equal(git(repo, 'ls-remote', 'origin', 'refs/looks/*'), '');
+  assert.throws(() => keepLook({ dir, key: '../main', repo }), /a key is/);
+});
+
+test('a walk made elsewhere counts only for the version it was made of', () => {
+  const from = temp(), dir = temp();
+  assert.throws(() => takeWalk(from, dir, 'strength.html', 'aa'), /ask for a walk/);
+  writeFileSync(join(from, 'walked.json'), '{"page":"strength.html","fingerprint":"aa"}');
+  assert.throws(() => takeWalk(from, dir, 'strength.html', 'bb'), /ask for a walk/);
+  assert.throws(() => takeWalk(from, dir, 'ride.html', 'aa'), /ask for a walk/);
+  takeWalk(from, dir, 'strength.html', 'aa');
+  assert.ok(readFileSync(join(dir, 'walked.json'), 'utf8'));
+});
+
+test('a page nobody has read may go up only while nothing can release it', () => {
+  assert.equal(unreadProblem([]), null, 'no pull request yet');
+  assert.equal(unreadProblem([{ number: 5, draft: true }]), null);
+  assert.match(unreadProblem([{ number: 5, draft: false }]), /5 is ready/);
+  assert.deepEqual([{ why: 'no critic has looked', unread: true }, { why: 'a stop nobody answered' }].map(unreadOnly), [true, false], 'only the reading waits');
+  assert.match(unreadProblem(null), /didn't say/, 'not knowing is a no');
+});
+
+test('the gate on GitHub is as it was: a check there holds the reading, and nothing merges without that check', () => {
+  const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.match(yml, /timeout 300 npm test/);
+  assert.doesNotMatch(yml, /CRITIC_GATE|--draft/);
+  assert.match(yml, /\n {2}test:\n {4}if: always\(\) && github\.ref != 'refs\/heads\/main'\n/, 'never skipped on a branch: GitHub counts skipped as passed');
+  assert.match(readFileSync(new URL('./critic.test.js', import.meta.url), 'utf8'), /atTheDoor/);
+});
+
+test('the job that runs what is looked at can only read; the one that writes never runs it', () => {
+  const yml = readFileSync(new URL('../.github/workflows/browser.yml', import.meta.url), 'utf8');
+  const [first, second] = yml.split(/\n {2}keep:\n/);
+  assert.match(first, /permissions:\n {2}contents: read/);
+  assert.doesNotMatch(first, /contents: write/);
+  assert.equal(first.match(/persist-credentials: false/g).length, 2);
+  assert.match(second, /contents: write/);
+  assert.doesNotMatch(second, /inputs\.ref|run\.mjs/);
+  for (const m of yml.matchAll(/run: (.*)/g)) assert.doesNotMatch(m[1], /\$\{\{/, 'words from an ask reach a shell only as environment');
+});
+
+test('a size by name or by number; a picture is named after its page and size', () => {
+  assert.equal(deviceOf('412x831').metrics.deviceScaleFactor, 2);
+  assert.deepEqual([deviceOf('1512x860').metrics.width, deviceOf('tv').metrics.width], [1512, 1920]);
+  assert.throws(() => deviceOf('big'), /no size/);
+  assert.equal(pictureName('strength.html#progress', 'tv'), 'strength-progress.tv.png');
+});
