@@ -29,14 +29,14 @@ index fb6c20c6..46367a55 100644
    const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
 diff --git a/src/lifter3d/rising.js b/src/lifter3d/rising.js
 new file mode 100644
-index 00000000..c713f4bb
+index 00000000..9b45ccb0
 --- /dev/null
 +++ b/src/lifter3d/rising.js
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,45 @@
 +/**
 + * The room's light goes up with the weights (Eric, Dec 24: light below, dark above, and the edge between them rides at the height of the weights), tried
 + * on the bench press only. In the set he is seen from above, so height can't be up the screen there: the weights carry the light instead. Low, there is
-+ * a small pool round his chest and the room is dark; as they go up it spreads, with a clear edge, and at the top the whole floor is lit.
++ * a small pool round his chest and the room is dark; as they go up it spreads, with a clear edge, and at the top the whole mat is lit.
 + * It builds with the effort: through the whole press, most of it in the second half, never all at once at the start (Eric, Dec 26); and it sinks
 + * with the weights as they come down.
 + */
@@ -44,10 +44,11 @@ index 00000000..c713f4bb
 +
 +/** The lifts that have it. */
 +export const RISES = ['db-bench'];
-+/** The pool's edge, metres from his chest: with the weights all the way down, and at the top. */
-+export const POOL = { low: 0.5, high: 2.3 };
++/** The pool's edge, metres from his chest: with the weights all the way down, and at the top, where it has just reached the sides of the mat: the whole way up its edge is on screen, so
++ * it says how far. (To 2.3 m it had left the screen by half way: a light that is on early, not one that builds.) */
++export const POOL = { low: 0.42, high: 1.3 };
 +/** The room's lamps beside what they are without it. */
-+export const ROOM = { low: 0.5, high: 1.12 };
++export const ROOM = { low: 0.5, high: 1 };
 +/** Over 1 it holds back at first: half way up it stands at 0.38, not at a half. */
 +const BUILD = 1.4;
 +/** How much light there is, 0..1, with the weights `up` of the way. */
@@ -57,7 +58,7 @@ index 00000000..c713f4bb
 +function pool() {
 +  const c = document.createElement('canvas'); c.width = c.height = 1024;
 +  const x = c.getContext('2d'), g = x.createRadialGradient(512, 512, 0, 512, 512, 512);
-+  for (const [at, o] of [[0, 0.16], [0.7, 0.2], [0.93, 0.3], [0.955, 0.85], [0.972, 0.85], [0.985, 0.04], [1, 0]]) g.addColorStop(at, `rgba(196,212,244,${o})`);
++  for (const [at, o] of [[0, 0.1], [0.7, 0.14], [0.93, 0.24], [0.955, 0.9], [0.972, 0.9], [0.985, 0.04], [1, 0]]) g.addColorStop(at, `rgba(196,212,244,${o})`);
 +  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
 +  const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
 +  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
@@ -74,7 +75,7 @@ index 00000000..c713f4bb
 +    lamps.forEach((l, i) => { l.intensity = full[i] * (on ? ROOM.low + (ROOM.high - ROOM.low) * u : 1); });
 +    if (!on) return;
 +    const r = POOL.low + (POOL.high - POOL.low) * u;
-+    m.scale.set(r, r, 1); m.position.x = at[0]; m.position.z = at[1];
++    m.material.opacity = 0.45 + 0.55 * u; m.scale.set(r, r, 1); m.position.x = at[0]; m.position.z = at[1];
 +  };
 +}
 diff --git a/src/lifter3d/stage.js b/src/lifter3d/stage.js
@@ -136,10 +137,10 @@ index 24999d72..7e8d99ab 100644
      stop(e);
 diff --git a/test/strength/lifter3d-rising.test.js b/test/strength/lifter3d-rising.test.js
 new file mode 100644
-index 00000000..0b4f7ce1
+index 00000000..6a33916c
 --- /dev/null
 +++ b/test/strength/lifter3d-rising.test.js
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,20 @@
 +/** The room's light goes up with the weights: a draft on the bench press, off unless the address asks for it. */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -151,6 +152,8 @@ index 00000000..0b4f7ce1
 +  assert.equal(lightAt(0), 0); assert.equal(lightAt(1), 1);
 +  let was = 0; for (let u = 0.05; u <= 1.001; u += 0.05) { const now = lightAt(u); assert.ok(now > was, `it stops at ${u}`); assert.ok(now <= u + 1e-9, `ahead of the weights at ${u}`); was = now; }
 +  assert.ok(lightAt(0.5) < 0.42, 'less than half of it by half way');
++  assert.ok(POOL.high <= 1.4, 'its edge is still on his screen at the top');
++  assert.ok(ROOM.high <= 1, 'and the room never brighter than it always is, or his chest washes out');
 +  assert.ok(POOL.high > POOL.low * 3 && ROOM.high > ROOM.low, 'and it can be seen');
 +});
 +test('nobody gets it who did not ask', () => {
