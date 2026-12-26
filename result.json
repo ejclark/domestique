@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/cs-row.png",
+  "/tools/lifter3d/swing.html?lift=cs-row&words=0&even&quality=laptop",
+  "import('/tools/lifter3d/still-page.js').then((m)=>{m.ready();return stillOf('far')})",
+  "0",
+  "1",
+  "30",
+  "1300",
+  "1300"
+ ],
+ "code": 0,
+ "seconds": 10
+}
