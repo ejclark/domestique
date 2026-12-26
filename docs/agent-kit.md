@@ -21,6 +21,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Orientation, bar, principles, push rule, phases | `CLAUDE.md` | always |
 | Workflows | `.claude/skills/*/SKILL.md` | on demand; by hand in a cloud job (see What loads where) |
 | Roles | `.claude/agents/` builder, blind-rider, judge, reviewer | when spawned; in a cloud job as `domestique:<name>`, else by hand (ADR 0070) |
+| Pushback on a big plan, before it is built | `node tools/kit/pushback.mjs --worth`, `--ask <plan>` (ADR 0101) | before a plan of 500,000+ tokens, with stages, or touching saved data |
 | Anthropic's docs, one section at a time | `node tools/kit/docs.mjs`; what we rely on: `docs/anthropic-docs.json` | when a question is about Claude itself |
 | Kit self-measure | `node .claude/kit-check.mjs` | by retro |
 | The loop that runs all of this | `docs/loop.md`, skill `loop`, `npm run loop` | each lap |

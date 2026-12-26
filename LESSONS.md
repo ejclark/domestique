@@ -57,9 +57,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Riders and evals
 - Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
-- Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
-- A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
+- Blind riders read all: opaque names, hidden keys; first run without sensors, iPhone [29, 38]
+- Judge a drawn view by its picture: fresh reader, plain question; text prompts draw what the page does; readers get original words [88, 107, 144, 151, 180]
+- A task sets its actionable state, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
@@ -68,7 +68,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
-- Script a step done twice; derived renders run after first paint [66, 74]
+- Script what's done twice; derived renders after first paint [66, 74]
 
 ## Numbers and sources
 - **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -760,3 +760,8 @@ Rule: before replacing a picture that teaches, list what the old one says (words
 ## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
 The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
 mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. Eleven of eleven on plans we retold, one of five in their own words (Dec 26, pushing back on plans)
+A critic named the real trouble in every past plan we had summed up, and we had summed them up knowing how they ended. Given five plans as their builders
+wrote them it named one of five. And three critics apart agreed on a first step that a one-minute check showed to be empty.
+Rule: test a reader on the original words, never on a retelling by someone who knows the answer; and run the check a critic names before following it.
