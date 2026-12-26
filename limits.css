@@ -26,3 +26,11 @@
 @media (orientation: portrait) and (max-width: 599px) {
   #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-area: said; margin-top: 0; }
 }
+
+/* What the coach asks in a rest: read from the bench, so the question is as big as there is room for. Its numbers stand in one row */
+.st-ask-box[data-kind="coach"] .st-ask-line { font: 700 24px/1.15 var(--font-num); letter-spacing: -0.02em; text-wrap: balance; }
+.st-ask-box[data-kind="coach"] .st-ask-say { margin: -2px 0 10px; font-size: 16px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="3"], [data-n="6"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) button { font: 700 24px/1 var(--font-num); }

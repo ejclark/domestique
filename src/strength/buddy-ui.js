@@ -224,6 +224,10 @@ export function setupBuddy({ storage, voice, wanted }) {
     say: (line) => buddy?.reply(line, { passing: true }),
     /** The question about what hurts, tapped along: its next line, and then the first lift. */
     ownWords: (line) => buddy?.ownWords(line),
+    /** An answer to the coach's open question, by tap (buddy-asks.js). @returns {boolean} taken */
+    tapped: (id) => buddy?.tapped(id) ?? false,
+    /** "End here?" is up by tap: a spoken yes or no counts for it too. */
+    askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },
     hurtDone: (go) => buddy?.hurtDone(go),
     /** What they usually lift, by tap: the line they could have said ("bench press 40, row 35"), so both ways end the same. @param {string} line */
     usual(line) {

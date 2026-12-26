@@ -58,7 +58,7 @@ import { drawStrip, drawWeek, wireSheet } from './week-ui.js';
 import { wireSettings } from './settings-ui.js';
 import { effortOf, goEasy, numbersOf } from './build-up.js';
 import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
-import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, way, wireStill } from './still-ui.js';
+import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, sureSpoken, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
 import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
@@ -699,7 +699,9 @@ const drawAsk = askBox($('ask-box'), {
       if (!line || !run) return void draw();
       if (run.buddy) buddy.ownWords(line);
       else speaker.say(line, PRIORITY.choice);
-    } else if (id === 'unsure') buddy.unsure();
+    } else if (id === 'coach:other') run.open = run.session.i; // the count itself, up or down
+    else if (id.startsWith('coach:')) { if (buddy.tapped(id.slice(6))) keep(); }
+    else if (id === 'unsure') buddy.unsure();
     else {
       sayLine(run.limits.take(id));
       keep();
@@ -859,12 +861,14 @@ function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  const question = questionOf(run, { view: run.buddy ? buddy.view() : null, hears: buddy.hears() });
+  const asked = questionOf(run, { view: run.buddy ? buddy.view() : null, hears: buddy.hears() });
+  const question = asked?.kind === 'coach' && (run.open === run.session.i || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
   drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
   drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? buddy.word('carry on') : '' });
-  if (sureAbout() && sureAbout() !== momentOf(v)) sureOff(); // the workout went on: they stayed
+  if (sureAbout() && (sureAbout() !== momentOf(v) || (sureSpoken() && !buddy.view()?.ending))) sureOff(); // the workout went on: they stayed
+  if (run.buddy && !sureAbout() && buddy.view()?.ending) askEnd(v, true);
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
@@ -912,7 +916,8 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
+  const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
+  $('done').textContent = v.phase === 'ready' ? "I'm ready" : setAsk ? `${setAsk} Set done` : 'Set done'; // asked out loud, and answered here
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
@@ -1139,7 +1144,7 @@ for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventL
 function drawHands(v, question) {
   const now = Date.now();
   fixOver(v, now);
-  const { free, buttons } = handsFree({ phase: v.phase, hears: !run.demo && buddy.hears(), touchedAt, now, open: optionsAt !== null || run.open === run.session.i });
+  const { free, buttons } = handsFree({ phase: v.phase, hears: !run.demo && buddy.hears(), touchedAt, now, open: optionsAt !== null || run.open === run.session.i, asks: Boolean(run.buddy && buddy.view()?.setAsk) });
   run.free = free;
   $('live').dataset.hands = free ? 'free' : 'on';
   $('live').dataset.buttons = String(buttons);
@@ -1206,6 +1211,17 @@ function wireLiftCtl() {
   });
 }
 
+/** "End here?", asked by tap or out loud: one screen, and yes or no works both ways. @param {object} v session.view() @param {boolean} [spoken] */
+function askEnd(v, spoken = false) {
+  const { session } = run;
+  const c = run.buddy && buddy.view()?.named ? 'coach, ' : '';
+  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? `Say “${c}yes” or “${c}no”.` : ''), {
+    session, spoken, about: momentOf(v),
+    onGo: () => { if (run?.session === session && !(run.buddy && buddy.view()?.ending && buddy.tapped('yes'))) play(session.finish(Date.now())); },
+    onStay: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); draw(); },
+  });
+}
+
 function answer(n) {
   if (!run || run.demo) return;
   buzz('tap');
@@ -1236,9 +1252,9 @@ function wireLive() {
     if (!run) return;
     const { session } = run;
     const v = session.view(Date.now());
-    const over = () => { if (run?.session === session) play(session.finish(Date.now())); };
-    if (run.demo || sureAbout()) return over(); // it ends the workout for good, so it asks first; pressed again, that is a yes
-    askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : ''), { onGo: over, session, about: momentOf(v) });
+    if (run.demo || sureAbout()) return run.buddy && buddy.tapped('yes') ? undefined : void play(session.finish(Date.now())); // it ends the workout for good, so it asks first; pressed again, that is a yes
+    if (run.buddy) buddy.askEnd();
+    askEnd(v);
   });
   for (const b of document.querySelectorAll('[data-adj]')) {
     b.addEventListener('click', () => {

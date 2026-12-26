@@ -285,6 +285,63 @@ export const WALKS = [
     await h.until(counts('switch'), 120); await h.run(3);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
+  { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
+    const asks = (re) => h.until(`!document.getElementById('ask-box').hidden && ${re}.test(document.querySelector('#ask-box .st-ask-line').textContent)`, 60);
+    const must = async (what, ok) => { if (!await ok) throw new Error(`${what} never came up`); };
+    const pick = (id) => p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent.startsWith(${JSON.stringify(id)}))?.click()`, { userGesture: true });
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.toLift(/squat/i);
+    await h.until(counts('finished'), 120);
+    await h.until(`/\\?/.test(document.getElementById('done').textContent)`, 40);
+    await snap('asked-through', 'You did the last rep of the set a while ago. The coach has just asked "Through?".');
+    await h.say('done');
+    await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
+    await h.toLift(/bench press/i);
+    await h.until(counts('follow'), 60); await h.run(4); await h.say('done');
+    await must('did you get all', asks('/did you get all/'));
+    await snap('asked-all', 'You stopped the bench press early and said done. The coach has just asked "Did you get them all?".');
+    await pick('No'); await h.run(3);
+    await must('how many', asks('/How many did you get/'));
+    await snap('asked-count', 'You pressed No. The coach has just asked "How many did you get?".');
+    await pick('6'); await h.run(2);
+    await h.toLift(/row/i);
+    await h.until(counts('finished'), 200); await h.run(3); await h.say('done');
+    if (await asks('/how many more/')) await snap('asked-left', 'You finished a set with a weight that was a guess. The coach has just asked how many more you could have done.');
+    await h.say('two left'); await h.run(8);
+    await h.say('seventeen');
+    if (await asks('/pounds or reps/')) await snap('asked-unit', 'You said "seventeen" and the coach has just asked "Pounds or reps?".');
+    await h.say('reps');
+    await h.say('end workout');
+    await must('End here?', h.up('sure'));
+    await snap('asked-end', 'You are resting and said "end workout". The coach has just asked "End the workout here?".');
+    await p.evaluate(`document.getElementById('sure-stay').click()`, { userGesture: true }); await h.run(3);
+    if (await h.up('sure')) throw new Error('Keep going left the question up');
+    await h.until(`${screen} === 'set'`, 200); await h.run(2);
+    await h.say('end workout');
+    await must('End here? in a set', h.up('sure'));
+    await snap('asked-end-set', 'A set is on and you said "end workout". The coach has just asked "End the workout here?".');
+    await p.evaluate(`document.getElementById('sure-go').click()`, { userGesture: true }); await h.run(3);
+    if (!await p.evaluate(`!document.getElementById('summary').hidden`)) throw new Error('End workout did not end it');
+  } },
+  { name: 'goblet', voice: true, now: LATER, path: 'strength.html?day=l4a', saved: beforeSaved(LATER), async go(h, snap, p) { // the squat of the other pair of hands, in words and drawing
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)'); await h.run(14);
+    const next = `(document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next') : document.getElementById('exercise')).textContent`;
+    for (let n = 0; n < 40 && !/dumbbell squat/i.test(await p.evaluate(next)); n += 1) { if (await p.evaluate(`${screen} === 'set'`)) { await h.run(30); await h.say('done'); } else await h.say('ready'); await h.run(2); }
+    await p.evaluate("document.getElementById('swap').click()", { userGesture: true }); await h.run(24);
+    if (!/goblet/i.test(await p.evaluate(next))) throw new Error(`the swap gave ${await p.evaluate(next)}`);
+    await snap('goblet-rest', 'You swapped the squat for the other one and rest before it.');
+    await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3);
+    await h.tap('how'); await h.run(2);
+    if (await h.up('how')) await h.tap('how');
+    await h.run(2);
+    await snap('goblet-how', 'You asked how to do the goblet squat.');
+    await p.evaluate(`[...document.querySelectorAll('#tech-cards [data-card="start"]')][0]?.scrollIntoView({ block: 'center', inline: 'center' })`); await h.run(1);
+    await snap('goblet-hold', 'You look at how to hold it.');
+  } },
   { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
     const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
     await h.tap('start'); await h.run(3);

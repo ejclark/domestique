@@ -23,6 +23,7 @@ import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
+import { asks } from './buddy-asks.js';
 import { torn } from './torn.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
@@ -129,6 +130,7 @@ export class Buddy {
     this.paused = null; // { why: 'unwell'|'pain'|'torn'|'dropped', ex }
     this.confirm = null;
     this.ending = 0; // "End the workout here?" was asked then
+    this.tank = null; // "How many more could you have done?" was asked then, and about which sets (buddy-asks.js)
     this.lastSaid = null; // the kind of number they gave last ('reps', 'rir', 'weight', 'used'), for "I mean ten"
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
@@ -949,7 +951,9 @@ export class Buddy {
       if ((step.assume || step.quiet) && !checksGuess(step)) return; // they stop where they always do
       const text = W.howLine(this.asked, two);
       this.asked += 1;
-      this.queue.push({ kind: 'ask', line: () => text, ok: () => this.session.phase !== 'set', open: () => !two && this.session.pending !== null });
+      const last = this.session.log.length - 1;
+      const tank = two ? [last - 1, last] : [last];
+      this.queue.push({ kind: 'ask', tank, line: () => text, ok: () => this.session.phase !== 'set', open: () => !two && this.session.pending !== null });
       this.remember('', text);
     }
   }
@@ -987,6 +991,7 @@ export class Buddy {
         this.quickBy = Math.max(this.quickBy, t + 2 * BREATH_MS);
         if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.quickBy);
       }
+      if (q?.tank) this.tank = { at: t, rows: q.tank }; // on the screen from when it is heard
       const text = q && this.locksToo(q, q.line()).replace(/\s+/g, ' ').trim();
       if (text) return this.speak({ ...q, text });
     }
@@ -1047,6 +1052,8 @@ export class Buddy {
 
   wrap() {
     this.mode = 'wrap';
+    this.ending = 0;
+    this.confirm = null;
     this.queue = [];
     this.turn = this.turn?.kind === 'feedback' ? this.turn : null;
     this.asking = null;
@@ -1115,6 +1122,9 @@ export class Buddy {
       inAll: Boolean(this.inAll) && this.wantReps && this.session.phase !== 'set',
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       all: this.hurried && !this.fewer && this.session.phase === 'rest', // "Did you get them all?": the screen asks that, not the next question too
+      ask: this.openAsk(), // the same question on the screen, with its answers to tap
+      setAsk: this.setAsk(),
+      ending: Boolean(this.ending),
       over: this.nudged && this.canHear && !this.deaf.why && !this.paused && this.session.stillFrom === null && this.session.phase === 'set', // counted through and no word yet: the word that ends it is on the screen
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
@@ -1126,4 +1136,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, hurt);
+Object.assign(Buddy.prototype, commands, hurt, asks);

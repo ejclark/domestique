@@ -33,6 +33,7 @@ export const commands = {
       return true;
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
+    if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
       const { ending } = this;
@@ -223,13 +224,7 @@ export const commands = {
         this.play(s.undo(t));
         return true;
       case 'finish':
-        this.confirm = () => {
-          if (this.hurried) this.leftAt(); // no answer about that set's reps is coming any more
-          this.play(s.finish(this.now()));
-        };
-        this.ending = t;
-        this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
-        if (this.session.phase === 'set') this.queue = this.queue.filter((q) => q.kind !== 'cue'); // the set's own lines would talk over the question, and come too late after it
+        this.askEnd();
         this.reply('End the workout here?');
         return true;
       case 'quiet':
@@ -352,6 +347,16 @@ export const commands = {
     this.play(s.carryOn(this.now()));
     if (!asked && s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
     return true;
+  },
+
+  /** Before it ends for good: by voice the question is said and shown, by tap it is only shown, and a yes or no counts either way. */
+  askEnd() {
+    this.confirm = () => {
+      if (this.hurried) this.leftAt(); // no answer about that set's reps is coming any more
+      this.play(this.session.finish(this.now()));
+    };
+    this.ending = this.now();
+    this.queue = this.queue.filter((q) => q.kind !== 'ask' && !(q.kind === 'cue' && this.session.phase === 'set')); // one question at a time: a yes could mean either. A set's own lines would talk over it, and come too late after it
   },
 
   /** A guessed weight, found by the count of its first set: the next sets are at the right one, the same day. @returns {boolean} it said so */

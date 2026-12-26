@@ -2,7 +2,7 @@
  * One question at a time on the workout's screen, over whatever the moment shows. Before the first set it is the whole screen, and
  * everything the coach asks out loud is on it, big, with what can be said back: what hurts (hurt-ask.js), beside a body to point at,
  * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.js):
- * a line and its buttons. And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
+ * a line and its buttons, and so is anything else the coach asks in a rest (buddy-asks.js). And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
  */
 import { typedLimit } from './limits.js';
 import { AREAS } from './areas.js';
@@ -137,7 +137,7 @@ export function askBox(host, { onPick, onWipe }) {
     const box = make('div', 'st-ask-ways');
     box.dataset.n = String(q.buttons.length);
     box.append(...q.buttons.map(([id, label], k) => button(label, k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
-    return [make('p', 'st-ask-line', q.line), box];
+    return [make('p', 'st-ask-line', q.line), ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
   }
   return (q) => {
     host.hidden = !q;
@@ -185,7 +185,10 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
       lifts: usualRows(kit).map((r) => ({ ...r, name: heard(r.ex), on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
       hearing: view.hearing, told };
   }
-  return limits?.view() ?? null;
+  const l = limits?.view() ?? null;
+  if (l || !view?.ask) return l;
+  const { line, words, free, buttons } = view.ask; // what the coach has just asked out loud (buddy-asks.js)
+  return { kind: 'coach', plain: true, line, say: `${say(words)}${free ? ', or nothing' : ''}`, buttons: buttons.map(([id, label]) => [`coach:${id}`, label]) };
 }
 
 /**
