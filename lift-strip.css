@@ -10,6 +10,8 @@
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > #rest-ctl { right: auto; width: 92px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done { left: 100px; border-radius: 18px; }
 
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-fix="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; }
+
   /* A question about the last set, by tap: what it was keeps its place under the clock, the question stands on the free strip of floor, the answers on the line of words */
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 54px auto auto auto; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask:not([hidden]) { display: contents; }
@@ -27,5 +29,6 @@
   .st-lift main:has(> #live[data-screen="set"]:not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { top: 124px; right: 16px; width: 168px; text-align: right; }
   .st-lift main:has(> #live[data-screen="rest"]:not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { left: 16px; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); height: 54px; align-content: center; text-align: center; background: var(--bg); animation: st-strip-said 9s linear forwards; }
   .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy[data-state="trouble"] b { color: var(--warn); }
+  .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy > .gears { grid-column: 2; }
 }
 @keyframes st-strip-said { 0%, 92% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }

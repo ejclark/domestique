@@ -11,13 +11,13 @@ const SAME = 1.5;
 const SIZES = [['phone', 412, 780, true], ['phone, address bar gone', 412, 844, true], ['phone on its side', 780, 328, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 
 /** Page code: everything drawn in the workout, by what it is: a box by its four sides, words by their top or their middle, and by their size. */
-const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t); }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t) ? '' : e.id + ' (' + (t?.id || t?.className || t?.tagName) + ')'; }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
   const seen = (e) => { if (!e.getClientRects().length) return false; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || s.opacity === '0' || s.clipPath === 'inset(50%)') return false; } return true; };
   const top = document.getElementById('live').hidden ? document.getElementById('summary') : document.getElementById('live');
   const all = [...top.querySelectorAll('[id], [class], button, li')].filter((e) => !e.closest('svg') && seen(e)).concat(document.getElementById('buddy-mic'));
   const out = {}; for (const e of all) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; let k = e.id || e.className.toString().trim() || e.tagName; const p = e.parentElement; if (!e.id) k = (p?.id || p?.className || '') + ' > ' + k + ' ' + [...p.children].indexOf(e);
-    out[k] = { x: r.x, y: r.y, b: r.bottom, r: r.right, box: e.matches('.st-stage, .st-demo-fig, button, .st-track, .st-rest-line'), size: parseFloat(getComputedStyle(e).fontSize) }; }
-  return { screen: document.getElementById('live').hidden ? 'end' : document.getElementById('live').dataset.screen, count: document.getElementById('live').dataset.count, mic: document.getElementById('buddy-mic').dataset.state, says: document.getElementById('buddy-state').textContent, page: document.documentElement.scrollHeight - innerHeight, blocked: ['buddy-mic', 'done', 'options', 'more', 'skip', 'finish'].map((id) => document.getElementById(id)).filter((e) => !hit(e)).map((e) => e.id), out }; })()`;
+    out[k] = { x: r.x, y: r.y, b: r.bottom, r: r.right, box: e.matches('.st-stage, .st-demo-fig, button:not(.st-kept), .st-track, .st-rest-line'), size: parseFloat(getComputedStyle(e).fontSize) }; }
+  return { screen: document.getElementById('live').hidden ? 'end' : document.getElementById('live').dataset.screen, count: document.getElementById('live').dataset.count, mic: document.getElementById('buddy-mic').dataset.state, says: document.getElementById('buddy-state').textContent, page: document.documentElement.scrollHeight - innerHeight, blocked: ['buddy-mic', 'done', 'options', 'more', 'skip', 'finish'].map((id) => document.getElementById(id)).map(hit).filter(Boolean), out }; })()`;
 
 /** What stands elsewhere now, of all that is there both times. */
 export function moved(a, b) {
@@ -75,7 +75,7 @@ export const liftMicScenario = {
           if (i % 3 === 2 || v.held === 'true') { await say('ready'); await run(1500); } else await run(5000);
         } else { await flip('after the last set'); await say('two left'); await run(5000); }
       }
-      if (!done.has('the end')) bad.push(`${size}: the workout never ended`);
+      if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
       // gone for good, in a set and in the rest after it
       await p.go(`${base}strength.html?day=easy`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
