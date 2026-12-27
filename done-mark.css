@@ -4,5 +4,5 @@
    .done-tick  beside words: src/done-mark.js draws it; a sheet that has only ::before to draw in masks with var(--done-mark) itself.
    --done-ink  its colour, where the ground isn't the page's. */
 .done-word::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 48% 28% at 73% 87%, color-mix(in srgb, var(--bg) var(--done-ground), transparent) 45%, transparent); }
-.done-word::after { content: ''; position: absolute; z-index: 1; right: 5%; bottom: 5%; width: 49%; aspect-ratio: 39.8 / 12; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-word) center / contain no-repeat; mask: var(--done-word) center / contain no-repeat; }
+.done-word::after { content: ''; position: absolute; z-index: 1; right: 5%; bottom: 5%; width: max(44%, 37px); aspect-ratio: 39.8 / 12; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-word) center / contain no-repeat; mask: var(--done-word) center / contain no-repeat; }
 .done-tick { display: inline-block; flex: none; width: 0.85em; height: 0.85em; vertical-align: -0.06em; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
