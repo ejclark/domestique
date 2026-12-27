@@ -9,9 +9,50 @@ const job = (name) => yml.split('\njobs:\n')[1].match(new RegExp(`^  ${name}:\\n
 
 test('the check is there by its name on every pull request: renamed or filtered, nothing could merge until the owner edits his rule', () => {
   assert.ok(job('test'), 'no job called test');
-  assert.doesNotMatch(job('test'), /^    name:/m, 'a name would replace the one the rule asks for');
   const on = yml.match(/^on:\n([^]*?)^permissions:/m)[1];
-  assert.match(on, /^  pull_request:\n(?!    )/m, 'no paths, branches or types: a check that never starts keeps a pull request waiting forever');
+  const [, types, more] = on.match(/^  pull_request:\n    types: \[(.*)\]\n(    )?/m);
+  assert.deepEqual([types.split(', '), more], [['opened', 'synchronize', 'reopened', 'ready_for_review'], undefined], 'GitHub\'s own three and one more; no paths or branches: a check that never starts keeps a pull request waiting forever');
+});
+
+/** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
+const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
+/** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
+const named = ({ owed, unit = 'success', e2e = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e } });
+/** Does it pass? Its one step, with the results filled in. */
+const passes = ({ unit = 'success', e2e = 'success' }) => {
+  const step = job('test').match(/- run: '(.*)'/)[1];
+  assert.equal(step, '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]');
+  return unit === 'success' && e2e === 'success';
+};
+const MERGE_ASKS_FOR = 'test';
+
+test('a held draft that only owes a reading passes under another name, so no merge can ever use its green (ADR 0110)', () => {
+  const held = { owed: 'strength.html ride.html' };
+  assert.equal(passes(held), true, 'no failure, so no mail');
+  assert.notEqual(named(held), MERGE_ASKS_FOR);
+  assert.match(named(held), /held.*reading/, 'and the check says what it waits for');
+  for (const word of ['', null]) assert.notEqual(named({ word }), MERGE_ASKS_FOR, 'the word got lost on the way (GitHub drops one that looks like a secret): held, never cleared');
+});
+
+test('a draft that is really broken is red as ever, and by the name everybody looks at, whether or not it owes a reading', () => {
+  for (const owed of ['', 'strength.html']) for (const bad of ['failure', 'cancelled', 'skipped']) for (const which of ['unit', 'e2e']) {
+    assert.deepEqual([passes({ owed, [which]: bad }), named({ owed, [which]: bad })], [false, MERGE_ASKS_FOR], `${which} ${bad}, owes "${owed}"`);
+  }
+});
+
+test('marked ready, read or not, nothing waits: the reading step runs for a draft alone, and what it names is all the tests let by', () => {
+  const unit = job('unit');
+  const step = unit.match(/- name: Reading a draft still owes\n([^]*?)(?=\n      - )/)[1];
+  const rule = step.match(/^        if: (.*)$/m)[1];
+  const runs = (github) => new Function('github', `return ${rule.replace('github.event.pull_request.draft', 'github.event.pull_request?.draft')}`)(github);
+  assert.equal(runs({ event: { pull_request: { draft: true } } }), true);
+  assert.equal(runs({ event: { pull_request: { draft: false } } }), false, 'ready');
+  assert.equal(runs({ event: {} }), false, 'a push to main, or by hand');
+  assert.match(step, /^        id: reading$/m);
+  assert.match(step, /owed=\$\(node tools\/critic\/gate\.mjs --owed\)\n/, 'on a line of its own, so a crash stops the job');
+  assert.match(unit, /- name: Gate\n        env:\n          CRITIC_OWED: \$\{\{ steps\.reading\.outputs\.owed \}\}\n/, 'the tests go by the words the name goes by');
+  assert.equal(yml.match(/CRITIC_OWED/g).length, 1);
+  assert.equal(named({}), MERGE_ASKS_FOR, 'the reading done: the check a merge asks for');
 });
 
 test('it runs on every branch, even when a job it needs failed, because GitHub counts a skipped check as passed', () => {

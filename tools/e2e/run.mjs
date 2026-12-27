@@ -35,6 +35,7 @@
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -61,6 +62,7 @@ import { laptopScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
+import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -346,17 +348,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
-  const at = box(pause).top;
-  const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 
@@ -976,6 +984,8 @@ export const SCENARIOS = [
   liftsAcrossScenario,
   bigScreenScenario,
   liftMotionScenario,
+  lifterPhoneScenario,
+  lifterSwapScenario,
   liftHandsScenario,
   liftReloadScenario,
   liftScreensScenario,
@@ -1064,6 +1074,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       await new Promise((r) => setTimeout(r, LIVE_REST_MS));
       return runOne({ s, d, name }, true);
     };
+    // what is timed goes before the others, with the machine to itself
+    for (const i of [...queue].filter((n) => runs[n].s.alone)) { queue.splice(queue.indexOf(i), 1); results[i] = await runOne(runs[i]); }
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));

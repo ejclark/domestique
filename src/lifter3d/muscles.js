@@ -157,11 +157,25 @@ function fill(head, dots, w, h, put) {
   }
 }
 const clamp = (v) => Math.min(Math.max(v, 0), 1);
-/** Blur a picture by about `r` dots: three passes of a running mean each way, which comes close to a bell curve. */
+/**
+ * Blur a picture by about `r` dots: three passes of a running mean each way, which comes close to a bell curve. A phone waits for this before
+ * he can stand, so it goes over the picture in the order it lies in memory, the columns all at once, and never asks where an edge is.
+ */
 function soften(from, w, h, r) {
-  let a = from; const line = (src, step, n, at, out) => { let sum = 0; for (let k = -r; k <= r; k++) sum += src[at + Math.min(Math.max(k, 0), n - 1) * step]; for (let k = 0; k < n; k++) { out[at + k * step] = sum / (2 * r + 1); sum += src[at + Math.min(k + r + 1, n - 1) * step] - src[at + Math.max(k - r, 0) * step]; } };
-  for (let pass = 0; pass < 3; pass++) { const b = new Float32Array(a.length), c = new Float32Array(a.length); for (let y = 0; y < h; y++) line(a, 1, w, y * w, b); for (let x = 0; x < w; x++) line(b, w, h, x, c); a = c; }
-  return a;
+  const d = 2 * r + 1, b = new Float32Array(from.length), out = new Float32Array(from.length), sums = new Float64Array(w), row = new Float64Array(w + d + 1); let a = from;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0, at = 0; y < h; y++, at += w) {
+      const first = a[at], last = a[at + w - 1]; let any = false; for (let x = 0; x < w; x++) { const v = a[at + x]; row[x + r] = v; if (v !== 0) any = true; }
+      if (!any) { b.fill(0, at, at + w); continue; }
+      for (let k = 0; k < r; k++) row[k] = first; for (let k = w + r; k <= w + 2 * r + 1; k++) row[k] = last;
+      let sum = 0; for (let k = 0; k < d; k++) sum += row[k];
+      for (let x = 0; x < w; x++) { b[at + x] = sum / d; sum += row[x + d] - row[x]; }
+    }
+    sums.fill(0); for (let k = -r; k <= r; k++) { const at = Math.min(Math.max(k, 0), h - 1) * w; for (let x = 0; x < w; x++) sums[x] += b[at + x]; }
+    for (let y = 0, at = 0; y < h; y++, at += w) { const next = Math.min(y + r + 1, h - 1) * w, gone = Math.max(y - r, 0) * w; for (let x = 0; x < w; x++) { out[at + x] = sums[x] / d; sums[x] += b[next + x] - b[gone + x]; } }
+    a = out;
+  }
+  return out;
 }
 /** Parts that are one round mass to the eye: their belly is thickest in the middle of them all, with at most a faint valley between. */
 const MASS = { 'biceps-short': 'biceps', 'biceps-long': 'biceps', 'chest-upper': 'chest', 'chest-middle': 'chest', 'chest-lower': 'chest', 'glute-upper': 'glute', 'glute-lower': 'glute' };
@@ -259,17 +273,21 @@ export function paintParts() {
 }
 /** The widest a belly may stand out, metres: 255 in the picture below. */
 export const MOST = 0.03;
-/**
- * The picture of this moment: his front, his back and his outside, each left then right, side by side, four bytes a dot: tint, tension,
- * belly, how gathered. paint(numbers of effort.js) fills it. Parts run into each other over a centimetre, so no hard line shows.
- */
-export function makeNow() {
-  const [w, h] = size(SHEET.now), wide = w * VIEWS.length * 2, data = new Uint8Array(wide * h * 4), at = [], who = [], much = [];
+/** Which muscles have a say in each dot of that picture, and how much: worked out once, and the slow part of it. */
+export function planNow() {
+  const [w, h] = size(SHEET.now), wide = w * VIEWS.length * 2, at = [], who = [], much = [];
   VIEWS.forEach((view, c) => {
     const masks = NAMES.map((name) => { const m = new Float32Array(w * h), heads = PARTS[name][view]; if (!heads) return null; for (const head of heads) for (const e of [head, ...cordsOf(head).map(strip)]) fill(e, SHEET.now, w, h, (x, y) => { m[y * w + x] = 1; }); return soften(soften(m, w, h, 1), w, h, 1); });
     for (let i = 0; i < w * h; i++) { let sum = 0; for (const m of masks) if (m) sum += m[i]; if (sum < 1e-4) continue; masks.forEach((m, n) => { if (m && m[i] / sum > 0.02) { at.push(c * 2 * w + Math.floor(i / w) * wide + (i % w)); who.push(n); much.push(m[i] / sum); } }); }
   });
-  const At = Uint32Array.from(at), Who = Uint8Array.from(who), Much = Float32Array.from(much), N = NAMES.length;
+  return { At: Uint32Array.from(at), Who: Uint8Array.from(who), Much: Float32Array.from(much), w, wide, h };
+}
+/**
+ * The picture of this moment: his front, his back and his outside, each left then right, side by side, four bytes a dot: tint, tension,
+ * belly, how gathered. paint(numbers of effort.js) fills it. Parts run into each other over a centimetre, so no hard line shows.
+ */
+export function makeNow(plan = planNow()) {
+  const { At, Who, Much, w, wide, h } = plan, data = new Uint8Array(wide * h * 4), N = NAMES.length;
   const paint = (now) => { for (let side = 0; side < 2; side++) for (let i = 0, last = -1, a = 0, b = 0, c = 0, d = 0; i <= At.length; i++) {
     if (At[i] !== last) { if (last >= 0) { const o = (last + side * w) * 4; data[o] = a * 255; data[o + 1] = b * 255; data[o + 2] = (c / MOST) * 255; data[o + 3] = d * 255; } if (i === At.length) break; last = At[i]; a = b = c = d = 0; }
     const n = (Who[i] + side * N) * 4, m = Much[i]; a += now[n] * m; b += now[n + 1] * m; c += now[n + 2] * m; d += (now[n + 3] - 1) * m;
@@ -278,5 +296,7 @@ export function makeNow() {
 }
 /** Parts whose curve has no edge of its own in the relief: they only show when they work. */
 const FLAT = ['brachialis', 'glute-side', 'adductors'];
+/** Every picture he is painted from, by name. Only numbers go in and out, so another thread can do it (painting.js). */
+export const PAINT = { relief: paintRelief, parts: paintParts, grain: paintGrain, plan: planNow };
 /** The names a lift may light, as other files know them. */
 export { GROUPS as MUSCLES };
