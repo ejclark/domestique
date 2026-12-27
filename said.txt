@@ -1,0 +1,17 @@
+db-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+db-squat rest {"there":3,"points":507,"words":["Thighs level with the floor"],"near":251,"wide":21}
+db-squat-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+db-squat set {"there":3,"points":507,"words":["Dumbbell squat"],"near":259,"wide":21}
+row-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+row rest {"there":3,"points":507,"words":[],"near":145,"wide":21}
+row-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell"}
+row set {"there":3,"points":507,"words":["Row"],"near":86,"wide":21}
+ohp-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+ohp rest {"there":3,"points":511,"words":[],"near":238,"wide":21}
+ohp-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+ohp set {"there":3,"points":511,"words":["Standing press"],"near":238,"wide":21}
+db-bench-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+db-bench rest {"there":3,"points":507,"words":[],"near":156,"wide":21}
+db-bench-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+db-bench set {"there":3,"points":507,"words":["Bench press"],"near":156,"wide":21}
+errors: []
