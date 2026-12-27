@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "lifts from the laptop",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 49
+}
