@@ -21,6 +21,8 @@ import { installFakeDom, memoryStorage } from '../../tools/replay/fake-dom.mjs';
 installFakeDom(); // the workout writes to the page as it runs
 const T0 = Date.UTC(2026, 11, 22, 15);
 const RIDING = { watts: 180, hr: 150, rpm: 88 };
+/** Legs are never on one number for long. */
+const PEDALING = (i) => ({ ...RIDING, watts: 180 + (i % 3) - 1 });
 const STILL = { watts: 0, hr: 110, rpm: null };
 
 /** A ride on the app's own parts: the order and the calls of app.js tick, togglePause and watchPause. */
@@ -164,9 +166,19 @@ test('Q7 I pause while still rolling up to the light: does it bounce straight ba
 });
 
 test('Q7b my hand brushes Pause and I ride on: do I lose the ride?', () => {
-  const a = new Rig().ride(60, RIDING).pause().ride(120, RIDING);
+  const a = new Rig().ride(60, RIDING).pause().ride(120, PEDALING);
   assert.equal(a.coach.paused, false);
   assert.equal(a.stats.snapshot().movingMs, 180000, 'not a second');
+});
+
+test('Q7c I stop, and my pedals stay stuck on their last number: does the workout go on without me?', () => {
+  const a = new Rig({ plan: 'vo2' }).ride(700, RIDING);
+  const left = a.workout.plan.left();
+  a.pause().ride(120, RIDING);
+  assert.equal(a.coach.paused, true, 'the same watts to the last one, for two minutes, is no pedaling');
+  assert.equal(a.workout.plan.left(), left);
+  a.ride(20, STILL).ride(12, PEDALING);
+  assert.equal(a.coach.paused, false, 'and real pedaling still ends it');
 });
 
 test('Q8 I pause in the middle of an interval: what does its clock do?', () => {
