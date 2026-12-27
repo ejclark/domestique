@@ -45,11 +45,11 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, strangers; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206]
-- A longer line fits its time or moves to screen ; an ignored act-now line returns in 30 s [47, 53]
+- A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
-- Trace new state to readers; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212]
+- Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -58,10 +58,10 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151, 211]
+- Judge a drawn view by its picture: fresh reader, plain question; text prompts draw what the page does [88, 107, 144, 151, 211]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
+- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
@@ -894,3 +894,7 @@ to him, a fresh viewer gets both for five seconds and says what is different. If
 ## 212. The day after a lift, the page asked if he was back after a break (Dec 27, a rehearsal of the Monday found it)
 One rule, "half its sets", answered two questions: is the day done, and has he lifted lately. A workout put down after two lifts was right for the first and wrong for the second, so the next
 morning opened on an easy day with the same lifts. Rule: a rule that answers a second question gets its own test for that question; and rehearse the day after, not only the day.
+
+## 213. The news came while another screen was up (Dec 26, lifts from the laptop; 187 on main)
+A lift that reached the phone during a workout's finish was saved and listed, but the start screen had only listened while it was showing, so it came back with old weights. The
+walk had tried a closed phone and a full one, never one in use. Rule: a screen that listens for news reads again as it comes back, and a walk lets the news come on every screen.

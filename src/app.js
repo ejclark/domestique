@@ -583,7 +583,8 @@ function showGear() {
 let effortPop = null;
 /** The ride so far, written to the phone with its place in the workout, its laps and its totals, so Resume can go back to it (ride-place.js). @returns {boolean} written */
 function saveLog() {
-  Object.assign(log.data, { place: placeOf(workout), laps: laps.keep(), totals: { ...coach.totals } });
+  // once it is stopped (workout.stop) the place it stood in stays: a page closed as he saves files the ride from here
+  Object.assign(log.data, { place: workout.coach ? placeOf(workout) : log.data.place ?? null, laps: laps.keep(), totals: { ...coach.totals }, speedEst: live.speedSource === 'power', aim: { mode: coach.mode, low: coach.low, high: coach.high } });
   const written = log.save();
   if (riding && log.storage) roomFor(written);
   return written;

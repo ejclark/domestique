@@ -19,9 +19,9 @@ export const KEEP_LINES = 1200;
 const THEIRS = new Set(['heard', 'feedback', 'safety']);
 
 export class BuddyLog {
-  /** @param {{storage: Storage, now?: () => number}} o */
-  constructor({ storage, now = () => Date.now() }) {
-    Object.assign(this, { storage, now });
+  /** @param {{storage: Storage, now?: () => number, figures?: () => object|null}} o figures: the 3D lifter's times on this device (in3d.js) */
+  constructor({ storage, now = () => Date.now(), figures = () => null }) {
+    Object.assign(this, { storage, now, figures });
     this.open = null;
     this.next = null;
     this.saved = true;
@@ -76,16 +76,24 @@ export class BuddyLog {
     return old?.id ?? w.feedback.length;
   }
 
+  /** The 3D lifter's times as they stand; `at` becomes `after`, seconds after the workout began (below nothing: he was there before it). */
+  figure() {
+    const { at = null, ...f } = this.figures() ?? {};
+    if (Object.keys(f).length) this.open.figure = Object.fromEntries(Object.entries({ ...f, after: at && Math.round((at - this.open.at) / 100) / 10 }).filter(([, v]) => v !== null && v !== ''));
+  }
+
   /** The sets as they stand, replaced each time. @param {object[]} rows Session.log */
   sets(rows) {
     if (!this.open) return;
     this.open.sets = rows.map((r) => ({ lift: r.name, set: r.kind === 'warmup' ? 'warm-up' : `${r.set}/${r.of}`, reps: r.reps, weight: r.weight, load: r.load, left: r.rir, told: Boolean(r.told), cut: r.cut || undefined, unsure: r.unsure }));
+    this.figure();
     this.save();
   }
 
   end(detail) {
     if (this.open) {
       Object.assign(this.open, detail);
+      this.figure();
       this.save();
     }
     this.open = this.next = null;
@@ -132,6 +140,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
     ...(w.feedback.length ? w.feedback.map((f) => JSON.stringify({ id: `${i + 1}.${f.id}`, s: Math.round(f.ms / 1000), where: f.where, text: f.text })) : ['none']),
     '### sets',
     ...w.sets.map((s) => JSON.stringify(s)),
+    ...(w.figure ? ['### the 3D lifter (seconds; tried and gap in ms, late in a hundred)', JSON.stringify(w.figure)] : []),
     '### lines',
     ...w.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),
   ]);
