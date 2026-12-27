@@ -70,11 +70,11 @@ async function onward({ plan: first, follow }) {
   while (r.now() < end) {
     await r.run(250);
     for (; w.saysAt < r.says.length; w.saysAt++) note('COACH SAYS', r.says[w.saysAt].text);
-    const now = words().join(' | ');
+    const now = [...words(), ...($('still').hidden ? [] : [...$('still').querySelectorAll('h1, p, button')].filter((n) => n.checkVisibility()).map((n) => n.textContent.trim()))].join(' | ');
     const p = part()?.id;
     if (now !== w.text) {
       w.text = now;
-      const key = p === 'live' ? `${$('live').dataset.screen}|${$('exercise').textContent}|${$('label').textContent}` : p;
+      const key = p === 'live' ? `${$('live').dataset.screen}|${$('exercise').textContent}|${$('label').textContent}${$('still').hidden ? '' : $('still-title').textContent}` : p;
       const fresh = key !== w.key;
       if (fresh) { w.key = key; w.since = r.now(); w.did = {}; }
       const [was, is] = [w.had ?? [], now.split(' | ')];
