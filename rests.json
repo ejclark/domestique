@@ -1,0 +1,107 @@
+{
+ "rows": [
+  {
+   "name": "00-squat-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Squat",
+   "bar": "--left: 91.1%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-80",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "1:20",
+   "left": 80,
+   "next": "Bench press",
+   "bar": "--left: 88.9%; --part: 54.1%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 51.1%; --part: 54.1%",
+   "lit": "Shoulder blades back and down",
+   "steps": [
+    "Shoulder blades back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulder blades back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulder blades back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-held",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “coach, ready”",
+   "left": null,
+   "next": "Bench press",
+   "bar": "--left: 11.1%; --part: 54.1%",
+   "lit": "",
+   "steps": [
+    "Shoulder blades back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
