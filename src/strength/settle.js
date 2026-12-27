@@ -7,7 +7,7 @@ import { K } from '../saved.js';
 import { KEEP, StrengthStore, mergeLifts } from './store.js';
 
 /** What the list holds of a lift; the rest is the row's own (liftDetail in lift-rows.js). */
-const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted', 'spent'];
+const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted', 'spent', 'partOf'];
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Is this lift's next weight the one a workout left? If not, a later one or a hand changed it. */
@@ -75,7 +75,7 @@ export const settleLift = (storage, row, rows = []) => (row.discarded ? edit(sto
  */
 export function settleLifts(storage, rows) {
   if (storage.getItem(K.liftOpen)) return false; // a full phone keeps a finished lift open: finishing it again adds it
-  const listed = new Set(new StrengthStore(storage).sessions.map((s) => s.at));
+  const listed = new Set(new StrengthStore(storage).data.sessions.map((s) => s.at));
   const gone = rows.filter((r) => r.discarded && listed.has(r.id));
   const missing = rows.filter((r) => !r.discarded && r.at).sort((a, b) => b.id - a.id).slice(0, KEEP).filter((r) => !listed.has(r.at));
   if (!gone.length && !missing.length) return false;

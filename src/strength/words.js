@@ -261,6 +261,7 @@ export function nextText(n, ex) {
   if (n.action === 'hold') {
     return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
   }
+  if (n.why === 'set') return 'Next time’s weight was set earlier today'; // begun in an earlier go (visits.js)
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
 

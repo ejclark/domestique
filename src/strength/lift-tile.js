@@ -26,7 +26,9 @@ const TWINS = {
   rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell hip thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
   'rfe-split-squat': 'Split squat, foot up', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
 };
-const plainest = (l) => (moveFor(l.id)?.short ?? l.name.replace(/ \(.*\)$/, '')).replace(/^Dumbbell (.)/, (_, c) => c.toUpperCase());
+/** Two names that would stand on three lines beside their picture. */
+const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };
+const plainest = (l) => SHORTER[l.id] ?? (moveFor(l.id)?.short ?? l.name.replace(/ \(.*\)$/, '')).replace(/^Dumbbell (.)/, (_, c) => c.toUpperCase());
 /** What a lift is called on its tile: the name the workout's own screens use. The gear is in the drawing beside it. @param {{id: string, name: string}} l @param {{id: string, name: string}[]} [day] all of the day's */
 export function tileName(l, day = [l]) {
   const name = plainest(l);

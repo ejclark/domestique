@@ -29,7 +29,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Know why a source leads [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
-- Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
+- Pin numbers, timing edges both sides, file formats field by field; odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
@@ -49,10 +49,10 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
-- Trace new state, ledgers to readers; saved = read back; rehearse whole, cut, mid-ask, mute; word saves set; keep the before [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201]
+- Trace new state to readers; saved = read back; rehearse whole, cut, mid-ask, mute; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
-- Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
+- Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
@@ -61,7 +61,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
+- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
@@ -876,3 +876,6 @@ Lines it took for talk in the room were left alone in silence: "I was completely
 
 ## 207. Every way led forward (Dec 27, his first whole workout)
 A tap by mistake had its own small undo in one state and none in the others. Rule: anything the user does in a run can be taken back by one control in one place, and what was logged is put aside, never lost.
+
+## 208. Two saves under one id would have lost half a workout (Dec 27, before it was built)
+A plan joined a workout's second go into the first one's saved row. The copy online keeps the newest of an id and never merges, so a second device whose copy was late wiped a whole go; a fresh critic ran it and showed it. Rule: what two devices can both write gets a row each and a pointer to its first; joining is done by whoever reads. Later the same day a second reader found eight more: each reader of the old shape (list, rows, older version, page closed halfway) needed the pointer, and four of them lost it. Grep every reader before the first push, not after.

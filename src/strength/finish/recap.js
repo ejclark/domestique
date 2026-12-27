@@ -15,6 +15,7 @@ export function drawRecap(host, menu, kit) {
   host.replaceChildren(...menu.map((l) => {
     const li = document.createElement('li');
     li.dataset.did = String(l.did);
+    if (l.later) li.dataset.later = 'true'; // comes with another workout (visits-ui.js)
     li.dataset.open = 'false';
     rows.push(li);
     li.append(liftTile(l, kit, { day: menu, onTap: l.did ? tap(li) : null }));

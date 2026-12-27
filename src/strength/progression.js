@@ -58,7 +58,7 @@ export function ceilingStage(item, ex) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -109,7 +109,7 @@ export function nextForWorkout(workout, log, kit) {
   const hard = hardAreas(log);
   return workout.items.map((it) => {
     const n = { ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) };
-    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: 'light', weight: it.weight, reps: it.reps, from: n.from };
+    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
     const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
     return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
   });
