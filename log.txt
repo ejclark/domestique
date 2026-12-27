@@ -1,0 +1,4 @@
+slow, the next day: the page answers after 7.1 s; Start at 10.2 s; he stands at 14.9 s, 4.6 s after Start. Page 906 KB in 289 files; he is 672 KB in 74 files, fetched from 6.8 to 14.7 s; loaded 1 time(s), the last took 7.7 s; the page stood still for 1.6 s at the longest
+(node:2607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
