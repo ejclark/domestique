@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "front|lift=row&lb=20&loop&room=0.05,0.05,0.07,0.05&views=front@0|4.0,5.25|720x720;behind|lift=row&lb=20&loop&room=0.05,0.05,0.07,0.05&views=behind@0|4.0,5.25|720x720;left|lift=row&lb=20&loop&room=0.05,0.05,0.07,0.05&views=front+left@0|5.25|720x720;right|lift=row&lb=20&loop&room=0.05,0.05,0.07,0.05&views=front+right@0|5.25|720x720"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 19
+}
