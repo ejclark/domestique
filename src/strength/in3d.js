@@ -217,6 +217,12 @@ export const canTurn = () => Boolean(live?.turn && canvas?.isConnected && live.a
 export const turnBeside = (name) => (extra && live?.peekTurn ? (live.peekTurn(name), true) : false);
 /** The view they picked for the lift that is on, or null: the camera has its own. */
 export const viewNow = () => (canTurn() ? live.looking() : null);
+/** Where a set's cue is on him now, on the window, px (../lifter3d/set-spots.js); null with no 3D. @param {string} name */
+export function spotNow(name) {
+  const s = canvas?.isConnected ? live?.spot(name) : null; if (!s) return null;
+  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
+  return { at: on(s.at), line: s.line.map(on), bar: s.bar };
+}
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

@@ -33,10 +33,12 @@ import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
-import { lightNow, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
+import { lightNow, spotNow, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
 import { wirePeek } from './peek-ui.js';
 import { drawsNow, wireLook } from './look-round.js';
 import { Asker } from './ask-lift.js';
+import { setCueOf, cueNow } from './set-cues.js';
+import { setRing } from './set-ring.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -1146,6 +1148,14 @@ function partGo(which) {
   draw();
   return true;
 }
+let cueLight = null, cueLevel = 3;
+/** A set's one cue lights up at its moment of the rep, after the figure is drawn (set-cues.js). Anything else the screen has to say has it to itself. */
+function drawCueNow(step, c) {
+  const live = $('live').dataset, busy = live.cued !== 'true' || $('set-say').textContent || live.options === 'true';
+  const now = busy ? null : cueNow(step, c, moveFor(step.ex).tempo, { level: cueLevel, starts: moveFor(step.ex).starts });
+  (cueLight ??= setRing($('wire'))).draw(now, now && spotNow(now.cue.spot));
+}
+
 /** The lift this rest walks away from: over for today, in a rest where things can move. */
 const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
 
@@ -1266,7 +1276,11 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c)); // the last thing the rest showed
+  const own = lifting && stepsNow(v.step.ex, teach(v.step.ex)).length ? setCueOf(v.step) : null; // a cue of its own for each set, lit at its moment (drawCueNow)
+  if (own) cueLevel = teach(v.step.ex).level;
+  $('live').dataset.cued = String(Boolean(own) && framed());
+  if (!own) cueLight?.clear();
+  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, own ? own.say : lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c)); // the last thing the rest showed
   const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : setAsk ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
   const c3 = run.count && !run.count.isOff && !run.count.own ? run.count.view(Date.now()) : null, draws = !run.demo && drawsNow({ phase: v.phase, reps: c3 && c3.state !== 'finished' ? c3.reps ?? 0 : null, turnedAt, now: Date.now() });
@@ -1288,7 +1302,7 @@ function draw() {
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
       if (out) return out;
       if (isWaiting(now)) return gettingIn(wayInFilm(id), now, (run.count.first - at) / 1000);
-      return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
+      return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep, after: () => drawCueNow(v.step, now) } : { at: 0, ring: [] };
     } : null, { ...inHand(v.step), mirrored: figureSide(c) === 2 });
   };
   if (setUp) {
