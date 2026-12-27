@@ -1,0 +1,3 @@
+frames 520 to 780 of 1040, 326 s
+(node:2426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
