@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/lifter3d/phone.mjs",
+  "slow",
+  "",
+  "--change"
+ ],
+ "code": 0,
+ "seconds": 35
+}
