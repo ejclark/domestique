@@ -73,7 +73,7 @@ export const liftMicScenario = {
             await p.evaluate(`document.getElementById('${id}').click()`); await run(600); await flip(what); await p.evaluate(`document.getElementById('options').click()`); await run(600);
           }
           if (i % 3 === 2 || v.held === 'true') { await say('ready'); await run(1500); } else await run(5000);
-        } else { await flip('after the last set'); await say('two left'); await run(5000); }
+        } else { if (!done.has('after the last set')) { await flip('after the last set'); await say('two left'); } await run(5000); }
       }
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
       // gone for good, in a set and in the rest after it
