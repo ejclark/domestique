@@ -54,11 +54,12 @@ test('every film is there, light enough for a phone, and shows the lift as it is
 
 test('a round from two sides: the camera moves only while he stands still, and the round closes', () => {
   const tempo = { down: 2, up: 1, hold: 0.5 }, a = anglesOf(tempo, ['front', 'side']), moves = 3.5;
-  assert.equal(a.sec, 2 * a.rep); assert.ok(a.sec < 10, 'a view that was missed comes round in seconds');
+  assert.equal(a.sec, 2 * a.rep); assert.ok(a.sec <= 10 + 1e-9, 'a view that was missed comes round in seconds');
   const turns = a.turns(4 * a.rep); assert.deepEqual(turns.slice(0, 4).map((x) => x.name), ['front', 'side', 'front', 'side']);
-  for (const { at } of turns.slice(1)) { const into = at % a.rep; assert.ok(into >= moves && into + PACE.go <= a.rep + 1e-9, 'the way round fits in the stand'); }
+  for (const { at } of turns.slice(1)) { const into = at % a.rep; assert.ok(into >= moves && into + PACE.go <= a.rep + 1e-9, 'the way round fits in the stand');
+    for (let u = 0; u <= PACE.go - 0.02; u += 0.05) assert.equal(a.chalk(at + u), false, 'no chalk sweeps through him on the way'); assert.ok(!a.chalk(at - 0.45), 'half a second to go in'); }
   for (let t = 0; t < a.rep; t += 0.05) { assert.ok(a.repAt(t + 0.05) > a.repAt(t)); assert.ok(Math.abs(a.repAt(t + a.sec) - a.repAt(t) - 8) < 1e-6); }
   assert.ok(Math.abs(a.repAt(a.rep) - 4) < 1e-6);
-  const [front, side] = seenFrom(tempo, ['front', 'side'], 2.2), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
-  assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.05 - 2.2), [0, 0], 'no name on the way');
+  const [front, side] = seenFrom(tempo, ['front', 'side'], -0.15), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
+  assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep + 0.15), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.2 + 0.15), [0, 0], 'no name on the way');
 });

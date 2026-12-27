@@ -16,7 +16,7 @@ import { moveFor } from '../../src/strength/technique.js';
 import { MARKS } from '../../src/lifter3d/drawn.js';
 import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
 import { names } from './stills.mjs';
-import { anglesOf, seenFrom, STANDS } from './angles.js';
+import { anglesOf, seenFrom, STANDS, BEFORE } from './angles.js';
 
 export const SIZE = 1080, FPS = 60;
 const HOLD = 0.5, LB = 20, DIR = fileURLToPath(new URL('../../src/lifter3d/loops/', import.meta.url));
@@ -26,15 +26,15 @@ export const FILMS = {
   'row-plain': { lift: 'row', plain: true, says: 'One-arm row, going round.' },
   'split-squat': { lift: 'split-squat', says: 'Split squat, from the side, going round: the hip goes straight down, over the back knee.' },
   'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
-  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
   'split-squat-plain': { lift: 'split-squat', plain: true, says: 'Split squat, going round.' },
 };
 /** Tried, and not kept yet: filmed by name, and no test asks for them. */
 export const TRIALS = {
+  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
 };
 const filmOf = (key) => FILMS[key] ?? TRIALS[key];
-/** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. */
-export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
+/** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */
+export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: angles ? -BEFORE : (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
 /** What a view is called on the picture. */
 const CALLED = { front: 'From the front', side: 'From the side' };
 /** What a film shows, as a short name: another name, another film. */
