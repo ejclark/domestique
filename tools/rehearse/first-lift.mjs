@@ -178,7 +178,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
       try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), looks: a.includes('--looks'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), monday: opt('--monday', null), pictures: !a.includes('--words') })); }
-      catch (e) { results.push({ name, failed: e.message, faults: [] }); }
+      catch (e) { console.error(e.stack); results.push({ name, failed: e.message, faults: [] }); }
     }
   }));
   results.sort((x, y) => names.indexOf(x.name) - names.indexOf(y.name));
