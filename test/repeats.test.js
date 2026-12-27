@@ -1,7 +1,10 @@
 /** ADR 0071: the third miss of a kind starts its own fix, picked from the rows, and every fix has a way out. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { KINDS_FILE, due, fixFor, lapsed, line, onMiss, problems, quiet, reminders, start, told } from '../tools/loop/repeats.mjs';
 import { row } from '../tools/loop/signal.mjs';
 import { queue } from '../tools/loop/next.mjs';
@@ -117,4 +120,16 @@ test('Q: Who looks at a picture before I do? The brief asks someone who did not 
   const text = brief({ task: 't', name: 'n' });
   assert.match(text, /picture, clip, screen or message[^\n]*didn't make it[^\n]*What would he want fixed before seeing this\?/);
   assert.match(text, /No helper\? Report "nobody has looked"/);
+});
+
+test('a printed brief carries the questions and logs which kinds went in, in the folder it was given', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'loop-')), at = (h) => new Date(Date.now() - h * 36e5).toISOString();
+  const run = () => execFileSync('node', ['tools/kit/brief.mjs', '--task', 't', '--name', 'n'], { cwd: new URL('..', import.meta.url), env: { ...process.env, LOOP_PRIVATE_DIR: dir }, encoding: 'utf8', stdio: 'pipe' });
+  try {
+    run(); assert.ok(!existsSync(join(dir, 'briefs.jsonl')), 'nothing carried, nothing logged');
+    writeFileSync(join(dir, 'misses.jsonl'), [m('nothing-jumps', at(5)), m('nothing-jumps', at(2))].map((r) => `${JSON.stringify(r)}\n`).join(''));
+    assert.match(run(), /does anything move, appear late or get covered\?/);
+    const [row, ...more] = readFileSync(join(dir, 'briefs.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual([row.name, row.kinds, more.length], ['n', ['nothing-jumps'], 0]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
