@@ -35,6 +35,7 @@ neutral file names. Always one version that is the old shape under the new skin 
    because any later question tells them what to look for.
 2. How real, 0 a doll to 10 a photograph, a mark for each part.
 3. Who is it, how old, what are they like? A picture can be real and still be the wrong person.
+4. Point at each small flaw put in on purpose: "life, or a mistake?" Take out or redo whatever reads as a mistake.
 
 Go on only when the new one beats the old for at least four of five. Report the score per part (face, proportions, muscles, joints, hands, skin),
 never one total alone. Give every version the same hair, shoes and props: a bald head and bare feet cost marks that belong to no body.
@@ -61,6 +62,11 @@ Before a picture of a person goes to the owner, also ask what it could be mistak
 | "creepy", on a bare chest | no navel, no nipples |
 | "shorts painted on" | cloth copied from the skin, cleft and all; give it a surface of its own |
 | "frosted temples" | the same strong pores everywhere, lit from the side |
+
+## Imperfect on purpose
+The owner's rule: uniform perfection looks fake, and tension is what makes it art. So one clear decision with something loose against it:
+a beard cut to a sharp edge with a few hairs past it, a tan that follows the sun and breaks up in patches, pores, a mole or two, left never quite
+like right. Scatter flaws at two or three sizes and keep them few. Even noise all over reads as dirt or illness (freckles 5 mm wide did).
 
 ## House rules
 One even skin tone, no color or light on a working muscle. Every ridge belongs to a named muscle or bone. Close to a person in spirit, never a

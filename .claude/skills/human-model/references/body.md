@@ -22,6 +22,13 @@ hold no trained muscle ("tube arms", "boyish"). None passed for a photograph. So
    kneecap and a lump on the shoulder. Joint ranges: `src/lifter3d/limits.js`.
 6. **What makes him a person:** navel, nipples, cloth that is cloth, shoes, hair. All five viewers named the bald head; three named the navel or nipples.
 
+7. **Skin seen from two metres** gets its depth from patches of 3 to 40 mm (blood, tan, grain), not from pores. A seamless tile of scanned skin laid on
+   from three sides, light only 2 mm deep, and at least 1,400 pixels across the chest: smaller, and the picture cleaner wipes it all off.
+   Coarse grain belongs on shoulders and arms; on the belly it reads as wrinkles. Tan the face with the body, or he looks flushed.
+8. **Neck to chest:** collarbones as a soft S with a hollow above and below, two neck cords to the notch, the dip beside the front shoulder. Without
+   them the chest is a shield. Ease the head's neck onto the body's skin over about 4 cm, and blend the color over the same stretch.
+9. **Shorts:** let them out from the body and drop them as cloth on a coarse copy of it (15 seconds). Hair on forearms, shins and chest, about 13 a square cm.
+
 ## Hands
 - The skin of a hand is redder at knuckles and fingertips, paler in the palm; a hand darker than its arm reads as stuck on.
 - Close each finger on the handle by its own three joints (MHR: about 65, 85 and 45 degrees on a 29 mm handle), then lay the thumb over the first two
