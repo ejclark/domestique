@@ -9,7 +9,7 @@
  * finish time; it comes back only after slipping a lot more. No rest gets shorter unless they choose it.
  */
 import { paceOf, switchSec } from './count.js';
-import { getInRest } from './session.js';
+import { getInRest, spaced } from './session.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
@@ -198,6 +198,5 @@ const shortRests = ({ steps, i }) => steps.map((s, k) => (k > i && s.restSec > S
 function withoutLast({ steps, i }) {
   const last = steps.at(-1);
   if (!last || steps.slice(0, i + 2).some((s) => s.ex === last.ex)) return null;
-  const left = steps.filter((s) => s.ex !== last.ex);
-  return { lift: last, steps: [...left.slice(0, -1), { ...left.at(-1), restSec: 0 }] };
+  return { lift: last, steps: spaced(steps.filter((s) => s.ex !== last.ex)) }; // it may have been half of a pair
 }

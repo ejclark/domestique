@@ -125,6 +125,14 @@ test('Q: In the middle of a bench set I say to skip the rows it takes turns with
   assert.equal(s.view(t).restLeftSec, 75);
 });
 
+test('Q: I\'m behind and say "drop the last lift". It took turns with another one. Does that one keep a real rest?', () => {
+  const s = new Session([lift('squat', 1, 1, 90), lift('raise', 1, 2, 15, { pair: 'A' }), lift('band', 1, 2, 75, { pair: 'B' }), lift('raise', 2, 2, 15, { pair: 'A' }), lift('band', 2, 2, 0, { pair: 'B' })]);
+  const pace = new Pace([], MIN);
+  s.start(MIN);
+  pace.choose(s, 'last', MIN);
+  assert.deepEqual(s.steps.map((x) => [x.ex, x.restSec]), [['squat', 90], ['raise', 75], ['raise', 0]]);
+});
+
 test('Q: "Done by 12:24", and it is 12:26 with a set to go. Can that ever stand there?', () => {
   let t = MIN;
   const s = new Session(curls());

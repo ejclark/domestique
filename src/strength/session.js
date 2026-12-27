@@ -40,7 +40,7 @@ export const STILL_SEC = 360;
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 
 /** The sets still to come once a lift is out of them: a superset partner left alone gets a whole rest in place of the short move, and nothing comes after the last. */
-const spaced = (steps) => steps.map((s, k) => {
+export const spaced = (steps) => steps.map((s, k) => {
   if (k === steps.length - 1) return { ...s, restSec: 0 };
   return s.pair === 'A' && steps[k + 1].pair !== 'B' && s.restSec < FULL_REST ? { ...s, restSec: FULL_REST } : s;
 });
