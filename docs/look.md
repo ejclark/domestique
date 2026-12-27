@@ -24,10 +24,11 @@ tools can't take the picture (not for `e2e`).
 Two jobs may ask at once: each ask has a name of its own, and a name that is taken is refused, never written over.
 
 What comes home: the tool's own files, `log.txt` (all it said) and `result.json` (how it ended, how long). Exit 0 passed, 1 failed, 2 not done.
+A look that fails is an answer: you get it here, and the run on GitHub is green. It is red only when nobody got an answer.
 Pictures, words and numbers are kept for a week; `LEFT-OUT.txt` names what wasn't. All of it is public: made-up data only.
 
 ## From a changed page to a released one
-1. Commit, `push.mjs --draft`, open the pull request as a draft. Its check is red: no critic has read this version.
+1. Commit, `push.mjs --draft`, open the pull request as a draft. GitHub tests all of it and calls it held: no critic has read this version.
 2. `ask.mjs critic`. It ends with the critics' prompts, or with a receipt when nothing they judge changed.
-3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The check turns green by itself.
-4. Release as in `docs/ship-safety.md`. While the check is red nothing can be released.
+3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The check is then called `test`, and is green.
+4. Release as in `docs/ship-safety.md`. While it is held nothing can be released: main asks for `test`, and a held run doesn't give it (ADR 0110).

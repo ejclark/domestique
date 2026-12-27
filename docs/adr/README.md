@@ -134,3 +134,4 @@ What gets easier, what gets harder, what to watch.
 | [0107](0107-every-lifting-screen-has-an-address.md) | Every lifting screen has an address; a whole workout is one of them, and Back leaves it on | accepted, in draft |
 | [0108](0108-four-words-set-the-pace.md) | Four words set the pace of a workout: ready, wait, back, note; the microphone shows what it heard | proposed, in draft |
 | [0109](0109-a-workout-in-two-or-three-goes.md) | A workout stays open until the day is over: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |
+| [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
