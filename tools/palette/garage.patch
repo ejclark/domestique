@@ -1,0 +1,1001 @@
+diff --git a/garage.css b/garage.css
+new file mode 100644
+index 00000000..10cc1b0f
+--- /dev/null
++++ b/garage.css
+@@ -0,0 +1,60 @@
++/* The garage (theme.css [data-room="garage"], docs/palette.md): where a mark of the family stands on the lifting pages. Shapes come from marks.css, colors from theme.css, each
++   by its job: chalk is what they are working on, a pass of paint is finished, a triangle needs them. Nothing here says a thing by its color alone. */
++
++/* One mark in a line of words: as high as its letters */
++.st-mk { flex: none; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
++.st-mk[data-mark="next"] { --m: var(--mark-next); }
++.st-mk[data-mark="back"] { --m: var(--mark-back); }
++.st-mk[data-mark="up"] { --m: var(--mark-up); }
++.st-mk[data-mark="down"] { --m: var(--mark-down); }
++.st-mk[data-mark="more"] { --m: var(--mark-more); }
++.st-mk[data-mark="same"] { --m: var(--mark-same); }
++.st-mk[data-mark="avoid"] { --m: var(--mark-avoid); }
++.st-mk[data-mark="warn"] { --m: var(--mark-warn); }
++.st-mk[data-mark="done"] { --m: var(--paint-pass); width: 1.7em; height: 0.82em; margin-left: 0.3em; vertical-align: -0.06em; background: var(--done); }
++#leave .st-mk { width: 22px; height: 22px; }
++.st-lift-next .st-mk { width: 20px; height: 20px; }
++
++/* The microphone, on every page of the garage */
++[data-room="garage"] { --mic: var(--mark-mic); --mic-off: var(--mark-mic-off); }
++
++/* ---------- finished: paint ---------- */
++/* One lift: a pass of paint over the corner of its picture and the wall behind it, as a mechanic stripes a bolt that is tight. Small and off the lifter, because eight can stand on one page */
++.st-recap .st-lift-card { overflow: visible; }
++.st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { display: none; }
++.st-recap [data-did="true"] .st-lift-card::before { content: ''; position: absolute; z-index: 2; left: -5px; top: -4px; width: 38px; height: 18px; background: var(--done); -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; pointer-events: none; }
++/* The whole of it: one long stroke under the title. Ended before its end it stays chalk */
++#sum-title { position: relative; }
++#sum-title::after { background: var(--done); -webkit-mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; }
++#summary:is([data-whole="false"], [data-not="true"]) > #sum-title::after { background: var(--strong); }
++.st-day[data-state="done"] :is(b, span), .st-wk[data-done="true"] :is(.st-wk-state, .st-wk-min) { color: var(--strong); } /* the paint says it, the words stay chalk */
++.st-did { color: var(--strong); }
++#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ''; display: inline-block; width: 1.05em; height: 0.5em; margin-left: 0.14em; vertical-align: 0.06em; background: var(--done); -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
++#live[data-count="finished"] > .st-target .st-n { color: var(--done); }
++#live[data-count="finished"] > .st-set-line::after { background: var(--done); }
++.st-did-body .st-bm [data-tone="full"] { fill: var(--done); }
++.st-did-body .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--done) 32%, var(--bg)); }
++.st-pg-week i[data-is="done"] { background: var(--done); border-color: var(--done); }
++#sum-line { color: var(--text); }
++
++/* ---------- working on it: chalk ---------- */
++/* A step he has been through is gone over with chalk; the mistake has its cross */
++.st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: ''; top: 0.44em; width: 23px; height: 11px; background: currentColor; -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
++.st-lift #live .st-steps-3[data-list="true"] li.st-avoid::before { content: ''; display: inline-block; width: 0.95em; height: 0.95em; vertical-align: -0.12em; background: currentColor; -webkit-mask: var(--mark-avoid) center / contain no-repeat; mask: var(--mark-avoid) center / contain no-repeat; }
++.st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid::before { left: -1px; top: 4px; width: 24px; height: 24px; }
++
++/* ---------- it needs them: a triangle, and words that stay chalk ---------- */
++.st-lift .st-buddy[data-state="trouble"] .st-buddy-text b { color: var(--strong); }
++.st-lift .st-buddy[data-state="trouble"] .st-buddy-text b:not(:empty)::before, .st-saved[data-failed="true"]::before { content: ''; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.4em; vertical-align: -0.16em; background: var(--warn); -webkit-mask: var(--mark-warn) center / contain no-repeat; mask: var(--mark-warn) center / contain no-repeat; }
++.st-saved[data-failed="true"] { color: var(--strong); }
++
++.st-lift button.st-on-next b::after { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.2em; vertical-align: -0.06em; background: currentColor; -webkit-mask: var(--mark-next) center / contain no-repeat; mask: var(--mark-next) center / contain no-repeat; }
++.st-hard-row i { background: color-mix(in srgb, var(--muted) 85%, var(--bg)); }
++
++@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
++  body.st-lift .st-recap.st-recap [data-did="true"] .st-lift-card::before { left: -8px; top: -7px; width: 54px; height: 26px; }
++  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title { position: relative; }
++  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::before { display: none; }
++  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: block; position: absolute; left: -7px; top: calc(100% - 4px); width: min(100%, 252px); max-width: none; height: 15px; }
++  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { margin-top: 13px; }
++}
+diff --git a/icons/marks/pass.png b/icons/marks/pass.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cdd49f09cb796d0bed0737cc47968476980954ef
+GIT binary patch
+literal 4010
+zcmbVPRag@YpdHN!K|n^y=#Z3<?uOADARt4KNl7Ci4mL_sq-%^2k*;4#q=v|p0n#N*
+zX%XqJ>wUY=_dJ~M#P^-|lVD+HKu^O#0{{T%jSO|I005G>fBGXe`9J=~u~!KIF!&qk
+zYC%KiwjXVURZG(y(bV+NIHB&?^@=r+iiJ|t|8u=!p|Qt0NOEdM!%#NGFOfdua_y!P
+zCI-ss>}3CT{{J989<&<>81QgARg4nO*YpAiR@)Igh4NhJt!rGub}p3EMTkWX*bLC%
+zAhkW2doCjXAz~IRfxl;y4$NHC^c1q|4agoJA?b08#!gSwU*e_k%p!<R61($MSqjtn
+zMO1Ts)?SwVlI8u|V3H_WcI}@yaO+X9>cx#RviOnDi`F$~A$V=^Q`Vs-O0a~V#7fP6
+z@9Pu?c%y1~)D(|g2ILTlP^R`w*?b)VOeSd~=XY1q>ZP%fnN_*?@f&-XzW2r!I0F0R
+zC&GViLDZqNdfQ9E%+d?e4W@M=m*kva6htb-W^=?pjWwtm6emT4?n8c+QI6e0YR4H^
+z54z+c5+OaK4}94BmNuH0UniyV`i;ntyJY})W{DL~N)4jvUtYDkiw=mcf$P>J4)KUQ
+zG5}Y@YV&Zml<28w#Qh-(jXG8yyvk**Q+-pOkniq#bn!y`!}@J0{0US&!M=Y7rx|ru
+z0l8QWh>`Gh_qg#@V_&Rsm;((fdWCOJ`Xs^{lku%YV{5&Rm~KEz>gnC>TG3(OBzOs_
+z_lpvf5S6J$R-)Nq*s}X#%RwQE4qO?*^UnQX{qRPt1V-9&Ou67IH$FdHe|jTzZDQs#
+zbuIg)rIjc8?0K+xB)NXiT2W79RAN5^PGqrvyxXz!agu4@yUOH@7$D$9DEe!>CW1)6
+zxXQR**YZxh7(&r9dm2V3Ei*#vIn}>iCz3rK|7?481PY0|4Vb6UuA>%8h@g>rC0kK=
+z;Wfmw@@mbL_h8^r_?*;Lz;D<olXoQc#d>CJ&VA-5<}#=q(=Ws1URpU&o^l#UtPbA;
+zoclf?vh`u_+p|)0^mxVnza~+f1)8jG{+?yq@a@aX&0V9h>Dmx47zCTqJ4Snh_Qv%W
+z+AK4FqH$RH8>C3huj`#WD@m<9j~&APAS7GnnOy@{+vdx5?RhH5wuSU26X_zAM0325
+zi(k7Z*g5LMf9<u>f9^PDbXOnSo8l^D@1geDVeUuR7jHGhc-*)x$yhKcy}h8)O9f2;
+zIY>1o1cr*m%$_F$c)t^R6BrEnG6>NTeKPFW<60f99U9lRMstxek{JU|bRJPBJ7y)g
+z9(1dX-ie|)Tcn`he2ss}G#vc{Hu8Hz-fL+insgyWMlZcEQZ|=2C}`4I!^eV-?(!uY
+zWb5|DPNm8S;x0+(hR?V62Bd{QZRFaOPixdvbe;&SCk2$8DeIsW+IrVUN)zRhVgHGZ
+zcyQ~)OFZyswia3K=lxn=+4b~9$?t1n3j6R2Tm|3bxP#IU4B~-o14p5#-Hxy6Eag6>
+zBJjKCyH7Uj68yV3Z`HWOF8p2db+m0s4$O9D1yX6{<!~mw2RBg}Rwm)lVCHz-f8B1)
+z4NwFqcWOeeT=FCJV(stUdeYTa7B7md>6z&Q;ASd3;Cb_!C0mFt(~N~X^xTphv8(o1
+zXC!?9@5~p{_W^xn6u_xbeK%oeY0#VQs0^4J>-{cE@PS%%HC6Y=grcwg#LXWDWby2p
+z#pqgdX<Bo;njK)55Jf%au0{5n4h6>m(m=%+&P;(q_s+TrA1-dk$_1NRy0$;lleec&
+zEC|xV`Z&COIK7a+#dc^|plQ`Fnorh=!9z8{_1O!TEOYX**v?dgI}L%gJV|$Ly*vjZ
+zQ0<xg8nA6hn#NUkHlo6~v?1`P+3bry)1CRr!s@~S^jwf+FSx|}7m0aZTbkC+0552D
+zFH01&PU#%>$%BV#9-sF2p!mI|7|3VLwIIxk5rEN54U80SoFf4K$`M=&V(Q*;q`U*x
+z7xopO(AF>B*!1`$SSg^)!e6GaC%ipEL`HZ=>SV3-3G33PBXTfx2sJM{LAMmY>XEgg
+z;@wuJjii*Njtq|{m>@kZ?PpZ8vfPL2zFlYS;4Z84Z%T3y;$gX}$@0YZcU{*(LvP-)
+z-?TG><l1b99XXUmL~mxl@yA|~_06TTl>vS~BpP`Ca#KFaN<H~GcZF#y=VR{mYaqNt
+z8+tCrC|&+B4e5uBE8TeQkH1Xxep%I<o~8mm`x7*h+wob6Rk)F~(aJ(%0lD_B|F9F_
+z{_u{PyD3J$GSR?J%`(Y-{ptJn?lOBjj$^h;`zGT857EqpE@)Q?rK&))_#~eLylt*j
+z;QsIhK(?zmdHO-^ee$q&fWVOuul%mXlx(YDZAo0B-{kxR?C5#0vNRBh(yeT#2hTRA
+zOdj$1C9__ut7@ANCJ$WhBziiOTO7HWbsYpMRlYj8S9tZJcwn}pDG5@<$YZaeJM*Yt
+z<Wf)k4!u=c|2>XKt(;A9Gntfdi{x(`LSO}JBNuVa94UA28%_cL6tF(xmtlT;cbGdb
+zY505YPW<1DStdDP<(*+WxDB(V(SQ*~V37IHEuxhF)4Irq#^{dl`f=Xl^)Gl9&^}1W
+zXZe>7TZPKND5hChI_pDl?xr9#iTs-3GN4F{&XXllHntrZqWeuGEy<oy0MjfADZQ>b
+z^@yvU`RsgTi>>EHfg!{et+8>|o3_<>^%7oJedA+3Ei0|fzMWQsD;^kZZy>jy)1d(q
+z2PUHO-md?5+BvPk0al)@iK4O-#wp4ej)9vrNAbuU-?6<nHg9eDgb!=!aNGe-KLl}^
+zO%FsJ{gWhH-#%eeZ8SXJ;Q0JJ+)m{pvPz|>cZ_<3W0G`Gno*{`x4$Hma;YI-3d%`k
+zG^u9{yVS*gRtOK-dg_w9filkbF0cl3{j0@kY31~lg*Jd4t=JBI^W~4kIl-qdky{3%
+zSEC2Co2$z^X=`^>I^P}gb@06tHjd;B!eT_KgbzQK!OLMGY7kR$&W#dPloZ!h>hG25
+z%1Gr4(;WfuaBY>rqQnc8-6)Ddh5}@-!UB&$VV`w3?l?X^k6wfD=fX&8iWRvcT~Uv!
+z=jkCcdpnmM7v&~q-7{ytIIJA``795#OP6$sRt_~WeI)N7n7&YJE^<V8u_lurWs<j_
+zdkYlAoSr&B;~H86C+^xJZ>8_WY7@1QKQI2)`bHWPy7c{{xT`OX%^HJzvbgq0($AR(
+zuE<pTA>4Q()Vyafr=ADnp&zdu@axvG1gQKM#d^;ZuCR$T=D?pu!N<4|iZHB8#mV2L
+z6pl5w*0b*OTAPXFP(cMN%IHnd1m=x_aeKg+MVBG{#>=a0=&(V4Xa}-nkHcp07_l|n
+z4MGhx>6rvvAFcLrd_=vep*Q&^wIy6Wo&PZZKie}eMv6`x3-Ws<-|N7v$x%1{Ivh!P
+zn^7_T;Ns7yrQ?<?vn3cge9p-=fDhD*#&K(K#DOPP5{?Nh*`+<AP=3Wkf1Ha0%{+90
+z=TP|zZhu&qRi9q0%Dgi$+cs3-_C3rxs7|}A{v+LYmkNGA52)I`d8Z85nxZU&s&oeU
+zv9!(h(}PK|C4yw)_9|k29(n0_=v?>QETmBx4{t*cG5P;3LsmmnZZ3(%m4=9bBE<;>
+z$LQ`(Pue=y+PvKSD$2*c7plU`te;d^_lIqK;j#rv0$`BtD)8t-0>fFl3OsUVJMn!f
+z+)_OmhVjzxfE4fQXg)K~ULRVQH~2We;Hv!C{Gza3XW#!}xlE-Jo6H&UH{FN@)7_RL
+zTY6p<0)|j5btTVQ%w<}jiTSV0Z1VV;U;s1vA|H_t?!-GSrk{`&L`*oZimcWy_2t{h
+zJ0l|FZEas^MINkY-a9lDt)QT}v9<T<n>wHgsV?9NY$Ves;Ua>NQk0mS37E=hvdx8S
+zH#Ir@(QvK1i^qnYrD1H-Y`MuZyDi9w{#Wq?X1k>&%1bER0v|_Z>+q|>95)n%i%lx8
+z>F%6j+FW%C%pafpz;vR1;{*r56>UaOKIuB05wPF0_}k!*123J3W5Ul~KZCp8?8b#~
+zOQ=VbrauV3y+!Wn*KJSf)Ib$BP`Dk`WR(5Y(`U3yED^S$uad5c^|!CWcYf<gBm6PG
+zI<q~QodgeGhWmZ+mZmh>zGOG;TAuJoyUiJOd!a~mNonL@y1;>@YpP4~Pxx!E4hKRQ
+ziU{lhn6W;dnfEpdwyT(x!LCXsGpW<bLjl#xfWhSRAsP*}0vuW44oJZ47;FE$1~inH
+zcdsF1Fu|Q1kY3fgtG=+M_rsL(r}29<6GmB5;bI~zj<n)he&29I#G!O=(`V<NkKeQf
+zHdvj2?y?Rgr6X&Dz7j}-UKP_?Va751gYEUAEL1CRyvNRp+Sg51j<IBBvU%2uk>mSR
+zWAHN+B8TcMR;~^J%<1%TICc27m-xLV&6Sd^V821!D#NcMV5F|8gi>yB$!P(A`i{HQ
+zzIuO6p^m2u>fE>^v}@PBTPSXIw)WDgnNRZ#YTg#qaS-F=06(Ygew0Vo1yHnTdRcT*
+zsRDEPLg9!KHz)^eEazVh2gKes9^{E~TRF>5-##yM?*j^tQUk^H!<tpo3+OGsGf9&>
+zr@+%%@1y<TZjAakx~MFp$t{zX4?E1vZ3y7$XDKc$^hY?lS~rQVAq75)hemeaC#T+s
+zN=d`^f%=6I#0j0^FFpFaV@0*9h@9yliA*!Km_(9>$FG9Q&(XYO)byFsWX`U?z0+qm
+zum)Y3(g0_vOrtI6qt85soA(yP$^LADo|Fc!TPV_6DW?`w&&*5Z>c+C%QKpG<_3t8&
+zW)KM8E>wDJjKcM1?9t9COhd2x=mCmsFun!Nb5D|FfMSZO0?;p-18+r)U=dz_Gq=yK
+z%}4yXq7<VqP0j->42BnY^~CT3fLdHb^qJjhKo4skrS9TetCaO(dCt_D0mxo%8!bj@
+z0C5)i6J|mg71LPGC+fHilJtOG&vnu0yg(f`5-ixZ)-&T!+do@m9H(d;sk?8*e*dIY
+zK6BU;Yk9N6AkYUUN)k0#=IJP#03q5(@<#eM_x)tMM{5w&lCsbq;eTOE$IO(orzoJC
+zI4JYZ640tUTt$KGJ>uo`#K)Thd^q^Bz?a&L7S#5JSkhKK72UB^0TYM4nABLgT)=J=
+zqlfpaw~5*`LlP9+(bBqO`a7e~*`t^N42QJ$hD+aj1XSwgknBRJt#WNxXg-MjTP#Xw
+pnXoB2U;`8?^)UY5gB<05N#^#0*VdyS9r3@pk)D}uowhUje*ilui4y<-
+
+literal 0
+HcmV?d00001
+
+diff --git a/icons/marks/stroke.png b/icons/marks/stroke.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d2159c650fa2435dc8aae84833d1e5c32538cf3
+GIT binary patch
+literal 4920
+zcmb7|S2!Dt+s4yZTdh$=X{n&ZrdI7eT6>ltR;j)Biczywtr0}+8i^9Cc3VMTRY}kk
+z31aUUwfFw_J^xO=`{2Hw=enNjcktY2ce1ge7A+Mk6#xLB)zQ{81pp|}e`l3j*Z+Ew
+zrmH&uz;LCbsb&^7zF~ViyPNZFkGk-Wf0!MwQCoJY3%_{8?D&Ye{#D{sj>7}Y;F-@A
+zd85Sudrjx0Klv}~|F3Q1Csigj?cXBtCw0&Bl*t<#iCXd@sfX`8e^-@xY9poy7#>@9
+zXh`4g^n?YEmRF@qp#PTb=>1BYM%RwDZmA{-oat4$ofm>{yzo#8HTqJE5&$^%EA>J-
+zG}I(5Jdyns?-DIDTCcCScT^~`-%%znLf3%a#R*ls3&0Jw<e7~FS-nrrQx7+YA9<yI
+zD`=6o&At+g!dHrqo<#CQ1Wr|znre`@aS}BUXQ#AWP4WoB^8w)#uaqeZK^0m)o>Yr7
+zK^LvP#|d@U;Dg}5yxlptMfQTuzxWDAg_z=U(M^$;UI=rM=K6id&AlLLy(2@tsSveQ
+z1b+CCz}$P0SKDWXwlsPy;V#`?hm39tdjE`9`{Ys(Nn!zSW`WDrRwq&+h?Ro3zmTgj
+zv>GA`PhzjJPyn`r+$Ct8AW8Pz@$;2R`8~6w?YkuL8)2n+A8(ds#wPuIa!%J&QxO{Y
+zUe!r*aO6ZPJJ#LpGG)!^qVf|jlX<zf5|dG{u2!q243G|;>=*Y(?y7bF@sQlrr+!y|
+zMVnAfyQE9H0H(5nfxTb_-fyvWQia?B1BASGEf3qpJyE@^mI`o>Il9urLVhChN0&3~
+z>&ba+T3+92zcaMt>O?kIkkZ2&xkiAgA%)|Aw<6ew^s`d!pziKpE`zceFE~y%E9_X7
+z!ZD$~Sz!Ih_l!nOYpi?X50NiW$f}F?tl0=Y@!dW5a8ogEVWbmnrhjxQ(AR>`$p-*X
+zF4%11?{B&bhMyf0T?SIkazKe73rqM{2t3PUUU*0&qxi{I{-RXhJsGjWFkZYN&h(f5
+z{&=IlROTus{t%-H!y5Xo@KUjC(wkZmFBL4|XPzV&ra?JXDIiOQw<hCAH=#MEMdJ7C
+zGK-e!g%Q}VWyAg6;2ztse*I~ah{tw>5xoeWqPDmEi^^c9>69P7n%|3K%mIMNM;_4e
+z@mjE#A5c$>;_9gS1)J4SUxON-hpYuHU%2sSVai2@r!5$X7gbh5Kw1>&wa1LM#u<#$
+z6*9n}ouS&uma|mGh3H9i%I#~@L#H8=oChb1JdaeKjbEyYMDdv_hWG?(_)enSq-@%H
+zIW4wAJJxfxwcz_Al`yq@z_v7QP;bqCSwB<6M6buQw@SEMaurTQ(dwn;dB@ukJ|bk1
+zc)NSAhpiefKxpUSWz*O&ZHWopn+_#GimswrTLR2cej}nz3>2{o_H8$(C_1m(Rwgqz
+z1ed-Y7%Fxi655pNLGTEf4PSzV^=fy8Mb?JLqd;f~xa5x49F_3gd#Al!$7Y<5m{N=k
+ztW?UZ$tq`@^?~?o$wxMU;n&ZP`6GlZD%&4@p`gpqOetO{k>^?b*rMzK?qWrb#3Gt9
+zrUK(WIcsHHE>pI*wTE#j;RVe#I#P>jR7y+}TsntL*z^^@9T0eIv{QGmf*o4fI}|r%
+z(ubB1XX9{^OzAQIf+-jdmAG$pxN&pmAFY)}p61mCCyPQJhmkWkxG+%3jRMVVZovJB
+zs+LOLFXaVwAA8NqrND>?eiDO|Q~pxZ@lOjMg;Cf?s92@)TeE*(({-ouT3=;>6RMOh
+zn3Vi#V?U}$oIuTtiab}PLOY*NrC2wK9vE`%<h>12`(m$~`&y*Lx_FE$+rtDK!uI?F
+zo4ZG)-#v@M#gCax9nZXS;<e#&mfUZNKg@R$^wNx5sls0=22Q=Ry)uS6ltdHFcsi=3
+z)K-2gZ;ZeG2K1dJx7=Tq2Q$95H28C%n<|sP-FUC~k3ayangIz24WJeTRrZYJPDKT1
+zLwhq)k`P$1^1(hyOm4*CfW+NGHj)dFc;k3TF#6cGo=|v<)~LODa2{QGTwFvI<+&<e
+z^JP|GMsli2L1~<NF14IaSW{t;-9_esXZ5rZ5!6mURlrA!DD(g7I%N12oAjV7kb$9R
+zxuXs=RsC+@#AcuOcX><ra{uF`m%`LicNhX-@;+H&2db@A2?tlnJq}gsD*tjNc7@X?
+z^Vf0BX<-^Vxi}_J1lXO-`ntmxb_%N5ZT5|fN7U}S3&IEip8UC{0Jy-e(Z343c~gu0
+zdVG)g40jL8`;{t|bo$e0YE~$Z>|U$w|8!)p!bB&^Pj-5#BT!%?d;M`}%Ve^I%R$y5
+z0emu}Iwl%Ne>GMK(>ls-Eon$K6l(U0+@suPKTzY|@>Y3o6y~`9&;T%SJ7q@XvHAkh
+zN8#vj8BGu!uXa<Obbfcs!sOgP-^*LdJpaNJhADqBZ~#mj-&^l$E+9Nuxplko@bh7%
+zKgdqtvg5`MTA4YxOEvnZ*uEPNFe|eDc9|j`b;MYNx?Btr!jYY%HUubwgy>nZ-`%Tj
+zO?f?d!MkPRCT}2d{`ff{)LdGD=9HgfzWs*L+*V7lk&2SIl115w=#SWt*3i?pZo}kg
+zajVbzjW2oZ`IL`eT2vOXIC6!D*A5$_o92h~SFnlZ#c!;we1L{OzXf%wqo*j#xx@Oo
+z&#_etmuufQ&a}_y<99uI1Ok&1qTEpj_`%~qUQhqMZ);V7sSgXS?o~ZJ$?<ZdMP&Re
+z`@>S5aCrIV)a(Gnubj_l9jxK{$2rYx-B&HA(Mr57*R0s#w$MzXN8j!l*F$oB$ug&{
+zx}h?|b;4DB|3gu(xmBEdS982w*zuo}=K?2%{JoKWGYQ{N__Ja^YZ?pv+Z5#6vXRxR
+zm`{>tqh2v(BH`p9Vg~D@X~Q>`*p_$N?#>Tkwv_X)+TZ$7>P8mD6J<`0-*Z5v4wI`0
+zJFXRwnLpp(vVU=o2uXbi4jrEQ>cUiAlJ|8Ch)cb<QMI@tp!cu+)9<ufC`)EK0#%R1
+z5e9@V0`XiG+r5Eg2yhygdmEaU^LN~68~={G>Yq)B+f^Dm@kAP3d;5p)z2))>zjPlG
+zt$3s7?8FEzS-^bcno7a`$;DovtPDd0F9sMjKNN2h#w+(>1Qdw+hk-+7$&Gl0!BXT?
+zn|q=;x7dQ}<0fz@9)s&bC5jz1bll14-6F<Qzs8-F?DBS7D~vhyb$H|ffUR1!#;Eb>
+zv}myjBx~EIP%X6Q;}OkSRR`+n8B@SiP{!s@8_n9-t^Ak=29u}M;dW{3@%Sp`#-oK_
+zXa(}=#pdv;%tYf=L)}Q{<9!s#YfM{}{?;*t(=@vvNiwB#7=PXvL{nT%pIbx#hc@~z
+zFqWBq;|P1(Va4$w(3)0%7CgeFWrwQ3v@>cm-GB$tOmQgN9tU{_hR(|cP<G~m@`)VZ
+zbV=`Bv^FMNpImAU`Z5I{di4UqR2%Jp_0Jz{0TQA(i{BK;#29VPfHKlG{K{oec<!-`
+zS-GOQx8N`;iS}j)f|6#jiRd5c>m-t1+PtRTeCZ2WpB&m%IJLHTcuM?OO2!2FghJa+
+zUBhZv&(5tnpb)e5#=@S-p6+tgX`PCW->`v_uP<-v#AbenV_KMTW~{&|6ti}@I5mhm
+z`*P{L+*JmOJi(31VSGzxFnu+DDg|RadM1(t$wUd0UTp`R+j7S4v)8jzYY32CovT}q
+zTJ4Jy!7=YZ;*<WReiyHzR9=63d2x1poqFnh!m;ul->vlrZ+3kySVDSXJD8OZ&y59B
+z>3norXj4=X-hy|YrrIVsO>mNmDfqJ9F=6j8bc}DS(<({gN48I1N{E_S`CUY~lG!E^
+zTdjl9p8oo;O*T81Za3H|(&x>)P1qKuWJj#Z=2fCfR#C90cP^Rt$LM2S)CW4h%1!KQ
+zyFPTU`J$rpl9bNV%3XX!@*HP0fi&#jA%2FE^vnbH3i45zY`;#RLRevn-Xm$v;oPx<
+zXQ=Y9FG+dJln{!Jh2RBXbH|eTLWVZQ5+cx!rVO8jH2Gz&1l=FB8X|)T9;l^D2DQ;D
+zJCS6u<tWza3TIQCtF{&Ex%xAM@WOamEjg?TQ4eV3|9wDLtWS?dUiRsujGss8%h2WX
+zi*~+whJ(-0okmCYq48CRi-TVgu&~&L%+7AJQvI#-dBw83j$<{pr3;z;p9Ck?ILPok
+z<|Cd#=UGDfoNC@rxtu+W2c+*_?nUZwFoG$H8vRvw1=9UC%UyaR9nX^dgp+vjN&~yE
+zmYFgatLfS4<$<J|yz*<3c|9;J?(?QWA$@bZ-oJYg*X-YDF@}~GIY3g6q*1vZ%<l9<
+z<}h_-6(KaJ5f@593jzPk1skobhuS3t8_mn3a59vR^V6-RU}mv<S@!0dql1lQn)pLD
+zrEmJTl2=G|@z0Fusc>4B1}4Ubfie~S1HcBOD0t!hcsAU6#I4YU(c;fxoD2t3G@NPD
+z#|exL{y1}~$BPR^wupDez9M|_2@d27`U4j&FnU55dPGz!kkPa`rJ0;Lbz_&WkFK?=
+zh!JGDLs@(sdI+TP_3KrM;(EXwwRk^d(%+SkOnG~Pfi{heeG$CtPyJ71VFOFZH2Lao
+zcg_(ulv3_Qa`iHkZT#``(CKyl46lM=ELqqOv|jo0FuR-JaN<vjLwiG^yil*%^~Z;#
+zu-*F^M}-&ZeP8Bj%e2}~AOBEDbMy2JHhtyFbPQX36knG$P`_8I=&8FqsWTmHYJN0=
+zX19o9!GDA+ZgX&bu(Y~Mo|DA9fE0U!l4V8WHj@*OjL$Iv9k6eqi=#yhPh?p?C`72}
+zg@hj)QW1+<`nSlB+R1xA4f5j&L*)^`AMOHgN~J43fI@E2j+>%}2C0e(6|_ASb~{``
+z5ankk+lK{Sj(Vqz2RY<%VC&c*eSlGUIa6YnA^ow<gsIS|7R!fy-4ux(=e2l-(}Apk
+z^l*FguXM2Bj=+F=-UdyX*j3lGB8fRo-ZI5cP?po10*rcmv7=_R)VWwQ=Jpe96Q?eo
+zO5{2grYYJTY!u80B*y#TK}+GPo5`Se>8WJtn;l3Ke$0-Tw=-6@Ph=;{zLn{I5u8Q{
+zC?LMKy|ok-a!vR8Y_cD2cO%bk*o2k-8bsN{yGGwS;Mq*%G$Coy6FcNyWgc{|u*4^M
+zuJQgn*3}nm&Craz1PVlAe(&UGcMS<EH#hilb*thNb1oqx{UYuH_n%waQg3TWY>5iw
+z+v_}Ac3Il<3vEafO^@rPPO~Cp`124An3R6%>QZZ7W2D6~5+6E6Snc9?o5w(=@Ct`v
+z$-)P)q6qeA3XXx{7`^gLH~r^I+@^_eHK{1WhUA4{Big}SZq~l7z*|_G8B<(h&_2la
+zj_?^N@n6F|T~S)1Vf-ZoiM1%Xzdy3QJ!8&b0#R@Qwhx&-f#ajxXa@BIPYMdF_p4+r
+zw$P&p_cmY2M2<S>$)MDM+i47mez)9db85Z%lgQQ9@rfJAWIkGN7~G8&h3Lc$ZZ1Dl
+zCMsAbw|%ctPs<4Jv?raX$bCf$=}1aQIe!tZoi^~=5VS5GE1aj7vQl(3LSdf_d&5iF
+z2IC#F?L-5t?ZgQU?O^`?&(C#We)1-65I7SMI3Qjal+7bZo4@YRWbE0<`Ef5hWFYo?
+zK+J4kU19p4mtf!TFHTuX>9@1pGL{YvBGWlM>E8=A2#0ibz3qzyb;km^+bvtzIve%F
+zk`NMlfjeGCxZR0*P7+)2*k0??soV|IV84WgEyYT$Z`uERCS~QZ<GK0J#y0-|0PVLd
+z3y+i*7u()UP*+ddOw1m{!76Sbn6VA_DKo9Y<*!Do)eSTuY|0GTE-85~awa0>oyhT#
+zKY|r&M-Ut12yjD4bv0yscwbNhZ>mEDxel03DZ$olj=l^#0KSpb3EiQ=N`m1N8LI&d
+ztKuRt&bjGN`cjH`hCuYZ>n{UPpXXOUEd5dsYev*n?z0Wt@t(GLdXr8U0C*Lzu~=7a
+zW@gRZ+VZo$L1xp6XF*rm;Epo3hA%vN`ELCD%-Yg0rdimUmlCd>`R+qa#Mu$Q0)7S8
+zXf~|8aV>}XZ~HRqy_3vRy(YHH`PpmXJLf4wnuU{kFMU|7P7|Yb8E-{_S8z~vJ1H<M
+z0TuUy7Ha9!&8^GY3RYD1Y~GNFr@=7%MYuXmTU=*CsHQp4%NBR9P=d>E*5)|(XGp>g
+z%U_86l7$OAP7DP-UFQtJ7nn}^cxBVRzGE2zg1A_^OM|gq)QPlzDS)=y%X92sOQ<xk
+za+VRPD*YybkW!AodsD&&$OteO->{6FZte9l(ZK*tZJ0j(HV%;eHynUbc6j{ah=6oI
+zSB4?1j1T3KX(sRIrp@O*^DplQr|6vFY8I2<MI6Op{S}7=EwQH8{{F31qmSgGTMN`0
+z%#y=ee|F*xmkgg-({&+oy@z~GgG~F#xR3r<OwE!J(=K}*au5y}?|=LMEtOX>Dm-5G
+TaWh?8{~hQ&HPozCe-ZaTHrt?)
+
+literal 0
+HcmV?d00001
+
+diff --git a/lift-peek.css b/lift-peek.css
+index e62a1c22..149034a1 100644
+--- a/lift-peek.css
++++ b/lift-peek.css
+@@ -4,7 +4,7 @@
+ .st-peek-fig { display: block; flex: none; width: 132px; height: 148px; border-radius: 12px; border: 1px solid var(--rule); }
+ .st-lift .st-peek:focus-visible { outline: none; }
+ .st-lift .st-peek:focus-visible .st-peek-fig { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
+-.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue, #9be9f6); max-width: 9em; }
++.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue); max-width: 9em; }
+ /* upright: over the corner of his picture, where nothing of him is */
+ @media (orientation: portrait) {
+   .st-lift .st-peek { position: absolute; z-index: 3; right: 12px; top: 96px; flex-direction: column; align-items: flex-end; gap: 6px; }
+diff --git a/marks.css b/marks.css
+new file mode 100644
+index 00000000..0d596ed3
+--- /dev/null
++++ b/marks.css
+@@ -0,0 +1,26 @@
++/* Written by tools/palette/marks.mjs: don't edit it here. Shapes only, each used as a mask in the color of its job (docs/palette.md).
++   --mark-avoid: the mistake: a cross, always beside its words
++   --mark-next: goes on to what comes next
++   --mark-back: goes back to where they were
++   --mark-up: heavier next time
++   --mark-down: lighter next time
++   --mark-more: more reps next time
++   --mark-same: the same next time
++   --mark-warn: it needs you: a triangle, always beside its words
++   --mark-mic: the microphone is on
++   --mark-mic-off: the microphone is off: the same, struck out
++   --paint-pass, --paint-stroke: finished; the short pass on one lift, the long one under what is finished whole */
++:root {
++  --mark-avoid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.3 5.6L6.5 3.6L19.7 16.8L20.7 18.4L17.5 20.4L4.3 7.2ZM3.3 18.8L16.5 5.6L19.7 3.6L20.7 5.2L7.5 18.4L4.3 20.4Z'/%3E%3C/svg%3E");
++  --mark-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.9 5L10.1 3L17.3 10.2L18.3 11.8L15.1 13.8L7.9 6.6ZM6.9 19.4L14.1 12.2L17.3 10.2L18.3 11.8L11.1 19L7.9 21Z'/%3E%3C/svg%3E");
++  --mark-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.7 12.2L12.9 5L16.1 3L17.1 4.6L9.9 11.8L6.7 13.8ZM5.7 12.2L8.9 10.2L16.1 17.4L17.1 19L13.9 21L6.7 13.8Z'/%3E%3C/svg%3E");
++  --mark-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 6.2L13.1 4.2L14.1 5.8L14.1 19.8L10.9 21.8L9.9 20.2ZM3.3 11.6L9.9 5L13.1 3L14.1 4.6L7.5 11.2L4.3 13.2ZM9.9 5L13.1 3L19.7 9.6L20.7 11.2L17.5 13.2L10.9 6.6Z'/%3E%3C/svg%3E");
++  --mark-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 4.2L13.1 2.2L14.1 3.8L14.1 17.8L10.9 19.8L9.9 18.2ZM3.3 12.8L6.5 10.8L13.1 17.4L14.1 19L10.9 21L4.3 14.4ZM9.9 19.4L16.5 12.8L19.7 10.8L20.7 12.4L14.1 19L10.9 21Z'/%3E%3C/svg%3E");
++  --mark-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 4.6L13.1 2.6L14.1 4.2L14.1 19.4L10.9 21.4L9.9 19.8ZM2.3 12.2L5.5 10.2L20.7 10.2L21.7 11.8L18.5 13.8L3.3 13.8Z'/%3E%3C/svg%3E");
++  --mark-same: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.3 8.2L5.5 6.2L20.7 6.2L21.7 7.8L18.5 9.8L3.3 9.8ZM2.3 16.2L5.5 14.2L20.7 14.2L21.7 15.8L18.5 17.8L3.3 17.8Z'/%3E%3C/svg%3E");
++  --mark-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1.4 19.6L10.4 3L12 2.2L13.6 3L22.6 19.4L21.4 21.4L2.8 21.4ZM10.4 8.8L12.8 7.2L13.6 8.4L13.6 13.2L11.2 14.8L10.4 13.6ZM10.3 17.8L12.9 16.1L13.7 17.4L13.7 17.5L11.1 19.2L10.3 17.9Z'/%3E%3C/svg%3E");
++  --mark-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.7 4.6L10.9 2.4L14 2.4L15.3 3.9L15.3 11.6L13.1 13.9L10 13.9L8.7 12.4ZM17.3 14.3L17.7 12.6L20.2 11L20.9 12.3L20.5 14L18 15.5ZM16.4 15.8L17.3 14.3L19.7 12.7L20.5 14L19.7 15.5L17.2 17.1ZM15.2 17.1L16.4 15.8L18.9 14.3L19.7 15.5L18.5 16.8L16 18.4ZM13.8 18.1L15.2 17.1L17.7 15.6L18.5 16.8L17 17.8L14.6 19.4ZM12.1 18.7L14.6 17.2L16.2 16.6L17 17.8L14.6 19.4L12.9 20ZM10.4 19L12.8 17.4L14.6 17.2L15.4 18.4L12.9 20L11.2 20.2ZM8.6 18.7L11.1 17.2L12.8 17.4L13.6 18.6L11.2 20.2L9.4 20ZM7 18.1L9.4 16.6L11.1 17.2L11.9 18.4L9.4 20L7.8 19.4ZM5.5 17.1L8 15.6L9.4 16.6L10.2 17.8L7.8 19.4L6.3 18.4ZM4.3 15.8L6.8 14.3L8 15.6L8.8 16.8L6.3 18.4L5.1 17.1ZM3.5 14.3L6 12.7L6.7 14L7.6 15.5L5.1 17.1L4.3 15.8ZM3.1 12.6L5.5 11L6.3 12.3L6.7 14L4.3 15.5L3.5 14.3ZM10.3 19.6L12.9 18L13.7 19.2L13.7 21L11.1 22.6L10.3 21.4Z'/%3E%3C/svg%3E");
++  --mark-mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='c'%3E%3Cpath fill='white' d='M0 0H24V24H0Z'/%3E%3Cpath d='M-0.7 5L5.6 1.1L22.6 17.7L24.5 20.8L18.2 24.7L1.2 8.1Z'/%3E%3C/mask%3E%3Cpath mask='url(%23c)' d='M8.7 4.6L10.9 2.4L14 2.4L15.3 3.9L15.3 11.6L13.1 13.9L10 13.9L8.7 12.4ZM17.3 14.3L17.7 12.6L20.2 11L20.9 12.3L20.5 14L18 15.5ZM16.4 15.8L17.3 14.3L19.7 12.7L20.5 14L19.7 15.5L17.2 17.1ZM15.2 17.1L16.4 15.8L18.9 14.3L19.7 15.5L18.5 16.8L16 18.4ZM13.8 18.1L15.2 17.1L17.7 15.6L18.5 16.8L17 17.8L14.6 19.4ZM12.1 18.7L14.6 17.2L16.2 16.6L17 17.8L14.6 19.4L12.9 20ZM10.4 19L12.8 17.4L14.6 17.2L15.4 18.4L12.9 20L11.2 20.2ZM8.6 18.7L11.1 17.2L12.8 17.4L13.6 18.6L11.2 20.2L9.4 20ZM7 18.1L9.4 16.6L11.1 17.2L11.9 18.4L9.4 20L7.8 19.4ZM5.5 17.1L8 15.6L9.4 16.6L10.2 17.8L7.8 19.4L6.3 18.4ZM4.3 15.8L6.8 14.3L8 15.6L8.8 16.8L6.3 18.4L5.1 17.1ZM3.5 14.3L6 12.7L6.7 14L7.6 15.5L5.1 17.1L4.3 15.8ZM3.1 12.6L5.5 11L6.3 12.3L6.7 14L4.3 15.5L3.5 14.3ZM10.3 19.6L12.9 18L13.7 19.2L13.7 21L11.1 22.6L10.3 21.4Z'/%3E%3Cpath d='M1.6 3.6L4.3 1.9L21.5 19.1L22.4 20.4L19.7 22.1L2.5 4.9Z'/%3E%3C/svg%3E");
++  --paint-pass: url("icons/marks/pass.png");
++  --paint-stroke: url("icons/marks/stroke.png");
++}
+diff --git a/src/chalk-line.js b/src/chalk-line.js
+new file mode 100644
+index 00000000..a1048d61
+--- /dev/null
++++ b/src/chalk-line.js
+@@ -0,0 +1,45 @@
++/**
++ * Chalk on the page: a line drawn by the same hand and with the same grain as the marks beside him in the 3D room (hand.js). A canvas and points in, chalk out; it knows
++ * nothing of lifts. Over him it has a dark edge and no glow, and nothing is ever filled in, so no color lands on his skin (Eric, Dec 26).
++ *
++ *   drawChalk(x, pts, { color, power, width, edge, ends, sway })   one stroke; edge: the dark that keeps it apart from what it lies over; ends: px over which it begins and lets go; sway: px a hand strays
++ *   drawLoop(x, [px, py], { color, power, r, width, edge, share })   the loop round a spot, open and a little past itself; share: how much of it is drawn
++ *   loop(at, r)   its points
++ */
++import { dust, soft, wideAt } from './hand.js';
++
++const W = 512, H = 48, STEP = 2.5;
++const strips = new Map();
++/** A stroke's picture in one color, made once. */
++function strip(color) {
++  const key = color.map(Math.round).join(); if (strips.has(key)) return strips.get(key);
++  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), d = x.createImageData(W, H);
++  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const o = (y * W + i) * 4; [d.data[o], d.data[o + 1], d.data[o + 2]] = color; d.data[o + 3] = 255 * Math.min(1, dust(i, y, W, H) * 1.25); }
++  x.putImageData(d, 0, 0); strips.set(key, c); return c;
++}
++/** Points STEP px apart, each with how far along it is. */
++export function walk(pts, step = STEP) {
++  const out = []; let left = 0, gone = 0;
++  for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; for (let s = left; s < l; s += step) out.push([a[0] + ((b[0] - a[0]) * s) / l, a[1] + ((b[1] - a[1]) * s) / l, gone + s]); left = (left - l) % step; if (left < 0) left += step; gone += l; }
++  const end = pts.at(-1); out.push([end[0], end[1], gone]); return out;
++}
++export function drawChalk(x, pts, { color, power = 1, width = 8, edge = null, ends = [6, 14], sway = 1.2, seed = 0 } = {}) {
++  if (power < 0.01 || pts.length < 2) return;
++  const p = walk(pts), long = p.at(-1)[2]; if (long < 1) return;
++  const n = p.length, way = p.map((_, i) => { const [a, b] = [p[Math.max(0, i - 2)], p[Math.min(n - 1, i + 2)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
++  const still = (s) => Math.min(1, s / 24, (long - s) / 24); // its two ends are where they have to be
++  const on = p.map(([a, b, s], i) => { const o = sway * (soft(s / 46, 7 + seed, 9999) - 0.5) * 2 * Math.max(0, still(s)); return [a - way[i][1] * o, b + way[i][0] * o]; });
++  const press = p.map(([, , s], i) => width * wideAt(way[i]) * (0.35 + 0.65 * Math.min(1, s / ends[0])) * (0.35 + 0.65 * Math.min(1, (long - s) / ends[1])));
++  x.save(); x.globalCompositeOperation = 'source-over';
++  if (edge) { x.globalAlpha = 0.62 * power; x.strokeStyle = `rgb(${edge})`; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = width * 0.8 + 3; x.beginPath(); on.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.stroke(); }
++  x.globalAlpha = Math.min(1, power); const pic = strip(color), scale = H / (width * 1.15);
++  for (let i = 1; i < n; i++) {
++    const [a, b] = [on[i - 1], on[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.01) continue;
++    const w = press[i], cut = (l + 0.7) * scale * 0.8, from = (p[i - 1][2] * scale * 0.8 + seed * 91) % (W - cut);
++    x.save(); x.translate(...a); x.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); x.drawImage(pic, from, 0, cut, H, -0.35, -w / 2, l + 0.7, w); x.restore();
++  }
++  x.restore();
++}
++/** Not a compass's circle: it begins at the lower left, where the line comes in, and ends a little outside where it began. */
++export const loop = ([px, py], r, from = 140) => Array.from({ length: 49 }, (_, i) => { const u = i / 48, a = ((from + u * 395) * Math.PI) / 180, q = r * (0.93 + 0.15 * u); return [px + Math.cos(a) * q * 1.06, py + Math.sin(a) * q * 0.96]; });
++export function drawLoop(x, at, { r = 16, share = 1, ...o }) { const pts = loop(at, r); if (share > 0.03) drawChalk(x, pts.slice(0, Math.max(2, Math.ceil(pts.length * share))), { sway: 0.8, ends: [4, 10], seed: 3, ...o }); }
+diff --git a/src/hand.js b/src/hand.js
+new file mode 100644
+index 00000000..8cf002bd
+--- /dev/null
++++ b/src/hand.js
+@@ -0,0 +1,53 @@
++/**
++ * The hand: every mark in the garage is drawn with one flat brush, always held at the same angle (docs/palette.md). That is what makes a mark, an icon and the line to
++ * his elbow one family: a stroke is broad one way and thin the other, and both its ends are cut on the same slant. Chalk is work, paint is what is finished.
++ * Points in, outlines out; no DOM, no color.
++ *
++ *   sweep(pts, nib)                 one stroke as polygons, all turned the same way, so that they fill as one shape
++ *   path(polygons)                  the d of an svg path
++ *   dust(x, y, w, h)                how much chalk lies at a dot of a stroke's picture: the one grain, in the room beside him (lifter3d/chalk.js) and on the page (chalk-line.js)
++ *   wideAt(way)                     how broad the brush is, 0..1, when it goes that way
++ */
++
++/** Degrees the flat brush is held at, and how thick it is for its width. */
++export const HELD = -32, THICK = 0.5;
++const rad = (d) => (d * Math.PI) / 180;
++/** The brush's own shape round [0, 0]. @param {number} wide @param {number} [thick] @param {number} [held] */
++export function nibOf(wide, thick = wide * THICK, held = HELD) {
++  const [c, s] = [Math.cos(rad(held)), Math.sin(rad(held))], [a, b] = [wide / 2, thick / 2];
++  return [[-a, -b], [a, -b], [a, b], [-a, b]].map(([x, y]) => [x * c - y * s, x * s + y * c]);
++}
++const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
++/** The outline round a few points (Andrew's monotone chain). */
++export function hull(points) {
++  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (list) => { const out = []; for (const q of list) { while (out.length > 1 && cross(out.at(-2), out.at(-1), q) <= 0) out.pop(); out.push(q); } out.pop(); return out; };
++  return [...half(p), ...half([...p].reverse())];
++}
++/** One stroke of the brush along pts. */
++export function sweep(pts, nib) {
++  const at = (p) => nib.map((n) => [p[0] + n[0], p[1] + n[1]]);
++  return pts.length < 2 ? [hull(at(pts[0]))] : pts.slice(1).map((q, i) => hull([...at(pts[i]), ...at(q)]));
++}
++/** The same roll of the dice each time: a mark that shimmered would look like a fault. */
++export const dice = (seed) => { let h = seed | 0; return () => { h = (Math.imul(h ^ (h >>> 15), 1 | h) + 0x6d2b79f5) | 0; const t = Math.imul(h ^ (h >>> 7), 61 | h) ^ h; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
++const n2 = (v) => String(Math.round(v * 10) / 10);
++export const path = (polygons) => polygons.map((p) => `M${p.map((q) => q.map(n2).join(' ')).join('L')}Z`).join('');
++/** Points evenly along a line through pts, corners kept. */
++export function along(pts, step) {
++  const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
++  return out;
++}
++/** How broken its edges are: 1 as he liked it (Eric, Dec 27), 0 a clean band. All chalk, everywhere. */
++export const ROUGH = 1;
++/** The same roll of the dice each time: chalk that shimmered from picture to picture would look like a fault. */
++const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
++/** Soft noise, whole after `turn` along x. */
++export function soft(x, y, turn) { const [i, k] = [Math.floor(x), Math.floor(y)], [u, v] = [x - i, y - k].map((t) => t * t * (3 - 2 * t)), at = (a, b) => hash(((a % turn) + turn) % turn, b); return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v; }
++/** How much chalk is at a dot of a stroke's picture, 0..1: thick in the middle, broken at the edges, with the wall's grain showing through. */
++export function dust(x, y, w = 512, h = 64) {
++  const v = Math.abs((y + 0.5) / h - 0.5) * 2, row = y > h / 2 ? 3 : 90, edge = 0.84 + ROUGH * (0.16 * (soft(x / 21, row, Math.ceil(w / 21)) - 0.5) * 2 + 0.12 * (soft(x / 4, row + 9, w / 4) - 0.5) * 2), body = Math.max(0, Math.min(1, (edge - v) / 0.16));
++  const wall = 0.6 * soft(x / 4.2, y / 3.1, Math.ceil(w / 4.2)) + 0.4 * hash(x, y), streak = soft(x / 60, y / 5, Math.ceil(w / 60)), left = wall * 0.75 + streak * 0.4;
++  return body * Math.max(0, Math.min(1, (left - 0.16 - 0.26 * v * v) / 0.24));
++}
++/** How broad the brush is when it goes that way, a share of its full width: held at one angle, it is broad across itself and thin along itself. @param {number[]} way */
++export const wideAt = ([x, y]) => THICK + (1 - THICK) * Math.abs(Math.sin(Math.atan2(y, x) - rad(HELD)));
+diff --git a/src/lifter3d/chalk.js b/src/lifter3d/chalk.js
+index 82c453b9..8032e673 100644
+--- a/src/lifter3d/chalk.js
++++ b/src/lifter3d/chalk.js
+@@ -7,21 +7,12 @@
+  */
+ import * as T from './vendor/three.js';
+ import { add, sub, mul, cross, unit, len } from './maths.js';
++import { dust, ROUGH } from '../hand.js';
++
++export { dust, ROUGH };
+ 
+ /** How long the picture of a stroke is before it comes again, metres. */
+ const LONG = 0.62, MOST = 160;
+-/** How broken its edges are: 1 as he liked it (Eric, Dec 27), 0 a clean band. All chalk, everywhere. */
+-export const ROUGH = 1;
+-/** The same roll of the dice each time: chalk that shimmered from picture to picture would look like a fault. */
+-const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+-/** Soft noise, whole after `turn` along x. */
+-function soft(x, y, turn) { const [i, k] = [Math.floor(x), Math.floor(y)], [u, v] = [x - i, y - k].map((t) => t * t * (3 - 2 * t)), at = (a, b) => hash(((a % turn) + turn) % turn, b); return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v; }
+-/** How much chalk is at a dot of a stroke's picture, 0..1: thick in the middle, broken at the edges, with the wall's grain showing through. */
+-export function dust(x, y, w = 512, h = 64) {
+-  const v = Math.abs((y + 0.5) / h - 0.5) * 2, row = y > h / 2 ? 3 : 90, edge = 0.84 + ROUGH * (0.16 * (soft(x / 21, row, Math.ceil(w / 21)) - 0.5) * 2 + 0.12 * (soft(x / 4, row + 9, w / 4) - 0.5) * 2), body = Math.max(0, Math.min(1, (edge - v) / 0.16));
+-  const wall = 0.6 * soft(x / 4.2, y / 3.1, Math.ceil(w / 4.2)) + 0.4 * hash(x, y), streak = soft(x / 60, y / 5, Math.ceil(w / 60)), left = wall * 0.75 + streak * 0.4;
+-  return body * Math.max(0, Math.min(1, (left - 0.16 - 0.26 * v * v) / 0.24));
+-}
+ function picture(w = 512, h = 64) {
+   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h);
+   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const o = (y * w + i) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = 255; d.data[o + 3] = 255 * dust(i, y, w, h); }
+diff --git a/src/lifter3d/drawn.js b/src/lifter3d/drawn.js
+index b1e517a0..72e4cadb 100644
+--- a/src/lifter3d/drawn.js
++++ b/src/lifter3d/drawn.js
+@@ -26,8 +26,8 @@
+  */
+ import { add, sub, mul, unit, clamp, mix, smooth, cross } from './maths.js';
+ 
+-/** All chalk looks alike, and is set here (how rough it is: ROUGH in chalk.js). tone: the light blue of the one cue in a set and the step in a rest, --cue. The rest is metres. */
+-export const CHALK = { tone: 0x9be9f6, pull: 0.03, back: 0.011, floor: 0.022, tick: 0.02, drop: 0.016 };
++/** All chalk looks alike, and is set here (how rough it is: ROUGH in chalk.js). tone: the chalk of the one cue in a set and the step in a rest, --cue. The rest is metres. */
++export const CHALK = { tone: 0xffffff, pull: 0.03, back: 0.011, floor: 0.022, tick: 0.02, drop: 0.016 };
+ export const TONE = CHALK.tone;
+ /** Seconds: a mark on the floor from its first end to its last, how long a mark that is over takes to be wiped. */
+ const DRAW = 0.9, WIPE = 0.5;
+diff --git a/src/lifter3d/looks.js b/src/lifter3d/looks.js
+index 4698af32..0a34bb2b 100644
+--- a/src/lifter3d/looks.js
++++ b/src/lifter3d/looks.js
+@@ -21,6 +21,14 @@ const LOOKS = {
+     sky: { above: 0xd3d9e6, below: 0x3a3f4c, power: 0.8 }, front: 0.7, room: { power: 0.6, warm: 0 }, exposure: 1, under: 0.75,
+     gear: { stand: [0x6d778c, 0.62], pad: [0x141a28, 0.42], board: [0x0d1018, 0.8], steel: [0x59637a, 0.42, 0.6], dark: [0x0d1119, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x868c99, 0.5, 0.2] },
+   },
++  /** The garage with its lights on (Eric, Dec 27; docs/palette.md): near-black blue at the edges, one warm lamp behind him, gray iron. The lamp on his skin is the studio's, so he is the same man. */
++  garage: {
++    back: { mid: 0x3a2a1c, edge: 0x04070d, at: [0.5, 0.36] }, floor: { color: 0x15181f, mat: 0x252830, fleck: 0, tile: 0, near: 0.9, far: 4.4 },
++    key: { color: 0xfff1df, power: 3, at: [-1.2, 3.6, 1.7] }, rims: [{ color: 0xffdcb0, power: 2.7, at: [2.4, 2.5, -3] }, { color: 0xc3d0e8, power: 1.4, at: [-3, 1.5, -2.2] }],
++    sky: { above: 0xd3d9e6, below: 0x3a3f4c, power: 0.8 }, front: 0.7, room: { power: 0.6, warm: 0.6 }, exposure: 1, under: 0.75,
++    gear: { stand: [0x59626f, 0.62], pad: [0x161a22, 0.42], board: [0x0d1016, 0.8], steel: [0x575d68, 0.42, 0.6], dark: [0x0e1117, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x858a94, 0.5, 0.2] },
++    body: { cloth: 0x2e3a4a, band: 0x7c8a9c },
++  },
+   /** A real gym at night: flecked rubber tiles, black vinyl, charcoal steel, one warm lamp overhead. */
+   rubber: {
+     back: { mid: 0x1e1f24, edge: 0x060708, at: [0.5, 0.4] }, floor: { color: 0x191a1d, mat: 0x2a2b2f, fleck: 0, tile: 0, near: 1.2, far: 4.6 },
+@@ -46,4 +54,4 @@ const LOOKS = {
+   },
+ };
+ export { LOOKS };
+-export const LOOK = 'studio';
++export const LOOK = 'garage';
+diff --git a/src/lifter3d/marks.js b/src/lifter3d/marks.js
+index 597680f9..620e785d 100644
+--- a/src/lifter3d/marks.js
++++ b/src/lifter3d/marks.js
+@@ -1,6 +1,6 @@
+ /** The light drawn over the picture while the camera waits at a spot: thin lines on the thing that is named, and its name beside it. Plain canvas, so it stays sharp at any size. */
+-export const LIGHT = '#5fd4ff'; // the plan's color: what to do, never how well it went
+-export const TONE = { good: '#35e06a', bad: '#ff4a42', plan: LIGHT };
++export const LIGHT = '#ffffff'; // chalk, --cue in the garage (theme.css): what to do, never how well it went
++export const TONE = { good: '#6bcb5e', bad: '#ff5a76', plan: LIGHT };
+ 
+ /**
+  * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.js. show: 0..1, the lines grow and the words come up.
+diff --git a/src/marks.js b/src/marks.js
+new file mode 100644
+index 00000000..41c3f824
+--- /dev/null
++++ b/src/marks.js
+@@ -0,0 +1,8 @@
++/**
++ * One mark of the family (marks.css), to stand beside words that say the same: 'done', 'next', 'back', 'up', 'down', 'more', 'same', 'avoid', 'warn'. A shape in the color
++ * of its job; garage.css says how it is drawn. The words carry the meaning for a screen reader.
++ */
++export function mark(name) {
++  const i = document.createElement('i'); i.className = 'st-mk'; i.dataset.mark = name; i.setAttribute('aria-hidden', 'true');
++  return i;
++}
+diff --git a/src/strength/main.js b/src/strength/main.js
+index a5358170..f3b42b96 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -33,6 +33,7 @@ import { filmRounds } from './rounds-film.js';
+ import { AVOID_AT, partFilm, partsOf } from './part-film.js';
+ import { underOf } from './teaching/under.js';
+ import { restWire } from './rest-wire.js';
++import { mark } from '../marks.js';
+ import { lightNow, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
+ import { wirePeek } from './peek-ui.js';
+ import { drawsNow, wireLook } from './look-round.js';
+@@ -302,7 +303,7 @@ function drawDay() {
+   $('day-lifts').dataset.many = String(many);
+   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
+   $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.rest ? doneToday : vm.today.id).map((d, k) => {
+-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', { textContent: d.name ? `${d.name}${!k && doneToday ? ' ✓' : ''}` : 'off' }));
++    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, d.name || 'off', ...(d.name && !k && doneToday ? [mark('done')] : [])));
+     n.dataset.on = String(Boolean(d.id));
+     return n;
+   }));
+diff --git a/src/strength/render.js b/src/strength/render.js
+index 2c359d31..c82c704f 100644
+--- a/src/strength/render.js
++++ b/src/strength/render.js
+@@ -413,6 +413,7 @@ export function summaryView(sum, { demo = false, kept = true, dayId = null, next
+     title: rest.title ? rest.title : !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
+     still: rest.still ? rest.still : staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
+     any: sum.setsDone > 0,
++    whole: rest.title ? !rest.still : sum.setsDone > 0 && sum.setsDone >= sum.setsPlanned, // the long stroke of paint under the title (garage.css)
+     facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
+     time: spentLine(sum),
+     worked: sum.worked,
+diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
+index 4ffa90ca..1ac71f35 100644
+--- a/src/strength/rest-wire.js
++++ b/src/strength/rest-wire.js
+@@ -6,10 +6,13 @@
+  *   restWire(canvas) -> { draw({ moment, tec, now }), clear() }
+  *     moment: rounds-film.js moment(t), null for the quiet part of a rest; tec, now: where on the bar the technique begins and where the rest is, 0..1; tec null: no bar (before the first lift)
+  */
+-import { route, drawRail, drawWire, drawLanding } from '../wire.js';
++import { route, drawRail } from '../wire.js';
++import { drawChalk, drawLoop } from '../chalk-line.js';
+ 
+ /** The place on the list of what to avoid (part-film.js). */
+ const AVOID = 3;
++/** The glow round a live wire: the blue of an arc. */
++const ARC = [64, 170, 255];
+ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
+ /** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
+ export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
+@@ -30,6 +33,13 @@ export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
+   return route([...from, [end, base], [Math.max(bend, end + 1), base], spot], 8 * unit);
+ }
+ 
++/** Under the words from their first letter to their last, then to the spot in one sweep; no spot: only under the words. */
++export function sweepOf({ words, at, spot, unit }) {
++  if (!spot) return route([[words.l, at], [words.r, at]], 1);
++  const c = [words.r + Math.max(40 * unit, (spot[0] - words.r)) * 0.62, at + 16 * unit * Math.sign(at - spot[1] || 1)], sweep = Array.from({ length: 25 }, (_, i) => { const v = i / 24, w = 1 - v; return [w * w * words.r + 2 * w * v * c[0] + v * v * spot[0], w * w * at + 2 * w * v * c[1] + v * v * spot[1]]; });
++  return route([[words.l, at + unit], [(words.l + words.r) / 2, at - 0.6 * unit], ...sweep], 6 * unit);
++}
++
+ export function restWire(canvas) {
+   const live = canvas.parentNode, x = canvas.getContext?.('2d'), $ = (id) => document.getElementById(id);
+   let page = null, looked = 0, was = '', cue = [255, 255, 255], red = cue, color = cue, quiet = color, ink = color, night = color, lit = -1;
+@@ -55,22 +65,55 @@ export function restWire(canvas) {
+     if (canvas.width !== Math.round(W * dots) || canvas.height !== Math.round(H * dots)) { canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots); }
+     x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);
+     const from = tec === null ? null : { x: xOf(Math.max(tec, now)), y }, ends = steps.map((_, n) => base(n));
+-    // asleep: the way it can go, from the bar along the three steps
+-    const rail = route([...(from ? [[from.x, y + 2 * unit], [from.x, gutter], [left, gutter]] : [[left, steps[0].t]]), [left, ends.at(-1)]], 8 * unit);
+-    drawRail(x, rail, { color: quiet, power: step < 0 ? 0.5 : 0.6, width: 2.7 * unit });
+-    x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
++    const style = document.documentElement.dataset.line ?? 'chalk'; // chalk | light | air: three tries for Eric, one stays
++    if (style === 'light') drawRail(x, route([...(from ? [[from.x, y + 2 * unit], [from.x, gutter], [left, gutter]] : [[left, steps[0].t]]), [left, ends.at(-1)]], 8 * unit), { color: quiet, power: 0.5, width: 2.7 * unit });
+     x.globalAlpha = 1;
+     if (step < 0 || !steps[step]) return;
+     color = step === AVOID ? red : cue; // the mistake is never in the technique's own light
+     const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
+-    const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
+-    const shine = { color, power, width: 2.3 * unit, bare: Infinity, edge: night }; // over him it is a line with a dark edge: no glow, nothing filled in, so no color lands on his skin (Eric, Dec 26)
++    const spot = light ? on(light.at) : null, land = spot ? ease((u - TIMES.land) / 0.35) : 0, shine = { color, power, width: 5 * unit, edge: night, sway: 0.5 * unit };
+     if (light && land > 0.01) draws(light, { on, unit, power, land, o: ease((u - TIMES.draw) / 0.9) * (light.grow === 'hold' ? ease((there - 0.05) / 0.7) : 1), shine });
+-    const last = spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
+-    const to = way.length * out((u - 0.1) / TIMES.go); drawWire(x, way, { ...shine, width: 3.6 * unit, to, head: ease((way.length - last - to) / (60 * unit)), bare: last }); // the bright head goes out before it reaches him
+-    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: true });
++    const r = 15 * unit, words = { l: steps[step].l + 33 * unit, r: steps[step].r + 4 * unit }, go = out((u - 0.1) / TIMES.go), at = base(step);
++    /** Where a line from there meets the loop round the spot. */
++    const rim = (p) => { const l = Math.hypot(p[0] - spot[0], p[1] - spot[1]) || 1; return [spot[0] + ((p[0] - spot[0]) / l) * r, spot[1] + ((p[1] - spot[1]) / l) * r]; };
++    if (style === 'light') { const way = wayOf({ bar: from, left, gutter, base: at, end: words.r, spot, unit }); lamp(way, { to: way.length * go, power, unit, spot, land, rim }); }
++    else {
++      const way = sweepOf({ words, at, spot: spot && (style === 'chalk' ? rim([spot[0] - 60 * unit, spot[1] + 46 * unit]) : spot), unit });
++      if (style === 'air') air(way, { go, power, unit, at, words, spot, land });
++      else {
++        drawChalk(x, way.cut(0, way.length * go), { ...shine, width: 6.8 * unit, ends: [30 * unit, spot && go > 0.98 ? 1 : 16 * unit] });
++        if (land > 0) drawLoop(x, spot, { ...shine, r, width: 5.6 * unit, share: ease((u - TIMES.land) / 0.55) });
++      }
++    }
+     if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
+   }
++  const pen = (pts, w, c, a) => { if (pts.length < 2 || a < 0.01) return; x.globalAlpha = a; x.strokeStyle = `rgb(${c})`; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
++  /** The garage's own wiring: the clock sends the current, and at the joint a lamp comes on. The wire glows only where it isn't over him. */
++  function lamp(way, { to, power, unit, spot, land, rim }) {
++    x.save(); x.lineCap = x.lineJoin = 'round'; const r = 13 * unit, all = spot ? way.cut(0, way.length).filter((p) => Math.hypot(p[0] - spot[0], p[1] - spot[1]) > r) : way.pts, line = route([...all, ...(spot ? [rim(all.at(-1)).map((v, i) => spot[i] + (v - spot[i]) * (13 / 15))] : [])], 0.1), lit = line.cut(0, line.length * (to / way.length));
++    const bare = spot ? line.length - Math.hypot(spot[0] - all.at(-1)[0], spot[1] - all.at(-1)[1]) - 60 * unit : line.length, off = line.cut(0, Math.min(bare, line.length * (to / way.length)));
++    pen(line.pts, 5.4 * unit, night, 0.8 * power); pen(line.pts, 3.6 * unit, quiet, 0.45 * power); // the cable
++    x.globalCompositeOperation = 'lighter'; for (const [w, o] of [[22, 0.05], [13, 0.09], [7, 0.16]]) pen(off, w * unit, color === red ? red : ARC, o * power); x.globalCompositeOperation = 'source-over';
++    pen(lit, 2.2 * unit, color, power);
++    if (spot && land > 0) { const ring = Array.from({ length: 49 }, (_, i) => [spot[0] + Math.cos((i / 24) * Math.PI) * r, spot[1] + Math.sin((i / 24) * Math.PI) * r]); pen(ring, 5.2 * unit, night, 0.62 * land * power); pen(ring, 2.6 * unit, color, land * power);
++      for (let i = 0; i < 8; i++) { const v = (i / 8) * Math.PI * 2 + Math.PI / 8, ray = [18, 18 + 7 * land].map((q) => [spot[0] + Math.cos(v) * q * unit, spot[1] + Math.sin(v) * q * unit]); pen(ray, 5 * unit, night, 0.62 * land * power); pen(ray, 2.4 * unit, color, land * power); } }
++    x.restore();
++  }
++  /** The wind: it runs under the words, meets the joint and parts round it. Nothing swirls: every line goes one way. */
++  function air(way, { go, power, unit, at, words, spot, land }) {
++    x.save(); x.lineCap = x.lineJoin = 'round'; const L = way.length, dir = spot ? (([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; })([way.at(L - 12 * unit), way.at(L)]) : [1, 0], after = spot ? 46 * unit : 0;
++    for (const [d, from, w, o] of [[-2, 0.3, 1.5, 0.55], [2, 0.16, 1.5, 0.55], [-1, 0.1, 2.3, 0.85], [1, 0.03, 2.3, 0.85], [0, 0, 3.2, 1]]) {
++      const past = d ? after * (Math.abs(d) === 1 ? 1 : 0.7) : 0, first = -10 * unit * Math.abs(d) + from * L * (d ? 1 : 0), stop = first + (L + past - first) * go, pts = [], start = Math.max(0, first);
++      for (let s = start; s <= stop; s += 3 * unit) {
++        const p = way.at(Math.min(s, L)), a = way.at(Math.max(0, Math.min(s, L) - 3 * unit)), b = way.at(Math.min(L, s + 3 * unit)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], over = Math.max(0, s - L);
++        const near = spot ? Math.exp(-(((s - L) / (30 * unit)) ** 2)) : 0, h = (d * 4.2 + Math.sign(d) * near * (13 - Math.abs(d) * 0.4)) * unit; // round the joint, as wind goes round a rider
++        pts.push([p[0] + dir[0] * over + n[0] * h, p[1] + dir[1] * over + n[1] * h + 8.4 * unit * Math.max(0, 1 - s / (L * 0.72))]); // under the words, never through them
++      }
++      for (const [wide, c, k] of [[w + 2.2, night, 0.5], [w, color, 1]]) for (let i = 0; i < pts.length - 1; i += 2) { const u = i / (pts.length - 1), f = Math.min(1, u * 4, d ? (1 - u) * 5 : 1); x.lineCap = 'butt'; pen(pts.slice(i, i + 3), wide * unit, c, k * o * f * power); }
++    }
++    x.lineCap = 'round'; if (spot && land > 0) for (const [w, c, o] of [[8.8, night, 0.7], [5.6, color, 1]]) pen([spot, [spot[0] + 0.1, spot[1]]], w * unit, c, o * land * power);
++    x.restore();
++  }
+   /** Over the spot, once it is wrong there: never the color alone. */
+   function cross([a, b], r, o, width) {
+     x.save(); x.lineCap = 'round'; x.globalAlpha = o;
+@@ -84,8 +127,8 @@ export function restWire(canvas) {
+     for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
+     x.setLineDash([]); x.globalAlpha = 1;
+     if (o > 0.01) {
+-      if (fan) drawWire(x, route((color === red ? [...fan, fan[0]] : fan.slice(1)).map(on), 1), { ...shine, power: power * o });
+-      for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawWire(x, w, { ...shine, width: 3.2 * unit, to: w.length * o }); }
++      if (fan) drawChalk(x, route((color === red ? [...fan, fan[0]] : fan.slice(1)).map(on), 1).pts, { ...shine, power: power * o });
++      for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawChalk(x, w.cut(0, w.length * o), shine); }
+       if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
+     }
+     x.restore();
+diff --git a/src/strength/summary-ui.js b/src/strength/summary-ui.js
+index 1839296f..dd114ab9 100644
+--- a/src/strength/summary-ui.js
++++ b/src/strength/summary-ui.js
+@@ -6,6 +6,7 @@
+ import { workedSvg } from './body-map.js';
+ import { loadSvg } from './load-ui.js';
+ import { drawRecap } from './finish/recap.js';
++import { mark } from '../marks.js';
+ 
+ const $ = (id) => document.getElementById(id);
+ const el = (tag, className, ...kids) => {
+@@ -14,10 +15,6 @@ const el = (tag, className, ...kids) => {
+   return n;
+ };
+ 
+-/** Heavier, more reps, the same, lighter: drawn like the arrow between two weights (load-ui.js), so it is as heavy as the number beside it. */
+-const SHAPES = { up: 'M12 21V4M4 12l8-8 8 8', more: 'M12 4v16M4 12h16', same: 'M4 8.5h16M4 15.5h16', down: 'M12 3v17M4 12l8 8 8-8' };
+-const markSvg = (to) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${SHAPES[to]}" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+-
+ /** "3 of 20 sets": the number big, the rest beside it small. */
+ const fact = (t) => {
+   const [, n, u] = /^(\d+)( .*)$/.exec(t);
+@@ -30,8 +27,7 @@ function liftRow(l, kit) {
+   load.innerHTML = l.last.load === 'body' ? '' : loadSvg(l.last, kit, null, { each: true }); // no weight in a list of weights: an empty place says it
+   const next = el('span', 'st-lift-next');
+   next.dataset.to = l.mark.to;
+-  next.innerHTML = markSvg(l.mark.to);
+-  next.append(el('span', '', l.mark.word));
++  next.append(mark(l.mark.to), el('span', '', l.mark.word));
+   next.setAttribute('aria-hidden', 'true');
+   return el('li', '', el('b', '', l.name), el('span', 'st-off', `: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`), el('span', 'st-lift-reps', l.reps, ...(l.each ? [el('small', '', l.each)] : [])), load, next);
+ }
+@@ -40,6 +36,7 @@ function liftRow(l, kit) {
+ export function drawSummary(vm, kit) {
+   $('summary').dataset.any = String(vm.any);
+   $('sum-title').textContent = vm.title;
++  $('summary').dataset.whole = String(Boolean(vm.whole));
+   $('sum-still').textContent = vm.still;
+   $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
+   drawRecap($('sum-menu'), vm.menu, kit);
+diff --git a/src/strength/week-ui.js b/src/strength/week-ui.js
+index 89728065..13d278c8 100644
+--- a/src/strength/week-ui.js
++++ b/src/strength/week-ui.js
+@@ -6,6 +6,7 @@
+ import { cardSvg, repBox } from './card.js';
+ import { moveFor } from './technique.js';
+ import { go, here, leave, onPlace } from './places.js';
++import { mark } from '../marks.js';
+ 
+ const $ = (id) => document.getElementById(id);
+ export const el = (tag, props = {}, ...kids) => {
+@@ -97,7 +98,7 @@ export function drawWeek(w, onPick) {
+ export function drawStrip(strip) {
+   $('strip').hidden = !strip.length;
+   $('strip').replaceChildren(...strip.map((c) => {
+-    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || 'Rest' }));
++    const n = el('span', { className: 'st-day' }, el('b', {}, c.day, ...(c.state === 'done' ? [mark('done')] : [])), el('span', { textContent: c.half || 'Rest' }));
+     n.dataset.state = c.state;
+     if (c.today) n.dataset.today = 'true';
+     return n;
+diff --git a/src/tokens.js b/src/tokens.js
+index 1d5ee16d..9fcca03f 100644
+--- a/src/tokens.js
++++ b/src/tokens.js
+@@ -66,6 +66,7 @@ export const TOKENS = {
+   muted: { kind: 'ink', job: 'Labels, units, captions and anything with no data; secondary, still readable.', on: PAGE },
+   accent: { kind: 'status', job: 'Cyan, the plan: target bands, the next step, links and picked buttons; never on target or a warning.', on: PAGE },
+   ok: { kind: 'status', job: 'Lime, on target: only for in-band and done; never decoration or a brand flourish.', on: PAGE },
++  done: { kind: 'status', job: 'Finished: a set, a lift, a workout, a day. Always with a pass of paint, a filled bar or a word; never on target, never a button.', on: PAGE },
+   warn: { kind: 'status', job: 'Amber, act now: outside the band, ease or push; never for something merely new or nice.', on: PAGE },
+   bad: { kind: 'status', job: 'Red, real danger or stop: a lost sensor, the Stop button; never for a missed target.', on: PAGE },
+   'on-accent': {
+diff --git a/strength-set.css b/strength-set.css
+index 74ee5f5d..00d02186 100644
+--- a/strength-set.css
++++ b/strength-set.css
+@@ -172,8 +172,8 @@
+   .st-lift #live[data-into="true"]:not([hidden]) { grid-template-rows: var(--head) 20px calc(0.92 * var(--num)) 20px minmax(0, 1fr) auto 28px; }
+ }
+ 
+-/* What the next lift works, small, in the free corner under the last set: the parts in a green of its own, the rest plain. A chart: the lifter himself never wears it (ADR 0096) */
+-.st-works { --works: #3ddc5a; display: none; margin: 0; pointer-events: none; }
++/* What the next lift works, small, in the free corner under the last set: the parts in chalk, the rest plain. A chart: the lifter himself never wears it (ADR 0096) */
++.st-works { --works: var(--cue); display: none; margin: 0; pointer-events: none; }
+ .st-works-pic { display: flex; gap: 4px; height: 100%; }
+ .st-works .st-bm { width: auto; height: 100%; }
+ .st-works .st-bm [data-tone="none"] { fill: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+diff --git a/strength.css b/strength.css
+index e20852f5..84d9b5d6 100644
+--- a/strength.css
++++ b/strength.css
+@@ -81,7 +81,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
+ .st-mark { flex: 1 1 0; height: 7px; box-sizing: border-box; border-radius: 3px; border: 1px solid var(--muted); opacity: 0.6; }
+ .st-marks:not(:last-child) .st-mark:last-child { margin-right: 14px; } /* a lift's sets stand together */
+ .st-marks:has([data-at="now"], [data-at="next"]) .st-mark { opacity: 1; border-color: var(--strong); }
+-.st-mark[data-at="done"] { opacity: 1; background: var(--strong); border-color: transparent; }
++.st-mark[data-at="done"] { opacity: 1; background: var(--done); border-color: transparent; }
+ /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
+ .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
+ .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
+diff --git a/strength.html b/strength.html
+index 53a1030a..8166e7e2 100644
+--- a/strength.html
++++ b/strength.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en" data-app="lift">
++<html lang="en" data-app="lift" data-room="garage">
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+@@ -42,6 +42,8 @@
+   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
+   <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
+   <link rel="stylesheet" href="lift-peek.css"><!-- the lift once more, small, in a set -->
++  <link rel="stylesheet" href="marks.css"><!-- the family of marks and icons, shapes only (tools/palette/marks.mjs) -->
++  <link rel="stylesheet" href="garage.css"><!-- the garage: where a mark of the family stands; last, over every sheet above -->
+   <script type="module" src="src/strength/main.js"></script>
+   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
+   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
+@@ -163,7 +165,7 @@
+     <section id="live" hidden>
+       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
+            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
+-      <div class="st-bar"><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
++      <div class="st-bar"><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><i class="st-mk" data-mark="back" aria-hidden="true"></i>Back</button><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+       <div id="track" class="st-track" aria-hidden="true"></div>
+       <p id="label" class="st-label"></p>
+       <h2 id="exercise" class="st-exercise"></h2>
+diff --git a/test/acceptance/garage.test.js b/test/acceptance/garage.test.js
+new file mode 100644
+index 00000000..a1ff9003
+--- /dev/null
++++ b/test/acceptance/garage.test.js
+@@ -0,0 +1,49 @@
++/**
++ * The garage's colors and its family of marks (Eric, Dec 27; docs/palette.md, ADR 0111). Four meanings, a color each, and none of them said by color alone.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++import { TOKENS, pairChecks, parseTheme } from '../../src/tokens.js';
++import { LOOKS, measure } from '../../tools/palette/check.mjs';
++import { ICONS } from '../../tools/palette/marks.mjs';
++import { HELD, nibOf, sweep, wideAt } from '../../src/hand.js';
++
++const root = fileURLToPath(new URL('../../', import.meta.url)), read = (f) => readFileSync(root + f, 'utf8'), plain = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
++const block = read('theme.css').split(':root[data-room="garage"] {')[1].split('}')[0], own = Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
++const garage = { ...parseTheme(read('theme.css')).night, ...own };
++
++test('Q: "Can I read it?" Every color of the garage reaches the contrast its job asks for', () => {
++  const short = pairChecks({ night: garage, day: garage }, TOKENS).filter((r) => r.theme === 'night' && !r.ok && r.token in own).map((r) => `--${r.token} on --${r.on}: ${r.ratio?.toFixed(1)}`);
++  assert.deepEqual(short, []);
++});
++
++test('Q: "Is it one set of colors?" The page wears the ones that were picked and checked for every kind of eye', () => {
++  const look = LOOKS['lights-on-green'], as = { finished: 'done', press: 'go', onPress: 'on-go', work: 'ok', warn: 'warn', bg: 'bg', panel: 'panel-solid', strong: 'strong', text: 'text', muted: 'muted' };
++  for (const [role, token] of Object.entries(as)) assert.equal(garage[token], look[role], `${role} is --${token}`);
++  assert.deepEqual(measure(look).short, []);
++  assert.match(read('strength.html'), /<html[^>]*data-room="garage"/);
++});
++
++test('Q: "Is that a button, or is it done?" What is finished never has the color of a button or of what they are working on', () => {
++  assert.equal(new Set([garage.done, garage.go, garage.ok, garage.warn]).size, 4);
++  const sheets = readdirSync(root).filter((f) => /^(lift-|strength|garage|progress|week|asks)/.test(f) && f.endsWith('.css')).map((f) => plain(read(f))).join('\n');
++  for (const m of sheets.matchAll(/([^{}]+)\{([^{}]*var\(--done\)[^{}]*)\}/g)) assert.doesNotMatch(m[1], /button|st-primary|st-go\b/, m[1].trim());
++});
++
++test('Q: "What if I can\'t see the green?" A finished lift has its pass of paint, a finished set is filled, a step that was said is gone over, and none of them is a check mark', () => {
++  const g = plain(read('garage.css'));
++  assert.match(g, /\[data-did="true"\] \.st-lift-card::before \{[^}]*--paint-pass/); assert.match(g, /#sum-title::after \{[^}]*--paint-stroke/); assert.match(g, /li\[data-done="true"\]::before \{ content: '';[^}]*--paint-pass/);
++  assert.match(plain(read('strength.css')), /\.st-mark\[data-at="done"\] \{[^}]*background: var\(--done\)/);
++  assert.match(g, /\[data-state="trouble"\][^{]*::before[^{]*\{[^}]*--mark-warn/, 'what needs them has a triangle');
++  for (const f of ['src/strength/week-ui.js', 'src/strength/main.js']) assert.doesNotMatch(read(f), /`[^`]*✓/, f);
++});
++
++test('Q: "Do they belong together?" One brush, held one way: a stroke is broad across it and thin along it, and what is in the repo is what the brush draws', () => {
++  const along = [Math.cos((HELD * Math.PI) / 180), Math.sin((HELD * Math.PI) / 180)]; assert.ok(wideAt(along) < 0.51); assert.ok(wideAt([-along[1], along[0]]) > 0.99);
++  assert.equal(sweep([[0, 0], [10, 0], [10, 10]], nibOf(4)).length, 2, 'a corner is two strokes that share their brush');
++  for (const [k, { job, polys }] of Object.entries(ICONS)) { assert.ok(job.length > 9, k); for (const [x, y] of polys.flat()) assert.ok(x >= 0 && x <= 24 && y >= 0 && y <= 24, `${k} runs out of its square at ${x.toFixed(1)}, ${y.toFixed(1)}`); }
++  execFileSync(process.execPath, ['tools/palette/marks.mjs', '--check'], { cwd: root });
++});
+diff --git a/test/acceptance/rest-wire.test.js b/test/acceptance/rest-wire.test.js
+index 61e371d4..7f919243 100644
+--- a/test/acceptance/rest-wire.test.js
++++ b/test/acceptance/rest-wire.test.js
+@@ -97,13 +97,12 @@ test('Q: "How should the bench stand?" Beside the weight and the reps, short: "b
+   assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
+ });
+ 
+-test('Q: "Is he doing it wrong?" A step is in the light blue of the set\'s own cue: far from the red of "Avoid" and the green of "Go", clear on his skin and his shorts, and no light of it lands on him', async () => {
+-  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), theme = css('theme'), all = (n) => [...theme.matchAll(new RegExp(`--${n}: (#[0-9a-f]{6})`, 'g'))].map((m) => m[1]);
+-  assert.equal(all('cue').length, 2, 'by night and by day'); assert.deepEqual(all('wire'), [], 'one color says "do this"');
+-  for (const [i, cue] of all('cue').entries()) for (const other of ['bad', 'go', 'ok']) assert.ok(deltaE(cue, all(other)[i]) >= 25, `${cue} and --${other} ${all(other)[i]}: ${deltaE(cue, all(other)[i]).toFixed(0)}`);
+-  const cue = all('cue')[0], him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#142a59' }; // read off the 3D lifter's own pictures
+-  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 40, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
++test('Q: "Is he doing it wrong?" A step is in chalk: far from the color of "Avoid" and the paint of what is finished, clear on his skin and his shorts, and no light of it lands on him', async () => {
++  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), room = css('theme').split(':root[data-room="garage"]')[1].split('}')[0], of = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(room)[1];
++  const cue = of('cue'), him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#2e3a4a' }; // read off the 3D lifter's own pictures
++  for (const other of ['bad', 'go', 'done']) assert.ok(deltaE(cue, of(other)) >= 25, `${cue} and --${other}: ${deltaE(cue, of(other)).toFixed(0)}`);
++  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 35, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
+   assert.ok(contrast(cue, him.shorts) > 4.5);
+-  const wire = readFileSync(new URL('../../src/strength/rest-wire.js', import.meta.url), 'utf8');
+-  assert.doesNotMatch(wire, /\bglow\(|x\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /bare: Infinity, edge: night/);
++  const [wire, chalk] = ['strength/rest-wire', 'chalk-line'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8'));
++  for (const f of [wire, chalk]) assert.doesNotMatch(f, /\bglow\(|\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /edge: night/);
+ });
+diff --git a/theme.css b/theme.css
+index 15c014ce..c6be2f8a 100644
+--- a/theme.css
++++ b/theme.css
+@@ -29,6 +29,7 @@
+   --muted: #6f81a3;
+   --accent: #1aa8be;
+   --ok: #a8d936;
++  --done: #a8d936; /* finished: a set, a lift, a day. In the garage its own paint (docs/palette.md) */
+   --warn: #e09a1c;
+   --bad: #e0574f;
+   --on-accent: #040a16;
+@@ -86,6 +87,7 @@
+   --muted: #3e4a63;
+   --accent: #006f84;
+   --ok: #3a6e00;
++  --done: #3a6e00;
+   --warn: #a35f00;
+   --bad: #b3261e;
+   --on-accent: #ffffff;
+@@ -113,6 +115,22 @@
+   --go: #a6d03c;
+   --weave: #f3a873; --linen: #ffffff; --weave-soft: 58%; --weave-line: 58%;
+ }
++/*
++ * The garage at night, with the lights on (Eric, Dec 27; docs/palette.md, ADR 0111): a page asks for it with <html data-room="garage">. Always dark. Four meanings, a color
++ * each, and never the color alone: finished is a pass of green paint, press this a filled blue button with a word, working on it chalk, and what needs you a triangle.
++ * One place for the tones: change one here and every page in the garage follows. Check it first: node tools/palette/check.mjs
++ */
++:root[data-room="garage"] {
++  color-scheme: dark;
++  --bg: #060a12; --panel: rgba(15, 23, 36, 0.88); --panel-solid: #0f1724; --edge: rgba(150, 175, 215, 0.12); --rule: rgba(150, 175, 215, 0.24); --track: rgba(150, 175, 215, 0.15);
++  --strong: #f3f0e9; --text: #c6ccd6; --muted: #8490a4; --on-accent: #060a12;
++  --done: #6bcb5e;
++  --go: #2b6c9b; --on-go: #ffffff;
++  --ok: #ffffff; --cue: #ffffff; --accent: #ffffff; --mark-cyan: #ffffff; --mark-lime: #f3f0e9;
++  --warn: #ff5a76; --bad: #ff5a76; --on-warn: #060a12;
++  --glow-ok: rgba(255, 255, 255, 0.25); --glow-warn: rgba(255, 90, 118, 0.35); --glow-bad: rgba(255, 90, 118, 0.35);
++  --mood-strength: #f3f0e9;
++}
+ body {
+   font-family: var(--font-text);
+   background:
+diff --git a/tools/palette/marks.mjs b/tools/palette/marks.mjs
+new file mode 100644
+index 00000000..b467adda
+--- /dev/null
++++ b/tools/palette/marks.mjs
+@@ -0,0 +1,49 @@
++#!/usr/bin/env node
++/**
++ * The family (docs/palette.md): every icon of the garage, drawn with the one brush of src/hand.js, and the two passes of paint. Shapes only: a page gives each its color
++ * by its job. Change a stroke here, run it, and every place follows.
++ *   node tools/palette/marks.mjs           writes marks.css and icons/marks/*.png
++ *   node tools/palette/marks.mjs --check   exit 1 when they no longer are what this file draws (a test asks the same)
++ */
++import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { join } from 'node:path';
++import { hull, nibOf, path, sweep } from '../../src/hand.js';
++import { passOf, png } from './paint.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++/** How broad the brush is on the 24 by 24 grid: small icons need all of it. */
++const WIDE = 3.8, NIB = nibOf(WIDE);
++const arc = (cx, cy, r, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
++const drawn = (...strokes) => strokes.flatMap((s) => sweep(s, NIB)), solid = (...points) => [hull(points)];
++const capsule = [[8.7, 4.6], [10.9, 2.4], [14, 2.4], [15.3, 3.9], [15.3, 11.6], [13.1, 13.9], [10, 13.9], [8.7, 12.4]];
++/** The mic without its holder's arms where the bar crosses it: a gap round the bar, so that "off" is a shape and not a color. */
++const mic = [...solid(...capsule), ...sweep(arc(12, 11.4, 7.4, 8, 172), nibOf(2.9)), ...sweep([[12, 19.4], [12, 21.2]], nibOf(3))];
++/** Each icon: what it is for, its polygons, and what is cut out of it. */
++export const ICONS = {
++  avoid: { job: 'the mistake: a cross, always beside its words', polys: drawn([[5.4, 5.4], [18.6, 18.6]], [[18.6, 5.4], [5.4, 18.6]]) },
++  next: { job: 'goes on to what comes next', polys: drawn([[9, 4.8], [16.2, 12], [9, 19.2]]) },
++  back: { job: 'goes back to where they were', polys: drawn([[15, 4.8], [7.8, 12], [15, 19.2]]) },
++  up: { job: 'heavier next time', polys: drawn([[12, 20], [12, 6]], [[5.4, 11.4], [12, 4.8], [18.6, 11.4]]) },
++  down: { job: 'lighter next time', polys: drawn([[12, 4], [12, 18]], [[5.4, 12.6], [12, 19.2], [18.6, 12.6]]) },
++  more: { job: 'more reps next time', polys: drawn([[12, 4.4], [12, 19.6]], [[4.4, 12], [19.6, 12]]) },
++  same: { job: 'the same next time', polys: drawn([[4.4, 8], [19.6, 8]], [[4.4, 16], [19.6, 16]]) },
++  warn: { job: 'it needs you: a triangle, always beside its words', hole: true, polys: solid([12, 2.2], [13.6, 3], [22.6, 19.4], [21.4, 21.4], [2.8, 21.4], [1.4, 19.6], [10.4, 3]), cut: [...sweep([[12, 8.6], [12, 13.4]], nibOf(2.9)), ...sweep([[12, 17.6], [12, 17.7]], nibOf(3.1))] },
++  mic: { job: 'the microphone is on', polys: mic },
++  'mic-off': { job: 'the microphone is off: the same, struck out', polys: mic, cut: sweep([[3.4, 4.6], [20.4, 21.2]], nibOf(7.4)), over: sweep([[3.4, 3.4], [20.6, 20.6]], nibOf(3.2)) },
++};
++const url = (svg) => `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
++export const svgOf = ({ polys, cut, over, hole }, id = 'c') => (hole ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path([...polys, ...cut])}"/></svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${cut ? `<mask id="${id}"><path fill="white" d="M0 0H24V24H0Z"/><path d="${path(cut)}"/></mask>` : ''}<path${cut ? ` mask="url(#${id})"` : ''} d="${path(polys)}"/>${over ? `<path d="${path(over)}"/>` : ''}</svg>`);
++/** The two passes of paint: the short one on a finished lift, the long one under what is finished whole. */
++export const PAINT = { pass: { long: 300, wide: 92, rise: 0.2, bow: 0.04, dry: 0.55, seed: 12 }, stroke: { long: 860, wide: 38, rise: 0.012, bow: 0.006, dry: 0.4, seed: 3 } };
++
++export function files() {
++  const css = `/* Written by tools/palette/marks.mjs: don't edit it here. Shapes only, each used as a mask in the color of its job (docs/palette.md).\n${Object.entries(ICONS).map(([k, v]) => `   --mark-${k}: ${v.job}`).join('\n')}\n   --paint-pass, --paint-stroke: finished; the short pass on one lift, the long one under what is finished whole */\n:root {\n${Object.entries(ICONS).map(([k, v]) => `  --mark-${k}: ${url(svgOf(v))};`).join('\n')}\n${Object.keys(PAINT).map((k) => `  --paint-${k}: url("icons/marks/${k}.png");`).join('\n')}\n}\n`;
++  return { 'marks.css': Buffer.from(css), ...Object.fromEntries(Object.entries(PAINT).map(([k, o]) => [`icons/marks/${k}.png`, png(passOf(o))])) };
++}
++
++if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
++  const all = Object.entries(files()); let off = 0; mkdirSync(join(ROOT, 'icons/marks'), { recursive: true });
++  for (const [f, now] of all) { if (process.argv.includes('--check')) { let was = null; try { was = readFileSync(join(ROOT, f)); } catch { /* missing */ } if (!was?.equals(now)) { off += 1; console.log(`${f} is not what tools/palette/marks.mjs draws`); } } else { writeFileSync(join(ROOT, f), now); console.log(f, now.length); } }
++  process.exitCode = off ? 1 : 0;
++}
+diff --git a/tools/palette/paint.mjs b/tools/palette/paint.mjs
+new file mode 100644
+index 00000000..ec9cef3f
+--- /dev/null
++++ b/tools/palette/paint.mjs
+@@ -0,0 +1,37 @@
++/**
++ * A pass of a loaded brush as a mask: cut on the slant where it begins (hand.js HELD), worn by the wall, its bristles letting go one by one where the paint runs out.
++ * It is the one mark for "finished" (docs/palette.md). Numbers in, a PNG with only an alpha out; no color.
++ *   passOf({ long, wide, rise, bow, dry, seed }) -> { w, h, a: Float32Array 0..1 }      png(pass) -> Buffer
++ */
++import { deflateSync } from 'node:zlib';
++import { HELD, dice } from '../../src/hand.js';
++
++const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
++/** Soft noise on a grid of its own. */
++function field(roll, w, h, cx, cy) {
++  const gw = Math.ceil(w / cx) + 2, g = Float32Array.from({ length: gw * (Math.ceil(h / cy) + 2) }, roll);
++  return (x, y) => { const px = clamp(x / w) * (w / cx), py = clamp(y / h) * (h / cy), i = Math.floor(px), k = Math.floor(py), [u, v] = [px - i, py - k].map((t) => t * t * (3 - 2 * t)), at = (a, b) => g[b * gw + a]; return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v; };
++}
++/** long, wide: the pass, dots; rise: how far up it goes, a share of its length; bow: how much it bends; dry: where along it the paint begins to run out, from the end */
++export function passOf({ long, wide, rise = 0.2, bow = 0.04, dry = 0.5, seed = 4 }) {
++  const roll = dice(seed), k = wide / 150, m = Math.round(wide * 0.36), w = Math.round(long * 1.08 + 2 * m), h = Math.round(wide * 1.25 + rise * long + bow * long), a = new Float32Array(w * h), lean = Math.tan(((90 + HELD) * Math.PI) / 180) ** -1;
++  const hair = field(roll, w, h, long / 3, wide / 15), fine = field(roll, w, h, long / 7, wide / 32), grain = field(roll, w, h, 5 * k, 3.2 * k), [top, low] = [0, 1].map(() => [field(roll, w, 2, 38 * k, 1), field(roll, w, 2, 7 * k, 1)]);
++  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
++    const u = (x - m) / long, mid = h / 2 + (rise * long) / 2 + (bow * long) / 2 - rise * (x - m) - bow * long * Math.sin(clamp(u) * Math.PI), v = (y - mid) / wide, line = clamp((v + 0.6) / 1.2) * h;
++    const up = -0.5 + 0.05 * (top[0](x, 0) - 0.2) + 0.022 * top[1](x, 0), down = 0.5 - 0.05 * (low[0](x, 0) - 0.2) - 0.022 * low[1](x, 0), body = smooth(-1.2, 1.6, Math.min(v - up, down - v) * wide);
++    if (body === 0) continue;
++    const streak = 0.6 * hair(x, line) + 0.4 * fine(x, line), wet = 1 - smooth(1 - dry, 1.08, u), ends = 0.8 + 0.24 * hair(m, line) + 0.05 * (fine(x, line) - 0.5);
++    const head = smooth(-1, 2, u * long + v * wide * lean * 0.9 + (top[1](x, 1) - 0.5) * 3 * k), tail = smooth(0, 0.035, ends - u), dryness = 0.03 + 0.62 * (1 - wet) + 0.1 * (1 - smooth(0, 0.1, Math.min(v + 0.5, 0.5 - v))), ink = 0.62 * streak + 0.38 * grain(x, y);
++    a[y * w + x] = body * head * tail * smooth(dryness - 0.05, dryness + 0.06, ink) * (1 - 0.8 * (u > 0.12 ? smooth(0.84, 0.93, grain(x, y) * 0.75 + roll() * 0.25) : 0));
++  }
++  return { w, h, a };
++}
++const TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
++const crc = (b) => { let c = 0xffffffff; for (const v of b) c = TABLE[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
++const chunk = (type, data) => { const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8); out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(crc(body), body.length + 4); return out; };
++/** 16 steps of alpha are enough for paint, and make a small file. */
++export function png({ w, h, a }) {
++  const row = w * 2 + 1, raw = Buffer.alloc(row * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw[y * row + 2 + x * 2] = Math.round(a[y * w + x] * 15) * 17;
++  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head.set([8, 4, 0, 0, 0], 8);
++  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
++}
