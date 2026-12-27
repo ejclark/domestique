@@ -1,0 +1,14 @@
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:47
+    for (let n = 0; ; n++) { if (await run(`!!(${ready})`)) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
+                                                                                      ^
+
+Error: the page never got ready
+    at open (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:47:87)
+    at async one (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:58:17)
+    at async Promise.all (index 0)
+    at async drawAll (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:69:9)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:86:75
+
+Node.js v22.24.0
