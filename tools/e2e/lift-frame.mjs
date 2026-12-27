@@ -14,7 +14,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const PLACES = `(() => { const mid = (n) => n && { ...n, y: (n.y + n.b) / 2 }; /* a line of text by its middle: its box is as high as its line */ for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish(); const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
   const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
   return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, tall: (end ? document.getElementById('summary') : live).dataset.tall, big: live.dataset.screen === 'set' ? parseFloat(getComputedStyle(document.querySelector('#target .st-n')).fontSize) : 0, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), lift: document.getElementById('exercise').textContent,
-    number: mid(b(end ? '#sum-title' : live.dataset.screen === 'rest' ? '#clock' : '#target .st-n')), bar: b(live.dataset.screen === 'rest' ? '.st-rest-line' : '#set-line'), name: mid(b(live.dataset.screen === 'rest' ? '.st-next-name' : '#set-togo')), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
+    number: mid(b(end ? '#sum-title' : live.dataset.screen === 'rest' ? '#clock' : '#target .st-n')), bar: b(live.dataset.screen === 'rest' ? '.st-rest-line' : '#set-line'), name: mid(b(live.dataset.screen === 'rest' ? '.st-next-name' : '#set-togo')), him: b('#stage'), menu: end ? b('#sum-menu') : null, high: innerHeight, marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
 
 export const liftFrameScenario = {
   name: 'one frame for a whole workout: nothing changes places from set to set to the end',
@@ -50,15 +50,14 @@ export const liftFrameScenario = {
         } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
       }
       must(end, `${width}: the workout never ended`);
-      must(end.him && box[end.tall], 'the lifter is gone at the end');
-      for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(end.him[k] - box[end.tall][k]) <= SAME * 2, `${width}: he moved at the end: ${JSON.stringify(end.him)}, in the set ${JSON.stringify(box[end.tall])}`);
+      must(end.menu && end.menu.x >= end.wide * 0.45 && end.menu.r <= end.wide && end.menu.b <= end.high, `${width}: the day's pictures don't stand whole on his side of the frame: ${JSON.stringify(end.menu)}`); // where he stood through the sets (finish/recap.js)
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
-      if (width === 1512) { // the page loads again: the same end, he and its line in it (done-again.js)
+      if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.js)
         await p.send('Page.reload'); await new Promise((ok) => setTimeout(ok, 500));
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);
         const again = await p.evaluate(PLACES);
-        must(again.screen === 'end' && again.him && again.line === end.line, `loaded again, the end is another one: ${JSON.stringify([again.screen, again.him, again.line, end.line])}`);
+        must(again.screen === 'end' && again.menu && again.line === end.line, `loaded again, the end is another one: ${JSON.stringify([again.screen, again.menu, again.line, end.line])}`);
       }
     }
     return { sets, rests };
