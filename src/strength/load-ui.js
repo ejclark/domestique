@@ -70,7 +70,7 @@ export function loadSvg(step, kit = DEFAULT_KIT, from = null, { each = false } =
   if (step.load === 'band') {
     const name = (BANDS[step.weight] ?? 'band').replace(/ bands?$/, '');
     out += word(x, 36, 26, name, INK, 'start');
-    x += name.length * 16;
+    x += name.length * 17.5; // its own letters' width: at 16 the last one stood out of the picture
   } else if (step.load !== 'body') {
     out += word(x, 47, 56, step.weight, INK, 'start');
     x += wide(step.weight, 56) + 6;
