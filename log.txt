@@ -1,0 +1,72 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  101884 ms  45 flips. phone, a rest, off: set-was 22 px
+phone, a rest, on again: set-was 22 px
+phone, putting the last set right, off: stage 74 px, demo-fig 74 px
+phone, putting the last set right, on again: stage 74 px, demo-fig 74 px
+phone: the workout never ended
+phone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 332 px
+phone, address bar gone, a rest, off: set-was 22 px
+phone, address bar gone, a rest, on again: set-was 22 px
+phone, address bar gone, putting the last set right, off: stage 74 px, demo-fig 74 px
+phone, address bar gone: the workout never ended
+phone, address bar gone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 332 px
+phone on its side, before the first set, off: something lies over buddy-mic
+phone on its side, before the first set, on again: something lies over buddy-mic
+phone on its side, a set, about to begin, off: something lies over buddy-mic
+phone on its side, a set, about to begin, on again: something lies over buddy-mic
+phone on its side, a set, counting, off: something lies over buddy-mic
+phone on its side, a set, counting, on again: something lies over buddy-mic
+phone on its side, a set, finished, off: something lies over buddy-mic
+phone on its side, a set, finished, on again: something lies over buddy-mic
+phone on its side, a rest, off: something lies over buddy-mic
+phone on its side, a rest, off: set-was 20 px
+phone on its side, a rest, on again: something lies over buddy-mic
+phone on its side, its options open, off: something lies over buddy-mic
+phone on its side, its options open, on again: something lies over buddy-mic
+phone on its side, putting the last set right, off: something lies over buddy-mic
+phone on its side, putting the last set right, on again: something lies over buddy-mic
+phone on its side, a rest, a question, off: something lies over buddy-mic
+phone on its side, a rest, a question, on again: something lies over buddy-mic
+phone on its side, after the last set, off: something lies over buddy-mic
+phone on its side, after the last set, on again: something lies over buddy-mic
+phone on its side: the workout never ended
+laptop, before the first set, off: something lies over buddy-mic
+laptop, before the first set, on again: something lies over buddy-mic
+laptop, a set, about to begin, off: something lies over buddy-mic
+laptop, a set, about to begin, on again: something lies over buddy-mic
+laptop, a set, counting, off: something lies over buddy-mic
+laptop, a set, counting, on again: something lies over buddy-mic
+laptop, a set, finished, off: something lies over buddy-mic
+laptop, a set, finished, on again: something lies over buddy-mic
+laptop, a rest, off: something lies over buddy-mic
+laptop, a rest, on again: something lies over buddy-mic
+laptop, its options open, off: something lies over buddy-mic
+laptop, its options open, on again: something lies over buddy-mic
+laptop, putting the last set right, off: something lies over buddy-mic
+laptop, putting the last set right, on again: something lies over buddy-mic
+laptop, a rest, a question, off: something lies over buddy-mic
+laptop, a rest, a question, on again: something lies over buddy-mic
+laptop, after the last set, off: something lies over buddy-mic
+laptop, after the last set, on again: something lies over buddy-mic
+laptop: the workout never ended
+TV, before the first set, off: something lies over buddy-mic
+TV, before the first set, on again: something lies over buddy-mic
+TV, a set, about to begin, off: something lies over buddy-mic
+TV, a set, about to begin, on again: something lies over buddy-mic
+TV, a set, counting, off: something lies over buddy-mic
+TV, a set, counting, on again: something lies over buddy-mic
+TV, a set, finished, off: something lies over buddy-mic
+TV, a set, finished, on again: something lies over buddy-mic
+TV, a rest, off: something lies over buddy-mic
+TV, a rest, on again: something lies over buddy-mic
+TV, its options open, off: something lies over buddy-mic
+TV, its options open, on again: something lies over buddy-mic
+TV, putting the last set right, off: something lies over buddy-mic
+TV, putting the last set right, on again: something lies over buddy-mic
+TV, a rest, a question, off: something lies over buddy-mic
+TV, a rest, a question, on again: something lies over buddy-mic
+TV, after the last set, off: something lies over buddy-mic
+TV, after the last set, on again: something lies over buddy-mic
+TV: the workout never ended; 1 did not load, first 404 http://127.0.0.1:45035/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":103043,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":101884,"why":"45 flips. phone, a rest, off: set-was 22 px\nphone, a rest, on again: set-was 22 px\nphone, putting the last set right, off: stage 74 px, demo-fig 74 px\nphone, putting the last set right, on again: stage 74 px, demo-fig 74 px\nphone: the workout never ended\nphone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 332 px\nphone, address bar gone, a rest, off: set-was 22 px\nphone, address bar gone, a rest, on again: set-was 22 px\nphone, address bar gone, putting the last set right, off: stage 74 px, demo-fig 74 px\nphone, address bar gone: the workout never ended\nphone, address bar gone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 332 px\nphone on its side, before the first set, off: something lies over buddy-mic\nphone on its side, before the first set, on again: something lies over buddy-mic\nphone on its side, a set, about to begin, off: something lies over buddy-mic\nphone on its side, a set, about to begin, on again: something lies over buddy-mic\nphone on its side, a set, counting, off: something lies over buddy-mic\nphone on its side, a set, counting, on again: something lies over buddy-mic\nphone on its side, a set, finished, off: something lies over buddy-mic\nphone on its side, a set, finished, on again: something lies over buddy-mic\nphone on its side, a rest, off: something lies over buddy-mic\nphone on its side, a rest, off: set-was 20 px\nphone on its side, a rest, on again: something lies over buddy-mic\nphone on its side, its options open, off: something lies over buddy-mic\nphone on its side, its options open, on again: something lies over buddy-mic\nphone on its side, putting the last set right, off: something lies over buddy-mic\nphone on its side, putting the last set right, on again: something lies over buddy-mic\nphone on its side, a rest, a question, off: something lies over buddy-mic\nphone on its side, a rest, a question, on again: something lies over buddy-mic\nphone on its side, after the last set, off: something lies over buddy-mic\nphone on its side, after the last set, on again: something lies over buddy-mic\nphone on its side: the workout never ended\nlaptop, before the first set, off: something lies over buddy-mic\nlaptop, before the first set, on again: something lies over buddy-mic\nlaptop, a set, about to begin, off: something lies over buddy-mic\nlaptop, a set, about to begin, on again: something lies over buddy-mic\nlaptop, a set, counting, off: something lies over buddy-mic\nlaptop, a set, counting, on again: something lies over buddy-mic\nlaptop, a set, finished, off: something lies over buddy-mic\nlaptop, a set, finished, on again: something lies over buddy-mic\nlaptop, a rest, off: something lies over buddy-mic\nlaptop, a rest, on again: something lies over buddy-mic\nlaptop, its options open, off: something lies over buddy-mic\nlaptop, its options open, on again: something lies over buddy-mic\nlaptop, putting the last set right, off: something lies over buddy-mic\nlaptop, putting the last set right, on again: something lies over buddy-mic\nlaptop, a rest, a question, off: something lies over buddy-mic\nlaptop, a rest, a question, on again: something lies over buddy-mic\nlaptop, after the last set, off: something lies over buddy-mic\nlaptop, after the last set, on again: something lies over buddy-mic\nlaptop: the workout never ended\nTV, before the first set, off: something lies over buddy-mic\nTV, before the first set, on again: something lies over buddy-mic\nTV, a set, about to begin, off: something lies over buddy-mic\nTV, a set, about to begin, on again: something lies over buddy-mic\nTV, a set, counting, off: something lies over buddy-mic\nTV, a set, counting, on again: something lies over buddy-mic\nTV, a set, finished, off: something lies over buddy-mic\nTV, a set, finished, on again: something lies over buddy-mic\nTV, a rest, off: something lies over buddy-mic\nTV, a rest, on again: something lies over buddy-mic\nTV, its options open, off: something lies over buddy-mic\nTV, its options open, on again: something lies over buddy-mic\nTV, putting the last set right, off: something lies over buddy-mic\nTV, putting the last set right, on again: something lies over buddy-mic\nTV, a rest, a question, off: something lies over buddy-mic\nTV, a rest, a question, on again: something lies over buddy-mic\nTV, after the last set, off: something lies over buddy-mic\nTV, after the last set, on again: something lies over buddy-mic\nTV: the workout never ended; 1 did not load, first 404 http://127.0.0.1:45035/favicon.ico","errors":[]}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
