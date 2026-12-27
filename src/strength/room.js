@@ -367,7 +367,7 @@ export const room = {
       this.reply("Good. Say ready when you're set.");
       return { act: 'fine again' };
     }
-    if (!['ready', 'skip', 'next', 'resume'].includes(parseHeard(n)?.type) && !/\b(ready|lets go)$|^skip\b/.test(n)) return null;
+    if (!['ready', 'skip', 'next', 'resume'].includes(parseHeard(n)?.type) && !/\b(ready|lets go)\b|^skip\b/.test(n)) return null;
     this.reply('Are you okay? Say I\u2019m fine first.');
     return { act: 'fine first' };
   },
