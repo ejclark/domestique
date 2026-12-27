@@ -54,7 +54,7 @@ import { WORDS, finishLeaving, setNotCounted } from './not-counted.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
-import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
+import { setupBuddy, pickLine, waitLine, heldWord, heldOver } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom, saveSet } from './watch-save.js';
 import { programView, liveView, summaryView, SOON_SEC } from './render.js';
@@ -1242,7 +1242,7 @@ function draw() {
     drawClock($('clock'), held || vm.clock, !single && $('live').dataset.soon === 'true' && !held);
     $('live').dataset.held = String(Boolean(held));
     $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
-    if (held) $('label').textContent = ''; // the word in the clock's place says it
+    if (held) $('label').textContent = heldOver(b, v.next?.ex); // the word in the clock's place says the rest
     drawRest($('next'), v); // its name comes up as the rest runs out (lift-rest.css)
     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
     $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));

@@ -6,7 +6,7 @@
      the name                      the lift, with its weight and reps under it
      left, under them              words: how to start, one cue, how to end it
      right                         the lifter, in one box from set to end (--fr-him-*). in3d.js reads where it is and frames him in it */
-.st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-under, #sum-copy, #summary > .st-stage { display: none; }
+.st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-weights, #sum-under, #sum-copy, #summary > .st-stage { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   body.st-lift {
     --fr-on: 1;
@@ -39,9 +39,9 @@
   /* the one place for words */
   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
+  #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; justify-self: start; align-self: start; margin: 136px 0 0; width: 430px; text-align: left; } /* "show me" before the first rep: it had no place of its own and stood over the count */
   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue, #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
-  body.st-lift #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; align-self: start; justify-self: start; margin: 136px 0 0; max-width: 430px; text-align: left; } /* "show me": one line at a time, where the cue was */
   body.st-lift #live[data-screen="set"] > .st-steps-3 li { text-align: left; font-size: 24px; line-height: 1.2; }
   #live[data-screen="set"] > .st-shown { display: none; }
   /* when it ends stands where it always does */
@@ -112,6 +112,8 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 146px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))) > #sum-weights { display: block; grid-area: 5 / 2 / 6 / 6; align-self: start; margin: 92px 0 0; color: var(--text); font: 600 16px/1.2 var(--font-text); }
+  #summary[data-scene="true"] > #sum-not-said:not(:empty) ~ #sum-weights { visibility: hidden; }
   /* "Don't count this workout" (not-counted.js), quiet, in the corner that "End workout" had; what it did stands where the question was */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not:not([hidden]) { position: static; grid-area: 1 / 5 / 2 / 6; z-index: 2; justify-self: end; align-self: center; width: 104px; min-height: 44px; margin: 0; padding: 0 4px; border-color: transparent; background: none; color: var(--text); font: 600 14px/1.2 var(--font-text); text-wrap: balance; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not-said { grid-area: 5 / 2 / 6 / 6; align-self: end; justify-self: start; max-width: 428px; margin: 0 0 18px; font-size: 18px; text-align: left; }

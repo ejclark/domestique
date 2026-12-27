@@ -13,7 +13,7 @@ async function motion({ p, pass, take }, why, n = 4) {
 
 /** A lifting workout by voice. @param {object} w the walk's own tools */
 export async function LIFT(w) {
-  const { p, url, pass, take, add, sec, settle, minutes } = w;
+  const { p, url, pass, take, add, sec, settle, minutes, solid = false } = w;
   const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
   const tap = async (id, what) => {
@@ -22,7 +22,7 @@ export async function LIFT(w) {
     await p.tap(`#${id}`);
     return true;
   };
-  await p.go(`${url}strength.html?day=easy`);
+  await p.go(`${url}strength.html?day=easy${solid ? '&lifter=3d-any' : ''}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
@@ -58,6 +58,11 @@ export async function LIFT(w) {
   await p.evaluate('scrollTo(0, 0)');
   await pass(1);
   if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');
+  if (solid) { // his body and his lifts are a few MB: a person waits for them on the start screen
+    const up = () => p.evaluate(`import('/src/strength/in3d.js').then((m) => m.state().ready)`);
+    for (let i = 0; i < 120 && !await up(); i += 1) { await p.evaluate('rehearsal.run(50)'); await new Promise((ok) => setTimeout(ok, 500)); }
+    if (!await up()) throw new Error('the 3D lifter never came (tools/critic/scripts.mjs)');
+  }
   await pass(3);
   await take('after Start');
   const end = from + minutes * 60;

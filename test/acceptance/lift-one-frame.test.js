@@ -90,3 +90,20 @@ test('Q: I want to stop now and send my notes. Is the way out in sight while I l
   assert.match(hides, /#rest-ctl/);
   assert.doesNotMatch(hides, /#finish/); // seen in a browser by tools/e2e/lift-screens.mjs
 });
+
+test('Q: "Do I lie down already?" Before a lift that goes over him the screen says it too, over "Say ready": the figure is lying there by then', async () => {
+  const { heldOver, heldWord } = await import('../../src/strength/buddy-ui.js'), v = { waiting: true, gate: true };
+  assert.equal(heldWord(v), 'Say “ready”'); assert.equal(heldOver(v, 'db-bench'), 'Stay standing'); assert.equal(heldOver(v, 'curl'), '');
+  assert.equal(heldOver({ ...v, gate: false }, 'db-bench'), ''); assert.equal(heldOver({ ...v, paused: true }, 'db-bench'), '', 'a pause says nothing of that');
+});
+
+test('Q: "10? reps. What does it want?" How to answer stands beside it, in the words\' own cyan; a number that was said has no such line', () => {
+  const rest = readFileSync(new URL('../../lift-rest.css', import.meta.url), 'utf8'), ui = readFileSync(new URL('../../src/strength/live-ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /word\.dataset\.ask = String\(Boolean\(row\.unsure\)\)/);
+  assert.match(rest, /\.st-fix-word\[data-ask="true"\] \{[^}]*--mark-cyan/); assert.match(rest, /\.st-fix-word:not\(\[data-ask="true"\]\)\)[^{]*\{ display: none; \}/);
+});
+
+test('Q: "Show me", said in the seconds before the first rep: the step has a place under the count, not over it', () => {
+  const frame = readFileSync(new URL('../../lift-frame.css', import.meta.url), 'utf8');
+  assert.match(frame, /#live\[data-screen="set"\] > \.st-steps-3:not\(\[hidden\]\) \{ grid-area: say;/);
+});

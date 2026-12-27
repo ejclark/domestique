@@ -425,6 +425,13 @@ export function drawClock(host, text, soon) {
 /** A set as it is kept: "10 reps · 20 lb"; "10? reps" while nobody has said so (session.js, unsure). @param {{reps: number, weight: number, unsure?: boolean}} row */
 export const didText = (row) => `${row.reps}${row.unsure ? '?' : ''} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
 
+/** How to put it right out loud; while nobody has said how many it was, that is still asked (data-ask), and stands there also where the correction doesn't. */
+function fixWord(row) {
+  const word = el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`);
+  word.dataset.ask = String(Boolean(row.unsure));
+  return word;
+}
+
 /**
  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
  * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
@@ -437,9 +444,8 @@ export function drawKept(host, row, { hears = false, open = true, next = row?.ex
   const did = didText(row);
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
-  host.dataset.unsure = String(Boolean(row.unsure));
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
-  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
+  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [fixWord(row)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
