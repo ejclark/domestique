@@ -35,6 +35,11 @@ const SMALL = new Set('the and but for with that this what when where which shou
 const words = (t) => [...new Set(t.split(' ').filter((w) => w.length > 2 && !SMALL.has(w)).map((w) => w.replace(/(ing|es|s)$/, '')))];
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 
+/** Letters of an answer that a rest has room for on the screen; the voice says all of it. */
+export const ROOM = 125;
+/** The part that answers, whole sentences only: the one that fitted best, or as many from the front as there is room for. */
+function short(say, key) { if (say.length <= ROOM) return say; if (key) return key; let s = ''; for (const x of sentences(say)) { if (s && s.length + x.length > ROOM) break; s = `${s} ${x}`.trim(); } return s; }
+
 /** Where in the rep a question sits, when the notes say the same thing twice: the way it is done before how to get in and out. */
 const STRETCH = { bottom: 0.12, up: 0.16, top: 0.1, lowering: 0.02, start: 0.08, in: 0.06, end: 0.02, out: -0.3 };
 /** How much of the question a note has to be about. */
@@ -43,17 +48,18 @@ const ENOUGH = 0.7;
 /** @param {{phases: object, ask: object[], map?: object}} notes @param {string} text @returns {{say: string, from: string, score: number}|null} */
 export function answerIn(notes, text) {
   const t = normal(text); if (!notes || !ASKS.test(t)) return null;
-  if (MUSCLE.test(t) && notes.map?.main?.length) return { say: `Mostly in ${list(notes.map.main.map((m) => NAMES[m] ?? m))}.${notes.map.helpers?.length ? ` ${list(notes.map.helpers.slice(0, 2).map((m) => NAMES[m] ?? m)).replace(/^./, (c) => c.toUpperCase())} ${notes.map.helpers.length > 1 || /s$/.test(NAMES[notes.map.helpers[0]] ?? '') ? 'help' : 'helps'}.` : ''}`, from: 'map', score: 1 };
+  if (MUSCLE.test(t) && notes.map?.main?.length) { const say = `Mostly in ${list(notes.map.main.map((m) => NAMES[m] ?? m))}.${notes.map.helpers?.length ? ` ${list(notes.map.helpers.slice(0, 2).map((m) => NAMES[m] ?? m)).replace(/^./, (c) => c.toUpperCase())} ${notes.map.helpers.length > 1 || /s$/.test(NAMES[notes.map.helpers[0]] ?? '') ? 'help' : 'helps'}.` : ''}`; return { say, short: say, from: 'map', score: 1 }; }
   const found = about(t), mine = found.includes('where') ? found.filter((k) => !['lean', 'hips', 'shoulder', 'top'].includes(k)) : found, whole = weigh(mine); // "to my chest" is a place there, not the way he leans
   if (whole < 0.9) return null;
   const own = words(t), near = (note) => { const its = new Set(words(normal(note))); return own.length ? (0.3 * own.filter((w) => its.has(w)).length) / own.length : 0; };
   const other = OTHERWISE.test(t), fits = (note) => { const its = about(normal(note)), hit = weigh(mine.filter((k) => its.includes(k))) / whole; return hit - 0.03 * its.filter((k) => !mine.includes(k)).length; };
-  let best = null; const take = (score, say, from) => { if (!best || score > best.score) best = { say, from, score }; };
+  let best = null; const take = (score, say, from, key = '') => { if (!best || score > best.score) best = { say, from, score, short: short(say, key) }; };
   for (const a of notes.ask ?? []) { const f = fits(a.ask); if (f >= ENOUGH) take(f + near(a.ask) + (other ? 0.3 : 0.1), a.answer, a.ask); }
   for (const [name, stretch] of Object.entries(notes.phases ?? {})) {
     const all = sentences(stretch), at = all.map((s) => fits(s) - (/^(The )?same\b/i.test(s) ? 0.3 : 0)), top = Math.max(...at); if (top < ENOUGH) continue; const i = at.indexOf(top);
     const with_ = [i - 1, i + 1].filter((j) => at[j] >= ENOUGH || (j === i - 1 && /^(The dumbbells?|It|They|Straight)\b/.test(all[i]))); // the sentence it leans on, or one just as much about it
-    take(top + near(all[i]) + STRETCH[name] + (other ? 0 : HOW_FAR.test(t) ? 0.4 : 0.15), [i, ...with_].sort((a, b) => a - b).slice(0, 2).map((j) => all[j]).join(' '), name);
+    const key = [i, ...with_].reduce((a, b) => (at[b] + near(all[b]) > at[a] + near(all[a]) ? b : a));
+    take(top + near(all[i]) + STRETCH[name] + (other ? 0 : HOW_FAR.test(t) ? 0.4 : 0.15), [i, ...with_].sort((a, b) => a - b).slice(0, 2).map((j) => all[j]).join(' '), name, all[key]);
   }
   return best;
 }
@@ -71,11 +77,15 @@ export function notesOf(ex) {
 
 export class Asker {
   notes = new Map();
+  shorts = new Map();
+  /** An answer of ours as the screen has room for it; any other line as it is. */
+  short(text) { return this.shorts.get(text) ?? text; }
   /** @param {string[]} ids today's lifts */
   prepare(ids) { return Promise.all([...new Set(ids)].filter((id) => !this.notes.has(id)).map(async (id) => this.notes.set(id, await notesOf(id)))); }
   /** @param {string} text @param {string[]} lifts the one it is likeliest about first @returns {{say: string, from: string, score: number, ex: string}|null} */
   answer(text, lifts) {
     let best = null; for (const ex of new Set(lifts)) { const a = answerIn(this.notes.get(ex), text); if (a && (!best || a.score > best.score + 0.1)) best = { ...a, ex }; }
+    if (best) this.shorts.set(best.say, best.short);
     return best;
   }
   /** Is it a question about how a lift is done, whether or not there is an answer? */

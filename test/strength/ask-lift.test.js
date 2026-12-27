@@ -35,3 +35,7 @@ test('a question no note answers is said to be one, and kept', async () => {
   const g = gym({ key: null, technique }); await g.say("I'm ready"); await g.wait(60); await g.say('done'); await g.wait(12); const n = g.spoken.length;
   await g.say('should I look at my toes with my head tilted and my wrist on the bench'); await g.wait(4); assert.match(g.spoken.slice(n).map((s) => s.text).join(' '), /don't have a checked answer/);
 });
+test('the screen gets the sentence that answers, whole, where all of it has no room', () => {
+  const a = asker.answer('should the weight go in an arc or straight up', ['row']); assert.equal(asker.short(a.say), 'The dumbbell follows in a shallow arc, hanging under the elbow.'); assert.equal(asker.short('Got it.'), 'Got it.');
+  let long = []; for (const [ex, s] of Object.entries(SHEETS)) for (const x of s.ask) { const r = asker.answer(x.ask, [ex]); if (r && r.short.length > 175) long.push(`${ex}: ${r.short}`); } assert.deepEqual(long, []);
+});
