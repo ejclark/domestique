@@ -2,6 +2,7 @@
    Still: five flat dots. A voice coming in: they stand up and move. Then a tick, or an amber ? for a line that was left alone. */
 .st-hears { display: flex; align-items: center; justify-content: center; gap: 3px; width: 30px; height: 26px; flex: none; }
 .st-hears[hidden] { display: none; }
+.st-lift .st-buddy :is(.st-hears, .st-note-key)[data-off="true"] { visibility: hidden; } /* their room stays: the microphone never moves */
 .st-hears i { width: 3.5px; height: 100%; border-radius: 2px; background: var(--muted); transform: scaleY(0.14); transition: transform 0.12s; }
 .st-hears[data-moving="true"] i { background: var(--mark-cyan); animation: hears 0.62s ease-in-out infinite alternate; }
 .st-hears i:nth-child(1) { --up: 0.45; }

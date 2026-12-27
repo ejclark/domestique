@@ -6,7 +6,7 @@ import { liveLine, micSwitch } from '../../src/strength/buddy-ui.js';
 import { stillWords } from '../../src/strength/still-ui.js';
 import { canSay } from '../../src/strength/hands-free.js';
 import { endsNote, unhappy } from '../../src/strength/note.js';
-import { moreLeft, isNote } from '../../src/strength/heard.js';
+import { moreLeft, isNote, parseHeard } from '../../src/strength/heard.js';
 import { nextTime } from '../../src/strength/progression.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 
@@ -52,6 +52,7 @@ test('Q: Before the first set: what can I say to it?', async () => {
   const g = await at('ready');
   await g.wait(10);
   assert.equal(look(g).title, 'Say “ready” “wait” “back” “note”');
+  for (const t of ['what can I say', 'can I say', 'what can I say here', 'commands']) assert.equal(parseHeard(t)?.type, 'words', t); // a microphone that starts again drops a first word
   for (const phase of ['ready', 'set', 'rest']) assert.deepEqual(canSay({ phase }).filter(Array.isArray).map(([w]) => w).filter((w) => w !== 'done'), ['ready', 'wait', 'back', 'note'], phase);
 });
 

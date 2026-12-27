@@ -191,7 +191,7 @@ export const liftHandsScenario = {
         must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
         // a line it leaves alone: the microphone says so, also in a set (mic-look.js)
         await p.evaluate(`rehearsal.ear.say('did you see where the keys went')`);
-        await run(1200);
+        await run(3400); // seven words, then quiet
         must(await p.evaluate(`document.getElementById('buddy-mic').dataset.sign === 'missed' || getComputedStyle(document.getElementById('buddy-state')).visibility === 'visible'`), `${screen}: a line was left alone, and nothing says so`);
         await run(9000);
         await say('options');

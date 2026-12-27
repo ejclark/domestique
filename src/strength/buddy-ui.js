@@ -138,8 +138,12 @@ export function setupBuddy({ storage, voice, wanted }) {
     b.title = wrap ? '' : m.label;
     b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
     $('buddy-hears').dataset.moving = String(m.state === 'on' && look.moving);
-    $('buddy-hears').hidden = m.state !== 'on';
-    $('buddy-note').hidden = wrap || buddy.view().note !== null || m.state !== 'on' || now !== 'listening' || !['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase); // nothing to write down what is said, no button for it
+    const live = !wrap && ['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase);
+    $('buddy-hears').hidden = $('buddy-note').hidden = !live;
+    const off = m.state !== 'on' || now !== 'listening';
+    $('buddy-hears').dataset.off = String(off);
+    $('buddy-note').dataset.off = String(off || buddy.view().note !== null); // nothing to write down what is said, no button for it; its room stays, so the microphone never moves
+    $('buddy-note').disabled = off || buddy.view().note !== null;
     $('buddy-note').setAttribute('aria-pressed', String(buddy.view().note !== null));
   };
 
