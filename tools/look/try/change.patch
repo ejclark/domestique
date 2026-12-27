@@ -24,7 +24,7 @@ index 94ed1ad2..f453f356 100644
    /* All of them at once, whole: up to five abreast, and more in two rows */
 diff --git a/docs/adr/0107-the-steps-are-the-control.md b/docs/adr/0107-the-steps-are-the-control.md
 new file mode 100644
-index 00000000..2af9fcf7
+index 00000000..cbdd79ba
 --- /dev/null
 +++ b/docs/adr/0107-the-steps-are-the-control.md
 @@ -0,0 +1,27 @@
@@ -54,7 +54,7 @@ index 00000000..2af9fcf7
 +## Consequences
 +- The page is still there from the program's list, outside a workout.
 +- On a phone on its side there is no room for the list: "How to do it" stays, and says the steps one at a time.
-+- A new lift needs its four lines in `under.js` and a mistake of 23 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
++- A new lift needs its four lines in `under.js` and a mistake of 22 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
 diff --git a/docs/adr/README.md b/docs/adr/README.md
 index 388177fb..959d65b9 100644
 --- a/docs/adr/README.md
@@ -179,7 +179,7 @@ index d39dccaf..97bf764d 100644
      return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
    };
 diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
-index 88ce9d3c..795784e1 100644
+index 88ce9d3c..2a9a38fd 100644
 --- a/src/lifter3d/rounds.js
 +++ b/src/lifter3d/rounds.js
 @@ -4,6 +4,9 @@
@@ -214,7 +214,7 @@ index 88ce9d3c..795784e1 100644
 +  'incline-press': wide(50),
 +  'bodyweight-squat': { say: 'Knees caving in', view: { round: 98, up: 6 }, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'knee'), mark: caving, grow: 'hold' },
 +  row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
-+  curl: { say: 'Elbows swinging forward', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
++  curl: { say: 'Elbows swinging', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
 +};
 +/** Every part of the walk by its number: the steps, then the mistake. */
 +export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
@@ -709,7 +709,7 @@ index 2142b631..f1394847 100644
    clearInterval(run.timer);
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
 new file mode 100644
-index 00000000..3ccc2df3
+index 00000000..50463913
 --- /dev/null
 +++ b/src/strength/part-film.js
 @@ -0,0 +1,88 @@
@@ -739,15 +739,15 @@ index 00000000..3ccc2df3
 +export const AVOID_AT = 3;
 +/** Don't cards whose name is too long to stand on one line, said shorter. */
 +const SHORT = {
-+  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Pressing over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
-+  'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
++  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Arms over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
++  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
 +  triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
 +};
 +/** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */
 +const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
 +const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
 +/** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
-+const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging forward', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
++const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
 +
 +const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 +
@@ -1192,7 +1192,7 @@ index 4d20efa9..6929788c 100644
    assert.match(live().count, /watch|lead/);
    await until('follow');
 diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
-index 425981b2..5347767a 100644
+index 425981b2..d6888517 100644
 --- a/test/acceptance/rest-screen.test.js
 +++ b/test/acceptance/rest-screen.test.js
 @@ -66,7 +66,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
@@ -1200,7 +1200,7 @@ index 425981b2..5347767a 100644
    assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
    assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
 -  assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
-+  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: pressing over your face'], 'then clean reps, and its three short steps to read, to the end of the rest');
++  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: arms over your face'], 'then clean reps, and its three short steps to read, to the end of the rest');
    assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
    assert.equal($('steps').dataset.list, 'true', 'all three up at once');
    assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
@@ -1220,7 +1220,7 @@ index 6944d3c5..8ddec844 100644
 +});
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
 new file mode 100644
-index 00000000..c169d2bf
+index 00000000..62bd17eb
 --- /dev/null
 +++ b/test/acceptance/tap-a-step.test.js
 @@ -0,0 +1,92 @@
@@ -1254,7 +1254,7 @@ index 00000000..c169d2bf
 +  assert.ok(LIFTS.length >= 48);
 +  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
 +    const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
-+    assert.ok(avoid && avoid.length <= 23, `${ex}: "Avoid: ${avoid}" stands on one line`);
++    assert.ok(avoid && avoid.length <= 22, `${ex}: "Avoid: ${avoid}" stands on one line`);
 +    for (const n of [0, 1, 2, AVOID_AT]) {
 +      const now = ask === FLAT ? filmFor(ex, { level: 3, room: 60 }) : null, { seen, jump } = walk(partFilm(ex, n, { now, t: 1.3, room: 50, ask }));
 +      assert.equal(seen[0], n, `${name} ${ex}: line ${n} comes first, not ${seen}`); if (n !== AVOID_AT || ask === SOLID && roundsOf(ex, {})) assert.ok(jump < 0.09, `${name} ${ex} ${n}: jumps ${jump.toFixed(2)}`); // flat, the mistake bends the body itself, not the rep (lesson/film.js, tested there)
