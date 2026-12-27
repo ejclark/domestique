@@ -3,7 +3,7 @@
  * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
  * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D the words do it alone, beside the lift's own picture.
  */
-import { after, asksFor, begin, LESSONS, mirrored, nextWords, ROUNDS, roundWords, stepsOf, teaches } from './position.js';
+import { after, asksFor, begin, LESSONS, mirrored, nextWords, partOf, ROUNDS, roundWords, stepsOf, teaches } from './position.js';
 import { asked, noCard } from './in3d.js';
 import { moveFor } from './technique.js';
 import { stillPic } from './stills.js';
@@ -15,7 +15,7 @@ import { holdWakeLock, releaseWakeLock } from '../wake.js';
 const $ = (id) => document.getElementById(id);
 /** A word is taken as it comes in, and comes in once more as a finished line, this much later at most: that is not a second ask. */
 const TWICE_MS = 4000;
-const HEARD = { next: 'Heard “next”', again: 'Heard “again”', back: 'Heard “back”' };
+const HEARD = { next: 'Heard “next”', again: 'Heard “again”', back: 'Heard “back”', rep: 'Heard “the rep”', in: 'Heard “start over”' };
 const EARS = { listening: 'Say “next”, “again” or “back”', blocked: 'Microphone blocked: use the buttons', 'no-mic': 'No microphone: use the buttons', offline: 'I can’t hear you offline: use the buttons', unsupported: 'This browser can’t listen: use the buttons', off: 'Microphone off' };
 
 let at = null; // where they are, or null: closed
@@ -32,6 +32,7 @@ function draw() {
   $('position-say').textContent = s.say;
   $('position-more').textContent = s.more;
   $('position-next').textContent = nextWords(at);
+  $('position-part').textContent = partOf(at) === 'in' ? 'Just the rep' : 'Getting in';
   $('position-steps').replaceChildren(...steps.map((x, i) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: x.name, className: 'st-ghost' });
     if (i === at.step) b.setAttribute('aria-current', 'step');
@@ -162,6 +163,7 @@ export function wirePosition() {
   $('position-close').addEventListener('click', close);
   $('position-next').addEventListener('click', () => act('next'));
   $('position-again').addEventListener('click', () => act('again'));
+  $('position-part').addEventListener('click', () => at && act(partOf(at) === 'in' ? 'rep' : 'in'));
   $('position-mic').addEventListener('click', () => listen(!ear));
   document.addEventListener?.('keydown', (e) => {
     if (!at || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -38,15 +38,17 @@ test('Q: my hands are on the floor. Can I go through all of it by voice, and doe
   assert.equal(JSON.stringify([...storage]), before, 'nothing written down');
 });
 
-test('Q: and by tap? Next, Again, a step by its name, and Close; the other foot, then the dumbbells', async () => {
+test('Q: and by tap? Next, Again, a step by its name, and Close; the dumbbells, then the other foot', async () => {
   phone(); await open(mock, '#position-split-squat');
   assert.deepEqual([seen(), ears.size, $('position-mic').dataset.state], [['position'], 0, 'off'], 'from an address it asks for no microphone by itself');
   assert.deepEqual($('position-steps').children.map((b) => b.textContent), ['Kneel', 'Stand', 'Freeze', 'Knee down', 'Step out']);
-  $('position-steps').children[4].click(); assert.deepEqual([said(), $('position-next').textContent], ['Stand, feet together', 'Next: right foot in front']);
-  $('position-next').click(); assert.match($('position-more').textContent, /^Right foot flat in front, left knee/);
-  $('position-again').click(); assert.equal(said(), 'Kneel, hands empty');
-  $('position-steps').children[4].click(); $('position-next').click(); assert.equal($('position-round').textContent, 'Left foot in front, with dumbbells');
+  $('position-steps').children[4].click(); assert.deepEqual([said(), $('position-next').textContent], ['Stand, feet together', 'Next: with dumbbells']);
+  $('position-next').click(); assert.equal($('position-round').textContent, 'Left foot in front, with dumbbells');
   assert.deepEqual($('position-steps').children.map((b) => b.textContent), ['Kneel', 'Take', 'Stand', 'Freeze', 'Knee down', 'Step out']);
+  $('position-part').click(); assert.deepEqual([said(), $('position-part').textContent], ['Down, and freeze', 'Getting in']);
+  $('position-part').click(); assert.deepEqual([said(), $('position-part').textContent], ['Kneel, hands empty', 'Just the rep']);
+  $('position-part').click(); $('position-steps').children[5].click(); $('position-next').click(); assert.match($('position-more').textContent, /^Right foot flat in front, left knee/);
+  $('position-again').click(); assert.equal(said(), 'Kneel, hands empty');
   $('position-mic').click(); pass(10); assert.equal(ears.size, 1); $('position-mic').click(); assert.equal(ears.size, 0);
   await refresh(mock); assert.deepEqual(seen(), ['position'], 'a refresh keeps the place');
   $('position-close').click(); await later(mock); assert.deepEqual([location.hash, seen()], ['', ['pick']]);
