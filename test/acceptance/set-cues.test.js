@@ -89,11 +89,17 @@ test('Q: "Does the picture show what the words say?" The knee is over the toes o
   assert.ok(drawn > 10, 'long enough to be seen');
 });
 
-test('Q: "Am I doing it wrong?" The cue is in no red or pink, and not in the green of what is finished', () => {
-  const css = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8'), all = [...css.matchAll(/--cue: #(..)(..)(..)/g)].map((m) => m.slice(1).map((h) => parseInt(h, 16)));
-  const chalk = all.filter((c) => c.every((v) => v === 255)), blue = all.filter((c) => !chalk.includes(c)); // the lifting pages draw it in chalk, like everything that is still to do (docs/palette.md)
-  assert.equal(blue.length, 2, 'by night and by day'); assert.ok(chalk.length <= 1);
-  for (const [r, g, b] of blue) assert.ok(b > g && g > r && b - r > 90, `${r} ${g} ${b}`);
+test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far from the color that warns and from the paint of what is finished, and lit it stands well out from how it waits', async () => {
+  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), room = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8').split(':root[data-room="garage"]')[1].split('}')[0], of = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(room)[1];
+  for (const other of ['bad', 'warn', 'done', 'go']) assert.ok(deltaE(of('cue'), of(other)) >= 25, `--cue and --${other}`);
+  assert.ok(contrast(of('cue'), of('muted')) >= 3, 'the words light by getting brighter, and that has to show in gray too'); // the count has the same white: it is told from it by its place and four times the size
+  assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in its chalk');
+});
+
+test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const own = lifting && [^;]*shownOn3d\(v\.step\.ex\) \? setCueOf\(v\.step\) : null/);
+  assert.match(main, /if \(cueSet\.run !== run \|\| cueSet\.key !== key\) cueSet = \{ run, key, on: in3d\(ex\) \}/, 'asked once a set: he may come in the middle of one');
 });
 
 test('Q: "What will this set be about?" The rest right before it has shown it: the first cue is a step of the walk before the lift, and between two sets the lifter does the coming set\'s own, alone', () => {

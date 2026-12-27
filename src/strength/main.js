@@ -1159,6 +1159,9 @@ function partGo(which) {
   return true;
 }
 let cueLight = null, cueLevel = 3;
+/** Does this set have him in 3D? As it was when the set began, like the figure itself: a cue is shown on him, and the flat figure can't show it, so there the line stays the one the rest taught. */
+let cueSet = { run: null, key: '', on: false };
+function shownOn3d(ex) { const key = `${run.session.i}`; if (cueSet.run !== run || cueSet.key !== key) cueSet = { run, key, on: in3d(ex) }; return cueSet.on; }
 /** A set's one cue lights up at its moment of the rep, after the figure is drawn (set-cues.js). Anything else the screen has to say has it to itself. */
 function drawCueNow(step, c) {
   const live = $('live').dataset, busy = live.cued !== 'true' || $('set-say').textContent || live.options === 'true';
@@ -1288,7 +1291,7 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  const own = lifting && stepsNow(v.step.ex, teach(v.step.ex)).length ? setCueOf(v.step) : null; // a cue of its own for each set, lit at its moment (drawCueNow)
+  const own = lifting && stepsNow(v.step.ex, teach(v.step.ex)).length && shownOn3d(v.step.ex) ? setCueOf(v.step) : null; // a cue of its own for each set, lit at its moment (drawCueNow)
   if (own) cueLevel = teach(v.step.ex).level;
   $('live').dataset.cued = String(Boolean(own) && framed());
   if (!own) cueLight?.clear();
