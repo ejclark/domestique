@@ -1,0 +1,32 @@
+[
+ {
+  "name": "place",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "place",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "gear",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "gear",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "all",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all",
+  "view": "set",
+  "ms": null
+ }
+]

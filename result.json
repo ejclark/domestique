@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/live-look.mjs",
+  "{out}",
+  "--only",
+  "place,gear,all"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 47
+}
