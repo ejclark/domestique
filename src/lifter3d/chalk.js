@@ -1,9 +1,9 @@
 /**
  * Chalk in the room beside him: a line with a place of its own, so it stays there as the camera goes round, and he, his arm and the weight stand in front of it. Rough and
- * pale, as on a dark wall. It never lies on skin: what is drawn (drawn.js) keeps it behind or beside him, and a body in front of it hides it.
+ * pale, as on a dark wall. It is never paint on skin: what is drawn (drawn.js) keeps it behind him, or over the whole picture as on a screen's glass (over); otherwise a body in front of it hides it.
  *
- *   const chalk = makeChalk(scene); chalk.draw([{ pts, wide, ink, tone }], from)
- *     pts: points in the room, metres; wide(u), ink(u): how broad, metres, and how strong, 0..1, at u of the way along; tone: 0xrrggbb; from: where the camera stands
+ *   const chalk = makeChalk(scene); chalk.draw([{ pts, wide, ink, tone, over }], from)
+ *     pts: points in the room, metres; wide(u), ink(u): how broad, metres, and how strong, 0..1, at u of the way along; tone: 0xrrggbb; over: nothing hides it; from: where the camera stands
  */
 import * as T from './vendor/three.js';
 import { add, sub, mul, cross, unit, len } from './maths.js';
@@ -46,7 +46,7 @@ export function makeChalk(scene) {
   };
   return {
     draw(list, from) {
-      list.forEach((s, i) => { const m = pool[i] ?? stroke(); m.visible = s.pts.length > 1; if (!m.visible) return; m.material.color.set(s.tone); lay(m, s, from); });
+      list.forEach((s, i) => { const m = pool[i] ?? stroke(); m.visible = s.pts.length > 1; if (!m.visible) return; m.material.color.set(s.tone); m.material.depthTest = !s.over; lay(m, s, from); });
       for (let i = list.length; i < pool.length; i++) pool[i].visible = false;
     },
   };
