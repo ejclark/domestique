@@ -1,5 +1,11 @@
 [
   {
+    "sha": "eb447a0",
+    "at": "2026-12-27T10:06:50.883Z",
+    "run": "52092355727",
+    "note": "Take the drafts' own wording for two mended ride checks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5659e2e",
     "at": "2026-12-27T09:52:29.892Z",
     "run": "52090742738",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T18:22:55.691Z",
     "run": "51828265070",
     "note": "Ship no lifting or ride screen a critic hasn't read; Say a paused ride plainly, and let the coach say less. Look at screens: demo-end, demo-end (night), workout, workout (night), group, group (night); voice: 509 spoken lines differ in 16 rides (voice-diff.md)."
-  },
-  {
-    "sha": "a11fb6e",
-    "at": "2026-12-25T17:55:43.748Z",
-    "run": "51825055468",
-    "note": "Save the ride on a phone with no room, or say it isn't; Never let an old page, Undo or the next ride cost a kept ride. Nothing to rate: no screen or spoken line differs."
   }
 ]
