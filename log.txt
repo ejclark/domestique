@@ -1,0 +1,5 @@
+pass  a workout read back on two devices [pixel6]  18195 ms
+pass  a workout read back on two devices [mac]  18649 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":20511,"results":[{"name":"a workout read back on two devices [pixel6]","device":"pixel6","ok":true,"ms":18195,"detail":{"online":917}},{"name":"a workout read back on two devices [mac]","device":"mac","ok":true,"ms":18649,"detail":{"online":917}}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
