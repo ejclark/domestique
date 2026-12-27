@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/change.mjs",
+  "--shoot",
+  "ea887377a9bd87c550218513182964b0cc187ae0",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 915
+}
