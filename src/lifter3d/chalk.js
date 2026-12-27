@@ -7,21 +7,12 @@
  */
 import * as T from './vendor/three.js';
 import { add, sub, mul, cross, unit, len } from './maths.js';
+import { dust, ROUGH } from '../hand.js';
+
+export { dust, ROUGH };
 
 /** How long the picture of a stroke is before it comes again, metres. */
 const LONG = 0.62, MOST = 160;
-/** How broken its edges are: 1 as he liked it (Eric, Dec 27), 0 a clean band. All chalk, everywhere. */
-export const ROUGH = 1;
-/** The same roll of the dice each time: chalk that shimmered from picture to picture would look like a fault. */
-const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-/** Soft noise, whole after `turn` along x. */
-function soft(x, y, turn) { const [i, k] = [Math.floor(x), Math.floor(y)], [u, v] = [x - i, y - k].map((t) => t * t * (3 - 2 * t)), at = (a, b) => hash(((a % turn) + turn) % turn, b); return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v; }
-/** How much chalk is at a dot of a stroke's picture, 0..1: thick in the middle, broken at the edges, with the wall's grain showing through. */
-export function dust(x, y, w = 512, h = 64) {
-  const v = Math.abs((y + 0.5) / h - 0.5) * 2, row = y > h / 2 ? 3 : 90, edge = 0.84 + ROUGH * (0.16 * (soft(x / 21, row, Math.ceil(w / 21)) - 0.5) * 2 + 0.12 * (soft(x / 4, row + 9, w / 4) - 0.5) * 2), body = Math.max(0, Math.min(1, (edge - v) / 0.16));
-  const wall = 0.6 * soft(x / 4.2, y / 3.1, Math.ceil(w / 4.2)) + 0.4 * hash(x, y), streak = soft(x / 60, y / 5, Math.ceil(w / 60)), left = wall * 0.75 + streak * 0.4;
-  return body * Math.max(0, Math.min(1, (left - 0.16 - 0.26 * v * v) / 0.24));
-}
 function picture(w = 512, h = 64) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h);
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const o = (y * w + i) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = 255; d.data[o + 3] = 255 * dust(i, y, w, h); }

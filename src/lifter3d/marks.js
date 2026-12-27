@@ -1,6 +1,6 @@
 /** The light drawn over the picture while the camera waits at a spot: thin lines on the thing that is named, and its name beside it. Plain canvas, so it stays sharp at any size. */
-export const LIGHT = '#5fd4ff'; // the plan's color: what to do, never how well it went
-export const TONE = { good: '#35e06a', bad: '#ff4a42', plan: LIGHT };
+export const LIGHT = '#ffffff'; // chalk, --cue in the garage (theme.css): what to do, never how well it went
+export const TONE = { good: '#6bcb5e', bad: '#ff5a76', plan: LIGHT };
 
 /**
  * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.js. show: 0..1, the lines grow and the words come up.

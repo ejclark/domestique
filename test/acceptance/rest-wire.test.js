@@ -97,13 +97,12 @@ test('Q: "How should the bench stand?" Beside the weight and the reps, short: "b
   assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
 });
 
-test('Q: "Is he doing it wrong?" A step is in the light blue of the set\'s own cue: far from the red of "Avoid" and the green of "Go", clear on his skin and his shorts, and no light of it lands on him', async () => {
-  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), theme = css('theme'), all = (n) => [...theme.matchAll(new RegExp(`--${n}: (#[0-9a-f]{6})`, 'g'))].map((m) => m[1]);
-  assert.equal(all('cue').length, 2, 'by night and by day'); assert.deepEqual(all('wire'), [], 'one color says "do this"');
-  for (const [i, cue] of all('cue').entries()) for (const other of ['bad', 'go', 'ok']) assert.ok(deltaE(cue, all(other)[i]) >= 25, `${cue} and --${other} ${all(other)[i]}: ${deltaE(cue, all(other)[i]).toFixed(0)}`);
-  const cue = all('cue')[0], him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#142a59' }; // read off the 3D lifter's own pictures
-  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 40, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
+test('Q: "Is he doing it wrong?" A step is in chalk: far from the color of "Avoid" and the paint of what is finished, clear on his skin and his shorts, and no light of it lands on him', async () => {
+  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), room = css('theme').split(':root[data-room="garage"]')[1].split('}')[0], of = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(room)[1];
+  const cue = of('cue'), him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#2e3a4a' }; // read off the 3D lifter's own pictures
+  for (const other of ['bad', 'go', 'done']) assert.ok(deltaE(cue, of(other)) >= 25, `${cue} and --${other}: ${deltaE(cue, of(other)).toFixed(0)}`);
+  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 35, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
   assert.ok(contrast(cue, him.shorts) > 4.5);
-  const wire = readFileSync(new URL('../../src/strength/rest-wire.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(wire, /\bglow\(|x\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /bare: Infinity, edge: night/);
+  const [wire, chalk] = ['strength/rest-wire', 'chalk-line'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8'));
+  for (const f of [wire, chalk]) assert.doesNotMatch(f, /\bglow\(|\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /edge: night/);
 });

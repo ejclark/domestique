@@ -4,7 +4,7 @@
 .st-peek-fig { display: block; flex: none; width: 132px; height: 148px; border-radius: 12px; border: 1px solid var(--rule); }
 .st-lift .st-peek:focus-visible { outline: none; }
 .st-lift .st-peek:focus-visible .st-peek-fig { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
-.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue, #9be9f6); max-width: 9em; }
+.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue); max-width: 9em; }
 /* upright: over the corner of his picture, where nothing of him is */
 @media (orientation: portrait) {
   .st-lift .st-peek { position: absolute; z-index: 3; right: 12px; top: 96px; flex-direction: column; align-items: flex-end; gap: 6px; }

@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151, 211]
+- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151, 211, 213]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -894,3 +894,7 @@ to him, a fresh viewer gets both for five seconds and says what is different. If
 ## 212. The day after a lift, the page asked if he was back after a break (Dec 27, a rehearsal of the Monday found it)
 One rule, "half its sets", answered two questions: is the day done, and has he lifted lately. A workout put down after two lifts was right for the first and wrong for the second, so the next
 morning opened on an easy day with the same lifts. Rule: a rule that answers a second question gets its own test for that question; and rehearse the day after, not only the day.
+
+## 213. A line that touched one thing too many read as a menu row (Dec 27, a fresh viewer)
+The line to the elbow in light also ran up to the clock, because the older line did. A fresh viewer took the box it made for a chosen row and the lamp at its end for a button; the one in air had no end anybody could find. Rule: a pointer joins two things
+and nothing else, and its end is a ring round the spot. And after a repair, ask again before saying what viewers think: the second two put another version first for speed.
