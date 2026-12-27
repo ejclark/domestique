@@ -1,0 +1,13 @@
+pass  lifting from the laptop  24079 ms
+pass  new looks in a real lift, and the old ones back  19109 ms
+pass  lifts from the laptop, on the phone  48511 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves  228183 ms
+pass  one skin on the lifter, working or not, from every side  226042 ms
+pass  a page that loads again in the middle of a lift goes on by itself  8773 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  40553 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  152136 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  153708 ms
+pass  a whole lift, closed midway  150754 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":237102,"results":[{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":24079,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-27T04-21-09 1798345269944.json"}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":19109,"detail":{"file":"lift 2026-12-27T04-21-23 1798345283755.json"}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":48511,"detail":{"lifts":2}},{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":true,"ms":228183,"detail":{"flips":47}},{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":true,"ms":226042,"detail":{"bodyweight-squat":"45,12,13","db-bench":"52,12,10","row":"50,12,13","incline-press":"51,12,11","curl":"48,12,10","push-up":"59,13,13"}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":8773,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":40553,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":152136,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":153708,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":150754,"detail":{"sets":22,"minutes":40,"missed":[]}}]}
+(node:2473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
