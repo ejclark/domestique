@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 124
+}
