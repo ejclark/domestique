@@ -1,0 +1,8 @@
+today laptop 1094.1999999999825
+today phone 591.7999999999884
+all laptop 1398.2000000000116
+all phone 599.5
+all-no-scan laptop 1244.1000000000058
+all-no-scan phone 531.1000000000058
+(node:3144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

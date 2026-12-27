@@ -1,0 +1,32 @@
+[
+ {
+  "name": "today",
+  "view": "laptop",
+  "ms": 1094
+ },
+ {
+  "name": "today",
+  "view": "phone",
+  "ms": 592
+ },
+ {
+  "name": "all",
+  "view": "laptop",
+  "ms": 1398
+ },
+ {
+  "name": "all",
+  "view": "phone",
+  "ms": 600
+ },
+ {
+  "name": "all-no-scan",
+  "view": "laptop",
+  "ms": 1244
+ },
+ {
+  "name": "all-no-scan",
+  "view": "phone",
+  "ms": 531
+ }
+]
