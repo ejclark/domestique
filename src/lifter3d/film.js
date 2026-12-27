@@ -53,7 +53,7 @@ export function fleshy(m, { flesh = 0, scan = null } = {}) {
   m.onBeforeCompile = (sh, r) => {
     before?.call(m, sh, r); if (scan) sh.uniforms.scan = { value: scan };
     // his own shade was tinted for the plain light; under a warm lamp and the film curve it read as sunburn, so here a crease is darker and hardly redder
-    sh.fragmentShader = sh.fragmentShader.replace('vec3(0.56, 0.42, 0.39)', 'vec3(0.47, 0.43, 0.41)').replace('vec3(0.115, 0.066, 0.058)', 'vec3(0.052, 0.044, 0.040)')
+    sh.fragmentShader = sh.fragmentShader.replace('vec3(0.56, 0.42, 0.39)', 'vec3(0.47, 0.43, 0.41)').replace('vec3(1.0 + 0.22 * vTone)', 'vec3(1.0 + 0.09 * vTone)').replace('vec3(0.115, 0.066, 0.058)', 'vec3(0.052, 0.044, 0.040)')
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${SOFT}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 vec3 calm = vec3(0.0, 0.0, 1.0); float bareSkin = 1.0;
@@ -93,12 +93,12 @@ void RE_Direct_Flesh(const in IncidentLight lamp, const in vec3 P, const in vec3
 export function blurredRoom({ power = 1 } = {}) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'), roll = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(23);
   const fill = (color, ...box) => { x.fillStyle = color; x.fillRect(...box); }, glow = (cx, cy, r, color) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  fill('#1b222d', 0, 0, 2048, 512); glow(1024, 250, 700, 'rgba(96,74,56,0.35)'); x.filter = 'blur(9px)';
+  fill('#25272b', 0, 0, 2048, 512); glow(1024, 250, 700, 'rgba(120,100,82,0.4)'); x.filter = 'blur(9px)';
   for (const at of [130, 1150]) { // two walls of shelves
-    glow(at + 250, 170, 420, 'rgba(176,122,74,0.5)');
-    for (let row = 0; row < 3; row += 1) { const y = 120 + row * 95; fill('#6b4a2f', at, y + 70, 520, 12); for (let k = at + 8; k < at + 500;) { const w = 26 + roll() * 56, h = 28 + roll() * 38; fill(['#5a3b32', '#35455a', '#6b5238', '#43464c', '#4d382c', '#3a4a4e'][Math.floor(roll() * 6)], k, y + 70 - h, w, h); k += w + 6 + roll() * 18; } }
+    glow(at + 250, 170, 420, 'rgba(178,140,104,0.42)');
+    for (let row = 0; row < 3; row += 1) { const y = 120 + row * 95; fill('#6a5644', at, y + 70, 520, 12); for (let k = at + 8; k < at + 500;) { const w = 26 + roll() * 56, h = 28 + roll() * 38; fill(['#5c4a40', '#484b50', '#66584a', '#4a4844', '#54463c', '#3f4245'][Math.floor(roll() * 6)], k, y + 70 - h, w, h); k += w + 6 + roll() * 18; } }
   }
-  fill('#2a3442', 760, 90, 300, 330); for (let k = 0; k < 5; k += 1) fill('#171e29', 760, 90 + k * 66, 300, 7); fill('#7f93ad', 790, 104, 240, 34); // the door, shut, the night in its windows
+  fill('#30343a', 760, 90, 300, 330); for (let k = 0; k < 5; k += 1) fill('#1d2024', 760, 90 + k * 66, 300, 7); fill('#7f93ad', 790, 104, 240, 34); // the door, shut, the night in its windows
   glow(1850, 110, 230, 'rgba(255,190,120,0.35)'); glow(700, 90, 180, 'rgba(255,190,120,0.22)');
   x.filter = 'none'; const low = x.createLinearGradient(0, 330, 0, 512); low.addColorStop(0, 'rgba(5,7,12,0)'); low.addColorStop(1, 'rgba(5,7,12,1)'); x.fillStyle = low; x.fillRect(0, 330, 2048, 182);
   const high = x.createLinearGradient(0, 0, 0, 110); high.addColorStop(0, 'rgba(4,7,13,1)'); high.addColorStop(1, 'rgba(4,7,13,0)'); x.fillStyle = high; x.fillRect(0, 0, 2048, 110);
