@@ -152,7 +152,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   Where the camera has a lesson of its own its two steps are on the list, and the third is the one that matters most of those it leaves out. Elsewhere one is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
   its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
 - **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
-- **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
+- **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in one green of its own (`.st-works`): a chart beside the lifter, so his own rule of one even tone holds. Not on a phone: no room there.
 
 ### Kept to the clock
 - **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a

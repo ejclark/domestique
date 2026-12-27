@@ -30,11 +30,10 @@ test('every arm lift starts at the bottom: Start is the low pose, Top the high o
   }
 });
 
-test('arm moves light the working muscle on the rep cards, never on the set-up, a finish or the Don\'t', () => {
+test('lime on an arm move is the height to reach, on the rep cards only, never on the set-up, a finish or the Don\'t', () => {
   assert.ok(drawn.length >= 3);
   for (const id of drawn) {
     const m = MOVES[id];
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}`);
     for (const c of [...setupCards(m), 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}`);
   }
 });

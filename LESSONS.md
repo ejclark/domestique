@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, when), found, still; know a line's job; live instruction first, one view; Pause, undo stay; daily use [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207]
+- Marks answer in words (what, when), found, still; know a line's job; live instruction first; Pause, undo stay; daily use [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 209]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -879,3 +879,7 @@ A tap by mistake had its own small undo in one state and none in the others. Rul
 
 ## 208. Two saves under one id would have lost half a workout (Dec 27, before it was built)
 A plan joined a workout's second go into the first one's saved row. The copy online keeps the newest of an id and never merges, so a second device whose copy was late wiped a whole go; a fresh critic ran it and showed it. Rule: what two devices can both write gets a row each and a pointer to its first; joining is done by whoever reads. Later the same day a second reader found eight more: each reader of the old shape (list, rows, older version, page closed halfway) needed the pointer, and four of them lost it. Grep every reader before the first push, not after.
+
+## 209. The green patches came off the 3D lifter and stayed on the flat one (Dec 27, seen in our own hand-over picture)
+"No color on a working muscle" was applied to the 3D body and its check draws that body only. The flat figure, which stands in while 3D loads, kept its green; tests even
+demanded it, and the picture handed over showed it. Rule: a rule about the lifter goes to every way he is drawn (3D, flat, from the feet), and a test that demands the old look is part of the old look.
