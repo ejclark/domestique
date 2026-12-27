@@ -10,7 +10,7 @@ import { MAC_LAPTOP, PIXEL_6 } from '../e2e/devices.mjs';
 import { serveHome } from './stand-in.mjs';
 
 const { out, root } = parseArgs({ options: { out: { type: 'string', default: 'stand-shots' }, root: { type: 'string' } } }).values;
-const ME = 'alex@example.com';
+const ME = 'rider@example.com'; // one of the two the made-up home lets in
 mkdirSync(out, { recursive: true });
 const site = await serve(root);
 const home = await serveHome(new URL(site.url).origin);
