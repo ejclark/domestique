@@ -17,7 +17,9 @@ import { reportText } from '../../src/strength/buddy-log.js';
 import { nextForWorkout, liftUpdates } from '../../src/strength/progression.js';
 import { summarize, sessionLifts } from '../../src/strength/summary.js';
 import { K, mayTravel, memoryRows, records } from '../../src/saved.js';
-import { sync, unpack } from '../../src/home/sync.js';
+import { asker, forTheRoad, sync, unpack } from '../../src/home/sync.js';
+import { home } from '../../tools/home/stand-in.mjs';
+import { takeCard } from '../../src/home/signin.js';
 
 /** What was said, and every word the app has for it. The lifts' own cues say "elbows" and "arms", so those alone are no leak. */
 const TOLD = /left elbow|hurt|\bpain|sore|running, so|looked at|to move your|out today/i;
@@ -99,4 +101,49 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   storage.removeItem(K.homeMark);
   await rows.put({ ...(await rows.get(777)), name: 'Upper 1, arms hurt' }, { changed: 2_000_000 });
   assert.match(await send(), /hurt/);
+});
+
+/** What an independent reader found on Dec 26: no word of it went online, but marks that only pain or feeling unwell leaves did. */
+test('nor by a mark that only a sore part leaves: a set cut short, a lift held light, a question asked on a ride, the coach’s answer', async () => {
+  for (const said of ['ow my shoulder hurts', 'I feel dizzy']) {
+    const workout = resolveDay('u4a', { kit });
+    const g = gym({ workout, superset: true, warmup: false });
+    await g.say('ready');
+    for (let n = 0; n < 20 && g.session.phase !== 'set'; n++) await g.wait(10);
+    await g.say(said);
+    assert.ok(g.session.log.some((r) => r.cut === 'pain' || r.cut === 'unwell'), `${said}: the device knows`);
+    const row = { id: 1, at: 1, ...liftDetail(workout, {}, g.session) };
+    assert.doesNotMatch(JSON.stringify(forTheRoad('lift', row)), /cut|pain|unwell/, said);
+  }
+  const { workout, session } = (await told()).g;
+  const row = { id: 1, at: 1, ...liftDetail(workout, {}, session) };
+  assert.ok(row.items.some((it) => it.asIs), 'the device keeps the mark');
+  assert.doesNotMatch(JSON.stringify(forTheRoad('lift', row)), /asIs/);
+  assert.deepEqual(forTheRoad('lift', { id: 1, items: [{ ex: 'curl', light: true }], log: [{ ex: 'curl', cut: 'stuck' }] }), { id: 1, items: [{ ex: 'curl', light: true }], log: [{ ex: 'curl', cut: 'stuck' }] }, 'a light day and a set that got stuck are no secret');
+  const ride = forTheRoad('ride', { id: 1, events: [{ t: 1, type: 'talk-asked', intent: 'unwell' }, { t: 2, type: 'speech-start', text: 'Chest pain is a reason to stop.' }, { t: 3, type: 'coach-cue', text: 'Ease to 165 watts' }] });
+  assert.deepEqual(ride.events, [{ t: 2, type: 'speech-start' }, { t: 3, type: 'coach-cue', text: 'Ease to 165 watts' }]);
+});
+
+test('a copy an older page sent with such a mark is replaced online, once; the device keeps its own', async () => {
+  const h = home();
+  const storage = memoryStorage();
+  assert.equal(await takeCard(h.card('rider@example.com'), { home: 'http://home.test', storage, get: h.fetch }), '');
+  const me = JSON.parse(storage.getItem(K.homeSignIn));
+  const rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
+  const round = () => sync({ ask: asker('http://home.test', me.token, h.fetch), storage, person: me.person, rows, busy: () => false });
+  await rows.lift.put({ id: 777, at: 777, name: 'Pretend day', items: [{ ex: 'curl' }], log: [{ ex: 'curl' }] });
+  await round();
+  const { packed } = { packed: async (o) => new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()) };
+  const old = { id: 777, at: 777, name: 'Pretend day', items: [{ ex: 'curl', light: true, asIs: true }], log: [{ ex: 'curl', cut: 'pain' }] };
+  h.db.prepare('UPDATE rows SET body = ? WHERE id = ?').run(await packed(old), '777');
+  await rows.lift.put({ ...(await rows.lift.get(777)), ...old }, { changed: (await rows.lift.get(777)).changed });
+  const mark = JSON.parse(storage.getItem(K.homeMark));
+  delete mark.hushed; // as an older page left it
+  storage.setItem(K.homeMark, JSON.stringify(mark));
+  const online = async () => JSON.stringify(await unpack(new Uint8Array(h.db.prepare("SELECT body FROM rows WHERE id = '777'").get().body)));
+  assert.match(await online(), /pain/);
+  assert.equal((await round()).did, 'all');
+  assert.doesNotMatch(await online(), /pain|asIs/);
+  assert.deepEqual([(await rows.lift.get(777)).log[0].cut, (await rows.lift.get(777)).items[0].asIs], ['pain', true]);
+  assert.equal((await round()).sent, 0, 'once');
 });

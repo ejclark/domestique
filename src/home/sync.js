@@ -3,7 +3,7 @@
  * sends what the home doesn't have yet, then fetches what the other devices added. Whatever goes wrong, the device keeps what
  * it had and the next time tries again. It never runs beside a ride or a lift.
  */
-import { K, changedAt } from '../saved.js';
+import { K, changedAt, changeTime } from '../saved.js';
 
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {
@@ -12,7 +12,24 @@ export const TRAVELS = {
 };
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];
-export const forTheRoad = (kind, row) => Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f] !== undefined).map((f) => [f, row[f]]));
+/**
+ * What would tell that something hurt, or that they felt unwell, stays on the device, as the lifting page promises (hurt-ask.js): a set cut short for it, a lift
+ * held light because of it, the question itself on a ride. Of what the voice said, that it spoke and when, not the words: they can answer what was told.
+ */
+const HUSH = {
+  lift: (row) => ({
+    ...row,
+    ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (asIs || !light ? it : { ...it, light })) }),
+    ...(row.log && { log: row.log.map(({ cut, ...set }) => (cut === 'stuck' ? { ...set, cut } : set)) }),
+  }),
+  ride: (row) => ({
+    ...row,
+    ...(row.events && { events: row.events.filter((e) => e.type !== 'talk-asked' || e.intent !== 'unwell').map((e) => { const { text, ...rest } = e; return /^speech-/.test(e.type) ? rest : e; }) }),
+  }),
+};
+export const forTheRoad = (kind, row) => HUSH[kind](Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f] !== undefined).map((f) => [f, row[f]])));
+/** Did a page from before HUSH send more of this row than that? */
+const toldMore = (kind, row) => { const { items, log, events } = HUSH[kind](row); return JSON.stringify([items, log, events]) !== JSON.stringify([row.items, row.log, row.events]); };
 
 const withoutBefore = ({ before, ...row }) => row;
 
@@ -34,7 +51,7 @@ export function signedIn(storage) {
  * What the home was last seen to hold, for this person: { person, after, sent: { 'ride:1': changed }, had, at, only, unsure, refused }.
  * sent: put there or fetched from there, and still there when last looked; at: when that look was; only: how many workouts were on
  * this device alone then; unsure: when something was saved since; had: the newest version this device ever sent or took in, kept when the
- * home loses it, so what was thrown away here doesn't come back; after: for an older page, after a rollback; refused: rows the home turned down, { 'ride:1': { changed, at, status } };
+ * home loses it, so what was thrown away here doesn't come back; after: for an older page, after a rollback; refused: rows the home turned down, { 'ride:1': { changed, at, status } }; hushed: copies from before HUSH have been sent again;
  * failed: rows that didn't get through, { 'ride:1': 3 }: they go after the others next time, the last to fail at the end; spare: writeMark. Someone else's is not this one's.
  */
 export function markOf(storage, person) {
@@ -215,6 +232,17 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       const by = new Map([...list].map(([name]) => [name, full || !noted ? Math.random() : mark.failed?.[name] ?? 0]));
       return [...list].sort(([a], [b]) => by.get(a) - by.get(b));
     };
+    if (!mark.hushed) { // once: copies from before HUSH are sent again without it, each as a newer version, or the home would turn them down
+      for (const [name, { kind, id, discarded }] of [...here]) {
+        const row = !discarded && mark.sent[name] ? await rows[kind].get(id).catch(() => null) : null;
+        if (!row || row.discarded || holds.get(name)?.changed > changedAt(row) || !toldMore(kind, row)) continue; // a newer one there comes in below
+        if (busy()) return end('stopped');
+        const changed = changeTime(Math.max(changedAt(row), holds.get(name)?.changed ?? 0));
+        await rows[kind].put(row, { changed, came: true });
+        here.set(name, { kind, id, changed });
+      }
+      mark.hushed = 1;
+    }
     keep(); // so that it is known whether there is room for the note, and that what is gone online isn't called copied if the page closes
     let failed = 0;
     const went = new Map(); // what the home said yes to in this round, and which version
