@@ -1,0 +1,20 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--left",
+  "41",
+  "--rests",
+  "0,3,6,9",
+  "--day",
+  "l4a",
+  "--tap",
+  "0,3"
+ ],
+ "code": 0,
+ "seconds": 224
+}
