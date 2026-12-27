@@ -1039,7 +1039,7 @@ function draw() {
   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
   const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
   const chosen = loads.length && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
-  const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
+  const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
   drawKept($('set-was'), keeps ? v.asking ?? chosen : null, { first: b?.named ? 'coach' : '', hears: buddy.hears() && !asks && canFix(v), open: canFix(v), next: v.next?.ex });
   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
   $('live').dataset.fix = String(Boolean(ask) && opened);
