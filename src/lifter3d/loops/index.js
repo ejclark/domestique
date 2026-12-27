@@ -4,13 +4,13 @@ export const LOOPS = {
   "sec": 4,
   "says": "One-arm row, from the side, going round: the weight comes back and up, the elbow stops level with the back.",
   "words": [],
-  "shows": "a98efb5f4223"
+  "shows": "e6357293b59f"
  },
  "row-plain": {
   "sec": 4,
   "says": "One-arm row, going round.",
   "words": [],
-  "shows": "025938946e77"
+  "shows": "41cdc0fca7d6"
  },
  "split-squat": {
   "sec": 4,
@@ -24,7 +24,7 @@ export const LOOPS = {
     "to": 0.783
    }
   ],
-  "shows": "c93d8af8cc2f"
+  "shows": "3dd7697419b9"
  },
  "split-squat-front": {
   "sec": 4,
@@ -38,12 +38,12 @@ export const LOOPS = {
     "to": 0.833
    }
   ],
-  "shows": "08b584965a94"
+  "shows": "6a857494f21c"
  },
  "split-squat-plain": {
   "sec": 4,
   "says": "Split squat, going round.",
   "words": [],
-  "shows": "89135884a11c"
+  "shows": "84a39f8e3da0"
  }
 };

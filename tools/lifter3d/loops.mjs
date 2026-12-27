@@ -32,7 +32,7 @@ export function roundOf(lift) { const { tempo: { down, up }, starts } = moveFor(
 /** What a film shows, as a short name: another name, another film. */
 async function nameOf(keys) {
   const poses = await names([...new Set(keys.map((k) => FILMS[k].lift))]);
-  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift), f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS])).digest('hex').slice(0, 12)]; }));
+  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift), f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 export async function stale() { const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), now = await nameOf(Object.keys(FILMS)); return Object.keys(FILMS).filter((k) => LOOPS[k]?.shows !== now[k] || ['mp4', 'webp'].some((e) => !existsSync(join(DIR, `${k}.${e}`)))); }
 
@@ -67,7 +67,7 @@ async function join_(from) {
     // both ends of the film are kept near the picture itself (zones), or the grain of the dark room would blink once a round
     const f = FILMS[key], { sec } = roundOf(f.lift), n = sec * FPS, dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic(n / 4 + 1), pic(n / 4));
     console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'crop=iw-8:ih-8:4:0,scale=iw+8:ih+8:flags=lanczos:out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
     all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), shows: shows[key] };
   }

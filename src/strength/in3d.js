@@ -245,9 +245,7 @@ export function spotNow(name) {
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
   return { at: s.at.map(on), line: s.line.map((l) => l.map(on)) };
 }
-/** The lift he is doing in the picture that is up. */
-export const liftNow = () => live?.at()?.ex ?? null;
-/** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. */
+/** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. For tools/lifter3d/around-app.mjs --buttons. */
 export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); try { return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); } catch { return []; } } // a place for buttons is never worth his picture
 /** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
 export const goesRound = (ex) => Boolean(live?.opens(ex));
