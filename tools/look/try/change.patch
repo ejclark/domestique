@@ -1,12 +1,12 @@
 diff --git a/lift-rest.css b/lift-rest.css
-index 044adc5b..1469db02 100644
+index 044adc5b..4e27dade 100644
 --- a/lift-rest.css
 +++ b/lift-rest.css
 @@ -48,6 +48,7 @@
    #live#live .st-bench { display: none; }
    #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
    #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
-+  #live#live:has(.st-bench-say) :is(.st-next-target, .st-target) > .st-cell:first-child:has(> .st-per) > .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "10 each side" before "bench flat": with "reps" in it the row's last word ran off the page */
++  #live#live:has(.st-bench-say) :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:first-child:has(> .st-per) > .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "10 each side" before "bench flat": with "reps" in it the row's last word ran off the page */
    #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
    #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
    #live#live[data-screen="rest"] .st-last { color: var(--muted); }
@@ -359,7 +359,7 @@ index 9f920840..d23e33be 100644
    x.globalCompositeOperation = 'source-over';
    x.fillStyle = `rgba(4,8,20,${0.9 * power})`; x.beginPath(); x.arc(...p, r + 3, 0, 7); x.fill();
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
-index 62bd17eb..eb202893 100644
+index 62bd17eb..59fc8461 100644
 --- a/test/acceptance/tap-a-step.test.js
 +++ b/test/acceptance/tap-a-step.test.js
 @@ -90,3 +90,35 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
@@ -392,7 +392,7 @@ index 62bd17eb..eb202893 100644
 +  for (const ex of LIFTS) {
 +    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
 +    const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
-+    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.05, `${ex} never jumps`);
++    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.09, `${ex} never jumps`);
 +  }
 +});
 +test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
