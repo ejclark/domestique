@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/live-look.mjs",
+  "{out}",
+  "--only",
+  "curve,flesh,scan"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 48
+}

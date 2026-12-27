@@ -1,0 +1,32 @@
+[
+ {
+  "name": "curve",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "curve",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "flesh",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "flesh",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "scan",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "scan",
+  "view": "set",
+  "ms": null
+ }
+]
