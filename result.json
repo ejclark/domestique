@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/c.png",
+  "/tools/lifter3d/swing.html?lift=curl&words=0&even&quality=laptop",
+  "(async()=>{const P={\"o\": [\"diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * (1.0 + 2.60 * depth * mix(1.0, 2.0, worn)), lamp);\", \"diffuseColor.rgb *= mix(1.0, mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth)), lamp); // the rest of him steps back, his face too: a face as bright as his chest made both look lit by a ceiling lamp\"], \"n\": [\"diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * mix(1.0, mix(0.40, 1.12, smoothstep(0.15, 0.85, stands)), min(depth * 2.0, 1.0)), lamp);\", \"{ float y = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), busy = min(depth * 2.0, 1.0);\\nvec3 warm = max(mix(outgoingLight, mix(vec3(y), outgoingLight, 1.35) * vec3(1.00,0.95,0.72), busy * (1.0 - worn)), 0.0) * pow(clamp(mix(0.46, 0.65, worn) / max(y, 0.01), 0.45, 8.0), 0.90 * min(depth * 2.4, 1.0));\\noutgoingLight = mix(outgoingLight, warm * mix(rest, 1.0, smoothstep(0.0, 0.5, depth)), lamp * light); }\\n#include <opaque_fragment>\"]},IDS=[\"split-squat\", \"rfe-split-squat\", \"rfe-1half\", \"goblet-squat\", \"db-squat\", \"bodyweight-squat\", \"reverse-lunge\", \"leg-extension\", \"leg-curl\", \"calf-raise\", \"calf-raise-bw\", \"rdl\"],SMALL={triceps:8,'lateral-raise':5,'rear-delt-fly':5,kickback:5,'lean-lateral-raise':5},S=960,D=480,COLS=4;\nconst [{makeStage,fit},{camera,seatOf},{SPOTS,PLAIN},{liftFor},{loadBody},L]=await Promise.all(['stage','swing','spots','lift','body','lifter'].map(n=>import('/src/lifter3d/'+n+'.js')));\nL.LAMP.rest=0.5;SPOTS.row.main={round:32,up:24};const body=await loadBody(),k=[];\nfor(const id of IDS){const gl=document.createElement('canvas'),st=makeStage(gl,body,{width:S,height:S,quality:'laptop'}),bells=SMALL[id]?'fixed':'dial';st.set({bells,lb:SMALL[id]});\nconst m=st.lifter.material,old=m.onBeforeCompile;m.onBeforeCompile=(sh)=>{old(sh);let f=sh.fragmentShader;const rep=(a,b)=>{if(!f.includes(a))throw new Error('no '+a.slice(0,60));f=f.split(a).join(b)};rep(P.o[0],P.n[0]);rep(P.o[1],'');rep('#include <opaque_fragment>',P.n[1]);sh.fragmentShader=f};m.customProgramCacheKey=()=>'cards';m.needsUpdate=true;\nconst l=await liftFor(id,body,st,bells,{even:true}),main=(SPOTS[id]??PLAIN).main;st.scene.traverse(o=>{for(const t of o.userData.turning??[])t.visible=false});\nconst s=l.when.far;st.draw(l.solved(s),fit(camera({at:[0,0.8,0],tall:2,...main}),l.keep(),1,[0.04,0.04,0.05,0.05]),{load:l.load(s),breath:l.breath(s),held:l.held});\nconst q=document.createElement('canvas');q.width=q.height=S;q.getContext('2d').drawImage(gl,0,0,S,S);k.push(q);st.renderer.dispose();st.renderer.forceContextLoss?.()}\nconst c=document.querySelector('#c');c.width=S*COLS;c.height=S*Math.ceil(k.length/COLS);const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%COLS)*S,(i/COLS|0)*S));return true})()",
+  "0",
+  "0",
+  "24",
+  "960",
+  "960"
+ ],
+ "code": 0,
+ "seconds": 80
+}
