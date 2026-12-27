@@ -1,0 +1,28 @@
+{
+ "name": "lights-on",
+ "made": {
+  "pictures": 17,
+  "trouble": []
+ },
+ "got": [
+  "bench-getting-in.png",
+  "bench-last-seconds.png",
+  "bench-lifting.png",
+  "bench-reached.png",
+  "moment-go.png",
+  "moment-last-seconds.png",
+  "moment-lying-down.png",
+  "moment-nearly.png",
+  "moment-one-side.png",
+  "moment-options.png",
+  "moment-reached.png",
+  "moment-still-there.png",
+  "moment-switch.png",
+  "moment-warm-up.png",
+  "side-lifting.png",
+  "side-other.png",
+  "side-switch.png"
+ ]
+}
+(node:2425) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
