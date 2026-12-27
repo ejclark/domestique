@@ -1,0 +1,71 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0148",
+   "n": 2,
+   "t": 10.21,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0051",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0147",
+   "n": 2,
+   "t": 10.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0052",
+   "n": 5,
+   "t": 22.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0148",
+   "n": 6,
+   "t": 26.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0244",
+   "n": 7,
+   "t": 30.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0340",
+   "n": 8,
+   "t": 34.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
