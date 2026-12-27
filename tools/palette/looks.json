@@ -68,8 +68,8 @@
  "looks": {
   "lights-on-green": {
    "paint": "Green paint",
-   "finished": "#5fd255",
-   "warn": "#ff4d6d"
+   "finished": "#6bcb5e",
+   "warn": "#ff5a76"
   },
   "lights-on-red": {
    "paint": "Red paint",

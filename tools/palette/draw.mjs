@@ -42,7 +42,8 @@ body { background: ${l.bg}; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { color: ${l.text}; } .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: ${l.muted}; }
 }
 .st-lift #summary #sum-line, .st-lift #summary .st-end-line { color: ${l.text}; }
-.st-hard-row i { background: ${l.muted} !important; opacity: 0.55; }
+.st-hard-row i { background: ${l.muted} !important; opacity: 0.85; }
+.st-lift .st-end-bar > p { color: ${l.text}; }
 /* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged.
    A swipe in the free corner: level and at the foot it was read as a video's progress bar */
 .done-pic::before { display: none; }
@@ -72,7 +73,7 @@ export const key = (l) => `<!doctype html><meta charset="utf-8"><link rel="style
   .four { align-self: center; display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; } .four > div { display: grid; grid-template-rows: 150px auto; align-items: center; } .four b { font: 700 36px/1.2 Manrope; color: var(--strong); }
   .stroke { width: 300px; height: 34px; background: var(--ok); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
   .go { justify-self: start; padding: 26px 66px; border-radius: 24px; background: var(--go); color: var(--on-go); font: 700 46px/1 'Space Grotesk'; }
-  .lost { display: flex; align-items: center; gap: 18px; font: 700 40px/1 Manrope; color: var(--warn); }
+  .lost { display: flex; align-items: center; gap: 18px; font: 700 40px/1 Manrope; color: var(--strong); } /* the words stay chalk white: for some eyes the sign's color is dim */
   .ride { display: flex; align-items: end; gap: 60px; } .ride > b { font: 700 36px/1.4 Manrope; color: var(--strong); } .ride span { font: 700 76px/1 'Space Grotesk'; } .ride small { font: 600 30px Manrope; margin-left: 8px; }
   .zones { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; } .zones i { height: 52px; border-radius: 10px; } .zones i:nth-child(4) { box-shadow: 0 0 0 5px var(--bg), 0 0 0 11px var(--cue); }
 </style>
