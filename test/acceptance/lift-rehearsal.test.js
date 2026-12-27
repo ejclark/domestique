@@ -59,6 +59,20 @@ test('Q: "Anything hurting?" I think for twelve seconds and say no. Does it go o
   assert.match(g.all(), /ready/i, 'nothing else could be meant while that question stands alone on the screen');
 });
 
+test('Q: "Anything hurting?" and all I say is "ready". Does it take that?', async () => {
+  const asked = async (...lines) => {
+    const hurt = new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) });
+    const g = gym({ workout: S, room: true, key: null, hurt });
+    await g.wait(20);
+    for (const l of lines) { await g.say(l); await g.wait(6); }
+    return hurt.open;
+  };
+  assert.equal(await asked('ready'), false, 'nothing hurts, and I want to begin');
+  assert.equal(await asked("I'm ready"), false);
+  assert.equal(await asked('are you ready to go'), true, 'said to somebody else: it still asks');
+  assert.equal(await asked('is dinner ready'), true);
+});
+
 test('Q: I say pause. Does everything wait, and go on from there when I say so?', async () => {
   const g = await rested();
   const left = () => g.session.view(g.now()).restLeftSec;
