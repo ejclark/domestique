@@ -1,0 +1,20 @@
+hammer-curl
+incline-press
+lateral-raise
+cs-row
+band-pull-apart
+kickback
+split-squat
+db-bench
+row
+9 lifts drawn
+{
+ "walks": {
+  "pictures": 28,
+  "trouble": []
+ }
+}
+(node:2454) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

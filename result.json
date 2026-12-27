@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/palette/draw.mjs",
+  "--only",
+  "weeks-in,visits",
+  "--size",
+  "tv,phone",
+  "--ids",
+  "incline-press,hammer-curl,cs-row,lateral-raise,kickback,band-pull-apart,db-bench,split-squat,row",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 104
+}
