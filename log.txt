@@ -1,0 +1,27 @@
+pass  a whole lift, closed midway #1  219529 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #2  222673 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #3  209749 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #4  214421 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #5  206150 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #6  212396 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #7  204483 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #8  207704 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #9  209012 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #10  197912 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #11  210908 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #12  197929 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #13  185956 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #14  179409 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #15  187313 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #16  179715 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #17  199182 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #18  195415 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #19  191235 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #20  182952 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #21  181063 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #22  179580 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #23  170012 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #24  165730 ms  {"sets":22,"minutes":40,"missed":[]}
+0 of 24 went wrong
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
