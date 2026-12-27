@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/v.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&words=0&bells=fixed&lb=8&quality=laptop",
+  "(async()=>{const k=[];for(const r of [20,45,135,160,200,335]){from(0,r,24);const q=document.createElement('canvas');q.width=640;q.height=400;q.getContext('2d').drawImage(document.querySelector('#c'),0,0,640,400);k.push(q)}const o=document.querySelector('#c');o.width=1920;o.height=800;const x=o.getContext('2d');k.forEach((q,i)=>x.drawImage(q,i%3*640,(i/3|0)*400));return true})()",
+  "0",
+  "0",
+  "24",
+  "1280",
+  "800"
+ ],
+ "code": 0,
+ "seconds": 31
+}
