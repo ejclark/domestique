@@ -118,7 +118,7 @@ const KINDS = { trail, gap, drops };
 
 /** What there is to draw on each lift, in the words told at the top. */
 export const MARKS = {
-  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.045, 0.053, 0], half: 0.12 } } }] },
+  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.12, 0.026, 0], half: 0.11 } } }] },
   'split-squat': {
     side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ drops: { from: ['L.hip', 'R.hip'], say: 'feet under hips' } }],
