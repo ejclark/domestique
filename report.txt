@@ -1,0 +1,323 @@
+seed1: 34.7 min (lift 12.6, rest 15.2, questions 1.1, setUp 0.0, countIn 3.5, putDown 1.7, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, began 1
+seed2: 35.6 min (lift 11.7, rest 15.4, questions 0.5, setUp 0.3, countIn 4.7, putDown 2.1, end 0.8), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. lost 14, kept 14, twice 1
+seed3: 35.3 min (lift 12.6, rest 15.6, questions 0.9, setUp 0.8, countIn 3.5, putDown 1.3, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, deaf 1
+seed4: 34.6 min (lift 11.4, rest 15.1, questions 0.9, setUp 0.5, countIn 3.3, putDown 2.6, end 0.8), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. lost 14, kept 14
+seed5: 34.3 min (lift 12.3, rest 15.5, questions 1.2, setUp 0.1, countIn 3.5, putDown 1.2, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, deaf 1
+seed6: 11.8 min (lift 3.5, rest 4.5, questions 1.6, setUp 0.2, countIn 1.4, putDown 0.4, end 0.0), 6 sets, 6 kept, 0 walks to the laptop, ended at the summary. lost 6, kept 6
+seed7: 36.1 min (lift 12.6, rest 15.3, questions 0.9, setUp 0.0, countIn 3.6, putDown 3.0, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, began 1, deaf 1, twice 1, gap 3
+seed8: 34.1 min (lift 12.8, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.2, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, gap 1
+seed9: 40.4 min (lift 11.8, rest 16.2, questions 1.6, setUp 4.4, countIn 3.7, putDown 1.8, end 0.8), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, down 1, began 1, twice 1
+seed10: 14.1 min (lift 3.5, rest 6.6, questions 0.8, setUp 0.0, countIn 2.1, putDown 0.9, end 0.0), 7 sets, 7 kept, 0 walks to the laptop, ended at the summary. lost 7, kept 7, deaf 1, gap 1
+seed11: 35.3 min (lift 12.8, rest 15.2, questions 0.9, setUp 0.0, countIn 3.6, putDown 2.2, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, down 1
+seed12: 75 min (lift 3.2, rest 3.4, questions 1.4, setUp 63.7, countIn 0.8, putDown 0.6, end 0.0), 4 sets, 0 kept, 0 walks to the laptop, ended at after 75 minutes it was still going. lost 1, stuck 1
+
+LOST   seed1       1:05  Squat, set 1: 13 done, and nothing kept
+LOST   seed1       2:51  Squat, set 2: 13 done, and nothing kept
+LOST   seed1       4:37  Squat, set 3: 13 done, and nothing kept
+LOST   seed1       7:07  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   seed1       8:36  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   seed1       9:54  Bench press, set 1: 6 done, and nothing kept
+LOST   seed1      11:58  Bench press, set 2: 10 done, and nothing kept
+LOST   seed1      14:17  Bench press, set 3: 10 done, and nothing kept
+LOST   seed1      16:40  Row, set 1: 10 done, and nothing kept
+LOST   seed1      20:00  Row, set 2: 10 done, and nothing kept
+LOST   seed1      23:19  Incline press, set 1: 10 done, and nothing kept
+LOST   seed1      25:39  Incline press, set 2: 13 done, and nothing kept
+LOST   seed1      27:59  Incline press, set 3: 10 done, and nothing kept
+LOST   seed1      30:21  Curl, set 1: 13 done, and nothing kept
+LOST   seed1      32:53  Curl, set 2: 13 done, and nothing kept
+LOST   seed2       0:30  Squat, set 1: 13 done, and nothing kept
+LOST   seed2       2:26  Squat, set 2: 13 done, and nothing kept
+LOST   seed2       4:21  Squat, set 3: 13 done, and nothing kept
+LOST   seed2       7:15  Bench press, warm-up 1: 13 done, and nothing kept
+LOST   seed2       9:25  Bench press, set 1: 10 done, and nothing kept
+LOST   seed2      11:49  Bench press, set 2: 11 done, and nothing kept
+LOST   seed2      14:48  Bench press, set 3: 8 done, and nothing kept
+LOST   seed2      17:09  Row, set 1: 10 done, and nothing kept
+LOST   seed2      20:38  Row, set 2: 8 done, and nothing kept
+LOST   seed2      23:49  Incline press, set 1: 10 done, and nothing kept
+LOST   seed2      26:13  Incline press, set 2: 11 done, and nothing kept
+LOST   seed2      28:41  Incline press, set 3: 8 done, and nothing kept
+LOST   seed2      31:05  Curl, set 1: 11 done, and nothing kept
+LOST   seed2      33:36  Curl, set 2: 9 done, and nothing kept
+LOST   seed3       0:56  Squat, set 1: 13 done, and nothing kept
+LOST   seed3       2:41  Squat, set 2: 13 done, and nothing kept
+LOST   seed3       4:25  Squat, set 3: 15 done, and nothing kept
+LOST   seed3       6:55  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   seed3       8:23  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   seed3       9:40  Bench press, set 1: 10 done, and nothing kept
+LOST   seed3      11:58  Bench press, set 2: 10 done, and nothing kept
+LOST   seed3      14:16  Bench press, set 3: 8 done, and nothing kept
+LOST   seed3      17:09  Row, set 1: 10 done, and nothing kept
+LOST   seed3      20:27  Row, set 2: 10 done, and nothing kept
+LOST   seed3      24:14  Incline press, set 1: 10 done, and nothing kept
+LOST   seed3      26:32  Incline press, set 2: 12 done, and nothing kept
+LOST   seed3      28:51  Incline press, set 3: 10 done, and nothing kept
+LOST   seed3      31:12  Curl, set 1: 10 done, and nothing kept
+LOST   seed3      33:30  Curl, set 2: 13 done, and nothing kept
+LOST   seed4       0:56  Squat, set 1: 13 done, and nothing kept
+LOST   seed4       2:47  Squat, set 2: 13 done, and nothing kept
+LOST   seed4       4:37  Squat, set 3: 8 done, and nothing kept
+LOST   seed4       6:52  Bench press, warm-up 1: 10 done, and nothing kept
+LOST   seed4       8:49  Bench press, set 1: 8 done, and nothing kept
+LOST   seed4      11:07  Bench press, set 2: 8 done, and nothing kept
+LOST   seed4      13:22  Bench press, set 3: 5 done, and nothing kept
+LOST   seed4      16:09  Row, set 1: 10 done, and nothing kept
+LOST   seed4      19:33  Row, set 2: 10 done, and nothing kept
+LOST   seed4      22:56  Incline press, set 1: 14 done, and nothing kept
+LOST   seed4      25:20  Incline press, set 2: 11 done, and nothing kept
+LOST   seed4      27:42  Incline press, set 3: 10 done, and nothing kept
+LOST   seed4      30:09  Curl, set 1: 11 done, and nothing kept
+LOST   seed4      32:37  Curl, set 2: 11 done, and nothing kept
+LOST   seed5       1:10  Squat, set 1: 13 done, and nothing kept
+LOST   seed5       2:53  Squat, set 2: 11 done, and nothing kept
+LOST   seed5       4:28  Squat, set 3: 13 done, and nothing kept
+LOST   seed5       7:15  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   seed5       8:42  Bench press, warm-up 2: 2 done, and nothing kept
+LOST   seed5       9:59  Bench press, set 1: 12 done, and nothing kept
+LOST   seed5      12:15  Bench press, set 2: 6 done, and nothing kept
+LOST   seed5      14:18  Bench press, set 3: 10 done, and nothing kept
+LOST   seed5      16:38  Row, set 1: 10 done, and nothing kept
+LOST   seed5      19:55  Row, set 2: 10 done, and nothing kept
+LOST   seed5      23:11  Incline press, set 1: 10 done, and nothing kept
+LOST   seed5      25:27  Incline press, set 2: 10 done, and nothing kept
+LOST   seed5      27:47  Incline press, set 3: 10 done, and nothing kept
+LOST   seed5      30:07  Curl, set 1: 13 done, and nothing kept
+LOST   seed5      32:35  Curl, set 2: 13 done, and nothing kept
+LOST   seed6       1:37  Squat, set 1: 11 done, and nothing kept
+LOST   seed6       3:12  Squat, set 2: 13 done, and nothing kept
+LOST   seed6       4:58  Squat, set 3: 7 done, and nothing kept
+LOST   seed6       7:24  Bench press, warm-up 1: 5 done, and nothing kept
+LOST   seed6       8:39  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   seed6       9:56  Bench press, set 1: 10 done, and nothing kept
+LOST   seed7       0:57  Squat, set 1: 13 done, and nothing kept
+LOST   seed7       2:56  Squat, set 2: 16 done, and nothing kept
+LOST   seed7       4:47  Squat, set 3: 15 done, and nothing kept
+LOST   seed7       7:21  Bench press, warm-up 1: 11 done, and nothing kept
+LOST   seed7       8:55  Bench press, warm-up 2: 1 done, and nothing kept
+LOST   seed7      10:13  Bench press, set 1: 10 done, and nothing kept
+LOST   seed7      12:44  Bench press, set 2: 10 done, and nothing kept
+LOST   seed7      15:06  Bench press, set 3: 13 done, and nothing kept
+LOST   seed7      17:34  Row, set 1: 10 done, and nothing kept
+LOST   seed7      20:57  Row, set 2: 10 done, and nothing kept
+LOST   seed7      24:19  Incline press, set 1: 10 done, and nothing kept
+LOST   seed7      26:50  Incline press, set 2: 10 done, and nothing kept
+LOST   seed7      29:12  Incline press, set 3: 10 done, and nothing kept
+LOST   seed7      31:38  Curl, set 1: 13 done, and nothing kept
+LOST   seed7      34:12  Curl, set 2: 13 done, and nothing kept
+LOST   seed8       0:47  Squat, set 1: 13 done, and nothing kept
+LOST   seed8       2:38  Squat, set 2: 12 done, and nothing kept
+LOST   seed8       4:17  Squat, set 3: 13 done, and nothing kept
+LOST   seed8       6:43  Bench press, warm-up 1: 11 done, and nothing kept
+LOST   seed8       8:12  Bench press, warm-up 2: 8 done, and nothing kept
+LOST   seed8       9:28  Bench press, set 1: 10 done, and nothing kept
+LOST   seed8      11:46  Bench press, set 2: 10 done, and nothing kept
+LOST   seed8      14:04  Bench press, set 3: 10 done, and nothing kept
+LOST   seed8      16:26  Row, set 1: 10 done, and nothing kept
+LOST   seed8      19:42  Row, set 2: 10 done, and nothing kept
+LOST   seed8      22:57  Incline press, set 1: 10 done, and nothing kept
+LOST   seed8      25:12  Incline press, set 2: 10 done, and nothing kept
+LOST   seed8      27:30  Incline press, set 3: 10 done, and nothing kept
+LOST   seed8      29:52  Curl, set 1: 13 done, and nothing kept
+LOST   seed8      32:19  Curl, set 2: 13 done, and nothing kept
+LOST   seed9       1:39  Squat, set 1: 7 done, and nothing kept
+LOST   seed9       3:02  Squat, set 2: 13 done, and nothing kept
+LOST   seed9       4:48  Squat, set 3: 13 done, and nothing kept
+LOST   seed9       7:37  Bench press, warm-up 1: 4 done, and nothing kept
+LOST   seed9       8:52  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   seed9      10:10  Bench press, set 1: 10 done, and nothing kept
+LOST   seed9      12:29  Bench press, set 2: 8 done, and nothing kept
+LOST   seed9      14:41  Bench press, set 3: 10 done, and nothing kept
+LOST   seed9      17:33  Row, set 1: 10 done, and nothing kept
+LOST   seed9      21:14  Row, set 2: 5 done, and nothing kept
+LOST   seed9      24:33  Incline press, set 1: 10 done, and nothing kept
+LOST   seed9      26:53  Incline press, set 2: 10 done, and nothing kept
+LOST   seed9      33:17  Incline press, set 3: 9 done, and nothing kept
+LOST   seed9      35:55  Curl, set 1: 13 done, and nothing kept
+LOST   seed9      38:27  Curl, set 2: 11 done, and nothing kept
+LOST   seed10      0:48  Squat, set 1: 13 done, and nothing kept
+LOST   seed10      2:27  Squat, set 2: 13 done, and nothing kept
+LOST   seed10      4:07  Squat, set 3: 13 done, and nothing kept
+LOST   seed10      6:41  Bench press, warm-up 1: 10 done, and nothing kept
+LOST   seed10      8:25  Bench press, set 1: 10 done, and nothing kept
+LOST   seed10     10:36  Bench press, set 2: 8 done, and nothing kept
+LOST   seed10     12:41  Bench press, set 3: 4 done, and nothing kept
+LOST   seed11      0:57  Squat, set 1: 16 done, and nothing kept
+LOST   seed11      2:47  Squat, set 2: 10 done, and nothing kept
+LOST   seed11      4:24  Squat, set 3: 13 done, and nothing kept
+LOST   seed11      6:56  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   seed11      8:28  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   seed11      9:48  Bench press, set 1: 10 done, and nothing kept
+LOST   seed11     12:09  Bench press, set 2: 11 done, and nothing kept
+LOST   seed11     14:32  Bench press, set 3: 10 done, and nothing kept
+LOST   seed11     16:57  Row, set 1: 10 done, and nothing kept
+LOST   seed11     20:19  Row, set 2: 10 done, and nothing kept
+LOST   seed11     23:40  Incline press, set 1: 12 done, and nothing kept
+LOST   seed11     26:10  Incline press, set 2: 10 done, and nothing kept
+LOST   seed11     28:31  Incline press, set 3: 10 done, and nothing kept
+LOST   seed11     30:56  Curl, set 1: 13 done, and nothing kept
+LOST   seed11     33:30  Curl, set 2: 13 done, and nothing kept
+LOST   seed12     73:06  no lift was saved
+KEPT   seed1       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed1       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed1       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell bench press, work 1: 6 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  Incline dumbbell press, work 2: 13 reps kept, and nobody did that set
+KEPT   seed1       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed1       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   seed2       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed2       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed2       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell bench press, warmup 1: 10 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell bench press, work 2: 11 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell bench press, work 3: 8 reps kept, and nobody did that set
+KEPT   seed2       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed2       0:00  One-arm dumbbell row, work 2: 8 reps kept, and nobody did that set
+KEPT   seed2       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed2       0:00  Incline dumbbell press, work 2: 11 reps kept, and nobody did that set
+KEPT   seed2       0:00  Incline dumbbell press, work 3: 8 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell curl, work 1: 11 reps kept, and nobody did that set
+KEPT   seed2       0:00  Dumbbell curl, work 2: 9 reps kept, and nobody did that set
+KEPT   seed3       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed3       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed3       0:00  Bodyweight squat, work 3: 15 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell bench press, work 3: 8 reps kept, and nobody did that set
+KEPT   seed3       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Incline dumbbell press, work 2: 12 reps kept, and nobody did that set
+KEPT   seed3       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell curl, work 1: 10 reps kept, and nobody did that set
+KEPT   seed3       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   seed4       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed4       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed4       0:00  Bodyweight squat, work 3: 8 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell bench press, warmup 1: 10 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell bench press, work 1: 8 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell bench press, work 2: 8 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell bench press, work 3: 5 reps kept, and nobody did that set
+KEPT   seed4       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed4       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed4       0:00  Incline dumbbell press, work 1: 14 reps kept, and nobody did that set
+KEPT   seed4       0:00  Incline dumbbell press, work 2: 11 reps kept, and nobody did that set
+KEPT   seed4       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell curl, work 1: 11 reps kept, and nobody did that set
+KEPT   seed4       0:00  Dumbbell curl, work 2: 11 reps kept, and nobody did that set
+KEPT   seed5       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed5       0:00  Bodyweight squat, work 2: 11 reps kept, and nobody did that set
+KEPT   seed5       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell bench press, work 2: 6 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed5       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   seed6       0:00  Bodyweight squat, work 1: 11 reps kept, and nobody did that set
+KEPT   seed6       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed6       0:00  Bodyweight squat, work 3: 7 reps kept, and nobody did that set
+KEPT   seed6       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed6       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed6       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed7       0:00  Bodyweight squat, work 2: 16 reps kept, and nobody did that set
+KEPT   seed7       0:00  Bodyweight squat, work 3: 15 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell bench press, work 3: 13 reps kept, and nobody did that set
+KEPT   seed7       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed7       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   seed8       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed8       0:00  Bodyweight squat, work 2: 12 reps kept, and nobody did that set
+KEPT   seed8       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed8       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   seed9       0:00  Bodyweight squat, work 1: 7 reps kept, and nobody did that set
+KEPT   seed9       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed9       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell bench press, work 2: 8 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed9       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed9       0:00  One-arm dumbbell row, work 2: 5 reps kept, and nobody did that set
+KEPT   seed9       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed9       0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed9       0:00  Incline dumbbell press, work 3: 9 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed9       0:00  Dumbbell curl, work 2: 11 reps kept, and nobody did that set
+KEPT   seed10      0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   seed10      0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   seed10      0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed10      0:00  Dumbbell bench press, warmup 1: 10 reps kept, and nobody did that set
+KEPT   seed10      0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed10      0:00  Dumbbell bench press, work 2: 8 reps kept, and nobody did that set
+KEPT   seed10      0:00  Dumbbell bench press, work 3: 3 reps kept, and nobody did that set
+KEPT   seed11      0:00  Bodyweight squat, work 1: 16 reps kept, and nobody did that set
+KEPT   seed11      0:00  Bodyweight squat, work 2: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell bench press, work 2: 11 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  Incline dumbbell press, work 1: 12 reps kept, and nobody did that set
+KEPT   seed11      0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   seed11      0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+DOWN   seed9      34:13  Incline press: the last rep is up, and nothing says how to get the weights down
+DOWN   seed11     27:08  Incline press: the last rep is up, and nothing says how to get the weights down
+STUCK  seed12     73:06  the workout never ended
+BEGAN  seed1      20:00  a set began and I was not ready
+BEGAN  seed7      12:44  a set began and I was not ready
+BEGAN  seed9      33:17  a set began and I was not ready
+DEAF   seed3       0:55  said again: “ready”
+DEAF   seed5       9:24  said again: “done”
+DEAF   seed7       9:38  said again: “done, got 1”
+DEAF   seed10      0:47  said again: “ready”
+TWICE  seed2      14:48  Bench press: “rest 90” ran out, then 20 s more of counting in
+TWICE  seed7       2:56  Squat: “rest 45” ran out, then 12 s more of counting in
+TWICE  seed9      33:17  Incline press: “rest 90” ran out, then 16 s more of counting in
+GAP    seed7       0:56  said again: “ready”
+GAP    seed7      11:28  said again: “done” (2 times)
+GAP    seed8       2:02  said again: “done”
+GAP    seed10      6:40  said again: “ready”
