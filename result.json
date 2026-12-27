@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/row.png",
+  "/tools/lifter3d/swing.html?lift=row&words=0",
+  "(async()=>{const c=document.querySelector('#c'),m=stage.lifter.material,old=m.onBeforeCompile,k=[];\nconst V=[{g:1.4,e:0.35,r:0.62,s:0.35},{g:1.0,e:0.7,r:0.62,s:0.5},{g:0.8,e:1.1,r:0.66,s:0.6}];\nconst F=(v)=>v.toFixed(2);\nfor(let n=0;n<V.length;n++){const v=V[n];m.onBeforeCompile=(sh)=>{old(sh);let f=sh.fragmentShader;const rep=(a,b)=>{if(!f.includes(a))throw new Error('no '+a);f=f.replace(a,b)};\nrep('(1.0 + 2.60 * depth * mix(1.0, 2.0, worn))','(1.0 + '+F(v.g)+' * depth * mix(1.0, 2.6, worn)) * mix(1.0, mix(1.0 - '+F(v.s)+', 1.12, smoothstep(0.15, 0.85, stands)), min(depth * 2.0, 1.0))');\nrep('mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth))','mix(mix(1.0, '+F(v.r)+', light), 1.0, smoothstep(0.0, 0.5, depth))');\nrep('totalEmissiveRadiance += ','totalEmissiveRadiance += lamp * light * plain * vec3(1.0, 0.86, 0.72) * '+F(v.e)+' * depth * mix(0.35, 1.0, core) * mix(1.0 - '+F(v.s)+', 1.12, smoothstep(0.15, 0.85, stands));\\ntotalEmissiveRadiance += ');\nsh.fragmentShader=f};m.customProgramCacheKey=()=>'z'+n;m.needsUpdate=true;\nfor(const t of [lift.when.far*0.6,lift.when.far*0.97]){plain(t,[.04,.04,.05,.04]);const q=document.createElement('canvas');q.width=1280;q.height=720;q.getContext('2d').drawImage(c,0,0,1280,720);k.push(q)}}\nc.width=3840;c.height=1440;const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i/2|0)*1280,(i%2)*720));return true})()",
+  "0",
+  "0",
+  "24",
+  "1280",
+  "720"
+ ],
+ "code": 0,
+ "seconds": 25
+}
