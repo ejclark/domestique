@@ -24,7 +24,7 @@ await p.run(`window.noDrawing = true; document.getElementById('start').click()`)
 /** What the screen says now: the label holds the set, the cue how lit it is. */
 const now = async () => JSON.parse(await p.run(`(() => { const l = document.getElementById('live'), t = (id) => document.getElementById(id).textContent; return JSON.stringify({ over: !document.getElementById('summary').hidden, screen: l.dataset.screen, count: l.dataset.count, set: /Set (\\d)/.exec(t('label'))?.[1] ?? '', n: Number(document.querySelector('#target .st-n')?.textContent ?? 0), t: document.getElementById('demo-fig').filmed?.t ?? 0, cue: t('set-cue'), lit: Number(document.getElementById('set-cue').style.getPropertyValue('--lit') || 0), say: t('set-say') }); })()`));
 const rows = [], rep = Number(await p.run(`import('/src/strength/count.js').then((m) => m.repSec('${lift}'))`));
-const snap = async (name, v) => { writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64')); rows.push({ name, ...v }); };
+const snap = async (name, v) => { writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).result.data, 'base64')); rows.push({ name, ...v }); };
 const left = new Set(Object.keys(want)), run = (by) => p.run(`rehearsal.run(${by})`);
 await p.run('rehearsal.held = true');
 for (let i = 0; i < 4000 && left.size; i += 1) {
