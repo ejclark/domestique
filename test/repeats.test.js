@@ -2,13 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KINDS_FILE, due, fixFor, lapsed, line, onMiss, problems, start } from '../tools/loop/repeats.mjs';
+import { KINDS_FILE, due, fixFor, lapsed, line, onMiss, problems, quiet, reminders, start } from '../tools/loop/repeats.mjs';
 import { row } from '../tools/loop/signal.mjs';
 import { queue } from '../tools/loop/next.mjs';
+import { brief } from '../tools/kit/brief.mjs';
 
 const now = new Date('2026-12-24T20:00:00Z');
 const m = (miss, at, c = 'check') => ({ miss, at, catch: c });
-const kind = (id, more = {}) => ({ id, name: `the ${id} thing`, source: 's', added: '2026-12-24', fix: null, ...more });
+const kind = (id, more = {}) => ({ id, name: `the ${id} thing`, source: 's', added: '2026-12-24', fix: null, ask: 'q', ...more });
 const three = (id, c) => ['2026-12-20', '2026-12-21', '2026-12-22'].map((d) => m(id, `${d}T10:00:00.000Z`, c));
 
 test('Q: Do I have to ask for the fix? No: the third time starts it, the second does not', () => {
@@ -77,4 +78,24 @@ test('the lap card carries it, after a fault that blocks shipping', () => {
   const f = { id: 'F-1', where: 'w', severity: 4, status: 'open' };
   assert.deepEqual(queue({ ...s, findings: [f] }, {}, { checks: [] }).fix.map((x) => x.kind), ['finding', 'repeat']);
   assert.equal(queue({ ...s, repeat: null }, {}, { checks: [] }).fix.length, 0);
+});
+
+test('Q: I said it yesterday. Does the next job know? Twice in two days puts one line in its brief, once does not', () => {
+  const reg = { kinds: [kind('jumps', { ask: 'Does anything move?' }), kind('words', { ask: 'Plain?' })] };
+  const rows = [m('jumps', '2026-12-23T10:00Z'), m('jumps', '2026-12-24T10:00Z'), m('words', '2026-12-24T11:00Z'), m('words', '2026-12-20T11:00Z')];
+  assert.deepEqual(reminders(rows, reg, now), ['Does anything move?'], 'one remark is a note, and an old one has gone quiet');
+  assert.deepEqual(reminders(rows, { ...reg, on: false }, now), []);
+  const four = { kinds: ['a', 'b', 'c', 'd'].map((id) => kind(id, { ask: id })) };
+  const all = ['a', 'b', 'b', 'c', 'c', 'c', 'd', 'd', 'a', 'd', 'd'].map((id, i) => m(id, `2026-12-24T1${i % 10}:00Z`));
+  assert.deepEqual(reminders(all, four, now), ['d', 'c', 'a'], 'three at most: most said first, a tie to the latest');
+  const text = brief({ task: 't', name: 'n', again: ['Does anything move?'] });
+  assert.match(text, /two days[^\n]*\n- Does anything move\?/); assert.doesNotMatch(brief({ task: 't', name: 'n', again: [] }), /two days/);
+});
+
+test('Q: Nothing came back this week, or did nobody write it down? A silent count says so', () => {
+  const reg = { kinds: [kind('jumps')] };
+  assert.match(quiet([m('jumps', '2026-12-22T10:00Z')], reg, now), /Nothing logged since 2026-12-22/);
+  assert.equal(quiet([m('jumps', '2026-12-23T10:00Z')], reg, now), null);
+  assert.match(quiet([m('jumps', '2026-12-24T10:00Z'), m('gear', '2026-12-24T10:00Z')], reg, now), /not in metrics\/repeats\.json: gear \(1\)/);
+  assert.match(problems({ kinds: [kind('a', { ask: '' })] }).join(), /no ask/);
 });

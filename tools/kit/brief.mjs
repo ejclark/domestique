@@ -14,11 +14,13 @@
  * --private-ok  may read the private project folder for context (still never committed)
  * --lessons     the (at most three) past misses this job is likeliest to repeat, picked from
  *               `node tools/kit/lessons.mjs --list` by reading it against the task
+ * What he said twice in two days comes in by itself, three lines at most (tools/loop/repeats.mjs).
  * --push-by     a push cutoff, only when an evening needs one (no default)
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { forBrief, LESSONS, ARCHIVE } from './lessons.mjs';
 import { ON as ASKS } from './done.mjs';
+import { load as loadMisses, reminders } from '../loop/repeats.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PROJECT = '/mnt/project-files/domestique';
@@ -33,7 +35,7 @@ export const list = (s) => (typeof s === 'string' ? s.split(',').map((x) => x.tr
 
 /**
  * Build the brief text.
- * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, stream?: string, pushBy?: string, past?: string}} o past: the lessons block (lessons.mjs forBrief)
+ * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, stream?: string, pushBy?: string, past?: string, again?: string[]}} o past: the lessons block (lessons.mjs forBrief); again: what he said twice in two days (repeats.mjs reminders)
  * @returns {string}
  */
 export function brief(o) {
@@ -57,6 +59,7 @@ export function brief(o) {
     `Task (${ids.length ? `${ids.join(', ')}; ` : ''}name ${o.name}): ${String(o.task).trim()}`,
     '',
     ...(o.past ? [o.past, ''] : []),
+    ...(o.again?.length ? ['He said each of these at least twice in the last two days. Ask them of your own work before you hand it back:', ...o.again.map((a) => `- ${a}`), ''] : []),
     'Setup:',
     `\`${setup(o.name)}\``,
     'Read CLAUDE.md, the Rules index at the top of LESSONS.md and .claude/agents/builder.md first.',
@@ -81,7 +84,9 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
   if (f.lessons === true) throw new Error('--lessons <ids> is empty: pick from node tools/kit/lessons.mjs --list');
+  const { rows, reg } = loadMisses(process.env.LOOP_PRIVATE_DIR || `${PROJECT}/loop`);
   console.log(brief({
+    again: reminders(rows, reg),
     task: typeof f.task === 'string' ? f.task : '',
     name: typeof f.name === 'string' ? f.name : '',
     findings: list(f.findings),

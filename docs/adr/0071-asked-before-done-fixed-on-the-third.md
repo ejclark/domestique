@@ -49,3 +49,20 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
 ## Keep it or remove it
 By Jan 14, or after 20 readings if sooner, read `done.mjs --trend`: how many "held" led to a fix, and how many we called done that he came back
 about. Fewer than 1 in 5 readings leading to a fix: switch it off.
+
+## Added Dec 27: said twice, it reaches the next job by itself
+**Seen:** nothing was logged from Dec 23 to 27, and the count reported as if all were well. Sorted afterwards from our notes, 94 remarks in
+those days were about 46 things: about half were said more than once. The plain question had been answered five times, on pushes only; pictures and messages never got it.
+
+**Tried first, with no method:** a fresh helper turned 20 real remarks into lessons, and another judged 26 later pieces of work described in
+words (16 with a real miss, 10 fine). It stopped 15 of 16 (95%: 70 to 100%) and none of the 10 fine ones (0 to 31%), with and without the lessons. So no skill: what
+was missing is the asking and the logging. Weak spots: one run each, the helper could see our notes, and words show a fault plainer than a
+picture does. The lesson maker also turned two of four passing thoughts into lessons.
+
+**Decision**
+- Each kind of miss has one `ask` in `metrics/repeats.json`. Said twice in two days, it goes into every brief by itself (`brief.mjs`), three at
+  most. Said once it's a note: that is what keeps a joke or a passing thought from becoming a rule.
+- `repeats.mjs` says so when nothing was logged for two days, or when a logged kind isn't registered.
+- On the record so far (243 remarks) the right line would have been in the brief for 65, an hour or more before he said it again. The two days
+  were picked on that same record, so expect less.
+- Judge it on Jan 14 with the rest: do the kinds that were in the briefs come back less than the ones that weren't? If not, take it out.

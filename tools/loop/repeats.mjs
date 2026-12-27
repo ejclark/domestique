@@ -18,6 +18,9 @@
  *   a script could have seen most of them    check
  *   one question up front would have         question
  *   neither: it takes judgment               skill   (baseline without it first; keep it only if it wins)
+ * Said twice in two days, its `ask` goes into the next briefs by itself (brief.mjs): a mistake named in the
+ * brief stopped coming back, one line in a long list didn't. Said once is a note: it may be a passing thought.
+ *
  * One is started at a time, the kind with the most in the last seven days. Off
  * switch: "on": false in metrics/repeats.json.
  */
@@ -60,6 +63,32 @@ export function due(rows, reg, now = new Date()) {
 /** The one to start now: none while one is being built, so fixes don't pile up in flight. */
 export const start = (list, reg, now = new Date()) => (reg.kinds.some((k) => busy(k, now)) ? null : list[0] ?? null);
 
+/** A kind said this often in the last REMIND.days reaches the next brief: once is a note, since it may be a passing thought. */
+export const REMIND = { times: 2, days: 2, top: 3 };
+
+/**
+ * The lines the next brief carries: what he said twice in two days, most said first, three at most.
+ * On his record (243 remarks, Dec 17 to 27) this carried the right line for 65, an hour or more before he said it again.
+ */
+export function reminders(rows, reg, now = new Date()) {
+  if (reg.on === false) return [];
+  const from = new Date(now - REMIND.days * DAY).toISOString();
+  return reg.kinds.map((k) => ({ ask: k.ask, at: rows.filter((r) => r.miss === k.id && r.at >= from).map((r) => r.at).sort() }))
+    .filter((k) => k.ask && k.at.length >= REMIND.times)
+    .sort((a, b) => b.at.length - a.at.length || b.at.at(-1).localeCompare(a.at.at(-1)))
+    .slice(0, REMIND.top).map((k) => k.ask);
+}
+
+/** Why the count can't be trusted right now, or null: no row for two days, or rows of a kind nobody registered. */
+export function quiet(rows, reg, now = new Date()) {
+  const last = rows.map((r) => r.at).sort().at(-1), known = new Set(reg.kinds.map((k) => k.id)), odd = {};
+  for (const r of rows) if (!known.has(r.miss)) odd[r.miss] = (odd[r.miss] ?? 0) + 1;
+  const out = [];
+  if (last && now - new Date(last) > 2 * DAY) out.push(`Nothing logged since ${last.slice(0, 10)}: he went quiet, or nobody wrote it down. Read his newest messages and log them (signal.mjs --miss) before trusting this count.`);
+  if (Object.keys(odd).length) out.push(`Kinds not in metrics/repeats.json: ${Object.entries(odd).map(([k, n]) => `${k} (${n})`).join(', ')}.`);
+  return out.join(' ') || null;
+}
+
 const HOW = {
   check: 'write a script that stops it, proven on a past case and on one that was fine',
   question: 'add one question to what is asked before work starts',
@@ -86,7 +115,7 @@ export function problems(reg, now = new Date()) {
   for (const k of reg.kinds) {
     if (!/^[a-z][a-z-]+$/.test(k.id ?? '') || seen.has(k.id)) out.push(`${k.id}: id missing, odd or used twice`);
     seen.add(k.id);
-    for (const f of ['name', 'source', 'added']) if (!k[f]) out.push(`${k.id}: no ${f}`);
+    for (const f of ['name', 'ask', 'source', 'added']) if (!k[f]) out.push(`${k.id}: no ${f}`);
     if (!k.fix) continue;
     if (!FIXES.includes(k.fix.kind)) out.push(`${k.id}: fix.kind is one of ${FIXES.join(', ')}`);
     if (k.fix.at && !/T\d\d:/.test(k.fix.at)) out.push(`${k.id}: fix.at needs the time too, or that day's older misses count against the fix`);
@@ -108,8 +137,11 @@ export function load(dir, file = KINDS_FILE) {
 function main(argv) {
   const { rows, reg } = load(process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop');
   const list = due(rows, reg), now = start(list, reg), old = lapsed(reg);
-  if (argv.includes('--json')) return console.log(JSON.stringify({ rows: rows.length, start: now, due: list, lapsed: old }, null, 2));
+  const silent = quiet(rows, reg), next = reminders(rows, reg);
+  if (argv.includes('--json')) return console.log(JSON.stringify({ rows: rows.length, silent, reminders: next, start: now, due: list, lapsed: old }, null, 2));
   if (!rows.length) return console.log('No misses here: the private folder is not reachable, or nothing is logged yet.');
+  if (silent) console.log(silent);
+  if (next.length) console.log(['In the next briefs (said twice in two days):', ...next.map((a) => `  - ${a}`)].join('\n'));
   console.log([now ? `Start now: ${line(now)}` : list.length ? 'One is being built; the rest wait.' : 'No kind has come up three times since its last fix.', ...list.filter((k) => k !== now).map((k) => `  ${k.since}x ${k.id} (${k.fix})`), ...(old.length ? [`Keep or remove, their day has come: ${old.join(', ')}`] : [])].join('\n'));
 }
 
