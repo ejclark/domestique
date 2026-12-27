@@ -1,0 +1,10867 @@
+{
+ "rows": [
+  {
+   "state": "moment-go",
+   "size": "laptop",
+   "moment": "The first set, the moment it begins.",
+   "picture": "laptop/moment-go.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-last-seconds",
+   "size": "laptop",
+   "moment": "The first set of the workout is about to begin. You are in place and look up.",
+   "picture": "laptop/moment-last-seconds.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-lying-down",
+   "size": "laptop",
+   "moment": "You are lying down on the bench with the weights and look at the screen from there.",
+   "picture": "laptop/moment-lying-down.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:28",
+    "[End workout]",
+    "Warm-up",
+    "0",
+    "10 to go",
+    "8 lb each hand 10 reps",
+    "Finish over your shoulders",
+    "Starts in 6"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 36.2,
+      "letters": 0,
+      "box": [
+       846,
+       140,
+       1512,
+       848
+      ],
+      "cut": true
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 lb each hand 10 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Finish over your shoulders",
+      "share": 2.1,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       614,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starts in 6",
+      "share": 1.9,
+      "letters": 42,
+      "box": [
+       84,
+       406,
+       347,
+       497
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · start in 6",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28 3 of 13 sets · 1:41",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 8 lb each hand",
+      "share": 0.7,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       164,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       153,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       154,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 51
+   },
+   "plain": [],
+   "said": [
+    "I'll put 2 reps for that set.",
+    "Now bench press, 8 pounds each hand. Warm-up 1 of 1, 10 reps. Follow my count."
+   ]
+  },
+  {
+   "state": "moment-nearly",
+   "size": "laptop",
+   "moment": "You are two reps from the end of your first set and wonder how to stop it.",
+   "picture": "laptop/moment-nearly.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:36",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:36",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-one-side",
+   "size": "laptop",
+   "moment": "A lift that is done one arm at a time is about to begin.",
+   "picture": "laptop/moment-one-side.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:21",
+    "[End workout]",
+    "Set 1 of 2",
+    "0",
+    "10 to go",
+    "15 lb dumbbell 10 reps each side",
+    "Chest faces the floor",
+    "Right arm first, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 35.6,
+      "letters": 0,
+      "box": [
+       851,
+       149,
+       1512,
+       848
+      ],
+      "cut": true
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb dumbbell 10 reps each side",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm first, starts in 4",
+      "share": 4,
+      "letters": 42,
+      "box": [
+       84,
+       406,
+       654,
+       497
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · start in 4",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest faces the floor",
+      "share": 1.7,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       511,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21 6 of 13 sets · 4:00",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 1.2,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       223,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps right arm × 15 lb dumbbell",
+      "share": 0.7,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       164,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       153,
+       260
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 50
+   },
+   "plain": [],
+   "said": [
+    "I'll put 1 rep for that set.",
+    "Now one-arm row, one dumbbell, 15 pounds. Set 1 of 2, 10 reps each side. Leave 2 or 3 in the tank. I'll count you in."
+   ]
+  },
+  {
+   "state": "moment-options",
+   "size": "laptop",
+   "moment": "You are in a set, the microphone works, and you pressed Options.",
+   "picture": "laptop/moment-options.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-reached",
+   "size": "laptop",
+   "moment": "You just did the last rep of the set.",
+   "picture": "laptop/moment-reached.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-still-there",
+   "size": "laptop",
+   "moment": "You did the last rep a while ago and the set is still on the screen.",
+   "picture": "laptop/moment-still-there.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "moment-switch",
+   "size": "laptop",
+   "moment": "You finished one arm. The other one is still to do.",
+   "picture": "laptop/moment-switch.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:21",
+    "[End workout]",
+    "Set 1 of 2",
+    "0",
+    "10 to go",
+    "15 lb dumbbell 10 reps each side",
+    "Chest faces the floor",
+    "Now the left arm, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 37.6,
+      "letters": 0,
+      "box": [
+       776,
+       149,
+       1475,
+       848
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "Now the left arm, starts in 4",
+      "share": 4.3,
+      "letters": 42,
+      "box": [
+       84,
+       406,
+       697,
+       497
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb dumbbell 10 reps each side",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · now the left arm, start in 4",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest faces the floor",
+      "share": 1.7,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       511,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21 6 of 13 sets · 4:51",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 1.2,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       223,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 15 lb dumbbell",
+      "share": 0.7,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       164,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       153,
+       260
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 48
+   },
+   "plain": [],
+   "said": [
+    "10.",
+    "Left arm."
+   ]
+  },
+  {
+   "state": "moment-warm-up",
+   "size": "laptop",
+   "moment": "You lie on the bench and press a lighter weight first.",
+   "picture": "laptop/moment-warm-up.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:28",
+    "[End workout]",
+    "Warm-up",
+    "3",
+    "7 to go",
+    "8 lb each hand 10 reps",
+    "Finish over your shoulders"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 39.6,
+      "letters": 0,
+      "box": [
+       810,
+       115,
+       1512,
+       848
+      ],
+      "cut": true
+     },
+     {
+      "what": "7 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "8 lb each hand 10 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Finish over your shoulders",
+      "share": 2.1,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       614,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · count with me",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28 3 of 13 sets · 1:59",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 10 reps × 8 lb each hand",
+      "share": 0.7,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       164,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       153,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       154,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up",
+      "share": 0.5,
+      "letters": 31,
+      "box": [
+       289,
+       106,
+       432,
+       149
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 50
+   },
+   "plain": [],
+   "said": [
+    "2.",
+    "3."
+   ]
+  },
+  {
+   "state": "voice-back",
+   "size": "laptop",
+   "moment": "You ended the set by mistake, and said \"back\".",
+   "picture": "laptop/voice-back.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "13",
+    "At 13, say “done”",
+    "no weight 13 reps",
+    "Heels stay on the floor"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "Heels stay on the floor",
+      "share": 1.8,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       540,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 1:23",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       233,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "At 13, say “done”",
+      "share": 1.3,
+      "letters": 42,
+      "box": [
+       84,
+       424,
+       418,
+       474
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 1.2,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       222,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "no weight 13 reps",
+      "share": 0.5,
+      "letters": 35,
+      "box": [
+       667,
+       259,
+       1484,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 77,
+      "box": [
+       85,
+       223,
+       96,
+       298
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 40
+   },
+   "plain": [],
+   "said": [
+    "Noted. Carrying on.",
+    "Back to the set."
+   ]
+  },
+  {
+   "state": "voice-coming",
+   "size": "laptop",
+   "moment": "You are talking right now.",
+   "picture": "laptop/voice-coming.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "voice-first",
+   "size": "laptop",
+   "moment": "Before the first set. You wonder whether it can hear you, and what you can say.",
+   "picture": "laptop/voice-first.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       711,
+       30,
+       1001,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.",
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set."
+   ]
+  },
+  {
+   "state": "voice-got",
+   "size": "laptop",
+   "moment": "You said \"done\" after your set.",
+   "picture": "laptop/voice-got.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "0:43",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[13 reps]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 2.6,
+      "letters": 37,
+      "box": [
+       84,
+       773,
+       565,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:06",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 13 reps",
+      "share": 0.5,
+      "letters": 29,
+      "box": [
+       84,
+       272,
+       249,
+       312
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rest",
+      "share": 0.2,
+      "letters": 32,
+      "box": [
+       84,
+       102,
+       153,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.1,
+      "letters": 36,
+      "box": [
+       667,
+       316,
+       702,
+       364
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 42
+   },
+   "plain": [],
+   "said": [
+    "Set 1 of 3, 13 reps. Leave 2 or 3 in the tank. Say done.",
+    "Rest 45."
+   ]
+  },
+  {
+   "state": "voice-left",
+   "size": "laptop",
+   "moment": "You just said something, and nothing happened.",
+   "picture": "laptop/voice-left.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.3,
+      "letters": 41,
+      "box": [
+       842,
+       784,
+       1484,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 0.5,
+      "letters": 28,
+      "box": [
+       667,
+       259,
+       1484,
+       268
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set.",
+    "Ready to go?"
+   ]
+  },
+  {
+   "state": "voice-note",
+   "size": "laptop",
+   "moment": "You said \"note\" because you have an idea about the app.",
+   "picture": "laptop/voice-note.png",
+   "words": [
+    "Note",
+    "What’s on your mind? The clock has stopped.",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 46,
+      "letters": 0,
+      "box": [
+       0,
+       0,
+       726,
+       825
+      ],
+      "cut": true
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 9.8,
+      "letters": 28,
+      "box": [
+       739,
+       447,
+       1459,
+       625
+      ],
+      "cut": false
+     },
+     {
+      "what": "What’s on your mind? The clock has stopped.",
+      "share": 8.9,
+      "letters": 59,
+      "box": [
+       739,
+       213,
+       1459,
+       374
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 6.6,
+      "letters": 46,
+      "box": [
+       739,
+       699,
+       1459,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6,
+      "letters": 85,
+      "box": [
+       739,
+       95,
+       1459,
+       203
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3,
+      "letters": 49,
+      "box": [
+       739,
+       483,
+       1459,
+       537
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 2.6,
+      "letters": 37,
+      "box": [
+       84,
+       773,
+       565,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 3
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-note-over",
+   "size": "laptop",
+   "moment": "You said \"done\".",
+   "picture": "laptop/voice-note-over.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "0:33",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[13 reps]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 2.6,
+      "letters": 37,
+      "box": [
+       84,
+       773,
+       565,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:16",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 13 reps",
+      "share": 0.5,
+      "letters": 29,
+      "box": [
+       84,
+       272,
+       249,
+       312
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rest",
+      "share": 0.2,
+      "letters": 32,
+      "box": [
+       84,
+       102,
+       153,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.1,
+      "letters": 36,
+      "box": [
+       667,
+       316,
+       702,
+       364
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 42
+   },
+   "plain": [],
+   "said": [
+    "Go ahead.",
+    "Noted. Carrying on."
+   ]
+  },
+  {
+   "state": "voice-note-words",
+   "size": "laptop",
+   "moment": "You are telling it your idea.",
+   "picture": "laptop/voice-note-words.png",
+   "words": [
+    "Note",
+    "“the arm change could be a lot shorter”",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 46,
+      "letters": 0,
+      "box": [
+       0,
+       0,
+       726,
+       825
+      ],
+      "cut": true
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 9.8,
+      "letters": 28,
+      "box": [
+       739,
+       447,
+       1459,
+       625
+      ],
+      "cut": false
+     },
+     {
+      "what": "“the arm change could be a lot shorter”",
+      "share": 8.9,
+      "letters": 59,
+      "box": [
+       739,
+       213,
+       1459,
+       374
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 6.6,
+      "letters": 46,
+      "box": [
+       739,
+       699,
+       1459,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6,
+      "letters": 85,
+      "box": [
+       739,
+       95,
+       1459,
+       203
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3,
+      "letters": 49,
+      "box": [
+       739,
+       483,
+       1459,
+       537
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 2.6,
+      "letters": 37,
+      "box": [
+       84,
+       773,
+       565,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 3
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-words",
+   "size": "laptop",
+   "moment": "You asked \"what can I say?\"",
+   "picture": "laptop/voice-words.png",
+   "words": [
+    "Got “what can I say”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "Say ready start wait more time back undo the last thing note stop the clock, tell me an idea swap skip this lift go easy",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51.7,
+      "letters": 0,
+      "box": [
+       688,
+       29,
+       1508,
+       849
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 4.8,
+      "letters": 60,
+      "box": [
+       84,
+       147,
+       637,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       84,
+       750,
+       667,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAY",
+      "share": 1.2,
+      "letters": 22,
+      "box": [
+       933,
+       421,
+       1452,
+       452
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       84,
+       263,
+       262,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       272,
+       263,
+       450,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 0.8,
+      "letters": 23,
+      "box": [
+       461,
+       263,
+       639,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got “what can I say”",
+      "share": 0.6,
+      "letters": 27,
+      "box": [
+       711,
+       44,
+       1001,
+       71
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.6,
+      "letters": 24,
+      "box": [
+       1183,
+       23,
+       1288,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.6,
+      "letters": 36,
+      "box": [
+       667,
+       267,
+       837,
+       315
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set.",
+    "Ready to go?"
+   ]
+  },
+  {
+   "state": "moment-go",
+   "size": "phone",
+   "moment": "The first set, the moment it begins.",
+   "picture": "phone/moment-go.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-last-seconds",
+   "size": "phone",
+   "moment": "The first set of the workout is about to begin. You are in place and look up.",
+   "picture": "phone/moment-last-seconds.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-lying-down",
+   "size": "phone",
+   "moment": "You are lying down on the bench with the weights and look at the screen from there.",
+   "picture": "phone/moment-lying-down.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Warm-up",
+    "0 / 10",
+    "Starts in 6"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 49.2,
+      "letters": 0,
+      "box": [
+       19,
+       203,
+       412,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "0 / 10 reps × 8 lb each hand",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       117,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · start in 6",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starts in 6",
+      "share": 1.7,
+      "letters": 20,
+      "box": [
+       143,
+       642,
+       269,
+       687
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       68,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       120,
+       82,
+       193,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "6",
+      "share": 0.4,
+      "letters": 50,
+      "box": [
+       240,
+       642,
+       269,
+       687
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 40
+   },
+   "plain": [],
+   "said": [
+    "90 seconds left. Say ready again to go now.",
+    "Now bench press, 8 pounds each hand. Warm-up 1 of 1, 10 reps. Follow my count."
+   ]
+  },
+  {
+   "state": "moment-nearly",
+   "size": "phone",
+   "moment": "You are two reps from the end of your first set and wonder how to stop it.",
+   "picture": "phone/moment-nearly.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:36",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:36",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-one-side",
+   "size": "phone",
+   "moment": "A lift that is done one arm at a time is about to begin.",
+   "picture": "phone/moment-one-side.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 2",
+    "0 / 10",
+    "Right arm first, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 48.2,
+      "letters": 0,
+      "box": [
+       21,
+       209,
+       412,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "Right arm first, starts in 4",
+      "share": 3.7,
+      "letters": 20,
+      "box": [
+       70,
+       642,
+       342,
+       687
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       119,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps right arm × 15 lb dumbbell",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       117,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · start in 4",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       59,
+       82,
+       129,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "4",
+      "share": 0.4,
+      "letters": 50,
+      "box": [
+       313,
+       642,
+       342,
+       687
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": [
+    "I'll put 1 rep for that set.",
+    "Now one-arm row, one dumbbell, 15 pounds. Set 1 of 2, 10 reps each side. Leave 2 or 3 in the tank. I'll count you in."
+   ]
+  },
+  {
+   "state": "moment-options",
+   "size": "phone",
+   "moment": "You are in a set, the microphone works, and you pressed Options.",
+   "picture": "phone/moment-options.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       251,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-reached",
+   "size": "phone",
+   "moment": "You just did the last rep of the set.",
+   "picture": "phone/moment-reached.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       251,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-still-there",
+   "size": "phone",
+   "moment": "You did the last rep a while ago and the set is still on the screen.",
+   "picture": "phone/moment-still-there.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       251,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-switch",
+   "size": "phone",
+   "moment": "You finished one arm. The other one is still to do.",
+   "picture": "phone/moment-switch.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 2",
+    "0 / 10",
+    "Now the left arm, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 48.2,
+      "letters": 0,
+      "box": [
+       0,
+       209,
+       391,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "Now the left arm, starts in 4",
+      "share": 3.9,
+      "letters": 20,
+      "box": [
+       59,
+       642,
+       353,
+       687
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       119,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 15 lb dumbbell",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       117,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · now the left arm, start in 4",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       59,
+       82,
+       129,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "4",
+      "share": 0.4,
+      "letters": 50,
+      "box": [
+       323,
+       642,
+       353,
+       687
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 38
+   },
+   "plain": [],
+   "said": [
+    "10.",
+    "Left arm."
+   ]
+  },
+  {
+   "state": "moment-warm-up",
+   "size": "phone",
+   "moment": "You lie on the bench and press a lighter weight first.",
+   "picture": "phone/moment-warm-up.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Warm-up",
+    "3 / 10"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 55.8,
+      "letters": 0,
+      "box": [
+       0,
+       169,
+       412,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "3 / 10 reps × 8 lb each hand",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       117,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · count with me",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       68,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       120,
+       82,
+       193,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": [
+    "2.",
+    "3."
+   ]
+  },
+  {
+   "state": "voice-back",
+   "size": "phone",
+   "moment": "You ended the set by mistake, and said \"back\".",
+   "picture": "phone/voice-back.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 3",
+    "13 reps",
+    "At 13, say “done”"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 53.4,
+      "letters": 0,
+      "box": [
+       0,
+       171,
+       396,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 3.9,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       179,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       118,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.4,
+      "letters": 24,
+      "box": [
+       16,
+       32,
+       74,
+       111
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "At 13, say “done”",
+      "share": 1.1,
+      "letters": 20,
+      "box": [
+       127,
+       658,
+       286,
+       682
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 42,
+      "box": [
+       17,
+       167,
+       23,
+       208
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": [
+    "Noted. Carrying on.",
+    "Back to the set."
+   ]
+  },
+  {
+   "state": "voice-coming",
+   "size": "phone",
+   "moment": "You are talking right now.",
+   "picture": "phone/voice-coming.png",
+   "words": [
+    "“start light”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "“start light”",
+      "share": 1.3,
+      "letters": 16,
+      "box": [
+       16,
+       760,
+       229,
+       781
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       747,
+       396,
+       795
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 20
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-first",
+   "size": "phone",
+   "moment": "Before the first set. You wonder whether it can hear you, and what you can say.",
+   "picture": "phone/voice-first.png",
+   "words": [
+    "Say “ready” “wait” “back” “note” No Claude key, so I run the sets and write down what you say.",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note” No Claude key, so I run the",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2.5,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       229,
+       776
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-got",
+   "size": "phone",
+   "moment": "You said \"done\" after your set.",
+   "picture": "phone/voice-got.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "0:43",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[Last set 13 reps Fix: “I got 8”]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.9,
+      "letters": 0,
+      "box": [
+       0,
+       227,
+       372,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 11.6,
+      "letters": 20,
+      "box": [
+       16,
+       619,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 1.7,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       100,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:06",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 24,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.7,
+      "letters": 20,
+      "box": [
+       264,
+       164,
+       360,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.6,
+      "letters": 46,
+      "box": [
+       172,
+       146,
+       217,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.3,
+      "letters": 13,
+      "box": [
+       16,
+       82,
+       68,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "Set 1 of 3, 13 reps. Leave 2 or 3 in the tank. Say done.",
+    "Rest 45."
+   ]
+  },
+  {
+   "state": "voice-left",
+   "size": "phone",
+   "moment": "You just said something, and nothing happened.",
+   "picture": "phone/voice-left.png",
+   "words": [
+    "Got that “so the thing I left in the car”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got that “so the thing I left in the car”",
+      "share": 2.6,
+      "letters": 16,
+      "box": [
+       16,
+       750,
+       229,
+       791
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got that",
+      "share": 1.3,
+      "letters": 16,
+      "box": [
+       16,
+       750,
+       229,
+       770
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 20
+   },
+   "plain": [],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-note",
+   "size": "phone",
+   "moment": "You said \"note\" because you have an idea about the app.",
+   "picture": "phone/voice-note.png",
+   "words": [
+    "Note",
+    "What’s on your mind? The clock has stopped.",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.9,
+      "letters": 0,
+      "box": [
+       0,
+       227,
+       372,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "the drawing",
+      "share": 38,
+      "letters": 0,
+      "box": [
+       0,
+       277,
+       356,
+       634
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 11.9,
+      "letters": 16,
+      "box": [
+       16,
+       189,
+       396,
+       294
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 11.6,
+      "letters": 20,
+      "box": [
+       16,
+       619,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       645,
+       396,
+       725
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       20,
+       396,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "What’s on your mind? The clock has stopped.",
+      "share": 6.1,
+      "letters": 20,
+      "box": [
+       16,
+       89,
+       396,
+       143
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3.5,
+      "letters": 28,
+      "box": [
+       16,
+       210,
+       396,
+       240
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 2",
+      "share": 3,
+      "letters": 22,
+      "box": [
+       16,
+       593,
+       396,
+       619
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 1.7,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       100,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 26
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-note-over",
+   "size": "phone",
+   "moment": "You said \"done\".",
+   "picture": "phone/voice-note-over.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "Rep 4",
+    "0:33",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[Last set 13 reps Fix: “I got 8”]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.9,
+      "letters": 0,
+      "box": [
+       0,
+       227,
+       372,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 11.6,
+      "letters": 20,
+      "box": [
+       16,
+       619,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 4",
+      "share": 3,
+      "letters": 22,
+      "box": [
+       16,
+       593,
+       396,
+       619
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 1.7,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       100,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:16",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 24,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 15,
+      "box": [
+       335,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.7,
+      "letters": 20,
+      "box": [
+       264,
+       164,
+       360,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.6,
+      "letters": 46,
+      "box": [
+       172,
+       146,
+       217,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.3,
+      "letters": 13,
+      "box": [
+       16,
+       82,
+       68,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "Go ahead.",
+    "Noted. Carrying on."
+   ]
+  },
+  {
+   "state": "voice-note-words",
+   "size": "phone",
+   "moment": "You are telling it your idea.",
+   "picture": "phone/voice-note-words.png",
+   "words": [
+    "Note",
+    "“the arm change could be a lot shorter”",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.9,
+      "letters": 0,
+      "box": [
+       0,
+       227,
+       372,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "the drawing",
+      "share": 42.6,
+      "letters": 0,
+      "box": [
+       0,
+       247,
+       369,
+       634
+      ],
+      "cut": true
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 11.9,
+      "letters": 16,
+      "box": [
+       16,
+       162,
+       396,
+       267
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 11.6,
+      "letters": 20,
+      "box": [
+       16,
+       619,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       645,
+       396,
+       725
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       20,
+       396,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3.5,
+      "letters": 28,
+      "box": [
+       16,
+       183,
+       396,
+       213
+      ],
+      "cut": false
+     },
+     {
+      "what": "“the arm change could be a lot shorter”",
+      "share": 3.1,
+      "letters": 20,
+      "box": [
+       16,
+       89,
+       396,
+       116
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 3",
+      "share": 3,
+      "letters": 22,
+      "box": [
+       16,
+       593,
+       396,
+       619
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 1.7,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       100,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 27
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-words",
+   "size": "phone",
+   "moment": "You asked \"what can I say?\"",
+   "picture": "phone/voice-words.png",
+   "words": [
+    "Got “what can I say” “what can I say”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "Say ready start wait more time back undo the last thing note stop the clock, tell me an idea swap skip this lift go easy",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 51,
+      "letters": 0,
+      "box": [
+       0,
+       129,
+       390,
+       566
+      ],
+      "cut": true
+     },
+     {
+      "what": "button I'm ready",
+      "share": 7.5,
+      "letters": 28,
+      "box": [
+       16,
+       655,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 3.1,
+      "letters": 34,
+      "box": [
+       16,
+       82,
+       154,
+       158
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 3,
+      "letters": 23,
+      "box": [
+       16,
+       570,
+       396,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 2.9,
+      "letters": 16,
+      "box": [
+       172,
+       116,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got “what can I say” “what can I say”",
+      "share": 2.6,
+      "letters": 16,
+      "box": [
+       16,
+       749,
+       229,
+       790
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.7,
+      "letters": 23,
+      "box": [
+       172,
+       82,
+       396,
+       108
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       16,
+       603,
+       139,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       145,
+       603,
+       267,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 15,
+      "box": [
+       273,
+       603,
+       396,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAY",
+      "share": 1.6,
+      "letters": 13,
+      "box": [
+       97,
+       572,
+       393,
+       589
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got “what can I say”",
+      "share": 1.3,
+      "letters": 16,
+      "box": [
+       16,
+       749,
+       229,
+       769
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       252,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 20
+   },
+   "plain": [],
+   "said": [
+    "No Claude key, so I run the sets and write down what you say.",
+    "Got it."
+   ]
+  },
+  {
+   "state": "moment-go",
+   "size": "side",
+   "moment": "The first set, the moment it begins.",
+   "picture": "side/moment-go.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-last-seconds",
+   "size": "side",
+   "moment": "The first set of the workout is about to begin. You are in place and look up.",
+   "picture": "side/moment-last-seconds.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-lying-down",
+   "size": "side",
+   "moment": "You are lying down on the bench with the weights and look at the screen from there.",
+   "picture": "side/moment-lying-down.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Warm-up",
+    "0 / 10",
+    "Starts in 6"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 37.2,
+      "letters": 0,
+      "box": [
+       244,
+       0,
+       570,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 8 lb each hand",
+      "share": 2.7,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       110,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starts in 6",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       335,
+       280,
+       445,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · start in 6",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       62,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       17,
+       111,
+       63,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up",
+      "share": 0.6,
+      "letters": 15,
+      "box": [
+       114,
+       53,
+       182,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "6",
+      "share": 0.3,
+      "letters": 40,
+      "box": [
+       422,
+       280,
+       445,
+       316
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 55
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "90 seconds left. Say ready again to go now.",
+    "Now bench press, 8 pounds each hand. Warm-up 1 of 1, 10 reps. Follow my count."
+   ]
+  },
+  {
+   "state": "moment-nearly",
+   "size": "side",
+   "moment": "You are two reps from the end of your first set and wonder how to stop it.",
+   "picture": "side/moment-nearly.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:36",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:36",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-one-side",
+   "size": "side",
+   "moment": "A lift that is done one arm at a time is about to begin.",
+   "picture": "side/moment-one-side.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 2",
+    "0 / 10",
+    "Right arm first, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 38.5,
+      "letters": 0,
+      "box": [
+       240,
+       0,
+       576,
+       293
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm first, starts in 4",
+      "share": 3.4,
+      "letters": 18,
+      "box": [
+       269,
+       280,
+       511,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps right arm × 15 lb dumbbell",
+      "share": 2.7,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       110,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.7,
+      "letters": 80,
+      "box": [
+       17,
+       111,
+       110,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · start in 4",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       62,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       56,
+       53,
+       122,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "4",
+      "share": 0.3,
+      "letters": 40,
+      "box": [
+       488,
+       280,
+       511,
+       316
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 49
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "I'll put 1 rep for that set.",
+    "Now one-arm row, one dumbbell, 15 pounds. Set 1 of 2, 10 reps each side. Leave 2 or 3 in the tank. I'll count you in."
+   ]
+  },
+  {
+   "state": "moment-options",
+   "size": "side",
+   "moment": "You are in a set, the microphone works, and you pressed Options.",
+   "picture": "side/moment-options.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-reached",
+   "size": "side",
+   "moment": "You just did the last rep of the set.",
+   "picture": "side/moment-reached.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-still-there",
+   "size": "side",
+   "moment": "You did the last rep a while ago and the set is still on the screen.",
+   "picture": "side/moment-still-there.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:38",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:38",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "moment-switch",
+   "size": "side",
+   "moment": "You finished one arm. The other one is still to do.",
+   "picture": "side/moment-switch.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 2",
+    "0 / 10",
+    "Now the left arm, starts in 4"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 38.5,
+      "letters": 0,
+      "box": [
+       204,
+       0,
+       540,
+       293
+      ],
+      "cut": false
+     },
+     {
+      "what": "Now the left arm, starts in 4",
+      "share": 3.7,
+      "letters": 18,
+      "box": [
+       260,
+       280,
+       520,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 15 lb dumbbell",
+      "share": 2.7,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       110,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.7,
+      "letters": 80,
+      "box": [
+       17,
+       111,
+       110,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:21",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2 · now the left arm, start in 4",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       62,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 2",
+      "share": 0.5,
+      "letters": 15,
+      "box": [
+       56,
+       53,
+       122,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "4",
+      "share": 0.3,
+      "letters": 40,
+      "box": [
+       497,
+       280,
+       520,
+       316
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 48
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "10.",
+    "Left arm."
+   ]
+  },
+  {
+   "state": "moment-warm-up",
+   "size": "side",
+   "moment": "You lie on the bench and press a lighter weight first.",
+   "picture": "side/moment-warm-up.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Warm-up",
+    "3 / 10"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 38.2,
+      "letters": 0,
+      "box": [
+       229,
+       0,
+       563,
+       293
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 10 reps × 8 lb each hand",
+      "share": 2.7,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       110,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:27",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up 1 of 1 · count with me",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       62,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "8",
+      "share": 1.3,
+      "letters": 80,
+      "box": [
+       17,
+       111,
+       63,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "Warm-up",
+      "share": 0.6,
+      "letters": 15,
+      "box": [
+       114,
+       53,
+       182,
+       74
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "2.",
+    "3."
+   ]
+  },
+  {
+   "state": "voice-back",
+   "size": "side",
+   "moment": "You ended the set by mistake, and said \"back\".",
+   "picture": "side/voice-back.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 3",
+    "13 reps",
+    "At 13, say “done”"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 4.3,
+      "letters": 16,
+      "box": [
+       16,
+       74,
+       167,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 2.7,
+      "letters": 80,
+      "box": [
+       16,
+       74,
+       109,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       31,
+       74,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "At 13, say “done”",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       318,
+       290,
+       462,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 1.3,
+      "letters": 15,
+      "box": [
+       16,
+       55,
+       206,
+       73
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 44,
+      "box": [
+       17,
+       127,
+       23,
+       170
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "Noted. Carrying on.",
+    "Back to the set."
+   ]
+  },
+  {
+   "state": "voice-coming",
+   "size": "side",
+   "moment": "You are talking right now.",
+   "picture": "side/voice-coming.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.9,
+      "letters": 20,
+      "box": [
+       564,
+       122,
+       660,
+       146
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-first",
+   "size": "side",
+   "moment": "Before the first set. You wonder whether it can hear you, and what you can say.",
+   "picture": "side/voice-first.png",
+   "words": [
+    "Say “ready” “wait” “back” “note”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” “wait” “back” “note”",
+      "share": 2,
+      "letters": 16,
+      "box": [
+       322,
+       16,
+       488,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-got",
+   "size": "side",
+   "moment": "You said \"done\" after your set.",
+   "picture": "side/voice-got.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "0:43",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[Last set 13 reps Fix: “I got 8”]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 8.2,
+      "letters": 16,
+      "box": [
+       574,
+       58,
+       754,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 8.2,
+      "letters": 17,
+      "box": [
+       16,
+       290,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:06",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 24,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 2.1,
+      "letters": 17,
+      "box": [
+       16,
+       159,
+       100,
+       224
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.4,
+      "letters": 18,
+      "box": [
+       574,
+       87,
+       754,
+       107
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.9,
+      "letters": 20,
+      "box": [
+       574,
+       151,
+       670,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.6,
+      "letters": 40,
+      "box": [
+       574,
+       111,
+       613,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       16,
+       54,
+       68,
+       76
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 47
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "Set 1 of 3, 13 reps. Leave 2 or 3 in the tank. Say done.",
+    "Rest 45."
+   ]
+  },
+  {
+   "state": "voice-left",
+   "size": "side",
+   "moment": "You just said something, and nothing happened.",
+   "picture": "side/voice-left.png",
+   "words": [
+    "Got that",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got that",
+      "share": 1,
+      "letters": 16,
+      "box": [
+       322,
+       24,
+       488,
+       40
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.",
+    "No Claude key, so I run the sets and write down what you say."
+   ]
+  },
+  {
+   "state": "voice-note",
+   "size": "side",
+   "moment": "You said \"note\" because you have an idea about the app.",
+   "picture": "side/voice-note.png",
+   "words": [
+    "Note",
+    "What’s on your mind? The clock has stopped.",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 40.8,
+      "letters": 0,
+      "box": [
+       0,
+       0,
+       326,
+       321
+      ],
+      "cut": true
+     },
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 12.3,
+      "letters": 16,
+      "box": [
+       382,
+       137,
+       764,
+       220
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 10.2,
+      "letters": 21,
+      "box": [
+       382,
+       250,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "What’s on your mind? The clock has stopped.",
+      "share": 8.2,
+      "letters": 20,
+      "box": [
+       382,
+       77,
+       764,
+       131
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 8.2,
+      "letters": 16,
+      "box": [
+       574,
+       58,
+       754,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 8.2,
+      "letters": 17,
+      "box": [
+       16,
+       290,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       382,
+       32,
+       764,
+       75
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3.6,
+      "letters": 22,
+      "box": [
+       382,
+       158,
+       764,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 24,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 2.1,
+      "letters": 17,
+      "box": [
+       16,
+       159,
+       100,
+       224
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 2",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       16,
+       296,
+       206,
+       318
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 14
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-note-over",
+   "size": "side",
+   "moment": "You said \"done\".",
+   "picture": "side/voice-note-over.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Rest",
+    "Rep 4",
+    "0:33",
+    "Squat set 2 of 3 13 reps No weight",
+    "Say “ready” to go now, or “options”",
+    "[Last set 13 reps Fix: “I got 8”]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 8.2,
+      "letters": 16,
+      "box": [
+       574,
+       58,
+       754,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 8.2,
+      "letters": 17,
+      "box": [
+       16,
+       290,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:16",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 24,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 2.1,
+      "letters": 17,
+      "box": [
+       16,
+       159,
+       100,
+       224
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 4",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       16,
+       296,
+       206,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.4,
+      "letters": 18,
+      "box": [
+       574,
+       87,
+       754,
+       107
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.9,
+      "letters": 14,
+      "box": [
+       592,
+       12,
+       652,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.9,
+      "letters": 20,
+      "box": [
+       574,
+       151,
+       670,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 0.6,
+      "letters": 40,
+      "box": [
+       574,
+       111,
+       613,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "REST",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       16,
+       54,
+       68,
+       76
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 47
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "Go ahead.",
+    "Noted. Carrying on."
+   ]
+  },
+  {
+   "state": "voice-note-words",
+   "size": "side",
+   "moment": "You are telling it your idea.",
+   "picture": "side/voice-note-words.png",
+   "words": [
+    "Note",
+    "“the arm change could be a lot shorter”",
+    "Set 2 of 3 Bodyweight squat 13 reps",
+    "[Done It is kept, and the workout goes on]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 40.8,
+      "letters": 0,
+      "box": [
+       0,
+       0,
+       326,
+       321
+      ],
+      "cut": true
+     },
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       239,
+       31,
+       500,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 3 Bodyweight squat 13 reps 13 reps × bodyweight",
+      "share": 12.3,
+      "letters": 16,
+      "box": [
+       382,
+       124,
+       764,
+       206
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done It is kept, and the workout goes on",
+      "share": 10.2,
+      "letters": 21,
+      "box": [
+       382,
+       250,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight",
+      "share": 8.2,
+      "letters": 16,
+      "box": [
+       574,
+       58,
+       754,
+       175
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready” to go now, or “options”",
+      "share": 8.2,
+      "letters": 17,
+      "box": [
+       16,
+       290,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "Note",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       382,
+       46,
+       764,
+       88
+      ],
+      "cut": false
+     },
+     {
+      "what": "“the arm change could be a lot shorter”",
+      "share": 4.1,
+      "letters": 21,
+      "box": [
+       382,
+       90,
+       764,
+       118
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat",
+      "share": 3.6,
+      "letters": 22,
+      "box": [
+       382,
+       144,
+       764,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 1 of 13 sets · 1:12",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 24,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 13 reps Fix: “I got 8”",
+      "share": 2.1,
+      "letters": 17,
+      "box": [
+       16,
+       159,
+       100,
+       224
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rep 3",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       16,
+       296,
+       206,
+       318
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 16
+   },
+   "plain": [],
+   "said": [
+    "Rest 45.",
+    "Go ahead."
+   ]
+  },
+  {
+   "state": "voice-words",
+   "size": "side",
+   "moment": "You asked \"what can I say?\"",
+   "picture": "side/voice-words.png",
+   "words": [
+    "Got “what can I say”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Say “ready”",
+    "Squat",
+    "Thighs level with the floor",
+    "13 reps No weight",
+    "[How to do it]",
+    "[Swap this lift]",
+    "[Skip this lift]",
+    "Say ready start wait more time back undo the last thing note stop the clock, tell me an idea swap skip this lift go easy",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 26.7,
+      "letters": 0,
+      "box": [
+       232,
+       31,
+       493,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 reps × No weight",
+      "share": 18.4,
+      "letters": 16,
+      "box": [
+       564,
+       82,
+       764,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 3.8,
+      "letters": 20,
+      "box": [
+       16,
+       164,
+       202,
+       216
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs level with the floor",
+      "share": 2.9,
+      "letters": 19,
+      "box": [
+       216,
+       293,
+       550,
+       315
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       102,
+       18,
+       338,
+       44
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “ready”",
+      "share": 2.4,
+      "letters": 30,
+      "box": [
+       16,
+       54,
+       202,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAY",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       449,
+       77,
+       745,
+       94
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       660,
+       11,
+       764,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 1.6,
+      "letters": 18,
+      "box": [
+       564,
+       58,
+       764,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       224,
+       106,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Swap this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       112,
+       224,
+       202,
+       268
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.5,
+      "letters": 13,
+      "box": [
+       16,
+       274,
+       106,
+       318
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.2,
+      "letters": 15,
+      "box": [
+       16,
+       11,
+       92,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got “what can I say”",
+      "share": 1,
+      "letters": 16,
+      "box": [
+       322,
+       24,
+       488,
+       40
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [
+    "button \"Note\" is 40 px high",
+    "button \"Back\" is 40 px high",
+    "button \"End workout\" is 40 px high"
+   ],
+   "said": [
+    "No Claude key, so I run the sets and write down what you say.",
+    "Got it."
+   ]
+  }
+ ],
+ "trouble": []
+}
