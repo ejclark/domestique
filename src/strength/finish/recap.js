@@ -4,12 +4,13 @@
  * skipped, which is fine". So a skipped one is only dimmed and named as skipped. A done one has its picture and its name, and a word when
  * there is news; its weight and reps come up in the same place on a tap, one lift at a time.
  */
-import { liftTile } from '../lift-tile.js';
+import { liftTile, tileName } from '../lift-tile.js';
 
 /** @param {HTMLElement} host @param {ReturnType<import('../render.js').summaryView>['menu']} menu @param {object} kit */
 export function drawRecap(host, menu, kit) {
   host.hidden = !menu.length;
   host.dataset.rows = String(Math.ceil(menu.length / 2));
+  host.setAttribute('style', `--longest: ${Math.max(1, ...menu.map((l) => tileName(l, menu).length))}`); // letters of the longest name: a sheet that wants every name on one line sizes them all by it
   const rows = [];
   const tap = (li) => () => rows.forEach((r) => { r.dataset.open = String(r === li && li.dataset.open !== 'true'); });
   host.replaceChildren(...menu.map((l) => {

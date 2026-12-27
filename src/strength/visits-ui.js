@@ -29,6 +29,20 @@ export function daySoFar(goes, kit) {
   return summarize({ name: goes[0].name, items }, goes.flatMap((g) => g.log), kit, { startedAt: goes[0].at, endedAt: goes[0].at, setsPlanned: 0 });
 }
 
+/**
+ * The end's own summary, over every go so far: the last one alone read "7 sets in 18 minutes" beside eight ticked lifts (Dec 27). What to do
+ * next time stays as the last go saved it; time over the plan is known only within one go, so it isn't told.
+ * @param {object[]} goes in their order, the last just ended @param {ReturnType<typeof summarize>} last its own summary
+ */
+export function wholeDay(goes, last, kit) {
+  const day = daySoFar(goes, kit), before = goes.slice(0, -1), add = (k) => before.reduce((n, g) => n + (g[k] ?? 0), 0);
+  const lifts = day.lifts.map((l) => {
+    const own = last.lifts.find((x) => x.ex === l.ex && x.done);
+    return own ? { ...l, next: own.next, nextText: own.nextText, mark: own.mark } : l;
+  });
+  return { ...day, lifts, minutes: add('minutes') + last.minutes, setsPlanned: day.setsDone + last.setsPlanned - last.setsDone };
+}
+
 /** The day's lifts as tiles, without those that moved to another workout. open: null once nothing of it is offered; beat: by lift, how this go beat its last time. */
 export function menuOf(goes, open, kit, beat = {}) {
   const left = new Map((open?.left ?? []).map((x) => [x.item.ex, x]));
