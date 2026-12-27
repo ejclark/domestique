@@ -152,7 +152,7 @@ export const liftScreensKnownScenario = walk('every lifting screen: a dozen word
 export const liftHandsScenario = {
   name: 'no buttons while the microphone works, and back at once when it dies',
   async run(p, base) {
-    // always the same time of day, one with wide figures in it: "Done by 10:48" once took a line more than "Done by 9:40", so this passed or failed by the hour it ran at
+    // always the same time of day, one with wide figures in it: "Done by 10:48" once took a line more than "Done by 9:40", and this passed or failed by the hour it ran at
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !sessionStorage.getItem('rehearsal:clock')) sessionStorage.setItem('rehearsal:clock', new Date(new Date().setHours(34, 26, 0, 0)).getTime());` });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     await p.go(`${base}strength.html?day=easy`);
