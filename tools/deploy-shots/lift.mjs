@@ -70,6 +70,9 @@ async function open(t, base, metrics = { ...VIEWPORT, height: PAGE_HEIGHT }) {
   return true;
 }
 
+/** Is it asking what hurts? "Ready" is no answer to that. */
+const HURTS = "/Anything hurting/.test(document.getElementById('ask-box')?.textContent ?? '')";
+
 /** The workout talked through with the buddy. */
 export async function liftJob(t, base) {
   const out = {};
@@ -85,6 +88,7 @@ export async function liftJob(t, base) {
   await t.evaluate("document.getElementById('start').click()");
   await wait(20000);
   out['lift-ready'] = await t.shot();
+  if (await t.evaluate(HURTS)) await hear('no', 12000);
   await hear('ready', 2500);
   await t.evaluate(TO(`/^Set 2 of 3/.test(${LABEL}) && ${ROW}`));
   await wait(12000);
@@ -147,6 +151,7 @@ export async function liftTapsJob(t, base) {
       document.getElementById('buddy-row')?.click(); // on
       document.getElementById('start').click();
       await __px.advance(20000);
+      if (${HURTS}) { __hear('no'); await __px.advance(12000); }
       __hear('ready');
       await __px.advance(2500);
     })()`);

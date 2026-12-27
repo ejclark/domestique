@@ -74,7 +74,7 @@ export const HALF = 0.5;
 const GOT = /\b(only|just|got|did|could|managed|made|stopped)\b/;
 /** Says it is over, in so many words. */
 const SAYS_DONE = /\b(done|finished|through|complete)\b/;
-/** "Ready", and nothing else, to "anything hurting?": nothing does, and they want to begin (hurt-ask.js reads the same words so). */
+/** "Ready", and nothing else, to "anything hurting?": it is for the coach, and no answer (hurt-ask.js eager). */
 const SAYS_GO = /^(im |i am |ok |okay )*(ready|lets go|start)$/;
 /** "Put the weights down": a class says that too. */
 const BIDS = /^((good|great|okay|ok|and|now|alright) )*(put|set|drop|bring|rack)\b/;
