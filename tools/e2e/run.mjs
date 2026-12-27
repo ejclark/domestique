@@ -36,6 +36,7 @@
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
+ *   any file of the lifting page lost once   it loads again by itself and Start starts; one that stays lost gets one line (lost-file.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -64,6 +65,7 @@ import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
+import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -988,6 +990,7 @@ export const SCENARIOS = [
   lifterSwapScenario,
   liftHandsScenario,
   liftReloadScenario,
+  lostFileScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
