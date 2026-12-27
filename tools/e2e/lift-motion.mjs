@@ -20,17 +20,19 @@ const LOOSE = 40;
 const STALL = 700; // ms the page is kept busy, now and then
 const screen = (is) => `document.getElementById('live').dataset.screen === '${is}'`;
 
-/** Page code: watch for this long. The page's own work, plus a stall every two seconds. @returns the pictures drawn: [ms, figure, its seconds] */
-const WATCH = (ms) => `new Promise((ok) => {
+/** Page code: watch until STOP. The page's own work, plus a stall every two seconds. It begins before the press that brings the figure: one whose first pictures nobody saw can't be judged. */
+const WATCH = `(() => {
   const seen = window.watched = []; const host = document.getElementById('demo-fig'); const t0 = performance.now(); let next = 2000;
   const look = () => {
     const now = performance.now() - t0; const s = host.filmed;
     if (s && seen.at(-1)?.[3] !== s) seen.push([now, s.id, s.t, s]);
     if (now > next) { next += 2000; const until = performance.now() + ${STALL}; while (performance.now() < until); }
-    if (now < ${ms}) requestAnimationFrame(look); else ok(seen.map((x) => x.slice(0, 3)));
+    if (window.watched === seen) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
-})`;
+})()`;
+/** @returns the pictures drawn: [ms, figure, its seconds] */
+const STOP = `(() => { const seen = window.watched.map((x) => x.slice(0, 3)); window.watched = null; return seen; })()`;
 
 /** How much to slow the processor from here on, by the pictures drawn in the last two seconds (one stall among them). */
 export function slowing(rate, drawn) {
@@ -41,7 +43,7 @@ export function slowing(rate, drawn) {
 /**
  * What is wrong with a run of pictures, in words, and the largest step in it. A step longer than MOST is right only where the
  * figure's own rule says so: every picture before it took as long, STALLS of them in a row, and it moves on by no more than the wait.
- * The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
+ * A figure that has just come starts from nothing: what was slow before it is not its own. The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
  * other started over at the third, so a right step was called a jump (Dec 26). A picture nearly that slow goes on with the row, then, but
  * only among pictures that were slow for certain: after quick ones a long step stays a jump.
  */
@@ -54,12 +56,12 @@ export function jumps(seen) {
   for (let k = 1; k < seen.length; k += 1) {
     const [[before, was, a], [at, id, b]] = [seen[k - 1], seen[k]];
     const gap = at - before;
+    if (id !== was) { row = 0; slow = Infinity; waits.length = 0; continue; }
     const near = gap > STALL_MS - LOOSE;
     row = !near ? 0 : gap > 2 * slow ? 1 : row + 1;
     if (near) slow = gap;
     const sure = waits.slice(-STALLS).some((w) => w > STALL_MS); // of the pictures before this one
     waits.push(gap);
-    if (id !== was) continue;
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
@@ -98,12 +100,14 @@ export const liftMotionScenario = {
       }
     };
     let least = SLOWER;
-    const watch = async (what, ms) => {
+    const watch = async (what, ms, press = () => {}) => {
       const going = { on: true };
       least = rate;
-      await p.evaluate('window.watched = null');
+      await p.evaluate(WATCH);
+      await press();
       const held = hold(going);
-      const seen = await p.evaluate(WATCH(ms)).finally(() => { going.on = false; });
+      await wait(ms).finally(() => { going.on = false; });
+      const seen = await p.evaluate(STOP);
       await held;
       const v = jumps(seen);
       if (v.pictures < (ms / 1000) * 5) v.bad.push(`only ${v.pictures} pictures in ${ms / 1000} s`);
@@ -111,14 +115,11 @@ export const liftMotionScenario = {
       out[what] = `${v.pictures} pictures, at most ${v.most} ms apart, slowed ${least} to ${SLOWER} times`;
     };
     await watch('a set, from picking up to counting', 14000);
-    await p.evaluate(`document.getElementById('done').click()`);
-    await p.waitFor(screen('rest'), 'the rest');
-    await watch('a rest between two sets', 5000);
-    for (let k = 0; k < 2; k += 1) {
-      await wait(900); await p.evaluate(`document.getElementById('skip').click()`); await p.waitFor(screen('set'), 'the next set');
-      await wait(900); await p.evaluate(`document.getElementById('done').click()`); await p.waitFor(screen('rest'), 'the next rest');
-    }
-    await watch('the next lift, from standing to clean reps', 30000);
+    const done = async () => { await p.evaluate(`document.getElementById('done').click()`); await p.waitFor(screen('rest'), 'the rest'); };
+    const skip = async () => { await wait(900); await p.evaluate(`document.getElementById('skip').click()`); await p.waitFor(screen('set'), 'the next set'); await wait(900); };
+    await watch('a rest between two sets', 5000, done);
+    await skip(); await done(); await skip();
+    await watch('the next lift, from standing to clean reps', 30000, done);
     return out;
   },
 };
