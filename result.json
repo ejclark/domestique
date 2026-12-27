@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "sq3|lift=split-squat&lb=20&draws|6-8.97@30|1920x1080"
+ ],
+ "code": 0,
+ "seconds": 159
+}
