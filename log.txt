@@ -1,0 +1,4 @@
+FAIL  no buttons while the microphone works, and back at once when it dies  6814 ms  the lifter is 423 px in the set and 324 in the rest; 1 did not load, first 404 http://127.0.0.1:46299/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":7828,"results":[{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":false,"ms":6814,"why":"the lifter is 423 px in the set and 324 in the rest; 1 did not load, first 404 http://127.0.0.1:46299/favicon.ico","errors":[]}]}
+(node:2451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
