@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/lifter3d/reps.mjs",
+  "{out}",
+  "1:5-9"
+ ],
+ "code": 0,
+ "seconds": 566
+}
