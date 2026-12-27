@@ -347,13 +347,19 @@ const stripProblem = (height) => `(async () => {
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
   const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
+  // the coach goes on by itself meanwhile, and may take its row away or put one up while this waits: then once more
+  const put = async (strip, answers) => {
+    for (let k = 0; k < 8; k += 1) {
+      document.getElementById('talk-canned').innerHTML = answers;
+      bar.dataset.strip = strip;
+      await still();
+      if (bar.dataset.strip === strip && document.getElementById('talk-canned').innerHTML === answers) return;
+    }
+  };
+  await put('quiet', was[1]);
   const at = box(pause).top;
   const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
+  await put('answers', '<button>Trainer</button><button>Road</button><button>Not now</button>');
   const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
   [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
   await still();
