@@ -208,7 +208,9 @@ export class Cdp {
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
+    let calls = 0;
     const evaluate = async (expression, { userGesture = false } = {}) => {
+      if ((calls += 1) % 17 === 0) await new Promise((r) => setTimeout(r, 5500)); // trial: a machine that stalls
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
       return r.result.value;
