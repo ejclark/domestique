@@ -1,0 +1,4 @@
+pass  paused, every view  66091 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":74936,"results":[{"name":"paused, every view","device":"pixel6","ok":true,"ms":66091,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"1:10"}}]}
+(node:2636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
