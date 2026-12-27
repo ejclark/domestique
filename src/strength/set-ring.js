@@ -4,7 +4,7 @@
  * long line from the words to him: tried, and in a set it pulled the eyes across the whole screen, ran over his legs, and was louder than the number. He watches the lifter for the
  * pace, so the mark is where he looks already.
  *
- *   setRing(canvas) -> { draw(now, spot), clear() }   now: set-cues.js cueNow, null puts it out; spot: in3d.js spotNow, px of the window, or null
+ *   setRing(canvas) -> { draw(now, spot), clear() }   now: set-cues.js cueNow, null puts it out; spot: in3d.js spotNow, its points and its lines, px of the window, or null
  */
 import { route, drawWire, drawLanding } from '../wire.js';
 import { rgbOf } from './rest-wire.js';
@@ -22,9 +22,9 @@ export function setRing(canvas) {
     x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);
     if (!spot || W < 2 || now.land <= 0) return;
     const live = canvas.parentNode, unit = W / live.offsetWidth || 1, css = getComputedStyle(live), [color, edge] = ['--cue', '--shade'].map((n) => rgbOf(css.getPropertyValue(n))), on = ([p, q]) => [p - box.left, q - box.top];
-    const { ring, line } = markOf(now), way = route(spot.line.map(on), 1);
-    if (line > 0 && way.length > 1) drawWire(x, way, { color, power: line, width: 3.2 * unit, bare: Infinity, edge });
-    drawLanding(x, on(spot.at), { color, power: ring, ring: 1 - now.land, r: 5.4 * unit, bare: true });
+    const { ring, line } = markOf(now);
+    if (line > 0) for (const l of spot.line) { const way = route(l.map(on), 1); if (way.length > 1) drawWire(x, way, { color, power: line, width: 3.2 * unit, bare: Infinity, edge }); }
+    for (const p of spot.at) drawLanding(x, on(p), { color, power: ring, ring: 1 - now.land, r: 5.4 * unit, bare: true });
   }
   return { draw, clear };
 }

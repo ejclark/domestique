@@ -206,6 +206,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
   };
+  /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. Only from the set's own view: the marks are made for it. The other arm is the same picture turned over on the page (strength-set.css). */
+  const spot = (name) => { const at = last && !last.round && !last.turned && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null, on = (p) => { const [u, v] = stage.project(p); return [turnedRound ? 1 - u : u, v]; }; if (!at) return null; const p = at.at(last.solved), l = at.line(last.solved); return { at: (Array.isArray(p[0]) ? p : [p]).map(on), line: (Array.isArray(l[0][0]) ? l : [l]).map((x) => x.map(on)) }; };
   /**
    * One more lift, while he stands there or before. Its first picture takes the longest (its gear goes to the graphics card), so it is drawn here,
    * between two pictures of the lift he is doing: nobody sees it.
@@ -218,8 +220,6 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     turnTo(id, weight ?? 25, small); for (const k of [0, 1]) show({ ex: id, k, back: false }, frame);
     lifts[id].use(false); if (kept.on) turnTo(kept.on, kept.weight, kept.small); ({ on, weight, small, was, last, frame, fade } = kept); again();
   };
-  /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. Only from the set's own view: the marks are made for it. The other arm is the same picture turned over on the page (strength-set.css). */
-  const spot = (name) => { const at = last && !last.round && !last.turned && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null, on = (p) => { const [u, v] = stage.project(p); return [turnedRound ? 1 - u : u, v]; }; return at ? { at: on(at.at(last.solved)), line: at.line(last.solved).map(on) } : null; };
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**
