@@ -96,7 +96,6 @@
 
   /* "How to do it": every card whole, side by side */
   .st-lift .st-sheet-bar h1 { font-size: 20px; }
-  .st-lift[data-sheet] #tech-meta { display: none; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
   .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */

@@ -6,6 +6,7 @@
  *   filmRounds(ex, o) -> a film with rounds: true, or null: the lift, or the rest, has none
  *   film.at(t), step(t), solid(t), svg(t)   as every film; t is 0 when the first step lights up, less before it
  *   film.tOf(left)      where it is with this much rest left, seconds
+ *   jumped(ex, film, n, o)  from wherever he is to part n (rounds.js partsOf), then on through the steps while the rest lasts: its own time, not the clock's
  *   film.part           seconds at the end of the rest that are the technique's
  * With no 3D the flat films stay: they have the lessons that are spoken. If he goes in the middle of a rest, the flat figure does the same steps.
  */
@@ -28,13 +29,21 @@ export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, sam
   return clock && filmed(ex, clock, free ? clock.sec + ENDS : 0);
 }
 
-function filmed(ex, clock, part) {
+/** @param {string} ex @param {object} film any of the lift's @param {number} n @param {{now?: object|null, t?: number, room?: number}} o now, t: the film that is on and where it is; room: seconds until the next set comes on, Infinity where nothing counts */
+export function jumped(ex, film, n, { now = null, t = 0, room = Infinity } = {}) {
+  const from = now && { ...now.moment(t), k: now.solid(t).k ?? now.at(t), back: false }, clock = film.clock.jump(n, { room: room - ENDS - PACE_IN, from });
+  return { ...filmed(ex, clock, now?.part ?? 0, room - PACE_IN), own: true, begins: -PACE_IN, parts: true };
+}
+/** The camera's way to the part, seconds (../lifter3d/rounds.js PACE.swing; a test holds them together: nothing here loads the lifter). */
+export const PACE_IN = 1.45;
+
+function filmed(ex, clock, part, ends = Infinity) {
   const move = moveFor(ex), rep = repSec(ex), { sec } = clock;
   /** Seconds into a plain rep, or null where he stands ready: the first one a moment after the camera has come, the next ones only while nobody says go. */
-  const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep ? s : null; };
+  const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep && t - s + rep < ends ? s : null; };
   const at = (t) => { const s = plain(t); return s === null ? clock.at(Math.min(t, sec)).k : repPhase(move.tempo, s, move.starts); };
   return {
-    ex, sec, rep, rounds: true, steps: clock.steps, all: clock.steps, at,
+    ex, sec, rep, rounds: true, clock, steps: clock.steps, all: clock.steps, at,
     /** Seconds of the rest, counted from its end, that are for the technique. */
     part,
     tOf: (left) => sec + ENDS - left,

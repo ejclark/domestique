@@ -215,19 +215,21 @@ test('one over another: usual weights over settings, measuring over progress, a 
   assert.deepEqual([location.hash, seen()], ['', ['pick']]);
 });
 
-test('how a lift is done, over a workout: Back closes it and the workout is under it', async () => {
+test('how a lift is done, in a workout: shown on the workout’s own screen; left for the first screen, its pictures open there', async () => {
   phone();
   await open(mock);
   oneSet();
-  $('how').click(); if (!location.hash.startsWith('#how')) { pass(1); $('live').dataset.lesson = 'true'; $('how').click(); }
-  assert.match(location.hash, /^#how-/);
-  assert.deepEqual(seen(), ['live', 'tech']);
-  back();
-  assert.deepEqual([location.hash, seen(), document.body.dataset.sheet], ['#workout', ['live'], undefined]);
-  forward();
-  assert.deepEqual(seen(), ['live', 'tech']);
+  $('how').click(); pass(1);
+  assert.deepEqual([location.hash, seen()], ['#workout', ['live']]); // the walk-through is the page (ADR 0107)
   await refresh(mock);
   assert.deepEqual([location.hash, seen(), lift().session.log.length], ['#workout', ['live'], 1], 'a refresh there is back in the workout');
+  back();
+  assert.deepEqual([location.hash, seen()], ['', ['pick']]);
+  $('plan').all().find((e) => e.dataset.lift).click(); // left for the first screen, a lift's pictures open there
+  assert.match(location.hash, /^#how-/);
+  assert.deepEqual(seen(), ['tech']);
+  $('tech-close').click(); await later(mock);
+  assert.deepEqual([location.hash, seen()], ['', ['pick']]);
 });
 
 test('asked at Start what they usually lift: Back from the workout doesn’t ask it again', async () => {

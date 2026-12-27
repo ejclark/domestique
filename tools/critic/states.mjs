@@ -150,12 +150,8 @@ export const WALKS = [
     await h.tap('options');
     await snap('options', 'You are resting and pressed Options.');
     await h.tap('options');
-    await h.tap('how');
-    await h.run(1);
-    await snap('how-stills', 'You are resting and asked how the lift is done.');
-    await h.tap('how');
-    await h.run(1);
-    if (await h.up('tech')) { await snap('how-sheet', 'You asked to be told more about how the lift is done.'); await h.tap('tech-done'); }
+    if (await h.press('#steps li[data-part="1"]')) { await h.run(3); await snap('step-tapped', 'You are resting and tapped the second step of the lift, to see that part.'); }
+    if (await h.press('#steps li[data-part="3"]')) { await h.run(4); await snap('avoid-tapped', 'You are resting and tapped what to avoid.'); }
     await h.oneSet();
     await h.oneSet();
     await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.same === 'false'`, 30);

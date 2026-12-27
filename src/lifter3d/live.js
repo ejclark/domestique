@@ -17,7 +17,7 @@ import { liftFor } from './lift.js';
 import { camera, seatOf, between } from './swing.js';
 import { SPOTS, PLAIN } from './spots.js';
 import { TOURS, tourOf } from './tour.js';
-import { ROUNDS, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
+import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
 import { along, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix } from './maths.js';
 
@@ -71,7 +71,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
-    const tour = TOURS[id], step = place[0] === 'r' ? ROUNDS[id][+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
+    const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
     l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
   };
   /** The lift's second at an end of its rep. */
@@ -89,9 +89,9 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const held = (l, k, b) => { l.poses ??= new Map(); const key = `${k}|${b}`; if (!l.poses.has(key)) l.poses.set(key, l.solved(secondAt(k, false, l.clock, l.own), 0, bladesOf(l, b))); return l.poses.get(key); };
   const bladesOf = (l, b) => (l.sets && b != null ? { back: mix(LOOSE.back, SET.back, b), up: mix(LOOSE.up, SET.up, b) } : undefined);
   /** What must be in the picture of a step of the rounds: him wherever he goes while the camera has that place. */
-  const pointsOf = (l, step, id) => [0, 0.5, 1].flatMap((k) => { const s = held(l, k, 1), all = [...l.outline(s, secondAt(k, false, l.clock, l.own)), ...(ROUNDS[id].some((x) => x.near) && !step.near ? l.keep() : [])]; return step.near ? step.near(s, all) : all; });
+  const pointsOf = (l, step, id) => [0, 0.5, 1].flatMap((k) => { const s = held(l, k, 1), all = [...l.outline(s, secondAt(k, false, l.clock, l.own)), ...(partsOf(id).some((x) => x.near) && !step.near ? l.keep() : [])]; return step.near ? step.near(s, all) : all; });
   /** Everything the rounds of a lift need, worked out before they begin: nothing may stand still once he moves. */
-  const readyFor = (id, l, at) => { const key = [at.width, at.height, ...at.room].join(); if (l.ready === key) return; l.ready = key; l.sets = ROUNDS[id].some((s) => s.blades); for (const p of ['set', ...ROUNDS[id].map((_, n) => `r${seatOfStep(id, n)}`)]) seat(id, p, at); held(l, 0, 0); l.path ??= Array.from({ length: 13 }, (_, i) => held(l, i / 12, 1)); };
+  const readyFor = (id, l, at) => { const key = [at.width, at.height, ...at.room].join(); if (l.ready === key) return; l.ready = key; l.sets = partsOf(id).some((s) => s.blades); for (const p of ['set', ...partsOf(id).map((_, n) => `r${seatOfStep(id, n)}`)]) seat(id, p, at); held(l, 0, 0); l.path ??= Array.from({ length: 13 }, (_, i) => held(l, i / 12, 1)); };
   const turnTo = (ex, lb, fixed) => {
     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
     if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
@@ -102,10 +102,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
     const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
-       stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
+       stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
-    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
-    stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
+    const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
+    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
@@ -130,7 +130,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
    * between two steps. @returns {{at: number[], guide: number[][][], line: number[][][], fan: number[][]|null, label: {at: number[], text: string}|null, grow: string}|null}
    */
   const light = () => {
-    const r = last?.round, step = r && r.step >= 0 ? ROUNDS[last.ex][r.step] : null; if (!step || fade < 1) return null;
+    const r = last?.round, step = r && r.step >= 0 ? partsOf(last.ex)[r.step] : null; if (!step || fade < 1) return null;
     const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
   };

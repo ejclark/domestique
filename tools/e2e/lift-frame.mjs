@@ -54,6 +54,12 @@ export const liftFrameScenario = {
       for (const k of ['x', 'y', 'r', 'b']) must(Math.abs(end.him[k] - box[end.tall][k]) <= SAME * 2, `${width}: he moved at the end: ${JSON.stringify(end.him)}, in the set ${JSON.stringify(box[end.tall])}`);
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
+      if (width === 1512) { // the page loads again: the same end, he and its line in it (done-again.js)
+        await p.send('Page.reload'); await new Promise((ok) => setTimeout(ok, 500));
+        await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);
+        const again = await p.evaluate(PLACES);
+        must(again.screen === 'end' && again.him && again.line === end.line, `loaded again, the end is another one: ${JSON.stringify([again.screen, again.him, again.line, end.line])}`);
+      }
     }
     return { sets, rests };
   },
