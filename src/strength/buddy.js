@@ -1039,8 +1039,8 @@ export class Buddy {
     if (this.paused) return this.session.hold(t, HOLD_SEC);
     if (speaking) this.session.hold(t, 4); // our own call finishes before the last three seconds
     if (waiting) {
-      // the ten-second call comes once, then the clock stands until they say ready
-      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= PAIR_MOVE ? HOLD_SEC - 3 : 0);
+      // the ten-second call comes once, then the clock stands until they say ready; a rest too short for that call stands from the start
+      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= PAIR_MOVE || !this.session.callsAhead ? HOLD_SEC - 3 : 0);
       if (!r.nudged && r.held > GATE_NUDGE_MS && !busy) {
         r.nudged = true;
         this.reply(W.READY, { passing: true });

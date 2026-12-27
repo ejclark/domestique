@@ -143,6 +143,11 @@ export class Session {
     return this.phase === 'rest' ? getInRest(this.step, this.next, this.getIn, this.restSec) : 0;
   }
 
+  /** Is this rest long enough for the ten-second call? */
+  get callsAhead() {
+    return this.restSec - this.leadSec > this.calls.headsUpSec * 2;
+  }
+
   /** Seconds until the next set comes on, which is `leadSec` before the rest it told them is over. */
   toGo(now) {
     return (this.restEnd - now) / 1000 - this.leadSec;
@@ -383,7 +388,7 @@ export class Session {
     const marks = [];
     const { leadSec } = this;
     if (this.restSec - leadSec >= callSec + 15) marks.push(['call', callSec]);
-    if (this.restSec - leadSec > headsUpSec * 2) marks.push(['heads-up', headsUpSec]);
+    if (this.callsAhead) marks.push(['heads-up', headsUpSec]);
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);

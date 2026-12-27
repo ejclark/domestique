@@ -199,3 +199,25 @@ test('Q: "Did you get them all?" "No." "Two." I had done 8 of 10 and meant two l
 test('Q: The laptop put its clock right by a second in the middle of a rest. Does the screen still draw?', () => {
   assert.deepEqual(restFoot({ ms: -900, setup: ['Dial both to 20.', 'Bench flat.'] }), { say: 'Dial both to 20.', hint: '' });
 });
+
+test('Q: Back after ten minutes, it says "Say ready". Does the next set of the same lift wait for me to?', async () => {
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] }, key: null });
+  g.session.getIn = (x) => getInSec(x.ex);
+  await g.wait(16);
+  await g.say('ready');
+  await g.wait(100);
+  await g.say('done');
+  await g.wait(5);
+  await g.say('two left');
+  Object.assign(g.session, { restSec: 30, restEnd: g.now() + 30_000, fired: new Set() }); // open-lift.js: the rest a workout comes back to
+  g.b.again();
+  const tick = g.b.tick.bind(g.b);
+  g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach
+  for (let k = 0; k < 4 * 180; k += 1) { await g.wait(0.25); tick(); }
+  assert.match(g.all(), /Rest 30\. .*Say ready\.$/m);
+  assert.equal(g.session.phase, 'rest', 'for as long as it takes');
+  g.b.tick = tick;
+  await g.say('ready');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'set');
+});
