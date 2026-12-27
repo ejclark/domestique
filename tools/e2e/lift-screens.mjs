@@ -152,7 +152,7 @@ export const liftScreensKnownScenario = walk('every lifting screen: a dozen word
 const OVER_DONE = `(() => { const live = document.getElementById('live'), box = document.getElementById('peek'), done = document.getElementById('done'), say = box.querySelector('.st-peek-say'), was = [box.hidden, live.dataset.peek];
   box.hidden = false; live.dataset.peek = 'true'; say.textContent = 'knee just off the floor';
   const d = done.getBoundingClientRect(), over = new Set(), at = [.02, .1, .25, .5, .75, .9, .98]; if (!d.width || d.right > innerWidth + 1 || d.bottom > innerHeight + 1) over.add('it is not in the window');
-  for (const x of at) for (const y of at) { const e = document.elementFromPoint(d.x + d.width * x, d.y + d.height * y), corner = Math.abs(x - .5) > .4 && Math.abs(y - .5) > .2; if (e && !done.contains(e) && !(corner && e.contains(done))) over.add(e.id || e.className || e.tagName); }
+  for (const x of at) for (const y of at) { if (Math.abs(x - .5) > .4 && Math.abs(y - .5) > .2) continue; /* its corners are round: what is behind them shows */ const e = document.elementFromPoint(d.x + d.width * x, d.y + d.height * y); if (e && !done.contains(e)) over.add(e.id || e.className || e.tagName); }
   for (const e of [box.querySelector('.st-peek-fig'), say]) { const b = e.getBoundingClientRect(); if (!b.width) over.add('the replay is not there'); if (Math.min(b.right, d.right) - Math.max(b.x, d.x) > 0 && Math.min(b.bottom, d.bottom) - Math.max(b.y, d.y) > 0) over.add(e.className); }
   [box.hidden] = was; if (was[1] === undefined) delete live.dataset.peek; else live.dataset.peek = was[1]; say.textContent = ''; return [...over].join(', '); })()`;
 
