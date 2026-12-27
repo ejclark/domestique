@@ -298,7 +298,7 @@ export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid =
   host.dataset.list = String(list);
   host.dataset.wait = 'false';
   show(host, `${list}|${[...says, avoid].join('|')}`, () => [...says, ...(avoid ? [avoid] : [])].map((s, k) => {
-    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', el('span', '', 'Avoid: '), s[0].toLowerCase() + s.slice(1));
+    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', `Avoid: ${s[0].toLowerCase()}${s.slice(1)}`);
     if (list) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = k; // each is its own button: he goes there (part-film.js)
     return li;
   }));
