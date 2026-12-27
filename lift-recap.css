@@ -51,6 +51,7 @@
   body.st-lift .st-recap.st-recap[data-across="2"] { --ar: 0.68; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.st-lift .st-recap.st-recap[data-deep="4"] { --ar: 0.46; }
   body.st-lift .st-recap.st-recap .st-lift-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 3px; }
+  body.st-lift .st-recap.st-recap .st-lift-card .st-note { max-width: calc(100% - 42px); font-size: 14px; } /* clear of the mark for done */
   body.st-lift .st-recap.st-recap .st-tile-pic { grid-area: 1 / 1; width: 100%; aspect-ratio: 1 / var(--ar); overflow: hidden; border-radius: 10px; }
   /* As close as still-focus.js says, and never past the picture's own edge */
   body.st-lift .st-recap.st-recap .st-still { --half: calc(var(--ar) * 0.5 / var(--close)); inset: auto; left: 50%; top: 50%; width: calc(100% * var(--close)); height: auto; aspect-ratio: 1; border-radius: 0; transform: translate(calc(-100% * clamp(0.5 / var(--close), var(--across), 1 - 0.5 / var(--close))), calc(-100% * clamp(var(--half), var(--down), 1 - var(--half)))); }
