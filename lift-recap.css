@@ -13,7 +13,6 @@
 .st-recap[hidden] { display: none; }
 .st-lift .st-recap .st-lift-card { grid-template-columns: 74px minmax(0, 1fr); gap: 9px; min-height: 0; padding: 0; }
 .st-recap .st-tile-name { font-size: 15px; }
-.st-recap .st-tile-dose { white-space: normal; } /* "12, 12, 11, 10" goes on under itself: in one line it ran under the next picture, and took the name and the weight with it */
 .st-recap .st-tile-dose b { font-size: 19px; }
 .st-recap .st-tile-load { --tall: 19px; font-size: 14px; }
 /* Done has its tick on the picture; skipped steps back and says so, with nothing beside it that it should have been */
