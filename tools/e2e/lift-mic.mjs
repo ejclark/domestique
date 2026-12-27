@@ -66,6 +66,10 @@ export const liftMicScenario = {
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
         const again = await p.evaluate(PLACES);
         flips += 1;
+        if (on.screen === 'rest') { // how far behind they are comes and goes by the clock, switch or no switch
+          const by = await p.evaluate(`(() => { const t = document.getElementById('left'), w = document.getElementById('progress'), was = w.textContent, y = (s) => { w.textContent = s; return t.getBoundingClientRect().y; }, d = y('') - y('12 min behind'); w.textContent = was; return d; })()`);
+          if (Math.abs(by) > SAME) bad.push(`${size}, ${what}: "12 min behind" moves the time by ${by} px`);
+        }
         for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const m = moved(on, v); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')}`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
