@@ -10,13 +10,13 @@ frame: "looks pretty good overall", with nothing against the frame itself.
 
 ## Decision
 - One sheet, `lift-frame.css`, owns the places (`--fr-*`) for windows wider than high; the rest, the set and the end use them. Phones keep theirs.
-- The lifter has one box, under the name, for every lift and every screen; his room is drawn over the whole frame.
+- The lifter's box goes by the lift alone, so he never moves from a rest to its set to the end: under the name, or beside a short one with all the height (squat, curl). In lifts that only his arms do he stands near, cut at the thighs. His room is drawn over the whole frame.
 - At the end his place in the page moves into the finish page with its canvas: nothing is loaded again and he never blinks.
 - The finish page's climb, lifts and progress stay, one tap down. The question how hard it was stays on the screen and is still heard.
-- The coach's goodbye is one line that leads on, no longer the count of sets; the result is on the screen.
+- The coach's goodbye is one line that leads on, no longer the count of sets; the result is on the screen. How hard it was is asked before it, on every screen size, so nothing is asked after it out loud.
 
 ## Consequences
-- He is smaller in a set than before: the price of never moving, and of a name big enough to read from the bench.
+- Under a long name he is smaller than before: the price of never moving, and of a name big enough to read from the bench.
 - Two layouts to keep, upright and wide, as before; the wide one is now one sheet over three.
 - A new part of the workout has to find a place in the frame or say why not.
 

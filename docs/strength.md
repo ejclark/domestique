@@ -121,11 +121,13 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
 - **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, the lift's name, weight and reps
   under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.
-- **He never leaves**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box is the same
-  for every lift, from under the name to the foot. `in3d.js` reads it and frames him in it; the room behind stays.
+- **He never leaves**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box goes by the lift
+  alone (`frame.js`): under the name, or beside it with all the height for a squat and a curl. `in3d.js` reads it and frames him in it, near and cut at the thighs where only
+  his arms work (`cutAt`); the room behind stays.
 - **In a set** the seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
 - **The end** (`finish/scene-end.js`): he is still there, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
-  less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach says one thing: "Good work. Monday is ...".
+  less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach asks how hard it was first,
+  and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
 - Phones keep the layout below.
 
 ### The rest, moment by moment

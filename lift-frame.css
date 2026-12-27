@@ -34,7 +34,7 @@
     font: 700 min(var(--fr-big), 467px / (var(--letters, 11) * 0.575))/0.95 var(--font-num); letter-spacing: -0.03em; }
   .st-set-last { left: -164px; top: 48px; width: auto; text-align: left; font-size: var(--fr-small); }
   #live:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { grid-area: what; display: flex; gap: 0 24px; margin: 0; align-items: center; color: var(--strong); font: 700 22.5px/38px var(--font-text); white-space: nowrap; }
-  #live[data-tall="true"]:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { display: block; height: 0; line-height: 28px; padding-top: 5px; } /* beside him there is no width for one line: they stack */
+  #live[data-tall="true"]:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { display: block; height: 0; font-size: 20px; line-height: 27px; padding-top: 5px; } /* beside him there is no width for one line: they stack */
   #live[data-tall="true"] > .st-set-what > span { display: block; }
   /* the one place for words */
   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
