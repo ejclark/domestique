@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { badRow, HIS_LIMIT, latest, look, missing, say, score } from '../../tools/kit/loose.mjs';
+import { badRow, finished, HIS_LIMIT, latest, look, missing, say, score } from '../../tools/kit/loose.mjs';
 
 const day = (n) => `2030-01-${String(n).padStart(2, '0')}T12:00:00.000Z`, now = Date.parse(day(10));
 const pages = { 'src/bell.js': 'ring loudly' };
@@ -49,45 +49,66 @@ test('Q: Only a ride can tell. Can code close it? Never', () => {
   assert.deepEqual([r.closed.length, names(r.real)], [0, ['real wind']]);
 });
 
-test('Q: When does a whole task come out as ready? When its last open end closes, not while a ride is still owed', () => {
-  const closing = end('old phones', { until: { commit: 'aaaaaaa' } });
-  assert.deepEqual(at([closing]).done, ['Add a bell']);
-  assert.deepEqual(at([closing, end('real wind', { holder: 'ride' })]).done, []);
+const shut = (what, more = {}) => ({ at: day(9), task: 'u1', what, closed: 'its proof is there', by: 'proof', ...more });
+const ready = (rows) => finished(rows, Date.parse(day(3))).map((t) => t.title);
+
+test('Q: When does a whole task come out as ready? When every end of it is closed, by whom ever, and it is said again on the next look', () => {
+  assert.deepEqual(ready([end('a'), shut('a')]), ['Add a bell']);
+  assert.deepEqual(ready([end('a'), shut('a'), end('real wind', { holder: 'ride', area: 'lift' })]), []);
+  assert.deepEqual(ready([end('a'), shut('a'), end('b', { title: undefined })]), [], 'an end without a title still counts');
+  assert.deepEqual(ready([end('a'), shut('a'), end('a', { task: 'u2' })]), ['Add a bell'], 'another task of the same name is another task');
+  assert.deepEqual(ready([end('a'), shut('a', { at: day(1) })]), [], 'old news');
 });
 
-test('Q: What keeps an end from hanging for good? One of ours with nothing that could close it is refused', () => {
+test('Q: It came back, or went to him. Does the old row still speak? No: the newest row counts whole', () => {
+  const back = at([end('a'), shut('a'), end('a', { at: day(10), next: 'mend it again' })]);
+  assert.deepEqual(names(back.moving), ['a']);
+  const his = at([end('a', { until: { commit: 'aaaaaaa' } }), { ...end('a', { holder: 'him', next: 'he picks' }), until: undefined }]);
+  assert.deepEqual([his.closed.length, names(his.his)], [0, ['a']]);
+  assert.equal(latest([end('a'), shut('a')])[0].area, 'ride');
+});
+
+test('Q: What keeps an end from hanging for good, or closing at once? Rows that could do either are refused', () => {
   assert.match(badRow(end('x', { until: undefined })), /until/);
+  for (const until of [{}, 'soon', { lacks: 'src/bell.js' }, { file: 'a', commit: 'b' }]) assert.match(badRow(end('x', { until })), /until names one/);
+  assert.match(badRow(end('x', { until: { file: 'src/bell.js' } }), eyes), /true already/);
+  assert.equal(badRow(end('x'), eyes), null);
   assert.match(badRow(end('x', { holder: 'someone' })), /holder/);
   assert.match(badRow(end('x', { next: '' })), /next/);
-  assert.equal(badRow({ task: 'u1', what: 'x', closed: 'replaced by the horn' }), null);
+  assert.match(badRow(end('x', { title: undefined })), /title/);
+  assert.match(badRow({ task: 'u1', what: 'x', closed: 'replaced by the horn' }), /needs by/);
+  assert.equal(badRow({ task: 'u1', what: 'x', closed: 'replaced by the horn', by: 'us' }), null);
   assert.equal(badRow(end('x', { holder: 'him', until: undefined })), null);
+  assert.deepEqual(names(at([end('x', { at: 'yesterday' })]).stuck), ['x'], 'a date nobody can read comes up');
 });
 
-test('Q: How many closed without him? Counted by who closed it, and one opened again counts no more', () => {
-  const rows = [end('a'), { at: day(9), task: 'u1', what: 'a', closed: 'proof', by: 'proof' }, { at: day(9), task: 'u1', what: 'b', closed: 'he said so', by: 'him' }];
-  assert.deepEqual(score(rows, Date.parse(day(3))), { closed: 2, withoutHim: 1 });
-  assert.equal(latest([...rows, end('a', { at: day(10), closed: null })]).find((r) => r.what === 'a').closed, null);
-  assert.equal(score([...rows, end('a', { at: day(10), closed: null })], 0).closed, 1);
+test('Q: How many closed without him, and how many came back? Counted by who closed it', () => {
+  const rows = [end('a'), shut('a'), shut('b', { by: 'him' })], since = Date.parse(day(3));
+  assert.deepEqual(score(rows, since), { closed: 2, withoutHim: 1, reopened: 0 });
+  assert.deepEqual(score([...rows, end('a', { at: day(10) })], since), { closed: 1, withoutHim: 0, reopened: 1 });
 });
 
-test('Q: Run for real, twice. Does it write a closing once, and nothing on a dry run or a bad row?', () => {
+test('Q: Run for real. Does it close once, survive a bad line, and refuse to look at nothing?', () => {
   const dir = mkdtempSync(join(tmpdir(), 'loose-')), repo = join(dir, 'repo'), ledger = join(dir, 'loose.jsonl'), rows = join(dir, 'rows.json');
   const git = (...a) => execFileSync('git', a, { cwd: repo, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  execFileSync('git', ['init', '-q', repo]);
-  writeFileSync(join(repo, 'bell.js'), 'ring');
-  git('add', '.'); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'bell'); git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const commit = (text) => { writeFileSync(join(repo, 'bell.js'), text); git('add', '.'); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'bell'); git('update-ref', 'refs/remotes/origin/main', 'HEAD'); };
   const run = (...a) => spawnSync(process.execPath, ['tools/kit/loose.mjs', '--ledger', ledger, '--repo', repo, '--shared', dir, ...a], { encoding: 'utf8' });
   const lines = () => readFileSync(ledger, 'utf8').trim().split('\n').length;
-  writeFileSync(rows, JSON.stringify([{ ...end('bell'), at: undefined, until: { file: 'bell.js', has: 'ring' } }]));
-  assert.match(run('--add', rows).stdout, /1 written/);
-  assert.match(run('--dry').stdout, /1 closed by themselves/);
-  assert.equal(lines(), 1);
-  assert.match(run().stdout, /1 closed by themselves on this look; 1 of 1 closed without him[^]*show as ready: Add a bell/);
-  assert.match(run().stdout, /^0 closed/);
-  assert.equal(lines(), 2);
-  assert.match(run('--area', 'lift').stdout, /Moving: 0/);
-  writeFileSync(rows, JSON.stringify([{ task: 'u1', what: 'x', holder: 'us', next: 'y' }]));
-  const bad = run('--add', rows);
-  assert.deepEqual([bad.status, lines()], [1, 2]);
-  assert.match(bad.stderr, /nothing written/);
+  const add = (list, ...a) => { writeFileSync(rows, JSON.stringify(list)); return run('--add', rows, ...a); };
+  execFileSync('git', ['init', '-q', repo]);
+  const bell = { ...end('bell'), until: { file: 'bell.js', has: 'ring' } };
+  assert.match(add([bell]).stderr, /no origin\/main/);
+  commit('silent');
+  assert.match(run().stderr, /no ledger/);
+  assert.match(add([bell], '--dry').stdout, /none written/);
+  assert.match(add([bell]).stdout, /1 written/);
+  writeFileSync(ledger, `${readFileSync(ledger, 'utf8')}{"task":"cut o`);
+  commit('ring');
+  assert.match(run('--area', 'ride').stdout, /1 closed/);
+  assert.match(run('--dry').stdout, /as of[^]*line 2[^]*1 closed by themselves/);
+  assert.equal(lines(), 2, 'neither of those writes');
+  assert.match(run().stdout, /1 closed by themselves[^]*1 of 1 closed without him[^]*task-done\.mjs on: Add a bell/);
+  assert.match(run().stdout, /\n0 closed[^]*task-done\.mjs on: Add a bell/, 'closed once, said again');
+  assert.equal(lines(), 3);
+  assert.match(add([{ ...bell, what: 'x', until: undefined }]).stderr, /nothing written/);
 });

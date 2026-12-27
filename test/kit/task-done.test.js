@@ -48,6 +48,7 @@ test('Q: The note admits something is left. Does it get through? Only with a row
   assert.match(with_([{ what: 'old phones', home: 'someday' }]).why.join(), /no open task/);
   assert.match(with_([{ what: 'old phones', home: 'u1' }]).why.join(), /itself/);
   assert.match(with_([{ what: 'old phones' }]).why.join(), /no home/);
+  assert.match(with_([{ what: 'old phones', holder: 'us', until: { file: 'x' } }]).why.join(), /still open[^]*loose\.mjs --add/);
   assert.match(judge({ ...t, loose: [{ what: 'old phones', home: 'u2' }] }, { eyes, open: [{ ...open[0], proposed_done: true }] }).why.join(), /about to close/);
 });
 

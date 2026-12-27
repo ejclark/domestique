@@ -18,15 +18,16 @@ itself admits without saying who has them. ADR 0071 asks a reader about a push; 
 
 `--audit <task list>` names the tasks that read ready with no pass on file, for whoever holds the list to run.
 
-**Then somebody has to look again.** All 24 parked tasks sat untouched for two days. Looked at again on Dec 27, 28 of their 66 open ends
-had been closed by later work, and no one knew. So every open end is one row in `loop/loose.jsonl` with what would show it closed, and
-`tools/kit/loose.mjs` looks at them all, for free, each morning (the morning catch-up runs it; no routine of its own):
-- Proof there: the row closes itself. The last one of a task: the task comes out as ready, and nobody asks the owner about it.
+**Then somebody has to look again.** All 24 parked tasks sat untouched for two days. Looked at again on Dec 27, 28 of their 66 open ends had
+been closed by later work, and no one knew. So every open end is one row in `loop/loose.jsonl` with what would show it closed, and
+`tools/kit/loose.mjs` looks at them all, for free. It is meant for the morning catch-up, which the channel sets up; no routine of its own:
+- Proof there: the row closes itself, ours or the owner's. A task with no open end left is named for seven days, and `task-done.mjs` still decides whether it is ready.
 - Ours and unmoved for two days: it comes up with its next step, to be finished or dropped with a reason.
-- His: three at a time, the oldest first. A ride's or a workout's: never closed by code.
-- Before new work in an area: `--area <lane>` says what is still open there. A row of ours that nothing could close is refused.
+- His: three at a time, the oldest first. A ride's or a workout's: named, never closed by code.
+- Before new work in an area: `--area <lane>` says what is still open there, and writes nothing.
+- A row of ours that nothing could close, or that is true already, is refused. A row that comes back replaces the old one whole.
 
-The number to watch: how many closed without him in seven days. It prints with every look.
+The number to watch: how many closed without him in seven days, and how many were opened again. Both print with every look.
 
 It lives in Build & test on the app map: it's only for making the app, so riders never meet it.
 
@@ -38,6 +39,8 @@ It lives in Build & test on the app map: it's only for making the app, so riders
 - **Tell good proof from bad.** A real commit that does the wrong thing passes. That takes a reader (ADR 0071) or the owner.
 - The words were tuned on those same 33, so expect worse on new ones. On 15 pull request texts it hadn't seen, it first missed
   "Not done:" and "Known gap:"; both are in now.
+- **Judge a row's proof.** A row closes on what its writer said would show it. A careless `until` closes a real gap.
+- **Two machines writing in the same second** may lose a row on the shared folder. Adding reads the ledger back; a lost closing is made again.
 
 ## Options weighed
 - A reader for every task: found what the script can't, at about 48,000 tokens a task. Keep it for what he will notice.
@@ -45,10 +48,9 @@ It lives in Build & test on the app map: it's only for making the app, so riders
 - A plugin hook that refuses the tool call itself: the only thing that could truly block. Whether one runs in a cloud thread isn't
   tested, and it would load in every session of the account.
 
-- **Judge a row's proof.** A row closes on what its writer said would show it. A careless `until` closes a real gap.
 
 ## Keep it or remove it
-`loose.mjs`, after two weeks: if fewer than half of what closes does so without him, or he reopens one in five, the rows are written badly:
+`loose.mjs`, after two weeks: if in its last seven days fewer than half closed without him, or one in five was opened again, the rows are written badly:
 mend how they are written, or take it out.
 After 20 tasks: how many it held that did have something open, how many it held for nothing, and what came back after a pass.
 If it holds more for nothing than for cause, take the word check out and keep the proof lookup.

@@ -67,6 +67,7 @@ export function proofWhy(p, eyes) {
 
 function homeWhy(l, task, open) {
   if (l?.dropped) return null;
+  if (l?.holder) return `"${l.what}" is still open: put it in with loose.mjs --add, which says when the last one closes`;
   if (!l?.home) return `"${l?.what}" has no home: name an open task, or say why it is dropped`;
   if (l.home === task.id || l.home === task.title) return `"${l.what}" has this task itself as its home`;
   const at = open.find((t) => t.id === l.home || t.title === l.home);
