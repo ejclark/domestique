@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/e2e/run.mjs",
+  "--only",
+  "every lifting screen",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 37
+}
