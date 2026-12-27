@@ -1,0 +1,20 @@
+pass  demo ride  8533 ms
+pass  icu connect (mock)  1141 ms
+pass  wrong key box (mock)  1565 ms
+pass  open mic (mock)  8849 ms
+pass  coach asks first (mock)  27485 ms
+pass  newcomer sends feedback (mock)  2237 ms
+pass  a whole ride of feedback, one send (mock)  3325 ms
+pass  front door  23701 ms
+pass  lifting from the laptop  20161 ms
+pass  the big screen  7286 ms
+pass  no buttons while the microphone works, and back at once when it dies  19194 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  65342 ms
+pass  dinner game  11147 ms
+pass  a whole lift, closed midway  68439 ms
+pass  a whole ride, closed midway  44183 ms
+pass  a new version mid-ride, no sensors  15434 ms
+pass  feedback sent from a pause  14391 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":75108,"results":[{"name":"demo ride","device":"pixel6","ok":true,"ms":8533,"detail":{"smoke":"pass"}},{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":1141,"detail":{"head":"Connected. Read today at 12:01 AM.","calls":5,"blobBytes":3398}},{"name":"wrong key box (mock)","device":"pixel6","ok":true,"ms":1565,"detail":{"refused":"A Claude key was saved here by mistake, and it may have been sent to intervals.icu. It is gone from this box now. Delete that key in the Claude Console, then paste your intervals.icu key here."}},{"name":"open mic (mock)","device":"pixel6","ok":true,"ms":8849,"detail":{"heard":"did I go out too hard","report":50}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":27485,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"newcomer sends feedback (mock)","device":"pixel6","ok":true,"ms":2237,"detail":{"sent":"The beeps are too loud, tell me at [redacted]"}},{"name":"a whole ride of feedback, one send (mock)","device":"pixel6","ok":true,"ms":3325,"detail":{"taps":2}},{"name":"front door","device":"pixel6","ok":true,"ms":23701,"detail":{"wide":0}},{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":20161,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-27T00-02-03 1798329723648.json"}},{"name":"the big screen","device":"pixel6","ok":true,"ms":7286,"detail":{"ms":183}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":19194,"detail":{"sizes":3}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":65342,"detail":{"looked":39,"sizes":7,"most":12}},{"name":"dinner game","device":"pixel6","ok":true,"ms":11147,"detail":{"list":15}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":68439,"detail":{"sets":22,"minutes":40}},{"name":"a whole ride, closed midway","device":"pixel6","ok":true,"ms":44183,"detail":{"minutes":49,"said":"Ride resumed. Interval 2 of 3, 4 minutes left, 190 to 210 watts. Tap power pedals and heart rate strap at the top of the screen to connect.","asked":"You answered 5 of 5 questions, 2 by tap. Your first word took 3.1 s fresh and 3.1 s mid-effort. New features: 2 worked, 1 to fix, 12 still to try."}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":15434,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"feedback sent from a pause","device":"pixel6","ok":true,"ms":14391,"detail":{"minutes":11,"title":"Feedback: feedback the beeps are too loud over the class"}}]}
+(node:2662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
