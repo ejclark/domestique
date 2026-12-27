@@ -1,0 +1,22 @@
+beginner: 34 min (lift 12.2, rest 15.2, questions 1.4, setUp 0.0, countIn 3.3, putDown 1.4, end 0.6), 14 sets, 14 kept, 0 walks to the laptop, ended at the summary. clean
+talker: 34.9 min (lift 12.3, rest 15.3, questions 0.9, setUp 0.3, countIn 3.5, putDown 1.6, end 0.8), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. deaf 2, twice 1, gap 1
+floor: 31 min (lift 9.4, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.6, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. gap 1
+slow: 48.6 min (lift 15.7, rest 16.3, questions 2.5, setUp 4.1, countIn 6.3, putDown 3.2, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. began 3
+offline: 36.5 min (lift 12.4, rest 15.7, questions 0.8, setUp 0.0, countIn 3.5, putDown 3.2, end 0.8), 15 sets, 15 kept, 4 walks to the laptop, ended at the summary. hand 4, gap 8
+notes: 34.8 min (lift 13.3, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.4, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. note 1
+
+NOTE   notes      27:46  “I have an idea it could dim the lights” (rest) isn't in his notes
+BEGAN  slow        4:48  a set began and I was not ready
+BEGAN  slow        7:06  a set began and I was not ready
+BEGAN  slow       17:54  a set began and I was not ready
+HAND   offline     5:53  it did not take “done” three times: I walked over and pressed Through? Set done (4 times)
+DEAF   talker      0:15  said again: “no”
+DEAF   talker      0:54  said again: “ready”
+TWICE  talker     20:21  Row: “rest 90” ran out, then 11 s more of counting in
+GAP    talker      9:14  said again: “done”
+GAP    floor       1:53  said again: “done”
+GAP    offline     5:35  said again: “done” (8 times)
+
+168 s
+(node:2642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
