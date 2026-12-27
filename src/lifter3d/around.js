@@ -28,7 +28,7 @@ export const short = (from, to) => ((((to - from) % 360) + 540) % 360) - 180;
 const ease = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 /**
- * Where a word stands. high: how far up a camera in front of him stands, where something is drawn on the floor there. Square to him, so that a straight back is straight and level thighs are level; his side is the one that is nearest to what the lift shows by itself.
+ * Where a word stands. high: how far up a camera in front of him stands: level where a mark is read off from there. Square to him, so that a straight back is straight and level thighs are level; his side is the one that is nearest to what the lift shows by itself.
  * @param {string} name @param {{round: number, up: number}} home the lift's own view @param {number} front
  */
 export function placeOf(name, home, front, high = 8) {
@@ -38,8 +38,8 @@ export function placeOf(name, home, front, high = 8) {
 
 /** Degrees the picture takes in: as everywhere, and from square beside him. He reads that view as a ruler (Eric, Dec 27), and through the usual lens a weight that is nearer the camera than his other hand looks level with fingers it is 5 cm short of; from far away through a long lens it doesn't. */
 export const LENS = { usual: 28, side: 7 };
-/** The lens for a direction: the long one only near square on to his side. @param {number} round @param {number} up @param {number} front */
-export const lensAt = (round, up, front) => { const off = Math.min(Math.abs(short(round, front - 90)), Math.abs(short(round, front + 90))) + Math.max(0, up - 6), u = clamp((off - 3) / 22), k = 1 - u * u * (3 - 2 * u); return 2 * Math.atan(Math.exp(mix(Math.log(Math.tan((LENS.usual * Math.PI) / 360)), Math.log(Math.tan((LENS.side * Math.PI) / 360)), k))) * (180 / Math.PI); };
+/** The lens for a direction: the long one only near square on to his side, or all the way round him for a lift whose marks are read from the front too (round_). @param {number} round @param {number} up @param {number} front */
+export const lensAt = (round, up, front, round_ = false) => { const off = (round_ ? 0 : Math.min(Math.abs(short(round, front - 90)), Math.abs(short(round, front + 90)))) + Math.max(0, up - 6), u = clamp((off - 3) / 22), k = 1 - u * u * (3 - 2 * u); return 2 * Math.atan(Math.exp(mix(Math.log(Math.tan((LENS.usual * Math.PI) / 360)), Math.log(Math.tan((LENS.side * Math.PI) / 360)), k))) * (180 / Math.PI); };
 
 export function makeAround() {
   const all = new Map();
