@@ -1,0 +1,4 @@
+FAIL  one frame for a whole workout: nothing changes places from set to set to the end  22379 ms  1512: the day's pictures don't stand on his side: {"x":742,"y":101.5,"r":1484,"b":700}, his side begins at 841.75; 1 did not load, first 404 http://127.0.0.1:39683/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":23532,"results":[{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":false,"ms":22379,"why":"1512: the day's pictures don't stand on his side: {\"x\":742,\"y\":101.5,\"r\":1484,\"b\":700}, his side begins at 841.75; 1 did not load, first 404 http://127.0.0.1:39683/favicon.ico","errors":[]}]}
+(node:3133) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
