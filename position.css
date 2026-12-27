@@ -29,7 +29,7 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
   .st-pos:not([hidden]) { grid-template: "bar fig" auto "words fig" minmax(0, 1fr) "ctl fig" auto / 340px minmax(0, 1fr); gap: 0 12px; padding: 14px 14px 16px 24px; width: calc(100 * var(--vw, 1vw)); height: calc(100 * var(--dvh, 1dvh)); }
   .st-pos-bar { grid-column: 1 / -1; } /* Close stands in the far corner, as on every sheet */
   .st-pos-fig { grid-row: 1 / -1; grid-column: 2; margin: -14px -14px -16px 0; }
-  .st-pos-words { align-self: start; padding-top: 34px; }
+  .st-pos-words { align-self: start; padding-top: 18px; }
   .st-pos-say { font-size: 40px; }
   .st-pos-more { font-size: 19px; }
 }

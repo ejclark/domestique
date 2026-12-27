@@ -8,16 +8,16 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
 import { kneelIn } from '../../src/lifter3d/way-in/split-squat.js';
-import { lessonOf, PARTS } from '../../src/lifter3d/way-in/lesson.js';
-import { ROUNDS, LESSONS, after, asksFor, begin, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';
+import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
+import { LESSONS, after, asksFor, begin, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';
 
-const ID = 'split-squat', walk = () => { const all = []; for (let at = begin(ID); at; at = after(at, 'next')) all.push(at); return all; };
+const ID = 'split-squat', ROUNDS = LESSONS[ID].rounds, walk = () => { const all = []; for (let at = begin(ID); at; at = after(at, 'next')) all.push(at); return all; };
 
 const body = await readBody(), way = kneelIn(body, (await loadLifts([ID]))[ID]), off = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 
 test('Q: what do I do first? Kneel, with empty hands: that is how the step is found', () => {
   const [first] = stepsOf(begin(ID));
-  assert.match(first.say, /^Kneel, hands empty$/); assert.match(first.more, /^Left foot flat in front, right knee right under your hip/);
+  assert.match(first.say, /^Kneel, hands empty$/); assert.match(first.more, /^Left foot flat in front, right knee under your hip/);
   assert.equal(stepsOf(begin(ID)).some((s) => /dumbbell/i.test(s.say + s.more)), false, 'the first round has nothing to pick up');
 });
 test('Next goes through one foot with empty hands, then with the dumbbells, then the other foot the same way, and ends', () => {
@@ -52,7 +52,7 @@ test('Q: how do I go on with my hands on the floor? Say it. A television saying 
   for (const said of ['', 'the next train leaves at nine', "we'll be right back", 'next week', 'are you done with that', 'stop the car', 'I need to get ready for work', 'constructor']) assert.equal(asksFor(said), null, said);
 });
 test('words he can read from the floor: short, and no dash or exclamation mark', () => {
-  for (const r of ROUNDS) for (const s of LESSONS[ID].steps(r)) { assert.ok(s.say.split(' ').length <= 6, s.say); assert.ok(s.more.split(' ').length <= 16, s.more); assert.doesNotMatch(s.say + s.more, /[—–!]/); assert.ok(PARTS.includes(s.part)); }
+  for (const r of ROUNDS) for (const s of LESSONS[ID].steps(r)) { assert.ok(s.say.split(' ').length <= 6, s.say); assert.ok(s.more.length <= 74, `two lines beside him on a laptop: ${s.more}`); assert.doesNotMatch(s.say + s.more, /[—–!]/); assert.ok(partsOf(ID).includes(s.part)); }
 });
 
 test('each move begins where the one before ended, with and without the dumbbells, and holds there breathing, inside what joints can do', () => {

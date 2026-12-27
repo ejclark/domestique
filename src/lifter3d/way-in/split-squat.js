@@ -102,5 +102,5 @@ export function kneelIn(body, lift) {
     return { solved, bells, k: m.k ?? null, step: id, u };
   };
   const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
-  return { at, moment, steps, total: t0, rest, drop, kneel: moment('knelt', 0).solved };
+  return { lift: lift.id, at, moment, steps, total: t0, rest, drop, kneel: moment('knelt', 0).solved };
 }

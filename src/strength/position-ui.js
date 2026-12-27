@@ -3,7 +3,7 @@
  * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
  * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D the words do it alone, beside the lift's own picture.
  */
-import { after, asksFor, begin, LESSONS, mirrored, nextWords, partOf, ROUNDS, roundWords, stepsOf, teaches } from './position.js';
+import { after, asksFor, begin, LESSONS, mirrored, nextWords, partOf, roundOf, roundWords, stepsOf, teaches } from './position.js';
 import { asked, noCard } from './in3d.js';
 import { moveFor } from './technique.js';
 import { stillPic } from './stills.js';
@@ -91,13 +91,13 @@ async function load(lift) {
     if (none) return plain(none);
     host().dataset.state = 'loading';
     host().replaceChildren();
-    const [{ makeWay }, { lessonOf, PARTS }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
+    const [{ makeWay }, { lessonOf, partsOf }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
     if (at?.lift !== lift) return;
     const canvas = document.createElement('canvas'), { width, height } = host().getBoundingClientRect(), size = [Math.round(width), Math.round(height)];
     const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: ROOM });
     if (at?.lift !== lift) return scene.stop();
     canvas.addEventListener('webglcontextlost', () => at && plain('the graphics card let go'));
-    shown = { lift, scene, size, lessons: Object.fromEntries(PARTS.map((p) => [p, lessonOf(scene.way, p)])) };
+    shown = { lift, scene, size, lessons: Object.fromEntries(partsOf(lift).map((p) => [p, lessonOf(scene.way, p)])) };
     host().replaceChildren(canvas);
     host().dataset.state = 'on';
     t = 0; was = 0;
@@ -114,7 +114,7 @@ function frame(now) {
   if (size[0] < 2 || size[1] < 2) return;
   if (size[0] !== shown.size[0] || size[1] !== shown.size[1]) { shown.size = size; scene.size(...size); }
   t = still ? l.sec : t + by;
-  const empty = !ROUNDS[at.round].bells;
+  const empty = !roundOf(at).bells;
   scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), chalked: still && part === 'kneel' ? 9 : chalked(part) });
   host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
