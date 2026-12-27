@@ -1068,6 +1068,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       await new Promise((r) => setTimeout(r, LIVE_REST_MS));
       return runOne({ s, d, name }, true);
     };
+    // what is timed goes before the others, with the machine to itself
+    for (const i of [...queue].filter((n) => runs[n].s.alone)) { queue.splice(queue.indexOf(i), 1); results[i] = await runOne(runs[i]); }
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));

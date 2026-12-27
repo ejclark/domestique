@@ -3,9 +3,12 @@
  * more, and the flat figure swapped for him while it was being read), and what a screen began with it keeps.
  */
 import { visit, SOON } from '../lifter3d/phone.mjs';
+import { open } from '../lifter3d/film.mjs';
+import { serve } from './run.mjs';
 
 export const lifterPhoneScenario = {
   name: 'the 3D lifter stands soon on a slow phone, whatever day is picked',
+  alone: true, // it is timed: beside five other pages it read 21 s on GitHub, alone 15
   async run() {
     const r = await visit({ net: 'slow', day: '', change: true }), sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
     if (!r.there) throw new Error(`he never stood: ${r.why || 'two minutes gone'}`);
@@ -21,26 +24,27 @@ const LATE = `{ const f = fetch; let open; const gate = new Promise((ok) => { op
   const raf = requestAnimationFrame.bind(window); window.quick = 1; let real = 0, shown = 0; window.requestAnimationFrame = (g) => raf((t) => { if (t !== real) { shown += (t - real) * window.quick; real = t; } g(shown); }); }`;
 const CARD = `{ const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); }; for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'readPixels']) p[f] = () => {};
   const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return g.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false }); }; }`;
+/** In a Chrome of its own: the one the gate's pages share has no 3D at all on GitHub's machines. */
 export const lifterSwapScenario = {
   name: 'the flat figure is never swapped for the 3D one while it is being read',
-  here: true,
-  async run(p, base) {
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: LATE + CARD });
-    await p.go(`${base}strength.html?day=easy&lifter=3d-any`);
-    await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
-    const shows = () => p.evaluate(`(() => { const f = document.getElementById('demo-fig'); return f.hidden ? 'nothing' : f.querySelector('.st-3d') ? '3D' : f.querySelector('.st-coming') ? 'the sign' : f.querySelector('svg') ? 'flat' : 'nothing'; })()`);
-    const until = (what, why) => p.waitFor(`(() => { const f = document.getElementById('demo-fig'); return !f.hidden && Boolean(f.querySelector('${what}')); })()`, why);
-    await p.evaluate(`import('/src/strength/technique-ui.js').then((m) => { document.getElementById('pick').hidden = true; document.getElementById('live').hidden = false; document.getElementById('stage').hidden = false; window.show = (id) => m.showDemo(id); show('bodyweight-squat'); })`);
-    await until('.st-coming', 'the sign that he is on his way');
-    await p.evaluate('window.quick = 20'); await until('svg', 'the flat figure, once he takes too long'); await p.evaluate('window.quick = 1');
-    await p.evaluate(`show('bodyweight-squat|again')`); await p.evaluate('new Promise((ok) => setTimeout(ok, 400))');
-    const again = await shows(); if (again !== 'flat') throw new Error(`he was waited for once already, and the next screen shows ${again}`);
-    await p.evaluate('window.let()');
-    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.has('bodyweight-squat') || Boolean(m.state().why))`, 'him to be ready', 60000); // the gate runs several pages at once on a machine with no graphics card
-    const at = await p.evaluate(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`), why = JSON.parse(at).why; if (why) throw new Error(`he can't be drawn here: ${why}`);
-    await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
-    const kept = await shows(); if (kept !== 'flat') throw new Error(`the flat figure was being read, and ${kept} took its place`);
-    await p.evaluate(`show('bodyweight-squat|next')`); await until('.st-3d', 'him, on the next screen');
-    return { kept, next: await shows() };
+  async run() {
+    const site = await serve(), p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, 412, 915, { before: LATE + CARD, ready: `document.documentElement?.dataset.ready === 'strength'` });
+    const rest = (ms) => new Promise((ok) => setTimeout(ok, ms)), shot = (id) => p.run(`show('${id}')`);
+    const until = async (what, why, ms = 30000) => { for (const t = Date.now(); !(await p.run(what)); await rest(100)) if (Date.now() - t > ms) throw new Error(`timed out waiting for ${why}`); };
+    const shows = () => p.run(`(() => { const f = document.getElementById('demo-fig'); return f.hidden ? 'nothing' : f.querySelector('.st-3d') ? '3D' : f.querySelector('.st-coming') ? 'the sign' : f.querySelector('svg') ? 'flat' : 'nothing'; })()`);
+    const see = async (what, why) => { for (const t = Date.now(); (await shows()) !== what; await rest(100)) if (Date.now() - t > 30000) throw new Error(`timed out waiting for ${why}; there is: ${await shows()}`); };
+    try {
+      await p.run(`Promise.all(['technique-ui', 'in3d'].map((f) => import('/src/strength/' + f + '.js'))).then(([m, d]) => { window.him = d; for (const [id, off] of [['pick', true], ['live', false], ['stage', false]]) document.getElementById(id).hidden = off; window.show = (id) => { m.showDemo(id); }; show('bodyweight-squat'); })`);
+      await see('the sign', 'the sign that he is on his way');
+      await p.run('void (window.quick = 20)'); await see('flat', 'the flat figure, once he takes too long'); await p.run('void (window.quick = 1)');
+      await shot('bodyweight-squat|again'); await rest(400);
+      const again = await shows(); if (again !== 'flat') throw new Error(`he was waited for once already, and the next screen shows ${again}`);
+      await p.run('void window.let()'); await until(`him.has('bodyweight-squat') || Boolean(him.state().why)`, 'him to be ready', 60000);
+      const why = await p.run('him.state().why'); if (why) throw new Error(`he can't be drawn here: ${why}`);
+      await rest(700);
+      const kept = await shows(); if (kept !== 'flat') throw new Error(`the flat figure was being read, and ${kept} took its place`);
+      await shot('bodyweight-squat|next'); await see('3D', 'him, on the next screen');
+      return { kept, next: await shows() };
+    } finally { await p.close(); site.close?.(); }
   },
 };
