@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/palette/sky.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "ride.html#feedback",
+  "--size",
+  "phone",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 256
+}

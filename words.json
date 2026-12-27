@@ -1,0 +1,44 @@
+[
+ {
+  "at": "ride.html#feedback",
+  "size": "phone",
+  "words": "What was wrong, missing or annoying? Drop what you don't wan",
+  "colour": "rgb(163, 177, 207)",
+  "px": 13,
+  "box": [
+   12,
+   86,
+   359,
+   54
+  ],
+  "contrast": 5.18
+ },
+ {
+  "at": "ride.html#feedback",
+  "size": "phone",
+  "words": "FYI, this is public. Send opens GitHub once with all of it f",
+  "colour": "rgb(163, 177, 207)",
+  "px": 13,
+  "box": [
+   12,
+   300,
+   377,
+   54
+  ],
+  "contrast": 9.49
+ },
+ {
+  "at": "ride.html#feedback",
+  "size": "phone",
+  "words": "Send feedback",
+  "colour": "rgb(219, 228, 242)",
+  "px": 24,
+  "box": [
+   54,
+   29,
+   172,
+   33
+  ],
+  "contrast": 10.74
+ }
+]
