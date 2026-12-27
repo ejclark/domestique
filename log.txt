@@ -1,0 +1,4 @@
+pass  a whole lift, closed midway  61401 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":69250,"results":[{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":61401,"detail":{"sets":22,"minutes":40}}]}
+(node:2649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
