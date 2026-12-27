@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "tv|lift=row&lb=20&draws|0.05,1.5,3.0,5.5|1920x1080;tvp|lift=row&lb=20&draws&pace|1.5,3.0,5.5|1920x1080;tvs|lift=split-squat&lb=20&draws|1.6,6.1|1920x1080;pace|lift=row&lb=20&draws&pace|0-9@15;row|lift=row&lb=20&draws|0-9@15;squat|lift=split-squat&lb=20&draws|0-12@15"
+ ],
+ "code": 0,
+ "seconds": 500
+}
