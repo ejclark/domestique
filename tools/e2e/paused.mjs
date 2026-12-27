@@ -71,7 +71,8 @@ export const pausedScenario = {
     await run(1200);
     /** One view, paused. */
     const look = async (v) => {
-      const [sign, bar, clock, shown, now, words, reach] = [await p.evaluate(box('#paused-sign')), await p.evaluate(box('.controls')), await p.evaluate(text('clock')), await p.evaluate(text('paused-for')), await p.evaluate('rehearsal.now()'), await p.evaluate(WORDS), await p.evaluate(REACH)];
+      const [shown, now] = await p.evaluate(`[${text('paused-for')}, rehearsal.now()]`); // both at once: the clock goes on between two questions, by half a second on a slow machine
+      const [sign, bar, clock, words, reach] = [await p.evaluate(box('#paused-sign')), await p.evaluate(box('.controls')), await p.evaluate(text('clock')), await p.evaluate(WORDS), await p.evaluate(REACH)];
       check(clock === at, `${v}: paused at ${at}, the clock says ${clock}`);
       const behind = (now - began) / 1000 - secs(shown); // whole seconds, drawn once a second: up to two behind, never ahead
       check(behind > -0.5 && behind < 2.2, `${v}: paused for ${(now - began) / 1000} s, the sign says ${shown}`);
