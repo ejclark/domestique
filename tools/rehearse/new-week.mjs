@@ -211,7 +211,7 @@ async function pickFour(l) {
   return next;
 }
 /** What the first screen offers. */
-const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('left-row'), open: see('open-lift'), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('today-next') }; })()`);
+const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('left-row'), open: see('open-lift'), easy: see('easy-row'), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('today-next') }; })()`);
 /** The Monday: it opens on Bench and rows, offers nothing of the Saturday, goes to its end and leaves the Saturday's saved sets as they were. */
 async function monday(l, before, shots) {
   const goes = (await l.saved()).sessions, rows = await l.rows();
@@ -219,7 +219,7 @@ async function monday(l, before, shots) {
   const o = await offered(l);
   await l.shot(`${shots}-monday`);
   check(/^Today, Monday · Bench and rows/.test(o.today) && o.start, `Monday opens on ${JSON.stringify(o)}`);
-  check(!o.left && !o.row && !o.open, `Monday still offers the Saturday's: ${JSON.stringify(o)}`);
+  check(!o.left && !o.row && !o.open && !o.easy, `Monday still offers the Saturday's: ${JSON.stringify(o)}`);
   const plan = await l.text('plan'), row = before.store.lifts.row;
   check(row && !row.guess && plan.includes(`${row.weight} lb`), `Monday's row does not start from the ${row?.weight} lb of the Saturday: ${plan.slice(0, 500)}`);
   await l.start();
@@ -250,10 +250,11 @@ const scenarios = [
     const sunday = await offered(l);
     await l.shot('open-sunday');
     check(sunday.left, `on Sunday what is left does not come first: ${JSON.stringify(sunday)}`);
-    const next = await pickFour(l); // half a workout doesn't count as one (program.js longAway), so the free Sunday offers the easy day; the Monday is what this is about
+    const next = await pickFour(l);
     await l.shot('open-sunday-four');
     const four = await offered(l);
     check(four.left || four.row, `with four days picked, what is left is gone on Sunday: ${JSON.stringify(four)}`);
+    check(/Bench and rows, tomorrow/.test(next) && !/Easy/.test(four.start) && !four.easy, `the day after a lift, Sunday sends him to ${next}: ${JSON.stringify(four)}`);
     check((await l.saved()).days === 4 && (await l.saved()).planAt === at(0, 0), `the plan of four begins ${new Date((await l.saved()).planAt)}`);
     return { sunday: sunday.title, next, four, ...(await monday(l, before, 'open')) };
   }),

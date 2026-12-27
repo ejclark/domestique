@@ -40,6 +40,17 @@ test('Q: It is Saturday, my plan starts Monday and I have never lifted. What doe
   assert.equal(told(v)[0], 'Today* Easy plan', 'the week says the same');
 });
 
+test('Q: I put a workout down last night after two lifts, and four days a week start tomorrow. Does today send me back to the same lifts?', () => {
+  const sessions = [{ dayId: 'f3a', name: 'Day A', at: at(7, 20), coached: true, setsDone: 6, setsPlanned: 22, minutes: 15, lifts: [] }];
+  const v = view({ sessions, now: at(8, 10) });
+  assert.equal(v.today.id, 'u4a', 'the plan leads, not an easy day of the same lifts');
+  assert.equal(v.today.rest.word, 'Rest day');
+  assert.match(v.today.rest.next, /^Next: Bench and rows tomorrow/);
+  assert.equal(v.easy.offer, false);
+  assert.equal(view({ sessions, now: at(9) }).easy.offer, false, 'nor on the Monday: "Back after a break?"');
+  assert.equal(view({ sessions: [{ ...sessions[0], setsDone: 2 }], now: at(8, 10) }).today.id, EASY, 'two sets are not a workout yet');
+});
+
 test('Q: And on Monday, after a lift, or when I open another day myself?', () => {
   assert.equal(view({ now: at(9) }).today.id, 'u4a', 'a day with a workout keeps it');
   const done = [{ dayId: EASY, name: 'Easy day', at: at(7, 8), coached: true, setsDone: 13, minutes: 33, lifts: [] }];
