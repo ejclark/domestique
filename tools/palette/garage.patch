@@ -1,6 +1,6 @@
 diff --git a/garage.css b/garage.css
 new file mode 100644
-index 00000000..10cc1b0f
+index 00000000..f3624317
 --- /dev/null
 +++ b/garage.css
 @@ -0,0 +1,60 @@
@@ -45,7 +45,7 @@ index 00000000..10cc1b0f
 +
 +/* ---------- working on it: chalk ---------- */
 +/* A step he has been through is gone over with chalk; the mistake has its cross */
-+.st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: ''; top: 0.44em; width: 23px; height: 11px; background: currentColor; -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
++.st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: ''; top: 0.4em; width: 25px; height: 13px; background: currentColor; -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
 +.st-lift #live .st-steps-3[data-list="true"] li.st-avoid::before { content: ''; display: inline-block; width: 0.95em; height: 0.95em; vertical-align: -0.12em; background: currentColor; -webkit-mask: var(--mark-avoid) center / contain no-repeat; mask: var(--mark-avoid) center / contain no-repeat; }
 +.st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid::before { left: -1px; top: 4px; width: 24px; height: 24px; }
 +
@@ -539,7 +539,7 @@ index 2c359d31..c82c704f 100644
      time: spentLine(sum),
      worked: sum.worked,
 diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
-index 4ffa90ca..1ac71f35 100644
+index 4ffa90ca..9cedcfe6 100644
 --- a/src/strength/rest-wire.js
 +++ b/src/strength/rest-wire.js
 @@ -6,10 +6,13 @@
@@ -557,7 +557,7 @@ index 4ffa90ca..1ac71f35 100644
  const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
  /** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
  export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
-@@ -30,6 +33,13 @@ export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
+@@ -30,18 +33,25 @@ export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
    return route([...from, [end, base], [Math.max(bend, end + 1), base], spot], 8 * unit);
  }
  
@@ -571,6 +571,20 @@ index 4ffa90ca..1ac71f35 100644
  export function restWire(canvas) {
    const live = canvas.parentNode, x = canvas.getContext?.('2d'), $ = (id) => document.getElementById(id);
    let page = null, looked = 0, was = '', cue = [255, 255, 255], red = cue, color = cue, quiet = color, ink = color, night = color, lit = -1;
+   /** Where the parts of the page are, px from the canvas's own corner. */
+   const look = (now) => {
+-    if (page && now - looked < LOOK_MS) return page;
++    const kind = document.documentElement.dataset.line ?? ''; if (page && page.kind === kind && now - looked < LOOK_MS) return page;
+     looked = now;
+     const box = canvas.getBoundingClientRect(); if (box.width < 2) return (page = null);
+     const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top }; };
+     const steps = [...$('steps').children].map((li) => { const words = document.createRange(); words.selectNodeContents(li); const u = box.width / live.offsetWidth || 1; if (li.dataset.under) x.font = '600 18px sans-serif'; return { ...rect(li), r: Math.max(rect(words).r, li.dataset.under ? rect(li).l + (35 + x.measureText(li.dataset.under).width) * u : 0) }; }), unit = box.width / live.offsetWidth || 1, css = getComputedStyle(live);
+     [cue, red, quiet, ink, night] = ['--cue', '--bad', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
+-    return (page = { box, steps, unit, bar: rect($('rest-line')) });
++    return (page = { kind, box, steps, unit, bar: rect($('rest-line')) });
+   };
+   const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
+ 
 @@ -55,22 +65,55 @@ export function restWire(canvas) {
      if (canvas.width !== Math.round(W * dots) || canvas.height !== Math.round(H * dots)) { canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots); }
      x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);

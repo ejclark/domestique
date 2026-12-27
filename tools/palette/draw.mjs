@@ -67,6 +67,6 @@ async function draw({ root, out, only, lines, sizes, ids }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), list = (f, d) => opt(f, d).split(',');
-  const said = await draw({ root: resolve(opt('--root', HERE)), out: resolve(opt('--out', 'out')), only: list('--only', 'lift'), lines: list('--line', 'chalk,light,air'), sizes: list('--size', 'tv'), ids: opt('--ids', 'split-squat,row,db-bench,rdl,leg-extension,ez-curl,lateral-raise,band-pull-apart,hip-thrust,incline-press') });
+  const said = await draw({ root: resolve(opt('--root', HERE)), out: resolve(opt('--out', 'out')), only: list('--only', 'lift'), lines: list('--line', 'chalk,light,air'), sizes: list('--size', 'tv'), ids: opt('--ids', 'split-squat,row,db-bench,rdl,leg-extension,ez-curl,lateral-raise,band-pull-apart') });
   console.log(JSON.stringify(said, null, 1).slice(0, 6000));
 }
