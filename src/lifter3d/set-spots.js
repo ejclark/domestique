@@ -1,8 +1,8 @@
 /**
  * Where on him a set's one cue is (../strength/set-cues.js), in the set's own view: the camera holds still in a set, so every spot is one that shows from there.
- * at(s): the point the light comes to; line(s): what it draws there, a short line of points on the thing the words name. s: him as he is in the picture now. Metres.
+ * at(s): the point the light comes to, or a list of them; line(s): what it draws there, a short line of points on the thing the words name, or a list of lines. s: him as he is in the picture now. Metres.
  */
-import { add, mul, rad } from './maths.js';
+import { add, mul, rad, sub, unit } from './maths.js';
 import { sign } from './rig.js';
 import { facingOf } from './spots.js';
 
@@ -10,8 +10,8 @@ const j = (s, d, name) => s.joints[d][name];
 /** How far his toes are turned out in the squats, degrees (lifts/bodyweight-squat.js TOES). */
 const OUT = 16;
 /** On the floor by a shoe, this far along it from under the ankle and this far to its outside; 0: under the middle of it. */
-const sole = (s, d, along, aside = 0) => {
-  const { ahead, left } = facingOf(s), out = mul(left, sign(d) * Math.sign(left[2])), [c, n] = [Math.cos(rad(OUT)), Math.sin(rad(OUT))];
+const sole = (s, d, along, aside = 0, turned = OUT) => {
+  const { ahead, left } = facingOf(s), out = mul(left, sign(d) * Math.sign(left[2])), [c, n] = [Math.cos(rad(turned)), Math.sin(rad(turned))];
   const p = add(j(s, d, 'ankle'), add(mul(add(mul(ahead, c), mul(out, n)), along), mul(add(mul(ahead, -n), mul(out, c)), aside)));
   return [p[0], 0.004, p[2]];
 };
@@ -22,11 +22,18 @@ const under = (s, p, [from, to], nearer) => {
   return [from, to].map((m) => add(p, add(mul(across, m), mul(front, nearer))));
 };
 
+const BOTH = ['R', 'L'];
 const mid = (p, q, u) => add(mul(p, 1 - u), mul(q, u));
 const PRESS = {
   chest: { at: (s) => mid(s.grip.R.at, s.grip.L.at, 0.5), line: (s) => [mid(s.grip.R.at, s.grip.L.at, 0.34), mid(s.grip.R.at, s.grip.L.at, 0.66)] }, // on his chest only: from weight to weight it was a barbell
   forearm: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'elbow'), j(s, 'R', 'wrist')] },
-  blades: { at: (s) => mid(j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder'), 0.5), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')] },
+  /** The way both shoulders go, away from his ears: an arrow each. A line from one to the other was a bar lying on him. */
+  blades: { at: (s) => BOTH.map((d) => j(s, d, 'shoulder')), line: (s) => BOTH.flatMap((d) => {
+    const from = j(s, d, 'shoulder'), down = unit(sub(s.joints.hips, s.joints.neck)), across = unit(sub(j(s, d === 'R' ? 'L' : 'R', 'shoulder'), from)), to = add(from, mul(down, 0.15)), wing = (m) => add(to, add(mul(down, -0.045), mul(across, m)));
+    return [[from, to], [wing(-0.04), to, wing(0.04)]];
+  }) },
+  /** On the floor round both shoes: the whole sole is on it. A line beside one of them said nothing. */
+  foot: { at: (s) => BOTH.map((d) => sole(s, d, 0.06)), line: (s) => BOTH.map((d) => Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return sole(s, d, 0.065 + 0.18 * Math.cos(a), 0.085 * Math.sin(a), 0); })) },
   elbow: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')] },
 };
 /**
@@ -41,7 +48,7 @@ export const SET_SPOTS = {
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
     thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
   },
-  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; the others are across his shoulders and on the arm. */
+  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; on the flat bench they are lower than that in the picture, so it has no such cue. */
   'db-bench': PRESS, 'incline-press': PRESS,
   /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
   row: {

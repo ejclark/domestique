@@ -25,9 +25,10 @@ export const SET_CUES = {
     { say: 'Knees over your toes', from: 'Knees over your toes', spot: 'knee' },
     { say: 'Thighs level', from: 'Thighs level with the floor', spot: 'thigh' },
   ],
+  /* Not "Wrist over elbow": from high over his feet one hides the other. Not "Beside mid-chest": in the picture the weights come down a little lower than that. */
   'db-bench': [
-    { say: 'Beside mid-chest', from: 'Beside mid-chest', spot: 'chest' },
-    { say: 'Shoulders back and down', from: 'Shoulders back and down', spot: 'blades' }, // not the wrist over the elbow or the feet flat: from straight above, neither shows
+    { say: 'Shoulders back and down', from: 'Shoulders back and down', spot: 'blades' },
+    { say: 'Feet flat', from: 'Feet flat', spot: 'foot' },
     { say: 'Elbows halfway out', from: 'Elbows halfway out', spot: 'elbow' },
   ],
   'incline-press': [
