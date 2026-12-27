@@ -1,0 +1,31 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Shoulders back and down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Feet flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0052",
+   "n": 5,
+   "t": 22.21,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
