@@ -59,8 +59,7 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 /* a phone: the first three doors whole on the first screen, even a short one, and Ride still the biggest thing to press */
 @media (max-width: 699px) {
   .ap .ap-big > a:first-child { display: grid; grid-template-columns: minmax(0, 1fr) 84px; column-gap: 12px; }
-  .ap .ap-big > a:first-child > * { grid-column: 1; }
-  .ap .ap-big .ap-pic { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .ap .ap-big > a:first-child .ap-pic { grid-area: 1 / 2 / 3 / 3; margin: 0; }
   .ap .ap-big .ap-gauge text { display: none; } /* too small to read here: the ride page has it large */
   .ap .ap-big .ap-go { grid-column: 1 / -1; min-height: 58px; margin-top: 10px; }
   .ap .ap-demo { min-height: 48px; margin: 4px 0 -8px; }

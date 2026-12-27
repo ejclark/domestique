@@ -12,11 +12,12 @@
   radial-gradient(125% 46% at 0 8%, color-mix(in srgb, var(--bg) 82%, transparent) 46%, transparent); }
 /* A phone: Ride, Lifting and Dinner stay whole on the first screen (apps.css keeps them small), so the picture gets only the
    height that's left. --rest is what the words and the three cards take; */
+@media (max-width: 390px) { .ap .ap-lead { font-size: 14px; } } /* one line on a narrow phone */
 @media (max-width: 699px) {
-  .ap { --rest: 566px; --left: clamp(0px, 100svh - var(--rest), 45vw); }
+  .ap { --rest: 612px; --left: clamp(0px, 100svh - var(--rest), 45vw); }
   :root:not([data-theme="day"]) .ap #apps { padding-top: var(--left); }
   :root:not([data-theme="day"]) .ap #open:not(:empty) + #apps { padding-top: max(0px, var(--left) - 70px); } /* what was left open comes first, over the picture */
-  :root:not([data-theme="day"]) .ap-scene { translate: 0 min(0px, 168px + var(--left) - 82vw); } /* a short screen: the picture rides up, so the house still stands above the cards */
+  :root:not([data-theme="day"]) .ap-scene { translate: 0 clamp(168px - 56vw, 168px + var(--left) - 82vw, 0px); } /* a short screen: the picture rides up, so the house still stands above the cards, but never up behind the words */
 }
 :root:not([data-theme="day"]) .ap-lead { color: var(--strong); }
 :root:not([data-theme="day"]) .ap-credit { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
