@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3dbf6ca",
+    "at": "2026-12-27T00:19:23.032Z",
+    "run": "52030325349",
+    "note": "Bring the laptop's lifts to the phone; Give the list and the next weights one home, lift by lift; Hold a full list and the weights to their edges in tests; +9 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "cf5076d",
     "at": "2026-12-26T21:19:39.537Z",
     "run": "52010053847",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T17:09:00.538Z",
     "run": "51819351628",
     "note": "Call a workout copied only once it is seen online; Fix what a second reader found in the copy check; Let the made-up weeks allow a workout someone put back; +1 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "bee297e",
-    "at": "2026-12-25T04:09:14.199Z",
-    "run": "51721959260",
-    "note": "Give back an answer the coach talked over. Nothing to rate: no screen or spoken line differs."
   }
 ]
