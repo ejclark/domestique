@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/**
+ * The end on GitHub's machine (.github/workflows/browser.yml): runs what was asked in the checkout that is looked at, and leaves what
+ * it said and how it ended beside what it made, so a run that failed is as easy to read as one that didn't.
+ *
+ * With {root} in the words, the tool is the one beside this file and {root} is the checkout it looks at: today's camera on yesterday's page.
+ *
+ *   ASK='["tools/critic/walk.mjs","--out","{out}"]' node tools/look/run.mjs --root <checkout> --out <dir>
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { askProblem } from './look.mjs';
+
+const OURS = fileURLToPath(new URL('../../', import.meta.url));
+const MOST_MS = 20 * 60000;
+
+/** @param {{ask: string[], root: string, out: string, ms?: number}} o @returns {{code: number, seconds: number}} */
+export function look({ ask, root, out, ours = OURS, ms = MOST_MS }) {
+  mkdirSync(out, { recursive: true });
+  const began = Date.now();
+  const end = (code, log) => {
+    writeFileSync(join(out, 'log.txt'), log);
+    const r = { ask, code, seconds: Math.round((Date.now() - began) / 1000) };
+    writeFileSync(join(out, 'result.json'), `${JSON.stringify(r, null, 1)}\n`);
+    return r;
+  };
+  const from = Array.isArray(ask) && ask.some((w) => `${w}`.includes('{root}')) ? ours : root;
+  const wrong = askProblem(ask) ?? (existsSync(join(from, ask[0])) ? null : `${ask[0]} isn't in the commit that is looked at`);
+  if (wrong) return end(2, `${wrong}\n`);
+  const r = spawnSync(process.execPath, ask.map((w) => w.replaceAll('{out}', out).replaceAll('{root}', root)), { cwd: from, encoding: 'utf8', timeout: ms, maxBuffer: 64e6 });
+  return end(r.status ?? 124, `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const a = process.argv.slice(2);
+  const opt = (f) => resolve(a[a.indexOf(f) + 1]);
+  let ask = null;
+  try { ask = JSON.parse(process.env.ASK ?? ''); } catch { /* askProblem says it */ }
+  const r = look({ ask, root: opt('--root'), out: opt('--out') });
+  console.log(JSON.stringify(r));
+  process.exitCode = r.code ? 1 : 0;
+}

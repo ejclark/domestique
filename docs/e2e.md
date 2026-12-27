@@ -10,6 +10,7 @@ replaces them.
 npm run e2e                                                  # this checkout, local server
 npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
 npm run e2e -- --only icu                                    # scenarios matching "icu"
+npm run e2e -- --part 2/3                                    # one of the gate's three shares (ADR 0105)
 npm run e2e -- --device all                                  # Pixel 6 and the Mac laptop
 ```
 

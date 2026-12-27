@@ -1,0 +1,28 @@
+/**
+ * The end-to-end run shared out over several machines (ADR 0105). Every part works out the same shares from the same list, so nothing
+ * has to be handed from one to another: the longest scenario goes first, each to the part with the least to do.
+ */
+import { readFileSync } from 'node:fs';
+
+const { seconds } = JSON.parse(readFileSync(new URL('./times.json', import.meta.url), 'utf8'));
+/** One nobody has timed yet, seconds. */
+const UNTIMED = 20;
+
+/** @param {string} text "2/3" @returns {{n: number, of: number}} */
+export function partOf(text) {
+  const m = /^([1-9])\/([1-9])$/.exec(text ?? '');
+  if (!m || Number(m[1]) > Number(m[2])) throw new Error(`--part ${text}: say which of how many, like 2/3`);
+  return { n: Number(m[1]), of: Number(m[2]) };
+}
+
+/** Every scenario in exactly one share. @template {{name: string}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
+export function shares(list, of, times = seconds) {
+  const cost = (s) => times[s.name] ?? UNTIMED;
+  const parts = Array.from({ length: of }, () => ({ sum: 0, has: new Set() }));
+  for (const s of list.toSorted((a, b) => cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {
+    const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));
+    least.sum += cost(s);
+    least.has.add(s);
+  }
+  return parts.map((p) => list.filter((s) => p.has.has(s)));
+}

@@ -8,7 +8,7 @@
  *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
  *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
  *
- * Leaves walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
+ * Leaves walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
  * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
  */
 import { createHash, randomInt } from 'node:crypto';
@@ -22,6 +22,7 @@ import { LIFT, RIDE } from './scripts.mjs';
 import { looker } from './look.js';
 import { talkText } from './talk.mjs';
 import { sizesText, toText } from './text.mjs';
+import { fingerprint, load } from './gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -111,6 +112,8 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
   writeFileSync(join(out, 'sizes.txt'), sizesText(rows));
+  const page = as === 'ride' ? 'ride.html' : 'strength.html';
+  writeFileSync(join(out, 'walked.json'), `${JSON.stringify({ page, fingerprint: fingerprint(root, page, load(ROOT).screens[page].also) })}\n`); // which version this was, for a walk made on another machine (critic.mjs --walked)
   return { moments: rows.length, pictures: pics, seconds: Math.round((Date.now() - from) / 1000) };
 }
 

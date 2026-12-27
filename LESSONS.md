@@ -32,8 +32,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 182]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 185]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
@@ -554,6 +554,8 @@ A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing,
 A check that reads a moving count allows for the one in flight, both ways.
 A fifth, Dec 25: the moving figure, slowed four times on a machine already half as fast, drew four pictures a second and "jumped" by its own rule.
 A check that slows the machine on purpose measures the page and slows it less when it is slow already.
+A sixth, Dec 26, stopped a release: the same check and the figure's clock each counted slow pictures by their own reading, a few ms apart, and disagreed where a picture took just the limit.
+A check that repeats the app's rule is run against the app's own code, with the two clocks out of step.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
@@ -772,7 +774,19 @@ The pictures of a workout, taken after every release, had stopped working when t
 said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
 rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).
 
-## 182. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
+## 182. The check passed the very arm he had turned down (Dec 26, teaching the judges his eye)
+A first check held the chart of the muscles against the bones and called the arm with the red on the triceps side fine: the chart's heights held, the color on the skin did not. Run on the version he
+had seen, it said so in a second; run only on today's, it would have looked like proof. Rule: a new check meets the version the owner objected to before anything else, and measures what he sees.
+
+## 183. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
+The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
+three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
+nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
+
+## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.

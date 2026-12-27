@@ -511,5 +511,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const from = Date.now();
   const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: opt('--walk') ? WALKS.filter((w) => opt('--walk').split(',').some((n) => w.name.includes(n))) : WALKS });
   console.log(JSON.stringify({ ...r, seconds: Math.round((Date.now() - from) / 1000) }, null, 1));
-  process.exit(r.trouble.length ? 1 : 0);
+  if (!r.pictures) console.error(`no such state. --walk: ${WALKS.map((w) => w.name).join(', ')}`);
+  process.exit(r.trouble.length || !r.pictures ? 1 : 0);
 }

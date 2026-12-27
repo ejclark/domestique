@@ -14,8 +14,8 @@ test('the check is there by its name on every pull request: renamed or filtered,
   assert.match(on, /^  pull_request:\n(?!    )/m, 'no paths, branches or types: a check that never starts keeps a pull request waiting forever');
 });
 
-test('it runs even when a job it needs failed, because GitHub counts a skipped check as passed', () => {
-  assert.match(job('test'), /^    if: always\(\) && github\.event_name == 'pull_request'$/m);
+test('it runs on every branch, even when a job it needs failed, because GitHub counts a skipped check as passed', () => {
+  assert.match(job('test'), /^    if: always\(\) && github\.ref != 'refs\/heads\/main'$/m);
 });
 
 test('a pull request can only read, and never goes live by itself', () => {
