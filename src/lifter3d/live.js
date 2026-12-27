@@ -101,7 +101,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-    const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
+    const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them

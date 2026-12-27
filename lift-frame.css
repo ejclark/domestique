@@ -56,7 +56,7 @@
   .st-lift #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: 2 / 5 / -1 / -1; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) > :is(.st-next, .st-label, .st-clock, .st-rest-line, .st-kept, .st-exercise, .st-target) { z-index: 1; } /* his room is drawn over the whole frame */
   #live#live[data-tall="true"][data-screen="rest"] .st-next-target, #live#live[data-tall="true"][data-screen="ready"] > .st-target { flex-direction: column; align-items: flex-start; gap: 0; height: 0; padding-top: 5px; align-self: start; }
-  #live#live[data-tall="true"] :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; }
+  #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; }
 
   /* ---------- the last set is in, and its one question is up: the set's own places, the answers where the words were ---------- */
   body.st-lift #live[data-screen="checkin"]:not([hidden]) { display: grid; column-gap: 0; row-gap: 0; grid-template-columns: var(--fr-columns); grid-template-rows: var(--fr-rows);
@@ -75,6 +75,7 @@
   #live[data-screen="checkin"][data-hands="free"]:not([data-options="true"]) > .st-ask .st-fix { display: none; } /* a word puts the number right; a touch brings the buttons */
   body.st-lift #live[data-screen="checkin"] > .st-lift-ctl { display: none; }
 
+  :is(#live, #summary) > .st-stage::after { display: none; } /* the floor is in his room; a line under it cuts his feet off */
   /* He never leaves: no fade between a rest and its set, no dimming when the reps are done, and "Go" stands with the words */
   body.st-lift #live[data-screen="set"] .st-stage { animation: none; }
   #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 1; }

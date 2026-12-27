@@ -68,3 +68,13 @@ test('the page and its sheet agree on which windows have the frame, and every na
   assert.ok(css.includes(`@media ${FRAME} {`));
   assert.deepEqual([lettersIn('Leg extension (bench attachment)'), lettersIn('Curl')], ['13', '4']);
 });
+
+test('the rest’s own sheet leaves the count of a set alone: under its name stands the weight, and the big number is reps only', () => {
+  const rest = readFileSync(new URL('../../lift-rest.css', import.meta.url), 'utf8');
+  const loose = [...rest.matchAll(/^.*\.st-target.*$/gm)].map((m) => m[0]).filter((l) => !/\[data-screen="(ready|rest)"\] > (:is\([^)]*)?\.st-target/.test(l) && !/data-screen="ready"\] > \.st-target/.test(l));
+  assert.deepEqual(loose, []);
+});
+
+test('a lift he may be cut off in is cut the same in the rest’s rounds as in the set, or he would grow as the set begins', () => {
+  assert.match(readFileSync(new URL('../../src/lifter3d/live.js', import.meta.url), 'utf8'), /Math\.max\(room\[3\], 0\.09\), \.\.\.room\.slice\(4\)/);
+});
