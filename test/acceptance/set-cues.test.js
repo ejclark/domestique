@@ -4,11 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SET_CUES, setCueOf, repsWith, cueNow } from '../../src/strength/set-cues.js';
+import { readFileSync } from 'node:fs';
+import { SET_CUES, setCueOf, repsWith, cueNow, markOf } from '../../src/strength/set-cues.js';
 import { SET_SPOTS } from '../../src/lifter3d/set-spots.js';
 import { ROUNDS } from '../../src/lifter3d/rounds.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
 import { moveFor } from '../../src/strength/technique.js';
+import { opened, unpack } from '../../src/lifter3d/body.js';
+import { liftFor } from '../../src/lifter3d/lift.js';
+import { parts, warp } from '../../src/lifter3d/live.js';
 
 const LIFTS = Object.keys(SET_CUES), stepOf = (ex, set, o = {}) => ({ ex, kind: 'work', set, of: 3, reps: 13, ...o });
 
@@ -59,4 +63,29 @@ test('Q: "Do I have to look at this forever?" New: three reps. Getting to know i
   assert.deepEqual(repsWith(stepOf('x', 1), 1), [2, 3, 10]); assert.deepEqual(repsWith(stepOf('x', 3), 1), [2, 9, 11], 'the last set: late, when it slips');
   assert.deepEqual(repsWith(stepOf('x', 1), 2), [2]); assert.deepEqual(repsWith(stepOf('x', 1), 3), []);
   assert.deepEqual(repsWith(stepOf('x', 1, { reps: 5 })), [2, 3], 'a short set never gets more of it than a long one');
+});
+
+const DIR = new URL('../../src/lifter3d/body/', import.meta.url), raw = readFileSync(new URL('body.bin', DIR));
+const nothing = () => new Proxy(function () {}, { get: (t, p) => (p === Symbol.toPrimitive ? () => 0 : p === Symbol.iterator ? function* () {} : p === 'then' ? undefined : nothing()), apply: nothing, construct: nothing, set: () => true });
+
+test('Q: "Does the picture show what the words say?" The knee is over the toes of the same foot whenever its line is drawn, and the line under the heel lies flat on the floor', async () => {
+  const body = unpack(JSON.parse(readFileSync(new URL('body.json', DIR))), await opened(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)));
+  const lift = await liftFor('bodyweight-squat', body, nothing(), 'dial'), { tempo, starts } = moveFor('bodyweight-squat'), app = parts(starts, { ...tempo, turn: 0.5, top: 0.5 });
+  const step = stepOf('bodyweight-squat', 2), { knee, heel } = SET_SPOTS['bodyweight-squat']; let drawn = 0;
+  for (let t = 0; t < 4; t += 0.04) {
+    const now = cueNow(step, { state: 'follow', reps: 1 + t / 4, at: t }, tempo, { starts }), s = lift.solved(warp(t, app, parts(lift.starts, lift.beat))), ankles = [s.joints.L.ankle, s.joints.R.ankle];
+    if (!now || markOf(now).line <= 0.05) continue;
+    drawn++; const [k, toes] = knee.line(s);
+    assert.ok(Math.hypot(k[0] - toes[0], k[2] - toes[2]) < 0.06, `${t.toFixed(2)} s: the knee is ${Math.hypot(k[0] - toes[0], k[2] - toes[2]).toFixed(2)} m from over the toes`);
+    assert.ok(Math.hypot(toes[0] - ankles[0][0], toes[2] - ankles[0][2]) > 0.15 && toes[1] < 0.08, 'it ends at the toes, not at the ankle');
+    const ends = heel.line(s); assert.ok(ends.every((p) => p[1] < 0.01), 'on the floor');
+    assert.ok(ends.every((p) => Math.hypot(p[0] - ankles[1][0], p[2] - ankles[1][2]) < 0.14), 'under that heel');
+  }
+  assert.ok(drawn > 10, 'long enough to be seen');
+});
+
+test('Q: "Am I doing it wrong?" The cue is in no red or pink, not in the green of Go, and not in the white of the count', () => {
+  const css = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8'), all = [...css.matchAll(/--cue: #(..)(..)(..)/g)].map((m) => m.slice(1).map((h) => parseInt(h, 16)));
+  assert.equal(all.length, 2, 'by night and by day');
+  for (const [r, g, b] of all) assert.ok(b > g && g > r && b - r > 90, `${r} ${g} ${b}`);
 });

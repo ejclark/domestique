@@ -55,3 +55,10 @@ export function cueNow(step, v, tempo, { level = 1, starts = 'top' } = {}) {
   if (t < TIMES.words || t >= end + TIMES.leave) return null;
   return { cue, land: ease((t - land) / TIMES.close), power: ease((t - TIMES.words) / 0.25) * (1 - ease((t - end) / TIMES.leave)) };
 }
+
+/**
+ * What is drawn on him of a cue: a ring that closes on the spot, then the line, whole at once. It never grows: on its way down the knee's line hung beside his ankle and said
+ * something else than the words. And it goes before the words do, as he leaves the bottom, since the knee is over the toes only there.
+ * @param {{land: number, power: number}} now @returns {{ring: number, line: number}} how strong each is, 0..1
+ */
+export const markOf = ({ land, power }) => ({ ring: Math.sin(Math.PI * land) * power, line: Math.max(0, (land - 0.7) / 0.3) * Math.max(0, power * 3 - 2) });
