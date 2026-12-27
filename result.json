@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/hear.mjs",
+  "--out",
+  "{out}",
+  "--day",
+  "a",
+  "--size",
+  "412x915"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 116
+}
