@@ -97,6 +97,7 @@ That part rests on software-testing research and practitioners, so it is the lea
 | C-3 | capability (known gap) | closing Adjust returns focus to the effort bar | code over the fake DOM | 2 |
 | C-4 | regression | each way a voice line leaves records its reason (finished, replaced, stale, skipped, timeout, error, cleared) | code, scripted speaker | 8 paths |
 | C-5 | regression | every line said leaves once, with a valid reason; spoken lines identical with recording on, off or throwing | code, seeded speaker | 200 scripts |
+| L-1 | regression | in a room with others, a TV and its own voice, the lifting coach takes his lines and leaves the rest (ADR 0100) | code, scripted lifter: `tools/rehearse/room.mjs`, 24 workouts in `npm test`, 160 by hand; pain, stuck and stop words by themselves: `tools/rehearse/danger.mjs`; plain questions: `tools/rehearse/questions.mjs` | 4 rooms, speakers on or off |
 
 Keys aren't written from the rule they check (that would be circular).
 Readiness and difficulty use relations and properties; the voice uses the

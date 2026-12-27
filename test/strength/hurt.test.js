@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
-import { sayName } from '../../src/strength/buddy-name.js';
 import { areaIn, dayWith } from '../../src/strength/hurt.js';
 import { readBody, saveHurt } from '../../src/strength/body-log.js';
 import { resolveDay } from '../../src/strength/program.js';
@@ -22,7 +21,7 @@ test('No is one tap: the day is as planned, and the no is kept so it breaks a ru
   let over = null;
   const h = ask({ storage, onClose: (o) => { over = o; } });
   assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'no, and every part: both are on the screen');
-  assert.equal(sayName(h.line()), 'Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.', 'out loud, the words the screen shows');
+  assert.equal(h.line(), 'Anything hurting, not just tired? Say “no” or “my shoulder”.', 'out loud, the words the screen shows');
   assert.equal(h.tap('no'), '');
   assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
   assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);

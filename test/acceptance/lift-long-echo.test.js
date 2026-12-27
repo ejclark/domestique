@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Echo } from '../../src/strength/buddy-echo.js';
 import { speechMs } from '../../src/director.js';
+import { DAYS } from '../../src/strength/program.js';
+import { gym } from '../strength/buddy-gym.js';
 
 const LONG = 'Now EZ curl, 30 pounds total, a 5 on each side. Put the bar down. Load the bar on the floor: 20 pounds empty bar + 5 each side. EZ bar, hands on the outer bends. Palms face forward. Say “coach, ready”.';
 function said(text) {
@@ -29,4 +31,26 @@ test('Q: And when I say the same words a while later? They are mine again', () =
   const short = said('Say “coach, ready”.');
   assert.equal(short.after(11000).lately('coach, ready'), true, 'a short line is kept as long as it was');
   assert.equal(short.after(12500).lately('coach, ready'), false);
+});
+
+/* Without a name in front (ADR 0100) the line ends in a bare "ready". Every line of a long set-up, in pieces from its end, back from the speakers. */
+test('Q: Nobody has to say "coach" now. Can the end of its own long line start my set, whatever the lift?', async () => {
+  for (const id of ['u4a', 'l4a', 'u4b', 'l4b', 'easy']) for (const it of DAYS[id].items) {
+    for (const words of [1, 2, 4, 9]) for (const late of [0.3, 1]) {
+      const g = gym({ workout: { name: 'S', items: [it] }, room: true, key: null });
+      while (!g.spoken.length) await g.wait(0.25);
+      while (g.voice.active()) await g.wait(0.25);
+      const line = g.spoken.at(-1).text.replace(/[“”]/g, '').split(' ').slice(0, -3); // "Say ready when you're set": up to the word itself, and all of it below
+      for (const piece of [line.slice(-words).join(' '), g.spoken.at(-1).text.split(' ').slice(-words - 3).join(' ')]) {
+        g.b.words(piece); // it began to come in as the line ended
+        await g.wait(late);
+        g.b.heard(piece, 0.9, false); // and was written down a moment later
+        await g.wait(2);
+        assert.equal(g.session.phase, 'ready', `${it.ex}: "${piece}"`);
+      }
+      await g.wait(3);
+      await g.say('ready');
+      assert.equal(g.session.phase, 'set', `${it.ex}: mine still works`);
+    }
+  }
 });
