@@ -192,6 +192,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     if (!truth.done) truth.into += went;
     truth.slack += 9;
     truth.stepSlack += 9;
+    truth.follow = true;
     truth.paused = false;
     truth.legs = true;
     truth.had = { hr: false, power: false };

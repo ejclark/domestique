@@ -198,6 +198,7 @@ export async function drive({ ride, truth: T }) {
       const over = steps().slice(T.idx).reduce((a, s) => a + s.sec, 0) - T.into < T.stepSlack; // a clock set forward ends the workout early
       const off = gone ? (over ? 0 : Infinity) : !stack || wantName.test(name) ? left - real : nearEdge ? 0 : Infinity;
       offStep = Math.abs(off) > T.stepSlack ? offStep + 1 : 0;
+      if (T.follow && stack && name && wantName.test(name) && Math.abs(off) <= T.stepSlack) { T.into = Math.max(0, T.into - off); T.follow = false; } // back on the page, he rides to its clock, not to the one in his head
       if (offStep > 3) { fail('step-wrong', gone ? 'the workout is gone from the screen' : `the screen says ${name}, ${left} s left; it should be ${steps()[T.idx].kind}, ${real} s left`); T.stepSlack = 1e9; }
       void total;
       /* RULE target-wrong: the target on the screen is the one last said */
