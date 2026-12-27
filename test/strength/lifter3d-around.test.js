@@ -34,8 +34,8 @@ test('closer and away undo each other, and away from the first place gives the c
 });
 
 test('the weight draws its own path: broad on the pull, thin on the way down, all of it there by the second rep, and never on his arm', async () => {
-  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts.row, body), hand = makeHand('row', { at: (name, k) => show.by(k).grip.R.at, good: (k) => show.by(k) });
-  const rep = (from, to, back) => { let v; for (let i = 0; i <= 30; i++) v = hand.at({ k: from + ((to - from) * i) / 30, back, by: 33 }); return v.strokes.filter((s) => s.pts.length > 11); }, long = (s) => s.pts.slice(1).reduce((a, p, i) => a + Math.hypot(...p.map((v, j) => v - s.pts[i][j])), 0), most = (s) => Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20)));
+  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts.row, body), hand = makeHand('row', { speed: () => 1, at: (name, k) => show.by(k).grip.R.at, good: (k) => show.by(k) });
+  const rep = (from, to, back) => { let v; for (let i = 0; i <= 30; i++) v = hand.at({ k: from + ((to - from) * i) / 30, back, by: 33 }); return v.strokes.filter((s) => s.pts.length > 20); }, long = (s) => s.pts.slice(1).reduce((a, p, i) => a + Math.hypot(...p.map((v, j) => v - s.pts[i][j])), 0), most = (s) => Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20)));
   const pull = rep(0, 1, false); assert.ok(Math.abs(long(pull[0]) - 0.45) < 0.06, 'as long as the way of the weight'); const down = rep(1, 0, true), thin = down.at(-1); assert.ok(most(pull[0]) > 2 * most(thin) && Math.abs(long(thin) - long(pull[0])) < 0.05);
   const again = rep(0, 0.3, false); assert.ok(Math.abs(long(again[0]) - 0.45) < 0.06, 'the whole way is there while he is at the start of the next one'); assert.ok(again[0].ink(0.1) > again[0].ink(0.9), 'and the part he has just pulled is the fresh one');
   for (const s of again) for (const p of s.pts) for (const k of [0, 0.5, 1]) { const { elbow, wrist } = show.by(k).joints.R; assert.ok(p[2] < Math.min(elbow[2], wrist[2]) - 0.06, 'it stands behind the arm, on the far side of it'); }
@@ -70,7 +70,7 @@ test('while he learns a lift the camera stands where its technique sheet says it
     if (['db-bench', 'incline-press', 'rear-delt-fly', 'bodyweight-squat'].includes(id)) assert.equal(OPENS[id], undefined, `${id}: from where he sees it best, his own rule`); else assert.equal(OPENS[id], off > 25 ? view : undefined, `${id}: ${off.toFixed(0)} degrees off its ${view}`);
   }
 });
-test('the pace line (a try, off by itself): broad where the weight goes slowly, thin where it goes fast, one swell at each end and as much chalk as before', async () => {
+test('the pace line of the row, which he keeps (Eric, Dec 27): broad where the weight goes slowly, thin where it goes fast, one swell at each end and as much chalk as before', async () => {
   const { widths } = await import('../../src/lifter3d/drawn.js'), w = widths((k) => 0.05 + 0.6 * Math.sin(Math.PI * k)), turns = w.filter((x, i) => i && i < 40 && Math.sign(w[i + 1] - x) * Math.sign(x - w[i - 1]) < 0).length;
   assert.ok(w[0] > 1.8 * w[20] && w[40] > 1.8 * w[20]); assert.equal(turns, 1); assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) / 41 - 0.03) < 1e-9);
 });
@@ -81,7 +81,13 @@ test('from square beside him the picture can be read as a ruler: what is level i
   assert.ok(off(LENS.side) < 0.0125, `${off(LENS.side)}`); assert.ok(off(LENS.usual) > 0.035, 'and the usual lens moves the one past the other');
 });
 test('two ticks on a row: one where the weight starts, one where it stops, each only while the weight is there', () => {
-  let asked = 0; const hand = makeHand('row', { at: (name, k) => { asked += 1; return [(name === 'front' ? 0.71 : 0.5) - 0.26 * k, 0.3 + 0.33 * k, 0.4]; }, good: () => null }), upright = (l) => l.filter((s) => s.pts.length > 4 && s.pts.every((p) => Math.abs(p[0] - s.pts[0][0]) < 1e-9)).map((s) => s.pts[0][0].toFixed(3));
+  let asked = 0; const hand = makeHand('row', { speed: () => 1, at: (name, k) => { asked += 1; if (name === 'L.wrist') return [2, 1, 0]; return [(name === 'front' ? 0.71 : 0.5) - 0.26 * k, 0.3 + 0.33 * k, 0.4]; }, good: () => null }), upright = (l) => l.filter((s) => s.pts.length > 4 && s.pts.every((p) => Math.abs(p[0] - s.pts[0][0]) < 1e-9)).map((s) => s.pts[0][0].toFixed(3));
   const once = asked; let v; for (let i = 0; i < 20; i++) v = hand.at({ k: 0, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.722']); for (let i = 0; i < 20; i++) v = hand.at({ k: 0.5, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), []); for (let i = 0; i < 20; i++) v = hand.at({ k: 1, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.462']);
   assert.equal(asked, once, 'a place in the room is worked out before he is drawn, never while: working one out carries the weights there, and he would lift an empty hand');
+});
+test('the row starts with the front of the weight under the hand on the bench: the mark refers to him, not to a bench, and shows no line to a hand it is not under', async () => {
+  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts.row, body), wrist = show.by(0).joints.L.wrist, half = 0.21, front = show.by(0).grip.R.at[0] + half, tip = wrist[0] + 0.21;
+  assert.ok(front > wrist[0] + 0.1 && front < tip, `between the palm and the fingertips: ${front.toFixed(3)} of ${wrist[0].toFixed(3)} to ${tip.toFixed(3)}`);
+  const start = (hand) => { const v = reps(makeHand('row', { speed: () => 1, good: () => null, at: (name, k) => (name === 'L.wrist' ? hand : name === 'front' ? [front - 0.26 * k, 0.3 + 0.33 * k, 0.4] : [0.54 - 0.26 * k, 0.3 + 0.33 * k, 0.4]) }), [[0, false], [0, false]]), t = v.strokes.at(-1).pts; return [t[0][1], t.at(-1)[1]]; };
+  const [low, high] = start(wrist); assert.ok(low < 0.22 && high > 0.42 && high < 0.435, `from the weight up to under the fingers: ${low} ${high}`); assert.ok(start([wrist[0] + 0.3, wrist[1], 0])[1] < 0.39, 'a hand further on gets no line');
 });
