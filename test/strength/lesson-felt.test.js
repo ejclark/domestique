@@ -40,7 +40,7 @@ test('somewhere else: what to change next time, in the words the next lesson use
 test('heard: the longest place wins, an answer is only an answer, and the rest means what it always means', () => {
   for (const [ex, text, id] of [['db-hip-thrust', 'back of my thighs', 'back-thigh'], ['db-hip-thrust', 'front of my thighs', 'front-thigh'], ['db-hip-thrust', 'my lower back', 'low-back'], ['reverse-lunge', 'the back leg', 'back-leg'], ['reverse-lunge', 'my knee', 'knee'], ['calf-raise', 'in my calves', 'calf'], ['reverse-crunch', 'my hip flexors', 'hips']]) assert.equal(spotIn(ex, text)?.id, id, text);
   const { q } = ask('db-hip-thrust');
-  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip']) assert.ok(q.mine(text), text);
+  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip', 'no', 'nothing']) assert.ok(q.mine(text), text);
   for (const text of ['ready', 'how long do I rest', 'make it 30', 'my glutes are the reason I bought this bench', 'my back is killing me stop', 'show me again']) assert.ok(!q.mine(text), text);
 });
 

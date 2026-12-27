@@ -21,7 +21,7 @@ export const WHY_MS = 15000;
 export const WHY_LINE = 'What went wrong?';
 export const NOTE_LINE = 'Go ahead.';
 
-const DONE = /^((ok|okay|and|so|im|i am|thats|that is|all|yeah|yep) )*(done|finished|it|all|end( of)?( the)? note|over and out)( (with|now)( (the|my|that) note)?)?$/;
+const DONE = /^((ok|okay|and|so|im|i am|thats|that is|all|yeah|yep|note|the note|is) )*(done|finished|it|all|end( of)?( the)? note|over and out)( (with|now)( (the|my|that) note)?)?$/;
 /** "... the rests are too long, done": the word at the end closes it; "until I was done" does not. */
 const AT_THE_END = /^(.*\S)[\s,.;:]+done[.!]?$/i;
 const NOT_THE_END = /\b(i|im|am|is|its|are|were|was|be|been|being|get|gets|got|getting|when|until|not|have|has|had|say|says|said|saying|set|all|just|almost|nearly|the|a|word|youre|its|or)$/;

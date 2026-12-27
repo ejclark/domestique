@@ -36,7 +36,7 @@ export function spotIn(ex, text) {
   const hits = (LESSONS[ex]?.felt ?? []).map((f) => ({ f, by: t.match(f.words)?.[0].length ?? 0 })).filter((x) => x.by);
   return hits.length ? hits.reduce((a, b) => (b.by > a.by ? b : a)).f : null;
 }
-const UNSURE_WORDS = /^(not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
+const UNSURE_WORDS = /^(no|nope|no thanks|nothing|none|not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
 
 export class FeltAsk {
   /**

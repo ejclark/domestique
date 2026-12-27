@@ -24,7 +24,7 @@ export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets
 
 /** What stands on Paused. @param {{setsDone: number, setsTotal: number, phase: string, step: object, next: object|null}} v session.view() @param {string} [say] what the microphone waits for, when it hears */
 export function stillWords(v, say = '', note = null) {
-  if (note !== null) return { title: 'Note', sub: note ? `“${note}”` : 'What’s on your mind? The clock has stopped.', go: ['Done', 'It is kept, and the workout goes on'], done: null, end: null }; // their words as they come in: that is how they see they are heard (note.js)
+  if (note !== null) return { title: 'Note', sub: note ? `“${note}”` : 'What’s on your mind? The clock has stopped.', go: ['Note done', 'It is kept, and the workout goes on'], done: null, end: null }; // their words as they come in: that is how they see they are heard (note.js)
   const set = v.phase === 'set';
   return {
     title: 'Paused',

@@ -45,7 +45,7 @@ test('Q: Others are talking. Does my screen fill up with words about it?', async
   const g = await at('rest');
   for (const l of ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister']) await g.say(l);
   await g.wait(0.5);
-  assert.deepEqual([look(g).sign, look(g).title], ['missed', ''], 'only the sign');
+  assert.deepEqual([look(g).sign, look(g).title], ['missed', 'Not for me?'], 'the sign and three words, never the talk');
 });
 
 test('Q: Before the first set: what can I say to it?', async () => {
@@ -138,7 +138,7 @@ test('Q: I forget to say done. Is my note lost, or my workout gone?', async () =
 test('Q: "Note" and "done" are everyday words. Which lines are the one or the other?', () => {
   for (const t of ['note', 'note this', 'okay note', 'note the rests are too long', 'take a note', 'I have a note', 'feedback']) assert.ok(isNote(t), t);
   for (const t of ['no', 'not yet', 'the notes are in the kitchen', 'he left a note is what she said on the phone', 'on that note is fine']) assert.ok(!isNote(t), t);
-  for (const t of ['done', "okay I'm done", "that's it", 'the rests are too long, done', 'ready']) assert.equal(endsNote(t)?.how, 'on', t);
+  for (const t of ['done', 'note done', "okay I'm done", "that's it", 'the rests are too long, done', 'ready']) assert.equal(endsNote(t)?.how, 'on', t);
   for (const t of ['it should say when I am done', 'the button says done', 'I never know when a set is done']) assert.equal(endsNote(t), null, t);
 });
 
