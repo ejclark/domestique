@@ -1,0 +1,10 @@
+FAIL  no buttons while the microphone works, and back at once when it dies #1  17361 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #2  18031 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #3  16747 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #4  18186 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #5  16964 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #6  17873 ms  the lifter is 375 px in the set and 316 in the rest; 1 did not load, first 404 http://127.0.0.1:41333/favicon.ico
+FAIL  no buttons while the microphone works, and back at once when it dies #7  6795 ms  the lifter is 375 px in the set and 316 in the rest
+7 of 7 went wrong
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
