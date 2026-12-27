@@ -1,0 +1,582 @@
+{
+ "name": "notes",
+ "who": "says what to change while lifting, and wants none of it to get in the way",
+ "minutes": 34.4,
+ "end": "the summary",
+ "stuck": false,
+ "taps": 0,
+ "sets": [
+  {
+   "k": 1,
+   "lift": "Bodyweight squat",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 2,
+   "lift": "Bodyweight squat",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 3,
+   "lift": "Bodyweight squat",
+   "set": "set 3",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 4,
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 1",
+   "asked": 8,
+   "sides": 1,
+   "did": 8,
+   "lb": 17.5,
+   "left": 2
+  },
+  {
+   "k": 5,
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 2",
+   "asked": 5,
+   "sides": 1,
+   "did": 5,
+   "lb": 25,
+   "left": 2
+  },
+  {
+   "k": 6,
+   "lift": "Dumbbell bench press",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 7,
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 8,
+   "lift": "Dumbbell bench press",
+   "set": "set 3",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 9,
+   "lift": "One-arm dumbbell row",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 2,
+   "did": 10,
+   "lb": 30,
+   "left": 2
+  },
+  {
+   "k": 10,
+   "lift": "One-arm dumbbell row",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 2,
+   "did": 10,
+   "lb": 30,
+   "left": 2
+  },
+  {
+   "k": 11,
+   "lift": "Incline dumbbell press",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2,
+   "told": true
+  },
+  {
+   "k": 12,
+   "lift": "Incline dumbbell press",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2
+  },
+  {
+   "k": 13,
+   "lift": "Incline dumbbell press",
+   "set": "set 3",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2
+  },
+  {
+   "k": 14,
+   "lift": "Dumbbell curl",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 8,
+   "left": 2
+  },
+  {
+   "k": 15,
+   "lift": "Dumbbell curl",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 8,
+   "left": 2
+  }
+ ],
+ "notes": [
+  {
+   "s": 173.3,
+   "said": "feedback the twelve on that screen looked odd",
+   "lift": "Bodyweight squat",
+   "set": "set 2",
+   "screen": "set"
+  },
+  {
+   "s": 480.8,
+   "said": "feedback eight more would have been fine",
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 1",
+   "screen": "rest"
+  },
+  {
+   "s": 573.5,
+   "said": "feedback the drawing faces the wrong way",
+   "lift": "Dumbbell bench press",
+   "set": "set 1",
+   "screen": "set"
+  },
+  {
+   "s": 784,
+   "said": "feedback so I was thinking",
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "screen": "rest"
+  },
+  {
+   "s": 788,
+   "said": "the rest is sort of long here",
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "screen": "rest"
+  },
+  {
+   "s": 793.5,
+   "said": "and it could show me seven things at once",
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "screen": "rest"
+  },
+  {
+   "s": 799,
+   "said": "or ten I do not know",
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "screen": "rest"
+  },
+  {
+   "s": 805,
+   "said": "anyway that is the idea",
+   "lift": "Dumbbell bench press",
+   "set": "set 2",
+   "screen": "rest"
+  },
+  {
+   "s": 1019,
+   "said": "I do not like that picture",
+   "lift": "One-arm dumbbell row",
+   "set": "set 1",
+   "screen": "set"
+  },
+  {
+   "s": 1409.3,
+   "said": "take a note the voice is too loud when I lie down",
+   "lift": "Incline dumbbell press",
+   "set": "set 1",
+   "screen": "set"
+  },
+  {
+   "s": 1636.8,
+   "said": "I have an idea it could dim the lights",
+   "lift": "Incline dumbbell press",
+   "set": "set 2",
+   "screen": "rest"
+  }
+ ],
+ "pauses": 0,
+ "wrote": [
+  {
+   "id": 1,
+   "ms": 180250,
+   "where": "during Bodyweight squat, set 2 of 3",
+   "text": "feedback the twelve on that screen looked odd"
+  },
+  {
+   "id": 2,
+   "ms": 487500,
+   "where": "after Dumbbell bench press, warm-up 1 of 2",
+   "text": "feedback eight more would have been fine"
+  },
+  {
+   "id": 3,
+   "ms": 580250,
+   "where": "during Dumbbell bench press, set 1 of 3",
+   "text": "feedback the drawing faces the wrong way"
+  },
+  {
+   "id": 4,
+   "ms": 811000,
+   "where": "after Dumbbell bench press, set 2 of 3",
+   "text": "feedback so I was thinking the rest is sort of long here and it could show me seven things at once or ten I do not know anyway that is the idea"
+  },
+  {
+   "id": 5,
+   "ms": 1417750,
+   "where": "during Incline dumbbell press, set 1 of 3",
+   "text": "take a note the voice is too loud when I lie down"
+  }
+ ],
+ "heard": [
+  "(what hurts: kept out of the report)",
+  "bench thirty five and rows forty",
+  "ready",
+  "done",
+  "feedback the twelve on that screen looked odd",
+  "done",
+  "done",
+  "ready",
+  "done",
+  "feedback eight more would have been fine",
+  "ready",
+  "done",
+  "ready",
+  "feedback the drawing faces the wrong way",
+  "done",
+  "done",
+  "feedback so I was thinking",
+  "the rest is sort of long here",
+  "and it could show me seven things at once",
+  "or ten I do not know",
+  "anyway that is the idea",
+  "done",
+  "ready",
+  "I do not like that picture",
+  "done",
+  "done",
+  "ready",
+  "take a note the voice is too loud when I lie down",
+  "done",
+  "10",
+  "done",
+  null,
+  "done",
+  "ready",
+  "done",
+  "done"
+ ],
+ "time": {
+  "lift": 773,
+  "rest": 916,
+  "questions": 46,
+  "setUp": 0,
+  "countIn": 211,
+  "putDown": 86,
+  "end": 33
+ },
+ "saved": [
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 1,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798338226615,
+   "by": "count",
+   "go": 1798338156365
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 2,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798338331865,
+   "by": "count",
+   "go": 1798338261715
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 3,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798338437115,
+   "by": "count",
+   "go": 1798338366965
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 2,
+   "reps": 8,
+   "weight": 17.5,
+   "rir": null,
+   "t": 1798338571115,
+   "by": "count",
+   "wait": 1798338437115,
+   "ready": 1798338515865,
+   "go": 1798338515865
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 2,
+   "of": 2,
+   "reps": 5,
+   "weight": 25,
+   "rir": null,
+   "t": 1798338647115,
+   "by": "count",
+   "ready": 1798338604865,
+   "go": 1798338604865
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798338744115,
+   "by": "count",
+   "ready": 1798338680865,
+   "go": 1798338680865
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 2,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798338882365,
+   "by": "count",
+   "go": 1798338819215
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 3,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798339020615,
+   "by": "count",
+   "go": 1798338957465
+  },
+  {
+   "kind": "work",
+   "ex": "row",
+   "name": "One-arm dumbbell row",
+   "load": "one",
+   "set": 1,
+   "of": 2,
+   "reps": 10,
+   "weight": 30,
+   "rir": null,
+   "t": 1798339218365,
+   "by": "count",
+   "wait": 1798339020615,
+   "ready": 1798339099365,
+   "go": 1798339099365
+  },
+  {
+   "kind": "work",
+   "ex": "row",
+   "name": "One-arm dumbbell row",
+   "load": "one",
+   "set": 2,
+   "of": 2,
+   "reps": 10,
+   "weight": 30,
+   "rir": null,
+   "t": 1798339416865,
+   "by": "count",
+   "go": 1798339298465
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 1,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798339558865,
+   "by": "count",
+   "wait": 1798339416865,
+   "ready": 1798339495615,
+   "go": 1798339495615,
+   "toldReps": true,
+   "told": true
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 2,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798339697115,
+   "by": "count",
+   "go": 1798339633965
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 3,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798339835365,
+   "by": "count",
+   "go": 1798339772215
+  },
+  {
+   "kind": "work",
+   "ex": "curl",
+   "name": "Dumbbell curl",
+   "load": "each",
+   "set": 1,
+   "of": 2,
+   "reps": 13,
+   "weight": 8,
+   "rir": null,
+   "t": 1798339991865,
+   "by": "count",
+   "wait": 1798339835365,
+   "ready": 1798339919615,
+   "go": 1798339919615
+  },
+  {
+   "kind": "work",
+   "ex": "curl",
+   "name": "Dumbbell curl",
+   "load": "each",
+   "set": 2,
+   "of": 2,
+   "reps": 13,
+   "weight": 8,
+   "rir": null,
+   "t": 1798340142115,
+   "by": "count",
+   "go": 1798340069965
+  }
+ ],
+ "files": 1,
+ "errors": []
+}
