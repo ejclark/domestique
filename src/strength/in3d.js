@@ -241,6 +241,14 @@ export const turnBeside = (name) => (extra && live?.peekTurn ? (live.peekTurn(na
 export const viewNow = () => (canTurn() ? live.looking() : null);
 /** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */
 export const coming = (ex) => Boolean(loading && !why && !has(ex) && wanted.includes(ex));
+/** Where a set's cue is on him now, on the window, px (../lifter3d/set-spots.js); null with no 3D. @param {string} name */
+export function spotNow(name) {
+  const s = canvas?.isConnected ? live?.spot(name) : null; if (!s) return null;
+  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
+  return { at: on(s.at), line: s.line.map(on) };
+}
+/** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
+export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 /**
