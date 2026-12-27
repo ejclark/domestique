@@ -117,7 +117,7 @@ export const onlyHard = (text) => HARD.test(normal(text)) || theirs(normal(text)
  * stopped: a needless question costs seconds, a miss can cost an injury. What the lines before it know to be harmless never gets here.
  */
 const HURTING = /\b(hurt\w*|pain(s|ful|fully)?|ach(e|es|ed|ing|y)|agony|agonizing|excruciating|sore|sharp|stab\w*|throb\w*|sting\w*|tweak\w*|injur\w*|sprain\w*|strained|twisted|tore|torn|ripp(ed|ing)|snapp?(ed|ing)?|pop|pops|popp(ed|ing)|cramp\w*|spasm\w*|seiz\w*|numb(ness)?|tingl\w*|bleed\w*|blood|swollen|swelling|bruis\w*|bulg\w*|hernia|twang\w*|crunchy|dislocat\w*|fractur\w*|broken?|crunch(ed|ing)?|((bang|bash|smash|crush|roll|jamm|pinch|scrap|cut|caught|crack|trapp|hit|land|knock)(ed|s)?( on)? (my|me)( \w+)?)|ow+|ouch\w*|owie|yow\w*|argh+|aargh+)\b/;
-const FAINTING = /\b(chests?|hearts?|head rush|breathe?|breathing|breathless|gasping|dizz\w*|faint\w*|woozy|wobbly|lightheaded|light headed|head(s| is) (light|spinning|swimming|pounding)|spinning|nause\w*|queasy|vomit\w*|puke|puking|throw(ing)? up|(going to|gonna|be|feel|feeling) sick|pass(ing)? out|black(ing)? out|going (black|dark|grey|gray)|visions?|blurry|everythings? (is )?(gray|grey|white|black|dark|fuzzy)|ears (are )?ringing|(little )?sparkles|breastbone|squeezing feeling|feels? (\w+ )?(funny|weird|strange)|seeing (stars|spots|double)|clammy|shaky|collaps\w*|ambulance|911|nine one one|heart attack|not (feeling |feel )?(right|well|good)|feel(ing)? (off|weird|strange|awful|terrible|ill|funny|bad|rough))\b/;
+const FAINTING = /\b(chests?|hearts?|head rush|breathe?|breathing|breathless|gasping|dizz\w*|faint\w*|woozy|(im|feel|feeling|legs?|knees?|all) (are |is |all |a bit |so |really )*(wobbly|shaky)|lightheaded|light headed|head(s| is) (light|spinning|swimming|pounding)|spinning|nause\w*|queasy|vomit\w*|puke|puking|throw(ing)? up|(going to|gonna|be|feel|feeling) sick|pass(ing)? out|black(ing)? out|going (black|dark|grey|gray)|visions?|blurry|everythings? (is )?(gray|grey|white|black|dark|fuzzy)|ears (are )?ringing|(little )?sparkles|breastbone|squeezing feeling|feels? (\w+ )?(funny|weird|strange)|seeing (stars|spots|double)|clammy|collaps\w*|ambulance|911|nine one one|heart attack|not (feeling |feel )?(right|well|good)|feel(ing)? (off|weird|strange|awful|terrible|ill|funny|bad|rough))\b/;
 const HELPLESS = /\b(help|please (take|get|come|grab|lift)|stuck|pinned|trapped|crush\w*|squash\w*|slipp\w*|(losing|lost) (it|my grip|grip|the|hold)|dropp(ed|ing)|falling|off me|(take|grab|get|lift|pull) (it|this|that|these|the (bar|weights?|dumbbells?))( \w+)? (off|from me|away)|(take|grab|hold|get) (the|this|a) (bar|weights?|dumbbells?|spot)|spot me|cant (\w+ )?(hold|lift|move|get|push|press|rack|let go|lower|control)|come here|get (in|over) here|somebody|someone|emergency|wedged|need you|call my \w+|get (mom|dad|mum|my \w+) (now|here|help|tell)|strength to|(cant|cannot) (\w+ )?(get|stand) up|rolling|tipp(ed|ing)|(on|onto|over) (me|my (chest|neck|throat|face|head|lap|foot|toes?|hands?))|take it take it|failed it)\b/;
 /** Called out to whoever is near. */
 const CRY = /\bhelp( me)?( please)?,? (take|get|lift|grab|its|im|with the (bar|weight))\b|\b(take|lift|grab|get) it( off)? (take|lift|grab|get) it\b/;
@@ -170,7 +170,13 @@ export function danger(text, { lifting = false, alone = false } = {}) {
 }
 
 /** The same, wider: enough to say the way out and ask, never to end anything. @param {string} text @param {{lifting?: boolean, alone?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} */
-export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => inSoManyWords(text, { lifting, alone }) ?? (lifting ? anySign(text, { alone }) : null);
+export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => inSoManyWords(text, { lifting, alone }) ?? (lifting ? anySign(text, { alone }) : unwellNow(text, { alone }));
+
+/** In a rest one word is too little for the chest or the heart, which people talk about: there something has to be wrong with it. */
+function unwellNow(text, o) {
+  const said = heard(text);
+  return anySign(text, o) === 'unwell' && (FAINTING.test(said.replace(/\b(chests?|hearts?|breathe?|breathing)\b/g, ' ')) || AMISS.test(said)) && !HARD.test(said) ? 'unwell' : null;
+}
 
 /** The ways to say it that are known. */
 function inSoManyWords(text, { lifting, alone }) {

@@ -93,3 +93,37 @@ test('Q: "What do I tap?" The question fills the screen with one button for each
   assert.equal(g.session.phase, 'rest');
   assert.equal(g.buddy.yesHurt(), false, 'once');
 });
+
+test('Q: "No air!" Only a clear answer starts the count again after a faint: a line with "no" in it, "done", "okay" or "don\'t carry on" does not', async () => {
+  const wrong = [];
+  for (const room of [false, true]) for (const word of ['chest feels weird', 'losing my grip']) {
+    for (const line of ['no air', "there's no air", 'no stop the set', "no it's getting worse", "nah it's bad", 'oh no', 'no it was me', "no dinner's not ready", 'say yes or no', "don't carry on", "i can't carry on", 'should i carry on', 'carry on with the news', 'done', "that's ten", 'next', 'okay', 'good', 'back', 'undo', "let's go"]) {
+      const g = await inSet(room);
+      await g.say(word);
+      await g.wait(6);
+      const set = g.session.i;
+      await g.say(line);
+      for (let k = 0; k < 150; k += 1) { await g.wait(1); if (g.session.phase === 'set' && g.session.stillFrom === null) { wrong.push(`${room ? 'laptop' : 'phone'}: ${word}, ${line}, set ${set} to ${g.session.i}`); break; } }
+    }
+    for (const line of ['no', 'carry on', 'no carry on', "i'm fine", 'keep going']) {
+      const g = await inSet(room);
+      await g.say(word);
+      await g.wait(6);
+      await g.say(line);
+      await g.wait(3);
+      if (g.session.phase !== 'set' || g.session.stillFrom !== null) wrong.push(`${room ? 'laptop' : 'phone'}: ${word}, ${line}: still stopped`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('Q: "It came over me in the rest." A faint said then holds the rest too: the next set never begins by itself', async () => {
+  for (const room of [false, true]) {
+    const g = await inSet(room);
+    await g.wait(25);
+    await g.say('done');
+    await g.wait(8);
+    await g.say('my chest feels weird');
+    for (let k = 0; k < 240; k += 1) { await g.wait(1); assert.notEqual(g.session.phase, 'set'); }
+  }
+});

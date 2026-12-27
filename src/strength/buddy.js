@@ -691,6 +691,12 @@ export class Buddy {
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let theirs = null; // pain or a stuck weight, and they said it was them
     let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.js)
+    const waits = this.onlyAnswer(mine, t, confidence);
+    if (waits?.act) return this.room && waits.act !== 'not hurt' ? this.log.add('heard', { act: waits.act }) : keep(waits.act);
+    if (waits) {
+      keep(waits.risk);
+      return this.danger(waits.risk, mine);
+    }
     if (this.room) {
       const said = this.forCoach(mine, t);
       if (!said) {

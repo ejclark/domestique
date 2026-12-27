@@ -104,7 +104,7 @@ async function onward({ plan: first, follow }) {
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10) * (/each side|\b(?:right|left) (?:arm|leg|side|hand)\b|\b(?:first|other) side\b/i.test($('target').textContent) ? 2 : 1);
-      if (o.mid) slip('mid', 12, () => say(o.mid));
+      if (o.mid && s < 25) slip('mid', 12, () => say(o.mid)); // in the moment after "done" the set before is still on the screen
       const sec = o.sec ?? reps * 3.5 + 5;
       const through = $('live').dataset.count === 'finished'; // follow: they lift to the count, put it down and say so
       if (follow && through) w.throughAt ??= s;

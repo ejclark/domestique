@@ -9,7 +9,7 @@
  *
  * Nothing that isn't for the coach is kept, sent or acted on. "Coach" before a line still settles it at once; no screen or line asks for it.
  */
-import { normal, isDialogue } from '../talk.js';
+import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
 import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, ruledOut, stuckWay } from './buddy-safety.js';
@@ -54,6 +54,11 @@ export const ASK_AGAIN_MS = 12000;
 export const HURT_WAIT_MS = 10000;
 /** Where silence may be the sign itself: the count stays where it is until they answer. */
 const SERIOUS = ['unwell', 'stuck'];
+/** The whole of a line that says nothing is wrong. A "no" with anything else in it ("no air", "no, it's getting worse") is no answer, nor is "don't carry on". */
+const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel) (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$/;
+const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
+/** The word the coach and the screen offer: it counts beside a TV too. */
+const TAUGHT_ON = /^((no|nope|nah|yes|yeah|yep) )?carry on( please| coach)?$/;
 /** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
 const SAME_AGAIN_MS = 45000;
 /** "And why is that?", "what about tomorrow". */
@@ -312,8 +317,8 @@ export const room = {
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
     }
-    const holds = known && this.session.phase === 'set' && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
-    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, until: SERIOUS.includes(risk) && holds ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
+    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
+    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
   },
@@ -323,6 +328,34 @@ export const room = {
     const evs = this.session.pause(t).map((ev) => ({ ...ev, hurt: true }));
     if (evs.length) this.play(evs);
     return evs.length > 0;
+  },
+
+  /**
+   * A faint or a weight they are under, asked about and not answered: only a clear answer counts, and nothing else moves the workout. Not "done", not
+   * "okay", not somebody else's "no". Whatever leans to yes stops for good.
+   * @returns {{act: string}|{risk: string}|null} null: no such question stands
+   */
+  onlyAnswer(text, t, confidence) {
+    const w = this.wonder;
+    if (!w?.cmd?.risk || w.until !== Infinity || w.when !== `${this.session.phase}${this.session.i}`) return null;
+    const named = afterName(text);
+    const n = normal(named || text);
+    const loud = this.room && this.busy(t) && !named;
+    const faint = confidence > 0 && confidence < MIN_CONFIDENCE;
+    const no = PLAIN_NO.test(n) && !/\b(oh|ah|ow|god|argh)\b/i.test(text) && (!this.room || t - (w.saidAgain ?? w.said ?? w.t) < ASK_AGAIN_MS); // a lone "no" is an answer only right after the question: later it may be anybody's
+    if (!faint && (TAUGHT_ON.test(n) || (!loud && (no || ALL_FINE.test(n))))) {
+      this.wonder = null;
+      this.askedRisk = {};
+      this.letGoOn(w, t);
+      return { act: 'not hurt' };
+    }
+    const more = alarm(n, { lifting: this.session.phase === 'set' });
+    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n))) return (this.wonder = null), { risk: more ?? w.cmd.risk };
+    if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS) {
+      w.saidAgain = t;
+      this.urgent(w.line);
+    }
+    return { act: 'waits for an answer' };
   },
 
   /** Asked whether something hurt in the set under way, and nobody has said. @returns {boolean} */
@@ -443,7 +476,7 @@ export const room = {
       const n = normal(text);
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
-      if (/\b(no|nope|nah|not me)\b/.test(n) && !more && !/\bstill\b/.test(n)) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
+      if ((PLAIN_NO.test(n) || ALL_FINE.test(n) || /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n)) && !more) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
       if (t > w.until) return this.letGoOn(w, t), (this.wonder = null); // only for pain: a faint, or a weight they are under, waits for an answer however long
       if ((!this.room || t - (w.said ?? Infinity) > 1500) && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
       return null;
