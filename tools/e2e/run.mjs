@@ -209,6 +209,7 @@ export class Cdp {
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
     const evaluate = async (expression, { userGesture = false } = {}) => {
+      await new Promise((r) => setTimeout(r, 150)); // trial: a slow machine
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
       return r.result.value;
@@ -1088,7 +1089,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.SHOTS = opt('--shots');
     mkdirSync(process.env.SHOTS, { recursive: true });
   }
-  if (process.env.GITHUB_RUN_ATTEMPT === '1' && opt('--part') === '1/3') { console.log('FAIL  trial of ADR 0110: this part fails the first time'); process.exit(1); }
   const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);

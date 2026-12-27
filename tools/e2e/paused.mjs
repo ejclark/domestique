@@ -4,9 +4,6 @@
  * reaches, in the same place and no smaller, and the \u00b1 still changes the target. Eric, Dec 23, disliked losing "access to do this
  * thing". Then pedaling ends the pause, and its seconds are on the clock. The legs keep turning at first, on target, because that
  * is when a screen still said so.
- *
- * The ride's time goes on only when this turns it (rehearsal.held). Left running between two looks, a slow machine put seconds there: the target
- * put itself away after its five before the ± could, and the clock moved on between reading it and tapping Pause (Dec 27).
  */
 import { worldSource } from '../rehearse/world.js';
 import { check, clean, realRide } from './swap.mjs';
@@ -47,7 +44,6 @@ export const pausedScenario = {
     await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]'); window.started = false`);
     await realRide(p, { url: base, run });
     const legs = (watts) => p.evaluate(`Object.assign(rehearsal.ble, { watts: ${watts}, rpm: ${watts ? 88 : 0}, hr: 150 })`);
-    await p.evaluate('rehearsal.held = true');
     await legs(130); // on target in the warm-up
     await run(45000);
     const lens = () => p.evaluate('document.body.dataset.lens');
