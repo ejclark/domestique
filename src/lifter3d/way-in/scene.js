@@ -85,7 +85,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
       const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: false, by, on: rep }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
       for (const f of bellsOf) f(solid);
-      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
+      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && waits && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
     },
     /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
     keep(into) {
