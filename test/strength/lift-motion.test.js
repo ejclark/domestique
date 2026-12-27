@@ -34,7 +34,7 @@ function watched(random, each, clock) {
   }
   return seen;
 }
-test('the figure keeps its own rule, with the page's timer in between: no right step is called a jump, however slow the pictures come', () => {
+test('the figure keeps its own rule, with the timer of the page in between: no right step is called a jump, however slow the pictures come', () => {
   let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
   for (const each of [60, 100, 125, 135, 150, 170, 190, 220, 260, 320, 400, 600]) for (let run = 0; run < 200; run += 1) {
     assert.deepEqual(jumps(watched(random, each, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
