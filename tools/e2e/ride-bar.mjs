@@ -39,6 +39,36 @@ export const rideBarScenario = {
       await wait(60);
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
+    /**
+     * A brush on Finish, which must never end the ride. Sent without waiting for the page's word on each touch: on a slow machine
+     * that wait made it a real hold. The page keeps when Chrome says the finger came down and went up: one that lay there as long
+     * as a hold is no brush, so the ride is started again and it's done over. @returns {Promise<object>} where Finish is
+     */
+    const brush = async (what, ms, two = false) => {
+      const seen = await view();
+      await p.evaluate(`(() => { if (window.e2eFinger) return; const f = window.e2eFinger = {}, b = document.getElementById('start');
+        b.addEventListener('pointerdown', (e) => { if (e.isPrimary) Object.assign(f, { down: e.timeStamp, up: null }); }, true);
+        b.addEventListener('pointerup', (e) => { if (e.isPrimary) f.up = e.timeStamp; }, true); })()`);
+      for (let go = 1; ; go++) {
+        const s = await at('start');
+        const sent = [touch('touchStart', [s])];
+        await wait(ms / 2);
+        if (two) sent.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }]));
+        await wait(ms / 2);
+        sent.push(touch('touchEnd', []));
+        await Promise.all(sent);
+        await wait(HOLD_MS + 200);
+        if ((await state()) === 'riding paused') return s;
+        const lay = await p.evaluate(`window.e2eFinger.up === null ? 'an unknown number of' : Math.round(window.e2eFinger.up - window.e2eFinger.down)`);
+        need(lay >= HOLD_MS - 100, `${seen}: ${what}, ${lay} ms by Chrome's own clock: ${await state()}, not riding paused`);
+        need(go < 4, `${seen}: this machine was too slow for ${what}: ${lay} ms, four times`);
+        await wait(1100);
+        await ride();
+        for (let k = 0; (await view()) !== seen; k++) { need(k < 20, `no way back to ${seen}`); await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`); }
+        await settled();
+        await press('pause', 60); await is('riding paused', 'a tap on Pause, to brush Finish again');
+      }
+    };
     /** What lies over an edge of these buttons, or ''. */
     const over = (ids) => p.evaluate(`${JSON.stringify(ids)}.flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
     /** The \u00b1 in sight opens the step's target and its two buttons right above Pause; they work, and tuck away. */
@@ -83,32 +113,14 @@ export const rideBarScenario = {
       need(a.h >= 72 && a.w >= 140, `${await view()}: Resume is ${a.w} by ${a.h} px`);
       need(!(await over(['pause', 'start'])), `${await view()}: something lies over ${await over(['pause', 'start'])}`);
       looked.push(await view());
-      if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
+      if (mobile) { await brush('a brush on Finish', 200); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
       await is('riding', 'a tap on Resume');
       await effort();
     }
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
       await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
-      // a brush, sent without waiting for the page's word on each touch: on a slow machine that wait made it a real hold. The page
-      // keeps when Chrome says the finger came down and went up: one that was down as long as a hold is no brush, so it's done again
-      await p.evaluate(`(() => { const f = window.e2eFinger = {}; const b = document.getElementById('start');
-        b.addEventListener('pointerdown', (e) => { if (e.isPrimary) Object.assign(f, { down: e.timeStamp, up: null }); }, true);
-        b.addEventListener('pointerup', (e) => { if (e.isPrimary) f.up = e.timeStamp; }, true); })()`);
-      let s;
-      for (let go = 1; ; go++) {
-        s = await at('start');
-        const brush = [touch('touchStart', [s])]; await wait(50);
-        brush.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }])); await wait(50);
-        brush.push(touch('touchEnd', [])); await Promise.all(brush); await wait(1100);
-        const lay = await p.evaluate(`Math.round(window.e2eFinger.up - window.e2eFinger.down)`); // never seen to lift: not a number, and judged
-        if ((await state()) === 'riding paused') break;
-        need(lay >= HOLD_MS - 100, `${await view()}: two fingers brushing Finish for ${lay} ms: ${await state()}, not riding paused`);
-        need(go < 4, `this machine was too slow to brush Finish: ${lay} ms, four times`);
-        await wait(1100);
-        await ride();
-        await press('pause', 60); await is('riding paused', 'a tap on Pause, to brush Finish again');
-      }
+      const s = await brush('two fingers brushing Finish', 100, true);
       await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
     } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');
