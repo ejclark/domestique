@@ -229,7 +229,8 @@ export async function drive({ ride, truth: T }) {
         const sign = seen(document.querySelector(`.gear-lost [data-gear="${k}"]`)) || seen(document.querySelector(`#platform-note [data-note="${k}"]`)) || e.dataset.lost === 'true';
         if (!sign) fail('no-sign', `${k} has sent nothing for ${Math.round(dark[k])} s and nothing on the screen says so`);
       }
-      unshown[k] = n === null && healthy[k] > 12 && lately.some((x) => x > 0) ? unshown[k] + 1 : 0;
+      // legs that stopped read "--", by design: only a sensor that sends a number right now, second after second, is one left out
+      unshown[k] = n === null && healthy[k] > 12 && lately.at(-1) > 0 ? unshown[k] + 1 : 0;
       if (unshown[k] > 3) fail('not-back', `${k} has read well for ${healthy[k]} s and the screen shows "${e.textContent}"`);
       const s = c.sensors[k];
       T.near[k] = s.inRange && !s.hang && !s.live && T.had[k] ? (T.near[k] ?? 0) + 1 : 0;
