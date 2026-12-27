@@ -1,0 +1,33 @@
+1 | it says | Rolling. 3 × 8 min threshold. Warm-up. 50 seconds at 112 to 150 watts.
+41 | it says | Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+50 | he says | my legs feel really heavy today what should I do
+51 | it says | Go. 190 to 210 watts.
+56 | it says | Go. 190 to 210 watts.
+58 | it says | Answer 1. Hold it steady there and breathe.
+97 | it says | Are you on the trainer, or out on the road?
+131 | it says | Rest in 10 seconds. You get 45 seconds.
+141 | it says | Rest. Ease under 110 watts. That one averaged 197 watts, on target.
+142 | he says | should I ease off a little now
+147 | it says | Rest. Ease under 110 watts. That one averaged 197 watts, on target.
+151 | it says | Answer 2. Hold it steady there and breathe.
+176 | it says | Interval 2 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+186 | it says | Go. 190 to 210 watts.
+203 | trouble | quiet:power 17s
+204 | he says | should I ease off a little now
+209 | it says | Keep riding, power lost. Go by feel: 4 to 5 out of 10.
+210 | trouble | effort:1 0s
+214 | it says | Effort 101 percent. Power 192 to 212 watts.
+217 | it says | Answer 3. Hold it steady there and breathe.
+222 | it says | Power back: 190 to 210 watts.
+266 | it says | Rest in 10 seconds. You get 45 seconds.
+266 | trouble | call 36s
+271 | he says | coach how is my ride going so far (nobody listening)
+311 | it says | Last interval, 3 of 3, in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+319 | it says | I can hear you now.
+321 | it says | Go. 190 to 210 watts.
+330 | at the end | 5:30 ride saved.See it
+seed 208140216 (power threshold 330s; 203s quiet:power 17s, 210s effort:1, 266s call 36s)
+   target-wrong at 219s: said "Effort 101 percent. Power 192 to 212 watts.", the screen asks Feel 4–5 of 10
+{"rides":1,"withTrouble":1,"broke":0,"hours":0.1,"seconds":5,"rules":{"target-wrong":1}}
+(node:2645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

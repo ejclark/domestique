@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/chaos/ride/run.mjs",
+  "--seed",
+  "208140216",
+  "--log"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 9
+}
