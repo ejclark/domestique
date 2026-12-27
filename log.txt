@@ -1,0 +1,5 @@
+pass  the clock coach (Dec 24)  45715 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the corrected lifts (Dec 24)  47435 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the laptop version (Dec 24)  49378 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+(node:2660) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
