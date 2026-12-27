@@ -1,0 +1,3 @@
+/home/runner/work/domestique/domestique/out/button-day24-phone.png {"tall":1073,"high":785,"on":465.34375,"wide":0}
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
