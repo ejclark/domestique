@@ -173,7 +173,7 @@ test('Q: I rode 30 minutes with only my heart rate strap. Does it count my movin
   assert.equal(p.snapshot().movingMs, 0);
 });
 
-test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, and does it say why not?', async () => {
+test('Q: After 90 minutes held a beat over my threshold, can I trust the numbers, and does it say why not?', async () => {
   const { summaryParts } = await import('../src/summary.js');
   // TrainingPeaks: threshold is about the most you can hold for an hour, so 90 min at or over it says it is set low
   const s = rideSummary({ samples: ride(5400, { hr: 174, watts: 190 }), np: 190, movingMs: 5400000, ftp: 200, maxHr: 190, lthr: 173 });

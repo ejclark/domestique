@@ -1,9 +1,8 @@
 /**
  * Comeback zones: after a long break from riding with power, offer to set
  * zones from intervals.icu's estimated FTP instead of the old setting, with a
- * plain reason, Undo, and a retest date (coordinator brief, Dec 19: Eric's
- * zones run off 200 W while intervals.icu estimated 154 W after his last ride
- * with power on Sep 11, so next week's targets would likely be too hard).
+ * plain reason, Undo, and a retest date (coordinator brief, Dec 19: zones that
+ * run off a number from before the break would likely be too hard).
  *
  * Since Dec 22 (ADR 0055) it eases by itself, once per break, and says so on
  * the workout's target line; one tap on the power page takes it back, and a

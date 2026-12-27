@@ -7,7 +7,7 @@ with sources, is in [feature-map.md](feature-map.md).
 **How it's ranked.** Value against Eric's priorities, in his words where we
 have them:
 1. The after-ride story: "was that a productive, hard ride, and is it accurate?"
-2. Zones central: threshold HR 173, his usual 90 min at 173-175 bpm, free-form HIIT riding.
+2. Zones central: threshold HR, long steady rides near it, free-form HIIT riding.
 3. Power curve, personal records, natural gamification (ghost rider).
 4. Learning in the saddle, with sourced facts.
 5. Signals for the next segment and where to be.
@@ -42,7 +42,7 @@ Answers the third half of Eric's question, which nothing in the app does yet.
 One short block in the summary, three lines at most, worst first:
 - **Sensor gaps:** seconds with no HR or no power, from the log's drop events and 1 Hz gaps. Over ~2% of moving time: say which sensor and when.
 - **Spikes thrown out:** samples over `MAX_SANE_W`, and second-to-second jumps of ~50 W or more at steady cadence. DC Rainmaker treats ~50 W jumps between readings as a fault sign, not normal noise [9].
-- **Anchors:** FTP and threshold HR, and how old they are. Flag when the ride itself argues with them: an hour at or above threshold HR means threshold is probably set low, because threshold is "similar to the maximum effort they can maintain for an hour" [23]. Eric's own 90 minutes at 173-175 bpm with threshold set at 173 is exactly this case, so the first real ride will likely trip it.
+- **Anchors:** FTP and threshold HR, and how old they are. Flag when the ride itself argues with them: an hour at or above threshold HR means threshold is probably set low, because threshold is "similar to the maximum effort they can maintain for an hour" [23]. A ride of 90 minutes a beat or two over the threshold that is set is exactly this case.
 - **Estimated, not measured:** speed from power, breathing rate, W' reserve. Already labelled "est." in places; collect them here.
 - **Cross-check:** power load vs HR load (item 2). When they disagree by a lot on a steady ride, one sensor or one anchor is off.
 
@@ -56,7 +56,7 @@ Answers "was it productive?" in one line, the way Garmin's Training Effect prima
 - **HR load (hrTSS-style)** next to power TSS, anchored on threshold HR. TrainingPeaks doesn't publish its hrTSS formula; it scales time in threshold-HR zones so an hour at threshold HR is 100 [6]. A per-second sum of (HR / threshold HR)^2 is a fair, stated approximation; label it an estimate. TrainingPeaks warns it understates hard intervals because HR lags [6], so show it as the main load only when power is missing, and as the cross-check for item 1 otherwise.
 - Strava does the same pairing: power load where there's power, HR-based Relative Effort where there isn't, and it learns the link between them after 10 rides with both [7].
 
-Pitfalls: Garmin's 0-5 scale is theirs; don't imitate it (summary.js already says so). For a 90-minute ride at 173-175 bpm, the HR load lands near 150; TrainingPeaks reads 150+ as a ride that needs a day or two to recover, which is a useful sanity check for Eric.
+Pitfalls: Garmin's 0-5 scale is theirs; don't imitate it (summary.js already says so). For a 90-minute ride at threshold, the HR load lands near 150; TrainingPeaks reads 150+ as a ride that needs a day or two to recover, which is a useful sanity check.
 
 ### 3. Efforts found on a free ride  (value: high, cost: M)
 Eric rides free-form HIIT. Today a free ride gets drift and a steady-ride compare, while a structured workout gets the full interval story. Detect the efforts and give a free ride the same story rows.
