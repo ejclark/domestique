@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Three start screens</title>
+<meta name="claude:search" content="Three versions of one lifting start screen side by side, numbered 1 to 3. Press one to see it full size and working, then go back or on to the next. Dark page with large live previews.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:SG;src:url(shared/space-grotesk.woff2);font-weight:500 700}
+@font-face{font-family:MR;src:url(shared/manrope.woff2);font-weight:500 800}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;background:#1c212b;color:#f3f0e9;font:500 18px/1.4 MR,system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;gap:30px;padding:24px;overflow-x:clip}
+h1{font:600 clamp(28px,3vw,46px)/1.1 SG,system-ui,sans-serif;margin:0;text-align:center;letter-spacing:-.02em}
+#row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.one{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block;text-align:center}
+.pic{display:block;position:relative;width:100%;aspect-ratio:1512/860;overflow:hidden;border-radius:8px;background:#060a12;outline:2px solid transparent;outline-offset:4px}
+.one:hover .pic,.one:focus-visible .pic{outline-color:#fff}.one:focus-visible{outline:none}
+iframe{border:0;position:absolute;left:0;top:0;width:1512px;height:860px;transform-origin:0 0;background:#060a12}
+.pic iframe{pointer-events:none}
+.n{display:inline-block;margin-top:14px;font:600 34px/1 SG,system-ui,sans-serif}
+.s{display:block;color:#c6ccd6;font-size:16px;margin-top:4px}
+#big{position:fixed;inset:0;background:#1c212b;display:flex;flex-direction:column}
+#big[hidden],#all[hidden]{display:none}
+#all{display:contents}
+#stage{flex:1;position:relative;overflow:hidden}
+#bar{display:flex;justify-content:center;gap:10px;padding:8px}
+#bar button{appearance:none;border:2px solid #4a5263;border-radius:8px;background:none;color:#f3f0e9;font:600 18px/1 MR,system-ui,sans-serif;min-width:52px;min-height:44px;padding:0 16px;cursor:pointer}
+#bar button[aria-current=true]{background:#f3f0e9;color:#1c212b;border-color:#f3f0e9}
+#bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:760px){#row{grid-template-columns:minmax(0,1fr)}body{justify-content:flex-start}}
+</style></head><body>
+<main id="all"><h1>Which one pulls you in, and why?</h1><div id="row"></div></main>
+<section id="big" hidden aria-label="Full size"><div id="stage"></div>
+<nav id="bar"><button id="back">All three</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></nav></section>
+<script>{
+const $=(i)=>document.getElementById(i),row=$('row'),big=$('big'),all=$('all'),stage=$('stage');
+const page=(n)=>`s${n}/index.html`;
+row.innerHTML=[1,2,3].map((n)=>`<button class="one" data-n="${n}" aria-label="Open screen ${n} full size"><span class="pic"><iframe src="${page(n)}" title="Screen ${n}" tabindex="-1" aria-hidden="true"></iframe></span><span class="n">${n}</span><span class="s">Press to open</span></button>`).join('');
+function fit(){
+  document.querySelectorAll('.pic').forEach((p)=>{p.firstChild.style.transform=`scale(${p.clientWidth/1512})`;});
+  const f=stage.firstChild;if(!f)return;
+  const phone=innerWidth<=760,w=stage.clientWidth,h=stage.clientHeight;
+  if(phone){f.style.cssText='width:100%;height:100%';return;}
+  const k=Math.min(w/1512,h/860);f.style.transform=`translate(${(w-1512*k)/2}px,${(h-860*k)/2}px) scale(${k})`;
+}
+function open(n){
+  all.hidden=!!n;big.hidden=!n;stage.replaceChildren();
+  if(n){const f=document.createElement('iframe');f.src=page(n);f.title=`Screen ${n}`;stage.append(f);
+    big.querySelectorAll('[data-n]').forEach((b)=>b.setAttribute('aria-current',b.dataset.n===String(n)));}
+  fit();
+}
+const read=()=>{const m=/^#screen-([123])$/.exec(location.hash);open(m?Number(m[1]):0);};
+document.addEventListener('click',(e)=>{const b=e.target.closest('[data-n]');if(b)location.hash=`screen-${b.dataset.n}`;else if(e.target.closest('#back'))location.hash='all';});
+addEventListener('keydown',(e)=>{if('123'.includes(e.key))location.hash=`screen-${e.key}`;else if(e.key==='Escape')location.hash='all';});
+addEventListener('hashchange',read);addEventListener('resize',fit);read();
+}</script></body></html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Day A</title>
+<style>
+@font-face{font-family:"Space Grotesk";src:url(../shared/space-grotesk.woff2) format("woff2");font-weight:500 700;font-display:block}
+@font-face{font-family:Manrope;src:url(../shared/manrope.woff2) format("woff2");font-weight:500 800;font-display:block}
+:root{--page:#060a12;--panel:#0f1724;--main:#f3f0e9;--words:#c6ccd6;--quiet:#8490a4;--press:#2b6c9b;--chalk:#fff;--k:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:min(calc(100vw / 94.5),calc(100vh / 53.75));background:var(--page)}
+body{position:relative;height:100vh;min-height:46rem;overflow-x:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--page);color:var(--words);font:600 1rem/1.35 Manrope,sans-serif}
+ul,ol{list-style:none}
+b,h1,h2,.big,.start{font-family:"Space Grotesk",sans-serif}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:.25rem solid var(--main);outline-offset:.25rem}
+
+/* the week and the way into the plan */
+.top{position:absolute;z-index:3;inset:1.25rem 3rem auto 2.25rem;display:flex;justify-content:space-between;align-items:center}
+.week{display:flex}
+.week li{padding:.5rem .75rem;border-radius:.625rem;min-width:5.25rem;line-height:1.3}
+.week li span{display:block}
+.week b{display:block;font-weight:700;font-size:1.25rem;color:var(--main)}
+.week .rest,.week .rest b{color:var(--quiet);font-weight:500}
+.week .today{box-shadow:inset 0 0 0 .125rem var(--chalk);color:var(--main);margin-right:.5rem}
+.plan{text-align:right}
+.plan a{display:inline-block;padding:.25rem 0;color:var(--main);font-size:1.125rem;text-underline-offset:.3em;text-decoration-thickness:.0938rem}
+.plan small{display:block;font-size:1rem;color:var(--quiet)}
+
+/* the man, big */
+.stage{position:relative;min-height:0}
+.pics{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 91%,transparent);mask-image:linear-gradient(#000 91%,transparent)}
+.pics img{position:absolute;top:0;left:54.5%;width:calc(var(--w)*var(--k)*1rem);height:auto;max-width:none;transform:translate(calc(var(--cx)*-1%),calc(var(--y)*-1%));transform-origin:0 0;opacity:0;transition:opacity .3s,scale .9s cubic-bezier(.2,.7,.2,1);
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.pics img.on{opacity:1}
+.going .pics img.on{scale:1.06}
+.day,.lift{position:absolute;z-index:2;bottom:3.5rem}
+.day{left:3rem;width:27.5rem}
+h1{font-size:11rem;font-weight:700;line-height:.8;letter-spacing:-.05em;color:var(--main);margin-left:-.05em;white-space:nowrap}
+.sum{margin:2.5rem 0 1.625rem;font-size:1.75rem;line-height:1.2;white-space:nowrap;color:var(--main)}
+.start{display:grid;width:100%;height:7.5rem;border:0;border-radius:1rem;background:var(--press);color:#fff;cursor:pointer;text-align:left;transition:background .15s,color .15s,transform .1s}
+.start:hover{background:#347cb0}
+.start:active{transform:scale(.985)}
+.start>span{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;padding:0 1.75rem}
+.start strong{font-size:4rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.start em{display:flex;align-items:center;gap:.625rem;font:700 1.3125rem/1.3 Manrope,sans-serif}
+.start svg{width:1.75rem;height:1.75rem;flex:none}
+.start .yes{visibility:hidden}
+.going .start{background:var(--chalk);color:var(--page);cursor:default}
+.going .start .no{visibility:hidden}
+.going .start .yes{visibility:visible}
+.lift{left:71.3rem;left:calc(54.5% + 19.75rem);right:1.5rem;color:var(--main)}
+.lift p{font-size:1.25rem;line-height:1.35}
+.lift h2{font-size:2.25rem;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.lift .big{font-size:5.5rem;font-weight:700;line-height:1;letter-spacing:-.045em;white-space:nowrap;margin:.75rem 0 0 -.04em}
+.lift .rest{font-size:1.5rem;min-height:1.35em}
+.lift .sets{margin-top:.375rem;font-size:1.375rem;color:var(--words)}
+
+/* the same man, eight times, in the order he will do them */
+.line{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0 2.25rem .625rem}
+.bay{position:relative;display:block;width:100%;height:100%;border:0;border-radius:.75rem;background:none;color:var(--words);font:inherit;text-align:left;cursor:pointer}
+.bay::after{content:"";position:absolute;inset:0;border-radius:.75rem;pointer-events:none}
+.bay[aria-pressed=true]::after{box-shadow:inset 0 0 0 .125rem var(--chalk)}
+.bay:hover b{text-decoration:underline;text-underline-offset:.25em}
+.bay:focus-visible{outline-offset:-.5rem}
+.shot{position:relative;display:block;height:9.75rem;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.shot::after{content:"";position:absolute;inset:auto 0 0;height:1.25rem;background:linear-gradient(transparent,var(--page))}
+.shot img{position:absolute;top:0;left:0;width:calc(var(--z)*100%);height:auto;max-width:none;transform:translate(calc(var(--bx)*-1%),calc(var(--by)*-1%));-webkit-mask-image:linear-gradient(transparent,#000 5%);mask-image:linear-gradient(transparent,#000 5%)}
+.info{display:block;padding:.25rem 0 .625rem .75rem}
+.info>span{display:block;font-size:1.0625rem;line-height:1.3;white-space:nowrap}
+.info b{display:block;margin:.25rem 0 .125rem;font-size:1.125rem;font-weight:600;line-height:1.3;color:var(--main);white-space:nowrap}
+/* one brush mark a set, bare until it is done */
+.info .marks{display:flex;gap:.25rem}
+.marks i{position:relative;width:2.75rem;height:1.25rem}
+.marks i,.marks i::after{background:url(../shared/paint-pass.png) -.0625rem -.1875rem/3.375rem 1.5rem no-repeat;filter:invert(.4)}
+.marks i::after{content:"";position:absolute;inset:0;filter:none;clip-path:inset(0 100% 0 0);transition:clip-path .5s .15s ease-out}
+.going .bay.now .marks i:first-child{filter:invert(1)}
+.going .bay.now .marks i:first-child::after{clip-path:inset(0)}
+
+@keyframes lights{from{opacity:0}}
+.pics img.on{animation:lights .7s ease-out}
+.shot{animation:lights .4s ease-out backwards;animation-delay:calc(var(--i)*.05s + .15s)}
+
+@media (max-width:899px){
+html{font-size:16px}
+body{--k:.47;height:auto;min-height:0;display:block;max-width:35rem;margin:auto}
+.top{position:static;display:block;padding:.5rem .75rem 0}
+.plan{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;padding:0 .25rem}
+.plan a{padding:.5rem 0}
+.week{display:grid;grid-template-columns:1.35fr repeat(6,1fr)}
+.top{display:flex;flex-direction:column-reverse;align-items:stretch}
+.week li{min-width:0;padding:.375rem 0;text-align:center;font-size:.9375rem;white-space:nowrap}
+.week b{font-size:1rem}
+.week .today{margin:0}
+.week .today span{font-size:0}
+.week .today span::after{content:"Today";font-size:.9375rem}
+.stage{display:grid;padding:1rem 1rem 1.5rem}
+.day{display:contents}
+.day h1{order:1;font-size:5.5rem;margin-top:.25rem}
+.day .sum{order:2;font-size:1.3125rem;margin:1.125rem 0 0}
+.pics{order:3;position:relative;inset:auto;height:17rem;margin:.5rem -1rem 0;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent)}
+.pics img{left:50%}
+.lift{order:4;position:static;display:grid;grid-template-columns:auto 1fr;column-gap:1rem;margin-bottom:1rem}
+.lift .which{display:none}
+.lift h2{font-size:1.625rem;grid-column:1/3;grid-row:1}
+.lift .big{font-size:3.5rem;grid-column:1;grid-row:2/4;margin:0;align-self:center}
+.lift .rest{font-size:1.125rem;grid-column:2;grid-row:2}
+.lift .sets{font-size:1.125rem;margin:0;grid-column:2;grid-row:3;white-space:nowrap}
+.start{order:5;height:5.5rem}
+.start strong{font-size:3rem}
+.start em{font-size:1.125rem}
+.start>span{padding:0 1.25rem}
+.line{display:block;padding:0 .5rem 1.5rem}
+.bay{display:grid;grid-template-columns:9.5rem 1fr;align-items:center;margin-bottom:.25rem}
+.bay::after{inset:0}
+.shot{height:8.5rem}
+.info b{font-size:1.25rem}
+.info>span{font-size:1.0625rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.going .pics img.on{scale:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<ol class="week" aria-label="This week"><li class="today" aria-current="date"><span>Mon, today</span><b>Day A</b></li><li class="rest"><span>Tue</span><b>Rest</b></li><li><span>Wed</span><b>Day B</b></li><li class="rest"><span>Thu</span><b>Rest</b></li><li><span>Fri</span><b>Day C</b></li><li class="rest"><span>Sat</span><b>Rest</b></li><li class="rest"><span>Sun</span><b>Rest</b></li></ol>
+<div class="plan"><a href="#plan">Plan and settings</a><small>Pretend data</small></div>
+</header>
+<main class="stage" id="stage">
+<div class="pics" aria-hidden="true"><img class="on" src="../shared/split-squat.webp" alt="" width="960" height="960" style="--w:60;--cx:49;--y:22"><img src="../shared/split-squat.webp" alt="" width="960" height="960" style="--w:60;--cx:49;--y:22"></div>
+<div class="day">
+<h1>Day A</h1>
+<p class="sum">8 lifts, 22 sets, about 40 minutes</p>
+<button class="start" id="start" type="button">
+<span class="no"><strong>Start</strong><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/></svg>or say “start”</em></span>
+<span class="yes"><strong>Started</strong><em>Set 1 of 3</em></span>
+</button>
+</div>
+<section class="lift" aria-live="polite">
+<p class="which">First lift</p>
+<h2>Split squat</h2>
+<p class="big">15 lb</p>
+<p class="rest">each hand</p>
+<p class="sets">3 sets of 8–12 each side</p>
+</section>
+</main>
+<ol class="line" aria-label="The eight lifts, in order. Press one to see it big.">
+<li><button class="bay" type="button" aria-pressed="true" data-big="15 lb" data-rest="each hand" data-sets="3 sets of 8–12 each side" data-stage="60,49,22">
+<span class="shot"><img src="../shared/split-squat.webp" alt="" width="960" height="960" style="--z:1.22;--bx:8;--by:21"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>Split squat</b><span>15 lb each hand</span><span>3 × 8–12 each side</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="25 lb" data-rest="" data-sets="3 sets of 8–12 each side" data-stage="46,50,1">
+<span class="shot"><img src="../shared/row.webp" alt="" width="960" height="960" style="--z:1.0;--bx:0;--by:2"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>One-arm row</b><span>25 lb</span><span>3 × 8–12 each side</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="40 lb" data-rest="each hand" data-sets="3 sets of 8–12" data-stage="48,50,2">
+<span class="shot"><img src="../shared/db-bench.webp" alt="" width="960" height="960" style="--z:1.05;--bx:2.5;--by:2"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>Bench press</b><span>40 lb each hand</span><span>3 × 8–12</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="25 lb" data-rest="each hand" data-sets="3 sets of 8–12" data-stage="56,53,31">
+<span class="shot"><img src="../shared/rdl.webp" alt="" width="960" height="960" style="--z:1.32;--bx:16;--by:31"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>Romanian deadlift</b><span>25 lb each hand</span><span>3 × 8–12</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="20 lb" data-rest="of plates" data-sets="3 sets of 12–15" data-stage="42,52,2">
+<span class="shot"><img src="../shared/leg-extension.webp" alt="" width="960" height="960" style="--z:1.0;--bx:0;--by:5"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>Leg extension</b><span>20 lb of plates</span><span>3 × 12–15</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="40 lb" data-rest="with the bar" data-sets="3 sets of 10–12" data-stage="60,53,3">
+<span class="shot"><img src="../shared/ez-curl.webp" alt="" width="960" height="960" style="--z:1.4;--bx:18;--by:3"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i><i></i></span>
+<b>EZ curl</b><span>40 lb with the bar</span><span>3 × 10–12</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="10 lb" data-rest="each hand" data-sets="2 sets of 12–20" data-stage="44,50,3">
+<span class="shot"><img src="../shared/lateral-raise.webp" alt="" width="960" height="960" style="--z:1.02;--bx:1;--by:3"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i></span>
+<b>Lateral raise</b><span>10 lb each hand</span><span>2 × 12–20</span></span></button></li>
+<li><button class="bay" type="button" aria-pressed="false" data-big="Medium" data-rest="band" data-sets="2 sets of 15–20" data-stage="44,50,3">
+<span class="shot"><img src="../shared/band-pull-apart.webp" alt="" width="960" height="960" style="--z:1.02;--bx:1;--by:3"></span>
+<span class="info"><span class="marks" aria-hidden="true"><i></i><i></i></span>
+<b>Pull-apart</b><span>Medium band</span><span>2 × 15–20</span></span></button></li>
+</ol>
+<p class="hide" role="status" id="heard"></p>
+<script>
+(function(){
+var d=document,$=function(s){return d.querySelector(s)};
+var bays=[].slice.call(d.querySelectorAll('.bay')),pics=[].slice.call(d.querySelectorAll('.pics img')),front=0,open=0,going=false;
+function put(s,t){$('.lift '+s).textContent=t}
+function show(i){
+  var b=bays[i],s=b.dataset.stage.split(',');
+  if(i!==open){
+    var next=pics[1-front];
+    next.src=b.querySelector('img').src;
+    next.style.cssText='--w:'+s[0]+';--cx:'+s[1]+';--y:'+s[2];
+    pics[front].classList.remove('on');next.classList.add('on');front=1-front;
+    bays[open].setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');open=i;
+  }
+  put('.which',i?'Lift '+(i+1)+' of 8':going?'Now':'First lift');
+  put('h2',b.querySelector('b').textContent);
+  put('.big',b.dataset.big);put('.rest',b.dataset.rest);put('.sets',b.dataset.sets);
+}
+function start(){
+  if(going)return;
+  going=true;bays[0].classList.add('now');d.body.classList.add('going');show(0);
+  $('#heard').textContent='Started. Split squat, set 1 of 3.';
+}
+bays.forEach(function(b,i){
+  b.querySelector('.shot').style.setProperty('--i',i);
+  b.addEventListener('click',function(){
+    show(i);
+    if($('.pics').getBoundingClientRect().top<0)$('#stage').scrollIntoView({block:'start'});
+  });
+});
+$('#start').addEventListener('click',start);
+/* the voice way in: listens only where the microphone was already allowed */
+var Ear=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Ear&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(function(p){
+  if(p.state!=='granted')return;
+  var ear=new Ear();ear.continuous=true;ear.lang='en-US';
+  ear.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(/\bstart\b/i.test(e.results[i][0].transcript)){start();ear.stop()}};
+  try{ear.start()}catch(x){}
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
