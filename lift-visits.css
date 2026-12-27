@@ -14,8 +14,9 @@ body.st-lift:has(#pick:not([hidden]) > #left-over:not([hidden])) > :is(p[data-bu
 .st-lift .st-visit > .st-ways > button { grid-column: 1 / -1; }
 .st-lift .st-visit > .st-ways > button:not(.st-primary) { min-height: 58px; }
 /* Every name on one line (Eric, Dec 27), all of them one size: the longest one's, where the column is too narrow for it (finish/recap.js counts its letters) */
+.st-visit .st-recap > li { container-type: inline-size; } /* the tile's width is what counts where the name stands under its picture */
 .st-lift .st-visit .st-recap .st-tile-words { container-type: inline-size; justify-items: stretch; }
-.st-lift .st-visit .st-recap .st-tile-name { font-size: min(var(--name, 18px), 100cqi / (var(--longest) * 0.54)); white-space: nowrap; }
+body.st-lift .st-visit .st-recap.st-recap .st-tile-name { font-size: min(var(--name, 18px), 100cqi / (var(--longest) * 0.54)); white-space: nowrap; }
 /* Ending it for good: there, and nobody's first tap */
 .st-lift .st-visit > .st-ways > #left-end { justify-self: center; min-height: 44px; padding: 4px 14px; border: 0; background: none; color: var(--text); font: 600 16px/1.2 var(--font-text); }
 /* What moved to another workout is a line under the pictures, never one of them */
