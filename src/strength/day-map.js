@@ -86,6 +86,6 @@ export function sevenDays(s, pick = null) {
     const suggested = () => (n && week.includes(WEEKDAYS[dowOf(at)]) ? days[turn++ % days.length] : null);
     const planned = cells ? (['plan', 'done'].includes(cell?.state) ? cell.id : null) : suggested();
     const id = !n && pick && (!cells || DAYS[pick]?.outside) ? pick : planned;
-    return { day: n ? WEEKDAYS[dowOf(at)] : 'Today', id, name: id ? DAYS[id].name : '', done: cell?.state === 'done' };
+    return { day: n ? WEEKDAYS[dowOf(at)] : 'Today', id, name: id ? DAYS[id]?.name ?? 'Done' : '', /* a day only a newer version knows, lifted on another device */ done: cell?.state === 'done' };
   });
 }

@@ -30,18 +30,18 @@ export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !o
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
- * @param {{home: string|null}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
+ * @param {{home: string|null, door?: string, place?: string}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
  * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
 export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'You';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
-  const alone = mark.only ? `${mark.only} only on this phone` : '';
+  const alone = mark.only ? `${mark.only} only on this ${where.place ?? 'phone'}` : '';
   if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
   if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
   if (alone) return { state: 'waits', title, note: alone };
@@ -77,6 +77,9 @@ export async function protect(store = globalThis.navigator?.storage) {
 /** What another tab may change about being signed in. */
 export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
 
+/** Not while another tab of this browser copies. @param {() => Promise<any>} run */
+export const alone = (run) => (navigator.locks ? navigator.locks.request('domestique-home', run) : run());
+
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
 export function copyNow({ doc = document, storage = phone, where = WHERE } = {}) {
@@ -84,10 +87,12 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const me = signedIn(storage);
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
-    const rows = { ride: records('ride'), lift: records('lift') };
-    const { rideCame, liftCame } = await import('./arrive.js');
+    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).map((k) => [k, records(k)]));
+    const [{ rideCame }, { settleLift, settleLifts }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js')]);
+    if (where.door) rows.lift &&= (await import('./another.js')).tagged(rows.lift, me.person);
     const run = async () => {
       let some = false;
+      const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
       const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
@@ -95,18 +100,22 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
         // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
         came: (kind, row, had) => {
           some = true;
-          if (kind === 'lift') liftCame(storage, row);
-          else if (row.discarded) gone.push([row, had]);
+          if (kind === 'lift') {
+            lifts.set(row.id, row);
+            settleLift(storage, row, [...lifts.values()]);
+          } else if (row.discarded) gone.push([row, had]);
           else rideCame(storage, row, had);
         },
       });
       const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
       if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
+      const now = await rows.lift?.readable().catch(() => null);
+      if (now && settleLifts(storage, now.rows)) some = true; // what an earlier round, or a full phone, left undone
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
       if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
     };
-    return navigator.locks ? navigator.locks.request('domestique-home', run) : run();
+    return alone(run);
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
   return going;
 }

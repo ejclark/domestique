@@ -30,14 +30,14 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
-- Test the outcome, all layers, or each writer of a field; find a line by what it is [21, 52, 185]
+- Test the outcome, all layers, or each writer of a field; find a line by what it is [21, 52, 187]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
+- Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), are found, remind of nothing; know a line's job, cut; eye lands on the instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 186]
+- Marks answer in words (what, how much, when), are found, remind of nothing; know a line's job, cut; the live instruction first, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185, 188]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -786,10 +786,19 @@ nothing fails and names what it knows, and a name that has to be the only one is
 ## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
 The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
 
-## 185. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
+## 185. The way in was on the page and out of sight (Dec 26, lifts from the laptop)
+The laptop's start screen got its Sign in at the foot, where the phone has it. There the page is one screen that doesn't scroll, so nobody could have reached it; every unit
+test passed. The first browser walk looked for its words and found them. Rule: a walk checks that the thing to press is inside the window and that nothing lies under or over it.
+
+## 186. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
+The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
+where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
+break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
+
+## 187. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
 Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
 at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
 
-## 186. "He looks like he's sunburned" (Dec 26, Eric on the start screen)
+## 188. "He looks like he's sunburned" (Dec 26, Eric on the start screen)
 Muscles washed in red on skin read as sore, and the back's six patches as a face with a moustache. Critics had read that screen for its words and its order; nobody was asked what the man himself looks like. A flat gray
 man with any color on him failed too: tan lines, a bra, armor. What held: his own skin, with more light where it works. Rule: a figure is shown once to someone who is asked only "what does this remind you of?", before anyone is told what it means. Second round: more light did not show the row's back, because the camera saw only its edge; look for what hides a thing before making it louder.

@@ -80,6 +80,7 @@ test('a split without fixed days goes on in turn after the one on the screen', (
   const week = sevenDays(state({ days: 3 }), 'f3b');
   assert.deepEqual(week.filter((d) => d.id).map((d) => d.id), ['f3b', 'f3c', 'f3a', 'f3b']);
   for (const days of Object.keys(SPLITS)) assert.equal(sevenDays(state({ days: Number(days) })).length, 7);
+  assert.equal(sevenDays(state({ days: 3 }), 'only-in-a-newer-version')[0].name, 'Done', 'a workout from a device with a newer version doesn’t stop the page');
 });
 
 test('Q: "Gym buddy on? It is always on." Nothing on the glance while it works, a line that says what to do when it does not', () => {

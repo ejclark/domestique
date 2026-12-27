@@ -7,7 +7,9 @@
  * the watts that already mean "rolling again" (coach.js ROLL_WATTS), or by cadence when no power reads. A pedal knocked
  * round once, a bike rolled or walked along with nobody pedaling, and a heart rate on its own never end a pause. Paused
  * while still pedaling (rolling up to a light), the legs have to stop first; a pause they never stopped for was
- * most likely a brush of the hand, and ends after 30 seconds. All four numbers are design choices, not sourced ones.
+ * most likely a brush of the hand, and ends after 30 seconds. Pedals stuck on their last number read just like that, so there
+ * the watts have to move: legs don't hold one number for five seconds, and a stuck one gave a resting rider 30 seconds of
+ * his workout as ridden (made-up ride 208130101, Dec 26). All five numbers are design choices, not sourced ones.
  *
  * Whatever was ridden since the pedaling began is then counted as if the pause had ended there: averages, zones, laps,
  * the interval's clock, the saved ride and its file for Garmin.
@@ -21,6 +23,8 @@ export const SURE_MS = 10000;
 export const NEVER_STOPPED_MS = 30000;
 /** Quiet this long is a stop; a shorter gap is a shift of the feet or one missed reading. */
 const QUIET_MS = 3000;
+/** The very same watts for this long are a stuck pedal. */
+const STUCK_MS = 5000;
 /** With no power reading, a cadence from here up is pedaling. */
 const PEDAL_RPM = 40;
 /** The share of those seconds that must read as pedaling. */
@@ -45,6 +49,7 @@ export class AutoResume {
     this.since = null; // when the pedaling now under way began
     this.pedaled = []; // the seconds read as pedaling, over the stretch that has to be sure
     this.quietAt = null;
+    this.last = {}; // the watts now, and since when they have been just that
   }
 
   /**
@@ -62,6 +67,8 @@ export class AutoResume {
       return null;
     }
     this.quietAt = null;
+    if (s.watts !== this.last.watts) this.last = { watts: s.watts, t: s.t };
+    if (!this.stopped && Number.isFinite(s.watts) && s.t - this.last.t >= STUCK_MS) return (this.since = null); // no legs do that
     if (this.since === null) [this.since, this.pedaled] = [s.t, []];
     const need = this.stopped ? SURE_MS : NEVER_STOPPED_MS;
     // judged over the last stretch only: a nudge every few seconds at a light adds up over a minute, but never fills ten seconds
