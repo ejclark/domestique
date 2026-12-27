@@ -1,0 +1,4 @@
+FAIL  one skin on the lifter, working or not, from every side  537 ms  page: Error: THREE.WebGLRenderer: Error creating WebGL context.
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":7160,"results":[{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":false,"ms":537,"why":"page: Error: THREE.WebGLRenderer: Error creating WebGL context.","errors":[]}]}
+(node:2719) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
