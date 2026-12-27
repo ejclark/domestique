@@ -74,7 +74,7 @@ test('Q: A word for pain in the middle of a set. Does the page stop, ask, and do
   await until(inSet, () => say('ready'));
   await advance(14_000);
   await say('my tummy hurts');
-  assert.deepEqual([$('still').hidden, text('still-title')], [false, 'Did something hurt?']);
+  assert.deepEqual([$('still').hidden, text('still-title')], [false, 'Hurt?']);
   $('still-go').click();
   await advance(1000);
   assert.deepEqual([$('still').hidden, inSet()], [true, true], 'the set goes on');

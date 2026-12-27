@@ -83,7 +83,7 @@ for (const [room, name, least, most, tv] of [[false, 'phone', 95, 13, 22], [true
 test('Q: "What do I tap?" The question fills the screen with one button for each answer, and a tap does what the word does', async () => {
   const v = { phase: 'set', step: { reps: 8 }, setsDone: 1, setsTotal: 9, asked: true };
   const w = stillWords(v, 'carry on', null, 'pain');
-  assert.deepEqual([w.title, w.go[0], w.done[0], w.end], ['Did something hurt?', 'No, carry on', 'Yes, stop the set', null]);
+  assert.deepEqual([w.title, w.go[0], w.done[0], w.end], ['Hurt?', 'No, carry on', 'Yes, stop the set', null]);
   assert.match(stillWords(v, '', null, 'unwell').sub, /911/);
   const g = await inSet(false);
   await g.say('my tummy hurts');
