@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "1512x860"
+ ],
+ "code": 0,
+ "seconds": 148
+}
