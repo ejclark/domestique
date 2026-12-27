@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "old",
+  "tools/e2e/run.mjs",
+  "--only",
+  "microphone",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 88
+}
