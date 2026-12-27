@@ -7,6 +7,7 @@
  * tape can be wrong by (tape-change); energy and chest are shown and not judged: we hold no source that says how much is a lot.
  */
 import { EXERCISES } from './library.js';
+import { whole } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
@@ -246,7 +247,7 @@ function verdict(workouts, lifts, over, line, any) {
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
 export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }) {
-  const all = [...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()];
+  const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()]);
   line ??= lineFor(all);
   const workouts = workoutsView(all, now, line, days);
   const lifts = liftsView(rows, days);

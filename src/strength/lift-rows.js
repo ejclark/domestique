@@ -51,7 +51,7 @@ export const keepLift = (store, rows, lift) => inTurn(async () => {
   if (!rows) return false;
   try {
     await follow(store, rows, lift, await rows.get(lift.at));
-    if (store.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
+    if (store.data.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
     return true;
   } catch {
     return false; // full or blocked: the value has the lift
@@ -67,7 +67,7 @@ export const takeIn = (store, rows) => inTurn(async () => {
   if (!rows) return 0;
   try {
     const had = new Map((await rows.all()).map((r) => [r.id, r]));
-    for (const s of [...store.sessions]) {
+    for (const s of [...store.data.sessions]) {
       if (!s.at) continue;
       await follow(store, rows, { ...store.data.forRows?.find((x) => x.at === s.at), ...s }, had.get(s.at) ?? (await rows.get(s.at)));
       done(store, s.at);

@@ -1,0 +1,18 @@
+/* What is left of a workout they stopped (src/strength/visits-ui.js), on the first screen: the recap's own tiles, done bright and left faded,
+   beside how many are left and the way on. Upright on a phone it is one column; the tiles are lift-recap.css. */
+#pick[data-open="true"] > #left-over:not([hidden]) { display: grid; gap: 14px; }
+#pick[data-open="true"]:has(> #left-over:not([hidden])) > #open-lift { display: none; }
+.st-left-say h1 { margin: 6px 0 4px; color: var(--strong); font: 700 clamp(44px, 13vw, 64px)/1 var(--font-num); letter-spacing: -0.04em; }
+.st-left-say p { margin: 0; color: var(--text); font: 600 18px/1.35 var(--font-text); }
+.st-left > .st-recap { margin: 0; }
+/* What is still to do is not something skipped: its name stays readable */
+.st-lift .st-left .st-recap [data-did="false"] :is(.st-tile-name, .st-note) { color: var(--text); }
+.st-left > .st-ways { display: grid; gap: 10px; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  #pick[data-open="true"] > #left-over:not([hidden]) { box-sizing: border-box; min-height: calc(100 * var(--dvh) - 60px); grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 18px 34px; padding: 8px 6px; }
+  .st-left > .st-left-say { grid-area: 1 / 1; align-self: end; padding-top: 11vh; }
+  .st-left > .st-ways { grid-area: 2 / 1; }
+  .st-left > .st-recap { grid-area: 1 / 2 / 4 / 3; align-self: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .st-lift .st-left .st-recap .st-lift-card { grid-template-columns: 92px minmax(0, 1fr); }
+}

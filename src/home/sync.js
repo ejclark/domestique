@@ -8,7 +8,7 @@ import { K, changedAt } from '../saved.js';
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
-  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted'],
+  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted', 'partOf'],
 };
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];

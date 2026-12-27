@@ -1,0 +1,80 @@
+/**
+ * A workout in two or three goes (ADR 0108). Whatever is left of the last one stays open for 24 hours from its first set: two lifts before
+ * work, the rest at night. Each go is saved as a workout of its own, as always, with `partOf`: the first go's time. What is left is worked
+ * out from the saved sets, so nothing is kept for it, one saved by an older version opens the same way, and after the 24 hours nothing has to
+ * happen: it is only no longer offered. No count of what was left.
+ *
+ * The same sets split over a day build about the same muscle (in-goes, next-day in sources.js). The 24 hours are the owner's rule, not a sourced one. Pure.
+ */
+import { EXERCISES } from './library.js';
+import { DAYS } from './program.js';
+import { dayAt } from './week-plan.js';
+
+export const OPEN_MS = 24 * 3600000;
+
+/** The first go's time: what all the goes of one workout share. */
+export const rootOf = (s) => s.partOf ?? s.at;
+const workOf = (row, ex) => (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === ex).length;
+
+/** Sets done of one lift of the day, over every go: also as the lift that stood in for it (swap.js). */
+function doneOf(item, items, goes) {
+  const slot = item.slot ?? item.ex;
+  return goes.reduce((n, g) => n + workOf(g, item.ex) + (g.items ?? []).filter((it) => it.ex !== item.ex && (it.slot ?? it.ex) === slot && !items.some((x) => x.ex === it.ex)).reduce((a, it) => a + workOf(g, it.ex), 0), 0);
+}
+
+/** The lifts with sets still to do, in the day's order. @param {object[]} goes the first go first @returns {{item: object, done: number, left: number}[]} */
+export const toGo = (goes) => goes[0].items.map((item) => ({ item, done: doneOf(item, goes[0].items, goes) })).map((x) => ({ ...x, left: x.item.sets - x.done })).filter((x) => x.left > 0);
+
+/** Does the coming workout train what this lift is for? By main muscles alone: a row's help for the biceps closes no curl. */
+const sameMuscle = (ex, items) => items.some((it) => EXERCISES[it.ex].muscles.some((m) => EXERCISES[ex].muscles.includes(m)));
+
+/**
+ * What is still open of the last workout, or null.
+ * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order
+ * @param {{now: number, shut?: number|null, letGo?: number|null, next?: {id: string, at: number, items: object[]}|null}} o shut: the workout
+ *   in which something hurt, on this device: nothing more of it is offered; letGo: the one whose rest they put aside: it no longer leads;
+ *   next: the next workout of a plan with a calendar. One due today or tomorrow has first call on its muscles: a lift for the same ones comes back with it.
+ * @returns {{at: number, dayId: string|null, name: string, until: number, goes: object[], left: ReturnType<typeof toGo>, back: string[], nextAt: number|null, leads: boolean}|null}
+ *   back: the lifts that come back at nextAt; leads: nothing else is planned today, so it is what the start screen opens on
+ */
+export function stillOpen(rows, { now, shut = null, letGo = null, next = null }) {
+  const kept = rows.filter((r) => !r.discarded && r.at <= now), last = kept.toSorted((a, b) => b.at - a.at)[0];
+  const lifted = kept.filter((r) => r.log?.some((l) => l.kind === 'work') && r.items?.every((it) => EXERCISES[it.ex]));
+  if (!lifted.includes(last)) return null; // nothing yet, or a day marked done by hand since: that closes the one before
+  const at = rootOf(last), until = at + OPEN_MS;
+  const goes = lifted.filter((r) => rootOf(r) === at).toSorted((a, b) => a.at - b.at);
+  if (now >= until || at === shut || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
+  const other = next && next.id !== last.dayId && next.at <= dayAt(now, 1) ? next : null;
+  const all = toGo(goes);
+  const back = other ? all.filter((x) => sameMuscle(x.item.ex, other.items)).map((x) => x.item.ex) : [];
+  const left = all.filter((x) => !back.includes(x.item.ex));
+  if (!left.length) return null;
+  return { at, dayId: last.dayId ?? null, name: goes[0].name ?? DAYS[last.dayId]?.name ?? 'Workout', until, goes, left, back, nextAt: other?.at ?? null, leads: at !== letGo && !(other && other.at <= dayAt(now)) };
+}
+
+/** What is left, as a workout to do. A lift begun in an earlier go keeps the weight that one left it (asIs), and its sets go on counting from there (`before`). */
+export function restOf(open) {
+  const { straight, brisk, focus } = DAYS[open.dayId] ?? {};
+  const items = open.left.map(({ item, done, left }) => (done ? { ...item, sets: left, asked: item.asked ?? item.sets, asIs: true, before: done } : item));
+  return { id: open.dayId, name: open.name, focus: focus ?? '', ...(straight && { straight }), ...(brisk && { brisk }), items };
+}
+/** "Set 3 of 3", not "Set 1 of 1", for a lift begun in an earlier go. @param {object[]} steps @param {object[]} items */
+export const goOn = (steps, items) => (items.some((it) => it.before) ? steps.map((s) => { const n = s.kind === 'work' ? items.find((it) => it.ex === s.ex)?.before : 0; return n ? { ...s, set: s.set + n, of: s.of + n } : s; }) : steps);
+
+const sum = (list, k) => list.reduce((n, s) => n + (s[k] ?? 0), 0);
+/** One lift over several goes. */
+const joined = (all) => ({ ...all[0], done: sum(all, 'done'), ...(all.some((l) => l.top != null) && { top: Math.max(...all.map((l) => l.top ?? 0)) }), ...(all.some((l) => l.past) && { past: true }) });
+
+/**
+ * Saved workouts as the plan, the week and the progress count them: the goes of one are one, on the day it began. A list with no second go is given back as it is.
+ * @param {object[]} sessions newest first
+ */
+export function whole(sessions) {
+  if (!sessions.some((s) => s.partOf)) return sessions;
+  return sessions.filter((s) => !s.partOf || !sessions.some((x) => x.at === s.partOf)).map((first) => {
+    const goes = [first, ...sessions.filter((s) => s.partOf === first.at)];
+    if (goes.length === 1) return first;
+    const lifts = Object.values(Object.groupBy(goes.toSorted((a, b) => a.at - b.at).flatMap((g) => g.lifts ?? []), (l) => l.ex)).map(joined);
+    return { ...first, setsDone: sum(goes, 'setsDone'), setsPlanned: Math.max(first.setsPlanned ?? 0, sum(goes, 'setsDone')), reps: sum(goes, 'reps'), minutes: sum(goes, 'minutes'), upCount: sum(goes, 'upCount'), lifts };
+  });
+}

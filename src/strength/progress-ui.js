@@ -109,7 +109,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
       kept = (await rows?.all()) ?? [];
     } catch { /* storage blocked: what the page's own value holds still shows */ }
     if (mine !== turn) return; // drawn again meanwhile
-    const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.sessions.find((s) => s.at === r.at), ...r })); // finished a moment ago, its row not written yet
+    const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.data.sessions.find((s) => s.at === r.at), ...r })); // finished a moment ago, its row not written yet
     const now = Date.now();
     const v = progressView({ rows: [...waiting.filter((r) => !kept.some((k) => k.at === r.at)), ...kept], sessions: store.sessions, days: store.data.days, body: readBody(storage), now, keeps: Boolean(rows) });
     const light = isEased(store.data) && buildWeek({ ...store.data, now }) <= EASE_WEEKS; // fewer sets on purpose: nothing is short

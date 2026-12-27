@@ -32,6 +32,17 @@ export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), phone: pho
 const FIRST = Date.UTC(2027, 0, 4, 15);
 const LATER = Date.UTC(2027, 1, 4, 6);
 
+/** The Sunday before a Monday of the four-day plan, a little after ten in the morning. */
+const SUNDAY = Date.UTC(2027, 0, 10, 16);
+/** Two lifts of a full-body day done late on the Saturday, the rest left; made up. */
+function sundaySaved(now) {
+  const at = now - 11 * 3600000, row = { ...madeUpRow('f3a', at, (it) => ({ weight: it.weight, reps: it.reps })), changed: at };
+  row.log = row.log.filter((l) => ['split-squat', 'row'].includes(l.ex));
+  Object.assign(row, { setsDone: row.log.length, setsPlanned: row.log.length, lifts: row.items.map((it) => ({ ex: it.ex, name: it.ex, done: row.log.filter((l) => l.ex === it.ex).length, sets: '', nextText: '' })) });
+  const { items, log, end, id, ...said } = row;
+  return { [KEY]: { days: 4, planAt: Date.UTC(2027, 0, 11, 6), startAt: at, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [said], forRows: [{ at, items, log, end }] } };
+}
+
 /** Somebody five weeks in, as the page keeps them. */
 function lifterSaved(now, o = {}) {
   const { rows, body } = madeUpLifter(now, o);
@@ -501,6 +512,19 @@ export const WALKS = [
       await h.tap('sum-next'); await h.run(1);
       await snap(`recap-${name}-next`, 'The workout is over and you tapped what comes next.');
     } })),
+  { name: 'visits', now: FIRST, saved: lastSetIn(FIRST, { 'split-squat': [10, 10, 10], row: [9, 10, 10] }), async go(h, snap) { // a workout in two goes (visits.js)
+    await h.tap('open-done'); await h.run(3);
+    await snap('visits-stop', 'You did two lifts and have to go. The workout is put down.');
+    await h.tap('again'); await h.run(2);
+    await snap('visits-left', 'You come back to the page some time later, with ten minutes to lift.');
+    await h.tap('left-aside'); await h.run(1);
+    await snap('visits-aside', 'You put the rest of the workout aside.');
+    await h.tap('left-row'); await h.run(1); await h.tap('left-go'); await h.run(2);
+    await snap('visits-on', 'You went on with the rest of the workout.');
+  } },
+  { name: 'visits-sunday', now: SUNDAY, saved: sundaySaved(SUNDAY), async go(h, snap) {
+    await snap('visits-sunday', 'It is Sunday. You did two lifts late last night, and your next workout is on Monday.');
+  } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
