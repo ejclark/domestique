@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
+- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short, mid-question, mute; a word saves a set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -794,3 +794,8 @@ alone, before it goes on the ladder; what isn't named safe is refused.
 ## 186. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
 Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
 at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
+
+## 187. A new version came in and forgot what was still open (Dec 26, 1,160 made-up workouts)
+Keeping a workout through a page load kept what was settled: the sets, the weights, the clock. It dropped what was pending: "did you get them all?" after a set stopped short, so ten reps were
+saved for four, and that he had said "pause", so the next set began in an empty room. Every test loaded the page at rest. Rule: what survives a page load includes each open question and each
+promise; load the page again at every state, the ones that wait for him first.
