@@ -7,7 +7,7 @@
  *   ... --out <folder>     only the big pictures, for a browser on GitHub (docs/look.md); then here: ... --from <folder>     makes them small and writes them down
  *   ... --stance '{"front":0.092}'  the split squat as it would stand, before that is written down (a pose and its picture go up in one commit)
  *   node tools/lifter3d/stills.mjs --check           names the ones that no longer show what he does; nothing is drawn (a test asks the same)
- * Writes src/lifter3d/stills/<lift>-<which>.webp and stills.json: what each lift looked like when it was drawn.
+ * Writes src/lifter3d/stills/<lift>-<which>.webp, the same with twice the dots in stills/big/, and stills.json: what each lift looked like when it was drawn.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -26,6 +26,8 @@ import { MOVED } from '../../src/strength/in3d.js';
 const DIR = fileURLToPath(new URL('../../src/lifter3d/stills/', import.meta.url)), LIST = join(DIR, 'stills.json');
 /** Side of a picture, dots, and how hard it is squeezed (0..100). */
 const SIZE = 480, QUALITY = 78;
+/** The same picture with all its dots, for where it stands large on a laptop or a TV (stills.js nearPic). */
+const BIG = join(DIR, 'big'), BIG_QUALITY = 72;
 /** The weight he holds in a picture where the lift's usual one would look odd: pounds, and a pair with no dial. */
 const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5, 'lean-lateral-raise': 5 };
 
@@ -43,7 +45,7 @@ export async function names(ids = MOVED) {
 }
 export const drawn = () => (existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {});
 /** The lifts whose pictures are missing or show something he no longer does. */
-export async function stale() { const now = await names(), then = drawn(); return MOVED.filter((id) => now[id] !== then[id] || KINDS.some((k) => !existsSync(join(DIR, `${id}-${k}.webp`)))); }
+export async function stale() { const now = await names(), then = drawn(); return MOVED.filter((id) => now[id] !== then[id] || KINDS.some((k) => [DIR, BIG].some((d) => !existsSync(join(d, `${id}-${k}.webp`))))); }
 
 /** The big pictures, from the browser. */
 async function shoot(ids, dir, stance) {
@@ -64,6 +66,8 @@ async function shoot(ids, dir, stance) {
 async function small(ids, dir) {
   mkdirSync(DIR, { recursive: true });
   execFileSync('python3', ['-c', `import sys\nfrom PIL import Image\nfor n in sys.argv[3:]: Image.open(f'{sys.argv[1]}/{n}.png').convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(f'{sys.argv[2]}/{n}.webp', quality=${QUALITY}, method=6)`, dir, DIR, ...ids.flatMap((id) => KINDS.map((k) => `${id}-${k}`))]);
+  mkdirSync(BIG, { recursive: true });
+  execFileSync('python3', ['-c', `import sys\nfrom PIL import Image\nfor n in sys.argv[3:]: Image.open(f'{sys.argv[1]}/{n}.png').convert('RGB').save(f'{sys.argv[2]}/{n}.webp', quality=${BIG_QUALITY}, method=6)`, dir, BIG, ...ids.flatMap((id) => KINDS.map((k) => `${id}-${k}`))]);
   const now = await names(), kept = { ...drawn(), ...Object.fromEntries(ids.map((id) => [id, now[id]])) };
   writeFileSync(LIST, `${JSON.stringify(Object.fromEntries(MOVED.filter((id) => kept[id]).map((id) => [id, kept[id]])), null, 1)}\n`);
 }

@@ -11,6 +11,9 @@ import { tileName } from '../../src/strength/lift-tile.js';
 import { tileWeight } from '../../src/strength/tile-weight.js';
 import { nextWeight } from '../../src/strength/library.js';
 import { moveFor } from '../../src/strength/technique.js';
+import { focused, focusOf } from '../../src/strength/still-focus.js';
+import { bigUrl, nearPic } from '../../src/strength/stills.js';
+import { MOVED } from '../../src/strength/in3d.js';
 
 const day = resolveDay('f3a', { kit });
 const sets = (n, ...exs) => exs.flatMap((ex) => Array.from({ length: n }, (_, k) => { const it = day.items.find((i) => i.ex === ex); return { kind: 'work', ex, set: k + 1, reps: it.reps - k, weight: it.weight, rir: 2 }; }));
@@ -56,10 +59,10 @@ test('Q: "The title is pushed on three lines." The name on a tile is the short o
   const all = Object.values(EXERCISES), name = (id, ...day) => tileName(EXERCISES[id], [id, ...day].map((x) => EXERCISES[x]));
   assert.deepEqual([name('rdl'), name('db-bench'), name('curl'), name('row'), name('db-squat')], ['Romanian deadlift', 'Bench press', 'Curl', 'One-arm row', 'Squat']);
   assert.deepEqual([name('rdl', 'ez-rdl'), name('ez-rdl', 'rdl'), name('rdl', 'curl')], ['Dumbbell RDL', 'EZ-bar RDL', 'Romanian deadlift']);
-  assert.deepEqual([name('db-squat', 'bodyweight-squat'), name('split-squat', 'rfe-split-squat'), name('rfe-split-squat', 'split-squat')], ['Dumbbell squat', 'Split squat', 'Split squat, foot up']);
+  assert.deepEqual([name('db-squat', 'bodyweight-squat'), name('split-squat', 'rfe-split-squat'), name('rfe-split-squat', 'split-squat')], ['Dumbbell squat', 'Split squat', 'Bulgarian squat']);
   for (const e of all) {
     assert.doesNotMatch(name(e.id), /dumbbell|\(/i, e.name);
-    assert.ok(name(e.id).length <= 20, `${name(e.id)}: two lines at most (tools/e2e/lift-end.mjs reads them in Chrome)`);
+    for (const n of [name(e.id), tileName(e, all)]) assert.ok(n.length <= 18, `${n}: one line under its picture (tools/e2e/lift-end.mjs reads them in Chrome)`);
   }
 });
 
@@ -68,7 +71,9 @@ test('Q: "What is worth knowing about a lift I did?" That it beat last time, or 
   log.push(...[8, 5, 4].map((reps, k) => ({ kind: 'work', ex: 'db-bench', set: k + 1, reps, weight: it('db-bench').weight, rir: 0 })));
   const { menu } = summaryView(summarize(day, log, kit, { startedAt: 0, endedAt: 18 * 60000, setsPlanned: 22 }), { dayId: 'f3a', beat: { 'split-squat': { by: 'weight', more: 2.5 } } });
   const news = (id) => { const l = menu.find((x) => x.id === id); return [l.brief ?? '', Boolean(l.up)]; };
-  assert.deepEqual([news('split-squat'), news('row'), news('db-bench')], [['+2.5 lb', true], ['2 of 3 sets', false], ['8, 5, 4 reps', false]]);
+  assert.deepEqual([news('split-squat'), news('row'), news('db-bench')], [['+2.5 lb', true], ['2 of 3 sets', false], [`8, 5, 4 (aim ${it('db-bench').low})`, false]]);
+  const four = summaryView(summarize(day, [10, 9, 6, 5].map((reps, k) => ({ kind: 'work', ex: 'db-bench', set: k + 1, reps, weight: 20, rir: 0 })), kit, { startedAt: 0, endedAt: 1, setsPlanned: 22 }), { dayId: 'f3a' }).menu.find((l) => l.id === 'db-bench').brief;
+  assert.equal(four, `down to 5 (aim ${it('db-bench').low})`, 'four sets would run under the mark for done');
   const plain = summaryView(summarize(day, day.items.flatMap((i) => Array.from({ length: i.sets }, (_, k) => ({ kind: 'work', ex: i.ex, set: k + 1, reps: i.reps, weight: i.weight, rir: 2 }))), kit, { startedAt: 0, endedAt: 1, setsPlanned: 22 }));
   assert.ok(plain.menu.every((l) => !l.brief && l.dose && l.said), 'as planned: no word, and all of it a tap away');
 });
@@ -87,4 +92,16 @@ test('Q: "I might actually be adjusting that." A tap on the weight, then a step 
   of().down(); of().down(); of().down(); assert.ok(it.weight < 20, 'lighter is never asked about');
   of().toggle(); assert.equal(w.open, null);
   assert.equal(w.of({ ex: 'push-up', weight: 0 }, { kit }), null, 'nothing to set');
+});
+
+test('Q: "Which lift is that?", from across the room. The picture is the tile, looked at closer where the lift needs it, and never past its own edge', () => {
+  assert.deepEqual([...focused].sort(), [...MOVED].sort(), 'each picture has been looked at');
+  for (const id of MOVED) {
+    const [z, x, y] = focusOf(id), half = [0.5 / z, 0.667 * 0.5 / z];
+    assert.ok(z >= 1 && z <= 1.3, `${id}: closer than that and the lift is only a part of him`);
+    assert.ok(y >= half[1] - 0.005 && y <= 1 - half[1] + 0.005 && Math.abs(x - 0.5) <= 0.1, `${id}: inside its picture`);
+  }
+  const pic = nearPic(moveFor('row'));
+  assert.ok(pic.includes(bigUrl('row')) && /960w/.test(pic) && /--close: /.test(pic), 'all its dots on a screen that shows them');
+  assert.match(pic, /src="[^"]*stills\/row-far\.webp" data-lift="row"/, 'the small one everywhere else, and the drawing when none comes');
 });

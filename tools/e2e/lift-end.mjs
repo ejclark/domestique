@@ -29,19 +29,20 @@ const SWEEP = `(async () => {
   return { bad: [...new Set(bad)], drawn };
 })()`;
 
-/** Page code: all lifts, as tiles in the day's own list and in the list at the end, at this window's size: a name is on two lines at most, and nothing in a tile is wider than it. Eric, Dec 27: "the title itself is pushed on the 3 lines". */
+/** Page code: all lifts, as tiles in the day's own list and in the list at the end, at this window's size: a name is on two lines at most, on a laptop or a TV on one, and nothing in a tile is wider than it. Eric, Dec 27: "the title itself is pushed on the 3 lines". */
 const NAMES = `(async () => {
   const [{ EXERCISES, DEFAULT_KIT }, { liftTile }] = await Promise.all([import('/src/strength/library.js'), import('/src/strength/lift-tile.js')]);
   await document.fonts.ready;
   const bad = [], host = document.getElementById('sum-menu'), was = [...host.childNodes], all = Object.values(EXERCISES);
-  const day = all.map((e) => ({ id: e.id, name: e.name }));
+  const day = all.map((e) => ({ id: e.id, name: e.name })), framed = document.getElementById('summary').dataset.scene === 'true'; // on a laptop or a TV one line (Eric, Dec 27)
+  Object.assign(host.dataset, { across: '3', deep: '3' });
   for (const pair of [false, true]) for (const e of all) {
     const li = document.createElement('li'); li.dataset.did = 'true'; li.dataset.open = 'true';
-    li.append(liftTile({ id: e.id, name: e.name, dose: '10, 10, 10', load: { load: e.load, weight: 22.5 } }, DEFAULT_KIT, { day: pair ? day : undefined, onTap: () => {} }));
+    li.append(liftTile({ id: e.id, name: e.name, dose: '10, 10, 10', load: { load: e.load, weight: 22.5 } }, DEFAULT_KIT, { near: true, day: pair ? day : undefined, onTap: () => {} }));
     host.replaceChildren(li);
     const b = li.querySelector('.st-tile-name b'), r = document.createRange(); r.selectNodeContents(b);
     const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, box = li.getBoundingClientRect(), over = Math.max(...[...li.querySelectorAll('.st-tile-words *')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect().right)) - box.right;
-    if (lines > 2) bad.push('"' + b.textContent + '" is on ' + lines + ' lines');
+    if (lines > (framed ? 1 : 2)) bad.push('"' + b.textContent + '" is on ' + lines + ' lines');
     if (over > 1 && li.scrollWidth > li.clientWidth) bad.push('"' + b.textContent + '" runs ' + Math.round(over) + ' px out of its tile');
   }
   host.replaceChildren(...was);
