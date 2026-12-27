@@ -1,0 +1,22 @@
+[
+ {
+  "name": "today",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "today",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "all",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all",
+  "view": "set",
+  "ms": null
+ }
+]
