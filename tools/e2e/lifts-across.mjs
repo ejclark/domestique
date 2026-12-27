@@ -216,7 +216,8 @@ export const liftsAcrossScenario = {
       await phone.go(`${site.base}strength.html?opened`);
       await phone.waitFor(READY, 'the phone, opened again');
       const seenAfter = await phone.evaluate(START);
-      must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${seenNow}", and opened again "${seenAfter}"`);
+      const from = [...seenNow].findIndex((c, i) => c !== seenAfter[i]), near = (t) => t.slice(Math.max(0, from - 60), from + 90); // the gate's log keeps 400 letters
+      must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${near(seenNow)}", and opened again "${near(seenAfter)}"`);
 
       await lap.go(`${at}devices.html`);
       await lap.waitFor(`document.querySelector('[data-do="out"]')`, 'the way to sign out');
