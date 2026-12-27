@@ -1,0 +1,4 @@
+FAIL  a workout left halfway: every way into Lifting lands on what is left  2106 ms  from the front door: the first screen showed before it; 1 did not load, first 404 http://127.0.0.1:38603/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":3973,"results":[{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":false,"ms":2106,"why":"from the front door: the first screen showed before it; 1 did not load, first 404 http://127.0.0.1:38603/favicon.ico","errors":[]}]}
+(node:2434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
