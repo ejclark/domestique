@@ -1,0 +1,16 @@
+slow: FAILED Cannot read properties of undefined (reading 'toLowerCase')
+
+
+
+79 s
+(node:2640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at same (file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift-faults.mjs:10:26)
+    at file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift-faults.mjs:23:51
+    at Array.findIndex (<anonymous>)
+    at faults (file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift-faults.mjs:23:22)
+    at rehearse (file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift.mjs:148:19)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift.mjs:180:26
+    at async Promise.all (index 0)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/first-lift.mjs:178:3

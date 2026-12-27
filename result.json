@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/rehearse/first-lift.mjs",
+  "--monday",
+  "open",
+  "--days",
+  "3",
+  "--words",
+  "--as",
+  "slow",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 79
+}
