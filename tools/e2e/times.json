@@ -2,6 +2,8 @@
  "about": "Seconds each scenario took on GitHub in the first run in three parts, Dec 26. Only for sharing them out over the gate's machines (parts.mjs): a scenario that isn't here counts as 20, and a wrong number makes the gate slower, never weaker.",
  "seconds": {
   "a whole lift, closed midway": 131,
+  "the microphone on, off or gone: nothing on the lifting page moves, on a phone": 105,
+  "the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV": 70,
   "a new version mid-ride, by voice": 107,
   "the release's workout pictures": 95,
   "every lifting screen: a dozen words, nothing cut, lifts they know": 66,
