@@ -52,6 +52,8 @@ export const YES_MS = 5000;
 export const ASK_AGAIN_MS = 12000;
 /** "Did something hurt?" with the count stopped: long enough to put the weights down first, ms (our own number). */
 export const HURT_WAIT_MS = 10000;
+/** Where silence may be the sign itself: the count stays where it is until they answer. */
+const SERIOUS = ['unwell', 'stuck'];
 /** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
 const SAME_AGAIN_MS = 45000;
 /** "And why is that?", "what about tomorrow". */
@@ -310,8 +312,8 @@ export const room = {
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
     }
-    const holds = known && this.session.phase === 'set' && !(this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
-    this.wonder = { cmd: { type: 'danger', risk }, text, t, until: t + UNSAID_MS, line, holds, when: `${this.session.phase}${this.session.i}` };
+    const holds = known && this.session.phase === 'set' && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
+    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, until: SERIOUS.includes(risk) && holds ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
   },
@@ -321,6 +323,11 @@ export const room = {
     const evs = this.session.pause(t).map((ev) => ({ ...ev, hurt: true }));
     if (evs.length) this.play(evs);
     return evs.length > 0;
+  },
+
+  /** Asked whether something hurt in the set under way, and nobody has said. @returns {boolean} */
+  aches() {
+    return this.session.phase === 'set' && this.ache === this.session.i;
   },
 
   /** Nothing hurt, or nobody said so: the set goes on where it was. @param {object|null} w the question that is over */
@@ -426,13 +433,18 @@ export const room = {
   /** Asked whether it was for the coach, and is this the answer? @returns {{cmd: object|null, text: string}|'no'|null} */
   settledBy(text, t) {
     const w = this.wondering();
+    if (!w && this.aches() && !this.busy(t)) { // the count went on, and the question still stands on the button
+      const n = normal(text);
+      if (/^(no|nope|nah|no im (fine|good|okay|ok))$/.test(n)) return (this.ache = null), 'no';
+      if (/^(yes|yeah|yep|it did|it does|yes it (did|does|hurts))$/.test(n)) return (this.ache = null), { cmd: null, text, risk: 'pain' };
+    }
     if (!w) return null;
     if (w.cmd?.risk) {
       const n = normal(text);
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
       if (/\b(no|nope|nah|not me)\b/.test(n) && !more && !/\bstill\b/.test(n)) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
-      if (t > w.until) return this.letGoOn(w, t), (this.wonder = null);
+      if (t > w.until) return this.letGoOn(w, t), (this.wonder = null); // only for pain: a faint, or a weight they are under, waits for an answer however long
       if ((!this.room || t - (w.said ?? Infinity) > 1500) && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
       return null;
     }
@@ -539,10 +551,10 @@ export const room = {
 
   /** A question about whose words those were, or whether it hurt: how long it waits, and what then. On the phone too. */
   wonderEnds(t, speaking) {
-    if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
+    if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: this.wonder.until === Infinity ? Infinity : t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
     if (this.wonder?.holds && this.session.stillFrom === null) this.wonder = null; // they carried on, by word or by tap
     if (this.wonder && t > this.wonder.until) {
-      if (this.wonder.cmd?.risk) this.unanswered = t;
+      if (this.wonder.cmd?.risk) Object.assign(this, { unanswered: t, ache: this.session.phase === 'set' ? this.session.i : null });
       this.letGoOn(this.wonder, t);
       this.wonder = null;
       this.nobodys = Math.min(5, (this.nobodys ?? 0) + 1);

@@ -322,6 +322,7 @@ export class Buddy {
   event(ev) {
     const t = this.now();
     if (ev.type === 'set-start' || ev.type === 'go') {
+      this.ache = null;
       const step = ev.step;
       const r = this.rest;
       const told = r?.headed === this.session.i; // the ten-second call already gave the set
@@ -455,7 +456,7 @@ export class Buddy {
    * to the end before they said done. Silence, a count that ran on without them and a guessed weight prove nothing.
    */
   overLast(row, step = this.session.step) {
-    if (row?.kind !== 'work' || step?.ex !== row.ex || step.guess || this.calm || this.hush || this.beaten.has(row.ex)) return '';
+    if (row?.kind !== 'work' || step?.ex !== row.ex || step.guess || this.calm || this.ache != null || this.hush || this.beaten.has(row.ex)) return '';
     const counted = row.by === 'count' && !row.byCount && !row.open && !row.unsure && !this.session.quick && this.session.reached?.(0) >= row.reps * (step.side ? 2 : 1);
     const beat = (row.toldReps || counted) && beats(row, this.lastTime(step));
     if (!beat) return '';
@@ -706,7 +707,7 @@ export class Buddy {
       }
     }
     if (!this.room && this.mode !== 'wrap' && !this.hurt?.open && !this.paused) { // on the phone every line is theirs: words that only may be pain are asked about just the same
-      const settled = this.wonder?.cmd?.risk ? this.settledBy(mine, t) : null;
+      const settled = this.wonder?.cmd?.risk || this.aches() ? this.settledBy(mine, t) : null;
       if (settled === 'no') return keep('not hurt');
       theirs = settled?.risk ?? null;
       const maybe = theirs || danger(mine, { lifting, alone: true }) ? null : lifting ? this.mayBeHurt(mine, { alone: true }) : mayBeDanger(mine, { lifting, alone: true });

@@ -60,6 +60,23 @@ for (const [room, name, least, most, tv] of [[false, 'phone', 95, 13, 22], [true
     await g.wait(28);
     assert.equal(g.session.stillFrom, null);
     assert.equal(g.session.phase, 'set');
+    assert.equal(g.buddy.view().setAsk, 'Did something hurt?', 'the question stands on the button until the set is over');
+    await g.say('yes');
+    await g.wait(1);
+    assert.ok(g.buddy.paused, 'and still takes a yes');
+  });
+  test(`Q: "I can't answer you." A faint, the chest or a call for help, on the ${name}: the count stays stopped until somebody says or taps something`, async () => {
+    for (const line of ['everything is going gray', 'help', 'my chest feels heavy', 'i need somebody down here now']) {
+      const g = await inSet(room);
+      await g.say(line);
+      await g.wait(1);
+      if (g.buddy.paused || g.session.phase === 'rest') continue; // the set is over at once, and the next one waits for "ready"
+      await g.wait(240);
+      assert.ok(g.session.stillFrom !== null && g.buddy.view().hurt, line);
+      await g.say('carry on');
+      await g.wait(2);
+      assert.deepEqual([g.session.stillFrom, g.session.phase, g.buddy.view().hurt], [null, 'set', null], line);
+    }
   });
 }
 
