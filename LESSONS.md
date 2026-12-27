@@ -29,11 +29,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
-- Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
+- Pin numbers and timing edges both sides, file formats by field, odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 188, 189]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -798,3 +798,12 @@ break with what the app itself wrote down; mend a wrong rule by what it should h
 ## 187. The news came while another screen was up (Dec 26, lifts from the laptop)
 A lift that reached the phone during a workout's finish was saved and listed, but the start screen had only listened while it was showing, so it came back with old weights. The
 walk had tried a closed phone and a full one, never one in use. Rule: a screen that listens for news reads again as it comes back, and a walk lets the news come on every screen.
+
+## 188. The tool gave the old answer for us (Dec 27, an audit of the lifting checks)
+A critic said the lifting page doesn't name the lift just before a set. Two rechecks found it still there, our own tool copied the first answer onto both, and the owner
+then couldn't tell which lift he was on. 52 of 83 answers on that page were for a point already answered. Rule: an answer in words holds for the release it was given for;
+the same point after that is fixed or asked once, never repeated.
+
+## 189. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
+The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
+Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
