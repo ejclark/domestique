@@ -89,7 +89,7 @@ export function looker() {
     const r = e.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return '';
     const paint = (pseudo) => { const c = getComputedStyle(e, pseudo); return pseudo && c.content === 'none' ? '' : PAINT.map((k) => c[k]).join(';'); };
-    const own = e.closest('svg') ? [...e.attributes].filter((a) => !/^(id|class|aria-|data-)/.test(a.name)).map((a) => `${a.name}=${a.value}`).join(' ') : e.currentSrc ?? '';
+    const own = e.closest('svg') ? [...e.attributes].filter((a) => !/^(id|class|aria-|data-)/.test(a.name)).map((a) => `${a.name}=${a.value}`).join(' ') : (e.currentSrc ?? '').replace(/^https?:\/\/localhost:\d+/, ''); // the port is another one every time
     return [e.tagName, ...[r.left, r.top, r.width, r.height].map(Math.round), paint(null), e.closest('svg') ? '' : paint('::before') + paint('::after'), own].join('|');
   }).filter(Boolean).join('\n');
   window.looker = {

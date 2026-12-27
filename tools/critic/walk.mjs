@@ -39,7 +39,7 @@ function deviceFor(size) {
 const DAY = Date.UTC(2035, 0, 1, 15);
 
 /** Four letters drawn into each picture and written down nowhere but as a hash: only somebody who opened it can name them (gate.mjs). */
-const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[randomInt(23)]).join('');
+export const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[randomInt(23)]).join('');
 export const codeHash = (picture, code) => createHash('sha256').update(`${picture}:${String(code).toUpperCase()}`).digest('hex').slice(0, 16);
 
 /** --solid: the 3D lifter, as his laptop draws him. No graphics card here, so the processor does it (as in rest.mjs) ... */

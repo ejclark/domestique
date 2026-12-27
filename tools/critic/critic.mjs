@@ -3,6 +3,7 @@
  * One command for the critics (ADR 0083, skill `critic`). Run it when a judged page changed and is about to ship:
  *
  *   node tools/critic/critic.mjs                 walk the page; same screens and words as last time: a free receipt. Else: the prompts to hand out
+ *   node tools/critic/change.mjs                 a small change: compared by plain code first, then no reader, or one for what changed (ADR 0114)
  *   node tools/critic/critic.mjs record          check the readers' answers and write the receipt (metrics/critic.jsonl)
  *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at; on the lifting page a point raised
  *                                                again after a release takes --ask "<question for the owner>" or --his "<his decision>" (ADR 0113)
@@ -220,6 +221,30 @@ async function run({ root, ledger, page, full, at, walked }) {
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
   return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');
+}
+
+/**
+ * A reading that fits the change (change.mjs), from the pictures that came home: nothing changed gives a free receipt with its proof; else
+ * one reader gets only the screens and lines that did. @param {{looked: string, page: string, print: string, was: object, rows: object[], proof: object, codes: Record<string, string>, at: string}} o
+ */
+export function settleChange({ looked, page, print, was, rows, proof, codes, at }) {
+  const text = read(join(looked, 'walk-all.txt'));
+  const walked = read(join(looked, 'walk.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
+  const kept = { page, at, of: was.kind === 'same' ? was.of : was.id, fingerprint: print, ...signature(walked, text), sections: [...new Set(walked.flatMap((r) => r.sections ?? []))].sort() };
+  if (proof.reading === 'none') {
+    const id = nextId(rows);
+    mkdirSync(join(ROOT, 'metrics/critic'), { recursive: true });
+    writeFileSync(join(ROOT, `metrics/critic/${id}.proof.json`), `${JSON.stringify(proof, null, 1)}\n`);
+    add(ROOT, { id, kind: 'same', ...kept, proof: `${id}.proof.json` });
+    return `Free receipt ${id}, its proof in metrics/critic/${id}.proof.json. Commit both.`;
+  }
+  const dir = home(page, print);
+  cpSync(looked, dir, { recursive: true });
+  writeFileSync(join(dir, 'heard.txt'), `${text}\nROOM ON THE SCREEN\n${read(join(looked, 'sizes-all.txt'))}`);
+  writeFileSync(join(dir, 'recheck.json'), '{}');
+  writeFileSync(join(dir, 'recheck.md'), recheckPrompt({ as: 'lift', ship: true, dir, pictures: Object.keys(codes), out: join(dir, 'recheck.json'), before: [] }));
+  writeFileSync(join(dir, 'job.json'), JSON.stringify({ kind: 'part', ...kept, proof, readers: { recheck: { codes, asked: [] } } }, null, 1));
+  return `${Object.keys(codes).length} picture(s). One fresh helper, with this and nothing else:\n  Read ${join(dir, 'recheck.md')} and do exactly what it says.\nThen: node tools/critic/critic.mjs record`;
 }
 
 /** Check the answers, then write the receipt, everything found, and what has to be answered. */

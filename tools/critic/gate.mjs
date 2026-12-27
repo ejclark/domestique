@@ -77,6 +77,11 @@ export function receipts(text) {
 /** A receipt for the same walk stands on the one that was read: its stops and answers are that one's. */
 export function openStops(row, all) {
   const read = row.kind === 'same' ? all.find((r) => r.id === row.of) : row;
+  if (row.kind === 'part') { // only what changed was read: whatever was open on the version it came from still is (change.mjs)
+    const of = all.find((r) => r.id === row.of);
+    const own = (row.stops ?? []).filter((s) => !row.answers[s.n]).map((s) => ({ ...s, id: row.id }));
+    return [...own, ...(of ? openStops(of, all) : [{ n: 0, moment: '', what: `receipt ${row.id} stands on ${row.of}, which isn't there` }])];
+  }
   if (!read) return [{ n: 0, moment: '', what: `receipt ${row.id} stands on ${row.of}, which isn't there` }];
   return (read.stops ?? []).filter((s) => !(row.answers[s.n] ?? read.answers[s.n])).map((s) => ({ ...s, id: read.id }));
 }

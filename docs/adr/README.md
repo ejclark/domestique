@@ -137,3 +137,4 @@ What gets easier, what gets harder, what to watch.
 | [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
 | [0111](0111-the-garage-has-its-own-colors-and-one-hand.md) | The lifting pages have their own colors by job, green paint for finished, and one brush that draws every mark, icon and line | accepted to build, in draft |
 | [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |
+| [0114](0114-a-reading-that-fits-the-change.md) | Proposed: a lifting change is compared before and after by plain code, and read only as far as it shows |

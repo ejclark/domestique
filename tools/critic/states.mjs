@@ -20,7 +20,7 @@ import { K } from '../../src/saved.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { resolveDay } from '../../src/strength/program.js';
 import { looker } from './look.js';
-import { laptop } from './walk.mjs';
+import { laptop, newCode } from './walk.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const KEY = 'domestique:strength:v2';
@@ -637,7 +637,7 @@ export const WALKS = [
 ];
 
 /** One walk at one size. */
-async function shoot(cdp, bases, walk, sizeName, out, only) {
+async function shoot(cdp, bases, walk, sizeName, out, only, mark) {
   const device = SIZES[sizeName];
   const onLaptop = Boolean(walk.voice) && !device.metrics.mobile;
   const base = onLaptop ? bases.laptop : bases.site;
@@ -651,18 +651,22 @@ async function shoot(cdp, bases, walk, sizeName, out, only) {
   };
   const rows = [];
   const snap = async (state, moment, { at } = {}) => {
-    if (only && !state.includes(only)) return;
+    if (only && !(Array.isArray(only) ? only.includes(state) : state.includes(only))) return;
     await p.evaluate('looker.loaded()');
     if (at) await p.evaluate(`document.querySelector('${at}').scrollIntoView({ block: 'start' }), scrollBy(0, -80)`);
     const name = `${sizeName}/${state}`;
     const save = async (file, params) => writeFileSync(join(out, file), Buffer.from((await p.shot({ format: 'png', ...params })).data, 'base64'));
+    const code = mark && newCode(); // drawn into the picture for a reader, as in the walk (walk.mjs)
+    if (code) await p.evaluate(`looker.mark('${code}')`);
     await save(`${name}.png`, {});
+    if (code) await p.evaluate("looker.mark('')");
     const { width, height } = device.metrics;
     const tall = await p.evaluate(`Math.max(document.documentElement.scrollHeight, 0)`);
     const long = tall > height * 1.05;
     if (long) await save(`${name}.long.png`, { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(tall, height * 6), scale: device.metrics.mobile ? 0.6 : 0.75 } });
-    rows.push({ state, size: sizeName, moment, picture: `${name}.png`, ...(long && { long: `${name}.long.png`, screens: Math.round((10 * tall) / height) / 10 }), words: await p.evaluate('looker.lines()'), sizes: await p.evaluate('looker.sizes()'), plain: await p.evaluate(`(${plain})(${device.metrics.mobile})`), said: await p.evaluate('rehearsal.says.slice(-2).map((s) => s.text)') });
+    rows.push({ state, walk: walk.name, size: sizeName, moment, picture: `${name}.png`, ...(code && { code }), ...(long && { long: `${name}.long.png`, screens: Math.round((10 * tall) / height) / 10 }), words: await p.evaluate('looker.lines()'), sizes: await p.evaluate('looker.sizes()'), plain: await p.evaluate(`(${plain})(${device.metrics.mobile})`), said: await p.evaluate('rehearsal.says.slice(-2).map((s) => s.text)') });
   };
+  if (device.metrics.mobile) await p.send('Emulation.setScrollbarsHidden', { hidden: true }); // it fades by its own clock, and is the phone's, not the page's
   const h = hands(p);
   let why = null;
   try { await walk.go(h, snap, p); } catch (e) { why = `${walk.name} at ${sizeName}: ${e.message}`; }
@@ -671,8 +675,8 @@ async function shoot(cdp, bases, walk, sizeName, out, only) {
   return { rows, trouble: [why, ...errors.map((e) => `${walk.name} at ${sizeName}, page error: ${e}`)].filter(Boolean) };
 }
 
-/** @param {{root?: string, out: string, sizes?: string[], only?: string}} o */
-export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'side'], only = '', walks = WALKS, chrome = findChrome() }) {
+/** @param {{root?: string, out: string, sizes?: string[], only?: string|string[], mark?: boolean}} o */
+export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'side'], only = '', walks = WALKS, mark = false, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   for (const s of sizes) mkdirSync(join(out, s), { recursive: true });
   const site = await serve(root);
@@ -682,7 +686,7 @@ export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'si
   const worker = async () => { // a Chrome each: one renders for one walk at a time
     const browser = await launch(chrome);
     const cdp = await Cdp.open(browser.ws);
-    try { for (let job = queue.shift(); job; job = queue.shift()) got.push(await shoot(cdp, { site: site.url, laptop: lap.url }, job[0], job[1], out, only)); } finally { await browser.stop(); }
+    try { for (let job = queue.shift(); job; job = queue.shift()) got.push(await shoot(cdp, { site: site.url, laptop: lap.url }, job[0], job[1], out, only, mark)); } finally { await browser.stop(); }
   };
   const ends = await Promise.allSettled(Array.from({ length: Math.min(4, queue.length) }, worker)); // one that fails lets the others put their Chrome away
   site.close();

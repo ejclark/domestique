@@ -11,6 +11,8 @@ owner still finds himself makes the critics better.
 ## Before a push (not on every save)
 1. `node tools/critic/critic.mjs` for the lifting page, with `--page ride.html` (on every command) for the ride. It walks by itself (20 to 40 s, no tokens). Same words and drawings as last time:
    it writes a free receipt, go to 4.
+   One lifting change by itself: `node tools/critic/change.mjs` instead (no tokens). It prints what to ask GitHub for, compares every screen before and
+   after and asks for no reader, or for one who gets only what changed; a release that joins several still gets the whole reading (ADR 0114).
 2. It names one to three prompt files. Give each to a fresh helper with only the line it prints: no brief, no opinion, not
    what you changed. Then `node tools/critic/critic.mjs record`. It refuses a reader who skipped a picture.
 3. It lists what would stop a person, and what your change made worse. Fix each and go to 1 (one helper rechecks), or
