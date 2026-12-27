@@ -16,6 +16,7 @@ import { e2e, serve } from '../e2e/run.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
+import { K } from '../../src/saved.js';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
@@ -85,6 +86,9 @@ const HELD = `(async () => {
   return { store: JSON.parse(localStorage.getItem('${V2}')), rows, open: keys.filter((k) => /open/.test(k)).length > 0, keys };
 })()`;
 
+/** The workouts whose words are kept: name, when, and how many lines. */
+const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length, w.feedback.length]); })()`;
+
 const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
   const link = join(folder(), 'at');
   const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
@@ -120,7 +124,7 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     await begin();
     const half = await walk(5);
     check(half.sets === 5, `the old version's second workout stopped at ${half.sets} sets`);
-    const was = await p.evaluate(HELD);
+    const was = await p.evaluate(HELD), said = await p.evaluate(REPORTS);
     check(was.store.sessions.length === 1, `the old version kept ${was.store.sessions.length} lifts`);
 
     show(repo);
@@ -132,6 +136,12 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     check(same(now.store.lifts, was.store.lifts), 'a weight to start from changed');
     for (const row of was.rows) check(now.rows.some((r) => same(r, row)), 'a lift’s own row changed');
     check(now.rows.length === 1, `${now.rows.length} rows for one lift`);
+    check(same(await p.evaluate(REPORTS), said), 'what was said in it is not as it was kept');
+    if (said.length) { // and he can get at it: a copy from the settings, whole
+      await p.evaluate(`navigator.clipboard.writeText = async (t) => { window.copied = t; }`);
+      const got = await p.evaluate(`(async () => { const b = [...document.querySelectorAll('#buddy-reports button')].find((x) => x.textContent === 'Copy report'); if (!b || b.closest('#buddy-reports').hidden) return 'no button'; b.click(); await new Promise((ok) => setTimeout(ok, 200)); return window.copied ?? 'nothing copied'; })()`);
+      check(got.startsWith('domestique-gym-report') && got.includes(`## ${said.length} `), `its report does not open: ${got.slice(0, 200)}`);
+    }
     const waits = await p.evaluate(`Boolean(document.getElementById('open-go')?.checkVisibility())`);
     check(waits === was.open, was.open ? 'the workout under way is gone' : 'it offers a workout that was never kept');
     if (waits) { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(2500)'); } else { await open(day + 72 * HOUR); await begin(); }
@@ -144,7 +154,7 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
     const errors = await p.evaluate('rehearsal.errors');
     check(!errors.length, `page error: ${errors[0]}`);
-    return { wentOn: waits, sets: last.setsDone };
+    return { wentOn: waits, sets: last.setsDone, reports: said.length };
   } finally { srv.close(); }
 } });
 
