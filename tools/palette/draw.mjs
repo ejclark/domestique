@@ -11,9 +11,9 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LOOKS as looks } from './check.mjs';
 
 const HERE = fileURLToPath(new URL('../../', import.meta.url));
-const { looks } = JSON.parse(readFileSync(new URL('./looks.json', import.meta.url), 'utf8'));
 /** The eight lifts of the finish page. */
 const LIFTS = ['split-squat', 'row', 'db-bench', 'rdl', 'leg-extension', 'ez-curl', 'lateral-raise', 'band-pull-apart'];
 /** Seconds left in the rest before the row, and seconds into its set, at which a picture is taken: a step is lit, and the weight is on its way. */
@@ -32,6 +32,15 @@ body { background: ${l.bg}; }
 /* "Go", the set you are in and the line under the title aren't finished things: they were lime only because lime was everything */
 .st-lift .st-goflash, .st-count-in[data-go="true"] > b { color: ${l.work}; }
 .st-track .st-marks .st-mark[data-at="now"] { border-color: ${l.work}; }
+/* A set that is done is filled, and in the paint; one to come is only an outline, bright enough to see from the bench */
+.st-track .st-marks .st-mark[data-at="done"] { background: ${l.finished}; }
+.st-track .st-marks .st-mark:not([data-at]), .st-track .st-marks .st-mark[data-at=""] { opacity: 1; border-color: ${l.muted}; }
+/* The smallest words, to be read from the bench: units as big as the names, steps already said not too faint */
+@media (min-width: 1200px) {
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-recap:not([hidden]) { width: 464px; }
+  .st-lift #summary[data-scene="true"] .st-recap { --pic: 82px; } .st-lift #summary[data-scene="true"] .st-recap .st-tile-load { --tall: 23px; }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li { color: ${l.text}; } .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: ${l.muted}; }
+}
 .st-lift #summary #sum-line, .st-lift #summary .st-end-line { color: ${l.text}; }
 .st-hard-row i { background: ${l.muted} !important; opacity: 0.55; }
 /* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged.
@@ -59,7 +68,7 @@ export const LOOK = 'palette';
 export const key = (l) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"><link rel="stylesheet" href="theme.css">
 <style>
   body { margin: 0; box-sizing: border-box; width: 1920px; height: 1080px; padding: 84px 96px; font-family: Manrope; color: var(--text); display: grid; grid-template-rows: auto 1fr auto; }
-  h1 { margin: 0; font: 700 148px/1 'Space Grotesk'; letter-spacing: -0.04em; color: var(--strong); } h1 + p { margin: 22px 0 0; font: 600 40px/1.3 Manrope; }
+  h1 { margin: 0; font: 700 148px/1 'Space Grotesk'; letter-spacing: -0.04em; color: var(--strong); } h1 + p { margin: 18px 0 0; font: 700 64px/1.2 'Space Grotesk'; color: var(--ok); }
   .four { align-self: center; display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; } .four > div { display: grid; grid-template-rows: 150px auto; align-items: center; } .four b { font: 700 36px/1.2 Manrope; color: var(--strong); }
   .stroke { width: 300px; height: 34px; background: var(--ok); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
   .go { justify-self: start; padding: 26px 66px; border-radius: 24px; background: var(--go); color: var(--on-go); font: 700 46px/1 'Space Grotesk'; }
@@ -67,7 +76,7 @@ export const key = (l) => `<!doctype html><meta charset="utf-8"><link rel="style
   .ride { display: flex; align-items: end; gap: 60px; } .ride > b { font: 700 36px/1.4 Manrope; color: var(--strong); } .ride span { font: 700 76px/1 'Space Grotesk'; } .ride small { font: 600 30px Manrope; margin-left: 8px; }
   .zones { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; } .zones i { height: 52px; border-radius: 10px; } .zones i:nth-child(4) { box-shadow: 0 0 0 5px var(--bg), 0 0 0 11px var(--cue); }
 </style>
-<header><h1>${l.name}</h1><p>${l.says}</p></header>
+<header><h1>${l.name}</h1><p>${l.paint}</p></header>
 <div class="four">
   <div><div class="stroke"></div><b>Finished</b></div>
   <div><div class="go">Start</div><b>Press this</b></div>
@@ -117,6 +126,11 @@ async function draw({ name, root, out, only }) {
   swap('src/lifter3d/marks.js', /export const LIGHT = '#\w+'/, `export const LIGHT = '${l.work}'`);
   swap('src/lifter3d/marks.js', /good: '#\w+', bad: '#\w+'/, `good: '${l.finished}', bad: '${l.warn}'`);
   swap('src/strength/stills.js', 'loading="lazy"', 'loading="eager"'); // two of eight were still on their way when the picture was taken
+  swap('src/strength/load-ui.js', 'font-size="30" font-weight="700" fill="var(--text)">lb each', 'font-size="38" font-weight="700" fill="var(--text)">lb each');
+  swap('src/strength/load-ui.js', 'font-size="22" font-weight="600" fill="var(--muted)">lb<', 'font-size="38" font-weight="700" fill="var(--text)">lb<');
+  swap('src/strength/load-ui.js', 'pair ? 106 : 24', 'pair ? 134 : 40');
+  swap('src/strength/load-ui.js', 'word(x, 36, 26, name', 'word(x, 38, 36, name');
+  swap('src/strength/load-ui.js', 'name.length * 17.5', 'name.length * 24');
   writeFileSync(join(copy, 'palette-key.html'), key(l).replace('href="theme.css">', 'href="theme.css"><link rel="stylesheet" href="palette-look.css">'));
   const shots = mkdtempSync(join(tmpdir(), 'stills-')), wants = (part) => !only?.length || only.includes(part), said = {};
   const critic = (file) => import(pathToFileURL(join(copy, 'tools/critic', file)).href);

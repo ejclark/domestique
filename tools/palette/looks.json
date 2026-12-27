@@ -1,196 +1,80 @@
 {
+ "rule": "Every meaning has a shape, a place or a word of its own, and still reads in a gray copy. Color only helps. A paint is chosen for its brightness on the dark, and keeps a color for every common kind of color blindness.",
  "roles": {
   "finished": "you did it: a lift, a set, a workout. Nothing else",
   "press": "the one button to press first",
   "work": "what you are working on now, or what comes next: the chalk. On a ride: on target",
   "warn": "it needs you: a lost sensor, a mistake in form, something thrown away"
  },
+ "base": {
+  "press": "#2b6c9b",
+  "onPress": "#ffffff",
+  "work": "#ffffff",
+  "bg": "#060a12",
+  "panel": "#0f1724",
+  "strong": "#f3f0e9",
+  "text": "#c6ccd6",
+  "muted": "#8490a4",
+  "line": "150, 175, 215",
+  "room": {
+   "back": {
+    "mid": "0x3a2a1c",
+    "edge": "0x04070d",
+    "at": [
+     0.5,
+     0.36
+    ]
+   },
+   "floor": {
+    "color": "0x15181f",
+    "mat": "0x252830"
+   },
+   "rims": [
+    {
+     "color": "0xffdcb0",
+     "power": 2.7,
+     "at": [
+      2.4,
+      2.5,
+      -3
+     ]
+    },
+    {
+     "color": "0xc3d0e8",
+     "power": 1.4,
+     "at": [
+      -3,
+      1.5,
+      -2.2
+     ]
+    }
+   ],
+   "warm": 0.6,
+   "gear": {
+    "stand": "0x59626f",
+    "pad": "0x161a22",
+    "board": "0x0d1016",
+    "steel": "0x575d68",
+    "dark": "0x0e1117",
+    "plate": "0x858a94"
+   },
+   "body": {
+    "cloth": "0x2e3a4a",
+    "band": "0x7c8a9c"
+   }
+  },
+  "name": "Lights On"
+ },
  "looks": {
-  "lights-on": {
-   "name": "Lights On",
-   "says": "Finished means a lamp came on. Blue is what you press.",
-   "finished": "#f2ae4a",
-   "press": "#2b6c9b",
-   "onPress": "#ffffff",
-   "work": "#ffffff",
-   "warn": "#ff5f4d",
-   "bg": "#060a12",
-   "panel": "#0f1724",
-   "strong": "#f3f0e9",
-   "text": "#c6ccd6",
-   "muted": "#8490a4",
-   "line": "150, 175, 215",
-   "room": {
-    "back": {
-     "mid": "0x3a2a1c",
-     "edge": "0x04070d",
-     "at": [
-      0.5,
-      0.36
-     ]
-    },
-    "floor": {
-     "color": "0x15181f",
-     "mat": "0x252830"
-    },
-    "rims": [
-     {
-      "color": "0xffdcb0",
-      "power": 2.7,
-      "at": [
-       2.4,
-       2.5,
-       -3
-      ]
-     },
-     {
-      "color": "0xc3d0e8",
-      "power": 1.4,
-      "at": [
-       -3,
-       1.5,
-       -2.2
-      ]
-     }
-    ],
-    "warm": 0.6,
-    "gear": {
-     "stand": "0x59626f",
-     "pad": "0x161a22",
-     "board": "0x0d1016",
-     "steel": "0x575d68",
-     "dark": "0x0e1117",
-     "plate": "0x858a94"
-    },
-    "body": {
-     "cloth": "0x2e3a4a",
-     "band": "0x7c8a9c"
-    }
-   }
+  "lights-on-green": {
+   "paint": "Green paint",
+   "finished": "#5fd255",
+   "warn": "#ff4d6d"
   },
-  "red-ink": {
-   "name": "Red Ink",
-   "says": "Black, chalk and steel. Red only means finished.",
-   "finished": "#f25c47",
-   "press": "#bac5ce",
-   "onPress": "#0b0c0d",
-   "work": "#ffffff",
-   "warn": "#ffc61a",
-   "bg": "#0a0b0c",
-   "panel": "#17191b",
-   "strong": "#efe9dc",
-   "text": "#c4c0b6",
-   "muted": "#8d8a83",
-   "line": "215, 208, 195",
-   "room": {
-    "back": {
-     "mid": "0x2b2b2d",
-     "edge": "0x080809",
-     "at": [
-      0.5,
-      0.4
-     ]
-    },
-    "floor": {
-     "color": "0x19191b",
-     "mat": "0x2a2b2d"
-    },
-    "rims": [
-     {
-      "color": "0xfff0de",
-      "power": 2.7,
-      "at": [
-       2.4,
-       2.4,
-       -3
-      ]
-     },
-     {
-      "color": "0xdfe4ec",
-      "power": 1.4,
-      "at": [
-       -3,
-       1.5,
-       -2.2
-      ]
-     }
-    ],
-    "warm": 0.4,
-    "gear": {
-     "stand": "0x63666b",
-     "pad": "0x161617",
-     "board": "0x0c0c0d",
-     "steel": "0x505358",
-     "dark": "0x0c0c0d",
-     "plate": "0x84868a"
-    },
-    "body": {
-     "cloth": "0x4b5058",
-     "band": "0x8b8f95"
-    }
-   }
-  },
-  "old-machine": {
-   "name": "Old Machine",
-   "says": "Green enamel means finished. Copper is what you press.",
-   "finished": "#3bbd92",
-   "press": "#a5603a",
-   "onPress": "#ffffff",
-   "work": "#ffffff",
-   "warn": "#ff7a5c",
-   "bg": "#080c0b",
-   "panel": "#141a18",
-   "strong": "#f0ecdd",
-   "text": "#c5cdc3",
-   "muted": "#83968c",
-   "line": "185, 200, 192",
-   "room": {
-    "back": {
-     "mid": "0x222a27",
-     "edge": "0x060909",
-     "at": [
-      0.5,
-      0.42
-     ]
-    },
-    "floor": {
-     "color": "0x151a18",
-     "mat": "0x252b29"
-    },
-    "rims": [
-     {
-      "color": "0xffe6c8",
-      "power": 2.7,
-      "at": [
-       2.4,
-       2.4,
-       -3
-      ]
-     },
-     {
-      "color": "0xdbe6df",
-      "power": 1.4,
-      "at": [
-       -3,
-       1.5,
-       -2.2
-      ]
-     }
-    ],
-    "warm": 0.5,
-    "gear": {
-     "stand": "0x4a5c54",
-     "pad": "0x3a2417",
-     "board": "0x16110d",
-     "steel": "0x566460",
-     "dark": "0x0c1411",
-     "plate": "0x82908a"
-    },
-    "body": {
-     "cloth": "0x39463f",
-     "band": "0x8a978f"
-    }
-   }
+  "lights-on-red": {
+   "paint": "Red paint",
+   "finished": "#ff6e4a",
+   "warn": "#ffc61a"
   }
  }
 }
