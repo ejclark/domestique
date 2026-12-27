@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/critic/change.mjs",
+  "--shoot",
+  "ba371c361823a8a34e8cbb7352a0d4a7d7b6a73c",
+  "--near",
+  "saved data",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 906
+}

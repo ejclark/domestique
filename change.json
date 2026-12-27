@@ -1,0 +1,27 @@
+{
+ "base": "ba371c361823a8a34e8cbb7352a0d4a7d7b6a73c",
+ "prints": [
+  "14b76de89269e038",
+  "c23027e4662c5535"
+ ],
+ "near": [
+  "saved data"
+ ],
+ "screens": 387,
+ "changed": [
+  {
+   "screen": "laptop/recap-full",
+   "why": "words"
+  }
+ ],
+ "lines": [],
+ "codes": {
+  "01.png": "ec1861fdce1fd3ef",
+  "02.png": "e45eeb15b33f1f3d",
+  "03.png": "dfccd775e5b8a1ea",
+  "04.png": "87749ac9fff759b0",
+  "05.png": "9ab3aa059dbabf10",
+  "06.png": "1602baf3ec98029b",
+  "07.png": "a5b224c3785ad4e0"
+ }
+}
