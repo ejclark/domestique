@@ -1,0 +1,7 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  27225 ms  13 flips. phone, address bar gone: the workout never ended: {"over":false,"ask":false,"reps":0,"n":0,"how":false} []
+phone on its side: the workout never ended: {"over":false,"ask":false,"reps":0,"n":0,"how":false} []
+laptop: the workout never ended: {"over":false,"ask":false,"reps":0,"n":0,"how":false} []
+TV: the workout never ended: {"over":false,"ask":false,"reps":0,"n":0,"how":false} []; 1 did not load, first 404 http://127.0.0.1:40695/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":28832,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":27225,"why":"13 flips. phone, address bar gone: the workout never ended: {\"over\":false,\"ask\":false,\"reps\":0,\"n\":0,\"how\":false} []\nphone on its side: the workout never ended: {\"over\":false,\"ask\":false,\"reps\":0,\"n\":0,\"how\":false} []\nlaptop: the workout never ended: {\"over\":false,\"ask\":false,\"reps\":0,\"n\":0,\"how\":false} []\nTV: the workout never ended: {\"over\":false,\"ask\":false,\"reps\":0,\"n\":0,\"how\":false} []; 1 did not load, first 404 http://127.0.0.1:40695/favicon.ico","errors":[]}]}
+(node:2564) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
