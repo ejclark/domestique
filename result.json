@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/x.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&words=0&bells=fixed&lb=8&quality=laptop",
+  "(async()=>{const {makeStage,fit}=await import('/src/lifter3d/stage.js'),{camera}=await import('/src/lifter3d/swing.js'),{loadBody}=await import('/src/lifter3d/body.js'),{liftFor}=await import('/src/lifter3d/lift.js'),{SPOTS}=await import('/src/lifter3d/spots.js');const body=await loadBody(),S=420,said={};for(const id of ['bodyweight-squat','curl','row']){const D=[];for(const quality of ['film','laptop']){const gl=document.createElement('canvas'),st=makeStage(gl,body,{width:S,height:S,quality,ratio:1,keep:true});st.set({bells:'fixed',lb:8});const l=await liftFor(id,body,st,'fixed',{even:true}),t=l.when.far;st.draw(l.solved(t),fit(camera({at:[0,.8,0],tall:2,...SPOTS[id].main}),l.keep(),1,[.04,.04,.05,.05]),{load:1,held:l.held});const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(gl,0,0,S,S);D.push(x.getImageData(0,0,S,S).data);st.renderer.dispose();st.renderer.forceContextLoss?.()}let off=0;const [a,b]=D;for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>24)off++;said[id]=+(off/S/S*100).toFixed(3)}return said})()",
+  "0",
+  "0",
+  "24",
+  "480",
+  "480"
+ ],
+ "code": 1,
+ "seconds": 57
+}
