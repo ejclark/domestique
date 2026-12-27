@@ -17,7 +17,8 @@ import { LESSONS } from './lesson/lines.js';
 import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
 import { teachingFor } from './teaching/index.js';
 import { moveFor } from './technique.js';
-import { cardSvg, repBox, repPhase, title } from './card.js';
+import { cardSvg, jointsOf, repBox, repPhase, title, toCard } from './card.js';
+import { partPoint } from './figure.js';
 import { repSec } from './count.js';
 
 /** The place of the mistake on the list, after the steps. */
@@ -62,12 +63,15 @@ function fromHere(film, k0, n, ex) {
 
 /** The card's own amber mark on the body becomes the cross that every mistake has. */
 const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
-const crossedCard = (svg) => [...svg.matchAll(WARN)].reduce((all, [, x, y]) => crossed(all, [Number(x), Number(y)], 1), svg.replace(WARN, ''));
+const crossedCard = (move, svg) => {
+  const marks = [...svg.matchAll(WARN)].map(([, x, y]) => [Number(x), Number(y)]);
+  return (marks.length ? marks : [toCard(move, partPoint(jointsOf(move, 'mistake'), move.mistake.parts[0] ?? 'knee'))]).reduce((all, at) => crossed(all, at, 1), svg.replace(WARN, ''));
+};
 
 /** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
 function cardFilm(ex) {
   const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
-  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? crossedCard : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
+  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? (v) => crossedCard(move, v) : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
 }
 
 function wrongFilm(ex, avoid) {
