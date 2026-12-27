@@ -46,3 +46,9 @@ main it has nothing to wait for.
 - A ready pull request can wait in silence (a conflict starts no check), so the stall watch fails on one that has sat for 30 minutes.
 - Going back means the rule off first, then a revert: `docs/ship-safety.md`.
 - Whoever holds back releases (one at a time, none at night) now does it by leaving pull requests as drafts.
+
+## Commits that must never reach main (added 2026-12-27)
+Ready pull requests merge with every commit they hold, and main is never rewritten, so what goes in once stays. Two commits went in that way
+although a note said to keep them out. The ids now stand in `tools/ci/keep-out.txt`, full ids and nothing else, and `tools/ci/keep-out.mjs` looks for them
+in `push.mjs` and in the gate. A ready pull request that carries one is refused; a draft is held under the other name (ADR 0110). The way out is a
+squash onto a new branch. A commit that is listed after it reached main stops nobody. Squash merges for everything were passed over: the logs cite shas.

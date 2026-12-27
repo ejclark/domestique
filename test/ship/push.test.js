@@ -88,10 +88,18 @@ test('the push lands on the branch and leaves main alone; a branch that moved on
     writeFileSync(join(b, 'test', 'floor.json'), '{"tests":1}\n');
     mkdirSync(join(b, 'tools', 'critic'), { recursive: true });
     writeFileSync(join(b, 'tools', 'critic', 'screens.json'), '{"pages":{}}\n'); // no page for a critic to judge
+    mkdirSync(join(b, 'tools', 'ci'), { recursive: true });
+    const keepOut = (text) => writeFileSync(join(b, 'tools', 'ci', 'keep-out.txt'), text);
+    keepOut('');
     git(b, 'add', '.'); git(b, 'commit', '-q', '-m', 'work');
     const mine = git(b, 'rev-parse', 'HEAD');
     const push = () => spawnSync('node', [PUSH], { cwd: b, env, encoding: 'utf8' });
     const main = git(b, 'ls-remote', 'origin', 'refs/heads/main');
+    keepOut(`${mine}\n`);
+    const listed = push();
+    assert.equal(listed.status, 1, 'it carries a commit that must never reach main');
+    assert.match(listed.stderr, /never reach main[^]*merge --squash/);
+    keepOut('');
     const first = push();
     assert.equal(first.status, 0, first.stderr);
     assert.match(first.stdout, /pushed \w+ to work/);

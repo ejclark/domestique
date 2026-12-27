@@ -5,7 +5,8 @@
  * In order: refuse untracked code files, bring main in with a merge (a branch
  * already pushed is never rewritten, and the shas our logs cite stay real),
  * refuse merge-conflict markers in changed files, unparseable metrics rows and
- * a judged page no critic has looked at (tools/critic, ADR 0083), run the full
+ * a judged page no critic has looked at (tools/critic, ADR 0083) and commits
+ * that must never reach main's history (keep-out.txt, ADR 0048), run the full
  * tests on a clean checkout of the commit (so a file that was never committed
  * fails here, not in the gate), then push the branch.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
@@ -31,6 +32,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { check, readLedgers, renumber } from './ledgers.mjs';
 import { check as unjudged } from '../critic/gate.mjs';
+import { SQUASH, carried } from './keep-out.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
 const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
@@ -209,7 +211,10 @@ function main({ dry, draft }) {
   }
   const unread = unjudged(root); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
   const waits = draft ? unread.filter(unreadOnly) : []; // the one point a held draft may leave open
-  const no = waits.length ? unreadProblem(pullsOf(branch, root)) : null;
+  const out = carried(root); // commits that must never reach main's history: a held draft may carry them, a release may not
+  if (out.length && !draft) { console.error(`Refusing: this branch carries ${out.length} commit(s) that must never reach main: ${out.join(', ')}.\n${SQUASH}\nOnly keeping a draft? Run this with --draft.`); return 1; }
+  if (out.length) console.log(`Held: this draft carries ${out.length} commit(s) that must never reach main. ${SQUASH}`);
+  const no = waits.length || out.length ? unreadProblem(pullsOf(branch, root)) : null;
   if (no) { console.error(`Refusing: ${no}`); return 1; }
   const dirty = [...hygiene(root), ...unread.filter((r) => !waits.includes(r)).map((r) => r.why)];
   if (dirty.length) {

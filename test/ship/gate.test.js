@@ -15,9 +15,9 @@ test('the check is there by its name on every pull request: renamed or filtered,
 });
 
 /** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
-const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
+const cleared = (owed, carried) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } }, kept: { outputs: { carried: carried ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', e2e = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e } });
+const named = ({ owed, carried, unit = 'success', e2e = 'success', word = cleared(owed, carried) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = ({ unit = 'success', e2e = 'success' }) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -32,6 +32,11 @@ test('a held draft that only owes a reading passes under another name, so no mer
   assert.notEqual(named(held), MERGE_ASKS_FOR);
   assert.match(named(held), /held.*reading/, 'and the check says what it waits for');
   for (const word of ['', null]) assert.notEqual(named({ word }), MERGE_ASKS_FOR, 'the word got lost on the way (GitHub drops one that looks like a secret): held, never cleared');
+});
+
+test('a draft that carries a commit main must never have is held the same way, whatever else it has done', () => {
+  assert.notEqual(named({ carried: '1' }), MERGE_ASKS_FOR);
+  assert.equal(named({ carried: '' }), MERGE_ASKS_FOR);
 });
 
 test('a draft that is really broken is red as ever, and by the name everybody looks at, whether or not it owes a reading', () => {

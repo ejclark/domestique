@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 8
     outputs:
       # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
-      cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
+      cleared: ${{ steps.reading.outputs.owed == '' && steps.kept.outputs.carried == '' && 'yes' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,6 +67,13 @@ jobs:
           owed=$(node tools/critic/gate.mjs --owed)
           echo "owed=$owed" >> "$GITHUB_OUTPUT"
           [ -z "$owed" ] || echo "::notice title=Held::the critics have not read $owed yet. Everything else is tested; it can't merge until they have."
+      # Commits that must never reach main's history (tools/ci/keep-out.txt): refused when ready, held as a draft. Free while the list is empty.
+      - name: Commits kept out of main
+        id: kept
+        if: github.event_name == 'pull_request'
+        env:
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: node tools/ci/keep-out.mjs --ci
       - name: Gate
         env:
           CRITIC_OWED: ${{ steps.reading.outputs.owed }}

@@ -42,7 +42,9 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    merge. A page no critic has read yet goes up with `--draft`. If that is all
    it owes, its run passes and its last check is called "held, a reading is
    owed", not `test`: no failure, no mail, and nothing can merge it (ADR 0110).
-   A red `test` on a draft means that something is broken.
+   A red `test` on a draft means that something is broken. A commit that must
+   never reach main goes in `tools/ci/keep-out.txt` (its full id, no reason):
+   a branch that carries it is held, and refused once ready, until squashed.
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
 3. **Ready**: finish everything but the last commit (the close-out rows), then,
