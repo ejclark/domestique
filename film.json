@@ -1,0 +1,3127 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0000",
+   "n": 9,
+   "t": 36,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0001",
+   "n": 9,
+   "t": 36.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0002",
+   "n": 9,
+   "t": 36.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0003",
+   "n": 9,
+   "t": 36.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0004",
+   "n": 9,
+   "t": 36.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0005",
+   "n": 9,
+   "t": 36.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0006",
+   "n": 9,
+   "t": 36.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0007",
+   "n": 9,
+   "t": 36.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0008",
+   "n": 9,
+   "t": 36.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0009",
+   "n": 9,
+   "t": 36.38,
+   "cue": "Heels down",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s1-0010",
+   "n": 9,
+   "t": 36.42,
+   "cue": "Heels down",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s1-0011",
+   "n": 9,
+   "t": 36.46,
+   "cue": "Heels down",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s1-0012",
+   "n": 9,
+   "t": 36.5,
+   "cue": "Heels down",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s1-0013",
+   "n": 9,
+   "t": 36.54,
+   "cue": "Heels down",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s1-0014",
+   "n": 9,
+   "t": 36.58,
+   "cue": "Heels down",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s1-0015",
+   "n": 9,
+   "t": 36.63,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0016",
+   "n": 9,
+   "t": 36.67,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0017",
+   "n": 9,
+   "t": 36.71,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0018",
+   "n": 9,
+   "t": 36.75,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0019",
+   "n": 9,
+   "t": 36.79,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0020",
+   "n": 9,
+   "t": 36.83,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0021",
+   "n": 9,
+   "t": 36.88,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0022",
+   "n": 9,
+   "t": 36.92,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0023",
+   "n": 9,
+   "t": 36.96,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0024",
+   "n": 9,
+   "t": 37,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0025",
+   "n": 9,
+   "t": 37.04,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0026",
+   "n": 9,
+   "t": 37.08,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0027",
+   "n": 9,
+   "t": 37.13,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0028",
+   "n": 9,
+   "t": 37.17,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0029",
+   "n": 9,
+   "t": 37.21,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0030",
+   "n": 9,
+   "t": 37.25,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0031",
+   "n": 9,
+   "t": 37.29,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0032",
+   "n": 9,
+   "t": 37.33,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0033",
+   "n": 9,
+   "t": 37.38,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0034",
+   "n": 9,
+   "t": 37.42,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0035",
+   "n": 9,
+   "t": 37.46,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0036",
+   "n": 9,
+   "t": 37.5,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0037",
+   "n": 9,
+   "t": 37.54,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0038",
+   "n": 9,
+   "t": 37.58,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0039",
+   "n": 9,
+   "t": 37.63,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0040",
+   "n": 9,
+   "t": 37.67,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0041",
+   "n": 9,
+   "t": 37.71,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0042",
+   "n": 9,
+   "t": 37.75,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0043",
+   "n": 9,
+   "t": 37.79,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0044",
+   "n": 9,
+   "t": 37.83,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0045",
+   "n": 9,
+   "t": 37.88,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0046",
+   "n": 9,
+   "t": 37.92,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0047",
+   "n": 9,
+   "t": 37.96,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0048",
+   "n": 9,
+   "t": 38,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0049",
+   "n": 9,
+   "t": 38.04,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0050",
+   "n": 9,
+   "t": 38.08,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0051",
+   "n": 9,
+   "t": 38.13,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0052",
+   "n": 9,
+   "t": 38.17,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0053",
+   "n": 9,
+   "t": 38.21,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0054",
+   "n": 9,
+   "t": 38.25,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0055",
+   "n": 9,
+   "t": 38.29,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0056",
+   "n": 9,
+   "t": 38.33,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0057",
+   "n": 9,
+   "t": 38.38,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0058",
+   "n": 9,
+   "t": 38.42,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0059",
+   "n": 9,
+   "t": 38.46,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0060",
+   "n": 9,
+   "t": 38.5,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0061",
+   "n": 9,
+   "t": 38.54,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0062",
+   "n": 9,
+   "t": 38.58,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0063",
+   "n": 9,
+   "t": 38.63,
+   "cue": "Heels down",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s1-0064",
+   "n": 9,
+   "t": 38.67,
+   "cue": "Heels down",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s1-0065",
+   "n": 9,
+   "t": 38.71,
+   "cue": "Heels down",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s1-0066",
+   "n": 9,
+   "t": 38.75,
+   "cue": "Heels down",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s1-0067",
+   "n": 9,
+   "t": 38.79,
+   "cue": "Heels down",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s1-0068",
+   "n": 9,
+   "t": 38.83,
+   "cue": "Heels down",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s1-0069",
+   "n": 9,
+   "t": 38.88,
+   "cue": "Heels down",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s1-0070",
+   "n": 9,
+   "t": 38.92,
+   "cue": "Heels down",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s1-0071",
+   "n": 9,
+   "t": 38.96,
+   "cue": "Heels down",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s1-0072",
+   "n": 9,
+   "t": 39,
+   "cue": "Heels down",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s1-0073",
+   "n": 9,
+   "t": 39.04,
+   "cue": "Heels down",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s1-0074",
+   "n": 9,
+   "t": 39.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0075",
+   "n": 9,
+   "t": 39.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0076",
+   "n": 9,
+   "t": 39.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0077",
+   "n": 9,
+   "t": 39.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0078",
+   "n": 9,
+   "t": 39.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0079",
+   "n": 9,
+   "t": 39.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0080",
+   "n": 9,
+   "t": 39.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0081",
+   "n": 9,
+   "t": 39.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0082",
+   "n": 9,
+   "t": 39.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0083",
+   "n": 9,
+   "t": 39.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0084",
+   "n": 9,
+   "t": 39.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0085",
+   "n": 9,
+   "t": 39.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0086",
+   "n": 9,
+   "t": 39.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0087",
+   "n": 9,
+   "t": 39.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0088",
+   "n": 9,
+   "t": 39.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0089",
+   "n": 9,
+   "t": 39.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0090",
+   "n": 10,
+   "t": 39.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0091",
+   "n": 10,
+   "t": 39.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0092",
+   "n": 10,
+   "t": 39.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0093",
+   "n": 10,
+   "t": 39.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0094",
+   "n": 10,
+   "t": 39.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0095",
+   "n": 10,
+   "t": 39.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0096",
+   "n": 10,
+   "t": 40,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0097",
+   "n": 10,
+   "t": 40.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0098",
+   "n": 10,
+   "t": 40.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0099",
+   "n": 10,
+   "t": 40.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0100",
+   "n": 10,
+   "t": 40.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0101",
+   "n": 10,
+   "t": 40.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0102",
+   "n": 10,
+   "t": 40.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0103",
+   "n": 10,
+   "t": 40.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0104",
+   "n": 10,
+   "t": 40.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0105",
+   "n": 10,
+   "t": 40.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0106",
+   "n": 10,
+   "t": 40.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0107",
+   "n": 10,
+   "t": 40.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0108",
+   "n": 10,
+   "t": 40.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0109",
+   "n": 10,
+   "t": 40.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0110",
+   "n": 10,
+   "t": 40.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0111",
+   "n": 10,
+   "t": 40.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0112",
+   "n": 10,
+   "t": 40.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0113",
+   "n": 10,
+   "t": 40.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0114",
+   "n": 10,
+   "t": 40.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0115",
+   "n": 10,
+   "t": 40.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0116",
+   "n": 10,
+   "t": 40.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0117",
+   "n": 10,
+   "t": 40.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0118",
+   "n": 10,
+   "t": 40.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0119",
+   "n": 10,
+   "t": 40.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0120",
+   "n": 10,
+   "t": 41,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0121",
+   "n": 10,
+   "t": 41.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0122",
+   "n": 10,
+   "t": 41.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0123",
+   "n": 10,
+   "t": 41.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0124",
+   "n": 10,
+   "t": 41.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0125",
+   "n": 10,
+   "t": 41.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0126",
+   "n": 10,
+   "t": 41.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0127",
+   "n": 10,
+   "t": 41.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0128",
+   "n": 10,
+   "t": 41.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0129",
+   "n": 10,
+   "t": 41.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0130",
+   "n": 10,
+   "t": 41.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0131",
+   "n": 10,
+   "t": 41.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0132",
+   "n": 10,
+   "t": 41.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0133",
+   "n": 10,
+   "t": 41.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0134",
+   "n": 10,
+   "t": 41.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0135",
+   "n": 10,
+   "t": 41.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0136",
+   "n": 10,
+   "t": 41.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0137",
+   "n": 10,
+   "t": 41.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0138",
+   "n": 10,
+   "t": 41.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0139",
+   "n": 10,
+   "t": 41.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0140",
+   "n": 10,
+   "t": 41.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0141",
+   "n": 10,
+   "t": 41.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0142",
+   "n": 10,
+   "t": 41.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0143",
+   "n": 10,
+   "t": 41.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0144",
+   "n": 10,
+   "t": 42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0145",
+   "n": 10,
+   "t": 42.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0146",
+   "n": 10,
+   "t": 42.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0147",
+   "n": 10,
+   "t": 42.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0148",
+   "n": 10,
+   "t": 42.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0149",
+   "n": 10,
+   "t": 42.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0150",
+   "n": 10,
+   "t": 42.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0151",
+   "n": 10,
+   "t": 42.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0152",
+   "n": 10,
+   "t": 42.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0153",
+   "n": 10,
+   "t": 42.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0154",
+   "n": 10,
+   "t": 42.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0155",
+   "n": 10,
+   "t": 42.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0156",
+   "n": 10,
+   "t": 42.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0157",
+   "n": 10,
+   "t": 42.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0158",
+   "n": 10,
+   "t": 42.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0159",
+   "n": 10,
+   "t": 42.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0160",
+   "n": 10,
+   "t": 42.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0161",
+   "n": 10,
+   "t": 42.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0162",
+   "n": 10,
+   "t": 42.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0163",
+   "n": 10,
+   "t": 42.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0164",
+   "n": 10,
+   "t": 42.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0165",
+   "n": 10,
+   "t": 42.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0166",
+   "n": 10,
+   "t": 42.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0167",
+   "n": 10,
+   "t": 42.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0168",
+   "n": 10,
+   "t": 43,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0169",
+   "n": 10,
+   "t": 43.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0170",
+   "n": 10,
+   "t": 43.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0171",
+   "n": 10,
+   "t": 43.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0172",
+   "n": 10,
+   "t": 43.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0173",
+   "n": 10,
+   "t": 43.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0174",
+   "n": 10,
+   "t": 43.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0175",
+   "n": 10,
+   "t": 43.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0176",
+   "n": 10,
+   "t": 43.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0177",
+   "n": 10,
+   "t": 43.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0178",
+   "n": 10,
+   "t": 43.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0179",
+   "n": 10,
+   "t": 43.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0180",
+   "n": 10,
+   "t": 43.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0181",
+   "n": 10,
+   "t": 43.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0182",
+   "n": 10,
+   "t": 43.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0183",
+   "n": 10,
+   "t": 43.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0184",
+   "n": 10,
+   "t": 43.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0185",
+   "n": 10,
+   "t": 43.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0186",
+   "n": 11,
+   "t": 43.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0187",
+   "n": 11,
+   "t": 43.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0188",
+   "n": 11,
+   "t": 43.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0189",
+   "n": 11,
+   "t": 43.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0190",
+   "n": 11,
+   "t": 43.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0191",
+   "n": 11,
+   "t": 43.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0192",
+   "n": 11,
+   "t": 44,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0193",
+   "n": 11,
+   "t": 44.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0194",
+   "n": 11,
+   "t": 44.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0195",
+   "n": 11,
+   "t": 44.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0196",
+   "n": 11,
+   "t": 44.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0197",
+   "n": 11,
+   "t": 44.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0198",
+   "n": 11,
+   "t": 44.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0199",
+   "n": 11,
+   "t": 44.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0200",
+   "n": 11,
+   "t": 44.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0201",
+   "n": 11,
+   "t": 44.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0202",
+   "n": 11,
+   "t": 44.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0203",
+   "n": 11,
+   "t": 44.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0204",
+   "n": 11,
+   "t": 44.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0205",
+   "n": 11,
+   "t": 44.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0206",
+   "n": 11,
+   "t": 44.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0207",
+   "n": 11,
+   "t": 44.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0208",
+   "n": 11,
+   "t": 44.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0209",
+   "n": 11,
+   "t": 44.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0210",
+   "n": 11,
+   "t": 44.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0211",
+   "n": 11,
+   "t": 44.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0212",
+   "n": 11,
+   "t": 44.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0213",
+   "n": 11,
+   "t": 44.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0214",
+   "n": 11,
+   "t": 44.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0215",
+   "n": 11,
+   "t": 44.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0216",
+   "n": 11,
+   "t": 45,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0217",
+   "n": 11,
+   "t": 45.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0218",
+   "n": 11,
+   "t": 45.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0219",
+   "n": 11,
+   "t": 45.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0220",
+   "n": 11,
+   "t": 45.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0221",
+   "n": 11,
+   "t": 45.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0222",
+   "n": 11,
+   "t": 45.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0223",
+   "n": 11,
+   "t": 45.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0224",
+   "n": 11,
+   "t": 45.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0225",
+   "n": 11,
+   "t": 45.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0226",
+   "n": 11,
+   "t": 45.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0227",
+   "n": 11,
+   "t": 45.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0228",
+   "n": 11,
+   "t": 45.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0229",
+   "n": 11,
+   "t": 45.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0230",
+   "n": 11,
+   "t": 45.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0231",
+   "n": 11,
+   "t": 45.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0232",
+   "n": 11,
+   "t": 45.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0233",
+   "n": 11,
+   "t": 45.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0234",
+   "n": 11,
+   "t": 45.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0235",
+   "n": 11,
+   "t": 45.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0236",
+   "n": 11,
+   "t": 45.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0237",
+   "n": 11,
+   "t": 45.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0238",
+   "n": 11,
+   "t": 45.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0239",
+   "n": 11,
+   "t": 45.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0240",
+   "n": 11,
+   "t": 46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0241",
+   "n": 11,
+   "t": 46.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0242",
+   "n": 11,
+   "t": 46.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0243",
+   "n": 11,
+   "t": 46.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0244",
+   "n": 11,
+   "t": 46.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0245",
+   "n": 11,
+   "t": 46.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0246",
+   "n": 11,
+   "t": 46.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0247",
+   "n": 11,
+   "t": 46.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0248",
+   "n": 11,
+   "t": 46.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0249",
+   "n": 11,
+   "t": 46.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0250",
+   "n": 11,
+   "t": 46.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0251",
+   "n": 11,
+   "t": 46.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0252",
+   "n": 11,
+   "t": 46.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0253",
+   "n": 11,
+   "t": 46.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0254",
+   "n": 11,
+   "t": 46.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0255",
+   "n": 11,
+   "t": 46.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0256",
+   "n": 11,
+   "t": 46.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0257",
+   "n": 11,
+   "t": 46.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0258",
+   "n": 11,
+   "t": 46.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0259",
+   "n": 11,
+   "t": 46.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0260",
+   "n": 11,
+   "t": 46.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0261",
+   "n": 11,
+   "t": 46.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0262",
+   "n": 11,
+   "t": 46.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0263",
+   "n": 11,
+   "t": 46.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0264",
+   "n": 11,
+   "t": 47,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0265",
+   "n": 11,
+   "t": 47.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0266",
+   "n": 11,
+   "t": 47.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0267",
+   "n": 11,
+   "t": 47.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0268",
+   "n": 11,
+   "t": 47.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0269",
+   "n": 11,
+   "t": 47.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0270",
+   "n": 11,
+   "t": 47.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0271",
+   "n": 11,
+   "t": 47.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0272",
+   "n": 11,
+   "t": 47.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0273",
+   "n": 11,
+   "t": 47.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0274",
+   "n": 11,
+   "t": 47.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0275",
+   "n": 11,
+   "t": 47.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0276",
+   "n": 11,
+   "t": 47.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0277",
+   "n": 11,
+   "t": 47.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0278",
+   "n": 11,
+   "t": 47.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0279",
+   "n": 11,
+   "t": 47.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0280",
+   "n": 11,
+   "t": 47.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0281",
+   "n": 11,
+   "t": 47.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0282",
+   "n": 12,
+   "t": 47.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0283",
+   "n": 12,
+   "t": 47.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0284",
+   "n": 12,
+   "t": 47.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0285",
+   "n": 12,
+   "t": 47.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0286",
+   "n": 12,
+   "t": 47.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0287",
+   "n": 12,
+   "t": 47.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0288",
+   "n": 12,
+   "t": 48,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0289",
+   "n": 12,
+   "t": 48.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0290",
+   "n": 12,
+   "t": 48.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0291",
+   "n": 12,
+   "t": 48.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0292",
+   "n": 12,
+   "t": 48.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0293",
+   "n": 12,
+   "t": 48.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0294",
+   "n": 12,
+   "t": 48.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0295",
+   "n": 12,
+   "t": 48.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0296",
+   "n": 12,
+   "t": 48.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0297",
+   "n": 12,
+   "t": 48.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0298",
+   "n": 12,
+   "t": 48.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0299",
+   "n": 12,
+   "t": 48.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0300",
+   "n": 12,
+   "t": 48.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0301",
+   "n": 12,
+   "t": 48.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0302",
+   "n": 12,
+   "t": 48.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0303",
+   "n": 12,
+   "t": 48.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0304",
+   "n": 12,
+   "t": 48.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0305",
+   "n": 12,
+   "t": 48.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0306",
+   "n": 12,
+   "t": 48.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0307",
+   "n": 12,
+   "t": 48.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0308",
+   "n": 12,
+   "t": 48.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0309",
+   "n": 12,
+   "t": 48.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0310",
+   "n": 12,
+   "t": 48.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0311",
+   "n": 12,
+   "t": 48.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0312",
+   "n": 12,
+   "t": 49,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0313",
+   "n": 12,
+   "t": 49.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0314",
+   "n": 12,
+   "t": 49.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0315",
+   "n": 12,
+   "t": 49.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0316",
+   "n": 12,
+   "t": 49.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0317",
+   "n": 12,
+   "t": 49.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0318",
+   "n": 12,
+   "t": 49.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0319",
+   "n": 12,
+   "t": 49.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0320",
+   "n": 12,
+   "t": 49.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0321",
+   "n": 12,
+   "t": 49.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0322",
+   "n": 12,
+   "t": 49.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0323",
+   "n": 12,
+   "t": 49.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0324",
+   "n": 12,
+   "t": 49.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0325",
+   "n": 12,
+   "t": 49.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0326",
+   "n": 12,
+   "t": 49.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0327",
+   "n": 12,
+   "t": 49.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0328",
+   "n": 12,
+   "t": 49.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0329",
+   "n": 12,
+   "t": 49.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0330",
+   "n": 12,
+   "t": 49.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0331",
+   "n": 12,
+   "t": 49.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0332",
+   "n": 12,
+   "t": 49.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0333",
+   "n": 12,
+   "t": 49.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0334",
+   "n": 12,
+   "t": 49.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0335",
+   "n": 12,
+   "t": 49.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0336",
+   "n": 12,
+   "t": 50,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0337",
+   "n": 12,
+   "t": 50.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0338",
+   "n": 12,
+   "t": 50.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0339",
+   "n": 12,
+   "t": 50.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0340",
+   "n": 12,
+   "t": 50.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0341",
+   "n": 12,
+   "t": 50.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0342",
+   "n": 12,
+   "t": 50.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0343",
+   "n": 12,
+   "t": 50.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0344",
+   "n": 12,
+   "t": 50.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0345",
+   "n": 12,
+   "t": 50.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0346",
+   "n": 12,
+   "t": 50.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0347",
+   "n": 12,
+   "t": 50.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0348",
+   "n": 12,
+   "t": 50.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0349",
+   "n": 12,
+   "t": 50.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0350",
+   "n": 12,
+   "t": 50.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0351",
+   "n": 12,
+   "t": 50.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0352",
+   "n": 12,
+   "t": 50.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0353",
+   "n": 12,
+   "t": 50.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0354",
+   "n": 12,
+   "t": 50.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0355",
+   "n": 12,
+   "t": 50.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0356",
+   "n": 12,
+   "t": 50.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0357",
+   "n": 12,
+   "t": 50.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0358",
+   "n": 12,
+   "t": 50.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0359",
+   "n": 12,
+   "t": 50.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0360",
+   "n": 12,
+   "t": 51,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0361",
+   "n": 12,
+   "t": 51.04,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0362",
+   "n": 12,
+   "t": 51.08,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0363",
+   "n": 12,
+   "t": 51.13,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0364",
+   "n": 12,
+   "t": 51.17,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0365",
+   "n": 12,
+   "t": 51.21,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0366",
+   "n": 12,
+   "t": 51.25,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0367",
+   "n": 12,
+   "t": 51.29,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0368",
+   "n": 12,
+   "t": 51.33,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0369",
+   "n": 12,
+   "t": 51.38,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0370",
+   "n": 12,
+   "t": 51.42,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0371",
+   "n": 12,
+   "t": 51.46,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0372",
+   "n": 12,
+   "t": 51.5,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0373",
+   "n": 12,
+   "t": 51.54,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0374",
+   "n": 12,
+   "t": 51.58,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0375",
+   "n": 12,
+   "t": 51.63,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0376",
+   "n": 12,
+   "t": 51.67,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0377",
+   "n": 12,
+   "t": 51.71,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0378",
+   "n": 13,
+   "t": 51.75,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0379",
+   "n": 13,
+   "t": 51.79,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0380",
+   "n": 13,
+   "t": 51.83,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0381",
+   "n": 13,
+   "t": 51.88,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0382",
+   "n": 13,
+   "t": 51.92,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0383",
+   "n": 13,
+   "t": 51.96,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0384",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0385",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0386",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0387",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0388",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  },
+  {
+   "name": "s1-0389",
+   "n": 13,
+   "t": 0,
+   "cue": "Heels down",
+   "lit": 0,
+   "say": "At 13, say “done”"
+  }
+ ],
+ "errors": []
+}
