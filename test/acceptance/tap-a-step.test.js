@@ -104,3 +104,11 @@ test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the 
   const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
   drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
 });
+test('Q: "Where did his head go?" Seen from near, he is still whole under the lift\'s name; and where no wire says it (a phone), a cross in no color of its own marks the mistake', async () => {
+  const { underWords } = await import('../../src/lifter3d/live.js'), { drawCross } = await import('../../src/lifter3d/tour-marks.js');
+  const feet = [[0, 0, 0], [0.2, 0.5, 0]], crown = [0, 1.8, 0];
+  assert.ok(underWords(feet, crown, [0, 0, 0.05, 0.3]).some((p) => p[1] >= 1.8), 'words over him: his head is in the picture'); assert.equal(underWords(feet, crown, [0, 0, 0.05, 0.05]), feet, 'nothing over him: as near as before');
+  const inks = [], pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => {}), set: (o, k, v) => { if (k === 'strokeStyle') inks.push(v); o[k] = v; return true; } });
+  drawCross(pen, [50, 50], 10, 1); assert.equal(inks.length, 2);
+  for (const ink of inks) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)); assert.ok(r <= g && g <= b, `${ink} is not red`); }
+});

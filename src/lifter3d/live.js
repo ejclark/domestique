@@ -59,6 +59,11 @@ export function lensOf(w, room) {
   const middle = (l + 1 - r) / 2, half = Math.max(middle, 1 - middle), free = (1 - (1 - l - r) / (2 * half)) / 2;
   return { full: 2 * half * w, from: (half - middle) * w, room: [free, free, ...room.slice(2)] };
 }
+/**
+ * What has to be in the picture of a stop seen from near: where words stand over his place, his head too, or he would stand behind them.
+ * @param {number[][]} near the points it shows @param {number[]} top his crown @param {number[]} room what is left free, shares [left, right, under, over]
+ */
+export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near);
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
@@ -68,7 +73,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
   /** A stop seen from near leaves part of him out. Where words stand over his place (room: left, right, under, over) that part may never be the upper one: he would stand behind them. */
-  const wholeUnder = (l, stop, room) => { const near = pointsAt(l, stop), top = goodAt(l, stop).joints.crown; return room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near; };
+  const wholeUnder = (l, stop, room) => underWords(pointsAt(l, stop), goodAt(l, stop).joints.crown, room);
   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
