@@ -1,0 +1,240 @@
+{
+ "rows": [
+  {
+   "name": "02-bench-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 51.1%; --part: 54.1%",
+   "lit": "Shoulders back and down",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulders back and down",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Bench press",
+   "bar": "--left: 38.9%; --part: 54.1%",
+   "lit": "Finish over your shoulders",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Finish over your shoulders",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "02-bench-press-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Bench press",
+   "bar": "--left: 22.2%; --part: 54.1%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "03-bench-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 76.7%; --part: 37.3%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "03-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 68.3%; --part: 37.3%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "03-bench-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Bench press",
+   "bar": "--left: 58.3%; --part: 37.3%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "03-bench-press-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Bench press",
+   "bar": "--left: 33.3%; --part: 37.3%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “coach, I got 8”"
+  },
+  {
+   "name": "08-incline-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Incline press",
+   "bar": "--left: 51.1%; --part: 54.1%",
+   "lit": "Shoulders back and down",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulders back and down",
+   "kept": "Last setRow10 reps · 15 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "08-incline-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Incline press",
+   "bar": "--left: 45.6%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setRow10 reps · 15 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "08-incline-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Incline press",
+   "bar": "--left: 38.9%; --part: 54.1%",
+   "lit": "Finish over your shoulders",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Finish over your shoulders",
+   "kept": "Last setRow10 reps · 15 lbFix: “coach, I got 8”"
+  },
+  {
+   "name": "08-incline-press-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Incline press",
+   "bar": "--left: 22.2%; --part: 54.1%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setRow10 reps · 15 lbFix: “coach, I got 8”"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
