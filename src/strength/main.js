@@ -1511,8 +1511,9 @@ function wireLive() {
       draw();
     });
   }
-  $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-climb').scrollIntoView?.({ behavior: 'smooth' }); });
+  $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-more').scrollIntoView?.({ behavior: 'smooth' }); });
   $('again').addEventListener('click', () => { sumOff(); $('pick').hidden = false; leave(); });
+  $('sum-next').addEventListener('click', () => { sumOff(); go('#plan', { replace: true }); look(); $('plan-how').scrollIntoView?.(); }); // the next day's lifts, in the same pictures
   $('sum-progress').addEventListener('click', () => { sumOff(); progress.open(); }); // Close there comes back here
 }
 
@@ -1526,7 +1527,7 @@ function sumOff() {
   drawPick();
 }
 
-/** The lifter once it is over: where the lift's last rep ends, or where the weights of a press come to. */
+/** The lifter once a set is over: where the lift's last rep ends, or where the weights of a press come to. */
 function stillAt(ex) {
   const down = putsDown(ex) ? putDown(ex, END_SEC) : null;
   return down ? { t: 0, svg: down.svg, solid: { k: downPress(END_SEC), back: false } } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
@@ -1585,9 +1586,9 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due });
   drawSummary(vm, kit);
   $('rir-row').replaceChildren();
-  const stay = framed() ? openEnd({ steps: d.steps ?? [], log: d.log, title: vm.title, line: d.line ?? '', at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }) : null;
-  if (stay) showDemo(`${stay.ex}|end`, () => stillAt(stay.ex), { lb: stay.weight, fixed: Boolean(fixedLine(stay, kit)) }); // he is still there, weights down, where the last set left him
-  else { showDemo(null); $('stage').hidden = true; }
+  showDemo(null);
+  $('stage').hidden = true;
+  openEnd({ steps: d.steps ?? [], log: d.log, title: vm.title, line: d.line ?? '', at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
   $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('pick').hidden = true;
   $('summary').hidden = false;

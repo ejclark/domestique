@@ -478,6 +478,27 @@ export const WALKS = [
     await h.tap('sure-go'); await h.run(2);
     await snap('finish-early', 'You stopped after a few sets.');
   } },
+  { name: 'recap', now: FIRST, saved: { [KEY]: { days: 3, planAt: FIRST - 9 * 3600000, startAt: FIRST - 9 * 3600000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [] } }, async go(h, snap, p) { // what was lifted, in pictures (finish/recap.js): two lifts of eight, then all of them
+    const begin = async () => { await h.tap('start'); await h.run(2); await h.press('#ask-box .st-ask-ways button:nth-of-type(1)'); };
+    const count = async (n) => { for (let k = 0; k < 9 && await h.is(`!document.getElementById('sum-open').hidden`); k += 1) { await h.run(1); await h.press(`#sum-open .st-open-row button:nth-of-type(${n - (k % 3)})`); } };
+    await begin();
+    for (let n = 0; n < 6; n += 1) await h.oneSet();
+    for (let n = 0; n < 12 && !(await h.up('summary')); n += 1) { await h.run(2); await h.tap('drop'); await h.tap('drop'); if (await h.up('ask')) await h.press('#rir-row button:nth-of-type(3)'); }
+    await h.run(2);
+    await snap('recap-open', 'You did a few sets, skipped the other lifts, and the workout is over.');
+    await count(6);
+    await h.run(1);
+    await snap('recap-skipped', 'You did a few sets, skipped the other lifts, and the workout is over.');
+    await h.press('.st-hard-row button:nth-of-type(6)'); await h.run(1);
+    await snap('recap-answered', 'You did a few sets, skipped the rest, and said how hard it was.');
+    await h.tap('sum-next'); await h.run(1);
+    await snap('recap-next', 'The workout is over and you tapped what comes next.');
+    await h.tap('day-more'); await h.run(1);
+    await begin();
+    for (let n = 0; n < 40 && !(await h.up('summary')); n += 1) { await h.oneSet(); if (await h.up('ask') && !(await h.up('skip'))) await h.press('#rir-row button:nth-of-type(3)'); }
+    await h.run(2); await count(6); await h.run(1);
+    await snap('recap-full', 'You did every lift of the day.');
+  } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back

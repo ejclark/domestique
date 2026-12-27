@@ -23,9 +23,9 @@ test('Q: "What am I lifting, and how many?" The set says it under the name, in t
   assert.deepEqual(underName(step('row', { weight: 15, reps: 10 })), ['15 lb dumbbell', '10 reps each side']);
 });
 
-test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest, the set, the last question and the end give him the same one', () => {
+test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest, the set and the last question give him the same one; the end has his side for what was lifted', () => {
   const boxes = [...css.matchAll(/> \.st-stage[^{]*\{ grid-area: ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(boxes, ['var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / 7 / 6']);
+  assert.deepEqual(boxes, ['var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / -1 / 6']);
   assert.match(readFileSync(new URL('../../lift-rest.css', import.meta.url), 'utf8'), /> \.st-stage:not\(\[hidden\]\) \{ grid-area: var\(--fr-him-from, 5\) \/ 5/, 'and the rest reads the same');
   assert.equal(standsTall(step('curl', { set: 2 })), standsTall(step('curl', { set: 1 })));
   assert.equal(standsTall(null), false);

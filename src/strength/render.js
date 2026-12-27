@@ -102,16 +102,18 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   const ex = EXERCISES[it.ex];
   const each = ex.side ? ' each side' : '';
   const line = `${it.sets} × ${it.low}-${it.high}${each} (aim ${it.reps}) · ${loadText(it, kit)}`;
-  const notes = [];
-  if (it.tempo) notes.push('lower over 3 s');
-  if (it.swappedFrom === 'leg-curl') notes.push('leg curl instead if your leg attachment has it: tick it in Equipment');
-  else if (it.swappedFrom) notes.push(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
-  if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
-  else if (it.told) notes.push('from what you usually lift');
-  else if (it.wasLight) notes.push("light on your easy day: go up if it's easy");
-  else if (markGuess && isGuess(it)) notes.push(it.like ? `a guess, from your ${EXERCISES[it.like].name.toLowerCase()}` : 'a guess');
-  if (it.last === 'up') notes.push('up from last time');
-  return { id: ex.id, name: ex.name, line, note: notes.join('; '), up: it.last === 'up' && notes.length === 1, sets: `${it.sets} × ${it.reps}`, each: ex.side ? 'each side' : '', load: { load: ex.load, weight: it.weight }, pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: withReps(startText({ load: ex.load, weight: it.weight }, kit), `${it.sets} × ${it.low}-${it.high}${each}`) };
+  const notes = []; // each with the word or two its tile has room for: a line more in one tile and every row beside it stands uneven (Eric, Dec 27)
+  const say = (note, brief = '') => notes.push({ note, brief });
+  if (it.tempo) say('lower over 3 s', 'lower over 3 s');
+  if (it.swappedFrom === 'leg-curl') say('leg curl instead if your leg attachment has it: tick it in Equipment');
+  else if (it.swappedFrom) say(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
+  if (it.last === 'harder') say('new: the harder version, weight is a guess', 'new: harder');
+  else if (it.told) say('from what you usually lift');
+  else if (it.wasLight) say("light on your easy day: go up if it's easy", 'light last time');
+  else if (markGuess && isGuess(it)) say(it.like ? `a guess, from your ${EXERCISES[it.like].name.toLowerCase()}` : 'a guess', 'a guess');
+  if (it.last === 'up') say('up from last time', 'up from last time');
+  const brief = notes.find((n) => n.brief)?.brief ?? '';
+  return { id: ex.id, name: ex.name, line, note: notes.map((n) => n.note).join('; '), brief, up: brief === 'up from last time', sets: `${it.sets} × ${it.reps}`, each: ex.side ? 'each side' : '', load: { load: ex.load, weight: it.weight }, pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: withReps(startText({ load: ex.load, weight: it.weight }, kit), `${it.sets} × ${it.low}-${it.high}${each}`) };
 }
 
 /** The rests of a day that are rests, not the walk between the two lifts of a pair, in seconds. */
@@ -397,13 +399,14 @@ function leftLine(sum, dayId) {
 export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null } = {}) {
   return {
     screen: 'summary',
-    title: !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : `${sum.name} done`,
+    title: !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
     still: staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
     any: sum.setsDone > 0,
     facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
     time: spentLine(sum),
     worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || sameLine(sum.lifts),
+    menu: !sum.setsDone ? [] : sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), each: EXERCISES[l.ex]?.side ? 'each side' : '', load: l.last, said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) })),
     lifts: sum.lifts.filter((l) => l.done).map((l) => ({ name: short(l.name), sets: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}`, reps: repsText(l.reps, l.unsure), each: EXERCISES[l.ex]?.side ? 'each side' : '', last: l.last, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.mark.to === 'same' && l.done < l.planned ? 'Same weight next time' : l.nextText, mark: l.mark })),
     left: leftLine(sum, dayId),
     next: sum.setsDone ? next : '',

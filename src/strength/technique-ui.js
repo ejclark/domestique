@@ -21,8 +21,8 @@ import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, cardSvg, caption, cropBox, esc, repBox, repPhase, safety, title, tempoLine } from './card.js';
 import { FigureClock } from './figure-clock.js';
 import { paint } from './in3d.js';
-import { loadSvg } from './load-ui.js';
-import { stillPic, flat } from './stills.js';
+import { liftTile } from './lift-tile.js';
+import { flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
@@ -41,31 +41,14 @@ const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 const DRY_MS = 700;
 
-/**
- * A lift of today's list (render.js liftLine) as a tile: the lifter at the far end of the rep, with none of the words the
- * teaching cards carry, the name, sets x reps, and the weight as the thing it is (load-ui.js). Tap opens the sheet.
- */
+/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): sets x reps and the weight, and a word or two at most. Tap opens the sheet, which has the whole note. */
 export function liftCard(l, kit) {
   const move = moveFor(l.id);
-  const pic = move
-    ? el('span', { className: 'st-tile-pic', innerHTML: stillPic(move) })
-    : el('span', { className: 'st-tile-pic st-ph', textContent: 'Picture coming' });
-  const bare = l.load.load === 'body';
-  const dose = el('span', { className: 'st-tile-dose' }, el('b', { textContent: l.sets }), l.each ? el('span', { textContent: l.each }) : null);
-  const load = el('span', { className: 'st-tile-load', ...(bare ? { textContent: 'no weight' } : { innerHTML: loadSvg(l.load, kit, null, { each: true }) }) });
-  dose.setAttribute('aria-hidden', 'true');
-  load.setAttribute('aria-hidden', 'true');
-  const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
-  const card = el(move ? 'button' : 'div', { className: 'st-lift-card' }, pic,
-    el('span', { className: 'st-tile-words' },
-      el('span', { className: 'st-tile-name' }, l.tag ? el('span', { className: 'st-ptag', textContent: l.tag }) : null, el('b', { textContent: name }), where ? el('span', { className: 'st-off', textContent: ` (${where})` }) : null),
-      el('span', { className: 'st-off', textContent: `: ${l.line}${l.note ? `. ${l.note}` : ''}` }),
-      dose, load,
-      l.note ? el('span', { className: `st-note${l.up ? ' st-went-up' : ''}`, textContent: l.note.replace(/, from your .*/, '') }) : null)); // whose number it was guessed from: a line too many here
+  const card = liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, move ? 'button' : 'div');
   if (!move) return card;
   card.type = 'button';
   card.dataset.lift = l.id;
-  card.addEventListener('click', () => openSheet(l.id, { start: l.start }));
+  card.addEventListener('click', () => openSheet(l.id, { start: l.start, note: l.note }));
   return card;
 }
 
@@ -151,14 +134,15 @@ export function tapWay(node, move, card, dir, start = null) {
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
-/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). In a workout the rest's own list shows it (part-film.js). */
-export function openSheet(id, { start = null, fixed = '' } = {}) {
+/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; note: what the day's list has to say about it, which its tile only hints at). In a workout the rest's own list shows it (part-film.js). */
+export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   const drawn = moveFor(id);
   const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
   stopCard();
   $('tech-title').textContent = move.name;
   $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
+  $('tech-note').textContent = note && `${note.charAt(0).toUpperCase()}${note.slice(1)}.`;
   $('tech-done').textContent = 'Back to the program';
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
