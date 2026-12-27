@@ -9,10 +9,11 @@ const SAME = 1.5;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
 /** Page code: the places on screen now, px. */
-const PLACES = `(() => { const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
+/** Where things stand, once what is on its way has arrived: the number grows for a moment at each rep. */
+const PLACES = `(() => { for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish(); const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
   const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
   return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, tall: (end ? document.getElementById('summary') : live).dataset.tall, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), lift: document.getElementById('exercise').textContent,
-    number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: (() => { const n = b('#exercise'); return n && { ...n, y: (n.y + n.b) / 2 }; })(), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
+    number: b(end ? '#sum-title' : live.dataset.screen === 'rest' ? '#clock' : '#target .st-n'), bar: b(live.dataset.screen === 'rest' ? '.st-rest-line' : '#set-line'), name: (() => { const n = b(live.dataset.screen === 'rest' ? '.st-next-name' : '#exercise'); return n && { ...n, y: (n.y + n.b) / 2 }; })(), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
 
 export const liftFrameScenario = {
   name: 'one frame for a whole workout: nothing changes places from set to set to the end',
@@ -20,7 +21,7 @@ export const liftFrameScenario = {
   async run(p, base) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
-    let sets = 0;
+    let sets = 0, rests = 0;
     for (const [width, height] of [[1512, 860], [1920, 1080]]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       await p.go(`${base}strength.html?day=easy`);
@@ -39,6 +40,12 @@ export const liftFrameScenario = {
           must(v.name.r <= v.wide, `${v.lift} runs off the screen`);
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { // a set of as many as they can has no last rep
             await say('done'); await run(2500); } else await run(3000);
+        } else if (v.screen === 'rest') { // the clock, its bar, the next lift and he stand where the set has its own
+          rests += 1;
+          if (first) for (const k of ['number', 'bar', 'name', 'mic']) must(v[k] && Math.abs(v[k].x - first[k].x) <= SAME * 3 && Math.abs(v[k].y - first[k].y) <= SAME * 8, `${width}: the ${k} moved in the rest before ${v.lift || 'the next lift'}: ${JSON.stringify(v[k])}, in the set ${JSON.stringify(first[k])}`);
+          box[v.tall] ??= v.him;
+          for (const k of ['x', 'y', 'r', 'b']) must(v.him && Math.abs(v.him[k] - box[v.tall][k]) <= SAME, `${width}: his box moved in a rest: ${JSON.stringify(v.him)}, in the set ${JSON.stringify(box[v.tall])}`);
+          if (i % 2) { await say('ready'); await run(2500); } else await run(5000);
         } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
       }
       must(end, `${width}: the workout never ended`);
@@ -47,6 +54,6 @@ export const liftFrameScenario = {
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
     }
-    return { sets };
+    return { sets, rests };
   },
 };

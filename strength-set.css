@@ -50,6 +50,15 @@
 #live[data-screen="set"][data-side="2"] .st-demo-fig { scale: -1 1; }
 #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; } /* over: the figure steps back */
 
+/* The floor in 3D is a room that fades out, so the line the flat figure stands on is drawn here: lifter over it, words under it, and nothing between them. It draws in as he breathes out
+   and widens as he breathes in (in3d.js --breath); a picture that stands still has it whole */
+.st-stage:has(> .st-demo-fig > .st-3d)::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--floor, 100%); height: 2px; background: linear-gradient(to right, transparent, var(--muted) 16%, var(--muted) 84%, transparent); translate: -50% 0; scale: calc(0.72 + 0.28 * var(--breath, 1)) 1; transition: width 0.35s; pointer-events: none; }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-stage:has(> .st-demo-fig > .st-3d)::after { bottom: 14px; } /* clear of the big seconds and the word under it, and still under his feet: he keeps a twentieth of the height free */
+  #live[data-screen="set"]:not([data-buttons="true"], [data-options="true"]) > .st-stage { --floor: 126%; } /* nothing stands beside it in a set */
+}
+@media (prefers-reduced-motion: reduce) { .st-stage::after { scale: none !important; } }
+
 /* The buttons of a set: two, and the one that ends it is lit once the reps are done. The rest is folded behind Options */
 #live[data-screen="set"] > #rest-ctl > :not(#options), #live[data-screen="set"]:not([data-options="true"]) > .st-count-ctl { display: none; }
 .st-lift #live[data-screen="set"] #options { border-color: transparent; background: none; color: var(--muted); }

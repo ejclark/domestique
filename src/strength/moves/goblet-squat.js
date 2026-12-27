@@ -50,7 +50,7 @@ export default {
       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
-        { pose: start, say: 'Squat down, both hands under its top plate, stand tall', behind: () => ghostPose(floorPick), extra: () => cupInset(4, 34) }, // the grip from in front: the how-to sheet shows a step's inset, never the start's
+        { pose: start, say: 'Squat down, both hands under its top plate, stand tall. Big breath, brace', behind: () => ghostPose(floorPick), extra: () => cupInset(4, 34) }, // the grip from in front: the how-to sheet shows a step's inset, never the start's
       ],
     },
     start: {

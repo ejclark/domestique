@@ -163,14 +163,33 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
     shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
     live.draw(want, { ...shot, by, mirrored });
+    breathe(host, live.at()?.breath, by);
     return true;
   } catch (e) {
     stop(e);
     return false;
   }
 }
+/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
+const FOLLOW = 0.35;
+let air = 1, told = '';
+/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
+function breathe(host, to, by) {
+  if (to == null) return;
+  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
+  const now = air.toFixed(2);
+  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
+}
 /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
 export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.js), if he can be drawn right now and the lift has them. @param {string} ex @param {object} [o] roundsOf */
+export const roundsNow = (ex, o) => (has(ex) ? live.rounds(ex, o) : null);
+/** Where the light of the slow rounds goes (../lifter3d/live.js light()), with every point where it is on the window, px; null while there is none, or no 3D. */
+export function lightNow() {
+  const l = canvas?.isConnected ? live?.light() : null; if (!l) return null;
+  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
+  return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
+}
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

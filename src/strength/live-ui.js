@@ -16,7 +16,7 @@ import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, cloc
 import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
-import { lettersIn, underName } from './frame.js';
+import { underName } from './frame.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest, or before its first rep), 'todo'.
@@ -237,12 +237,14 @@ function named(name) {
 const NAME_LETTERS = 15;
 /** Long for one line there: a size smaller (strength-set.css). */
 const isLong = (name) => String(name.length > NAME_LETTERS);
+/** How many letters it has, without its note: on a laptop's rest it gets as large as they allow (lift-rest.css). */
+const letters = (host, name) => host.setAttribute?.('style', `--n: ${name.replace(/ \(.*/, '').length}`);
 
 /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
 export function drawName(host, name) {
   show(host, name, () => named(name));
   host.dataset.long = isLong(name);
-  host.setAttribute('style', `--letters: ${lettersIn(name)}`); // one line of the frame, whatever the lift is called (lift-frame.css)
+  letters(host, name);
 }
 
 /** A lift's short name (buddy-words.js shortName), on one line. */
@@ -250,7 +252,7 @@ function nameKid(tag, className, step) {
   const name = shortName(step);
   const kid = el(tag, className, ...named(name));
   kid.dataset.long = isLong(name);
-  kid.setAttribute('style', `--letters: ${lettersIn(name)}`);
+  letters(kid, name);
   return kid;
 }
 
@@ -287,14 +289,16 @@ export function drawTank(host, step) {
   })]);
 }
 
-/** The rest left, as a line that gets shorter. */
-export const drawRest = (host, v) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%`);
+/** The rest left, as a line that gets shorter. part: seconds at its end that are for the technique (rounds-film.js): a tint of their own, lit once they have begun (lift-rest.css). */
+export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
 
-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing, the only one seen (strength.css); -1 none. @param {string[]} says @param {number} [on] */
-export function drawSteps(host, says, on = -1) {
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
+export function drawSteps(host, says, on = -1, list = false, done = 0) {
   host.hidden = !says.length;
+  host.dataset.list = String(list);
+  host.dataset.wait = 'false';
   show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
-  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); });
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
 }
 
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
@@ -335,13 +339,13 @@ function handled(pic, step, kit, from) {
   return pic;
 }
 
-/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. How to hold it is the foot line's (restFoot). */
-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '' }) {
+/** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = gearStep(from, step, kit);
   const { reps, load, tempo } = targetParts(step);
-  show(words, `${over}|${last}|${say}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
     const none = step.load === 'body';
     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
@@ -349,7 +353,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
-      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
+      ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });
 }
@@ -377,12 +381,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
 /**
  * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
  * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
- *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
+ *   answer?: string, answerMs?: number, step?: string, gate?: boolean, question?: string, setup?: string[], down?: string, list?: boolean}} o down: how the weights over them come down, before anything else; ms: since the rest began; voice: the microphone
  *   hears them; soon: the last seconds: nothing new is said, only the next set counts; gate: the set waits for their word, so there is no last second; asked: a question the coach put out loud askedMs ago and nobody has answered; reps: what the last set is kept as; answer: the last thing it answered, answerMs ago; step:
- *   the guideline the figure has come to; more: the lift's step that says how far to go, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout
- * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean}} hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
+ *   the guideline the figure has come to; more: the lift's step that says how far to go, once its lesson has played and it waits for them; question: reps left, for a weight that was a guess; back: they just came back to a workout; list: the lift's three short steps stand here, all at once, whenever nothing more pressing does
+ * @returns {{say: string, hint: string, asks?: boolean, cue?: boolean, list?: boolean, aside?: string}} aside: where the list doesn't fit (a phone on its side), the line that stands there in its place; hint: what to say back; asks: it is a question, and has the screen's words to itself; cue: it is the ring's
  */
-export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', more = [], gate = false, question = '', setup = [], down = '' }) {
+export function restFoot({ ms, voice = false, soon = false, first = false, named = false, wait = '', back = '', asked = '', askedMs = 0, reps = 10, fixing = false, answer = '', answerMs = 0, step = '', more = [], gate = false, question = '', setup = [], down = '', list = false }) {
   const c = named ? 'coach, ' : '';
   if (down) return { say: down.replace(/\.$/, ''), hint: '' };
   if (wait) return { say: wait, hint: '' };
@@ -392,11 +396,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
   if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
   if (back) return { say: back, hint: '' };
-  if (step) return { say: step, hint: '', cue: true };
+  if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
   if (soon && !gate) return { say: '', hint: '' };
   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, `“${named ? 'Coach, two' : 'Two'} left”, or say nothing`);
-  const turns = [...setup, ...more];
-  if (turns.length) return { say: turns[Math.floor(ms / TURN_MS) % turns.length], hint: '' };
+  const turns = [...setup, ...(list ? [] : more)], now = turns[Math.floor(ms / TURN_MS) % turns.length] ?? '';
+  if (list) return { say: '', hint: '', list: true, aside: now };
+  if (now) return { say: now, hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
   return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
@@ -426,7 +431,7 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
   host.disabled = !open;
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
   const mine = (w) => `“${first ? `${first}, ` : ''}${w}”`;
-  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say ${mine('yes')} or ${mine(`I got ${fewer(row.reps)}`)}` : `Fix: ${mine(`I got ${fewer(row.reps)}`)}`)] : [])]);
+  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say ${mine('yes')} or ${mine(`I got ${fewer(row.reps)}`)}` : `Fix: ${mine(`I got ${fewer(row.reps)}`)}`)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
@@ -441,8 +446,11 @@ export function drawWorks(host, ex) {
   });
 }
 
-/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color */
-export function drawFoot(host, { say, hint, cue = false, tone = '' }) {
+/** @param {HTMLElement} host @param {{say: string, hint: string, cue?: boolean}} line cue: a guideline, in its ring's color; aside: a line only a phone on its side shows, where the list of steps has no room (strength-wide.css) */
+export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }) {
+  host.dataset.aside = String(Boolean(aside));
+  host.setAttribute('aria-hidden', String(Boolean(aside)));
+  if (aside) say = aside;
   host.hidden = !say && !hint;
   host.dataset.cue = String(cue);
   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)

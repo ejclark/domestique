@@ -24,7 +24,7 @@ test('Q: "What am I lifting, and how many?" The set says it under the name, in t
 
 test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest, the set, the last question and the end give him the same one', () => {
   const boxes = [...css.matchAll(/> \.st-stage[^{]*\{ grid-area: ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(boxes, ['var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / 7 / 6']);
+  assert.deepEqual(boxes, ['var(--fr-him-from) / 5 / -1 / 6', '2 / 5 / -1 / -1', 'var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / 7 / 6'], 'the second is the rest: its own sheet has him under the name, and beside a short one he stands as in the set');
   assert.equal(standsTall(step('curl', { set: 2 })), standsTall(step('curl', { set: 1 })));
   assert.equal(standsTall(null), false);
 });
