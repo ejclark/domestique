@@ -92,7 +92,7 @@ async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
       await r.run(800);
       for (let k = 0; k < 6 && !seen('set-was') && !seen('ask'); k += 1) await r.run(800); // a lesson or a new lift may stand there first
       if (seen('set-was')) tap('set-was'); // silence means as planned; this lifter says
-      if (seen('ask')) { if (seen('undo')) look('undo'); $('rir-row').children[left].click(); }
+      if (seen('ask')) { if (seen('leave')) look('leave'); $('rir-row').children[left].click(); }
       await r.run(700);
       if (plan[n]?.sleep) { r.sleep(plan[n].sleep); await r.run(1500); }
     } else {

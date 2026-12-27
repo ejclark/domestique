@@ -9,13 +9,13 @@ const VIEWS = {
   side: ['side', 'side view', 'Side view, please.', 'show me the side', 'from the side', 'can I see it from the side', 'pure side view', 'let me see that from the side', 'show me the side angle'],
   front: ['front', 'front view', 'show me from the front', 'can you turn him to the front'], behind: ['from behind', 'back view', 'show me from behind'], above: ['from above', 'top view'],
   other: ['other side view', 'from the opposite side'], closer: ['closer', 'zoom in', 'zoom in on that', 'get closer', 'come closer', 'move in closer', 'closer please'], away: ['zoom out', 'pull back', 'show me all of him'],
-  left: ['turn left', 'turn it to the left', 'rotate left'], right: ['turn right', 'rotate', 'turn him around', 'spin him around'], home: ['normal view', 'back to normal', 'reset the view', 'go back to the normal view'], back: ['back'],
+  left: ['turn left', 'turn it to the left', 'rotate left'], right: ['turn right', 'rotate', 'turn him around', 'spin him around'], home: ['normal view', 'back to normal', 'reset the view', 'go back to the normal view'],
 };
 test('every way to ask for a view is that view, in a set and in a rest', () => {
   for (const [view, said] of Object.entries(VIEWS)) for (const t of said) for (const at of ['set', 'rest', 'ready']) { const c = meantFor(t, at); assert.deepEqual([c?.type, c?.view], ['view', view], `"${t}" in a ${at}: ${JSON.stringify(c)}`); }
 });
 test('what meant something else still does', () => {
-  for (const [t, type] of [['closer to failure', 'closer'], ['push me harder', 'closer'], ['go back', 'undo'], ['from the top', 'recount'], ['back to the set', 'undo'], ['go back to step two', 'step2'], ['show me', 'show'], ['go', 'ready'], ['next', 'done'], ['go lighter', 'lighter'], ['show me again', 'show']]) assert.equal(parseHeard(t)?.type, type, t);
+  for (const [t, type] of [['closer to failure', 'closer'], ['push me harder', 'closer'], ['go back', 'back'], ['back', 'back'], ['from the top', 'recount'], ['back to the set', 'undo'], ['go back to step two', 'step2'], ['show me', 'show'], ['go', 'ready'], ['next', 'done'], ['go lighter', 'lighter'], ['show me again', 'show']]) assert.equal(parseHeard(t)?.type, type, t);
   for (const t of ['other side', 'the other side', 'right', 'left', 'my left side hurts', 'turn it up', 'turn the count off', 'my back', 'back hurts', 'the side door is open', 'in the front row', 'that is right', 'ten on the left side', 'he came in from behind to win it', 'the view is great', 'look at that']) assert.equal(viewIn(t.toLowerCase()), null, t);
 });
 test('the chalk is there while he learns or rests, and gone before the set gets hard', () => {
@@ -38,7 +38,7 @@ test('a tap is not a drag; a drag turns him, two fingers bring him nearer, and i
 });
 for (const room of [false, true]) test(`said with hands full${room ? ', on the laptop across the room' : ''}: the camera hears it in a set and in a rest, and the set and the clock do not`, async () => {
   const { gym } = await import('./buddy-gym.js'), asked = []; let turned = false;
-  const g = gym({ key: null, room, teach: (w) => { if (!w.startsWith('view:')) return false; if (w === 'view:back') { const was = turned; turned = false; if (was) asked.push(w); return was; } turned = true; asked.push(w); return true; } });
+  const g = gym({ key: null, room, turned: () => turned, teach: (w) => { if (!w.startsWith('view:')) return false; if (w === 'view:back') { const was = turned; turned = false; if (was) asked.push(w); return was; } turned = true; asked.push(w); return true; } });
   await g.say("I'm ready"); await g.wait(20); const set = g.session.i, before = g.session.log.length;
   await g.say('side view'); await g.wait(2); await g.say('zoom in'); await g.wait(2); await g.say('go back'); await g.wait(2);
   assert.deepEqual(asked.splice(0), ['view:side', 'view:closer', 'view:back']); assert.deepEqual([g.session.phase, g.session.i, g.session.log.length], ['set', set, before]);

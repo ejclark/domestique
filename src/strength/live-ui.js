@@ -315,9 +315,11 @@ export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid =
 }
 
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says */
-export function drawCanSay(host, says) {
+export function drawCanSay(host, says, first = false) {
+  host.dataset.first = String(first); // on their own before the first set, where there is room for them (lift-mic.css)
   host.hidden = !says.length;
-  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.map((s) => el('span', '', s))]);
+  const also = says.filter((s) => typeof s === 'string');
+  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.filter(Array.isArray).map(([word, does]) => el('span', 'st-say-row', el('b', '', word), el('small', '', does))), ...(also.length ? [el('span', 'st-say-also', also.join(' · '))] : [])]);
 }
 
 /** The bench as it should stand for the lift that comes: the picture says how, "flat" or its angle, and only the seat is left to tell. @param {object|null} bench bench-set.js */

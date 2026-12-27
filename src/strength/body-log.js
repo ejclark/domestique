@@ -58,6 +58,9 @@ export const rateHard = (storage, at, n) => edit(storage, (v) => ({ ...v, hard: 
 
 /** What hurts before the workout answered for at `at`; {} is nothing. Old answers go as new ones come. */
 export const saveHurt = (storage, at, where) => edit(storage, (v) => ({ ...v, hurt: [...v.hurt.filter((h) => h.at !== at && at - h.at < HURT_DAYS * 86400000), { at, where }] }));
+/** Something hurt in the workout that began at `at`: what is left of it isn't offered here (visits.js). On this device only, like the rest. */
+export const shutRest = (storage, at) => edit(storage, (v) => ({ ...v, shut: at }));
+
 /** Every answer about what hurts, gone. */
 export const clearHurt = (storage) => edit(storage, ({ hurt, ...v }) => v);
 

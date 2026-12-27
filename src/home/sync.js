@@ -8,7 +8,7 @@ import { K, changedAt } from '../saved.js';
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
-  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted'],
+  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted', 'partOf'],
 };
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];
@@ -307,8 +307,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           if (!got) continue;
           const { mine, wins } = await newer(); // again: it may have been changed or thrown away here while the home's was on its way
           if (!wins) continue;
-          // discarded since the list was read: only that word came, so what this device has stays whole, to put back
-          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
+          // discarded since the list was read: only that word came, so what this device has stays whole, to put back; an older version sends a second go without saying whose it is
+          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...(mine?.partOf && { partOf: mine.partOf }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
           if (row) { // a discard of something this device never had needs nothing
             await rows[kind].put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });

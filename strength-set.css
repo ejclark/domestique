@@ -45,7 +45,7 @@
 /* The one line of words */
 .st-set-say { display: none; }
 #live[data-screen="set"] > .st-set-say:not(:empty) { grid-area: say; display: block; align-self: center; justify-self: center; margin: 0; text-align: center; text-wrap: balance; font: 700 var(--say)/1.2 var(--font-text); color: var(--strong); }
-#live:has(> .st-can-say:not([hidden])) > :is(.st-set-say, .st-count-in) { visibility: hidden; }
+#live:has(> .st-can-say:not([hidden])) > :is(.st-set-say, .st-count-in, .st-set-cue) { visibility: hidden; }
 
 /* The lifter: every lift on the one floor, whatever its height. The other side is the same picture turned round */
 #live:is([data-screen="set"], [data-screen="ready"]) .st-demo-fig { display: grid; grid-template-rows: minmax(0, 1fr); align-items: end; }

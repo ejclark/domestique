@@ -68,7 +68,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
     const rows = work.filter((l) => l.ex === it.ex);
     const rirs = rows.map((r) => r.rir).filter((r) => r != null);
     return {
-      ex: it.ex, name: ex.name, done: rows.length, planned: it.sets,
+      ex: it.ex, name: ex.name, done: rows.length, planned: it.sets, low: it.low,
       sets: rows.length ? setsText(rows, ex) : 'not done',
       rir: rirs.length ? rirs.join(', ') : null,
       ...(rows.length && ex.load !== 'body' && { top: Math.max(...rows.map((r) => r.weight)), past: wentPast(rows, it, kit) }),
