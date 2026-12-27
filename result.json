@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--only",
+  "visits",
+  "--size",
+  "1512x860",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 8
+}
