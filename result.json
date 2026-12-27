@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/incline-press.png",
+  "/tools/lifter3d/swing.html?lift=incline-press&words=0&lb=15",
+  "(async()=>{const c=document.querySelector('#c');plain(lift.when.far*(lift.id==='curl'?0.6:0.95),[.04,.04,.05,.04]);const q=document.createElement('canvas');q.width=1280;q.height=720;q.getContext('2d').drawImage(c,0,0,1280,720);c.width=1280;c.height=720;c.getContext('2d').drawImage(q,0,0);return true})()",
+  "0",
+  "0",
+  "24",
+  "1280",
+  "720"
+ ],
+ "code": 0,
+ "seconds": 6
+}
