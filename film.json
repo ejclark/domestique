@@ -1,0 +1,4591 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0000",
+   "n": 1,
+   "t": 4.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0001",
+   "n": 1,
+   "t": 4.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0002",
+   "n": 1,
+   "t": 4.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0003",
+   "n": 1,
+   "t": 4.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0004",
+   "n": 1,
+   "t": 4.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0005",
+   "n": 1,
+   "t": 4.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0006",
+   "n": 1,
+   "t": 4.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0007",
+   "n": 1,
+   "t": 4.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0008",
+   "n": 1,
+   "t": 4.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0009",
+   "n": 1,
+   "t": 4.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0010",
+   "n": 1,
+   "t": 4.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0011",
+   "n": 1,
+   "t": 4.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0012",
+   "n": 1,
+   "t": 4.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0013",
+   "n": 1,
+   "t": 4.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0014",
+   "n": 1,
+   "t": 4.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0015",
+   "n": 1,
+   "t": 4.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0016",
+   "n": 1,
+   "t": 4.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0017",
+   "n": 1,
+   "t": 4.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0018",
+   "n": 1,
+   "t": 4.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0019",
+   "n": 1,
+   "t": 4.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0020",
+   "n": 1,
+   "t": 4.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0021",
+   "n": 1,
+   "t": 4.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0022",
+   "n": 1,
+   "t": 4.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0023",
+   "n": 1,
+   "t": 5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0024",
+   "n": 1,
+   "t": 5.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0025",
+   "n": 1,
+   "t": 5.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0026",
+   "n": 1,
+   "t": 5.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0027",
+   "n": 1,
+   "t": 5.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0028",
+   "n": 1,
+   "t": 5.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0029",
+   "n": 1,
+   "t": 5.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0030",
+   "n": 1,
+   "t": 5.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0031",
+   "n": 1,
+   "t": 5.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0032",
+   "n": 1,
+   "t": 5.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0033",
+   "n": 1,
+   "t": 5.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0034",
+   "n": 1,
+   "t": 5.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0035",
+   "n": 1,
+   "t": 5.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0036",
+   "n": 1,
+   "t": 5.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0037",
+   "n": 1,
+   "t": 5.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0038",
+   "n": 1,
+   "t": 5.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0039",
+   "n": 1,
+   "t": 5.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0040",
+   "n": 1,
+   "t": 5.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0041",
+   "n": 1,
+   "t": 5.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0042",
+   "n": 1,
+   "t": 5.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0043",
+   "n": 1,
+   "t": 5.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0044",
+   "n": 1,
+   "t": 5.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0045",
+   "n": 1,
+   "t": 5.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0046",
+   "n": 1,
+   "t": 5.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0047",
+   "n": 1,
+   "t": 6,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0048",
+   "n": 1,
+   "t": 6.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0049",
+   "n": 1,
+   "t": 6.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0050",
+   "n": 1,
+   "t": 6.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0051",
+   "n": 1,
+   "t": 6.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0053",
+   "n": 1,
+   "t": 6.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0054",
+   "n": 1,
+   "t": 6.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0055",
+   "n": 1,
+   "t": 6.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0056",
+   "n": 1,
+   "t": 6.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0057",
+   "n": 1,
+   "t": 6.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0058",
+   "n": 1,
+   "t": 6.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0059",
+   "n": 1,
+   "t": 6.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0060",
+   "n": 1,
+   "t": 6.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0061",
+   "n": 1,
+   "t": 6.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0062",
+   "n": 1,
+   "t": 6.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0063",
+   "n": 1,
+   "t": 6.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0064",
+   "n": 1,
+   "t": 6.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0065",
+   "n": 1,
+   "t": 6.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0066",
+   "n": 1,
+   "t": 6.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0067",
+   "n": 1,
+   "t": 6.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0068",
+   "n": 1,
+   "t": 6.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0069",
+   "n": 1,
+   "t": 6.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0070",
+   "n": 1,
+   "t": 6.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0071",
+   "n": 1,
+   "t": 7,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0072",
+   "n": 1,
+   "t": 7.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0073",
+   "n": 1,
+   "t": 7.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0074",
+   "n": 1,
+   "t": 7.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0075",
+   "n": 1,
+   "t": 7.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0076",
+   "n": 1,
+   "t": 7.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0077",
+   "n": 1,
+   "t": 7.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0078",
+   "n": 1,
+   "t": 7.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0079",
+   "n": 1,
+   "t": 7.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0080",
+   "n": 1,
+   "t": 7.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0081",
+   "n": 1,
+   "t": 7.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0082",
+   "n": 1,
+   "t": 7.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0083",
+   "n": 1,
+   "t": 7.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0084",
+   "n": 1,
+   "t": 7.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0085",
+   "n": 2,
+   "t": 7.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0086",
+   "n": 2,
+   "t": 7.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0087",
+   "n": 2,
+   "t": 7.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0088",
+   "n": 2,
+   "t": 7.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0089",
+   "n": 2,
+   "t": 7.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0090",
+   "n": 2,
+   "t": 7.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0091",
+   "n": 2,
+   "t": 7.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0092",
+   "n": 2,
+   "t": 7.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0093",
+   "n": 2,
+   "t": 7.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0094",
+   "n": 2,
+   "t": 7.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0095",
+   "n": 2,
+   "t": 8,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0096",
+   "n": 2,
+   "t": 8.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0097",
+   "n": 2,
+   "t": 8.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0098",
+   "n": 2,
+   "t": 8.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0099",
+   "n": 2,
+   "t": 8.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0100",
+   "n": 2,
+   "t": 8.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0101",
+   "n": 2,
+   "t": 8.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0102",
+   "n": 2,
+   "t": 8.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0103",
+   "n": 2,
+   "t": 8.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0104",
+   "n": 2,
+   "t": 8.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0105",
+   "n": 2,
+   "t": 8.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0106",
+   "n": 2,
+   "t": 8.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0107",
+   "n": 2,
+   "t": 8.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0108",
+   "n": 2,
+   "t": 8.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0109",
+   "n": 2,
+   "t": 8.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0110",
+   "n": 2,
+   "t": 8.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0111",
+   "n": 2,
+   "t": 8.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0112",
+   "n": 2,
+   "t": 8.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0113",
+   "n": 2,
+   "t": 8.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0114",
+   "n": 2,
+   "t": 8.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0115",
+   "n": 2,
+   "t": 8.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0116",
+   "n": 2,
+   "t": 8.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0117",
+   "n": 2,
+   "t": 8.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0118",
+   "n": 2,
+   "t": 8.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0119",
+   "n": 2,
+   "t": 9,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0120",
+   "n": 2,
+   "t": 9.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0121",
+   "n": 2,
+   "t": 9.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0122",
+   "n": 2,
+   "t": 9.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0123",
+   "n": 2,
+   "t": 9.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0124",
+   "n": 2,
+   "t": 9.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0125",
+   "n": 2,
+   "t": 9.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0126",
+   "n": 2,
+   "t": 9.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0127",
+   "n": 2,
+   "t": 9.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0128",
+   "n": 2,
+   "t": 9.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0129",
+   "n": 2,
+   "t": 9.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0130",
+   "n": 2,
+   "t": 9.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0131",
+   "n": 2,
+   "t": 9.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0132",
+   "n": 2,
+   "t": 9.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0133",
+   "n": 2,
+   "t": 9.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0134",
+   "n": 2,
+   "t": 9.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0135",
+   "n": 2,
+   "t": 9.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0136",
+   "n": 2,
+   "t": 9.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0137",
+   "n": 2,
+   "t": 9.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0138",
+   "n": 2,
+   "t": 9.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0139",
+   "n": 2,
+   "t": 9.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0140",
+   "n": 2,
+   "t": 9.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0141",
+   "n": 2,
+   "t": 9.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0142",
+   "n": 2,
+   "t": 9.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0143",
+   "n": 2,
+   "t": 10,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0144",
+   "n": 2,
+   "t": 10.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0145",
+   "n": 2,
+   "t": 10.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0146",
+   "n": 2,
+   "t": 10.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0147",
+   "n": 2,
+   "t": 10.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0148",
+   "n": 2,
+   "t": 10.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0149",
+   "n": 2,
+   "t": 10.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0150",
+   "n": 2,
+   "t": 10.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0151",
+   "n": 2,
+   "t": 10.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0152",
+   "n": 2,
+   "t": 10.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0153",
+   "n": 2,
+   "t": 10.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0154",
+   "n": 2,
+   "t": 10.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0155",
+   "n": 2,
+   "t": 10.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0156",
+   "n": 2,
+   "t": 10.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0157",
+   "n": 2,
+   "t": 10.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0158",
+   "n": 2,
+   "t": 10.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0159",
+   "n": 2,
+   "t": 10.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0160",
+   "n": 2,
+   "t": 10.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0161",
+   "n": 2,
+   "t": 10.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0162",
+   "n": 2,
+   "t": 10.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0163",
+   "n": 2,
+   "t": 10.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0164",
+   "n": 2,
+   "t": 10.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0165",
+   "n": 2,
+   "t": 10.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0166",
+   "n": 2,
+   "t": 10.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0167",
+   "n": 2,
+   "t": 11,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0168",
+   "n": 2,
+   "t": 11.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0169",
+   "n": 2,
+   "t": 11.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0170",
+   "n": 2,
+   "t": 11.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0171",
+   "n": 2,
+   "t": 11.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0172",
+   "n": 2,
+   "t": 11.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0173",
+   "n": 2,
+   "t": 11.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0174",
+   "n": 2,
+   "t": 11.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0175",
+   "n": 2,
+   "t": 11.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0176",
+   "n": 2,
+   "t": 11.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0177",
+   "n": 2,
+   "t": 11.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0178",
+   "n": 2,
+   "t": 11.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0179",
+   "n": 2,
+   "t": 11.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0180",
+   "n": 2,
+   "t": 11.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0181",
+   "n": 3,
+   "t": 11.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0182",
+   "n": 3,
+   "t": 11.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0183",
+   "n": 3,
+   "t": 11.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0184",
+   "n": 3,
+   "t": 11.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0185",
+   "n": 3,
+   "t": 11.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0186",
+   "n": 3,
+   "t": 11.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0187",
+   "n": 3,
+   "t": 11.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0188",
+   "n": 3,
+   "t": 11.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0189",
+   "n": 3,
+   "t": 11.92,
+   "cue": "Back flat",
+   "lit": 0.01,
+   "say": ""
+  },
+  {
+   "name": "s1-0190",
+   "n": 3,
+   "t": 11.96,
+   "cue": "Back flat",
+   "lit": 0.14,
+   "say": ""
+  },
+  {
+   "name": "s1-0191",
+   "n": 3,
+   "t": 12,
+   "cue": "Back flat",
+   "lit": 0.35,
+   "say": ""
+  },
+  {
+   "name": "s1-0192",
+   "n": 3,
+   "t": 12.04,
+   "cue": "Back flat",
+   "lit": 0.6,
+   "say": ""
+  },
+  {
+   "name": "s1-0193",
+   "n": 3,
+   "t": 12.08,
+   "cue": "Back flat",
+   "lit": 0.82,
+   "say": ""
+  },
+  {
+   "name": "s1-0194",
+   "n": 3,
+   "t": 12.13,
+   "cue": "Back flat",
+   "lit": 0.97,
+   "say": ""
+  },
+  {
+   "name": "s1-0195",
+   "n": 3,
+   "t": 12.17,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0196",
+   "n": 3,
+   "t": 12.21,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0197",
+   "n": 3,
+   "t": 12.25,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0198",
+   "n": 3,
+   "t": 12.29,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0199",
+   "n": 3,
+   "t": 12.33,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0200",
+   "n": 3,
+   "t": 12.38,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0201",
+   "n": 3,
+   "t": 12.42,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0202",
+   "n": 3,
+   "t": 12.46,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0203",
+   "n": 3,
+   "t": 12.5,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0204",
+   "n": 3,
+   "t": 12.54,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0205",
+   "n": 3,
+   "t": 12.58,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0206",
+   "n": 3,
+   "t": 12.63,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0207",
+   "n": 3,
+   "t": 12.67,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0208",
+   "n": 3,
+   "t": 12.71,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0209",
+   "n": 3,
+   "t": 12.75,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0210",
+   "n": 3,
+   "t": 12.79,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0211",
+   "n": 3,
+   "t": 12.83,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0212",
+   "n": 3,
+   "t": 12.88,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0213",
+   "n": 3,
+   "t": 12.92,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0214",
+   "n": 3,
+   "t": 12.96,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0215",
+   "n": 3,
+   "t": 13,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0216",
+   "n": 3,
+   "t": 13.04,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0217",
+   "n": 3,
+   "t": 13.08,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0218",
+   "n": 3,
+   "t": 13.13,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0219",
+   "n": 3,
+   "t": 13.17,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0220",
+   "n": 3,
+   "t": 13.21,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0221",
+   "n": 3,
+   "t": 13.25,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0222",
+   "n": 3,
+   "t": 13.29,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0223",
+   "n": 3,
+   "t": 13.33,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0224",
+   "n": 3,
+   "t": 13.38,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0225",
+   "n": 3,
+   "t": 13.42,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0226",
+   "n": 3,
+   "t": 13.46,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0227",
+   "n": 3,
+   "t": 13.5,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0228",
+   "n": 3,
+   "t": 13.54,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0229",
+   "n": 3,
+   "t": 13.58,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0230",
+   "n": 3,
+   "t": 13.63,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0231",
+   "n": 3,
+   "t": 13.67,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0232",
+   "n": 3,
+   "t": 13.71,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0233",
+   "n": 3,
+   "t": 13.75,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0234",
+   "n": 3,
+   "t": 13.79,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0235",
+   "n": 3,
+   "t": 13.83,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0236",
+   "n": 3,
+   "t": 13.88,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0237",
+   "n": 3,
+   "t": 13.92,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0238",
+   "n": 3,
+   "t": 13.96,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0239",
+   "n": 3,
+   "t": 14,
+   "cue": "Back flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0240",
+   "n": 3,
+   "t": 14.04,
+   "cue": "Back flat",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s1-0241",
+   "n": 3,
+   "t": 14.08,
+   "cue": "Back flat",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s1-0242",
+   "n": 3,
+   "t": 14.13,
+   "cue": "Back flat",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s1-0243",
+   "n": 3,
+   "t": 14.17,
+   "cue": "Back flat",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s1-0244",
+   "n": 3,
+   "t": 14.21,
+   "cue": "Back flat",
+   "lit": 0.62,
+   "say": ""
+  },
+  {
+   "name": "s1-0245",
+   "n": 3,
+   "t": 14.25,
+   "cue": "Back flat",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s1-0246",
+   "n": 3,
+   "t": 14.29,
+   "cue": "Back flat",
+   "lit": 0.38,
+   "say": ""
+  },
+  {
+   "name": "s1-0247",
+   "n": 3,
+   "t": 14.33,
+   "cue": "Back flat",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s1-0248",
+   "n": 3,
+   "t": 14.38,
+   "cue": "Back flat",
+   "lit": 0.16,
+   "say": ""
+  },
+  {
+   "name": "s1-0249",
+   "n": 3,
+   "t": 14.42,
+   "cue": "Back flat",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s1-0250",
+   "n": 3,
+   "t": 14.46,
+   "cue": "Back flat",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s1-0251",
+   "n": 3,
+   "t": 14.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0252",
+   "n": 3,
+   "t": 14.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0253",
+   "n": 3,
+   "t": 14.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0254",
+   "n": 3,
+   "t": 14.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0255",
+   "n": 3,
+   "t": 14.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0256",
+   "n": 3,
+   "t": 14.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0257",
+   "n": 3,
+   "t": 14.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0258",
+   "n": 3,
+   "t": 14.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0259",
+   "n": 3,
+   "t": 14.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0260",
+   "n": 3,
+   "t": 14.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0261",
+   "n": 3,
+   "t": 14.92,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0262",
+   "n": 3,
+   "t": 14.96,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0263",
+   "n": 3,
+   "t": 15,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0264",
+   "n": 3,
+   "t": 15.04,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0265",
+   "n": 3,
+   "t": 15.08,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0266",
+   "n": 3,
+   "t": 15.13,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0267",
+   "n": 3,
+   "t": 15.17,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0268",
+   "n": 3,
+   "t": 15.21,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0269",
+   "n": 3,
+   "t": 15.25,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0270",
+   "n": 3,
+   "t": 15.29,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0271",
+   "n": 3,
+   "t": 15.33,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0272",
+   "n": 3,
+   "t": 15.38,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0273",
+   "n": 3,
+   "t": 15.42,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0274",
+   "n": 3,
+   "t": 15.46,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0275",
+   "n": 3,
+   "t": 15.5,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0276",
+   "n": 3,
+   "t": 15.54,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0277",
+   "n": 4,
+   "t": 15.58,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0278",
+   "n": 4,
+   "t": 15.63,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0279",
+   "n": 4,
+   "t": 15.67,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0280",
+   "n": 4,
+   "t": 15.71,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0281",
+   "n": 4,
+   "t": 15.75,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0282",
+   "n": 4,
+   "t": 15.79,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0283",
+   "n": 4,
+   "t": 15.83,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0284",
+   "n": 4,
+   "t": 15.88,
+   "cue": "Back flat",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0285",
+   "n": 4,
+   "t": 15.92,
+   "cue": "Back flat",
+   "lit": 0.01,
+   "say": ""
+  },
+  {
+   "name": "s1-0286",
+   "n": 4,
+   "t": 15.96,
+   "cue": "Back flat",
+   "lit": 0.14,
+   "say": ""
+  },
+  {
+   "name": "s2-0000",
+   "n": 0,
+   "t": 0.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0001",
+   "n": 0,
+   "t": 0.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0002",
+   "n": 0,
+   "t": 0.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0003",
+   "n": 0,
+   "t": 0.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0004",
+   "n": 0,
+   "t": 0.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0005",
+   "n": 0,
+   "t": 0.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0006",
+   "n": 0,
+   "t": 0.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0007",
+   "n": 0,
+   "t": 0.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0008",
+   "n": 0,
+   "t": 0.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0009",
+   "n": 0,
+   "t": 0.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0010",
+   "n": 0,
+   "t": 0.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0011",
+   "n": 0,
+   "t": 0.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0012",
+   "n": 0,
+   "t": 0.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0013",
+   "n": 0,
+   "t": 0.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0014",
+   "n": 0,
+   "t": 0.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0015",
+   "n": 0,
+   "t": 0.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0016",
+   "n": 0,
+   "t": 0.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0017",
+   "n": 0,
+   "t": 0.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0018",
+   "n": 0,
+   "t": 0.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0019",
+   "n": 0,
+   "t": 0.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0020",
+   "n": 0,
+   "t": 0.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0021",
+   "n": 0,
+   "t": 0.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0022",
+   "n": 0,
+   "t": 0.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0023",
+   "n": 0,
+   "t": 1,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0024",
+   "n": 0,
+   "t": 1.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0025",
+   "n": 0,
+   "t": 1.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0026",
+   "n": 0,
+   "t": 1.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0027",
+   "n": 0,
+   "t": 1.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0028",
+   "n": 0,
+   "t": 1.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0029",
+   "n": 0,
+   "t": 1.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0030",
+   "n": 0,
+   "t": 1.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0031",
+   "n": 0,
+   "t": 1.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0032",
+   "n": 0,
+   "t": 1.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0033",
+   "n": 0,
+   "t": 1.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0034",
+   "n": 0,
+   "t": 1.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0035",
+   "n": 0,
+   "t": 1.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0036",
+   "n": 0,
+   "t": 1.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0037",
+   "n": 0,
+   "t": 1.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0038",
+   "n": 0,
+   "t": 1.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0039",
+   "n": 0,
+   "t": 1.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0040",
+   "n": 0,
+   "t": 1.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0041",
+   "n": 0,
+   "t": 1.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0042",
+   "n": 0,
+   "t": 1.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0043",
+   "n": 0,
+   "t": 1.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0044",
+   "n": 0,
+   "t": 1.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0045",
+   "n": 0,
+   "t": 1.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0046",
+   "n": 0,
+   "t": 1.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0047",
+   "n": 0,
+   "t": 2,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0048",
+   "n": 0,
+   "t": 2.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0049",
+   "n": 0,
+   "t": 2.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0050",
+   "n": 0,
+   "t": 2.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0051",
+   "n": 0,
+   "t": 2.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0052",
+   "n": 0,
+   "t": 2.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0053",
+   "n": 0,
+   "t": 2.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0054",
+   "n": 0,
+   "t": 2.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0055",
+   "n": 0,
+   "t": 2.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0056",
+   "n": 0,
+   "t": 2.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0057",
+   "n": 0,
+   "t": 2.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0058",
+   "n": 0,
+   "t": 2.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0059",
+   "n": 0,
+   "t": 2.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0060",
+   "n": 0,
+   "t": 2.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0061",
+   "n": 0,
+   "t": 2.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0062",
+   "n": 0,
+   "t": 2.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0063",
+   "n": 0,
+   "t": 2.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0064",
+   "n": 0,
+   "t": 2.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0065",
+   "n": 0,
+   "t": 2.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0066",
+   "n": 0,
+   "t": 2.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0067",
+   "n": 0,
+   "t": 2.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0068",
+   "n": 0,
+   "t": 2.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0069",
+   "n": 0,
+   "t": 2.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0070",
+   "n": 0,
+   "t": 2.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0071",
+   "n": 0,
+   "t": 3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0072",
+   "n": 0,
+   "t": 3.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0073",
+   "n": 0,
+   "t": 3.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0074",
+   "n": 0,
+   "t": 3.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0075",
+   "n": 0,
+   "t": 3.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0076",
+   "n": 0,
+   "t": 3.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0077",
+   "n": 0,
+   "t": 3.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0078",
+   "n": 0,
+   "t": 3.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0079",
+   "n": 0,
+   "t": 3.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0080",
+   "n": 0,
+   "t": 3.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0081",
+   "n": 0,
+   "t": 3.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0082",
+   "n": 0,
+   "t": 3.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0083",
+   "n": 1,
+   "t": 3.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0084",
+   "n": 1,
+   "t": 3.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0085",
+   "n": 1,
+   "t": 3.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0086",
+   "n": 1,
+   "t": 3.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0087",
+   "n": 1,
+   "t": 3.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0088",
+   "n": 1,
+   "t": 3.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0089",
+   "n": 1,
+   "t": 3.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0090",
+   "n": 1,
+   "t": 3.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0091",
+   "n": 1,
+   "t": 3.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0092",
+   "n": 1,
+   "t": 3.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0093",
+   "n": 1,
+   "t": 3.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s2-0094",
+   "n": 1,
+   "t": 3.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0.15,
+   "say": ""
+  },
+  {
+   "name": "s2-0095",
+   "n": 1,
+   "t": 4,
+   "cue": "Elbow to back pocket",
+   "lit": 0.37,
+   "say": ""
+  },
+  {
+   "name": "s2-0096",
+   "n": 1,
+   "t": 4.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0.62,
+   "say": ""
+  },
+  {
+   "name": "s2-0097",
+   "n": 1,
+   "t": 4.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s2-0098",
+   "n": 1,
+   "t": 4.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s2-0099",
+   "n": 1,
+   "t": 4.17,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0100",
+   "n": 1,
+   "t": 4.21,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0101",
+   "n": 1,
+   "t": 4.25,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0102",
+   "n": 1,
+   "t": 4.3,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0103",
+   "n": 1,
+   "t": 4.34,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0104",
+   "n": 1,
+   "t": 4.38,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0105",
+   "n": 1,
+   "t": 4.42,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0106",
+   "n": 1,
+   "t": 4.46,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0107",
+   "n": 1,
+   "t": 4.5,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0108",
+   "n": 1,
+   "t": 4.55,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0109",
+   "n": 1,
+   "t": 4.59,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0110",
+   "n": 1,
+   "t": 4.63,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0111",
+   "n": 1,
+   "t": 4.67,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0112",
+   "n": 1,
+   "t": 4.71,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0113",
+   "n": 1,
+   "t": 4.75,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0114",
+   "n": 1,
+   "t": 4.8,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0115",
+   "n": 1,
+   "t": 4.84,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0116",
+   "n": 1,
+   "t": 4.88,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0117",
+   "n": 1,
+   "t": 4.92,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0118",
+   "n": 1,
+   "t": 4.96,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0119",
+   "n": 1,
+   "t": 5,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0120",
+   "n": 1,
+   "t": 5.05,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0121",
+   "n": 1,
+   "t": 5.09,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0122",
+   "n": 1,
+   "t": 5.13,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0123",
+   "n": 1,
+   "t": 5.17,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0124",
+   "n": 1,
+   "t": 5.21,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0125",
+   "n": 1,
+   "t": 5.25,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0126",
+   "n": 1,
+   "t": 5.3,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0127",
+   "n": 1,
+   "t": 5.34,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0128",
+   "n": 1,
+   "t": 5.38,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0129",
+   "n": 1,
+   "t": 5.42,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0130",
+   "n": 1,
+   "t": 5.46,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0131",
+   "n": 1,
+   "t": 5.5,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0132",
+   "n": 1,
+   "t": 5.55,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0133",
+   "n": 1,
+   "t": 5.59,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0134",
+   "n": 1,
+   "t": 5.63,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0135",
+   "n": 1,
+   "t": 5.67,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0136",
+   "n": 1,
+   "t": 5.71,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0137",
+   "n": 1,
+   "t": 5.75,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0138",
+   "n": 1,
+   "t": 5.8,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0139",
+   "n": 1,
+   "t": 5.84,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0140",
+   "n": 1,
+   "t": 5.88,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0141",
+   "n": 1,
+   "t": 5.92,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0142",
+   "n": 1,
+   "t": 5.96,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0143",
+   "n": 1,
+   "t": 6,
+   "cue": "Elbow to back pocket",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0144",
+   "n": 1,
+   "t": 6.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s2-0145",
+   "n": 1,
+   "t": 6.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0.92,
+   "say": ""
+  },
+  {
+   "name": "s2-0146",
+   "n": 1,
+   "t": 6.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s2-0147",
+   "n": 1,
+   "t": 6.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0.73,
+   "say": ""
+  },
+  {
+   "name": "s2-0148",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0.61,
+   "say": ""
+  },
+  {
+   "name": "s2-0149",
+   "n": 1,
+   "t": 6.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0.49,
+   "say": ""
+  },
+  {
+   "name": "s2-0150",
+   "n": 1,
+   "t": 6.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0.37,
+   "say": ""
+  },
+  {
+   "name": "s2-0151",
+   "n": 1,
+   "t": 6.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0.25,
+   "say": ""
+  },
+  {
+   "name": "s2-0152",
+   "n": 1,
+   "t": 6.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0.15,
+   "say": ""
+  },
+  {
+   "name": "s2-0153",
+   "n": 1,
+   "t": 6.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s2-0154",
+   "n": 1,
+   "t": 6.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s2-0155",
+   "n": 1,
+   "t": 6.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0156",
+   "n": 1,
+   "t": 6.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0157",
+   "n": 1,
+   "t": 6.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0158",
+   "n": 1,
+   "t": 6.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0159",
+   "n": 1,
+   "t": 6.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0160",
+   "n": 1,
+   "t": 6.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0161",
+   "n": 1,
+   "t": 6.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0162",
+   "n": 1,
+   "t": 6.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0163",
+   "n": 1,
+   "t": 6.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0164",
+   "n": 1,
+   "t": 6.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0165",
+   "n": 1,
+   "t": 6.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0166",
+   "n": 1,
+   "t": 6.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0167",
+   "n": 1,
+   "t": 7,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0168",
+   "n": 1,
+   "t": 7.05,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0169",
+   "n": 1,
+   "t": 7.09,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0170",
+   "n": 1,
+   "t": 7.13,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0171",
+   "n": 1,
+   "t": 7.17,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0172",
+   "n": 1,
+   "t": 7.21,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0173",
+   "n": 1,
+   "t": 7.25,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0174",
+   "n": 1,
+   "t": 7.3,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0175",
+   "n": 1,
+   "t": 7.34,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0176",
+   "n": 1,
+   "t": 7.38,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0177",
+   "n": 1,
+   "t": 7.42,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0178",
+   "n": 1,
+   "t": 7.46,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0179",
+   "n": 2,
+   "t": 7.5,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0180",
+   "n": 2,
+   "t": 7.55,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0181",
+   "n": 2,
+   "t": 7.59,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0182",
+   "n": 2,
+   "t": 7.63,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0183",
+   "n": 2,
+   "t": 7.67,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0184",
+   "n": 2,
+   "t": 7.71,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0185",
+   "n": 2,
+   "t": 7.75,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0186",
+   "n": 2,
+   "t": 7.8,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0187",
+   "n": 2,
+   "t": 7.84,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0188",
+   "n": 2,
+   "t": 7.88,
+   "cue": "Elbow to back pocket",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0189",
+   "n": 2,
+   "t": 7.92,
+   "cue": "Elbow to back pocket",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s2-0190",
+   "n": 2,
+   "t": 7.96,
+   "cue": "Elbow to back pocket",
+   "lit": 0.15,
+   "say": ""
+  },
+  {
+   "name": "s3-0000",
+   "n": 5,
+   "t": 20.04,
+   "cue": "Chest faces the floor",
+   "lit": 0.6,
+   "say": ""
+  },
+  {
+   "name": "s3-0001",
+   "n": 5,
+   "t": 20.08,
+   "cue": "Chest faces the floor",
+   "lit": 0.82,
+   "say": ""
+  },
+  {
+   "name": "s3-0002",
+   "n": 5,
+   "t": 20.13,
+   "cue": "Chest faces the floor",
+   "lit": 0.97,
+   "say": ""
+  },
+  {
+   "name": "s3-0003",
+   "n": 5,
+   "t": 20.17,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0004",
+   "n": 5,
+   "t": 20.21,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0005",
+   "n": 5,
+   "t": 20.25,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0006",
+   "n": 5,
+   "t": 20.29,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0007",
+   "n": 5,
+   "t": 20.33,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0008",
+   "n": 5,
+   "t": 20.38,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0009",
+   "n": 5,
+   "t": 20.42,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0010",
+   "n": 5,
+   "t": 20.46,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0011",
+   "n": 5,
+   "t": 20.5,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0012",
+   "n": 5,
+   "t": 20.54,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0013",
+   "n": 5,
+   "t": 20.58,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0014",
+   "n": 5,
+   "t": 20.63,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0015",
+   "n": 5,
+   "t": 20.67,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0016",
+   "n": 5,
+   "t": 20.71,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0017",
+   "n": 5,
+   "t": 20.75,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0018",
+   "n": 5,
+   "t": 20.79,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0019",
+   "n": 5,
+   "t": 20.83,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0020",
+   "n": 5,
+   "t": 20.88,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0021",
+   "n": 5,
+   "t": 20.92,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0022",
+   "n": 5,
+   "t": 20.96,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0023",
+   "n": 5,
+   "t": 21,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0024",
+   "n": 5,
+   "t": 21.04,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0025",
+   "n": 5,
+   "t": 21.08,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0026",
+   "n": 5,
+   "t": 21.13,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0027",
+   "n": 5,
+   "t": 21.17,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0028",
+   "n": 5,
+   "t": 21.21,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0029",
+   "n": 5,
+   "t": 21.25,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0030",
+   "n": 5,
+   "t": 21.29,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0031",
+   "n": 5,
+   "t": 21.33,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0032",
+   "n": 5,
+   "t": 21.38,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0033",
+   "n": 5,
+   "t": 21.42,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0034",
+   "n": 5,
+   "t": 21.46,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0035",
+   "n": 5,
+   "t": 21.5,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0036",
+   "n": 5,
+   "t": 21.54,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0037",
+   "n": 5,
+   "t": 21.58,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0038",
+   "n": 5,
+   "t": 21.63,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0039",
+   "n": 5,
+   "t": 21.67,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0040",
+   "n": 5,
+   "t": 21.71,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0041",
+   "n": 5,
+   "t": 21.75,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0042",
+   "n": 5,
+   "t": 21.79,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0043",
+   "n": 5,
+   "t": 21.83,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0044",
+   "n": 5,
+   "t": 21.88,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0045",
+   "n": 5,
+   "t": 21.92,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0046",
+   "n": 5,
+   "t": 21.96,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0047",
+   "n": 5,
+   "t": 22,
+   "cue": "Chest faces the floor",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0048",
+   "n": 5,
+   "t": 22.04,
+   "cue": "Chest faces the floor",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s3-0049",
+   "n": 5,
+   "t": 22.08,
+   "cue": "Chest faces the floor",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s3-0050",
+   "n": 5,
+   "t": 22.13,
+   "cue": "Chest faces the floor",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s3-0051",
+   "n": 5,
+   "t": 22.17,
+   "cue": "Chest faces the floor",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s3-0052",
+   "n": 5,
+   "t": 22.21,
+   "cue": "Chest faces the floor",
+   "lit": 0.62,
+   "say": ""
+  },
+  {
+   "name": "s3-0053",
+   "n": 5,
+   "t": 22.25,
+   "cue": "Chest faces the floor",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s3-0054",
+   "n": 5,
+   "t": 22.29,
+   "cue": "Chest faces the floor",
+   "lit": 0.38,
+   "say": ""
+  },
+  {
+   "name": "s3-0055",
+   "n": 5,
+   "t": 22.33,
+   "cue": "Chest faces the floor",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s3-0056",
+   "n": 5,
+   "t": 22.38,
+   "cue": "Chest faces the floor",
+   "lit": 0.16,
+   "say": ""
+  },
+  {
+   "name": "s3-0057",
+   "n": 5,
+   "t": 22.42,
+   "cue": "Chest faces the floor",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s3-0058",
+   "n": 5,
+   "t": 22.46,
+   "cue": "Chest faces the floor",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s3-0059",
+   "n": 5,
+   "t": 22.5,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0060",
+   "n": 5,
+   "t": 22.54,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0061",
+   "n": 5,
+   "t": 22.58,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0062",
+   "n": 5,
+   "t": 22.63,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0063",
+   "n": 5,
+   "t": 22.67,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0064",
+   "n": 5,
+   "t": 22.71,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0065",
+   "n": 5,
+   "t": 22.75,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0066",
+   "n": 5,
+   "t": 22.79,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0067",
+   "n": 5,
+   "t": 22.83,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0068",
+   "n": 5,
+   "t": 22.88,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0069",
+   "n": 5,
+   "t": 22.92,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0070",
+   "n": 5,
+   "t": 22.96,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0071",
+   "n": 5,
+   "t": 23,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0072",
+   "n": 5,
+   "t": 23.04,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0073",
+   "n": 5,
+   "t": 23.08,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0074",
+   "n": 5,
+   "t": 23.13,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0075",
+   "n": 5,
+   "t": 23.17,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0076",
+   "n": 5,
+   "t": 23.21,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0077",
+   "n": 5,
+   "t": 23.25,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0078",
+   "n": 5,
+   "t": 23.29,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0079",
+   "n": 5,
+   "t": 23.33,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0080",
+   "n": 5,
+   "t": 23.38,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0081",
+   "n": 5,
+   "t": 23.42,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0082",
+   "n": 5,
+   "t": 23.46,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0083",
+   "n": 6,
+   "t": 23.5,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0084",
+   "n": 6,
+   "t": 23.54,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0085",
+   "n": 6,
+   "t": 23.58,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0086",
+   "n": 6,
+   "t": 23.63,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0087",
+   "n": 6,
+   "t": 23.67,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0088",
+   "n": 6,
+   "t": 23.71,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0089",
+   "n": 6,
+   "t": 23.75,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0090",
+   "n": 6,
+   "t": 23.79,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0091",
+   "n": 6,
+   "t": 23.83,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0092",
+   "n": 6,
+   "t": 23.88,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0093",
+   "n": 6,
+   "t": 23.92,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0094",
+   "n": 6,
+   "t": 23.96,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}

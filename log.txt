@@ -1,0 +1,5 @@
+{"i":199,"ex":"row","over":false,"screen":"rest","held":false,"count":"","set":"","n":0,"t":-18.4,"cue":"Back flat","lit":0,"say":""}
+{"i":399,"ex":"row","over":false,"screen":"set","held":false,"count":"follow","set":"2","n":4,"t":18.00338671875,"cue":"Elbow to back pocket","lit":0,"say":""}
+573 pictures 
+(node:2628) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
