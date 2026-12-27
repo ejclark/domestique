@@ -1,9 +1,12 @@
 /**
  * Every file the lifting page opens with, lost once on purpose: the page has to come up by itself and Start has to start. Then one that stays lost:
  * one line, a button that loads again, never round and round. Found on Dec 27: a script refused by the host left "Start" on the screen, and it did nothing.
- * It has a Chrome of its own with several pages at once: some hundred files, one after the other, would take a minute and a half.
+ * The page opens with some 280 files, and losing each takes a machine four minutes. The gate loses a dozen, of every kind: a sheet, each script the page
+ * names, and modules from near and far down. All of them, after a change to the guard or to how the page loads (a quarter is a good minute):
+ *   node tools/look/ask.mjs run tools/e2e/lost-file.mjs --part 1/4        and 2/4, 3/4, 4/4 beside it
  */
-import { launch, Cdp, findChrome } from './run.mjs';
+import { pathToFileURL } from 'node:url';
+import { launch, Cdp, findChrome, serve } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 
 const AT_ONCE = 8;
@@ -12,6 +15,13 @@ const START = `(() => { const s = document.getElementById('start'), l = document
 /** A tap on Start leads somewhere: the start screen goes, for the workout or for the one question before the first. */
 const LEFT = `document.getElementById('pick').hidden || document.getElementById('start').getClientRects().length === 0`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
+
+/** Which files are lost: the gate's dozen, or a part of all. @param {string[]} files in the order the page asked for them @param {string} html @param {{n: number, of: number}|null} part */
+export function pick(files, html, part = null) {
+  if (part) return files.filter((_, i) => i % part.of === part.n - 1);
+  const name = (u) => new URL(u).pathname.slice(1), named = files.filter((u) => u.endsWith('.js') && html.includes(`src="${name(u)}"`)), sheets = files.filter((u) => /\.css/.test(u)), rest = files.filter((u) => /\.js/.test(u) && !named.includes(u));
+  return [sheets[0], sheets.at(-1), ...named, ...Array.from({ length: 7 }, (_, i) => rest[Math.round((i * (rest.length - 1)) / 6)])];
+}
 
 /** A page that loses `url`: the first `times` it is asked for. */
 async function losing(cdp, device, url, times) {
@@ -32,14 +42,14 @@ async function losing(cdp, device, url, times) {
 export const lostFileScenario = {
   name: 'any file of the lifting page lost once: it comes up, and Start starts',
   here: true, // it breaks files on purpose, for a page served here
-  async run(first, base) {
+  async run(first, base, _device, part = null) {
     const page = `${base}strength.html`, [device] = pickDevices();
     await first.send('Network.setBypassServiceWorker', { bypass: true });
     await first.go(page);
     await first.waitFor(READY, 'the lifting page');
     const files = [...new Set(first.requests.filter((u) => u.startsWith(base) && /\.(js|css)(\?|$)/.test(u)))];
     must(files.length > 60, `only ${files.length} files seen: the list is wrong`);
-    const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), bad = [], left = [...files];
+    const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), bad = [], mine = pick(files, await first.evaluate(`fetch('strength.html').then((r) => r.text())`), part), left = [...mine];
     let again = 0;
     const short = (u) => u.slice(base.length);
     try {
@@ -59,7 +69,7 @@ export const lostFileScenario = {
           } catch (e) { bad.push(`${short(url)}: ${e.message}`); } finally { await p.close(); }
         }
       }));
-      must(!bad.length, `${bad.length} of ${files.length}, lost once, leave the page broken: ${bad.slice(0, 4).join('; ')}`);
+      must(!bad.length, `${bad.length} of ${mine.length}, lost once, leave the page broken: ${bad.slice(0, 4).join('; ')}`);
       // one that stays lost, then comes back
       for (const name of ['src/strength/main.js', 'src/strength/session.js']) {
         const url = files.find((u) => short(u).split('?')[0] === name);
@@ -79,6 +89,13 @@ export const lostFileScenario = {
         await p.close();
       }
     } finally { cdp.ws.close(); await browser.stop(); }
-    return { files: files.length, loadedAgain: again };
+    return { files: files.length, lost: mine.length, loadedAgain: again };
   },
 };
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const [n, of] = (process.argv[process.argv.indexOf('--part') + 1] ?? '1/1').split('/').map(Number);
+  const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
+  const code = await lostFileScenario.run(await cdp.page(pickDevices()[0]), site.url, null, { n: n || 1, of: of || 1 }).then((r) => { console.log(JSON.stringify(r)); return 0; }, (e) => { console.log(`FAIL ${e.message}`); return 1; });
+  await browser.stop(); site.close(); process.exit(code);
+}

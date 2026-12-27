@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { pick } from '../../tools/e2e/lost-file.mjs';
 
 const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 const guard = page.match(/<script id="boot-guard">([\s\S]*?)<\/script>/)?.[1];
@@ -90,4 +91,12 @@ test('the guard is first, Start waits for main.js, and the line is one plain lin
   assert.match(page, /<p id="boot-failed"[^>]* role="alert" hidden>[^<]{20,110}<\/p>\s*<button id="start"/);
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8').trim().split('\n').slice(-3).join('\n');
   assert.match(main, /\$\('start'\)\.disabled = false[\s\S]*dataset\.ready = 'strength';[\s\S]*domestique:booted/, 'the last thing it does');
+});
+
+test('the check loses a file of every kind in the gate, and in parts every file', () => {
+  const files = ['theme.css?v=1', 'week.css?v=1', 'src/strength/main.js', 'src/apps/from.js', 'src/home/follow.js', ...Array.from({ length: 200 }, (_, i) => `src/m${i}.js`)].map((f) => HOME + f);
+  const some = pick(files, page);
+  assert.equal(new Set(some).size, 12);
+  for (const f of [...files.slice(0, 6), files.at(-1)]) assert.ok(some.includes(f), f);
+  assert.deepEqual([1, 2, 3, 4].flatMap((n) => pick(files, page, { n, of: 4 })).sort(), [...files].sort());
 });
