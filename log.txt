@@ -1,0 +1,5 @@
+0: 0 of 5 went wrong
+3: 0 of 5 went wrong
+1: 0 of 5 went wrong
+2: FAIL  every moving figure: never back, never a jump, on a slow computer #2  37074 ms  a rest between two sets: only 24 pictures in 5 s; 2 did not load, first 404 http://127.0.0.1:35385/favicon.ico
+2: 1 of 5 went wrong
