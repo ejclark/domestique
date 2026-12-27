@@ -34,6 +34,8 @@ Name each one before you animate; an unnamed one gets the animator's default, an
 
 Tools for the arm, ready to run: `/mnt/project-files/domestique/body-motion/tools/README.md`.
 
+**Something in his hand?** `references/grip.md`: the bends of real hands on a handle, and a tool that sets and checks the grip.
+
 ## With other skills
 `references/together.md` says who goes first and who owns each thing two of them touch. Read it whenever a second skill is loaded.
 
