@@ -138,7 +138,7 @@ function frame(now) {
 function show(lift) {
   if (at?.lift === lift) return;
   if (at) hide();
-  at = begin(lift); t = 0; was = 0;
+  at = begin(lift); t = 0; was = 0; leaving = false;
   $('position-title').textContent = LESSONS[lift].name;
   for (const x of ['pick', 'tech', 'summary']) $(x).hidden = true;
   $('position').hidden = false;
@@ -160,8 +160,9 @@ function hide() {
   releaseWakeLock();
   $('position').hidden = true;
 }
-/** Back to where it was opened from. */
-const close = () => at && leave();
+/** Back to where it was opened from, once: the browser's step back comes a moment later, and a second tap in that moment would go two places back. */
+let leaving = false;
+const close = () => { if (!at || leaving) return; leaving = true; leave(); };
 
 function look() {
   const { name, lift } = placeOf(here());
