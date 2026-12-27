@@ -2,14 +2,22 @@
    Rider's questions stay first: what is this, and where do I press? So the words sit on darkened sky, the tiles are solid, and the
    page's own dark shows until the picture is there. By day the page is plain, and the picture isn't fetched. */
 .ap-scene, .ap-credit { display: none; }
+/* the sky every other app wears stands aside here: one picture, one credit */
+:root:not([data-theme="day"]) body.ap::before, .ap p.ap-sky { display: none; }
 :root:not([data-theme="day"]) body.ap { position: relative; isolation: isolate; }
 :root:not([data-theme="day"]) .ap-scene { display: block; position: absolute; inset: 0 0 auto; z-index: -1; overflow: hidden; aspect-ratio: 27 / 34; pointer-events: none; }
 .ap-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ap-scene::after { content: ''; position: absolute; inset: 0; background:
   linear-gradient(to top, var(--bg), transparent 34%),
-  radial-gradient(105% 50% at 0 8%, color-mix(in srgb, var(--bg) 78%, transparent) 30%, transparent); }
-:root:not([data-theme="day"]) .ap #apps { padding-top: 45vw; } /* the house stands between the words and the first tile */
-:root:not([data-theme="day"]) .ap #open:not(:empty) + #apps { padding-top: calc(45vw - 70px); } /* what was left open comes first, over the water */
+  radial-gradient(125% 46% at 0 8%, color-mix(in srgb, var(--bg) 82%, transparent) 46%, transparent); }
+/* A phone: Ride, Lifting and Dinner stay whole on the first screen (apps.css keeps them small), so the picture gets only the
+   height that's left. --rest is what the words and the three cards take; */
+@media (max-width: 699px) {
+  .ap { --rest: 566px; --left: clamp(0px, 100svh - var(--rest), 45vw); }
+  :root:not([data-theme="day"]) .ap #apps { padding-top: var(--left); }
+  :root:not([data-theme="day"]) .ap #open:not(:empty) + #apps { padding-top: max(0px, var(--left) - 70px); } /* what was left open comes first, over the picture */
+  :root:not([data-theme="day"]) .ap-scene { translate: 0 min(0px, 168px + var(--left) - 82vw); } /* a short screen: the picture rides up, so the house still stands above the cards */
+}
 :root:not([data-theme="day"]) .ap-lead { color: var(--strong); }
 :root:not([data-theme="day"]) .ap-credit { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .ap .ap-credit a { text-decoration: underline; text-underline-offset: 3px; }
