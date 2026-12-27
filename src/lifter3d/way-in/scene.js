@@ -21,7 +21,7 @@ const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 
 /** The lifts whose way in is made. bench: as stage.set takes it; views: where the camera may stand, the first one square from his side; bells: dumbbells wait beside him; lies: what the lift itself uses and this lesson doesn't, on the floor in chalk all the way through, clear of his hands and feet; looks: what the camera has to keep in the picture. */
 export const WAYS = {
   'split-squat': { make: kneelIn, bench: false, bells: true, views: VIEWS, looks: (way) => way.steps.map((s) => way.at(mix(s.from, s.to, 0.5))) },
-  'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, lies: [{ at: [0.95, SLOTS[0].r, 0.32], axis: [0, 0, 1] }], views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
+  'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, lies: [{ at: [0.95, SLOTS[0].r, 0.21], axis: [0, 0, 1] }], views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
 };
 
 /**
@@ -58,9 +58,10 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   let cam; const seat = (w, h, r) => { cam = fit({ from: mid.map((m, i) => m + from.way[i] * 9), to: mid, fov: from.fov }, keep, w / h, r); }; seat(width, height, room);
   // the chalk: a line beside him from the tip of the front shoe to the ball of the back foot, with a tick at each end
   const { L, R } = way.kneel?.joints ?? {}, marks = L ? { front: L.ankle[0] - 0.205, back: R.ankle[0] - 0.02, side: L.ankle[2] } : null, z = (marks?.side ?? 0) + 0.13, on = (x, off = 0) => [x, 0.004, z + off];
-  const line = (a, b, show) => ({ pts: Array.from({ length: 25 }, (_, i) => a.map((v, k) => mix(v, b[k], (i / 24) * show))), wide: () => 0.02, ink: () => 1, tone: TONE });
+  let left = 1; // how much of it is there: it is never gone from one picture to the next
+  const line = (a, b, show) => ({ pts: Array.from({ length: 25 }, (_, i) => a.map((v, k) => mix(v, b[k], (i / 24) * show))), wide: () => 0.02, ink: () => left, tone: TONE });
   /** The marks as far as they are drawn, sec seconds after they began: a tick, the line, the other tick. */
-  const step3 = (sec) => !marks ? [] : [[on(marks.front, -0.1), on(marks.front, 0.1), smooth(0, 0.2, sec)], [on(marks.front), on(marks.back), smooth(0.1, 0.85, sec)], [on(marks.back, -0.1), on(marks.back, 0.1), smooth(0.8, 0.95, sec)]].filter(([, , show]) => show > 0.02).map((l) => line(...l));
+  const step3 = (sec) => !marks || left < 0.02 ? [] : [[on(marks.front, -0.1), on(marks.front, 0.1), smooth(0, 0.2, sec)], [on(marks.front), on(marks.back), smooth(0.1, 0.85, sec)], [on(marks.back, -0.1), on(marks.back, 0.1), smooth(0.8, 0.95, sec)]].filter(([, , show]) => show > 0.02).map((l) => line(...l));
   // what is drawn beside him in the rep itself (../drawn.js), the same marks as in a workout: only the first of them, since he goes down once and stays
   const bare = perform(lift, body, { brace: false }), kept = new Map(), good = (k) => { if (!kept.has(k)) kept.set(k, bare.by(k)); return kept.get(k); };
   const hand = makeHand(id, { good, speed: () => 1, at: (name, k) => { const [d, j] = name.split('.'), { joints } = good(k); return [...(j ? joints[d][j] : joints[d])]; } }, only(MARKS[id]));
@@ -76,19 +77,20 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
-    /** @param {object} m way.at() or a lesson's at() @param {{chalked?: number, empty?: boolean, mirrored?: boolean}} [o] chalked: seconds since the chalk began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture */
+    /** @param {object} m way.at() or a lesson's at() @param {{chalked?: number, empty?: boolean, mirrored?: boolean}} [o] chalked: seconds since the chalk began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture; line: false: the line on the floor has done its work, and goes */
     put(m, o = {}) {
-      const { chalked = 0, empty = false, mirrored = false, rep = false, by = 0 } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
+      const { chalked = 0, empty = false, mirrored = false, rep = false, by = 0, line: line_ = true } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
-      if (hand && (!rep || (m.k ?? 0) < deep - 0.3)) hand.clear(); deep = rep ? m.k ?? 0 : 0; // gone back to the top: drawn afresh
-      const pen = hand && rep ? hand.at({ k: m.k ?? 0, back: false, by }) : null;
+      if (hand && rep && (m.k ?? 0) < deep - 0.3) hand.clear(); if (rep) deep = m.k ?? 0; // gone back to the top: drawn afresh
+      left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
+      const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: false, by, on: rep }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
       for (const f of bellsOf) f(solid);
-      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...(pen ? pen.strokes : step3(chalked))], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
+      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
     },
     /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
     keep(into) {
       if (!last) return false; this.put(last[0], { ...last[1], by: 0 }); into.width = canvas.width; into.height = canvas.height; const x = into.getContext('2d');
-      x.drawImage(canvas, 0, 0); if (top && lit) x.drawImage(top, 0, 0, into.width, into.height); return true;
+      x.drawImage(canvas, 0, 0); if (top && lit) x.drawImage(top, 0, 0, into.width, into.height); hand?.clear(); deep = 0; return true;
     },
     size(w, h, r = room) { W = w; H = h; stage.size(w, h); seat(w, h, r); },
     stop() { stage.renderer.dispose(); stage.renderer.forceContextLoss?.(); },

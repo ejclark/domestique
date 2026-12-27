@@ -117,7 +117,7 @@ async function load(lift) {
   } catch (e) { if (at) plain(String(e?.message ?? e)); }
 }
 /** Seconds the chalk has been on the floor: it is drawn as he comes to rest on his knee, and stays for as long as his feet do. */
-const chalked = (part) => (part === 'kneel' ? t - shown.lessons.kneel.sec : part === 'out' ? (t < 0.4 ? 9 : 0) : 9);
+const chalked = (part) => (part === 'kneel' ? t - shown.lessons.kneel.sec : 9);
 function frame(now) {
   if (!at) return;
   raf = requestAnimationFrame(frame);
@@ -129,7 +129,7 @@ function frame(now) {
   t = still ? l.sec : t + by;
   if (melting > 0) { melting = Math.max(0, melting - by); const u = melting / MELT; over.style.opacity = String(u * u * (3 - 2 * u)); }
   const empty = !roundOf(at).bells;
-  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part) });
+  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
   host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
 
