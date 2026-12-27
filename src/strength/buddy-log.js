@@ -13,7 +13,9 @@ export const BUDDY_LOG = K.buddyLog;
 /** Workouts kept, and lines in each. Feedback and what the lifter said are never the lines that go. */
 export const KEEP_WORKOUTS = 3;
 export const KEEP_LINES = 1200;
-const THEIRS = new Set(['heard', 'feedback', 'safety']);
+const THEIRS = new Set(['heard', 'feedback', 'safety', 'set']);
+/** Written in place of what they told before the first set about what hurts: those words are kept nowhere. */
+export const OWN = '(what hurts: kept out of the report)';
 
 export class BuddyLog {
   /** @param {{storage: Storage, now?: () => number}} o */
@@ -21,6 +23,7 @@ export class BuddyLog {
     Object.assign(this, { storage, now });
     this.open = null;
     this.next = null;
+    this.place = () => [null, null]; // [lift id, set] right now: the coach says (buddy.js)
     this.saved = true;
     try {
       const kept = JSON.parse(storage.getItem(BUDDY_LOG));
@@ -30,9 +33,14 @@ export class BuddyLog {
     }
   }
 
-  /** A workout starts; it is kept from its first heard word or finished set. @param {{name: string, build: string}} about */
-  begin(about) {
+  /**
+   * A workout starts; it is kept from its first heard word or finished set.
+   * @param {{name: string, build: string}} about @param {{again?: boolean}} [o] again: it goes on after the page was closed, so it stays one workout
+   */
+  begin(about, { again = false } = {}) {
     this.open = null;
+    const last = this.workouts.at(-1);
+    if (again && last && !last.over && last.name === about.name) return void (this.open = last);
     this.next = { at: this.now(), ...about };
   }
 
@@ -44,11 +52,11 @@ export class BuddyLog {
     return this.open;
   }
 
-  /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */
-  add(type, detail = {}) {
+  /** @param {string} type @param {object} [detail] JSON-able; empty values are left out @param {{at?: number, place?: [string|null, number|null]}} [o] when and where it was, if not now */
+  add(type, detail = {}, { at = this.now(), place = this.place() } = {}) {
     const w = this.ensure();
     if (!w) return;
-    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
+    w.lines.push([at - w.at, type, Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== '')), ...(place[0] ? place : [])]);
     if (w.lines.length > KEEP_LINES) {
       const i = w.lines.findIndex(([, t]) => !THEIRS.has(t));
       if (i >= 0) {
@@ -61,14 +69,16 @@ export class BuddyLog {
 
   /**
    * One piece of feedback, whole. The same id again replaces it, for a thought that went on after "Got it".
-   * @param {string} text @param {{where: string, id?: number}} o where: the moment it was about @returns {number} its id
+   * @param {string} text @param {{where: string, id?: number, at?: number, place?: [string|null, number|null]}} o where: the moment it was about @returns {number} its id
    */
-  feedback(text, { where, id = null }) {
+  feedback(text, { where, id = null, at = this.now(), place: [lift, set] = this.place() }) {
     const w = this.ensure();
     if (!w) return 0;
     const old = w.feedback.find((f) => f.id === id);
     if (old) old.text = text;
-    else w.feedback.push({ id: w.feedback.length + 1, ms: this.now() - w.at, where, text });
+    else {
+      w.feedback.push({ id: w.feedback.length + 1, ms: at - w.at, where, text, ...(lift && { lift, set }) });
+    }
     this.save();
     return old?.id ?? w.feedback.length;
   }
@@ -82,10 +92,25 @@ export class BuddyLog {
 
   end(detail) {
     if (this.open) {
-      Object.assign(this.open, detail);
+      Object.assign(this.open, detail, { over: true });
       this.save();
     }
     this.open = this.next = null;
+  }
+
+  /** Which saved workout this log is of: its first set's time. */
+  isOf(row) {
+    const w = this.open ?? this.workouts.at(-1);
+    if (!w || w.over) return;
+    w.row = row;
+    this.save();
+  }
+
+  /** Some workouts' words, gone from here too. @param {(w: object) => boolean} which */
+  forget(which) {
+    this.workouts = this.workouts.filter((w) => !which(w));
+    if (this.workouts.length) this.save();
+    else this.clear();
   }
 
   clear() {

@@ -34,6 +34,7 @@ import { paceOf } from './count.js';
 import { setMs } from './session.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
+import { OWN } from './buddy-log.js';
 import { ASK_LINE, hardIn } from './finish/hard.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
@@ -76,8 +77,6 @@ const LONG_REST = 60;
 const TALK_WORDS = 8;
 
 const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
-/** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
-const OWN = '(what hurts: kept out of the report)';
 const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|could|is|am|do|does|which|where|why) /;
 
 export class Buddy {
@@ -136,6 +135,7 @@ export class Buddy {
     this.hush = false;
     this.wantUnit = null; // a number that could be pounds or reps, asked about
     this.calm = false; // something hurt, or they felt unwell: no more push today (drill.js)
+    log.place = () => this.place();
     this.mode = 'lift'; // then 'wrap', then 'off'
     this.asked = 0;
     this.last = { heard: '', said: '', saidIsNewer: false };
@@ -570,7 +570,8 @@ export class Buddy {
     let mine = this.unheard(this.echo.strip(text, { over }) || ((over && (this.answers(text) || this.early(text, t))) || (this.limits.open && plainAnswer(text, this.limits.open)) || (this.hint && normal(text) === normal(this.hint)) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const own = this.ownPiece(text, over);
-    const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
+    const said = { at: t, place: this.place() }; // the lift it was said at, not the one it led to
+    const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra }, said);
     if (this.named && this.echo.lately(text) && (this.offered(normal(afterName(text) ?? '')) ? over && t >= this.taughtAt : wordsIn(text) > 2 || (over && t >= this.taughtAt))) {
       this.missed(text, t);
       return keep('echo');
@@ -739,9 +740,16 @@ export class Buddy {
     this.voice.cut();
     this.saying = null;
     this.queue = this.queue.filter((q) => q.kind === 'cue');
-    this.turn = { kind: 'feedback', texts: [...(this.turn?.texts ?? []), text], notes: [], id: old?.id, before: old?.text, where: old?.where ?? this.where() };
+    this.turn = { kind: 'feedback', texts: [...(this.turn?.texts ?? []), text], notes: [], id: old?.id, before: old?.text, where: old?.where ?? this.where(), at: this.now(), place: this.place() };
     this.lastFeedback = null;
     this.wordsAt = this.now();
+  }
+
+  /** The moment for the transcript (said.js): the lift's id and its set, the set only while one is on. @returns {[string|null, number|null]} */
+  place() {
+    const { phase, step } = this.session;
+    if (!step || !['set', 'rest', 'checkin'].includes(phase)) return [null, null];
+    return [step.ex, phase === 'set' && step.kind !== 'warmup' ? step.set : null];
   }
 
   /** The moment, in words, for a piece of feedback. */
@@ -761,7 +769,7 @@ export class Buddy {
     const said = turn.texts.join(' ');
     if (turn.kind === 'feedback') {
       const text = [turn.before, said].filter(Boolean).join(' ');
-      const id = this.log.feedback(text, { where: turn.where, id: turn.id ?? null });
+      const id = this.log.feedback(text, { where: turn.where, id: turn.id ?? null, at: turn.at, place: turn.place });
       const bare = wordsIn(text) <= 2; // only the word itself: they're about to say it
       this.lastFeedback = { id, text, where: turn.where, at: this.now(), bare };
       this.remember(said, 'Got it.');

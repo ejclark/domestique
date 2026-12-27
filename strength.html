@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="watch.css">
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
+  <link rel="stylesheet" href="past.css">
   <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="strength-lesson.css">
@@ -95,6 +96,8 @@
       <div class="st-rows">
         <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->
         <button id="progress-row" class="st-row-btn" type="button" aria-controls="progress-sheet"><b>Your progress ›</b><span id="progress-sub"></span></button>
+        <!-- Past workouts (past-ui.js): notes, and what was said; also at strength.html#past -->
+        <button id="past-row" class="st-row-btn" type="button" aria-controls="past-panel" hidden><b>Past workouts ›</b><span id="past-sub"></span></button>
         <button id="week-row" class="st-row-btn" type="button" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
         <button id="settings-row" class="st-row-btn" type="button" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
         <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
@@ -251,6 +254,12 @@
       </details>
     </section><!-- /settings-panel -->
 
+    <!-- Every finished workout, read back like a meeting: its notes, then what was said (past-ui.js) -->
+    <section id="past-panel" class="st-sheet st-pasts" role="dialog" aria-labelledby="past-title" hidden>
+      <div class="st-sheet-bar"><h1 id="past-title">Past workouts</h1><button id="past-close" class="st-ghost" type="button">Close</button></div>
+      <div id="past-list"></div>
+    </section><!-- /past-panel -->
+
     <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
     <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
       <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
@@ -333,6 +342,7 @@
           <p id="sum-left" class="st-sub"></p>
         </div>
         <p id="sum-why" class="st-sub"></p>
+        <button id="sum-past" class="st-ghost" type="button">Notes, and what was said ›</button><!-- the way in after a workout, under the fold: the finish screen itself is the owner's to add to -->
       </details>
       <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
     </section>

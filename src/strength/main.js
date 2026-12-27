@@ -43,7 +43,9 @@ import { HurtAsk, soreNow } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
-import { keepLift, liftDetail, takeIn } from './lift-rows.js';
+import { dropSaid, fileSaid, keepLift, liftDetail, takeIn } from './lift-rows.js';
+import { isOf } from './said.js';
+import { wirePast } from './past-ui.js';
 import { leaveOut } from './leave-out.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
@@ -88,7 +90,7 @@ const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 let run = null; // { session, workout, kit, demo, driver, timer, dayId, limits, hurt }
 let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
-const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
+const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy, onEnd: () => fileSaid(liftRows, buddy.log) });
 
 const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
 
@@ -100,6 +102,8 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: 
 const usual = setupUsual({ store, onChange: () => drawPick() });
 const settings = wireSettings({ store, onChange: () => drawPick() });
 const settingsSheet = wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen: () => !run, onChange: () => { settings.opened(); drawPick(); } });
+const past = wirePast({ rows: liftRows, any: () => store.sessions.length > 0, forget: (row) => { buddy.log.forget((w) => isOf(w, row)); buddy.drawReport(); return dropSaid(liftRows, row.id); } });
+const pastSheet = wireSheet({ id: 'past-panel', hash: '#past', from: ['past-row'], canOpen: () => !run, onChange: () => { if ($('past-panel').hidden) { past.close(); drawPick(); } else past.draw(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen: () => !run, onChange: () => drawPick() });
 
 const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), hard: $('hard'), next: $('sum-next') } });
@@ -187,6 +191,7 @@ function drawPick() {
   drawDoneBy();
   body.draw();
   progress.draw();
+  past.count();
   drawBuddyRow();
   drawEdit();
   drawKit();
@@ -1223,6 +1228,7 @@ function wireLive() {
   const back = () => { finish.hide(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
   $('again').addEventListener('click', back);
   $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
+  $('sum-past').addEventListener('click', () => { back(); $('past-row').click(); });
 }
 
 function end() {
@@ -1244,6 +1250,8 @@ function end() {
     if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     row = { ...lift, ...detail };
     saved = keepLift(store, liftRows, row); // also when the value had no room: the rows have room of their own
+    buddy.log.isOf(sum.at);
+    saved.then(() => fileSaid(liftRows, buddy.log));
   }
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
@@ -1277,7 +1285,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel', 'past-panel'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
@@ -1304,8 +1312,9 @@ if (linked) {
 drawPick();
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawKit(); drawPick(); progress.refresh(); } }); // a lift, or the plan and equipment, from another device (home/follow.js)
-for (const s of [weekSheet, settingsSheet]) s.look();
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawKit(); drawPick(); progress.refresh(); if (!$('past-panel').hidden) past.draw(); } }); // a lift, or the plan and equipment, from another device (home/follow.js)
+for (const s of [weekSheet, settingsSheet, pastSheet]) s.look();
 tookIn = takeIn(store, liftRows);
+tookIn.then(() => fileSaid(liftRows, buddy.log)).then(() => { if (!$('past-panel').hidden) past.draw(); });
 tookIn.then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
 document.documentElement.dataset.ready = 'strength';

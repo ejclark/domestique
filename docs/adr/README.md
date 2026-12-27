@@ -129,3 +129,4 @@ What gets easier, what gets harder, what to watch.
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0108](0108-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | proposed, in draft |
+| [0109](0109-a-workout-keeps-its-own-papers.md) | A workout keeps its own notes and transcript: every word on the device lifted with, online only values from closed lists, one deletion for all copies | proposed, in draft |

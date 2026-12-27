@@ -53,7 +53,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
+- ls before a new file; git status after mutate, stash pop; scratch: /tmp/<variant>/; public repo: invented data, sends allow-listed [48, 61, 77, 78, 110, 188]
 ### Riders and evals
 - Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -800,3 +800,7 @@ Each test of the copying walked one path its builder had thought of. A reader wh
 unasked, never asked twice, all the same in the end) and found eight; after the fixes the same kind of run, 80 lines, found a ninth in a minute. Rule: what merges state from several places gets
 a random run with rules a rider would state, before it is called built; give its made-up clock to every act, or the run blames the code for its own time.
 Again on Dec 27: a reader given only the question and its undo found six more in 3,000 random runs. Ask for one small part at a time, with rules a person would state.
+
+## 188. The list that stops a set was going to guard what goes online (Dec 27, a workout's transcript)
+The plan sent every line online but those that sound like pain, with the check that stops a set. A fresh critic ran it: 3 of 30 made-up health lines caught, the coach's own answer named the joint two sets later, and the gap itself
+told. Rule: what may leave the device is a list of what is known to be safe, tested by reading every value that goes; a list of what to leave out fails silently.

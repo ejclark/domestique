@@ -5,7 +5,7 @@
  */
 import { reportText, tally } from './buddy-log.js';
 
-export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it.";
+export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. The words of each workout are also under Past workouts.";
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

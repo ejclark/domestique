@@ -74,9 +74,9 @@ export function waitLine(v) {
 }
 
 /**
- * @param {{storage: Storage, voice: ReturnType<import('./buddy-voice.js').createBuddyVoice>, wanted: () => boolean, onTap?: () => void}} o wanted: is the buddy switched on
+ * @param {{storage: Storage, voice: ReturnType<import('./buddy-voice.js').createBuddyVoice>, wanted: () => boolean, onTap?: () => void, onEnd?: () => void}} o wanted: is the buddy switched on; onEnd: it has stopped listening, so all that was said is in the log
  */
-export function setupBuddy({ storage, voice, wanted }) {
+export function setupBuddy({ storage, voice, wanted, onEnd = () => {} }) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const log = new BuddyLog({ storage });
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
@@ -142,6 +142,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     buddy = null;
     drawBar();
     drawReport();
+    onEnd();
   };
 
   const openEar = () => {
@@ -189,6 +190,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   });
 
   return {
+    log,
     /** Can it run here at all? */
     ears: Boolean(Recognition),
     /** What to say to it: on the laptop, with its name first. @param {string} word */
@@ -205,7 +207,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
-      log.begin({ name, build });
+      log.begin({ name, build }, { again: Boolean(again) });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();

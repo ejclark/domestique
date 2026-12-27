@@ -4,6 +4,7 @@
  * them are kept, where the value holds 60. No screen waits for this: the page reads its value, and the rows follow.
  */
 import { changedAt, changeTime } from '../saved.js';
+import { isOf, toFile } from './said.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const adds = (more, row) => Object.keys(more).some((k) => k !== 'changed' && !same(more[k], row[k]));
@@ -56,6 +57,36 @@ export const keepLift = (store, rows, lift) => inTurn(async () => {
   } catch {
     return false; // full or blocked: the value has the lift
   }
+});
+
+/**
+ * What was said goes into its workout's row: when the workout ends, once more when the coach has stopped listening, and as the page opens, for one
+ * that closed in between. Doing it twice changes nothing.
+ * @param {{workouts: object[]}} log buddy-log.js @returns {Promise<number>} how many rows changed
+ */
+export const fileSaid = (rows, log) => inTurn(async () => {
+  if (!rows || !log.workouts.length) return 0;
+  let n = 0;
+  try {
+    const all = (await rows.readable()).rows;
+    const gone = all.filter((r) => r.said?.off);
+    if (log.workouts.some((w) => gone.some((r) => isOf(w, r)))) log.forget((w) => gone.some((r) => isOf(w, r))); // deleted on another device
+    for (const { id, said } of toFile(log.workouts, all)) {
+      const row = await rows.get(id);
+      if (!row || row.discarded || row.said?.off) continue;
+      await rows.put({ ...row, said });
+      n += 1;
+    }
+  } catch { /* full or blocked: the coach's log still has it, and the next open tries again */ }
+  return n;
+});
+
+/** The words of one workout, deleted: the row says so, and that travels, so no other device brings them back. */
+export const dropSaid = (rows, id, now = Date.now()) => inTurn(async () => {
+  const row = await rows.get(id);
+  if (!row) return;
+  const { before, ...rest } = row;
+  await rows.put({ ...rest, said: { off: now } });
 });
 
 /**

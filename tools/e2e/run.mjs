@@ -56,6 +56,7 @@ import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
 import { homeSetsScenario } from './home-sets.mjs';
+import { pastScenario } from './past.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
@@ -974,6 +975,7 @@ export const SCENARIOS = [
   homeScenario,
   homeCutScenario(serve),
   homeSetsScenario,
+  pastScenario,
   todayScenario,
   appsScenario,
   laptopScenario,

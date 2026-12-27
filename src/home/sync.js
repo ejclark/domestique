@@ -4,11 +4,12 @@
  * it had and the next time tries again. It never runs beside a ride or a lift.
  */
 import { K, changedAt, changeTime } from '../saved.js';
+import { joinSaid, onlineSaid } from './said.js';
 
-/** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
+/** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said on a ride (`talk`) isn't on it; of what was said in a lift (`said`), no words (said.js). */
 export const TRAVELS = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
-  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted'],
+  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted', 'said'],
 };
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];
@@ -19,6 +20,7 @@ const GONE = ['id', 'form', 'changed', 'discarded'];
 const HUSH = {
   lift: (row) => ({
     ...row,
+    ...(row.said && { said: onlineSaid(row.said) }),
     ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
     ...(row.log && { log: row.log.map(({ cut, ...set }) => (cut ? { ...set, toldReps: true, told: true } : set)) }), // like any set that ended early: fewer reps that nobody had told would stand out too
   }),
@@ -31,7 +33,7 @@ export const forTheRoad = (kind, row) => HUSH[kind](Object.fromEntries((row.disc
 /** Did a page from before HUSH send more of this row than that? */
 const toldMore = (kind, row) => { const { items, log, events } = HUSH[kind](row); return JSON.stringify([items, log, events]) !== JSON.stringify([row.items, row.log, row.events]); };
 
-const withoutBefore = ({ before, ...row }) => row;
+const withoutBefore = ({ before, said, ...row }) => row; // what was said stands on the row itself: deleted there, it is gone
 
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 export const pack = async (row) => through(new TextEncoder().encode(JSON.stringify(row)), new CompressionStream('gzip'));
@@ -336,10 +338,16 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           const { mine, wins } = await newer(); // again: it may have been changed or thrown away here while the home's was on its way
           if (!wins) continue;
           // discarded since the list was read: only that word came, so what this device has stays whole, to put back
-          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
+          const { said, again } = got.discarded ? {} : joinSaid(mine?.said, got.said);
+          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...got, ...(said && { said }), ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
           if (row) { // a discard of something this device never had needs nothing
-            await rows[kind].put(row, { changed, came: true });
-            here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });
+            const at = again ? changeTime(changed + (said.off ? 1 : 0)) : changed; // the home's copy lost what was said, or still has what was deleted: ours goes once more. Deleted goes a step ahead: another device may answer the same version with its words
+            await rows[kind].put(row, { changed: at, came: !again });
+            if (again) {
+              left.push('to go once more');
+              missed = soon = true;
+            }
+            here.set(name, { kind, id: Number(id), changed: at, ...(row.discarded && { discarded: row.discarded }) });
             try { came(kind, row, mine, seq); } catch { /* no room for what it sets beside it: the workout itself is here */ }
             n.got += 1;
           }
