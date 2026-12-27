@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "paused, every view"
+ ],
+ "code": 0,
+ "seconds": 29
+}
