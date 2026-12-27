@@ -57,7 +57,11 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
       say('ready');
     };
     const talking = speechSynthesis.speaking;
-    if (screen === 'ready') { if (!talking) ready(45, t); continue; }
+    if (screen === 'ready') { // "ready" is no answer to what hurts
+      if (talking) continue;
+      if (/Anything hurting/.test($('ask-box')?.textContent ?? '') && !$('ask-box').hidden) once('hurts', 30, 'no'); else ready(45, t);
+      continue;
+    }
     if (screen === 'set') {
       if (sets >= stopAt) return { log, sets, over: false };
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10);

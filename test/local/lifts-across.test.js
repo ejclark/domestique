@@ -18,7 +18,7 @@ import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
-import { DOOR, PORT, createLocal } from '../../tools/local/serve.mjs';
+import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mjs';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -308,7 +308,7 @@ test('"And a practice?" It has no way online, on any page, nor has any other add
 });
 
 test('"Google said no on my laptop." A page there that was told no way in never shows Google’s own button: it says what to do, and that nothing is lost', () => {
-  for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+  for (const host of [`localhost:${PORT}`, `127.0.0.1:${PORT}`, `localhost:${PRACTICE_PORT}`]) {
     const where = whereFor(host, undefined);
     assert.deepEqual([where.home, where.google], [null, undefined], host);
     const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' });
@@ -317,8 +317,8 @@ test('"Google said no on my laptop." A page there that was told no way in never 
     assert.doesNotMatch(out, /dv-google/);
   }
   assert.equal(whereFor('ejclark.github.io', undefined).home, WHERE.home);
-  assert.equal(whereFor('localhost', LAPTOP), LAPTOP);
-  assert.equal(whereFor('localhost.example.com', undefined).google, WHERE.google);
+  assert.equal(whereFor(`localhost:${PORT}`, LAPTOP), LAPTOP);
+  assert.equal(whereFor(`localhost.example.com:${PORT}`, undefined).google, WHERE.google);
 });
 
 /** Two windows that can send each other messages as browsers do: only to the address named, and signed with where they come from. */
