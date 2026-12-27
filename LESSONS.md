@@ -799,3 +799,4 @@ break with what the app itself wrote down; mend a wrong rule by what it should h
 Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost
 unasked, never asked twice, all the same in the end) and found eight; after the fixes the same kind of run, 80 lines, found a ninth in a minute. Rule: what merges state from several places gets
 a random run with rules a rider would state, before it is called built; give its made-up clock to every act, or the run blames the code for its own time.
+Again on Dec 27: a reader given only the question and its undo found six more in 3,000 random runs. Ask for one small part at a time, with rules a person would state.

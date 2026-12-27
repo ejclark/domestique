@@ -212,6 +212,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   applyTheme();
   const s = { where: WHERE, said: '', at: '', round: null, copied: null };
   let sureAt = 0;
+  const setAt = {}; // when each was last answered
   let turn = 0;
   let html = '';
   let tried = false;
@@ -277,12 +278,14 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
       s.said = said ?? '';
       return void draw();
     }
-    const { set } = e.target.closest('[data-do]').dataset;
+    const { set, key } = e.target.closest('[data-do]').dataset;
     if (set) { // which of two values is right, or the other after all: here at once, online with the round it starts
       const { person } = signedIn(phone) ?? {};
+      if (setAt[set] && Date.now() - setAt[set] < TAP_MS) return; // the second half of a double tap, on the button that came in its place
+      setAt[set] = Date.now();
       try {
-        if (what === 'set-back') putSetBack(phone, person, set);
-        else choose(phone, person, set, what === 'set-here' ? 'here' : 'online');
+        const did = what === 'set-back' ? putSetBack(phone, person, set, { key }) : choose(phone, person, set, what === 'set-here' ? 'here' : 'online', { key });
+        if (!did) s.said = 'That changed just now, so nothing was picked. Look again.';
       } catch { s.said = 'That couldn’t be saved. Try once more.'; }
       dispatchEvent(new CustomEvent('domestique:set'));
       return void draw();

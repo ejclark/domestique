@@ -10,9 +10,9 @@ import { loadCoach, readNumbers, saveCoach } from '../src/coach-ui.js';
 import { loadWeight, saveWeight } from '../src/weight.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { keepLift } from '../src/strength/lift-rows.js';
-import { choose, GROUPS, plain, putBack, setsNews, setsNote, syncSets } from '../src/home/sets.js';
+import { choose, GROUPS, pairKey, plain, putBack, setsNews, setsNote, syncSets } from '../src/home/sets.js';
 import { oneRound } from '../src/home/follow.js';
-import { setsHtml } from '../src/home/sets-words.js';
+import { setsHtml, setWords } from '../src/home/sets-words.js';
 import { setsPage } from '../src/home/sets.js';
 import { asker, pack, sync, unpack } from '../src/home/sync.js';
 import { leave, takeCard } from '../src/home/page.js';
@@ -613,4 +613,152 @@ test('a page of before this copies rides and lifts beside the new rows as ever',
   await rows.ride.put({ id: T, sum: {}, samples: [], events: [] });
   const r = await sync({ ask: asker(HOME, a.me().token, h.fetch), storage: a.storage, person: a.me().person, rows, busy: () => false });
   assert.deepEqual([r.did, r.sent, r.got], ['all', 1, 0]);
+});
+
+/* ---------- a second reader's six ways to end up with another number than the one picked (Dec 27) ---------- */
+
+/** Two devices that were the same at 210, then each set its own: a is asked, its 250 against the 231 online. */
+async function differ() {
+  const h = home();
+  const [a, b] = [await device(h, { used: true }), await device(h, { used: true })];
+  a.ftp(210);
+  for (const d of [a, b, a]) await d.round();
+  b.ftp(231);
+  await b.round();
+  a.ftp(250);
+  assert.equal((await a.round()).did, 'ask');
+  return { h, a, b, pick: (d, which, o) => choose(d.storage, d.me().person, 'numbers', which, o), ways: (d) => (setsPage(d.storage, d.me().person).undo.numbers ?? []).map((u) => u.set.anchors.power) };
+}
+
+test('"I picked the weight online" It stays picked: a workout it had not heard of doesn’t bring the other back, on any device', async () => {
+  const h = home();
+  const [a, b] = [await device(h, { used: true }), await device(h, { used: true })];
+  const bench = (d, weight) => d.store().setLifts({ 'db-bench': { weight, reps: 8, guess: false } }, T);
+  bench(a, 45);
+  for (const d of [a, b, a]) await d.all();
+  bench(b, 40);
+  await b.all();
+  await a.lift(Date.now() - 1000, { 'db-bench': 50 });
+  await a.all();
+  assert.equal(a.note().ask.weights.set.lifts['db-bench'].weight, 40);
+  choose(a.storage, a.me().person, 'weights', 'online');
+  for (let i = 0; i < 3; i++) for (const d of [a, b]) await d.all();
+  const c = await device(h);
+  await c.all();
+  assert.deepEqual([a, b, c].map((d) => d.bench()), [40, 40, 40]);
+  assert.equal(setsPage(a.storage, a.me().person).undo.weights[0].set.lifts['db-bench'].weight, 50, 'and the way back is there');
+});
+
+test('what was turned down can be had back for a week, whatever another device does, and also when the answer to the send is lost', async () => {
+  const one = await differ();
+  one.pick(one.a, 'here');
+  const { fetch } = one.h;
+  one.a.get = async (u, o) => { const r = await fetch(u, o); if (o?.method === 'PUT') throw new TypeError('cut'); return r; };
+  await one.a.round();
+  one.a.get = fetch;
+  await one.a.round();
+  assert.deepEqual([one.a.numbers().power, ...one.ways(one.a)], [250, 231], 'the send got there, its answer didn’t');
+  await one.b.round();
+  one.b.ftp(260);
+  await one.b.round();
+  await one.a.round();
+  assert.deepEqual([one.a.numbers().power, ...one.ways(one.a)], [260, 231], 'another device changed it since');
+  assert.deepEqual(setsPage(one.a.storage, one.a.me().person, Date.now() + 8 * 86400000).undo, {}, 'for a week');
+});
+
+test('a second question about the same thing keeps both that were turned down, each with a button', async () => {
+  const { a, b, pick, ways } = await differ();
+  pick(a, 'here');
+  b.ftp(244);
+  await b.round();
+  assert.equal((await a.round()).did, 'ask');
+  pick(a, 'here');
+  assert.deepEqual(ways(a), [244, 231]);
+  const p = a.me().person;
+  const html = setsHtml(setsPage(a.storage, p));
+  assert.deepEqual([...html.matchAll(/Use the other: FTP (\d+)/g)].map((m) => m[1]), ['244', '231']);
+  const keys = [...html.matchAll(/data-key="(\w+)"/g)].map((m) => m[1]);
+  assert.equal(putBack(a.storage, p, 'numbers', { key: keys[1] }), true);
+  assert.deepEqual([a.numbers().power, ...ways(a)], [231, 250, 244]);
+  assert.equal(putBack(a.storage, p, 'numbers', { key: keys[1] }), false, 'the same button once more, after what it said has changed');
+  assert.equal(a.numbers().power, 231);
+});
+
+test('two devices answer the same question the other way round: the second is asked again, never changed unasked', async () => {
+  const { h, a, pick } = await differ();
+  const c = await device(h, { used: true });
+  c.ftp(260);
+  await c.round();
+  assert.equal(c.note().ask.numbers.set.anchors.power, 231);
+  pick(a, 'here');
+  await a.round();
+  pick(c, 'online');
+  await c.round();
+  assert.deepEqual([c.numbers().power, c.note().ask.numbers.set.anchors.power], [231, 250]);
+});
+
+test('a button gives what it says: tapped after the value online has changed, it does nothing', async () => {
+  const { a, b, pick } = await differ();
+  const p = a.me().person;
+  const [key] = [...setsHtml(setsPage(a.storage, p)).matchAll(/data-key="(\w+)"/g)].map((m) => m[1]);
+  const { ask, here } = setsPage(a.storage, p);
+  assert.equal(key, pairKey(here.numbers, ask.numbers.set));
+  b.ftp(270);
+  await b.round();
+  await a.round();
+  assert.equal(pick(a, 'online', { key }), false);
+  assert.deepEqual([a.numbers().power, a.note().ask.numbers.set.anchors.power], [250, 270], 'nothing moved, and it is still a question');
+});
+
+test('answered while a round is fetching that very value: the answer holds, with its way back', async () => {
+  for (const [which, has, no] of [['here', 250, 231], ['online', 231, 250]]) {
+    const { h, a, b, pick, ways } = await differ();
+    let tapped = false;
+    a.get = async (u, o) => { const r = await h.fetch(u, o); if (/set\/numbers$/.test(u) && !tapped) { tapped = true; pick(a, which); } return r; };
+    await a.round();
+    a.get = h.fetch;
+    assert.equal(tapped, true);
+    assert.deepEqual([a.numbers().power, a.news() === 'ask', ...ways(a)], [has, false, no], which);
+    for (const d of [a, b]) await d.round();
+    assert.equal(b.numbers().power, has, which);
+  }
+});
+
+test('the two sides never read the same, and say nothing that isn’t so', () => {
+  const l = (more, usual) => ({ lifts: { 'db-bench': { weight: 50, reps: 8, ...more } }, usual: usual ? { weights: { 'db-bench': usual } } : null });
+  const plan = (days, ease) => ({ days, phase: 'lean', short: false, superset: true, ...(ease !== undefined && { ease }) });
+  const kit = (plates) => ({ kit: { plates, dbWeights: [5, 50] } });
+  for (const [g, x, y] of [
+    ['weights', l({ tempo: true }), l({ addSets: 1 })], ['weights', l({ high: 20 }), l({})], ['weights', l({}, 50), l({}, 60)], ['weights', l({ to: 'incline-press' }), l({})],
+    ['program', plan(4), plan(4, false)], ['kit', kit([5, 10, 45]), kit([2.5, 45])], ['kit', kit([5, 45]), kit([45])],
+  ]) {
+    assert.equal(GROUPS[g].same(x, y), false);
+    assert.notEqual(setWords(g, x, y), setWords(g, y, x), setWords(g, x, y));
+  }
+  for (const [g, x, y] of [
+    ['weights', l({ last: 'up', guess: true }), l({ last: 'hold' })], ['program', plan(4), plan(4, true)], ['program', plan(3, false), plan(3)], ['weight', { value: null, unit: 'lb' }, { value: null, unit: 'kg' }],
+  ]) assert.equal(GROUPS[g].same(x, y), true, `${g}: nothing a person could choose by`);
+  assert.doesNotMatch(setWords('program', plan(3, false), plan(4)), /lighter start/, 'a three-day plan has none');
+});
+
+test('no room on the phone: an answer or a way back happens whole, or not at all and says so', async () => {
+  for (const key of [K.coach, K.comeback]) {
+    const { a, pick } = await differ();
+    a.storage.setItem(K.comeback, JSON.stringify({ from: 250, to: 240, day: '2026-12-20' }));
+    const before = [K.coach, K.comeback].map((k) => a.storage.getItem(k));
+    const { setItem } = a.storage;
+    let full = true;
+    a.storage.setItem = (k, v) => { if (full && k === key) { full = false; throw new Error('full'); } return setItem.call(a.storage, k, v); };
+    assert.throws(() => pick(a, 'online'));
+    assert.deepEqual([K.coach, K.comeback].map((k) => a.storage.getItem(k)), before, key);
+    assert.equal(a.news(), 'ask');
+  }
+  const d = await device(home(), { used: true });
+  const p = d.me().person;
+  d.store().setKit({ ezBar: 30 });
+  d.storage.setItem(K.homeSets, JSON.stringify({ person: p, undo: { kit: [{ at: Date.now(), set: { kit: { ezBar: 25 } } }] } }));
+  const { setItem } = d.storage;
+  d.storage.setItem = (k, v) => { if (k === K.strength) throw new Error('full'); return setItem.call(d.storage, k, v); };
+  assert.throws(() => putBack(d.storage, p, 'kit'), /no room/);
+  assert.equal(setsPage(d.storage, p).undo.kit.length, 1);
 });

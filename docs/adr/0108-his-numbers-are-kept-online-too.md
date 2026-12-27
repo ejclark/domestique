@@ -17,7 +17,7 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - **Taken first, sent last** (`oneRound` in `src/home/follow.js`): take the numbers, then the rides and lifts have their round, then send. A device that never had a number set, or lost them, only takes.
   What is taken is told at once: a workout may start while the rest still comes.
 - **The server refuses a blind write.** A send names the version it replaces (`?was=`); if another is there by then, nothing is kept and the device looks again.
-- **Two devices that both changed one: he is asked**, once, on the page You, with both values side by side. Nothing moves on either side until he picks, and for a week he can take the other after all.
+- **Two devices that both changed one: he is asked**, once, on the page You, with both values side by side. Nothing moves on either side until he picks, and for a week he can take the other after all, up to three back, whatever another device does meanwhile. An answer is sent either way, also "Online": else a workout that value had not heard of brings the other back. A button carries which two values it was drawn for (`pairKey`), and does nothing once either has changed.
   The clock never decides, and no two halves are mixed.
 - **Three earlier versions stay beside each**, on the device and online.
 - **Weights say which lifts are in them** (`knows`: up to this number on the home's list, but for these), not since when: the laptop sends lifts and no weights, and its clock says nothing. A lift that is in
@@ -41,5 +41,6 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - Known: numbers equal to the app's own guesses, never dated, aren't sent: clearing the browser gives the same ones back.
 - Known: a device with lifts on it whose equipment was never set is asked once, when another one sets it.
 - Tried on made-up weeks (three devices, a cleared browser, a laptop that sends no numbers): an independent reader's 2,100 found eight ways to lose or spread a number; all eight have a test in `test/home-sets.test.js`.
+- A second independent reader took only the question and the way back (Dec 27): six more, all fixed and tested. The weight picked online came back changed, the way back went with the next news, and a button gave a newer value than it said.
 - Known: after "Delete my account" the next person to sign in on that browser gets its numbers with its rides; the page says so. Someone still signed in or only signed out keeps others off it, as before.
 - Known: missed days' reasons don't travel, so a cleared browser asks about last week's missed day again.

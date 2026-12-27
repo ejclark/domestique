@@ -6,12 +6,12 @@
 import { K, changeTime } from '../saved.js';
 import { DEFAULT_ANCHORS } from '../coach-ui.js';
 import { DEFAULT_KIT } from '../strength/library.js';
-import { DEFAULT_DAYS } from '../strength/program.js';
+import { DEFAULT_DAYS, SPLITS } from '../strength/program.js';
 import { StrengthStore } from '../strength/store.js';
 import { FITS, PLAN, fit, fitKnows, named } from './sets-fit.js';
 import { look, pack, unpack, SignedOut } from './sync.js';
 
-/** Earlier versions kept beside each, here and online. */
+/** Earlier versions kept beside each, here and online; and ways back from an answer, here. */
 const EARLIER = 3;
 /** How a row is written. A page that finds another number leaves the row alone: whoever changes what a field means raises it. */
 const FORM = 1;
@@ -36,6 +36,11 @@ const editLifting = (storage, change) => new StrengthStore(storage).edit(change,
 /** Has lifting begun here? A value a fresh page just made knows of nothing but its own dates. */
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 
+/** An exercise's next time as the person meets it: not whether the app guessed it, nor how the last one went. */
+const liftsSeen = ({ lifts }) => Object.fromEntries(Object.entries(lifts).map(([ex, l]) => [ex, [l.weight || 0, l.reps || 0, Boolean(l.tempo), l.addSets || 0, l.high || 0, l.to ?? '']]));
+/** The plan as the settings show it: only one of them has a lighter start, on until it is switched off. */
+const planSeen = (v) => ({ ...named(v, PLAN), ease: Boolean(SPLITS[v.days]?.ease) && v.ease !== false });
+
 /**
  * The five groups. read: what may leave the device, as sets-fit.js names it: a new field stays here until it is added there. null: there is none, or it can't be read.
  * guess: nobody chose this, the app did; lost: what was here is gone, and what stands there now is the app's; old: a page from before this wrote it;
@@ -55,16 +60,20 @@ export const GROUPS = {
     old: (s) => !read(s, K.coach)?.by,
     same: (a, b) => ANCHORS.every((k) => (a.anchors[k] || 0) === (b.anchors[k] || 0)),
     write: (s, v) => {
-      s.setItem(K.comeback, JSON.stringify(v.eased ?? {}));
+      const was = s.getItem(K.coach);
       const { fresh, ...c } = read(s, K.coach) ?? {};
       s.setItem(K.coach, JSON.stringify({ ...c, anchors: v.anchors, anchorsAt: v.anchorsAt ?? {}, by: 2 }));
+      try { s.setItem(K.comeback, JSON.stringify(v.eased ?? {})); } catch (err) { // both or neither: a full phone
+        if (was === null) s.removeItem(K.coach); else s.setItem(K.coach, was);
+        throw err;
+      }
     },
   },
   weight: {
     app: 'ride',
     read: (s) => { const w = read(s, K.weight); return w && FITS.weight(w); },
     guess: () => false,
-    same: alike,
+    same: (a, b) => (!a.value && !b.value) || alike(a, b),
     write: (s, v) => s.setItem(K.weight, JSON.stringify(v)),
   },
   kit: {
@@ -81,14 +90,14 @@ export const GROUPS = {
       return v && FITS.weights(v);
     },
     guess: (v) => !Object.keys(v.lifts).length && !v.usual,
-    same: (a, b) => alike(a.lifts, b.lifts) && alike(a.usual?.weights, b.usual?.weights),
+    same: (a, b) => alike(liftsSeen(a), liftsSeen(b)) && alike(a.usual?.weights ?? {}, b.usual?.weights ?? {}),
     write: (s, v) => editLifting(s, (d) => { d.lifts = structuredClone(v.lifts); d.usual = v.usual ?? null; if (v.hand) d.hand = v.hand; else delete d.hand; }),
   },
   program: {
     app: 'lift',
     read: (s) => { const v = read(s, K.strength); return v && { ...PLAN_START, ...FITS.program(v) }; },
     guess: (v, s) => alike(named(v, PLAN), PLAN_START) && !read(s, K.strength)?.sessions?.length,
-    same: (a, b) => alike(named(a, PLAN), named(b, PLAN)), // only its dates differ: the ones online count, so every device is in the same week
+    same: (a, b) => alike(planSeen(a), planSeen(b)), // only its dates differ: the ones online count, so every device is in the same week
     write: (s, v) => editLifting(s, (d) => {
       if (v.days !== d.days) d.pick = null;
       Object.assign(d, { ease: null, effort: null, was: null }, FITS.program(v));
@@ -111,7 +120,8 @@ function now(storage, g, note) {
 
 /**
  * What this device and the home last agreed on, for this person: { person, began, rebuilt, owed, knows, seen: { kit: { changed, here } }, ask: { kit: { changed, set } },
- * undo: { kit: { at, set } }, earlier: { kit: [{ at, set }] } }. seen.here: the value then, as plain() writes it; ask: the one online, where the person has to choose;
+ * undo: { kit: [{ at, set }] }, earlier: { kit: [{ at, set }] } }. seen.here: the value then, as plain() writes it; ask: the one online, where the person has to choose;
+ * undo: what the person turned down, newest first;
  * began: when the program here began; rebuilt: the groups whose value here was lost, and not yet had back;
  * owed: a lift from another device moved the weights here, and the ones online don't have that; knows: which lifts are in the weights here,
  * { upTo, but }: all up to that number on the home's list (seq), but for these.
@@ -171,7 +181,6 @@ function take(storage, note, g, set, changed, at, knows = null) {
   note.seen = setsNote(storage, note.person).seen;
   note.seen[g] = { changed, here: plain(GROUPS[g].read(storage)) };
   delete note.ask[g];
-  delete note.undo[g];
   note.rebuilt = note.rebuilt.filter((x) => x !== g);
   if (g === 'program') note.began = read(storage, K.strength)?.startAt;
   if (g === 'weights') [note.owed, note.knows] = [false, knows];
@@ -215,12 +224,9 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
     for (const g of names) {
       const at = there.get(`set:${g}`)?.changed ?? 0;
       const before = setsNote(storage, person);
-      const known = before.seen[g]?.changed ?? 0;
-      const same = known === at;
       const start = now(storage, g, before);
-      const owed = g === 'weights' && before.owed;
-      if (at && same && !owed && !before.ask[g] && !start.lost && isClean(storage, before, g)) continue;
-      if (!at && (before.ask[g] || start.lost || (start.guess && !known))) continue; // nothing here to keep, or nothing to do before he has chosen
+      if (at && at === before.seen[g]?.changed && !(g === 'weights' && before.owed) && !before.ask[g] && !start.lost && isClean(storage, before, g)) continue;
+      if (!at && (before.ask[g] || start.lost || (start.guess && !before.seen[g]?.changed))) continue; // nothing here to keep, or nothing to do before he has chosen
       const row = at ? await online(g).catch((err) => { if (!err.status) throw err; return undefined; }) : null;
       if (row === undefined) { // the home's own trouble: next time
         left.push(`${g} not had`);
@@ -228,8 +234,11 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
       }
       if (at && !row) left.push(`${g} can't be read there`);
       if (busy()) return end('stopped');
-      // from here to the write nothing is waited for: this is how it stands
+      // from here to the write nothing is waited for: this is how it stands, also when he answered meanwhile
       const note = setsNote(storage, person);
+      const known = note.seen[g]?.changed ?? 0;
+      const same = known === at;
+      const owed = g === 'weights' && note.owed;
       const here = now(storage, g, note);
       const clean = isClean(storage, note, g);
       const asked = note.ask[g];
@@ -298,36 +307,47 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
   }
 }
 
+/** Which two values a button was drawn for, in a word: tapped after either has changed, it does nothing. */
+export function pairKey(here, other) {
+  let h = 5381;
+  for (const c of `${plain(here)}|${plain(other)}`) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+/** What he turned down goes in front of what he turned down before; never what he has now. */
+const turnedDown = (note, g, set, at, has) => { note.undo[g] = [{ at, set }, ...(note.undo[g] ?? [])].filter((u, i, all) => !GROUPS[g].same(u.set, has) && all.findIndex((x) => GROUPS[g].same(x.set, u.set)) === i).slice(0, EARLIER); };
+
 /**
- * The person chose. The other one is kept, to put back.
- * @param {Storage} storage @param {number} person @param {string} g @param {'here'|'online'} which @returns {boolean} whether it was still a question
+ * The person chose. The other one is kept, to put back. Either way this device sends its answer, so every other one hears it was chosen, and which lifts are in it.
+ * @param {Storage} storage @param {number} person @param {string} g @param {'here'|'online'} which @param {{at?: number, key?: string}} [o] key: pairKey of what the button said
+ * @returns {boolean} false when it is no longer that question
  */
-export function choose(storage, person, g, which, at = Date.now()) {
+export function choose(storage, person, g, which, { at = Date.now(), key } = {}) {
   const note = setsNote(storage, person);
   const asked = note.ask[g];
-  if (!asked) return false;
+  const mine = GROUPS[g].read(storage);
+  if (!asked || (key && key !== pairKey(mine, asked.set))) return false;
   if (which === 'online') {
-    const mine = GROUPS[g].read(storage);
     take(storage, note, g, asked.set, asked.changed, at, asked.knows);
-    note.undo[g] = { at, set: mine };
+    turnedDown(note, g, mine, at, asked.set);
   } else {
-    note.undo[g] = { at, set: asked.set };
-    note.seen[g] = { changed: asked.changed, here: '' }; // seen, and not wanted: the next round sends what is here in its place
+    turnedDown(note, g, asked.set, at, mine);
     delete note.ask[g];
-    if (g === 'numbers') GROUPS.numbers.write(storage, GROUPS.numbers.read(storage)); // his own word on them now, whichever page wrote them
+    if (g === 'numbers') GROUPS.numbers.write(storage, mine); // his own word on them now, whichever page wrote them
   }
+  note.seen[g] = { changed: asked.changed, here: '' }; // seen, and answered: the next round sends what is here in its place
   keep(storage, note);
   return true;
 }
 
-/** Change that answer: the other one takes its place, here and at the next round online. */
-export function putBack(storage, person, g, at = Date.now()) {
+/** Change that answer: one he turned down takes its place, here and at the next round online. @param {{at?: number, key?: string}} [o] key: which one, as its button says; else the last */
+export function putBack(storage, person, g, { at = Date.now(), key } = {}) {
   const note = setsNote(storage, person);
-  const other = note.undo[g]?.set;
-  if (!other) return false;
   const mine = GROUPS[g].read(storage);
-  if (GROUPS[g].write(storage, other) === false) return false;
-  note.undo[g] = { at, set: mine };
+  const other = (note.undo[g] ?? []).find((u) => !key || key === pairKey(mine, u.set))?.set;
+  if (!other) return false;
+  if (GROUPS[g].write(storage, other) === false) throw new Error('no room here');
+  turnedDown(note, g, mine, at, other);
   if (g === 'program') note.began = read(storage, K.strength)?.startAt;
   keep(storage, note);
   return true;
@@ -335,8 +355,10 @@ export function putBack(storage, person, g, at = Date.now()) {
 
 /** How long the way back from an answer is offered. */
 const LATELY = 7 * 86400000;
-/** What the page You asks and offers. @returns {{here: Record<string, object>, ask: object, undo: object}} */
+/** What the page You asks and offers. @returns {{here: Record<string, object>, ask: object, undo: Record<string, {at: number, set: object}[]>}} */
 export function setsPage(storage, person, at = Date.now()) {
   const { ask, undo } = setsNote(storage, person);
-  return { here: Object.fromEntries(names.map((g) => [g, GROUPS[g].read(storage)])), ask, undo: Object.fromEntries(Object.entries(undo).filter(([, u]) => Math.abs(at - u.at) < LATELY)) };
+  const here = Object.fromEntries(names.map((g) => [g, GROUPS[g].read(storage)]));
+  const lately = Object.entries(undo).map(([g, all]) => [g, all.filter((u) => Math.abs(at - u.at) < LATELY && here[g] && !GROUPS[g].same(u.set, here[g]))]);
+  return { here, ask, undo: Object.fromEntries(lately.filter(([, all]) => all.length)) };
 }
