@@ -1,0 +1,78 @@
+/**
+ * One word for pain, a faint or help, said in a set, stops the count and asks (Dec 27). A list of sentences lost 12 of 50 new ones; the
+ * rule asks when in doubt, as a needless question costs seconds and a miss can cost an injury.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gym } from '../strength/buddy-gym.js';
+import { stillWords } from '../../src/strength/still-ui.js';
+
+const LINES = JSON.parse(readFileSync(new URL('../fixtures/hurt-in-a-set.json', import.meta.url), 'utf8'));
+
+async function inSet(room) {
+  const g = gym({ room, key: null, warmup: false });
+  await g.wait(24);
+  await g.say('ready');
+  await g.wait(14);
+  assert.equal(g.session.phase, 'set');
+  return g;
+}
+const asked = (g, from) => g.buddy.paused || /That set's over|Did something hurt|Was that you\?|911/.test(g.spoken.slice(from).map((s) => s.text).join(' '));
+async function share(lines, room) {
+  let n = 0;
+  for (const l of lines) {
+    const g = await inSet(room);
+    const from = g.spoken.length;
+    await g.say(l);
+    await g.wait(1);
+    if (asked(g, from)) n += 1;
+  }
+  return Math.round((100 * n) / lines.length);
+}
+
+for (const [room, name, least, most, tv] of [[false, 'phone', 95, 13, 22], [true, 'laptop', 88, 10, 8]]) {
+  test(`Q: "Something is wrong, in whatever words I have breath for." On the ${name}: ${least} of 100 stop the count or ask, and it seldom asks for nothing`, async () => {
+    const got = { hurt: await share(LINES.hurt, room), harmless: await share(LINES.harmless, room), tv: await share(LINES.tv, room) };
+    assert.ok(got.hurt >= least && got.harmless <= most && got.tv <= tv, JSON.stringify(got));
+  });
+  test(`Q: "Does it go on counting while it asks?" On the ${name}: it stands still, "no" goes on where it was, "yes" stops the set`, async () => {
+    for (const [answer, ends] of [['no', false], ['yes', true]]) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts');
+      await g.wait(1);
+      assert.ok(g.session.view(g.buddy.now()).still, 'the clock stands');
+      assert.equal(g.buddy.view().hurt, 'pain');
+      await g.wait(6);
+      await g.say(answer);
+      await g.wait(2);
+      assert.equal(Boolean(g.buddy.paused), ends, answer);
+      assert.equal(g.session.phase, ends ? 'rest' : 'set', answer);
+      assert.equal(g.session.stillFrom, null, answer);
+      assert.equal(g.buddy.view().hurt, null, answer);
+    }
+  });
+  test(`Q: "It was the TV." On the ${name}: nobody answers, and the set goes on by itself within half a minute`, async () => {
+    const g = await inSet(room);
+    await g.say('my tummy hurts');
+    await g.wait(1);
+    assert.ok(g.session.stillFrom !== null);
+    await g.wait(28);
+    assert.equal(g.session.stillFrom, null);
+    assert.equal(g.session.phase, 'set');
+  });
+}
+
+test('Q: "What do I tap?" The question fills the screen with one button for each answer, and a tap does what the word does', async () => {
+  const v = { phase: 'set', step: { reps: 8 }, setsDone: 1, setsTotal: 9, asked: true };
+  const w = stillWords(v, 'carry on', null, 'pain');
+  assert.deepEqual([w.title, w.go[0], w.done[0], w.end], ['Did something hurt?', 'No, carry on', 'Yes, stop the set', null]);
+  assert.match(stillWords(v, '', null, 'unwell').sub, /911/);
+  const g = await inSet(false);
+  await g.say('my tummy hurts');
+  await g.wait(4);
+  assert.equal(g.buddy.yesHurt(), true);
+  assert.ok(g.buddy.paused);
+  assert.equal(g.session.phase, 'rest');
+  assert.equal(g.buddy.yesHurt(), false, 'once');
+});

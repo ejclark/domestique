@@ -23,7 +23,8 @@ const sets = (n) => `${n} set${n === 1 ? '' : 's'}`;
 export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets are`} kept` : 'No sets to keep yet');
 
 /** What stands on Paused. @param {{setsDone: number, setsTotal: number, phase: string, step: object, next: object|null}} v session.view() @param {string} [say] what the microphone waits for, when it hears */
-export function stillWords(v, say = '', note = null) {
+export function stillWords(v, say = '', note = null, hurt = null) {
+  if (hurt) return { title: hurt === 'stuck' ? 'Are you stuck?' : hurt === 'unwell' ? 'Feeling unwell?' : 'Did something hurt?', sub: hurt === 'unwell' ? 'Chest pain, or can\u2019t breathe? Call 911 now.' : 'The count stopped. Say nothing, and it goes on in a few seconds.', go: ['No, carry on', say ? 'Or say \u201cno\u201d' : ''], done: ['Yes, stop the set', say ? 'Or say \u201cyes\u201d' : ''], end: null };
   if (note !== null) return { title: 'Note', sub: note ? `“${note}”` : 'What’s on your mind? The clock has stopped.', go: ['Note done', 'It is kept, and the workout goes on'], done: null, end: null }; // their words as they come in: that is how they see they are heard (note.js)
   const set = v.phase === 'set';
   return {
@@ -107,10 +108,10 @@ export function wireStill(act) {
 }
 
 /** @param {object|null} session or null: no workout on @param {object|null} v session.view() @param {{kit: object, say: string}} [o] say: the words that carry it on, when the microphone hears */
-export function drawStill(session, v = null, { kit, say = '', note = null } = {}) {
+export function drawStill(session, v = null, { kit, say = '', note = null, hurt = null } = {}) {
   const on = Boolean(v?.still) || note !== null;
   if (on && sure) sureOff();
-  const w = on ? stillWords(v, say, note) : null;
+  const w = on ? stillWords(v, say, note, hurt) : null;
   if (on && $('still-sub').textContent !== w.sub) $('still-sub').textContent = w.sub; // the microphone may come or go meanwhile
   if ($('still').hidden === !on && (!on || $('still-title').textContent === w.title)) return;
   $('still').hidden = !on;

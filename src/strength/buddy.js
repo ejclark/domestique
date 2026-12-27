@@ -394,6 +394,7 @@ export class Buddy {
       this.answer = null;
       if (this.rest && !ev.asked) this.rest.gate = this.canHear; // whoever comes back says when
       if (this.turn?.note) return; // it has just said go ahead
+      if (ev.hurt) return; // the question is on its way
       if (ev.asked) this.reply(W.PAUSED_LINE);
       else if (!this.paused) this.cue(() => W.STILL_LINE);
     } else if (ev.type === 'on') {
@@ -708,7 +709,7 @@ export class Buddy {
       const settled = this.wonder?.cmd?.risk ? this.settledBy(mine, t) : null;
       if (settled === 'no') return keep('not hurt');
       theirs = settled?.risk ?? null;
-      const maybe = theirs || danger(mine, { lifting, alone: true }) ? null : mayBeDanger(mine, { lifting, alone: true });
+      const maybe = theirs || danger(mine, { lifting, alone: true }) ? null : lifting ? this.mayBeHurt(mine, { alone: true }) : mayBeDanger(mine, { lifting, alone: true });
       if (maybe) return keep(this.askIfHurt(maybe, mine, t, true).act);
     }
     const risk = theirs ?? danger(mine, { lifting, alone: !this.room });
@@ -1121,6 +1122,7 @@ export class Buddy {
     const speaking = this.voice.active();
     if (!speaking) this.saying = null;
     if (this.room) this.listenAround(t, speaking);
+    else if (this.wonder?.cmd?.risk) this.wonderEnds(t, speaking);
     if (this.mode === 'lift') this.listensInVain(t, speaking);
     if (this.partial && t - this.wordsAt >= PARTIAL_MS) {
       const { text, over } = this.partial;
@@ -1316,6 +1318,7 @@ export class Buddy {
       all: this.hurried && !this.fewer && this.session.phase === 'rest', // "Did you get them all?": the screen asks that, not the next question too
       ask: this.openAsk(), // the same question on the screen, with its answers to tap
       setAsk: this.setAsk(),
+      hurt: this.wonder?.holds ? this.wonder.cmd.risk : null, // stopped to ask whether that was pain
       ending: Boolean(this.ending),
       note: this.turn?.note ? this.turn.texts.join('. ') : null, // a note is open, and what is in it so far
       sounding: t - (this.soundAt ?? -Infinity) < SOUND_MS, // a voice is coming in, whoever it is for

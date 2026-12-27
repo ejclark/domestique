@@ -1222,7 +1222,7 @@ function draw() {
   drawAsk(question);
   drawLiftCtl(v, question);
   if ($('live').hidden) drawOpen(); // seen from the first screen
-  else drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? 'carry on' : '', note: run.buddy ? buddy.view()?.note ?? null : null });
+  else drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? 'carry on' : '', note: run.buddy ? buddy.view()?.note ?? null : null, hurt: run.buddy ? buddy.view()?.hurt ?? null : null });
   if (sureAbout() && (sureAbout() !== momentOf(v) || (sureSpoken() && !buddy.view()?.ending))) sureOff(); // the workout went on: they stayed
   if (run.buddy && !sureAbout() && buddy.view()?.ending) askEnd(v, true);
   const key = `${v.phase}${run.session.i}`;
@@ -1647,7 +1647,8 @@ function wireLive() {
   });
   const onStill = (act) => () => { if (run?.session.view(Date.now()).still) { play(act(run.session, Date.now())); draw(); } };
   const carryOn = onStill((s, now) => s.carryOn(now));
-  wireStill({ carryOn: () => (run?.buddy && buddy.noteDone() ? draw() : carryOn()), done: onStill((s, now) => s.done(now, { counted: true })), finish: onStill((s, now) => s.finish(now)) });
+  const stillDone = onStill((s, now) => s.done(now, { counted: true }));
+  wireStill({ carryOn: () => (run?.buddy && buddy.noteDone() ? draw() : carryOn()), done: () => { if (run?.buddy && buddy.yesHurt()) { keep(); draw(); } else stillDone(); }, finish: onStill((s, now) => s.finish(now)) });
   $('done').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (run.session.phase === 'ready') return run.go();

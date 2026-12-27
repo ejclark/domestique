@@ -12,7 +12,7 @@
 import { normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
-import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, stuckWay } from './buddy-safety.js';
+import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, ruledOut, stuckWay } from './buddy-safety.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
@@ -50,6 +50,8 @@ const HURT_YES = /^((oh|ah|ow|um|uh|i think|god) )*((yes|yeah|yep|yup|yea|aye|mh
 export const YES_MS = 5000;
 /** Nobody said yes: it isn't asked again for this long, unless they say the same thing again at once. */
 export const ASK_AGAIN_MS = 12000;
+/** "Did something hurt?" with the count stopped: long enough to put the weights down first, ms (our own number). */
+export const HURT_WAIT_MS = 10000;
 /** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
 const SAME_AGAIN_MS = 45000;
 /** "And why is that?", "what about tomorrow". */
@@ -286,11 +288,11 @@ export const room = {
    * Pain, a faint, a stuck weight, and somebody else is about, or the words are new: a class and an advertisement say all of it too. The way out is said at once, as it costs nothing if
    * nobody needs it. The set and the workout wait for a yes. @returns {'pain'|'unwell'|'stuck'|null}
    */
-  mayBeHurt(text) {
+  mayBeHurt(text, { alone = false } = {}) {
     if (this.mode === 'wrap' || this.paused || this.hurt?.open) return null;
     const lifting = this.session.phase === 'set';
-    const wide = mayBeDanger(text, { lifting });
-    if (wide || onlyHard(text) || this.readsAs(text)?.type === 'swap') return wide; // "something else instead"
+    const wide = mayBeDanger(text, { lifting, alone });
+    if (wide || onlyHard(text) || ruledOut(text) || this.readsAs(text)?.type === 'swap') return wide; // "something else instead"
     if (lifting && this.setIsDue(this.now(), HALF) && scoreOf(text, TO_WHOM.done) > Math.max(scoreOf(text, TO_WHOM.stuck), scoreOf(text, TO_WHOM.hurt))) return null; // "dropped them, that's it"
     if (aboutApp(text)) return null;
     if (lifting && overThem(this.session.step.ex) && this.soundsLike('stuck', text)) return 'stuck';
@@ -308,9 +310,32 @@ export const room = {
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
     }
-    this.wonder = { cmd: { type: 'danger', risk }, text, t, until: t + UNSAID_MS, line, when: `${this.session.phase}${this.session.i}` };
+    const holds = known && this.session.phase === 'set' && !(this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
+    this.wonder = { cmd: { type: 'danger', risk }, text, t, until: t + UNSAID_MS, line, holds, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
+  },
+
+  /** The count stands still while they are asked whether something hurt: the screen that says "Paused" asks it too (still-ui.js). @returns {boolean} it does now */
+  stopCount(t) {
+    const evs = this.session.pause(t).map((ev) => ({ ...ev, hurt: true }));
+    if (evs.length) this.play(evs);
+    return evs.length > 0;
+  },
+
+  /** Nothing hurt, or nobody said so: the set goes on where it was. @param {object|null} w the question that is over */
+  letGoOn(w, t) {
+    if (w?.holds && this.session.stillFrom !== null && this.session.asked) this.play(this.session.carryOn(t));
+  },
+
+  /** "Yes, stop", by tap. @returns {boolean} false: that question is gone */
+  yesHurt() {
+    const w = this.wondering();
+    if (!w?.cmd?.risk) return false;
+    this.wonder = null;
+    if (this.voice.active()) this.cutOff();
+    this.danger(w.cmd.risk, w.text);
+    return true;
   },
 
   /**
@@ -406,8 +431,8 @@ export const room = {
       const n = normal(text);
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
-      if (/\b(no|nope|nah|not me)\b/.test(n) && !more && !/\bstill\b/.test(n)) return (this.wonder = null), (this.askedRisk = {}), 'no';
-      if (t > w.until) return (this.wonder = null);
+      if (/\b(no|nope|nah|not me)\b/.test(n) && !more && !/\bstill\b/.test(n)) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
+      if (t > w.until) return this.letGoOn(w, t), (this.wonder = null);
       if ((!this.room || t - (w.said ?? Infinity) > 1500) && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
       return null;
     }
@@ -509,8 +534,16 @@ export const room = {
     if (speaking) this.spokeAt = t;
     else if (line && !line.cutAt && t - line.at > 300) line.cutAt = t;
     if (speaking && this.mode === 'wrap' && this.saying?.text.endsWith('?')) this.wrapAsked = t;
-    if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: t + YES_MS, said: this.wonder.said ?? t });
+    this.wonderEnds(t, speaking);
+  },
+
+  /** A question about whose words those were, or whether it hurt: how long it waits, and what then. On the phone too. */
+  wonderEnds(t, speaking) {
+    if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
+    if (this.wonder?.holds && this.session.stillFrom === null) this.wonder = null; // they carried on, by word or by tap
     if (this.wonder && t > this.wonder.until) {
+      if (this.wonder.cmd?.risk) this.unanswered = t;
+      this.letGoOn(this.wonder, t);
       this.wonder = null;
       this.nobodys = Math.min(5, (this.nobodys ?? 0) + 1);
     }
