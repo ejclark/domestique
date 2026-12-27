@@ -25,6 +25,7 @@ import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
 import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
+import { firstOf, ownLines, sit, spotCheck } from '../loop/bench.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const LOG_DIR = '/mnt/project-files/domestique/streams';
@@ -61,7 +62,10 @@ function lensesFor(sha, base) {
     const files = git(['diff', '--name-only', base, sha]).split('\n').filter(Boolean);
     const created = git(['diff', '--name-only', '--diff-filter=A', base, sha]).split('\n').filter(Boolean);
     const added = git(['diff', '-U0', base, sha]).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
-    return route(files, added, loadLenses(), created);
+    const registry = loadLenses();
+    const key = firstOf(base, sha);
+    const routed = sit(route(files, added, registry, created), { files, lines: ownLines(files, base, sha), key, lenses: registry.lenses });
+    return Object.assign(routed, { spot: spotCheck(files, key) });
   } catch { return null; }
 }
 
@@ -109,7 +113,11 @@ export function close(f, now = new Date()) {
   if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
   else {
     out.push(text(routed));
-    const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
+    out.push(...routed.spot);
+    const fresh = jsonl(existsSync(reviews) ? readFileSync(reviews, 'utf8') : '').filter((r) => r.independent && r.sha && (sha.startsWith(r.sha) || r.sha.startsWith(sha))).map((r) => r.lens);
+    const owed = routed.filter((r) => r.independent.length && !fresh.includes(r.id)).map((r) => r.id);
+    if (owed.length) out.push(`FRESH READER STILL OWED before release: ${owed.join(', ')} (someone who didn't build it; then: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes --independent)`);
+    const missing = routed.filter((r) => !r.bench && !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
     if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
   }
   if (stop) out.push(stop);
