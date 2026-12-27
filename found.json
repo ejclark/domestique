@@ -1,0 +1,23 @@
+{
+ "all-read": {
+  "rides": [
+   "Sat, Dec 26 · 20:00Discard",
+   "Fri, Dec 25 · 30:00Discard",
+   "Thu, Dec 24 · 40:00Discard",
+   "Wed, Dec 23 · 50:00Discard"
+  ],
+  "line": null,
+  "saysEmpty": false
+ },
+ "one-unreadable": {
+  "rides": [
+   "Sat, Dec 26 · 20:00Discard",
+   "Thu, Dec 24 · 40:00Discard",
+   "Wed, Dec 23 · 50:00Discard"
+  ],
+  "line": "1 ride can’t be read on this device just now. It isn’t deleted.",
+  "saysEmpty": false
+ },
+ "build": "d865fdf",
+ "errors": []
+}
