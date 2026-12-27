@@ -78,7 +78,7 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **Answers to tap** (Eric, Dec 21: on a hard effort his voice may not be picked up): while a question of the coach's is on
   screen, one tap swaps it for up to three written answers (`src/talk-canned.js`), in the coach's strip (ADR 0037). A tapped
   answer goes the way the spoken words would. On the phone only so far; the watch hasn't been looked into.
-- **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
+- **A strap reading too low to believe counts as lost** (one read far below the watch worn with it, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
 - **An answer comes as soon as it can** (Eric's ask, Dec 22). A real reply takes about a second; the rest of the wait was ours. Cues still wait 1.5 s of quiet, but an answer was asked for, so it
