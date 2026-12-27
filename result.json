@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/chaos/ride/run.mjs",
+  "--n",
+  "900",
+  "--min",
+  "11",
+  "--causes",
+  "--quiet"
+ ],
+ "code": 0,
+ "seconds": 855
+}

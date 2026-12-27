@@ -1,0 +1,19 @@
+## Chaos rides: 3 new causes
+386 made-up rides, 30.8 hours ridden, 44 broke a rule.
+
+### New
+- **wrong-record** (12): what is saved is the ride he rode: its workout, its intervals, its time. Takes the rider pauses. 1 ride; `--seed 41` at 353 s: an interval ridden at 254 W is saved as 238 W
+- **wrong-record** (8): what is saved is the ride he rode: its workout, its intervals, its time. Takes the page loads again mid-ride, or in a pause. 1 ride; `--seed 262` at 357 s: an interval ridden at 252 W is saved as 235 W
+- **target-wrong** (6): the target on screen is this step's. Takes Bluetooth delivers late, in bunches + the rider makes the target harder or easier + the rider pauses. 1 ride; `--seed 106` at 160 s: said "Power back: 190 to 210 watts.", the screen asks Feel 4–5 of 10
+
+### Known, not fixed
+- clock-wrong, 27 rides: the page sleeps with the screen: that time is missing from the ride clock. What it should do then is a choice, not a slip
+- step-wrong, 2 rides: the same sleep: the workout stands still with the clock
+- wrong-number, 4 rides: the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again
+- step-wrong, 1 rides: the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again
+- old-number, 1 rides: the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again
+- silent-coach, 1 rides: the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again
+- step-wrong, 1 rides: the same sleep: the workout stands still with the clock
+{"rides":386,"withTrouble":44,"broke":0,"hours":30.8,"seconds":665,"rules":{"clock-wrong":36,"wrong-record":2,"wrong-number":4,"silent-coach":1,"step-wrong":4,"target-wrong":1,"old-number":1}}
+(node:2871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
