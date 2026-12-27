@@ -10,6 +10,7 @@ import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
 import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
+import { filmed, fleshy } from './film.js';
 
 export { fit } from './views.js';
 
@@ -53,6 +54,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend, pictures }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
+  if (L.flesh || L.scan) fleshy(lifter.material, L);
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {
@@ -98,6 +100,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
     { const now = onSkin(L, sub(from, to)), even = usual.map((v, i) => v / now[i]); all.forEach((l, i) => { const [c, ground] = own[i]; l.color.setRGB(c.r * even[0], c.g * even[1], c.b * even[2]); if (ground) l.groundColor.setRGB(ground.r * even[0], ground.g * even[1], ground.b * even[2]); }); }
     cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
+    if (L.film) scene.traverse((o) => { if (o.isMesh && !o.material.userData.filmed) filmed(o.material, L.film); });
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */

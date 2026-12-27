@@ -1,0 +1,3 @@
+grain.webp: tone, shine and relief of shoulder and neck skin from "Infinite, 3D Head Scan" by Lee Perry-Smith (www.triplegangers.com),
+CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ , taken from mrdoob/three.js examples. Changed: moles taken out, evened, joined into
+a seamless square, made small. No face in it. Credit is owed wherever a picture made with it is shown publicly.

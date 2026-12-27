@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>live look</title><style>body{margin:0;background:#111}</style>
+<script type="module">
+// One moment of one lift, drawn live in any look: window.shot({ lift, sec, view, size, look }) answers a picture and how long the drawing took (live-look.mjs).
+import { makeStage } from '/src/lifter3d/stage.js';
+import { loadBody } from '/src/lifter3d/body.js';
+import { LOOKS } from '/src/lifter3d/looks.js';
+import * as T from '/src/lifter3d/vendor/three.js';
+import { liftFor } from './lift-source.mjs';
+const body = await loadBody(), img = new Image(); img.src = '/src/lifter3d/skin/grain.webp'; await img.decode();
+const pic = document.createElement('canvas'); pic.width = pic.height = 512; pic.getContext('2d').drawImage(img, 0, 0);
+window.shot = async ({ lift: id = 'curl', secs = [0.9], view, size: [w, h], look = {}, times = 0 }) => {
+  const scan = look.scan ? Object.assign(new T.CanvasTexture(pic), { wrapS: 1000, wrapT: 1000, anisotropy: 4 }) : null, L = { ...LOOKS.garage, ...look, scan };
+  const c = document.createElement('canvas'), stage = makeStage(c, body, { width: w, height: h, look: L, quality: 'film' }); stage.set({ bells: 'round', lb: 25 });
+  const lift = await liftFor(id, body, stage, 'round', {}), out = [];
+  for (const part of secs) { const sec = part * lift.when.far, s = lift.solved(sec); stage.draw(s, view, { load: lift.load(sec), breath: lift.breath(sec) }); out.push(c.toDataURL('image/png')); }
+  const gl = stage.renderer.getContext(), dot = new Uint8Array(4), t = []; const s = lift.solved(secs[0] * lift.when.far);
+  for (let i = 0; i < times; i += 1) { const a = performance.now(); stage.draw(s, view, { load: 1 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); t.push(performance.now() - a); }
+  stage.renderer.dispose(); gl.getExtension('WEBGL_lose_context')?.loseContext(); t.sort((a, b) => a - b); return { pictures: out, ms: t[t.length >> 1] ?? null, joints: s.joints.R };
+};
+window.ready = true;
+</script>
