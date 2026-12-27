@@ -40,6 +40,7 @@ export function nextMark(n, ex, rows, planned = rows.length) {
   if (n.action === 'up') return { to: 'up', word: load(n.weight) };
   if (n.action === 'max') return { reps: { to: 'more', word: `up to ${n.high} reps` }, tempo: { to: 'up', word: 'slower down' }, harder: { to: 'up', word: 'harder lift' }, set: { to: 'up', word: '1 more set' } }[n.stage] ?? { to: 'same', word: 'same' };
   if (n.why === 'missed') return { to: 'down', word: load(n.weight) };
+  if (n.back) return { to: 'same', word: load(n.weight) };
   if (n.action !== 'hold') return { to: 'same', word: 'your usual' };
   const more = n.reps - Math.min(...rows.filter((r) => r.weight === n.from).map((r) => r.reps));
   return more > 0 && rows.length >= planned ? { to: 'more', word: `${more} rep${more === 1 ? '' : 's'}` } : { to: 'same', word: 'same' }; // sets left undone: no more is asked before they are done

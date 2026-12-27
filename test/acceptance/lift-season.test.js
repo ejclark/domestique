@@ -131,3 +131,18 @@ test('Q: "It went up, I got nine of ten, the coach took a step off for the rest.
   assert.equal(next([[25, 9], [22.5, 9], [22.5, 9], [22.5, 9]]).weight, 22.5, 'made it and still took a lighter pair: their call stands');
   assert.equal(next([[25, 7]], { ...bench, sets: 4 }).weight, 25, 'left after one set: nothing comes down');
 });
+
+test('Q: "My shoulder hurt, so I went lighter. Will it send me back up?" Not after pain, a hard or easy day, a swap, or a weight that was too much as well', () => {
+  const it = { ex: 'db-bench', low: 8, high: 12, reps: 8, sets: 4, weight: 25, last: 'up' };
+  const log = (rows, more = {}) => rows.map(([weight, reps, rir = null], k) => ({ kind: 'work', ex: 'db-bench', weight, reps, rir, ...(!k && more) }));
+  const next = (rows, more, item = {}, day = {}) => nextForWorkout({ ...day, items: [{ ...it, ...item }] }, log(rows, more), kit)[0].weight;
+  const good = [[25, 7], [22.5, 9], [22.5, 9], [22.5, 9]];
+  assert.equal(next(good), 25, 'the plain case');
+  assert.equal(next(good, { cut: 'pain' }), 22.5, 'pain');
+  assert.equal(next(good, { unsure: true }), 22.5, 'a count nobody confirmed');
+  assert.equal(next([[25, 7, 0], [22.5, 8, 0], [22.5, 8, 0], [22.5, 8, 0]]), 22.5, 'chest pushed to the end twice');
+  assert.equal(next(good, {}, {}, { easy: true }), 22.5, 'go easy today');
+  assert.equal(next(good.slice(0, 2), {}, { asked: 4, sets: 2 }), 22.5, 'swapped partway');
+  assert.equal(next([[25, 7], [15, 12], [15, 12], [15, 12]]), 15, 'they went a lot lighter: theirs');
+  assert.equal(next([[25, 7], [22.5, 6], [20, 8], [20, 8]]), 20, 'too heavy one step down as well');
+});

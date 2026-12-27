@@ -30,7 +30,8 @@ and is across the room from the screen. And a set nobody finished ran on for an 
 - A new weight that ends within two reps of the range gets one more go. A step of an eighth or more on a small lift or the triceps waits for
   the top twice running (`last: 'again'`). In the made-up season raises that came back went from 15% to 5%, and the end weights stayed (41 to 42% heavier).
   Dec 27: that second go never came, because the workout steps a weight down by itself after a short set and the next one read the lighter weight as the
-  verdict. A new weight is now judged by its own sets: 5.8% to 2.6%, end weights as before. Coaches do the same: judge the load by its first set
+  verdict. A new weight is now judged by its own sets, the best of them. Not after pain, a swap, a hard or an easy day, or
+  where they went more than one step lighter or fell short there too: then the lighter weight stands. Raises taken back: 5.8% to 3.2%, end weights as before. Coaches do the same: judge the load by its first set
   (rippedbody.com/progression), repeat a weight before giving it up (stronglifts.com, failure). Tried and left out: a second go however short it fell; more
   lifters then opened twice at a weight far too heavy (43 against 37 in 100).
 - On lifts face up or face down the count is spoken, every rep (`out-of-sight.js`): the screen can't be seen from there.

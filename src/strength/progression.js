@@ -55,6 +55,20 @@ export function ceilingStage(item, ex) {
 }
 
 /**
+ * Did a new weight come within two reps, and the workout by itself go on one step lighter? Then the lighter sets are no verdict on it.
+ * Not after pain, a swap or an easy set, and not where they went lighter still or fell short there too: that weight was too much.
+ */
+function steppedDown(item, sets, ex, kit) {
+  if (item.last !== 'up' || item.light || item.asked != null || sets.some((s) => s.cut || s.unsure)) return false;
+  const own = sets.filter((s) => s.weight === item.weight);
+  const after = sets.slice(own.length);
+  if (!own.length || !after.length || sets[own.length - 1].weight !== item.weight) return false;
+  const one = prevWeight(ex, kit, item.weight);
+  const step = item.weight - one < 1 ? prevWeight(ex, kit, one) : one; // as the workout steps (buddy-plan.js lighterTo)
+  return own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR && after.every((s) => s.weight === step && s.reps >= item.low);
+}
+
+/**
  * What to do next time with one lift.
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
@@ -74,10 +88,7 @@ export function nextTime(item, sets, kit) {
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
   const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.js)
-  const own = sets.filter((s) => s.weight === item.weight); // a new weight's own sets: after a short one the workout goes on a step lighter by itself, and that says nothing against it
-  if (half && item.last === 'up' && !item.light && from < item.weight && own.length && own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR) {
-    return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
-  }
+  if (half && steppedDown(item, sets, ex, kit)) return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
@@ -113,7 +124,9 @@ export function nextTime(item, sets, kit) {
 export function nextForWorkout(workout, log, kit) {
   const hard = hardAreas(log);
   return workout.items.map((it) => {
-    const n = { ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) };
+    const sets = log.filter((l) => l.kind === 'work' && l.ex === it.ex);
+    let n = { ex: it.ex, ...nextTime(it, sets, kit) };
+    if (n.back && (workout.easy || hard.some((a) => areasOf(it.ex).includes(a)))) n = { ex: it.ex, ...nextTime({ ...it, last: 'hold' }, sets, kit) }; // no second go off a hard day, or one they asked to be easy
     if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
     const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
     return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
