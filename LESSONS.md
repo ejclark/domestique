@@ -55,8 +55,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
-- Score whole transcripts per mode (--suite arc), not moments [32, 80]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens, a drift sample; held-out rounds stay full [23, 24, 86, 145]
+- Score whole transcripts a mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
