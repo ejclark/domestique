@@ -65,7 +65,7 @@ export const pastScenario = {
       await p.tap('#past-row');
       await p.waitFor(`/What was said/i.test(${PANEL})`, 'the newest one, open').catch(async (err) => { throw new Error(`${err.message}: at ${await p.evaluate(`JSON.stringify([location.hash, document.getElementById('past-panel').hidden, ${PANEL}, document.getElementById('past-list').innerHTML.slice(0, 600)])`)}, ${p.errors}`); });
       const mine = await p.evaluate(PANEL);
-      for (const w of [/Chest and back/, /20 lb each hand, 10 and 9 reps/, /Heavier next time/i, /22.5 lb each hand/, /Every word, on this device only/, /kettle is boiling/, /my elbow hurts/, /more rest/, /An idea for the app/]) check(w.test(mine), `past workouts lacks ${w}: ${mine}`);
+      for (const w of [/Chest and back/, /20 lb each hand, 10 and 9 reps/, /Heavier next time/i, /22.5 lb each hand/, /Every word, on this device only/, /kettle is boiling/, /my elbow hurts/, /more rest/, /An idea for the app/, /1 idea/]) check(w.test(mine), `past workouts lacks ${w}: ${mine}`);
       check(await p.evaluate(`location.hash === '#past'`), 'it has no address');
       await wide(p, 'past workouts');
       await shot(p, 'past-here');

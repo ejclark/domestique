@@ -83,11 +83,13 @@ export function pastView(row) {
   const { said } = row;
   const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
   const lines = said?.lines ?? [];
-  const ideas = (said?.marks ?? []).length;
+  const marks = said?.marks ?? [];
+  const ideas = marks.length;
+  const of = (kind, say) => { const n = marks.filter((m) => m.kind === kind).length; return n ? [say(n)] : []; };
   return {
     id: row.id, title: row.name ?? 'Workout', day: dayLabel(row.at, undefined, { weekday: true }),
     sub: [row.setsDone ? `${row.setsPlanned && row.setsPlanned !== row.setsDone ? `${row.setsDone} of ${row.setsPlanned}` : row.setsDone} sets` : '', row.minutes ? `${row.minutes} min` : ''].filter(Boolean).join(', '),
-    did: doneLines(row), up: upLines(row), ideas: ideas ? count(ideas, 'note') : '',
+    did: doneLines(row), up: upLines(row), ideas: [...of('idea', (n) => count(n, 'idea')), ...of('problem', (n) => count(n, 'problem')), ...of('liked', (n) => `${n} liked`)].join(', '),
     said: said?.off ? 'You deleted what was said.' : !lines.length && !ideas ? 'Nothing was kept of what was said.' : said.whole ? 'Every word, on this device only.' : 'The words are on the device you lifted with. Here is when, and what you asked for.',
     talk: said && !said.off ? talk(said) : [], canDelete: Boolean(said && !said.off && (lines.length || ideas)),
   };

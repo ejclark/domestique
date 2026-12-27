@@ -276,7 +276,9 @@ test('the notes and the transcript, as they read', () => {
     log: [{ kind: 'work', ex: 'row', weight: 20, reps: 10 }, { kind: 'work', ex: 'row', weight: 20, reps: 9 }, { kind: 'work', ex: 'db-bench', weight: 20, reps: 8 }],
     said: { v: 1, build: 'x', whole: 1, marks: [{ id: 'm1', at: 61_400, lift: 'row', set: 1, kind: 'problem' }], lines: [[-500, 'coach', 'Hello.', null, null], [0, 'set', null, 'row', 1], [61_400, 'me', 'feedback it froze', 'row', 1, 'feedback'], [61_600, 'me', 'done', 'row', 1, 'done'], [70_000, 'held', null, 'row', null], [80_000, 'me', 'bye', null, null, 'talk']] } };
   const v = pastView(row);
-  assert.deepEqual([v.day, v.sub, v.ideas, v.canDelete], ['Sat, Dec 26', '3 of 4 sets, 20 min', '1 note', true]);
+  assert.deepEqual([v.day, v.sub, v.ideas, v.canDelete], ['Sat, Dec 26', '3 of 4 sets, 20 min', '1 problem', true]);
+  const kinds = (...k) => pastView({ id: 1, at: 1, said: { v: 1, lines: [], marks: k.map((kind, i) => ({ id: `m${i}`, at: i, kind })) } }).ideas;
+  assert.deepEqual([kinds('idea', 'liked', 'idea'), kinds('problem', 'idea'), kinds()], ['2 ideas, 1 liked', '1 idea, 1 problem', '']);
   assert.deepEqual(v.did, [{ name: EXERCISES.row.name, text: '20 lb dumbbell, 10 and 9 reps' }, { name: EXERCISES['db-bench'].name, text: '20 lb each hand, 8 reps' }]);
   assert.deepEqual(v.up, [{ name: EXERCISES.row.name, text: '25 lb dumbbell' }], 'the bench starts the same next time');
   assert.deepEqual(v.talk.map((g) => [g.head, g.items.map((i) => [i.at, i.who, i.text, i.words])]), [

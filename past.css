@@ -13,8 +13,9 @@ body.st-lift:has(#past-panel:not([hidden])) > :is(p[data-build], p[data-home]) {
 .st-lift .st-papers h2 { margin: 14px 0 6px; font-size: 20px; }
 .st-lift .st-papers h3 { margin: 14px 0 4px; color: var(--text); font: 700 15px/1.3 var(--font-num); }
 .st-papers ul { list-style: none; margin: 0; padding: 0; }
-.st-papers-did li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 6px 0; font: 500 16px/1.35 var(--font-text); color: var(--text); }
-.st-papers-did b { color: var(--strong); font-weight: 700; }
+.st-papers-did li { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 6px 0; font: 500 16px/1.35 var(--font-text); color: var(--text); }
+/* the weight stands by its lift, not across a wide screen from it */
+.st-papers-did b { min-width: 14em; color: var(--strong); font-weight: 700; }
 .st-papers-talk > li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 0 8px; padding: 4px 0; font: 500 16px/1.4 var(--font-text); color: var(--text); }
 .st-papers-at { color: var(--muted); font: 600 14px/1.6 var(--font-num); font-variant-numeric: tabular-nums; }
 .st-papers-talk > li b { margin-right: 6px; color: var(--strong); }
@@ -22,7 +23,10 @@ body.st-lift:has(#past-panel:not([hidden])) > :is(p[data-build], p[data-home]) {
 .st-papers-talk > li:is([data-tone="held"], [data-tone="act"]) div > span { color: var(--muted); }
 .st-papers-talk > li[data-tone="mark"] div { padding-left: 10px; border-left: 4px solid var(--mark-cyan); }
 .st-papers-talk > li[data-tone="mark"] div > :is(span, a) { color: var(--strong); font-weight: 700; }
-.st-papers-talk summary { min-height: 40px; display: flex; align-items: center; }
+.st-lift .st-papers-talk details { border: 0; }
+.st-lift .st-papers-talk summary { display: flex; align-items: center; min-height: 44px; padding: 0; color: var(--text); font: 600 15px/1.3 var(--font-text); }
+.st-papers-talk summary::after { content: '›'; margin-left: 6px; color: var(--muted); }
+.st-papers-talk details[open] > summary::after { transform: rotate(90deg); }
 .st-papers-talk p { margin: 0 0 8px; overflow-wrap: anywhere; }
 .st-lift .st-papers > button { width: 100%; margin: 18px 0 14px; }
 #past-list > button { width: 100%; }
