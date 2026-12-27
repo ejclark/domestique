@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/position-clip.mjs",
+  "--out",
+  "{out}",
+  "--part",
+  "2/4",
+  "--tabs",
+  "3"
+ ],
+ "code": 0,
+ "seconds": 275
+}
