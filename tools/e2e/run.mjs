@@ -33,6 +33,7 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
+ *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
@@ -62,6 +63,7 @@ import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
+import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMicScenario, liftStopScenario } from './lift-mic.mjs';
@@ -354,17 +356,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
-  const at = box(pause).top;
-  const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 
@@ -983,6 +991,7 @@ export const SCENARIOS = [
   laptopScenario,
   looksScenario,
   liftsAcrossScenario,
+  returnScenario,
   bigScreenScenario,
   liftFrameScenario,
   liftMicScenario,

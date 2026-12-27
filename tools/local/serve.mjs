@@ -18,6 +18,7 @@ import { homedir } from 'node:os';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { keepAwake } from './awake.mjs';
 import { createClaude, planEnv } from './claude.mjs';
 import { createKeeper } from './keep.mjs';
 import { coachReady } from './ready.mjs';
@@ -48,7 +49,7 @@ export function appPath(url) {
 }
 
 /** This program as it is on the disk now. A running one keeps the code it began with, so after an update the two can differ. */
-const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
+const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs', 'awake.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
 const ownCode = () => OWN.map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
 const BEGAN = ownCode();
 
@@ -289,6 +290,7 @@ async function main(argv) {
     for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => again.kill(sig));
     return void again.on('exit', (code) => process.exit(code ?? 0));
   }
+  keepAwake(); // after any starting over, so there is only ever one
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
   const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
