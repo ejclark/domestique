@@ -24,15 +24,15 @@ import { repSec } from './count.js';
 export const AVOID_AT = 3;
 /** Don't cards whose name is too long to stand on one line, said shorter. */
 const SHORT = {
-  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Pressing over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
-  'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
+  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Arms over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
+  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
   triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
 };
 /** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */
 const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
 const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
 /** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
-const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging forward', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
+const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 

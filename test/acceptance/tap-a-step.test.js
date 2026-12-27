@@ -28,7 +28,7 @@ test('Q: "Show me just that part." On every one of the lifts each step and the m
   assert.ok(LIFTS.length >= 48);
   for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
     const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
-    assert.ok(avoid && avoid.length <= 23, `${ex}: "Avoid: ${avoid}" stands on one line`);
+    assert.ok(avoid && avoid.length <= 22, `${ex}: "Avoid: ${avoid}" stands on one line`);
     for (const n of [0, 1, 2, AVOID_AT]) {
       const now = ask === FLAT ? filmFor(ex, { level: 3, room: 60 }) : null, { seen, jump } = walk(partFilm(ex, n, { now, t: 1.3, room: 50, ask }));
       assert.equal(seen[0], n, `${name} ${ex}: line ${n} comes first, not ${seen}`); if (n !== AVOID_AT || ask === SOLID && roundsOf(ex, {})) assert.ok(jump < 0.09, `${name} ${ex} ${n}: jumps ${jump.toFixed(2)}`); // flat, the mistake bends the body itself, not the rep (lesson/film.js, tested there)

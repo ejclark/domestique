@@ -13,7 +13,7 @@
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-fix="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; }
 
   /* A question about the last set, by tap: what it was keeps its place under the clock, the question stands on the free strip of floor, the answers on the line of words */
-  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 54px auto auto auto; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 102px auto auto auto; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask:not([hidden]) { display: contents; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
