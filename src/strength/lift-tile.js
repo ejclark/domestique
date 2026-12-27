@@ -20,7 +20,7 @@ const quiet = (n) => { n.setAttribute('aria-hidden', 'true'); return n; };
  * @param {object} kit @param {string} [as] the element it is
  */
 export function liftTile(l, kit, as = 'div') {
-  const move = moveFor(l.id), pic = el('span', `st-tile-pic${move ? '' : ' st-ph'}${l.did ? ' done-word' : ''}`, move ? '' : 'Picture coming');
+  const move = moveFor(l.id), pic = el('span', `st-tile-pic${move ? '' : ' st-ph'}${l.did ? ' done-pic' : ''}`, move ? '' : 'Picture coming');
   if (move) pic.innerHTML = stillPic(move);
   const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
   const load = !l.load ? null : l.load.load === 'body' ? el('span', 'st-tile-load', 'no weight') : el('span', 'st-tile-load');

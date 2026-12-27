@@ -49,12 +49,14 @@ in `src/part-templates.js`), `fidelity: 'bespoke'`, its full `reads` list,
 and every mock state. No slots required.
 
 ## Done, one mark for every page
-Finished looks the same everywhere: the word DONE as if sprayed through a stencil on a picture (class `done-word`), a check with the
-stencil's cut beside words (`src/done-mark.js`). Both shapes are the brand's, `--done-word` and `--done-mark` in `theme.css`: change them
-there and every page follows. A page never writes a check of its own for it (`test/acceptance/done-mark.test.js`). On target, picked and
-"heard you" are other things and keep their own signs. How it was picked, three small rounds with simulated readers on Dec 27: a plain
-round check read as "selected" or as something to press for most of them; the word didn't, and read as done first. A chalk tally read as a
-pause button at two sets. Its weak spot: it covers part of a foot in the picture.
+Finished looks the same everywhere: a check with a stencil's cut, on a lift's picture (class `done-pic`) and beside words
+(`src/done-mark.js`). The word DONE, as if sprayed through that stencil, stands once and big, when a whole workout is done; a workout
+ended early, or with lifts skipped, has no word. The shapes are the brand's, `--done-mark` and `--done-word` in `theme.css`: change
+them there and every page follows. A page never writes a check of its own for it (`test/acceptance/done-mark.test.js`). On target,
+picked and "heard you" are other things and keep their own signs.
+Why (Dec 27): simulated readers found the word clearest on a picture, but the owner saw what they were never shown, eight on one page:
+far too heavy for what a font adds. Judge a sign at the most times it can stand on a page. A plain round check read as "selected" or as
+something to press; a chalk tally as a pause button at two sets.
 
 ## Add a metric
 Add a spec to `SPECS` in `src/part-gauges.js`: id, title, the rider question,

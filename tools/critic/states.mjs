@@ -4,7 +4,7 @@
  * upright and a phone on its side. The walk (walk.mjs) lives through 14 minutes in order; this opens the doors it never does:
  * the week, the finish, what hurts, behind, paused, a workout left open, progress and the tape. No tokens, about a minute.
  *
- *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--walk name,name] [--only words]
+ *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--walk name,name] [--only words] [--theme day]
  *
  * Leaves <size>/<state>.png, <state>.long.png where the page is longer than the window, and states.json: for each picture the
  * moment in a person's words, the words on the screen, how much room each part takes, and any fault plain code can see.
@@ -501,6 +501,14 @@ export const WALKS = [
       await h.tap('sum-next'); await h.run(1);
       await snap(`recap-${name}-next`, 'The workout is over and you tapped what comes next.');
     } })),
+  { name: 'after-full', now: FIRST, saved: lastSetIn(FIRST, null), async go(h, snap, p) { // where a finished workout is ticked off afterwards (done-mark.css)
+    await h.tap('open-done'); await h.run(3);
+    await h.tap('again'); await h.run(1);
+    await snap('after-full-start', 'You did your whole workout and are back on the first screen.');
+    await p.evaluate("location.href = new URL('today.html', location.href).href");
+    await new Promise((r) => setTimeout(r, 2500));
+    await snap('after-full-today', 'You did your workout and look at the rest of your day.');
+  } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
@@ -614,7 +622,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
   const from = Date.now();
-  const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: opt('--walk') ? WALKS.filter((w) => opt('--walk').split(',').some((n) => w.name.includes(n))) : WALKS });
+  const r = await states({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), sizes: opt('--size')?.split(','), only: opt('--only', ''), walks: (opt('--walk') ? WALKS.filter((w) => opt('--walk').split(',').some((n) => w.name.includes(n))) : WALKS).map((w) => (opt('--theme') === 'day' ? { ...w, theme: 'light' } : w)) });
   console.log(JSON.stringify({ ...r, seconds: Math.round((Date.now() - from) / 1000) }, null, 1));
   if (!r.pictures) console.error(`no such state. --walk: ${WALKS.map((w) => w.name).join(', ')}`);
   process.exit(r.trouble.length || !r.pictures ? 1 : 0);

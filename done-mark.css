@@ -1,8 +1,10 @@
-/* "Done", one part for every page. Its shapes are the brand's: --done-word and --done-mark in theme.css; change them there and all of these follow.
+/* "Done", one part for every page. Its shapes are the brand's: --done-mark and --done-word in theme.css; change them there and all of these follow.
    Finished only: "on target", "picked" and "heard you" are other things and keep their own signs.
-   .done-word  on a picture (position: relative): the word in its corner, painted, with no plate, so nobody takes it for a button.
+   .done-pic   on a picture (position: relative): the check in its corner. Up to eight stand on one page, so it is one light sign and no word (Eric, Dec 27).
    .done-tick  beside words: src/done-mark.js draws it; a sheet that has only ::before to draw in masks with var(--done-mark) itself.
+   .done-word  the word, painted: big and once, for a whole workout. It is real text for whoever hears the page; --done-tall is its height.
    --done-ink  its colour, where the ground isn't the page's. */
-.done-word::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 48% 28% at 73% 87%, color-mix(in srgb, var(--bg) var(--done-ground), transparent) 45%, transparent); }
-.done-word::after { content: ''; position: absolute; z-index: 1; right: 5%; bottom: 5%; width: max(44%, 37px); aspect-ratio: 39.8 / 12; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-word) center / contain no-repeat; mask: var(--done-word) center / contain no-repeat; }
+.done-pic::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: radial-gradient(circle at 85% 85%, var(--done-ground) 14%, transparent 34%); }
+.done-pic::after { content: ''; position: absolute; z-index: 1; right: 5%; bottom: 5%; width: max(22px, 23%); aspect-ratio: 1; background: var(--done-paint); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
 .done-tick { display: inline-block; flex: none; width: 0.85em; height: 0.85em; vertical-align: -0.06em; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
+.done-word { display: block; width: calc(var(--done-tall, 1em) * 39.8 / 12); height: var(--done-tall, 1em); overflow: hidden; color: transparent; font-size: 1px; background: var(--done-ink, var(--ok)); -webkit-mask: var(--done-word) center / contain no-repeat; mask: var(--done-word) center / contain no-repeat; }

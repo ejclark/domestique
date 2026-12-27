@@ -399,6 +399,7 @@ function leftLine(sum, dayId) {
 export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null } = {}) {
   return {
     screen: 'summary',
+    whole: sum.setsDone > 0 && sum.setsDone >= sum.setsPlanned && sum.lifts.every((l) => l.done), // all of it: the one time the page says DONE, big
     title: !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
     still: staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
     any: sum.setsDone > 0,

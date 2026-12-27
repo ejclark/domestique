@@ -3,6 +3,7 @@
  * it what they did, big, with the parts of the body it went to lit, then each lift on one line, what was done and a mark for what next time brings (summary.js nextMark). The whole sentences stay in the
  * page for a screen reader.
  */
+import { doneWord } from '../done-mark.js';
 import { workedSvg } from './body-map.js';
 import { loadSvg } from './load-ui.js';
 import { drawRecap } from './finish/recap.js';
@@ -39,7 +40,9 @@ function liftRow(l, kit) {
 /** @param {ReturnType<import('./render.js').summaryView>} vm @param {object} kit */
 export function drawSummary(vm, kit) {
   $('summary').dataset.any = String(vm.any);
-  $('sum-title').textContent = vm.title;
+  $('summary').dataset.whole = String(vm.whole);
+  if (vm.whole) $('sum-title').replaceChildren(vm.title.replace(/done$/, ''), doneWord());
+  else $('sum-title').textContent = vm.title;
   $('sum-still').textContent = vm.still;
   $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
   drawRecap($('sum-menu'), vm.menu, kit);
