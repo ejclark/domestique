@@ -110,10 +110,10 @@ index bc86f261..748e7f29 100644
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/lift-rest.css b/lift-rest.css
 new file mode 100644
-index 00000000..ddf79c1b
+index 00000000..9b93b3cb
 --- /dev/null
 +++ b/lift-rest.css
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,93 @@
 +/* A rest, and what stands before the first set, on a laptop or a TV (strength.html #live). One layout for all of it (Eric, Dec 26: "a lot of the content remains static
 +   throughout the emphasis"): nothing comes, goes, moves or changes size; only what is lit moves on, and only one thing is lit. Left to right: how long, then what is next,
 +   both on one line; under them what to do, then the lifter who does it. The rest is one bar. Its last part is for the technique: a quiet tint until it comes, then lit, and out of
@@ -162,15 +162,17 @@ index 00000000..ddf79c1b
 +  #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
 +  #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }
 +  #live#live :is(.st-next-target, .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
-+  #live#live .st-bench { display: none; } /* the words say it: "Back to 30, seat to 10" */
-+  #live#live .st-bench-box { display: block; order: 3; }
-+  #live#live .st-bench-box > .st-off, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
++  #live#live .st-bench { display: none; }
++  #live#live .st-bench-say { display: block; order: 3; }
++  #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; }
++  #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
 +  #live#live[data-screen="rest"] .st-last { color: var(--muted); }
-+  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
++  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-say) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
 +
 +  /* Beside him, in the lifts that give him all the height (lift-frame.css), there is no width for one line: they stack */
 +  #live#live[data-tall="true"] :is(.st-next-target, .st-target) { display: block; height: 0; }
 +  #live#live[data-tall="true"] :is(.st-next-target, .st-target) > .st-cell { display: block; line-height: 27px; }
++  #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin-top: 73px; line-height: 27px; }
 +
 +  /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
 +  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 29px; width: 433px; max-width: none; height: auto; margin: 34px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
@@ -878,7 +880,7 @@ index 520ae51a..2a3ae5d4 100644
      svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
    };
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index 64d7b124..2315d37f 100644
+index 64d7b124..1a75fa93 100644
 --- a/src/strength/live-ui.js
 +++ b/src/strength/live-ui.js
 @@ -236,11 +236,14 @@ function named(name) {
@@ -931,7 +933,17 @@ index 64d7b124..2315d37f 100644
  }
  
  /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says @param {string} [first] what to say before each */
-@@ -321,13 +331,13 @@ function handled(pic, step, kit, from) {
+@@ -297,7 +307,8 @@ function benchKid(bench) {
+   const seat = /seat .*(?=\.$)/i.exec(bench.say)?.[0].toLowerCase();
+   const seen = el('span', 'st-bench', el('b', '', 'Bench'), pic, ...(seat ? [el('span', '', seat)] : []));
+   seen.setAttribute('aria-hidden', 'true');
+-  return [seen, el('span', 'st-off', ` ${bench.say} `)];
++  const short = Object.assign(el('span', 'st-bench-say', bench.say.toLowerCase().replace(/ to /g, ' ').replace(/\. /g, ', ').replace(/\.$/, '')), { ariaHidden: 'true' }); // "bench flat", "back 30, seat 10": beside the reps, where the page is wide (lift-rest.css)
++  return [seen, short, el('span', 'st-off', ` ${bench.say} `)];
+ }
+ 
+ /**
+@@ -321,13 +332,13 @@ function handled(pic, step, kit, from) {
    return pic;
  }
  
@@ -948,7 +960,7 @@ index 64d7b124..2315d37f 100644
      const none = step.load === 'body';
      const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
      const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
-@@ -335,7 +345,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
+@@ -335,7 +346,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
        ...was,
        el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
        el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
@@ -957,7 +969,7 @@ index 64d7b124..2315d37f 100644
      ];
    });
  }
-@@ -363,12 +373,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
+@@ -363,12 +374,12 @@ const fewer = (reps) => (reps < 3 ? 8 : Math.min(8, reps - 2));
  /**
   * The one line of text a rest has, under the figure: the thing that matters most just now, and only that. A guideline has it while its ring is on the figure (cue-tag.js).
   * @param {{ms: number, voice?: boolean, soon?: boolean, first?: boolean, named?: boolean, wait?: string, back?: string, asked?: string, askedMs?: number, reps?: number, fixing?: boolean,
@@ -974,7 +986,7 @@ index 64d7b124..2315d37f 100644
    const c = named ? 'coach, ' : '';
    if (down) return { say: down.replace(/\.$/, ''), hint: '' };
    if (wait) return { say: wait, hint: '' };
-@@ -378,11 +388,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
+@@ -378,11 +389,12 @@ export function restFoot({ ms, voice = false, soon = false, first = false, named
    if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
    if (voice && fixing) return { say: '', hint: `Say “${c}I got ${fewer(reps)}”, or “${c}two left”`, asks: true };
    if (back) return { say: back, hint: '' };
@@ -990,7 +1002,7 @@ index 64d7b124..2315d37f 100644
    if (theirs) return theirs;
    if (answer) return { say: answer, hint: '' };
    return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
-@@ -411,7 +422,7 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
+@@ -411,7 +423,7 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
    const lift = row.ex && row.ex !== next ? shortName(row) : '';
    host.disabled = !open;
    host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
@@ -999,7 +1011,7 @@ index 64d7b124..2315d37f 100644
  }
  
  /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
-@@ -426,8 +437,11 @@ export function drawWorks(host, ex) {
+@@ -426,8 +438,11 @@ export function drawWorks(host, ex) {
    });
  }
  
@@ -2202,7 +2214,7 @@ index 074e079e..da0ceba7 100644
    #live[data-screen="rest"] > .st-label { margin-top: 0; }
    #live[data-screen="rest"] .st-next { margin-top: 4px; }
 diff --git a/strength.css b/strength.css
-index c74c1f7d..14857f8b 100644
+index c74c1f7d..28958350 100644
 --- a/strength.css
 +++ b/strength.css
 @@ -61,7 +61,6 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
@@ -2295,6 +2307,14 @@ index c74c1f7d..14857f8b 100644
  .st-grip:empty { display: none; }
  .st-grip .st-line { display: block; }
  .st-grip .st-line + .st-line { margin-top: 5px; font-weight: 600; }
+@@ -381,6 +404,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
+ /* Lighter than the plan on purpose: it says so as loudly as the weight */
+ .st-next > .st-next-set.st-warm { color: var(--strong); font-weight: 700; font-size: 19px; }
+ .st-bench-box { display: contents; }
++.st-bench-say { display: none; }
+ .st-bench b { color: var(--mark-cyan); font: 700 20px/1.3 var(--font-text); }
+ .st-bench > span { color: var(--text); font: 600 16px/1.2 var(--font-text); }
+ 
 diff --git a/strength.html b/strength.html
 index 138b5ae1..4be263a9 100644
 --- a/strength.html
@@ -2488,10 +2508,10 @@ index ff4cc940..bdf2dff3 100644
  });
 diff --git a/test/acceptance/rest-wire.test.js b/test/acceptance/rest-wire.test.js
 new file mode 100644
-index 00000000..6944d3c5
+index 00000000..8ddec844
 --- /dev/null
 +++ b/test/acceptance/rest-wire.test.js
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,98 @@
 +/**
 + * The rest on a laptop or a TV (Eric, Dec 26): "a hard connection" from the clock to the step to the joint, "a lot of the content remains static", the highlight
 + * walks with what he does. Two slow rounds of the three steps, then one plain rep, and the rest is over.
@@ -2583,6 +2603,12 @@ index 00000000..6944d3c5
 +  assert.match(sheet, /\[data-busy="true"\] > \.st-steps-3 li \{ visibility: hidden; \}/, 'their room is kept');
 +  assert.match(sheet, /\.st-wire \{ display: none; \}/, 'on a phone there is no room for the line');
 +  assert.ok(PACE.swing > 1);
++});
++
++test('Q: "How should the bench stand?" Beside the weight and the reps, short: "bench flat", "back 30, seat 10"', async () => {
++  const { benchChange } = await import('../../src/strength/bench-set.js');
++  const says = [[{ ex: 'db-bench' }], [{ ex: 'incline-press' }]].map((steps) => benchChange(steps, 0).say); assert.deepEqual(says, ['Bench flat.', 'Back to 30. Seat to 10.']);
++  assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
 +});
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
 new file mode 100644
@@ -3011,7 +3037,7 @@ index 150eb211..7b477b55 100644
    },
  };
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
-index dfdaa9a5..b28dddc0 100644
+index dfdaa9a5..20688bb6 100644
 --- a/tools/e2e/lift-screens.mjs
 +++ b/tools/e2e/lift-screens.mjs
 @@ -5,9 +5,9 @@
@@ -3031,11 +3057,11 @@ index dfdaa9a5..b28dddc0 100644
    const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
 -  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
-+  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
++  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-bench-say, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
    /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
    const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
    const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
-@@ -35,11 +35,17 @@ export const LOOK = `(() => {
+@@ -35,12 +35,18 @@ export const LOOK = `(() => {
    const across = boxes.filter(([, , e]) => !e.closest('#demo-fig')).map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
    /** Something else lies over it: a word nobody can read. */
    const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
@@ -3051,10 +3077,12 @@ index dfdaa9a5..b28dddc0 100644
    /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
    const lesson = Boolean(document.querySelector('#steps').dataset.tone);
 -  const most = lesson ? 4 : 1;
+-  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
 +  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : matchMedia('(orientation: portrait) and (max-width: 599px)').matches ? 2 : 1; // left of the lifter they have a column; upright on a phone each is a button for a thumb, two beside each other
-   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
++  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((b) => Math.round(b.top / 4))).size > most; })()).length; // by how high they stand: "Avoid:" and what follows are two pieces of one line
    /** Letters over the figure. Its box is a square; the ink in it is what counts. */
    const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
+   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #foot, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
 @@ -48,7 +54,7 @@ export const LOOK = `(() => {
    const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
    /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
@@ -3078,6 +3106,19 @@ index dfdaa9a5..b28dddc0 100644
    ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
    ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
    ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
+@@ -114,6 +122,12 @@ const walk = (name, store) => ({
+         if (['finished', 'own', ''].includes(s.count)) { if (s.count === 'own') await run(6000); await press('done', 'done'); } else await run(3000);
+       } else if (s.screen === 'rest') {
+         await once(`rest ${s.now}`, 'a rest');
++        if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
++          if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else await say(words);
++          await run(2500);
++          const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}`, ['1512x860']);
++          await once(`part ${n}`, n === 3 ? 'what to avoid' : 'one step of it');
++        }
+         if (!looked.has('options')) {
+           for (const [id, words] of [['options', 'options'], ['set-was', 'fix last set']]) { await press(id, words); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
+           if (store) await p.evaluate(`document.getElementById('rir-row').children[2].click()`); else { await say('two left'); await run(3000); }
 diff --git a/tools/local/page.js b/tools/local/page.js
 index dad16e16..4c3755fb 100644
 --- a/tools/local/page.js
