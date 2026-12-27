@@ -13,9 +13,10 @@ the coach's own later answers bring a sore joint up again, and on a phone, where
 ## Decision
 - **The transcript lives in the workout's own row**, field `said`: every line heard and spoken with its lift and set, and a mark for each idea or problem. The device lifted with keeps
   all of it. It is made from the coach's log (`src/strength/said.js`) at the end, once more when the coach stops listening, and at the next open if the page closed before.
-- **Online goes what is known to be safe, not what isn't known to be private** (`onlineSaid` in `src/home/said.js`): when a set began, which of thirteen short commands was given, marks,
-  and `held`: something was said here. The television, a chat, an idea and pain leave the same mark, and a stretch of them leaves one. Every value is a number or on a list; a test reads
-  the row and fails on any other word.
+- **Online goes what is known to be safe, not what isn't known to be private** (`onlineSaid` in `src/home/said.js`): when each set began, which of ten short asks was made, and
+  marks. Every value is a number, a lift's id as the app writes it, or on a list; a test reads the row and fails on any other word. The first draft also sent "something was said here",
+  the same for the television and for pain. A security reader showed that pain ends a set in the very second of its line, so that mark told which it was: neither it nor what ended a set goes.
+- **The laptop's second copy (ADR 0075) leaves the transcript out**: nothing in that folder is ever deleted, and what was said can be.
 - **Notes are counted when they are read** (`src/strength/past.js`), never saved: nothing to lose, nothing to sync, and workouts from before have them.
 - **Two copies meet** (`joinSaid`): the device with the words keeps them; an older page that drops the field loses nothing, and the home gets it again; deleted once is deleted everywhere
   and wins over any copy, however new.
@@ -28,6 +29,6 @@ the coach's own later answers bring a sore joint up again, and on a phone, where
 
 ## Consequences
 - On another device a workout reads thinner: when, not what. It says where the words are.
-- Known: a lighter weight after a `held` can still be guessed at, as ADR 0067 says of the sets themselves. Two rooms' worth of people can end up in the words on a phone, which isn't called by name.
+- Known: a lighter weight can still be guessed at, as ADR 0067 says of the sets themselves. Two rooms' worth of people can end up in the words on a phone, which isn't called by name.
 - Rides keep `talk` at home as before; they can follow once lifts have worked.
 - Look again when he has read back three of his own: does he open them, and what does he look for?

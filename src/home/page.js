@@ -37,13 +37,13 @@ export function roundLine({ did, sent = 0, got = 0, sets }) {
 export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
-const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you. For a lift also when something was said, and short asks like “more rest”.</p>'
+const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you. For a lift also when each set began, and short asks like “more rest”.</p>'
   + '<p><b>Copied too:</b> FTP, heart rate limits, body weight, equipment, working weights and your lifting plan.</p>'
   + '<p><b>Stays here:</b> your coach and intervals.icu keys, every word you or the coach said, anything about pain or energy, and a ride or lift still open.</p>'
   + WHO
   + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
 
-const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you, when something was said, and short asks like “more rest”.</p><p><b>Stays here:</b> every word you or the coach said, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
+const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you, when each set began, and short asks like “more rest”.</p><p><b>Stays here:</b> every word you or the coach said, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
 
 const LEFT = {
   deleted: ['Your account is deleted', 'Everything copied online is gone, your numbers too, and you’re signed out on all your devices. The backups behind it run out within 7 days. Whoever signs in here next gets a new copy of what is on this phone: rides, lifts and these numbers.'],

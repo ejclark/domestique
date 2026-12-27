@@ -8,8 +8,8 @@ import { dayLabel } from '../format.js';
 
 const named = (ex) => EXERCISES[ex]?.name ?? null;
 /** What a command asked for, on a device that doesn't have the words (src/home/said.js SAFE_ACTS). */
-const ASKED = { ready: 'You said you were ready', done: 'You said the set was done', number: 'You gave a number', log: 'You gave your reps', more: 'You asked for more rest', skip: 'You skipped the rest', weight: 'You changed the weight', used: 'You said which weight you used', heavier: 'You asked for heavier', lighter: 'You asked for lighter', same: 'You kept the weight', repeat: 'You asked to hear it again', show: 'You asked to see the lift' };
-export const HELD = { here: 'Something was said. Its words weren’t kept.', away: 'Something was said. Its words are on the device you lifted with.' };
+const ASKED = { ready: 'You said you were ready', more: 'You asked for more rest', skip: 'You skipped the rest', weight: 'You changed the weight', used: 'You said which weight you used', heavier: 'You asked for heavier', lighter: 'You asked for lighter', same: 'You kept the weight', repeat: 'You asked to hear it again', show: 'You asked to see the lift' };
+export const HELD = 'Something was said. Its words weren’t kept.';
 const KIND = { idea: 'An idea for the app', problem: 'A problem in the app', liked: 'Something you liked' };
 
 /** "10, 10 and 9 reps" */
@@ -47,7 +47,7 @@ function shown([ms, who, what, , , act], whole) {
   if (who === 'coach') return { at, who: 'Coach', text: what, tone: 'coach' };
   if (who === 'me' && whole) return { at, who: 'You', text: what, tone: 'me' };
   if (who === 'me') return ASKED[act] ? { at, who: '', text: ASKED[act], tone: 'act' } : null;
-  return who === 'held' ? { at, who: '', text: whole ? HELD.here : HELD.away, tone: 'held' } : null;
+  return who === 'held' ? { at, who: '', text: HELD, tone: 'held' } : null;
 }
 
 const headOf = (lift, set, ms) => (named(lift) ? `${named(lift)}${set ? `, set ${set}` : ', resting'}` : ms < 0 ? 'Before the first set' : 'After the last set');

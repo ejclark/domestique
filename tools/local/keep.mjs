@@ -2,6 +2,7 @@
  * A second copy of each lift, as a file on the laptop (ADR 0075): what a browser saves can be cleared by the browser.
  * One file a lift, named by when it started, and nothing is ever deleted: a copy that says something else than the last is
  * written beside it, never over it. A row is as the apps keep it (records('lift'), ADR 0065), so any page can take it in.
+ * But for what was said (ADR 0109): that can be deleted, and nothing here ever is.
  */
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -23,7 +24,8 @@ export function createKeeper(dir) {
     for (const row of Array.isArray(lifts) ? lifts : []) {
       const id = Number(row?.id);
       if (!Number.isSafeInteger(id) || id <= 0 || id > 8.64e15) continue;
-      const text = `${JSON.stringify(row, null, 1)}\n`;
+      const { said, ...lift } = row;
+      const text = `${JSON.stringify(lift, null, 1)}\n`;
       const name = `lift ${stamp(id)} ${id}`;
       const versions = there.filter((f) => f.startsWith(name) && f.endsWith('.json')).length;
       const file = (n) => join(dir, `${name}${n ? ` v${n + 1}` : ''}.json`);

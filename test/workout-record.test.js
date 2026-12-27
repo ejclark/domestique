@@ -61,7 +61,7 @@ async function workout({ named = false, at = 1_700_000_000_000 } = {}) {
 }
 const rowsWith = async (row) => { const r = records('lift', { rows: memoryRows() }); await r.put(row); return r; };
 const every = (v) => (Array.isArray(v) ? v.flatMap(every) : v && typeof v === 'object' ? Object.values(v).flatMap(every) : typeof v === 'string' ? [v] : []);
-const ALLOWED = new Set([...SAFE_ACTS, ...MARK_KINDS, ...Object.keys(EXERCISES), 'me', 'set', 'held', 'test', 'm1', 'm2', 'm3']);
+const ALLOWED = new Set([...SAFE_ACTS, ...MARK_KINDS, ...Object.keys(EXERCISES), 'me', 'set', 'test', 'm1', 'm2', 'm3']);
 
 for (const named of [false, true]) {
   const where = named ? 'on the laptop, called by name' : 'on the phone';
@@ -90,7 +90,7 @@ for (const named of [false, true]) {
     assert.ok(said.lines.some((l) => l[5] === 'more') && said.lines.some((l) => l[1] === 'set'), 'the short asks and the sets do');
     assert.equal(said.whole, undefined);
     assert.ok(said.lines.every(([ms]) => ms % 1000 === 0), 'to the second');
-    for (const l of said.lines.filter((x) => x[1] === 'held')) assert.equal(l.length, 5, 'one mark for all of it, with nothing beside it');
+    assert.equal(said.lines.some((l) => ['done', 'number', 'log'].includes(l[5])), false, 'nor what ended a set: the one without would be the one that hurt');
     const pain = (await rows.get(row.id)).said.lines.find((l) => l[2] === PAIN || l[2]?.includes('elbow hurts'));
     assert.equal(pain[5], 'pain', 'the coach knew');
     assert.equal(said.lines.some((l) => l[5] && !SAFE_ACTS.includes(l[5])), false, 'and says so nowhere online');
@@ -99,7 +99,16 @@ for (const named of [false, true]) {
 
 test('a new kind of line, or a field nobody thought of, never goes online by itself', () => {
   const out = onlineSaid({ v: 1, build: 'a b<c>', whole: 1, extra: 'words', lines: [[1, 'me', 'my knee', 'row', 1, 'knee'], [2, 'whisper', 'secret', 'row', 1], [3, 'set', 'words', 'My Row!', 'two']], marks: [{ id: 'm1', at: 5, lift: 'row', set: 1, kind: 'my knee', note: 'words', ref: 'short' }, { id: 'words here' }] });
-  assert.deepEqual(out, { v: 1, build: 'unknown', lines: [[0, 'held', null, 'row', 1], [0, 'set', null, null, null]], marks: [{ id: 'm1', at: 0, lift: 'row', set: 1, build: 'unknown', kind: 'idea' }] });
+  assert.deepEqual(out, { v: 1, build: 'unknown', lines: [[0, 'set', null, null, null]], marks: [{ id: 'm1', at: 0, lift: 'row', set: 1, build: 'unknown', kind: 'idea' }] });
+  for (const said of [{ lines: [null, 4, [1, 'set', null, 'row', 1]], marks: [null, 'x'] }, { lines: 5, marks: {} }]) assert.doesNotThrow(() => onlineSaid(said), 'one bad row keeps no other from being copied');
+});
+
+test('"Can anybody tell which set hurt?" A set that pain ended and one that "done" ended leave the same online, to the second', () => {
+  const begun = [[0, 'set', null, 'row', 1]];
+  const next = [[90_000, 'me', 'more rest', 'row', null, 'more'], [160_000, 'set', null, 'row', 2]];
+  const ends = [[[40_000, 'me', PAIN, 'row', 1, 'pain'], [41_000, 'coach', 'Stop there.', 'row', null]], [[40_000, 'me', 'done', 'row', 1, 'done'], [41_000, 'coach', 'Nice.', 'row', null]], [[40_000, 'me', 'nine', 'row', 1, 'number']], [[40_000, 'held', null, 'row', 1]], []];
+  const online = ends.map((end) => JSON.stringify(onlineSaid({ v: 1, build: 'x', whole: 1, lines: [...begun, ...end, ...next], marks: [] })));
+  assert.equal(new Set(online).size, 1);
 });
 
 function device(h) {
@@ -121,14 +130,13 @@ async function two() {
   return { h, a, b, id: row.id, whole: (await a.rows.lift.get(row.id)).said };
 }
 
-test('"Is it on my other device?" The notes, when something was said and what was asked for; it says where the words are', async () => {
+test('"Is it on my other device?" The notes, when each set began and what was asked for; it says where the words are', async () => {
   const { a, b, id } = await two();
   const v = pastView(await b.rows.lift.get(id));
   assert.match(v.did.map((d) => `${d.name}: ${d.text}`).join('; '), /Goblet squat: 25 lb.*10 and 10 reps/);
   assert.match(v.said, /on the device you lifted with/);
   const lines = v.talk.flatMap((t) => t.items.map((i) => i.text));
   assert.ok(lines.includes('You asked for more rest'));
-  assert.ok(lines.some((t) => /words are on the device/.test(t)));
   for (const body of a.sent) assert.doesNotMatch(JSON.stringify((await unpack(body)).said), /elbow|detective|button/);
   assert.match(pastView(await a.rows.lift.get(id)).said, /Every word, on this device only/);
 });
@@ -245,7 +253,7 @@ test('the copy that goes online, line by line', () => {
   const mark = { id: 'm1234', at: 26_000, lift: 'curl', set: 1, build: 'x'.repeat(20), kind: 'liked', issue: 7, ref: 'a'.repeat(16) };
   assert.deepEqual(onlineSaid({ v: 1, build: 'b'.repeat(20), whole: 1, lines, marks: [mark, { ...mark, id: 'm12345' }, { ...mark, id: 'm2', ref: 'a'.repeat(41), build: 'x'.repeat(21) }, { ...mark, id: 'm3', ref: 'a'.repeat(40) }] }), {
     v: 1, build: 'b'.repeat(20),
-    lines: [[-2000, 'me', null, null, null, 'ready'], [0, 'set', null, 'row', 1], [10_000, 'held', null, 'row', 1], [20_000, 'me', null, 'row', 1, 'done'], [21_000, 'held', null, 'row', null], [23_000, 'held', null, 'curl', null], [24_000, 'held', null, 'curl', 1], [25_000, 'set', null, 'curl', 1], [26_000, 'held', null, 'curl', 1]],
+    lines: [[-2000, 'me', null, null, null, 'ready'], [0, 'set', null, 'row', 1], [25_000, 'set', null, 'curl', 1]],
     marks: [mark, { id: 'm2', at: 26_000, lift: 'curl', set: 1, build: 'unknown', kind: 'liked', issue: 7 }, { ...mark, id: 'm3', ref: 'a'.repeat(40) }],
   });
   assert.equal(onlineSaid(undefined), undefined);

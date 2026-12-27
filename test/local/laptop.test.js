@@ -182,6 +182,8 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
   assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
   assert.equal(files().length, 3);
+  await k.save({ lifts: [{ ...row, log: [], said: { v: 1, lines: [[1, 'me', 'a made-up word']] } }] });
+  assert.equal(files().length, 3, 'what was said is not in it: it can be deleted, and nothing here ever is');
 });
 
 test('Q: I’m on a call with someone while I lift. Can what I say to them move the workout?', async () => {
