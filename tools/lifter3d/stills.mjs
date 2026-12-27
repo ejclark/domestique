@@ -21,6 +21,7 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { dialCup } from '../../src/lifter3d/dial-cup.js';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
+import { LAMP } from '../../src/lifter3d/lifter.js';
 import { MOVED } from '../../src/strength/in3d.js';
 
 const DIR = fileURLToPath(new URL('../../src/lifter3d/stills/', import.meta.url)), LIST = join(DIR, 'stills.json');
@@ -31,13 +32,13 @@ const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5,
 
 export const KINDS = ['far'];
 
-/** What he does and where it is seen from, as one short name a lift: another name, another picture. To the half centimetre, so rounding never asks for new ones. */
+/** What he does, where it is seen from and how his muscles are lit, as one short name a lift: another name, another picture. To the half centimetre, so rounding never asks for new ones. */
 export async function names(ids = MOVED) {
   const body = await readBody(), lifts = await loadLifts(ids), out = {};
   for (const id of ids) {
     const lift = dialCup(onLegPiece(lifts[id])), show = perform(lift, body), near = (v) => Math.round(v * 200) / 200 + 0;
     const at = [0, 0.5, 1].map((k) => Object.values(show.by(k).joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
-    out[id] = createHash('sha256').update(JSON.stringify([at, SPOTS[id]?.main, lift.bench ?? null, lift.gear?.map((g) => g.kind) ?? [], SMALL[id] ?? null, SIZE])).digest('hex').slice(0, 12);
+    out[id] = createHash('sha256').update(JSON.stringify([at, SPOTS[id]?.main, lift.bench ?? null, lift.gear?.map((g) => g.kind) ?? [], SMALL[id] ?? null, SIZE, LAMP])).digest('hex').slice(0, 12);
   }
   return out;
 }
