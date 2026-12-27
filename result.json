@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "split-squat",
+  "--out",
+  "{out}",
+  "--stance",
+  "{\"front\":0.092}"
+ ],
+ "code": 0,
+ "seconds": 26
+}
