@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/s.png",
+  "/tools/lifter3d/swing.html?lift=row&words=0&even&lb=15",
+  "(async()=>{const S=await import('/src/lifter3d/swing.js');const v=null;const st=await import('/src/lifter3d/stage.js');const hm=S.seatOf(st.fit(S.camera({at:[0,0.8,0],tall:2,...(v??(await import('/src/lifter3d/spots.js')).SPOTS[lift.id]?.main??{round:home.round,up:home.up})}),lift.keep(),720/810,[.05,.05,.05,.05]));const c=S.camera(false?{...hm,tall:hm.tall/1.7,at:[hm.at[0],hm.at[1]+0.4,hm.at[2]]}:hm),k=[];stage.scene.traverse(o=>{for(const t of o.userData.turning??[])t.visible=true});for(let i=0;i<40;i++){const n=T+i;if(n>=120)break;const t=n/120*lift.rep;stage.draw(lift.solved(t),c,{load:lift.load(t),breath:lift.breath(t),held:lift.held});const q=document.createElement('canvas');q.width=720;q.height=810;q.getContext('2d').drawImage(stage.renderer.domElement,0,0,720,810);k.push(q)}const o=document.querySelector('#c');o.width=5760;o.height=4050;const x=o.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i%8)*720,(i/8|0)*810));return true})()",
+  "40",
+  "0",
+  "24",
+  "720",
+  "810"
+ ],
+ "code": 0,
+ "seconds": 35
+}
