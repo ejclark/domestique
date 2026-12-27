@@ -1,0 +1,13 @@
+pass  lifting from the laptop  25877 ms
+pass  new looks in a real lift, and the old ones back  20615 ms
+pass  lifts from the laptop, on the phone  48268 ms
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  280000 ms  no end after 280 s; 1 did not load, first 404 http://127.0.0.1:42529/favicon.ico
+FAIL  one skin on the lifter, working or not, from every side  280000 ms  no end after 280 s
+pass  a page that loads again in the middle of a lift goes on by itself  13956 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  46885 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  200857 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  205864 ms
+pass  a whole lift, closed midway  213812 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":289325,"results":[{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":25877,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-27T03-53-21 1798343601173.json"}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":20615,"detail":{"file":"lift 2026-12-27T03-53-35 1798343615282.json"}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":48268,"detail":{"lifts":2}},{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":280000,"why":"no end after 280 s; 1 did not load, first 404 http://127.0.0.1:42529/favicon.ico","errors":[]},{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":false,"ms":280000,"why":"no end after 280 s","errors":[]},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":13956,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":46885,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":200857,"detail":{"looked":41,"sizes":7,"most":11}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":205864,"detail":{"looked":41,"sizes":7,"most":12}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":213812,"detail":{"sets":22,"minutes":40,"missed":[]}}]}
+(node:3158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
