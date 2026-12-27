@@ -1,0 +1,28 @@
+split-squat
+row
+rdl
+db-bench
+ez-curl
+leg-extension
+lateral-raise
+band-pull-apart
+8 lifts drawn
+{
+ "name": "lights-on",
+ "made": {
+  "pictures": 6,
+  "trouble": []
+ },
+ "got": [
+  "recap-full-answered.png",
+  "recap-full-next.png",
+  "recap-full.png",
+  "recap-skipped-answered.png",
+  "recap-skipped-next.png",
+  "recap-skipped.png"
+ ]
+}
+(node:2673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
