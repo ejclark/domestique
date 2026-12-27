@@ -1,34 +1,44 @@
 {
-  "before": "bee297ec0ffa85004be3449c65054f40863efd7a",
-  "after": "dcb6b641b3464e7fe728b619626846ce826a1541",
-  "paths": 17,
+  "before": "3dbf6cae2490a8a78180afdb541e89b6d1eac474",
+  "after": "4e21a85371457185e7b7701dd8716a2c14e749da",
+  "paths": 19,
   "kinds": {
     "visual": true,
-    "voice": false,
+    "voice": true,
     "numbers": false,
     "other": [
-      ".github/workflows/deploy.yml",
-      "docs/adr/0001-ship-safety.md",
-      "docs/adr/0049-end-to-end-in-the-gate.md",
-      "docs/adr/0067-a-home-online.md",
-      "docs/adr/0085-copied-means-seen-there.md",
-      "docs/adr/README.md",
-      "docs/ship-safety.md",
-      "test/home-check.test.js",
-      "test/ship/deploy-filter.test.js",
-      "test/ship/e2e.test.js",
-      "tools/ci/stall.mjs",
-      "tools/e2e/home.mjs"
+      "LESSONS.md",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-54.json",
+      "metrics/critic/K-54.txt",
+      "metrics/critic/K-56.json",
+      "metrics/critic/K-56.txt",
+      "test/acceptance/auto-resume.test.js",
+      "test/acceptance/heard.test.js",
+      "test/acceptance/lost-words.test.js",
+      "tools/chaos/ride/drive.js",
+      "tools/chaos/ride/fixed.mjs",
+      "tools/e2e/home.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 51097,
-    "total": 51579
+    "voice": 1715,
+    "screens": 107810,
+    "total": 108505
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -43,10 +53,15 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4574,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 78,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2242
+      }
     },
     {
       "screen": "focus",
@@ -88,51 +103,66 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 7635,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 69,
+        "x1": 972,
+        "y1": 4468
+      }
     },
     {
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 9846,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 45,
-        "y0": 72,
-        "x1": 1037,
-        "y1": 2199
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5234,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5724,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4143,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "workout",
@@ -147,10 +177,15 @@
       "screen": "lab",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5641,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 48,
+        "x1": 961,
+        "y1": 2284
+      }
     },
     {
       "screen": "lab-list",
@@ -192,19 +227,29 @@
       "screen": "free",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4347,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 76,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
     },
     {
       "screen": "reopened",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 2617,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 80,
+        "y0": 88,
+        "x1": 913,
+        "y1": 2239
+      }
     },
     {
       "screen": "track",
